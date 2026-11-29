@@ -48,3 +48,24 @@ Bank? bankNamed(String? name) {
   }
   return null;
 }
+
+/// Other six-letter codes a listed bank sends SMS from, such as a card
+/// division, mapped to the code its accounts are saved with. Not Yet
+/// Verified: checked against the owner's messages in Phase 3.
+const _senderAliases = {'SBICRD': 'SBIINB', 'ICICIB': 'ICICIT'};
+
+/// The code accounts are saved with for messages from [senderCode].
+String bankCodeOfSender(String senderCode) => _senderAliases[senderCode] ?? senderCode;
+
+/// The listed bank that sends from [code], preferring the bank itself over
+/// its card division; null for a code that is not listed.
+Bank? bankOfCode(String code) {
+  final wanted = bankCodeOfSender(code);
+  Bank? card;
+  for (final bank in banks) {
+    if (bank.code != wanted) continue;
+    if (!bank.cardsOnly) return bank;
+    card ??= bank;
+  }
+  return card;
+}

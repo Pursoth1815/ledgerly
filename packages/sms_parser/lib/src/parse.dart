@@ -1,0 +1,245 @@
+import 'dates.dart';
+import 'model.dart';
+import 'sender.dart';
+
+/// Reads one SMS (proposal section 5, steps 2 to 5). Returns null for
+/// anything that is not a finished money movement: messages from phone
+/// numbers, promotions, OTPs, failed or declined payments, reminders, bills
+/// due, requests and balance alerts.
+///
+/// The rules are general, written for the way Indian banks word their
+/// messages. They were written from made-up examples; they are checked
+/// against the owner's own messages, with digits scrambled, before they are
+/// trusted (Not Yet Verified).
+ParsedSms? parseSms({required String address, required String body, required DateTime receivedAt}) {
+  final code = senderCode(address);
+  if (code == null || isPromotional(address)) return null;
+  final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.isEmpty || _ignore.hasMatch(text)) return null;
+
+  final kind = _kind(text);
+  if (kind == null) return null;
+  final amount = _amount(text);
+  if (amount == null || amount <= 0) return null;
+
+  final at = readMessageTime(text, receivedAt);
+  final payee = _payee(text, kind);
+  var method = _method(text);
+  String? channel;
+  if (method == SmsMethod.card && _upiMarker.hasMatch(text)) channel = 'upi_qr';
+  if (method == SmsMethod.upi) {
+    if (_debitCard.hasMatch(text)) {
+      channel = 'debit_card';
+    } else if (_autoDebit.hasMatch(text)) {
+      channel = 'auto_debit';
+    } else if (_netBanking.hasMatch(text)) {
+      channel = 'net_banking';
+    }
+  }
+  if (kind != SmsKind.spend && method == SmsMethod.unknown) method = SmsMethod.upi;
+  return ParsedSms(
+    senderCode: code,
+    kind: kind,
+    amountPaise: amount,
+    method: method,
+    channel: channel,
+    last4: _last4(text),
+    payee: payee,
+    toPerson: kind == SmsKind.spend && _toPerson(text, payee),
+    occurredAt: at ?? receivedAt,
+    dateFromMessage: at != null,
+    reference: _reference(text),
+  );
+}
+
+// --- What is never read ---------------------------------------------------
+
+final _ignore = RegExp(
+  [
+    r'\botp\b',
+    r'one[- ]time password',
+    r'verification code',
+    r'\bdeclined\b',
+    r'\bfailed\b',
+    r'\bunsuccessful\b',
+    r'could not be (processed|completed)',
+    r'will be (auto[- ]?)?debited',
+    r'is due\b',
+    r'\bdue (date|on|by)\b',
+    r'minimum (amount )?due',
+    r'total (amount )?due',
+    r'has requested',
+    r'collect request',
+    r'requested money',
+    r'\bpre-?approved\b',
+    r'\boffer\b',
+    r'mandate .*(registered|created|set up)',
+  ].join('|'),
+  caseSensitive: false,
+);
+
+// --- The kind of movement -------------------------------------------------
+
+final _debitVerb = RegExp(
+  r'\b(debited|spent|paid|sent|withdrawn|withdrawal|deducted|purchase[d]?|charged|used (for|at)|txn of|transaction of)\b',
+  caseSensitive: false,
+);
+final _creditVerb = RegExp(r'\b(credited|received|deposited|refunded|reversed)\b', caseSensitive: false);
+final _cardPaymentIn = RegExp(
+  r'(payment|amount) (of (rs\.?|inr|₹)\s*[\d,]+(\.\d+)? )?(has been |is |was )?(received|credited)'
+  r'|received (a |your )?payment|thank you for (the |your )?payment',
+  caseSensitive: false,
+);
+final _cardPaymentOut = RegExp(
+  r'credit card (bill|payment|dues)|\bcc (bill|payment)\b|towards (your )?(\w+ )?credit card'
+  r'|\bto [a-z0-9 ]{1,30}? credit\b(?! (card|limit))|\binfobil\b|billdesk|\bcred\b',
+  caseSensitive: false,
+);
+final _cardPurchase = RegExp(r'\b(spent|used (for|at)|purchase[d]?)\b', caseSensitive: false);
+final _atm = RegExp(r'\batm\b|cash withdrawal|\bwithdrawn\b', caseSensitive: false);
+final _cardWords = RegExp(r'credit card|\bcard\b', caseSensitive: false);
+
+SmsKind? _kind(String text) {
+  final debit = _debitVerb.firstMatch(text);
+  final credit = _creditVerb.firstMatch(text);
+  if (debit == null && credit == null) return null;
+  final debitFirst = debit != null && (credit == null || debit.start < credit.start);
+  if (!debitFirst) {
+    // A card's "payment received" is the second half of a bill payment.
+    if (_cardPaymentIn.hasMatch(text) && _cardWords.hasMatch(text)) return SmsKind.cardPayment;
+    return SmsKind.moneyIn;
+  }
+  if (_atm.hasMatch(text)) return SmsKind.atm;
+  // Paying the card bill from a bank account; a purchase on the card is not.
+  if (_cardPaymentOut.hasMatch(text) && !_cardPurchase.hasMatch(text)) return SmsKind.cardPayment;
+  return SmsKind.spend;
+}
+
+// --- The amount -----------------------------------------------------------
+
+final _money = RegExp(r'(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)', caseSensitive: false);
+
+/// The first amount in the message, in paise. Banks put the payment first
+/// and any balance or limit after it.
+int? _amount(String text) {
+  final m = _money.firstMatch(text);
+  if (m == null) return null;
+  final number = m[1]!.replaceAll(',', '');
+  final parts = number.split('.');
+  final rupees = int.tryParse(parts[0]);
+  if (rupees == null) return null;
+  final paise = parts.length > 1 ? int.parse(parts[1].padRight(2, '0')) : 0;
+  return rupees * 100 + paise;
+}
+
+// --- How it was paid ------------------------------------------------------
+
+final _creditCard = RegExp(
+  r'credit card|\bcard\b(?! (bill|payment))\s*(no\.?\s*)?(ending|x|xx|\*|[0-9])|spent on .*card|\bcard [x*]+\d{4}',
+  caseSensitive: false,
+);
+final _debitCard = RegExp(r'debit card|\bdc\b', caseSensitive: false);
+final _autoDebit = RegExp(r'\bnach\b|\bach\b|\becs\b|auto-?debit|autopay|\bmandate\b|\bsi\b', caseSensitive: false);
+final _netBanking = RegExp(r'net ?banking|\bnetbanking\b', caseSensitive: false);
+final _upiMarker = RegExp(r'\bupi\b|@upi|upi_|\bvpa\b', caseSensitive: false);
+final _bankAccount = RegExp(
+  r'\ba/c\b|\bacct?\b|\baccount\b|\bimps\b|\bneft\b|\brtgs\b|\bnach\b|\bach\b|\becs\b|auto-?debit|autopay|net ?banking',
+  caseSensitive: false,
+);
+
+SmsMethod _method(String text) {
+  // A card is checked before UPI: a card paid by UPI QR is a Credit Card
+  // expense (review decision, 15 Nov 2026).
+  if (_creditCard.hasMatch(text) && !_debitCard.hasMatch(text)) return SmsMethod.card;
+  if (_upiMarker.hasMatch(text) || _bankAccount.hasMatch(text) || _debitCard.hasMatch(text)) return SmsMethod.upi;
+  return SmsMethod.unknown;
+}
+
+// --- The account or card --------------------------------------------------
+
+final _last4Patterns = [
+  RegExp(
+    r'\b(?:card|a/c|ac|acct|account)(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*[x*#•.]{0,12}\s*(\d{4})\b',
+    caseSensitive: false,
+  ),
+  RegExp(r'(?:^|[\s(])[x*•]{1,12}(\d{4})\b', caseSensitive: false),
+  RegExp(r'\bending(?:\s*(?:with|in))?\s*(\d{4})\b', caseSensitive: false),
+];
+
+String? _last4(String text) {
+  for (final pattern in _last4Patterns) {
+    final m = pattern.firstMatch(text);
+    if (m != null) return m[1];
+  }
+  return null;
+}
+
+// --- The shop or person ---------------------------------------------------
+
+final _stop =
+    r'(?=\s+(?:on|via|using|ref|refno|txn|upi|avl|avbl|bal|for|dated|from|at|is|has|not)\b|[.,;(]|\s+\d{1,2}[-/]|$)';
+final _payeePatterns = [
+  // YES BANK cards: "@UPI_STATE TRANSPORT CO 14-11-2026"
+  RegExp(r'@UPI_([A-Za-z0-9][A-Za-z0-9_ &.\x27-]{1,40}?)(?=\s+\d{1,2}[-/]|\s+on\b|[.,;]|$)'),
+  RegExp(r'\b(?:at|@)\s+([A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)' + _stop, caseSensitive: false),
+  RegExp(
+    r'\b(?:to|trf to|transferred to|sent to)\s+(?:vpa\s+)?(?!your\b|a/c\b|ac\b|account\b)([A-Za-z0-9][A-Za-z0-9 &.\x27_@-]{1,40}?)' +
+        _stop,
+    caseSensitive: false,
+  ),
+  RegExp(r'\binfo[:\s-]+([A-Za-z0-9][^.;]{1,40}?)(?=[.;]|\s+avl|\s+bal|$)', caseSensitive: false),
+  // ICICI cards: "on 07-Nov-26 on AMAZON."
+  RegExp(r'\bon ([A-Z][A-Z0-9 &.\x27_-]{1,40}?)(?=[.,;]|\s+avl|\s+avbl|$)'),
+  RegExp(
+    r'\bfrom\s+(?!your\b|a/c\b|ac\b|account\b|hdfc|icici|sbi|yes\b)([A-Za-z0-9][A-Za-z0-9 &.\x27_@-]{1,40}?)' + _stop,
+    caseSensitive: false,
+  ),
+];
+final _vpa = RegExp(r'\b([a-z0-9._-]{2,})@([a-z]{2,})\b', caseSensitive: false);
+final _notPayee = RegExp(r'^(atm|upi|your|a/?c|card|bank|rs|inr|the|vpa)$', caseSensitive: false);
+
+String? _payee(String text, SmsKind kind) {
+  for (final pattern in _payeePatterns) {
+    // "from" names who paid in, so it is read only for money in.
+    if (identical(pattern, _payeePatterns.last) && kind == SmsKind.spend) continue;
+    for (final m in pattern.allMatches(text)) {
+      final name = _clean(m[1]!);
+      if (name != null) return name;
+    }
+  }
+  final vpa = _vpa.firstMatch(text);
+  return vpa == null ? null : vpa[0];
+}
+
+String? _clean(String raw) {
+  var name = raw.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  name = name.replaceFirst(RegExp(r'^vpa\s+', caseSensitive: false), '');
+  name = name.replaceFirst(RegExp(r'[\s.-]+$'), '');
+  if (name.length < 2 || _notPayee.hasMatch(name)) return null;
+  // A number alone is a phone number or an account, not a name.
+  if (RegExp(r'^[\d\s*xX]+$').hasMatch(name)) return null;
+  if (RegExp(r'^(a/c|ac|acct|account)\b', caseSensitive: false).hasMatch(name)) return null;
+  return name;
+}
+
+final _personVerb = RegExp(r'\b(sent to|transferred to|trf to|imps to|neft to|paid to)\b', caseSensitive: false);
+
+bool _toPerson(String text, String? payee) {
+  if (payee != null) {
+    final vpa = _vpa.firstMatch(payee);
+    // A UPI id made of a phone number belongs to a person.
+    if (vpa != null && RegExp(r'^\d{10}$').hasMatch(vpa[1]!)) return true;
+  }
+  if (!_personVerb.hasMatch(text)) return false;
+  // A shop name is usually in capitals; a person's is written as a name.
+  return payee != null && RegExp(r'^[A-Z][a-z]+( [A-Z][a-z]+){0,3}$').hasMatch(payee);
+}
+
+// --- The reference --------------------------------------------------------
+
+final _referencePattern = RegExp(
+  r'\b(?:upi\s*)?(?:ref(?:erence)?|refno|rrn|utr|txn\s*id|transaction\s*id)(?:\s*(?:no\.?|number|#))?\s*[:.\-]?\s*([A-Za-z0-9]{6,})\b',
+  caseSensitive: false,
+);
+
+String? _reference(String text) => _referencePattern.firstMatch(text)?[1];

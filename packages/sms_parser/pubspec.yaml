@@ -1,0 +1,11 @@
+name: sms_parser
+description: "Reads Indian bank transaction SMS into the details of one payment. Pure Dart, no Flutter, no network."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.7
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0

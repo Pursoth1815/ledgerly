@@ -1,0 +1,13 @@
+/// The Review Inbox and SMS capture (proposal section 5, mockups
+/// `SmsSetup.dc.html`, `ReviewImport.dc.html` and Today's review stack in
+/// `Main.dc.html`). Public file of the feature.
+///
+/// The Transaction details form belongs to Expenses, so `app/` passes it in
+/// as an [OpenReviewItem] (architecture rule 3).
+library;
+
+export 'presentation/providers/review_providers.dart' show smsCaptureOnProvider;
+export 'presentation/review_inbox_screen.dart' show ReviewInboxScreen;
+export 'presentation/review_parts.dart' show OpenReviewItem;
+export 'presentation/review_stack.dart' show ReviewStack;
+export 'presentation/sms_setup_sheet.dart' show SmsSetupResult, SmsSetupSheet, showSmsSetupSheet;

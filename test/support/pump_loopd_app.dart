@@ -41,6 +41,13 @@ Future<AppDatabase> pumpLoopdApp(
       child: const LoopdApp(),
     ),
   );
+  // Runs before the database closes, even when the test fails part way:
+  // the app is taken down and its pending queries finish, so closing the
+  // database never waits on fake time that no longer moves.
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
   await tester.pumpAndSettle();
   return database;
 }

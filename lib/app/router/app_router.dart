@@ -7,12 +7,14 @@ import '../../design_system/gallery/component_gallery.dart';
 import '../../features/accounts/accounts.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/review/review.dart';
 import '../../features/today/today.dart';
 import '../shell/app_shell.dart';
 import '../shell/app_tab.dart';
 import '../shell/capture_button_visibility.dart';
 import '../shell/more_page.dart';
 import '../shell/open_accounts.dart';
+import '../shell/open_review.dart';
 import '../shell/placeholder_page.dart';
 
 part 'app_router.g.dart';
@@ -38,7 +40,10 @@ GoRouter appRouter(Ref ref) {
                 GoRoute(
                   path: tab.path,
                   builder: (context, state) => switch (tab) {
-                    AppTab.today => TodayScreen(onBackUp: (context) => showBackupSheet(context, startNow: true)),
+                    AppTab.today => TodayScreen(
+                      onBackUp: (context) => showBackupSheet(context, startNow: true),
+                      review: const ReviewStack(onReview: openReviewItem),
+                    ),
                     // The Accounts and Add account sheets write, so they
                     // are passed in here (architecture rule 3).
                     AppTab.money => MoneyScreen(
@@ -52,6 +57,12 @@ GoRouter appRouter(Ref ref) {
               ],
             ),
         ],
+      ),
+      // Phase 3: the Review Inbox, over the tabs.
+      GoRoute(
+        path: RoutePaths.review,
+        builder: (context, state) =>
+            ReviewInboxScreen(onReview: openReviewItem, bankCode: state.uri.queryParameters['bank']),
       ),
       // Phase 1: every shared component on one page. Not in release builds.
       if (!kReleaseMode) GoRoute(path: RoutePaths.gallery, builder: (context, state) => const ComponentGallery()),

@@ -109,6 +109,20 @@ enum JobOutcome {
   failed,
 }
 
+/// Whether Loopd may read SMS (proposal section 5).
+enum SmsAccess {
+  /// Allowed: SMS can be read and new ones are picked up.
+  granted,
+
+  /// Not allowed yet. A build installed from a file is refused the first
+  /// time until "Allow restricted settings" is turned on (ADR 0007).
+  denied,
+
+  /// This build never reads SMS: the store build has no SMS permission
+  /// (ADR 0017), and iOS has no SMS inbox.
+  unavailable,
+}
+
 /// The result of one job run. [detail] holds safe fields only, such as
 /// `step=412/900`, never personal data.
 class JobResult {
@@ -447,6 +461,65 @@ class OpenedBackupInfo {
   }
 }
 
+/// One message from the phone's SMS inbox, from a business sender. Messages
+/// from phone numbers never leave Kotlin.
+class InboxSms {
+  InboxSms({required this.id, required this.address, required this.body, required this.receivedAt});
+
+  /// The inbox's own row id, to read on from where the last read stopped.
+  int id;
+
+  /// The sender, such as `AD-HDFCBK-S`.
+  String address;
+
+  String body;
+
+  /// When it arrived, in milliseconds since 1970 (UTC).
+  int receivedAt;
+
+  List<Object?> _toList() {
+    return <Object?>[id, address, body, receivedAt];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static InboxSms decode(Object result) {
+    result as List<Object?>;
+    return InboxSms(
+      id: result[0]! as int,
+      address: result[1]! as String,
+      body: result[2]! as String,
+      receivedAt: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! InboxSms || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(address, other.address) &&
+        _deepEquals(body, other.body) &&
+        _deepEquals(receivedAt, other.receivedAt);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'InboxSms(id: $id, address: $address, body: $body, receivedAt: $receivedAt)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -457,23 +530,29 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is JobOutcome) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is JobResult) {
+    } else if (value is SmsAccess) {
       buffer.putUint8(130);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupFolderInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is JobResult) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    } else if (value is BackupRequest) {
+    } else if (value is BackupFolderInfo) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is BackupWritten) {
+    } else if (value is BackupRequest) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is FoundBackupInfo) {
+    } else if (value is BackupWritten) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is OpenedBackupInfo) {
+    } else if (value is FoundBackupInfo) {
       buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is OpenedBackupInfo) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is InboxSms) {
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -487,17 +566,22 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : JobOutcome.values[value];
       case 130:
-        return JobResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : SmsAccess.values[value];
       case 131:
-        return BackupFolderInfo.decode(readValue(buffer)!);
+        return JobResult.decode(readValue(buffer)!);
       case 132:
-        return BackupRequest.decode(readValue(buffer)!);
+        return BackupFolderInfo.decode(readValue(buffer)!);
       case 133:
-        return BackupWritten.decode(readValue(buffer)!);
+        return BackupRequest.decode(readValue(buffer)!);
       case 134:
-        return FoundBackupInfo.decode(readValue(buffer)!);
+        return BackupWritten.decode(readValue(buffer)!);
       case 135:
+        return FoundBackupInfo.decode(readValue(buffer)!);
+      case 136:
         return OpenedBackupInfo.decode(readValue(buffer)!);
+      case 137:
+        return InboxSms.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1000,5 +1084,108 @@ class DeviceApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[private]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Reading bank SMS on this phone (proposal section 5, ADR 0007). Only the
+/// personal build declares the SMS permissions.
+class SmsApi {
+  /// Constructor for [SmsApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  SmsApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<SmsAccess> smsAccess() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.SmsApi.smsAccess$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as SmsAccess;
+  }
+
+  /// Asks Android for SMS access and returns the answer. Android may refuse
+  /// without asking, for restricted settings.
+  Future<SmsAccess> requestSmsAccess() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.SmsApi.requestSmsAccess$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as SmsAccess;
+  }
+
+  /// Opens Loopd's page in the phone's Settings, where "Allow restricted
+  /// settings" is.
+  Future<void> openAppInfo() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.SmsApi.openAppInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// How many business messages arrived after [sinceMillis].
+  Future<int> countInbox(int sinceMillis) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.SmsApi.countInbox$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[sinceMillis]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
+
+  /// Up to [limit] business messages that arrived after [sinceMillis], or at
+  /// [sinceMillis] with a row id above [afterId], oldest first.
+  Future<List<InboxSms>> readInbox(int sinceMillis, int afterId, int limit) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.SmsApi.readInbox$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[sinceMillis, afterId, limit]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<InboxSms>();
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../design_system/components/loopd_card.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -21,10 +22,15 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 /// cards arrive with their modules (Phases 3 to 8). With nothing to show it
 /// is all clear.
 class TodayScreen extends ConsumerWidget {
-  const TodayScreen({required this.onBackUp, this.clock = DateTime.now, super.key});
+  const TodayScreen({required this.onBackUp, this.review, this.clock = DateTime.now, super.key});
 
   /// The Backup card opens Backup & restore and starts a backup.
   final OpenBackup onBackUp;
+
+  /// Waiting for confirmation: the detected payments (Phase 3). It belongs
+  /// to the Review Inbox, so `app/` passes it in; Today shows it first,
+  /// while anything waits.
+  final Widget? review;
 
   /// The current time; replaced in tests.
   final DateTime Function() clock;
@@ -39,7 +45,9 @@ class TodayScreen extends ConsumerWidget {
     final backup = backupAsync.value;
     // Nothing until all are read, so All clear never flashes before a card.
     // A backup status that cannot be read shows no nudge.
-    final ready = month != null && (backup != null || backupAsync.hasError);
+    final waiting = ref.watch(pendingInboxItemsProvider);
+    final ready = month != null && (backup != null || backupAsync.hasError) && !waiting.isLoading;
+    final reviewing = ready && review != null && (waiting.value?.isNotEmpty ?? false);
     final spending = ready && SpendingCard.hasSomething(month);
     final backupDue = ready && backup != null && BackupCard.isDue(backup, now);
     return Scaffold(
@@ -81,9 +89,10 @@ class TodayScreen extends ConsumerWidget {
             ),
             const SizedBox(height: LoopdSpace.xl),
             // In the order of proposal section 3.
+            if (reviewing) ...[review!, const SizedBox(height: LoopdSpace.xxl)],
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-            if (ready && !spending && !backupDue) const _AllClear(),
+            if (ready && !reviewing && !spending && !backupDue) const _AllClear(),
           ],
         ),
       ),

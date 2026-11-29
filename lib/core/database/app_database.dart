@@ -5,6 +5,7 @@ import 'app_database.steps.dart';
 import 'migrations/unique_category_looks.dart';
 import 'tables/background.dart';
 import 'tables/backup.dart';
+import 'tables/capture.dart';
 import 'tables/ledger.dart';
 import 'tables/settings.dart';
 
@@ -29,13 +30,16 @@ part 'app_database.g.dart';
     BalanceCheckpoints,
     BackupConfigs,
     BackupRuns,
+    CaptureDrafts,
+    TransactionSources,
+    MerchantMemory,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -99,6 +103,13 @@ class AppDatabase extends _$AppDatabase {
       // Phase 2, part 8b: the day each credit card's bill is due.
       from8To9: (migrator, schema) async {
         await migrator.addColumn(schema.accounts, schema.accounts.billDueDay);
+      },
+      // Phase 3: the capture inbox (ADR 0007).
+      from9To10: (migrator, schema) async {
+        await migrator.createTable(schema.captureDrafts);
+        await migrator.createTable(schema.transactionSources);
+        await migrator.createIndex(schema.transactionSourcesOneRole);
+        await migrator.createTable(schema.merchantMemory);
       },
     ),
     beforeOpen: (details) async {

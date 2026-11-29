@@ -48,7 +48,9 @@ void main() {
     await openMore(tester);
     LoopdSwitch switchFor(String label) =>
         tester.widget<LoopdSwitch>(find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == label));
-    expect(switchFor('SMS detection').onChanged, isNull);
+    // SMS detection works from Phase 3; it starts off.
+    expect(switchFor('SMS detection').onChanged, isNotNull);
+    expect(switchFor('SMS detection').value, isFalse);
     await tester.scrollUntilVisible(find.text('Dark theme'), 200);
     expect(switchFor('Task reminders').onChanged, isNull);
     expect(switchFor('Dark theme').onChanged, isNotNull);

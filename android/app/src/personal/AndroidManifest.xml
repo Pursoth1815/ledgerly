@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- SMS capture (proposal section 5, ADR 0007), personal build only. The
+         store build never has SMS (ADR 0017). A build installed from a file
+         needs "Allow restricted settings" once before Android grants these. -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
+
+    <application>
+        <!-- The fast path: a new SMS starts a scan. Each time Loopd runs it
+             also reads the inbox, because HiOS can freeze Loopd so this never
+             fires (ADR 0007). -->
+        <receiver
+            android:name="com.pursoth.loopd.sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

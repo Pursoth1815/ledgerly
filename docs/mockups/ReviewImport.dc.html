@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Inbox, by bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 2400px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<main style="padding: 20px 20px 60px; display: flex; flex-direction: column; gap: 18px">
+
+<header style="display: flex; flex-direction: column; gap: 14px">
+<a href="Main.dc.html" aria-label="Back to Today" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Review Inbox</h1>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.reviewT}}; color: {{c.review}}; font-size: 12px; font-weight: 800">{{badge}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{c.t2}}">Nothing is saved until you press Looks Good.</p>
+</header>
+
+<div role="tablist" aria-label="Group by" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: {{c.s2}}">
+<button onClick="{{showBank}}" role="tab" aria-selected="{{bankSel}}" style="height: 40px; border-radius: 12px; border: 0; background: {{bankTabBg}}; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 800">By bank</button>
+<button onClick="{{showShop}}" role="tab" aria-selected="{{shopSel}}" style="height: 40px; border-radius: 12px; border: 0; background: {{shopTabBg}}; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 800">By shop</button>
+</div>
+
+<sc-if value="{{isShop}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">Shops with more than one payment. Pick a category once to save them all with it; Loopd remembers it for that shop.</p>
+<sc-for list="{{shops}}" as="sh" hint-placeholder-count="3">
+<section aria-label="{{sh.a11y}}" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 21px; background: {{sh.avatarBg}}; color: {{sh.avatarFg}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{sh.initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">{{sh.name}}</h2>
+<span style="font-size: 12px; color: {{c.t3}}">{{sh.sub}}</span>
+<span style="font-size: 12px; color: {{c.t3}}">{{sh.where}}</span>
+</span>
+<span style="font-size: 15px; font-weight: 800">{{sh.total}}</span>
+</div>
+<sc-if value="{{sh.notPicking}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{sh.pick}}" style="height: 44px; border-radius: 22px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 800">{{sh.pickLabel}}</button>
+</sc-if>
+<sc-if value="{{sh.picking}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">Save all {{sh.count}} as</span><button onClick="{{sh.cancel}}" style="height: 36px; padding: 0 12px; border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">Cancel</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sh.cats}}" as="ct" hint-placeholder-count="6">
+<button onClick="{{ct.choose}}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ct.color}}"></span>{{ct.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{sh.lookNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.review}}">{{sh.lookNote}}</span></sc-if>
+</section>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isBank}}" hint-placeholder-val="{{ true }}">
+<div role="tablist" aria-label="Filter by bank" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chips}}" as="ch" hint-placeholder-count="8">
+<button onClick="{{ch.pick}}" role="tab" aria-selected="{{ch.selected}}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: {{ch.border}}; background: {{ch.bg}}; color: {{ch.fg}}; font-family: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px">
+<sc-if value="{{ch.dot}}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ch.dot}}"></span></sc-if>
+{{ch.label}}<span style="font-weight: 800; opacity: 0.75">{{ch.n}}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 48px 20px; border-radius: 24px; border: 1.5px dashed {{c.line}}; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<span style="font-size: 17px; font-weight: 800">All caught up</span>
+<span style="font-size: 13px; color: {{c.t3}}">New payments from SMS will wait here.</span>
+</div>
+</sc-if>
+
+<sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
+<section aria-label="{{sec.a11y}}" style="display: flex; flex-direction: column; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: {{sec.headBg}}">
+<span aria-hidden="true" style="position: relative; width: 46px; height: 30px; flex-shrink: 0; border-radius: 7px; background: {{sec.color}}">
+<span style="position: absolute; left: 6px; top: 7px; width: 10px; height: 8px; border-radius: 2px; background: #FCD34D"></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">{{sec.name}}</h2>
+<span style="font-size: 12px; color: {{c.t3}}">{{sec.sub}}</span>
+</span>
+<sc-if value="{{sec.look}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="{{sec.look}}" style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 4px; background: {{c.review}}"></span></sc-if>
+</div>
+<sc-if value="{{sec.allLabel}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 16px 14px; background: {{sec.headBg}}">
+<button onClick="{{sec.all}}" style="width: 100%; height: 44px; border-radius: 22px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px">{{sec.allLabel}}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"></path></svg></button>
+</div>
+</sc-if>
+<sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 16px; border-top: 1px solid {{c.line}}">
+<a href="ReviewDetail.dc.html" aria-label="{{r.a11y}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 19px; background: {{r.avatarBg}}; color: {{r.avatarFg}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">{{r.initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.title}}</span><span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{r.amount}}</span></span>
+<span style="font-size: 12px; color: {{r.subColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.sub}}</span>
+</span>
+</a>
+<sc-if value="{{r.ready}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{r.confirm}}" aria-label="Looks Good, {{r.title}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{r.look}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{r.remove}}" aria-label="Delete {{r.title}} from the inbox" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 18px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+</button>
+<a href="ReviewDetail.dc.html" style="height: 36px; flex-shrink: 0; padding: 0 14px; border-radius: 18px; background: {{c.review}}; color: {{c.onAccent}}; display: flex; align-items: center; font-size: 13px; font-weight: 800; text-decoration: none">Review</a>
+</sc-if>
+<sc-if value="{{r.notSpending}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{r.dismiss}}" style="height: 36px; flex-shrink: 0; padding: 0 12px; border-radius: 18px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">Dismiss</button>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{sec.more}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{sec.showAll}}" style="min-height: 48px; border: 0; border-top: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">{{sec.more}}</button>
+</sc-if>
+</section>
+</sc-for>
+</sc-if>
+</main>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 18px; background: {{c.btn}}; color: {{c.btnT}}">
+<span style="flex: 1; font-size: 14px; font-weight: 700">{{toast}}</span>
+<button onClick="{{undo}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: transparent; color: {{c.btnT}}; font-family: inherit; font-size: 14px; font-weight: 800; text-decoration: underline">Undo</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"bank":{"editor":"enum","options":["all","yes","fed","hdfc","icici","rbl","sbi","indian"],"default":"all"},"view":{"editor":"enum","options":["bank","shop"],"default":"bank"},"$preview":{"width":390,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { bank: (props && props.bank) || 'all', view: (props && props.view) || 'bank', picking: null, gone: {}, toast: null, last: null };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',lend:'#A14A06',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',redT:'#FBE3E3',onAccent:'#FFFFFF'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',lend:'#FBBF24',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',redT:'rgba(255,123,123,0.16)',onAccent:'#0D0F14'};
+  }
+  rupees(n) {
+    return '₹' + n.toLocaleString('en-IN');
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = this.state || {};
+    const gone = s.gone || {};
+    const K = { food: ['Food', '#FF8A4C'], snacks: ['Snacks', '#F472B6'], groceries: ['Groceries', '#EAB308'], travel: ['Travel', '#60A5FA'], shopping: ['Shopping', '#A78BFA'], bills: ['Bills', '#22D3EE'], fuel: ['Fuel', '#F97316'], subs: ['Subscriptions', '#A3E635'], invest: ['Investments', '#2DD4BF'], misc: ['Misc', '#94A3B8'] };
+    // Made-up November import: 48 payments, 41 ready, 5 to check, 2 not spending.
+    // Row: [title, category, day, amount, account, kind, note]; kind: '' ready, 'look', 'not'.
+    const banks = [
+      { id: 'yes', name: 'YES BANK', short: 'YES', color: '#1D4ED8', rows: [
+        ['CARD ••9021', '', 11, 1499, '', 'look', 'Card ••9021 isn’t saved · add it?'],
+        ['STATE TRANSPORT CO', 'travel', 14, 705, 'Kiwi'], ['UBER', 'travel', 15, 350, 'Kiwi'], ['ZOMATO', 'food', 13, 1180, 'Kiwi'],
+        ['DECATHLON', 'shopping', 12, 2250, 'Kiwi'], ['BIG BASKET', 'groceries', 10, 1160, 'Kiwi'], ['INDIAN OIL', 'fuel', 9, 1800, 'Kiwi'],
+        ['SARAVANA STORES', 'shopping', 8, 640, 'Kiwi'], ['ELECTRICITY BOARD', 'bills', 5, 3120, 'Kiwi'], ['A2B SWEETS', 'snacks', 7, 310, 'Kiwi'],
+        ['METRO RAIL', 'travel', 6, 160, 'Kiwi'], ['MEDPLUS', 'shopping', 4, 455, 'Kiwi'], ['RAPIDO', 'travel', 3, 128, 'Kiwi'],
+        ['NILGIRIS', 'groceries', 2, 870, 'Kiwi'], ['AIRTEL', 'bills', 2, 599, 'Kiwi'], ['SATHYA D', 'misc', 1, 310, 'Kiwi']
+      ] },
+      { id: 'fed', name: 'Federal Bank', short: 'Federal', color: '#A16207', rows: [
+        ['Sent to Arun', '', 14, 2000, '', 'look', 'Sent to a person · loan or expense?'],
+        ['Sent to Priya', '', 9, 500, '', 'look', 'Sent to a person · loan or expense?'],
+        ['MALABAR CORN', 'snacks', 13, 62, 'Primary'], ['SATHYA D', 'misc', 15, 120, 'Primary'], ['FRUIT SHOP', 'groceries', 12, 85, 'Primary'],
+        ['PARKING', 'travel', 11, 30, 'Primary'], ['SATHYA D', 'misc', 10, 240, 'Primary'], ['XEROX SHOP', 'shopping', 8, 40, 'Primary'],
+        ['FLOWER STALL', 'shopping', 6, 50, 'Primary'], ['SATHYA D', 'misc', 5, 180, 'Primary'], ['AUTO', 'travel', 3, 90, 'Primary'], ['MILK BOOTH', 'groceries', 1, 56, 'Primary']
+      ] },
+      { id: 'hdfc', name: 'HDFC Bank', short: 'HDFC', color: '#1E3A8A', rows: [
+        ['PAYU MERCHANT', '', 12, 899, '', 'look', 'UPI or card? The SMS doesn’t say'],
+        ['ATM withdrawal', '', 12, 2000, '', 'not', 'Savings ••8124 · not spending'],
+        ['SWIGGY', 'food', 11, 1250, 'Swiggy card'], ['SWIGGY INSTAMART', 'groceries', 9, 640, 'Swiggy card'], ['SWIGGY', 'food', 4, 420, 'Swiggy card'],
+        ['MORE SUPERMARKET', 'groceries', 4, 990, 'Savings · UPI'], ['STATIONERY', 'shopping', 10, 318, 'Savings · UPI'], ['BUS TICKETS', 'travel', 6, 1042, 'Savings · UPI']
+      ] },
+      { id: 'icici', name: 'ICICI Bank', short: 'ICICI', color: '#9A3412', rows: [
+        ['AMAZON PAY', '', 12, 1299, '', 'look', 'UPI or card? The SMS doesn’t say'],
+        ['Salary credited', '', 1, 52000, '', 'not', 'Salary ••5520 · money in, not spending'],
+        ['AMAZON', 'shopping', 7, 1299, 'Amazon Pay card'], ['TATA POWER', 'bills', 5, 1450, 'Amazon Pay card'], ['AMAZON', 'shopping', 2, 349, 'Amazon Pay card']
+      ] },
+      { id: 'rbl', name: 'RBL Bank', short: 'RBL', color: '#7C2D12', rows: [
+        ['NETFLIX', 'subs', 5, 649, 'RBL card'], ['BOOKMYSHOW', 'shopping', 8, 520, 'RBL card'], ['MYNTRA', 'shopping', 3, 883, 'RBL card']
+      ] },
+      { id: 'sbi', name: 'SBI Card', short: 'SBI', color: '#155E75', rows: [
+        ['YOUTUBE PREMIUM', 'subs', 4, 299, 'SBI card'], ['GOOGLE PLAY', 'subs', 2, 130, 'SBI card']
+      ] },
+      { id: 'indian', name: 'Indian Bank', short: 'Indian', color: '#0F766E', rows: [
+        ['MUTUAL FUND SIP', 'invest', 5, 2000, 'Auto-pay · UPI'], ['INSURANCE PREMIUM', 'bills', 10, 1250, 'Auto-pay · UPI']
+      ] }
+    ];
+    const order = { look: 0, not: 1, '': 2 };
+    const live = banks.map((b) => {
+      const rows = b.rows.map((r, i) => ({ key: b.id + i, title: r[0], cat: r[1], day: r[2], amt: r[3], acct: r[4], kind: r[5] || '', note: r[6] || '' }))
+        .filter((r) => !gone[r.key])
+        .sort((x, y) => (order[x.kind] - order[y.kind]) || (y.day - x.day));
+      return { ...b, live: rows };
+    });
+    const finish = (key, text) => this.setState({ gone: { ...gone, [key]: true }, toast: text, last: [key] });
+    const finishAll = (keys, text) => {
+      const g = { ...gone };
+      keys.forEach((k) => { g[k] = true; });
+      this.setState({ gone: g, toast: text, last: keys });
+    };
+    const left = live.reduce((a, b) => a + b.live.length, 0);
+    const pick = s.bank;
+    const view = s.view || 'bank';
+    // By shop (owner, 29 Nov 2026): the same shop paid more than once, to
+    // categorise all its ready payments with one pick.
+    const byShop = {};
+    live.forEach((b) => b.live.forEach((r) => {
+      if (r.kind !== '') return;
+      (byShop[r.title] = byShop[r.title] || { rows: [], banks: {} }).rows.push(r);
+      byShop[r.title].banks[b.name] = true;
+    }));
+    const looksByShop = {};
+    live.forEach((b) => b.live.forEach((r) => { if (r.kind === 'look') looksByShop[r.title] = (looksByShop[r.title] || 0) + 1; }));
+    const pickCats = ['food', 'snacks', 'groceries', 'travel', 'shopping', 'bills'];
+    const shops = Object.keys(byShop).filter((name) => byShop[name].rows.length >= 2)
+      .sort((a, b) => byShop[b].rows.length - byShop[a].rows.length)
+      .map((name) => {
+        const rows = byShop[name].rows;
+        const total = rows.reduce((a, r) => a + r.amt, 0);
+        const cat = rows.every((r) => r.cat === rows[0].cat) ? K[rows[0].cat] : null;
+        const days = rows.map((r) => r.day);
+        return {
+          name, count: String(rows.length), total: this.rupees(total), initial: name.charAt(0),
+          sub: rows.length + ' payments · ' + Math.min(...days) + '–' + Math.max(...days) + ' Nov · ' + (cat ? cat[0] : 'mixed'),
+          where: Object.keys(byShop[name].banks).join(' · '),
+          avatarBg: cat ? cat[1] : c.s2, avatarFg: cat ? '#0D0F14' : c.t2,
+          picking: s.picking === name, notPicking: s.picking !== name,
+          pickLabel: 'Pick category for all ' + rows.length,
+          pick: () => this.setState({ picking: name }),
+          cancel: () => this.setState({ picking: null }),
+          lookNote: looksByShop[name] ? looksByShop[name] + ' more from this shop need a look' : '',
+          cats: pickCats.map((k) => ({
+            name: K[k][0], color: K[k][1],
+            choose: () => {
+              const g = { ...gone };
+              rows.forEach((r) => { g[r.key] = true; });
+              this.setState({ gone: g, picking: null, toast: 'Saved ' + rows.length + ' · ' + K[k][0] + ' · ' + this.rupees(total), last: rows.map((r) => r.key) });
+            }
+          })),
+          a11y: name + ', ' + rows.length + ' payments'
+        };
+      });
+    const chips = [{ id: 'all', label: 'All', n: String(left), dot: '' }]
+      .concat(live.filter((b) => b.live.length).map((b) => ({ id: b.id, label: b.short, n: String(b.live.length), dot: b.color })))
+      .map((ch) => {
+        const on = pick === ch.id;
+        return { ...ch, selected: on ? 'true' : 'false', border: on ? '1.5px solid ' + c.t1 : '1px solid ' + c.line, bg: on ? c.t1 : 'transparent', fg: on ? c.bg : c.t1, pick: () => this.setState({ bank: ch.id }) };
+      });
+    const shown = live.filter((b) => b.live.length && (pick === 'all' || pick === b.id));
+    const sections = shown.map((b) => {
+      const looks = b.live.filter((r) => r.kind === 'look').length;
+      const readyRows = b.live.filter((r) => r.kind === '');
+      const spend = b.live.filter((r) => r.kind !== 'not').reduce((a, r) => a + r.amt, 0);
+      const limit = pick === 'all' ? 3 : 99;
+      const rows = b.live.slice(0, limit).map((r) => {
+        const k = K[r.cat];
+        const isLook = r.kind === 'look', isNot = r.kind === 'not';
+        const person = r.title.indexOf('Sent to') === 0;
+        return {
+          title: r.title,
+          initial: isNot ? '₹' : (person ? r.title.charAt(8) : r.title.charAt(0)),
+          amount: r.amt ? this.rupees(r.amt) : '—',
+          sub: isLook || isNot ? r.note : r.day + ' Nov · ' + k[0] + ' · ' + r.acct,
+          subColor: isLook ? c.review : c.t3,
+          avatarBg: person ? c.lend : (k ? k[1] : c.s2),
+          avatarFg: person ? c.onAccent : (k ? '#0D0F14' : c.t2),
+          ready: !isLook && !isNot, look: isLook, notSpending: isNot,
+          a11y: r.title + ', ' + (r.amt ? this.rupees(r.amt) : '') + (isLook ? ', needs your review' : '') + '. Open details',
+          confirm: () => finish(r.key, 'Saved · ' + this.rupees(r.amt)),
+          dismiss: () => finish(r.key, 'Dismissed · not spending'),
+          remove: () => finish(r.key, 'Deleted from inbox')
+        };
+      });
+      const n = b.live.length;
+      return {
+        name: b.name, color: b.color, rows,
+        headBg: c.s1,
+        sub: n + (n === 1 ? ' payment' : ' payments') + ' · ' + this.rupees(spend),
+        look: looks ? looks + ' to check' : '',
+        more: n > limit ? 'Show all ' + n + ' from ' + b.name : '',
+        showAll: () => this.setState({ bank: b.id }),
+        // One tap for every ready one of this bank (owner, 29 Nov 2026).
+        allLabel: readyRows.length >= 2 ? 'Looks Good all ' + readyRows.length : '',
+        all: () => finishAll(readyRows.map((r) => r.key), 'Saved ' + readyRows.length + ' · ' + this.rupees(readyRows.reduce((a, r) => a + r.amt, 0))),
+        a11y: b.name + ', ' + n + ' payments'
+      };
+    });
+    return {
+      c, chips, sections, shops,
+      isBank: view === 'bank', isShop: view === 'shop',
+      bankSel: view === 'bank' ? 'true' : 'false', shopSel: view === 'shop' ? 'true' : 'false',
+      bankTabBg: view === 'bank' ? c.s1 : 'transparent', shopTabBg: view === 'shop' ? c.s1 : 'transparent',
+      showBank: () => this.setState({ view: 'bank' }),
+      showShop: () => this.setState({ view: 'shop', picking: null }),
+      badge: left ? left + ' New' : 'Done',
+      empty: left === 0,
+      hasToast: !!s.toast,
+      toast: s.toast || '',
+      undo: () => {
+        if (!s.last) return;
+        const g = { ...gone };
+        s.last.forEach((k) => { delete g[k]; });
+        this.setState({ gone: g, toast: null, last: null });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

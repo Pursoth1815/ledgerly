@@ -8,7 +8,7 @@ The app is called **Loopd**. It is an Android-first, fully offline personal app 
 
 | File | What it holds |
 | --- | --- |
-| `Personal App — Product Proposal & Phased Roadmap.md` | The approved plan: modules, architecture, the 13 phases |
+| `Personal App — Product Proposal & Phased Roadmap.md` | The approved plan: modules, architecture, the 14 phases (Phase 13, investments, added 29 Nov 2026) |
 | `proposal-status.md` | Confirmed decisions and the open points still waiting on the owner |
 | `TO-DO.md` | Postponed features, and removed features that must not come back |
 

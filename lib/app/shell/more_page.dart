@@ -15,8 +15,10 @@ import '../../design_system/loopd_typography.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/review/review.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
+import 'open_review.dart';
 
 /// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
 /// Screen time tiles, then settings in four groups. Rows show which phase
@@ -95,9 +97,22 @@ class MorePage extends ConsumerWidget {
                     hint: 'Turns bank messages into cards to confirm',
                     dot: c.review,
                     tint: c.reviewTint,
-                    value: false,
+                    value: ref.watch(smsCaptureOnProvider).value ?? false,
                     activeColor: c.review,
-                    onChanged: null,
+                    onChanged: (on) async {
+                      final capture = ref.read(smsCaptureOnProvider.notifier);
+                      if (!on) {
+                        await capture.turnOff();
+                        if (context.mounted) showLoopdToast(context, 'SMS detection is off');
+                        return;
+                      }
+                      // Set up once; after that it carries on from where it stopped.
+                      if (await capture.turnOnAgain()) {
+                        if (context.mounted) showLoopdToast(context, 'SMS detection is on');
+                        return;
+                      }
+                      if (context.mounted) await openSmsSetup(context);
+                    },
                   ),
               ],
             ),

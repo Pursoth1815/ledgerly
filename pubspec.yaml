@@ -17,6 +17,9 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
+  # Our own pure Dart SMS reader (proposal section 5, Phase 3).
+  sms_parser:
+    path: packages/sms_parser
   sqlite3: ^3.9.1
 
 dev_dependencies:

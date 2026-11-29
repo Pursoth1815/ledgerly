@@ -7,6 +7,8 @@ import com.pursoth.loopd.bridge.BackgroundHostApi
 import com.pursoth.loopd.bridge.HeadlessBackgroundHostApi
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
+import com.pursoth.loopd.bridge.SmsApi
+import com.pursoth.loopd.bridge.SmsApiImpl
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -90,6 +92,8 @@ class HeadlessEngineHost(
         ready = CompletableDeferred()
         KeyStoreApi.setUp(messenger, KeyStoreApiImpl.shared(context))
         BackgroundHostApi.setUp(messenger, HeadlessBackgroundHostApi(this))
+        // The SMS scan job reads the inbox (ADR 0007).
+        SmsApi.setUp(messenger, SmsApiImpl.shared(context))
         connection = EngineConnection("headless", messenger)
         engine = flutter
         flutter.dartExecutor.executeDartEntrypoint(

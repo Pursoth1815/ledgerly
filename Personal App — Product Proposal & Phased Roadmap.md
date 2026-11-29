@@ -15,7 +15,7 @@ This is revision 3.3 of the proposal. It keeps revision 2's scope, folds in ever
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
-- **Plan.** Thirteen phases. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 83, Android v1.0 at day 96, widgets and the floating bubble last at day 103. There are no deadlines; the days only size the work.
+- **Plan.** Fourteen phases, the last one (investments) added on 29 November 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 83, Android v1.0 at day 96, widgets and the floating bubble last at day 103. There are no deadlines; the days only size the work.
 - **Postponed.** Multi-device sync and nine other ideas are listed in TO-DO.md and have no time in the roadmap.
 - **Architecture.** Feature-first Flutter with Riverpod and go_router, a double-entry ledger in Drift on SQLCipher, Tink encryption with Keystore-protected keys, Kotlin in the app's own Android project, and a resumable encrypted backup (section 13).
 - **From you.** Open points in section 19: the text tools and the architecture choices still pending.
@@ -952,7 +952,7 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 
 ## 15. Phased roadmap
 
-Thirteen phases: the architecture and project structure first, core modules next, optional enhancements after them, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
+Fourteen phases: the architecture and project structure first, core modules next, optional enhancements after them, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
 
 [embedded content: Roadmap · 13 phases, 4 release gates
 
@@ -1132,7 +1132,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A full regression checklist, a 24-hour battery check with detection switched on, and a restore drill of a real backup into a second install (an emulator, or the store flavour once it has its own application id) |
 | Needs an iPhone | Nothing new. The README states that iOS is Not Yet Verified |
 
-### Phase 12: Home-screen widgets and floating bubble (7 days), final phase
+### Phase 12: Home-screen widgets and floating bubble (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1142,6 +1142,18 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Overlay is a restricted setting for sideloaded apps. The bubble's service shows a permanent notification and some manufacturers stop it. Widgets cannot contain a text field |
 | Tested on Android | Everything |
 | Needs an iPhone | Widgets are Coming Soon. A bubble is not possible on iOS |
+
+### Phase 13: Investments (to be sized), added by you on 29 November 2026
+
+| Item | Detail |
+| --- | --- |
+| Objective | Keep investments apart from spending, in a section of their own |
+| Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
+| Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
+| Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
+| Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd does not have. Fund houses and brokers word their messages differently, so each needs a template |
+| Tested on Android | A replay over your own investment messages |
+| Needs an iPhone | Only the paste path, as for SMS. Not Yet Verified |
 
 ## 16. Effort and milestones
 
@@ -1277,6 +1289,8 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026).
 
 ### Still open
+
+- [ ] **Investments (Phase 13, added 29 Nov 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
 
 - [ ] **Text tools** in section 10 (tidy spacing, sort lines, count words, pull out amounts) have no screen in the mockups. Should they be commands typed in the capture line, or be dropped?
   If you say nothing: commands in the capture line, built in Phase 9.

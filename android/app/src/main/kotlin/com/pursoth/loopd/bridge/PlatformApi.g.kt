@@ -222,6 +222,30 @@ enum class JobOutcome(val raw: Int) {
   }
 }
 
+/** Whether Loopd may read SMS (proposal section 5). */
+enum class SmsAccess(val raw: Int) {
+  /** Allowed: SMS can be read and new ones are picked up. */
+  GRANTED(0),
+  /**
+   * Not allowed yet. A build installed from a file is refused the first
+   * time until "Allow restricted settings" is turned on (ADR 0007).
+   */
+  DENIED(1),
+  /**
+   * This build never reads SMS: the store build has no SMS permission
+   * (ADR 0017), and iOS has no SMS inbox.
+   */
+  UNAVAILABLE(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): SmsAccess? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /**
  * The result of one job run. [detail] holds safe fields only, such as
  * `step=412/900`, never personal data.
@@ -541,6 +565,63 @@ data class OpenedBackupInfo (
     return "OpenedBackupInfo(runId=$runId, createdAt=$createdAt, appVersion=$appVersion, schemaVersion=$schemaVersion, parts=$parts)"
   }
 }
+
+/**
+ * One message from the phone's SMS inbox, from a business sender. Messages
+ * from phone numbers never leave Kotlin.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class InboxSms (
+  /** The inbox's own row id, to read on from where the last read stopped. */
+  val id: Long,
+  /** The sender, such as `AD-HDFCBK-S`. */
+  val address: String,
+  val body: String,
+  /** When it arrived, in milliseconds since 1970 (UTC). */
+  val receivedAt: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): InboxSms {
+      val id = pigeonVar_list[0] as Long
+      val address = pigeonVar_list[1] as String
+      val body = pigeonVar_list[2] as String
+      val receivedAt = pigeonVar_list[3] as Long
+      return InboxSms(id, address, body, receivedAt)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      address,
+      body,
+      receivedAt,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as InboxSms
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.address, other.address) && PlatformApiPigeonUtils.deepEquals(this.body, other.body) && PlatformApiPigeonUtils.deepEquals(this.receivedAt, other.receivedAt)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.id)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.address)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.body)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.receivedAt)
+    return result
+  }
+  override fun toString(): String {
+    return "InboxSms(id=$id, address=$address, body=$body, receivedAt=$receivedAt)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -550,33 +631,43 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       130.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          JobResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          SmsAccess.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupFolderInfo.fromList(it)
+          JobResult.fromList(it)
         }
       }
       132.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupRequest.fromList(it)
+          BackupFolderInfo.fromList(it)
         }
       }
       133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupWritten.fromList(it)
+          BackupRequest.fromList(it)
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FoundBackupInfo.fromList(it)
+          BackupWritten.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          FoundBackupInfo.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           OpenedBackupInfo.fromList(it)
+        }
+      }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          InboxSms.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -588,28 +679,36 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.raw.toLong())
       }
-      is JobResult -> {
+      is SmsAccess -> {
         stream.write(130)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupFolderInfo -> {
+      is JobResult -> {
         stream.write(131)
         writeValue(stream, value.toList())
       }
-      is BackupRequest -> {
+      is BackupFolderInfo -> {
         stream.write(132)
         writeValue(stream, value.toList())
       }
-      is BackupWritten -> {
+      is BackupRequest -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is FoundBackupInfo -> {
+      is BackupWritten -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is OpenedBackupInfo -> {
+      is FoundBackupInfo -> {
         stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is OpenedBackupInfo -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is InboxSms -> {
+        stream.write(137)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1239,6 +1338,129 @@ interface DeviceApi {
             val wrapped: List<Any?> = try {
               api.setPrivateWindow(privateArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Reading bank SMS on this phone (proposal section 5, ADR 0007). Only the
+ * personal build declares the SMS permissions.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface SmsApi {
+  fun smsAccess(): SmsAccess
+  /**
+   * Asks Android for SMS access and returns the answer. Android may refuse
+   * without asking, for restricted settings.
+   */
+  suspend fun requestSmsAccess(): SmsAccess
+  /**
+   * Opens Loopd's page in the phone's Settings, where "Allow restricted
+   * settings" is.
+   */
+  fun openAppInfo()
+  /** How many business messages arrived after [sinceMillis]. */
+  fun countInbox(sinceMillis: Long): Long
+  /**
+   * Up to [limit] business messages that arrived after [sinceMillis], or at
+   * [sinceMillis] with a row id above [afterId], oldest first.
+   */
+  fun readInbox(sinceMillis: Long, afterId: Long, limit: Long): List<InboxSms>
+
+  companion object {
+    /** The codec used by SmsApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `SmsApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: SmsApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      val taskQueue = binaryMessenger.makeBackgroundTaskQueue()
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.SmsApi.smsAccess$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.smsAccess())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.SmsApi.requestSmsAccess$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestSmsAccess())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.SmsApi.openAppInfo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openAppInfo()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.SmsApi.countInbox$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val sinceMillisArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.countInbox(sinceMillisArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.SmsApi.readInbox$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val sinceMillisArg = args[0] as Long
+            val afterIdArg = args[1] as Long
+            val limitArg = args[2] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.readInbox(sinceMillisArg, afterIdArg, limitArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

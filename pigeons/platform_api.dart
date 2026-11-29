@@ -243,3 +243,58 @@ abstract class DeviceApi {
   /// true (owner, 21 Nov 2026: only while App lock is on).
   void setPrivateWindow(bool private);
 }
+
+/// Whether Loopd may read SMS (proposal section 5).
+enum SmsAccess {
+  /// Allowed: SMS can be read and new ones are picked up.
+  granted,
+
+  /// Not allowed yet. A build installed from a file is refused the first
+  /// time until "Allow restricted settings" is turned on (ADR 0007).
+  denied,
+
+  /// This build never reads SMS: the store build has no SMS permission
+  /// (ADR 0017), and iOS has no SMS inbox.
+  unavailable,
+}
+
+/// One message from the phone's SMS inbox, from a business sender. Messages
+/// from phone numbers never leave Kotlin.
+class InboxSms {
+  InboxSms({required this.id, required this.address, required this.body, required this.receivedAt});
+
+  /// The inbox's own row id, to read on from where the last read stopped.
+  int id;
+
+  /// The sender, such as `AD-HDFCBK-S`.
+  String address;
+  String body;
+
+  /// When it arrived, in milliseconds since 1970 (UTC).
+  int receivedAt;
+}
+
+/// Reading bank SMS on this phone (proposal section 5, ADR 0007). Only the
+/// personal build declares the SMS permissions.
+@HostApi()
+abstract class SmsApi {
+  SmsAccess smsAccess();
+
+  /// Asks Android for SMS access and returns the answer. Android may refuse
+  /// without asking, for restricted settings.
+  @async
+  SmsAccess requestSmsAccess();
+
+  /// Opens Loopd's page in the phone's Settings, where "Allow restricted
+  /// settings" is.
+  void openAppInfo();
+
+  /// How many business messages arrived after [sinceMillis].
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  int countInbox(int sinceMillis);
+
+  /// Up to [limit] business messages that arrived after [sinceMillis], or at
+  /// [sinceMillis] with a row id above [afterId], oldest first.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  List<InboxSms> readInbox(int sinceMillis, int afterId, int limit);
+}

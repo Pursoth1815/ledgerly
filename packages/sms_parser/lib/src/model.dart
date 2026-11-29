@@ -1,0 +1,84 @@
+/// What a bank SMS says happened.
+enum SmsKind {
+  /// Money spent: a card purchase, a UPI payment, a debit card swipe, an
+  /// auto-debit. The only kind that can become an expense.
+  spend,
+
+  /// Money received, such as salary or a refund. Loopd records spending
+  /// only, so this is shown to dismiss (owner, 23 Nov 2026).
+  moneyIn,
+
+  /// Cash taken out at an ATM. Not spending.
+  atm,
+
+  /// A credit card bill paid, from either side: the bank's debit or the
+  /// card's "payment received". Not spending.
+  cardPayment,
+}
+
+/// How a payment was made, as far as the message says (proposal section 5,
+/// step 5).
+enum SmsMethod {
+  /// A credit card, even when it was paid through a UPI QR code.
+  card,
+
+  /// From a bank account: UPI, a debit card, net banking or an auto-debit
+  /// (owner, 17 Nov 2026: these all count as UPI).
+  upi,
+
+  /// The message does not say.
+  unknown,
+}
+
+/// The details read from one transaction SMS. Amounts are in paise.
+class ParsedSms {
+  const ParsedSms({
+    required this.senderCode,
+    required this.kind,
+    required this.amountPaise,
+    required this.method,
+    required this.occurredAt,
+    required this.dateFromMessage,
+    this.channel,
+    this.last4,
+    this.payee,
+    this.toPerson = false,
+    this.reference,
+  });
+
+  /// The six-letter sender code, such as `YESBNK`.
+  final String senderCode;
+  final SmsKind kind;
+  final int amountPaise;
+  final SmsMethod method;
+
+  /// `upi_qr` for a credit card paid by scanning a UPI code; `debit_card`,
+  /// `auto_debit` or `net_banking` for a bank account paid that way (all
+  /// counted as UPI); otherwise null.
+  final String? channel;
+
+  /// The last four digits of the account or card, when the message has them.
+  final String? last4;
+
+  /// The shop or person, as the message writes it.
+  final String? payee;
+
+  /// True when the money went to a person, which may be a loan
+  /// (proposal section 5, edge cases).
+  final bool toPerson;
+
+  /// When it happened: the time written in the message, or when the message
+  /// arrived if it has none.
+  final DateTime occurredAt;
+
+  /// Whether [occurredAt] was read from the message.
+  final bool dateFromMessage;
+
+  /// The bank's reference number, used to spot the same payment twice.
+  final String? reference;
+
+  @override
+  String toString() =>
+      'ParsedSms($senderCode ${kind.name} $amountPaise ${method.name}'
+      '${channel == null ? '' : ' $channel'} last4=$last4 payee=$payee person=$toPerson)';
+}

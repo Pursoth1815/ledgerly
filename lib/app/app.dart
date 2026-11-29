@@ -5,6 +5,7 @@ import '../core/settings/theme_setting.dart';
 import '../design_system/loopd_theme.dart';
 import '../features/app_lock/app_lock.dart';
 import 'router/app_router.dart';
+import 'sms_auto_scan.dart';
 
 /// The root widget: Loopd's own themes, dark and light (proposal section 18),
 /// and the theme the owner chose.
@@ -22,6 +23,7 @@ class LoopdApp extends ConsumerWidget {
     themeAnimationDuration: Duration.zero,
     routerConfig: ref.watch(appRouterProvider),
     // App lock covers everything, sheets and toasts included.
-    builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
+    // New SMS are read on every start and every return (ADR 0007).
+    builder: (context, child) => AppLockGate(child: SmsAutoScan(child: child ?? const SizedBox.shrink())),
   );
 }

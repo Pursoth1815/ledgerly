@@ -100,6 +100,10 @@ enum LedgerFailure {
   /// The transaction or account does not exist.
   notFound('not_found'),
 
+  /// A transaction with this id already exists, such as a detected payment
+  /// confirmed twice (ADR 0007).
+  alreadyRecorded('already_recorded'),
+
   /// New money cannot be recorded against a removed account.
   accountRemoved('account_removed'),
 

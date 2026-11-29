@@ -7,6 +7,10 @@ abstract final class RoutePaths {
   static const planner = '/planner';
   static const more = '/more';
 
+  /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
+  /// opens it on one bank.
+  static const review = '/review';
+
   /// The component gallery; debug and profile builds only.
   static const gallery = '/gallery';
 }

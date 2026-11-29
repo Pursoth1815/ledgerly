@@ -887,6 +887,132 @@
       "title": "A12 · Delete an expense with refunds (light)",
       "x": 7990,
       "y": 2560
+    },
+    "SmsSetup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S1 · SMS setup: allow",
+      "x": 23500,
+      "y": 0
+    },
+    "SmsSetupLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S1 · SMS setup: allow (light)",
+      "x": 23500,
+      "y": 2560
+    },
+    "SmsSetupBlocked.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S2 · SMS setup: restricted settings",
+      "x": 23970,
+      "y": 0
+    },
+    "SmsSetupBlockedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S2 · SMS setup: restricted settings (light)",
+      "x": 23970,
+      "y": 2560
+    },
+    "SmsSetupImport.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S3 · SMS setup: bring in payments",
+      "x": 24440,
+      "y": 0
+    },
+    "SmsSetupImportLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S3 · SMS setup: bring in payments (light)",
+      "x": 24440,
+      "y": 2560
+    },
+    "SmsSetupDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4a · SMS setup: payments found, tiles",
+      "x": 24910,
+      "y": 0
+    },
+    "SmsSetupDoneLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4a · SMS setup: payments found, tiles (light)",
+      "x": 24910,
+      "y": 2560
+    },
+    "SmsSetupDoneBanks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4b · SMS setup: payments found, by bank",
+      "x": 25380,
+      "y": 0
+    },
+    "SmsSetupDoneBanksLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4b · SMS setup: payments found, by bank (light)",
+      "x": 25380,
+      "y": 2560
+    },
+    "ReviewImport.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S5 · Review Inbox after import, by bank",
+      "x": 25850,
+      "y": 0
+    },
+    "ReviewImportLight.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S5 · Review Inbox after import, by bank (light)",
+      "x": 25850,
+      "y": 2560
+    },
+    "ReviewImportShop.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S6 · Review Inbox, by shop",
+      "x": 26320,
+      "y": 0
+    },
+    "ReviewImportShopLight.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S6 · Review Inbox, by shop (light)",
+      "x": 26320,
+      "y": 2560
     }
   },
   "createdOnFiles": {
@@ -913,6 +1039,13 @@
       "w": 240,
       "x": 0,
       "y": 2280
+    },
+    "phase3Title": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Phase 3 · SMS capture",
+      "x": 23500,
+      "y": -280
     }
   },
   "order": [
@@ -1015,7 +1148,21 @@
     "EntryRefundEdit.dc.html",
     "EntryRefundEditLight.dc.html",
     "DeleteRefunded.dc.html",
-    "DeleteRefundedLight.dc.html"
+    "DeleteRefundedLight.dc.html",
+    "SmsSetup.dc.html",
+    "SmsSetupLight.dc.html",
+    "SmsSetupBlocked.dc.html",
+    "SmsSetupBlockedLight.dc.html",
+    "SmsSetupImport.dc.html",
+    "SmsSetupImportLight.dc.html",
+    "SmsSetupDone.dc.html",
+    "SmsSetupDoneLight.dc.html",
+    "SmsSetupDoneBanks.dc.html",
+    "SmsSetupDoneBanksLight.dc.html",
+    "ReviewImport.dc.html",
+    "ReviewImportLight.dc.html",
+    "ReviewImportShop.dc.html",
+    "ReviewImportShopLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

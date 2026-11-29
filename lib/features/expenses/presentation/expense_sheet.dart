@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
@@ -36,10 +38,13 @@ typedef AddAccountAction = Future<void> Function(BuildContext context, AccountKi
 /// Opens the expense form as a tall sheet (mockup `AddExpense.dc.html`,
 /// screens 3, 3b and 3c; owner, 18 Nov 2026: a sheet, not a page). With no
 /// [expenseId] it adds an expense; with one it edits that expense and offers
-/// Delete. After a save or a delete, a toast offers Undo.
+/// Delete. With a [reviewItemId] it is the Review Inbox's Transaction
+/// details (screen 2b): the detected payment, to correct and save, or to
+/// delete from the inbox. After a save or a delete, a toast offers Undo.
 Future<void> showExpenseSheet(
   BuildContext context, {
   String? expenseId,
+  String? reviewItemId,
   AddAccountAction? onAddAccount,
   DateTime Function() clock = DateTime.now,
 }) async {
@@ -47,7 +52,8 @@ Future<void> showExpenseSheet(
   final done = await showLoopdSheet<ExpenseDone>(
     context: context,
     tall: true,
-    builder: (_) => ExpenseSheet(expenseId: expenseId, onAddAccount: onAddAccount, clock: clock),
+    builder: (_) =>
+        ExpenseSheet(expenseId: expenseId, reviewItemId: reviewItemId, onAddAccount: onAddAccount, clock: clock),
   );
   if (done == null || !context.mounted) return;
   showDoneToast(context, ledger, done);
@@ -61,12 +67,19 @@ void showDoneToast(BuildContext context, LedgerEngine ledger, ExpenseDone done) 
   onAction: () async {
     String result;
     try {
-      await ledger.undo(done.id, expectedRevision: done.revision);
+      final undo = done.undo;
+      if (undo != null) {
+        await undo();
+      } else {
+        await ledger.undo(done.id, expectedRevision: done.revision);
+      }
       result = done.undoneMessage;
     } on LedgerException catch (error) {
       result = error.failure == LedgerFailure.changedSince
           ? 'It has changed since, so it cannot be undone'
           : 'Could not undo that';
+    } on InboxException {
+      result = 'Could not undo that';
     }
     if (context.mounted) showLoopdToast(context, result);
   },
@@ -75,7 +88,17 @@ void showDoneToast(BuildContext context, LedgerEngine ledger, ExpenseDone done) 
 /// What the sheet did, for the toast and its Undo: the expense, the revision
 /// the change made, and what to say before and after an undo.
 class ExpenseDone {
-  const ExpenseDone({required this.id, required this.revision, required this.message, required this.undoneMessage});
+  const ExpenseDone({
+    required this.id,
+    required this.revision,
+    required this.message,
+    required this.undoneMessage,
+    this.undo,
+  });
+
+  /// Undoes it another way than the ledger's undo, such as putting a
+  /// confirmed payment back in the Review Inbox.
+  final Future<void> Function()? undo;
 
   final String id;
   final int revision;
@@ -91,9 +114,12 @@ class ExpenseDone {
 /// Nothing is drawn until every list has loaded, so the form never fills in
 /// in steps.
 class ExpenseSheet extends ConsumerStatefulWidget {
-  const ExpenseSheet({this.expenseId, this.onAddAccount, this.clock = DateTime.now, super.key});
+  const ExpenseSheet({this.expenseId, this.reviewItemId, this.onAddAccount, this.clock = DateTime.now, super.key});
 
   final String? expenseId;
+
+  /// A detected payment in the Review Inbox, to check and save.
+  final String? reviewItemId;
   final AddAccountAction? onAddAccount;
   final DateTime Function() clock;
 
@@ -131,6 +157,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
   bool get _editing => widget.expenseId != null;
 
+  /// The detected payment being reviewed, once loaded.
+  InboxItem? _reviewItem;
+
+  bool get _reviewing => widget.reviewItemId != null;
+
   static DateTime _minute(DateTime at) => DateTime(at.year, at.month, at.day, at.hour, at.minute);
 
   @override
@@ -140,6 +171,30 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       field.addListener(() => setState(() => _error = null));
     }
     if (_editing) _load();
+    if (_reviewing) _loadReview();
+  }
+
+  /// Fills the form with what the message said. Whatever it did not say
+  /// stays empty for the owner to choose; nothing is guessed (CLAUDE.md).
+  Future<void> _loadReview() async {
+    setState(() => _loading = true);
+    final item = await ref.read(captureInboxEngineProvider).getItem(widget.reviewItemId!);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (item == null) {
+        _error = 'This payment is no longer in the Review Inbox.';
+        return;
+      }
+      _reviewItem = item;
+      _amount.text = amountFieldText(item.amountPaise);
+      _merchant.text = item.payee ?? '';
+      _when = item.occurredAt;
+      _method = item.method?.shownAs ?? PaymentMethod.upi;
+      _accountId = item.accountId;
+      _categoryId = item.categoryId;
+      _error = null;
+    });
   }
 
   Future<void> _load() async {
@@ -196,6 +251,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   String? _chosen(List<LedgerAccount> choices) {
     if (_method == PaymentMethod.cash) return SystemAccounts.cash;
     if (_accountId != null && choices.any((a) => a.id == _accountId)) return _accountId;
+    // A detected payment whose account is not known waits for a choice.
+    if (_reviewing) return null;
     final defaults = choices.where((a) => a.isDefault);
     if (defaults.isNotEmpty) return defaults.first.id;
     return choices.length == 1 ? choices.single.id : null;
@@ -250,7 +307,31 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     setState(() => _saving = true);
     try {
       final ExpenseDone done;
-      if (original == null) {
+      final item = _reviewItem;
+      if (item != null) {
+        final inbox = ref.read(captureInboxEngineProvider);
+        final id = await inbox.confirm(
+          item.id,
+          expense: InboxExpense(
+            amountPaise: amountPaise,
+            // The bank-only method the message named stays, unless changed.
+            method: item.method != null && item.method!.shownAs == _method ? item.method! : _method,
+            fundingAccountId: fundingId,
+            categoryId: _categoryId!,
+            occurredAt: _when,
+            merchant: text(_merchant),
+            note: text(_note),
+            channel: item.method?.shownAs == _method ? item.channel : null,
+          ),
+        );
+        done = ExpenseDone(
+          id: id,
+          revision: 1,
+          message: 'Saved ${formatRupees(amountPaise)} · $categoryName',
+          undoneMessage: 'Back in the Review Inbox',
+          undo: () => inbox.undoConfirm(item.id),
+        );
+      } else if (original == null) {
         final id = await ledger.recordExpense(
           amountPaise: amountPaise,
           method: method,
@@ -293,7 +374,40 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         _saving = false;
         _error = _failureText(error.failure);
       });
+    } on InboxException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'This payment was already dealt with.';
+      });
     }
+  }
+
+  /// Delete from inbox: the payment is not saved; Undo brings it back.
+  Future<void> _deleteFromInbox() async {
+    final item = _reviewItem!;
+    final inbox = ref.read(captureInboxEngineProvider);
+    setState(() => _saving = true);
+    try {
+      await inbox.deleteItem(item.id);
+    } on InboxException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'This payment was already dealt with.';
+      });
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(
+      ExpenseDone(
+        id: item.transactionId,
+        revision: 0,
+        message: 'Deleted from inbox',
+        undoneMessage: 'Back in the Review Inbox',
+        undo: () => inbox.restore(item.id),
+      ),
+    );
   }
 
   Future<void> _delete() async {
@@ -368,7 +482,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final categoriesAsync = ref.watch(expenseCategoriesProvider);
     final all = [banksAsync, cardsAsync, categoriesAsync];
     final failed = all.any((a) => a.hasError);
-    final ready = all.every((a) => a.hasValue) && !_loading && (!_editing || _original != null);
+    final ready =
+        all.every((a) => a.hasValue) &&
+        !_loading &&
+        (!_editing || _original != null) &&
+        (!_reviewing || _reviewItem != null);
 
     final accent = switch (_method) {
       PaymentMethod.creditCard => c.creditCard,
@@ -402,7 +520,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         key: ExpenseSheet.formKey,
         padding: const EdgeInsets.only(bottom: LoopdSpace.lg),
         children: [
-          AmountField(fieldKey: ExpenseSheet.amountFieldKey, controller: _amount, accent: accent, autofocus: !_editing),
+          AmountField(
+            fieldKey: ExpenseSheet.amountFieldKey,
+            controller: _amount,
+            accent: accent,
+            autofocus: !_editing && !_reviewing,
+          ),
           const SizedBox(height: 22),
           DetailsCard(
             name: _merchant,
@@ -462,6 +585,23 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 ? () => showLoopdToast(context, CategorySheet.fullMessage)
                 : _newCategory,
           ),
+          if (_reviewItem != null) ...[
+            if (_reviewItem!.body != null) ...[
+              const SizedBox(height: 22),
+              FormSectionTitle('Original message · ${_reviewItem!.senderCode ?? 'SMS'}'),
+              const SizedBox(height: 10),
+              _OriginalMessage(_reviewItem!.body!),
+            ],
+            const SizedBox(height: LoopdSpace.xxl),
+            Semantics(
+              container: true,
+              child: LoopdButton(
+                label: 'Delete from inbox',
+                style: LoopdButtonStyle.danger,
+                onTap: _saving ? null : _deleteFromInbox,
+              ),
+            ),
+          ],
           if (_original != null) ...[
             const SizedBox(height: 22),
             const FormSectionTitle('Refunds'),
@@ -486,7 +626,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     }
 
     final canSave = ready && validAmount && fundingId != null && _categoryId != null && !future && !_saving;
-    final title = _editing ? 'Edit expense' : 'Add expense';
+    final title = _reviewing ? 'Transaction details' : (_editing ? 'Edit expense' : 'Add expense');
     return Focus(
       focusNode: _restingFocus,
       child: Column(
@@ -530,6 +670,24 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The SMS as it arrived, in the code font (mockup `AddExpense.dc.html`,
+/// review mode). Shown only while the payment waits.
+class _OriginalMessage extends StatelessWidget {
+  const _OriginalMessage(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(18)),
+      child: Text(text, style: LoopdType.code.copyWith(fontSize: 12, height: 1.6, color: c.textSecondary)),
     );
   }
 }

@@ -689,6 +689,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  sms_parser:
+    dependency: "direct main"
+    description:
+      path: "packages/sms_parser"
+      relative: true
+    source: path
+    version: "0.1.0"
   source_gen:
     dependency: transitive
     description:

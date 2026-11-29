@@ -1,0 +1,155 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../background/background_job.dart';
+import '../database/app_database.dart';
+import '../ledger/ledger_engine.dart';
+import '../platform/platform_api.g.dart';
+import '../settings/sms_capture_setting.dart';
+import 'capture_inbox_engine.dart';
+import 'capture_types.dart';
+
+part 'sms_scanner.g.dart';
+
+final _log = Logger('core.sms_scan');
+
+/// What the first import found (mockup `SmsSetup.dc.html`, S4b).
+class SmsImport {
+  const SmsImport({required this.batch, required this.report});
+
+  final String batch;
+  final IngestReport report;
+}
+
+/// Reads the phone's SMS inbox into the capture inbox (ADR 0007). The
+/// receiver only makes this sooner: each time Loopd runs it reads every
+/// message newer than the last one read, because HiOS can freeze Loopd so
+/// the receiver never fires. A message deleted before it is read is lost.
+class SmsScanner {
+  SmsScanner(this._api, this._inbox, this._settings, {DateTime Function()? clock, Random? random})
+    : _clock = clock ?? DateTime.now,
+      _random = random ?? Random.secure();
+
+  final SmsApi _api;
+  final CaptureInboxEngine _inbox;
+  final SmsCaptureSettingStore _settings;
+  final DateTime Function() _clock;
+  final Random _random;
+
+  /// Messages read per round trip to Kotlin.
+  static const pageSize = 200;
+
+  Future<void> _queue = Future.value();
+
+  /// Whether Loopd may read SMS. Only Android's personal build can.
+  Future<SmsAccess> access() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return SmsAccess.unavailable;
+    return _api.smsAccess();
+  }
+
+  Future<SmsAccess> requestAccess() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return SmsAccess.unavailable;
+    return _api.requestSmsAccess();
+  }
+
+  Future<void> openAppInfo() => _api.openAppInfo();
+
+  Future<bool> isEnabled() => _settings.isEnabled();
+
+  /// Turns capture off; the messages already in the Review Inbox stay.
+  Future<void> turnOff() => _settings.setEnabled(enabled: false);
+
+  /// Turns capture back on without a new import: it carries on from where
+  /// it stopped.
+  Future<bool> turnOnAgain() async {
+    if (await _settings.checkpoint() == null) return false;
+    await _settings.setEnabled(enabled: true);
+    return true;
+  }
+
+  /// How many business messages arrived since [since]: the size of an import.
+  Future<int> countSince(DateTime since) => _api.countInbox(since.toUtc().millisecondsSinceEpoch);
+
+  /// The first-run import (S3): reads everything since [since], or, with
+  /// none, starts from now so only new messages are read. Capture is on
+  /// from then on.
+  Future<SmsImport> startImport({DateTime? since, void Function(int done, int total)? onProgress}) async {
+    final batch = List.generate(8, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    final start = since ?? _clock();
+    await _settings.saveCheckpoint(SmsCheckpoint(start.toUtc().millisecondsSinceEpoch, 0));
+    await _settings.setEnabled(enabled: true);
+    final report = since == null ? const IngestReport() : await scan(batch: batch, onProgress: onProgress);
+    return SmsImport(batch: batch, report: report);
+  }
+
+  /// Reads the messages newer than the checkpoint, a page at a time, and
+  /// saves the checkpoint after each page, so a stopped scan carries on from
+  /// there. Scans never overlap.
+  Future<IngestReport> scan({String? batch, void Function(int done, int total)? onProgress, bool Function()? stop}) {
+    final result = _queue.then((_) => _scan(batch, onProgress, stop));
+    _queue = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<IngestReport> _scan(String? batch, void Function(int, int)? onProgress, bool Function()? stop) async {
+    if (!await _settings.isEnabled()) return const IngestReport();
+    if (await access() != SmsAccess.granted) return const IngestReport();
+    var checkpoint = await _settings.checkpoint();
+    if (checkpoint == null) return const IngestReport();
+    final total = onProgress == null ? 0 : await _api.countInbox(checkpoint.receivedAt);
+    var report = const IngestReport();
+    while (true) {
+      final page = await _api.readInbox(checkpoint!.receivedAt, checkpoint.rowId, pageSize);
+      if (page.isEmpty) break;
+      report += await _inbox.ingest([
+        for (final sms in page)
+          IncomingSms(
+            address: sms.address,
+            body: sms.body,
+            receivedAt: DateTime.fromMillisecondsSinceEpoch(sms.receivedAt),
+          ),
+      ], batch: batch);
+      final last = page.last;
+      checkpoint = SmsCheckpoint(last.receivedAt, last.id);
+      await _settings.saveCheckpoint(checkpoint);
+      onProgress?.call(report.read, max(total, report.read));
+      if (page.length < pageSize || (stop?.call() ?? false)) break;
+    }
+    if (report.read > 0) _log.info('scan_done read=${report.read} added=${report.added} matched=${report.matched}');
+    return report;
+  }
+}
+
+/// The background job the SMS receiver starts (ADR 0013): reads the new
+/// messages into the Review Inbox, then stops.
+class SmsScanJob implements BackgroundJob {
+  SmsScanJob(this._scanner);
+
+  final SmsScanner _scanner;
+
+  @override
+  String get kind => 'sms.scan';
+
+  @override
+  Future<JobResult> run(JobRun run) async {
+    final report = await _scanner.scan(stop: () => run.stopRequested);
+    return JobResult(
+      outcome: run.stopRequested ? JobOutcome.stopped : JobOutcome.done,
+      detail: 'read=${report.read} added=${report.added}',
+    );
+  }
+}
+
+/// The scan job for an engine that has only the database (the headless
+/// one).
+SmsScanJob smsScanJob(AppDatabase database) => SmsScanJob(
+  SmsScanner(SmsApi(), CaptureInboxEngine(database, LedgerEngine(database)), SmsCaptureSettingStore(database)),
+);
+
+@Riverpod(keepAlive: true)
+SmsScanner smsScanner(Ref ref) =>
+    SmsScanner(SmsApi(), ref.watch(captureInboxEngineProvider), SmsCaptureSettingStore(ref.watch(appDatabaseProvider)));

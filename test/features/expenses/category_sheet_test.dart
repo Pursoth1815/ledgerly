@@ -16,7 +16,6 @@ import 'package:loopd/design_system/components/loopd_glyph.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
-import 'package:loopd/features/expenses/presentation/category_sheet.dart' show CategoryTile;
 
 import '../../support/fill_categories.dart';
 

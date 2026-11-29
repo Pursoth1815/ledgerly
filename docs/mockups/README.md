@@ -50,6 +50,13 @@ The files in this folder are the source of that canvas, kept in git so every rev
 | 10n | Loopd is locked, glow (the option not chosen) | 11 | Unlock |
 | 11 | Digital Wellbeing | 9 | |
 | 12 | Capture sheet with the command line | 10 | |
+| S1 | SMS setup: allow (sheet from More › SMS detection) | 5 | Allow SMS access |
+| S2 | SMS setup: restricted settings | 5 | Try again or Open app info |
+| S3 | SMS setup: bring in recent payments | 5 | Pick a range; Bring them in reads with a progress bar |
+| S4a | SMS setup: payments found, tiles (not chosen) | 5 | Open (the Review Inbox) |
+| S4b | SMS setup: payments found, by bank (chosen) | 5 | Tap a bank, or Open |
+| S6 | Review Inbox, by shop | 5 | Pick category for all, then one category saves them all, with Undo |
+| S5 | Review Inbox after an import, by bank | 5 | Bank filter chips, Looks Good tick, Review, Dismiss, Show all, Undo at the top |
 
 Each `*Light.dc.html` file shows the same screen with the light palette.
 
@@ -227,6 +234,26 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 11: SMS setup (28 and 29 Nov 2026)
+
+Designed for Phase 3 (screens S1 to S4), one component, `SmsSetup.dc.html`, with a step: allow, blocked, import or done. It is a sheet like the backup sheets, opened when SMS detection is turned on in More.
+
+- **Allow (S1):** "Turn on SMS capture" with three promises: read on this phone only (no internet), nothing is saved until Looks Good, OTPs and offers are skipped and OTP text is never kept. Green **Allow SMS access**.
+- **Restricted settings (S2):** the personal build is installed from a file, so Android refuses SMS the first time (ADR 0007). Three numbered steps: Open app info, ⋮ then Allow restricted settings, come back and Try again. A blue note says the option only shows after this first refusal. **Try again** and blue **Open app info**.
+- **Bring in recent payments (S3):** the current month by name, for example **November** (default; owner, 29 Nov 2026: the name, not "This month"), Last 3 months, or Only new messages. "Expenses you already typed in are matched, not added twice." **Bring them in** shows a progress bar ("Reading 640 of 1,162 messages").
+- **Payments found, first try (S4a):** "48 payments found", then three tiles: 41 ready to confirm (green), 5 need a look (orange), 2 not spending. A note that HiOS may pause Loopd, so a card can arrive a little after its SMS (ADR 0013).
+- **Payments found, by bank (S4b, chosen by the owner, 29 Nov 2026):** **By bank**, one row per bank with its mini card, accounts and cards, count, and a small orange dot when something in it needs a look (owner, 29 Nov 2026: a dot is enough). Tapping a bank opens S5 filtered to it.
+- **Button name** (owner, 29 Nov 2026): "Review 48" is now **Open**, centred and green like the sheet's other main buttons (it opens the Review Inbox), because Review is the orange button for one unclear item.
+- **Fits the sheet** (owner, 29 Nov 2026): the grab handle and the bottom padding always show; when the bank list is long it scrolls inside the sheet.
+- **Review Inbox after an import (S5, owner, 29 Nov 2026):** with many cards at once, payments are grouped **by bank**. Filter chips at the top (All, then each bank with its colour and count). Each bank is one section: mini card, name, "16 payments · ₹14,567", a small orange dot when something needs a look (owner, 29 Nov 2026), then compact rows. Rows that need a look come first with an orange **Review**, then not-spending rows with **Dismiss**, then ready rows with a green tick (Looks Good). A section shows three rows, then "Show all 16 from YES BANK". Tapping a row opens the transaction details. The Undo toast sits at the top. The everyday Review Inbox (screen 2, a few new cards a day) keeps its stacked cards.
+- The split bar with its legend was tried on S4b and removed (owner, 29 Nov 2026). S4a stays on the canvas, not chosen.
+- Setup opens only from More › SMS detection; there is no Today card for it (owner, 29 Nov 2026).
+- Numbers are made up.
+- **By shop (S6, owner, 29 Nov 2026):** a By bank | By shop switch under the title. By shop lists each shop paid more than once (such as "SATHYA D · 4 payments · 1–15 Nov · Misc", with the banks it was paid from and the total). **Pick category for all 4** shows the categories, with Cancel to close them; one tap saves every ready payment of that shop with it, with one Undo, and Loopd remembers it for that shop's next payments. Unclear ones from the shop stay, with a line saying how many.
+- **Looks Good all** (owner, 29 Nov 2026): a bank with two or more ready payments has a green "Looks Good all 14" button under its header. One tap saves all its ready ones, with one Undo; unclear and not-spending ones stay. Nothing is saved without a tap, and money sent to a person still asks (it may be a loan, Phase 4).
+- **Delete on an unclear row** (owner, 29 Nov 2026): next to its orange Review, a small red bin deletes it from the inbox without opening it, with Undo. Not-spending rows keep Dismiss; Transaction details keeps Delete from inbox.
+- **Built** in the same pull request as this design (owner, 29 Nov 2026: design and code together): `lib/features/review/`. Today's review stack and the Transaction details form (screen 2b, the expense form in review mode) are built with it. Delete in the form is the red outlined button at the end, not the header icon the old mockup shows (owner, 21 Nov 2026).
 
 ## Phase 2 close-out fixes (28 Nov 2026)
 

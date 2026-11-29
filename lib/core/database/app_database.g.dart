@@ -3832,6 +3832,1559 @@ class BackupRunsCompanion extends UpdateCompanion<BackupRun> {
   }
 }
 
+class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTable, CaptureDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CaptureDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _identityMeta = const VerificationMeta('identity');
+  @override
+  late final GeneratedColumn<String> identity = GeneratedColumn<String>(
+    'identity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () => source.isIn(const ['sms', 'paste']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _senderCodeMeta = const VerificationMeta('senderCode');
+  @override
+  late final GeneratedColumn<String> senderCode = GeneratedColumn<String>(
+    'sender_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta('receivedAt');
+  @override
+  late final GeneratedColumn<int> receivedAt = GeneratedColumn<int>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta('occurredAt');
+  @override
+  late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => kind.isIn(const ['spend', 'money_in', 'atm', 'card_payment']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta('amountPaise');
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(amountPaise).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta('channel');
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _last4Meta = const VerificationMeta('last4');
+  @override
+  late final GeneratedColumn<String> last4 = GeneratedColumn<String>(
+    'last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _payeeMeta = const VerificationMeta('payee');
+  @override
+  late final GeneratedColumn<String> payee = GeneratedColumn<String>(
+    'payee',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toPersonMeta = const VerificationMeta('toPerson');
+  @override
+  late final GeneratedColumn<bool> toPerson = GeneratedColumn<bool>(
+    'to_person',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("to_person" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.isIn(const ['pending', 'confirmed', 'dismissed', 'deleted', 'linked']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _batchMeta = const VerificationMeta('batch');
+  @override
+  late final GeneratedColumn<String> batch = GeneratedColumn<String>(
+    'batch',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    identity,
+    source,
+    senderCode,
+    body,
+    receivedAt,
+    occurredAt,
+    kind,
+    amountPaise,
+    method,
+    channel,
+    last4,
+    payee,
+    toPerson,
+    reference,
+    accountId,
+    categoryId,
+    status,
+    transactionId,
+    batch,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'capture_drafts';
+  @override
+  VerificationContext validateIntegrity(Insertable<CaptureDraft> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('identity')) {
+      context.handle(_identityMeta, identity.isAcceptableOrUnknown(data['identity']!, _identityMeta));
+    } else if (isInserting) {
+      context.missing(_identityMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('sender_code')) {
+      context.handle(_senderCodeMeta, senderCode.isAcceptableOrUnknown(data['sender_code']!, _senderCodeMeta));
+    }
+    if (data.containsKey('body')) {
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(_receivedAtMeta, receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta));
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(_occurredAtMeta, occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta));
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(_amountPaiseMeta, amountPaise.isAcceptableOrUnknown(data['amount_paise']!, _amountPaiseMeta));
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(_methodMeta, method.isAcceptableOrUnknown(data['method']!, _methodMeta));
+    }
+    if (data.containsKey('channel')) {
+      context.handle(_channelMeta, channel.isAcceptableOrUnknown(data['channel']!, _channelMeta));
+    }
+    if (data.containsKey('last4')) {
+      context.handle(_last4Meta, last4.isAcceptableOrUnknown(data['last4']!, _last4Meta));
+    }
+    if (data.containsKey('payee')) {
+      context.handle(_payeeMeta, payee.isAcceptableOrUnknown(data['payee']!, _payeeMeta));
+    }
+    if (data.containsKey('to_person')) {
+      context.handle(_toPersonMeta, toPerson.isAcceptableOrUnknown(data['to_person']!, _toPersonMeta));
+    }
+    if (data.containsKey('reference')) {
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta, accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(data['transaction_id']!, _transactionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('batch')) {
+      context.handle(_batchMeta, batch.isAcceptableOrUnknown(data['batch']!, _batchMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CaptureDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CaptureDraft(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      identity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}identity'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      senderCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sender_code']),
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body']),
+      receivedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}received_at'])!,
+      occurredAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}occurred_at'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      amountPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_paise'])!,
+      method: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}method']),
+      channel: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel']),
+      last4: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last4']),
+      payee: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payee']),
+      toPerson: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}to_person'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
+      accountId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}account_id']),
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      transactionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}transaction_id'])!,
+      batch: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}batch']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $CaptureDraftsTable createAlias(String alias) {
+    return $CaptureDraftsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
+  final String id;
+
+  /// The SMS identity (sender code and text), so a message read twice, by
+  /// the receiver and a scan or after a reinstall, is kept once.
+  final String identity;
+
+  /// sms or paste (Phase 3, round 15).
+  final String source;
+
+  /// The six-letter sender code, such as FEDBNK.
+  final String? senderCode;
+
+  /// The message itself, kept only while it waits; it is removed once the
+  /// item is confirmed or dismissed (owner, 21 Nov 2026).
+  final String? body;
+  final int receivedAt;
+
+  /// When it happened, as the message says.
+  final int occurredAt;
+
+  /// spend, money_in, atm or card_payment. Only spend can become an expense.
+  final String kind;
+  final int amountPaise;
+
+  /// A payment method's stored name (upi, credit_card, debit_card, …); null
+  /// when the message does not say how it was paid.
+  final String? method;
+
+  /// upi_qr for a card paid by UPI QR.
+  final String? channel;
+  final String? last4;
+
+  /// The shop or person, as the message writes it.
+  final String? payee;
+  final bool toPerson;
+  final String? reference;
+
+  /// The bank account or card the message was matched to; null when none of
+  /// the saved ones fits.
+  final String? accountId;
+
+  /// The category remembered for this shop, if any.
+  final String? categoryId;
+
+  /// pending (in the Review Inbox), confirmed, dismissed, deleted, or linked
+  /// (attached as evidence to an expense typed in by hand).
+  final String status;
+
+  /// The id the transaction gets when this is confirmed (ADR 0007).
+  final String transactionId;
+
+  /// The first-run import it came from, if any.
+  final String? batch;
+  final int createdAt;
+  final int updatedAt;
+  const CaptureDraft({
+    required this.id,
+    required this.identity,
+    required this.source,
+    this.senderCode,
+    this.body,
+    required this.receivedAt,
+    required this.occurredAt,
+    required this.kind,
+    required this.amountPaise,
+    this.method,
+    this.channel,
+    this.last4,
+    this.payee,
+    required this.toPerson,
+    this.reference,
+    this.accountId,
+    this.categoryId,
+    required this.status,
+    required this.transactionId,
+    this.batch,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['identity'] = Variable<String>(identity);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || senderCode != null) {
+      map['sender_code'] = Variable<String>(senderCode);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    map['received_at'] = Variable<int>(receivedAt);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['kind'] = Variable<String>(kind);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    if (!nullToAbsent || method != null) {
+      map['method'] = Variable<String>(method);
+    }
+    if (!nullToAbsent || channel != null) {
+      map['channel'] = Variable<String>(channel);
+    }
+    if (!nullToAbsent || last4 != null) {
+      map['last4'] = Variable<String>(last4);
+    }
+    if (!nullToAbsent || payee != null) {
+      map['payee'] = Variable<String>(payee);
+    }
+    map['to_person'] = Variable<bool>(toPerson);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<String>(accountId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['status'] = Variable<String>(status);
+    map['transaction_id'] = Variable<String>(transactionId);
+    if (!nullToAbsent || batch != null) {
+      map['batch'] = Variable<String>(batch);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CaptureDraftsCompanion toCompanion(bool nullToAbsent) {
+    return CaptureDraftsCompanion(
+      id: Value(id),
+      identity: Value(identity),
+      source: Value(source),
+      senderCode: senderCode == null && nullToAbsent ? const Value.absent() : Value(senderCode),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      receivedAt: Value(receivedAt),
+      occurredAt: Value(occurredAt),
+      kind: Value(kind),
+      amountPaise: Value(amountPaise),
+      method: method == null && nullToAbsent ? const Value.absent() : Value(method),
+      channel: channel == null && nullToAbsent ? const Value.absent() : Value(channel),
+      last4: last4 == null && nullToAbsent ? const Value.absent() : Value(last4),
+      payee: payee == null && nullToAbsent ? const Value.absent() : Value(payee),
+      toPerson: Value(toPerson),
+      reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
+      accountId: accountId == null && nullToAbsent ? const Value.absent() : Value(accountId),
+      categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
+      status: Value(status),
+      transactionId: Value(transactionId),
+      batch: batch == null && nullToAbsent ? const Value.absent() : Value(batch),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CaptureDraft.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CaptureDraft(
+      id: serializer.fromJson<String>(json['id']),
+      identity: serializer.fromJson<String>(json['identity']),
+      source: serializer.fromJson<String>(json['source']),
+      senderCode: serializer.fromJson<String?>(json['senderCode']),
+      body: serializer.fromJson<String?>(json['body']),
+      receivedAt: serializer.fromJson<int>(json['receivedAt']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      method: serializer.fromJson<String?>(json['method']),
+      channel: serializer.fromJson<String?>(json['channel']),
+      last4: serializer.fromJson<String?>(json['last4']),
+      payee: serializer.fromJson<String?>(json['payee']),
+      toPerson: serializer.fromJson<bool>(json['toPerson']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      accountId: serializer.fromJson<String?>(json['accountId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      status: serializer.fromJson<String>(json['status']),
+      transactionId: serializer.fromJson<String>(json['transactionId']),
+      batch: serializer.fromJson<String?>(json['batch']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'identity': serializer.toJson<String>(identity),
+      'source': serializer.toJson<String>(source),
+      'senderCode': serializer.toJson<String?>(senderCode),
+      'body': serializer.toJson<String?>(body),
+      'receivedAt': serializer.toJson<int>(receivedAt),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'kind': serializer.toJson<String>(kind),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'method': serializer.toJson<String?>(method),
+      'channel': serializer.toJson<String?>(channel),
+      'last4': serializer.toJson<String?>(last4),
+      'payee': serializer.toJson<String?>(payee),
+      'toPerson': serializer.toJson<bool>(toPerson),
+      'reference': serializer.toJson<String?>(reference),
+      'accountId': serializer.toJson<String?>(accountId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'status': serializer.toJson<String>(status),
+      'transactionId': serializer.toJson<String>(transactionId),
+      'batch': serializer.toJson<String?>(batch),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CaptureDraft copyWith({
+    String? id,
+    String? identity,
+    String? source,
+    Value<String?> senderCode = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    int? receivedAt,
+    int? occurredAt,
+    String? kind,
+    int? amountPaise,
+    Value<String?> method = const Value.absent(),
+    Value<String?> channel = const Value.absent(),
+    Value<String?> last4 = const Value.absent(),
+    Value<String?> payee = const Value.absent(),
+    bool? toPerson,
+    Value<String?> reference = const Value.absent(),
+    Value<String?> accountId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? status,
+    String? transactionId,
+    Value<String?> batch = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => CaptureDraft(
+    id: id ?? this.id,
+    identity: identity ?? this.identity,
+    source: source ?? this.source,
+    senderCode: senderCode.present ? senderCode.value : this.senderCode,
+    body: body.present ? body.value : this.body,
+    receivedAt: receivedAt ?? this.receivedAt,
+    occurredAt: occurredAt ?? this.occurredAt,
+    kind: kind ?? this.kind,
+    amountPaise: amountPaise ?? this.amountPaise,
+    method: method.present ? method.value : this.method,
+    channel: channel.present ? channel.value : this.channel,
+    last4: last4.present ? last4.value : this.last4,
+    payee: payee.present ? payee.value : this.payee,
+    toPerson: toPerson ?? this.toPerson,
+    reference: reference.present ? reference.value : this.reference,
+    accountId: accountId.present ? accountId.value : this.accountId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    status: status ?? this.status,
+    transactionId: transactionId ?? this.transactionId,
+    batch: batch.present ? batch.value : this.batch,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CaptureDraft copyWithCompanion(CaptureDraftsCompanion data) {
+    return CaptureDraft(
+      id: data.id.present ? data.id.value : this.id,
+      identity: data.identity.present ? data.identity.value : this.identity,
+      source: data.source.present ? data.source.value : this.source,
+      senderCode: data.senderCode.present ? data.senderCode.value : this.senderCode,
+      body: data.body.present ? data.body.value : this.body,
+      receivedAt: data.receivedAt.present ? data.receivedAt.value : this.receivedAt,
+      occurredAt: data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      amountPaise: data.amountPaise.present ? data.amountPaise.value : this.amountPaise,
+      method: data.method.present ? data.method.value : this.method,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      last4: data.last4.present ? data.last4.value : this.last4,
+      payee: data.payee.present ? data.payee.value : this.payee,
+      toPerson: data.toPerson.present ? data.toPerson.value : this.toPerson,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      status: data.status.present ? data.status.value : this.status,
+      transactionId: data.transactionId.present ? data.transactionId.value : this.transactionId,
+      batch: data.batch.present ? data.batch.value : this.batch,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureDraft(')
+          ..write('id: $id, ')
+          ..write('identity: $identity, ')
+          ..write('source: $source, ')
+          ..write('senderCode: $senderCode, ')
+          ..write('body: $body, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('kind: $kind, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('method: $method, ')
+          ..write('channel: $channel, ')
+          ..write('last4: $last4, ')
+          ..write('payee: $payee, ')
+          ..write('toPerson: $toPerson, ')
+          ..write('reference: $reference, ')
+          ..write('accountId: $accountId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('status: $status, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('batch: $batch, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    identity,
+    source,
+    senderCode,
+    body,
+    receivedAt,
+    occurredAt,
+    kind,
+    amountPaise,
+    method,
+    channel,
+    last4,
+    payee,
+    toPerson,
+    reference,
+    accountId,
+    categoryId,
+    status,
+    transactionId,
+    batch,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CaptureDraft &&
+          other.id == this.id &&
+          other.identity == this.identity &&
+          other.source == this.source &&
+          other.senderCode == this.senderCode &&
+          other.body == this.body &&
+          other.receivedAt == this.receivedAt &&
+          other.occurredAt == this.occurredAt &&
+          other.kind == this.kind &&
+          other.amountPaise == this.amountPaise &&
+          other.method == this.method &&
+          other.channel == this.channel &&
+          other.last4 == this.last4 &&
+          other.payee == this.payee &&
+          other.toPerson == this.toPerson &&
+          other.reference == this.reference &&
+          other.accountId == this.accountId &&
+          other.categoryId == this.categoryId &&
+          other.status == this.status &&
+          other.transactionId == this.transactionId &&
+          other.batch == this.batch &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
+  final Value<String> id;
+  final Value<String> identity;
+  final Value<String> source;
+  final Value<String?> senderCode;
+  final Value<String?> body;
+  final Value<int> receivedAt;
+  final Value<int> occurredAt;
+  final Value<String> kind;
+  final Value<int> amountPaise;
+  final Value<String?> method;
+  final Value<String?> channel;
+  final Value<String?> last4;
+  final Value<String?> payee;
+  final Value<bool> toPerson;
+  final Value<String?> reference;
+  final Value<String?> accountId;
+  final Value<String?> categoryId;
+  final Value<String> status;
+  final Value<String> transactionId;
+  final Value<String?> batch;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CaptureDraftsCompanion({
+    this.id = const Value.absent(),
+    this.identity = const Value.absent(),
+    this.source = const Value.absent(),
+    this.senderCode = const Value.absent(),
+    this.body = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.method = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.payee = const Value.absent(),
+    this.toPerson = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.batch = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CaptureDraftsCompanion.insert({
+    required String id,
+    required String identity,
+    required String source,
+    this.senderCode = const Value.absent(),
+    this.body = const Value.absent(),
+    required int receivedAt,
+    required int occurredAt,
+    required String kind,
+    required int amountPaise,
+    this.method = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.payee = const Value.absent(),
+    this.toPerson = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    required String status,
+    required String transactionId,
+    this.batch = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       identity = Value(identity),
+       source = Value(source),
+       receivedAt = Value(receivedAt),
+       occurredAt = Value(occurredAt),
+       kind = Value(kind),
+       amountPaise = Value(amountPaise),
+       status = Value(status),
+       transactionId = Value(transactionId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CaptureDraft> custom({
+    Expression<String>? id,
+    Expression<String>? identity,
+    Expression<String>? source,
+    Expression<String>? senderCode,
+    Expression<String>? body,
+    Expression<int>? receivedAt,
+    Expression<int>? occurredAt,
+    Expression<String>? kind,
+    Expression<int>? amountPaise,
+    Expression<String>? method,
+    Expression<String>? channel,
+    Expression<String>? last4,
+    Expression<String>? payee,
+    Expression<bool>? toPerson,
+    Expression<String>? reference,
+    Expression<String>? accountId,
+    Expression<String>? categoryId,
+    Expression<String>? status,
+    Expression<String>? transactionId,
+    Expression<String>? batch,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (identity != null) 'identity': identity,
+      if (source != null) 'source': source,
+      if (senderCode != null) 'sender_code': senderCode,
+      if (body != null) 'body': body,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (kind != null) 'kind': kind,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (method != null) 'method': method,
+      if (channel != null) 'channel': channel,
+      if (last4 != null) 'last4': last4,
+      if (payee != null) 'payee': payee,
+      if (toPerson != null) 'to_person': toPerson,
+      if (reference != null) 'reference': reference,
+      if (accountId != null) 'account_id': accountId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (status != null) 'status': status,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (batch != null) 'batch': batch,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CaptureDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? identity,
+    Value<String>? source,
+    Value<String?>? senderCode,
+    Value<String?>? body,
+    Value<int>? receivedAt,
+    Value<int>? occurredAt,
+    Value<String>? kind,
+    Value<int>? amountPaise,
+    Value<String?>? method,
+    Value<String?>? channel,
+    Value<String?>? last4,
+    Value<String?>? payee,
+    Value<bool>? toPerson,
+    Value<String?>? reference,
+    Value<String?>? accountId,
+    Value<String?>? categoryId,
+    Value<String>? status,
+    Value<String>? transactionId,
+    Value<String?>? batch,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CaptureDraftsCompanion(
+      id: id ?? this.id,
+      identity: identity ?? this.identity,
+      source: source ?? this.source,
+      senderCode: senderCode ?? this.senderCode,
+      body: body ?? this.body,
+      receivedAt: receivedAt ?? this.receivedAt,
+      occurredAt: occurredAt ?? this.occurredAt,
+      kind: kind ?? this.kind,
+      amountPaise: amountPaise ?? this.amountPaise,
+      method: method ?? this.method,
+      channel: channel ?? this.channel,
+      last4: last4 ?? this.last4,
+      payee: payee ?? this.payee,
+      toPerson: toPerson ?? this.toPerson,
+      reference: reference ?? this.reference,
+      accountId: accountId ?? this.accountId,
+      categoryId: categoryId ?? this.categoryId,
+      status: status ?? this.status,
+      transactionId: transactionId ?? this.transactionId,
+      batch: batch ?? this.batch,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (identity.present) {
+      map['identity'] = Variable<String>(identity.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (senderCode.present) {
+      map['sender_code'] = Variable<String>(senderCode.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<int>(receivedAt.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (last4.present) {
+      map['last4'] = Variable<String>(last4.value);
+    }
+    if (payee.present) {
+      map['payee'] = Variable<String>(payee.value);
+    }
+    if (toPerson.present) {
+      map['to_person'] = Variable<bool>(toPerson.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (batch.present) {
+      map['batch'] = Variable<String>(batch.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('identity: $identity, ')
+          ..write('source: $source, ')
+          ..write('senderCode: $senderCode, ')
+          ..write('body: $body, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('kind: $kind, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('method: $method, ')
+          ..write('channel: $channel, ')
+          ..write('last4: $last4, ')
+          ..write('payee: $payee, ')
+          ..write('toPerson: $toPerson, ')
+          ..write('reference: $reference, ')
+          ..write('accountId: $accountId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('status: $status, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('batch: $batch, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TransactionSourcesTable extends TransactionSources with TableInfo<$TransactionSourcesTable, TransactionSource> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TransactionSourcesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _draftIdMeta = const VerificationMeta('draftId');
+  @override
+  late final GeneratedColumn<String> draftId = GeneratedColumn<String>(
+    'draft_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES capture_drafts (id)'),
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    check: () => role.isIn(const ['primary', 'pair_debit', 'pair_credit', 'evidence']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [draftId, transactionId, role, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'transaction_sources';
+  @override
+  VerificationContext validateIntegrity(Insertable<TransactionSource> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('draft_id')) {
+      context.handle(_draftIdMeta, draftId.isAcceptableOrUnknown(data['draft_id']!, _draftIdMeta));
+    } else if (isInserting) {
+      context.missing(_draftIdMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(data['transaction_id']!, _transactionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(_roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {draftId};
+  @override
+  TransactionSource map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TransactionSource(
+      draftId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}draft_id'])!,
+      transactionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}transaction_id'])!,
+      role: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $TransactionSourcesTable createAlias(String alias) {
+    return $TransactionSourcesTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class TransactionSource extends DataClass implements Insertable<TransactionSource> {
+  final String draftId;
+  final String transactionId;
+  final String role;
+  final int createdAt;
+  const TransactionSource({
+    required this.draftId,
+    required this.transactionId,
+    required this.role,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['draft_id'] = Variable<String>(draftId);
+    map['transaction_id'] = Variable<String>(transactionId);
+    map['role'] = Variable<String>(role);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  TransactionSourcesCompanion toCompanion(bool nullToAbsent) {
+    return TransactionSourcesCompanion(
+      draftId: Value(draftId),
+      transactionId: Value(transactionId),
+      role: Value(role),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory TransactionSource.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TransactionSource(
+      draftId: serializer.fromJson<String>(json['draftId']),
+      transactionId: serializer.fromJson<String>(json['transactionId']),
+      role: serializer.fromJson<String>(json['role']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'draftId': serializer.toJson<String>(draftId),
+      'transactionId': serializer.toJson<String>(transactionId),
+      'role': serializer.toJson<String>(role),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  TransactionSource copyWith({String? draftId, String? transactionId, String? role, int? createdAt}) =>
+      TransactionSource(
+        draftId: draftId ?? this.draftId,
+        transactionId: transactionId ?? this.transactionId,
+        role: role ?? this.role,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  TransactionSource copyWithCompanion(TransactionSourcesCompanion data) {
+    return TransactionSource(
+      draftId: data.draftId.present ? data.draftId.value : this.draftId,
+      transactionId: data.transactionId.present ? data.transactionId.value : this.transactionId,
+      role: data.role.present ? data.role.value : this.role,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionSource(')
+          ..write('draftId: $draftId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('role: $role, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(draftId, transactionId, role, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TransactionSource &&
+          other.draftId == this.draftId &&
+          other.transactionId == this.transactionId &&
+          other.role == this.role &&
+          other.createdAt == this.createdAt);
+}
+
+class TransactionSourcesCompanion extends UpdateCompanion<TransactionSource> {
+  final Value<String> draftId;
+  final Value<String> transactionId;
+  final Value<String> role;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const TransactionSourcesCompanion({
+    this.draftId = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TransactionSourcesCompanion.insert({
+    required String draftId,
+    required String transactionId,
+    required String role,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : draftId = Value(draftId),
+       transactionId = Value(transactionId),
+       role = Value(role),
+       createdAt = Value(createdAt);
+  static Insertable<TransactionSource> custom({
+    Expression<String>? draftId,
+    Expression<String>? transactionId,
+    Expression<String>? role,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (draftId != null) 'draft_id': draftId,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (role != null) 'role': role,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TransactionSourcesCompanion copyWith({
+    Value<String>? draftId,
+    Value<String>? transactionId,
+    Value<String>? role,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return TransactionSourcesCompanion(
+      draftId: draftId ?? this.draftId,
+      transactionId: transactionId ?? this.transactionId,
+      role: role ?? this.role,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (draftId.present) {
+      map['draft_id'] = Variable<String>(draftId.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionSourcesCompanion(')
+          ..write('draftId: $draftId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('role: $role, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MerchantMemoryTable extends MerchantMemory with TableInfo<$MerchantMemoryTable, MerchantMemoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MerchantMemoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _merchantKeyMeta = const VerificationMeta('merchantKey');
+  @override
+  late final GeneratedColumn<String> merchantKey = GeneratedColumn<String>(
+    'merchant_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [merchantKey, categoryId, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'merchant_memory';
+  @override
+  VerificationContext validateIntegrity(Insertable<MerchantMemoryData> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('merchant_key')) {
+      context.handle(_merchantKeyMeta, merchantKey.isAcceptableOrUnknown(data['merchant_key']!, _merchantKeyMeta));
+    } else if (isInserting) {
+      context.missing(_merchantKeyMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {merchantKey};
+  @override
+  MerchantMemoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MerchantMemoryData(
+      merchantKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}merchant_key'])!,
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $MerchantMemoryTable createAlias(String alias) {
+    return $MerchantMemoryTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class MerchantMemoryData extends DataClass implements Insertable<MerchantMemoryData> {
+  /// The shop's name in lower case with spaces tidied.
+  final String merchantKey;
+  final String categoryId;
+  final int updatedAt;
+  const MerchantMemoryData({required this.merchantKey, required this.categoryId, required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['merchant_key'] = Variable<String>(merchantKey);
+    map['category_id'] = Variable<String>(categoryId);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  MerchantMemoryCompanion toCompanion(bool nullToAbsent) {
+    return MerchantMemoryCompanion(
+      merchantKey: Value(merchantKey),
+      categoryId: Value(categoryId),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MerchantMemoryData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MerchantMemoryData(
+      merchantKey: serializer.fromJson<String>(json['merchantKey']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'merchantKey': serializer.toJson<String>(merchantKey),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  MerchantMemoryData copyWith({String? merchantKey, String? categoryId, int? updatedAt}) => MerchantMemoryData(
+    merchantKey: merchantKey ?? this.merchantKey,
+    categoryId: categoryId ?? this.categoryId,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MerchantMemoryData copyWithCompanion(MerchantMemoryCompanion data) {
+    return MerchantMemoryData(
+      merchantKey: data.merchantKey.present ? data.merchantKey.value : this.merchantKey,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantMemoryData(')
+          ..write('merchantKey: $merchantKey, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(merchantKey, categoryId, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MerchantMemoryData &&
+          other.merchantKey == this.merchantKey &&
+          other.categoryId == this.categoryId &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MerchantMemoryCompanion extends UpdateCompanion<MerchantMemoryData> {
+  final Value<String> merchantKey;
+  final Value<String> categoryId;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const MerchantMemoryCompanion({
+    this.merchantKey = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MerchantMemoryCompanion.insert({
+    required String merchantKey,
+    required String categoryId,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : merchantKey = Value(merchantKey),
+       categoryId = Value(categoryId),
+       updatedAt = Value(updatedAt);
+  static Insertable<MerchantMemoryData> custom({
+    Expression<String>? merchantKey,
+    Expression<String>? categoryId,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (merchantKey != null) 'merchant_key': merchantKey,
+      if (categoryId != null) 'category_id': categoryId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MerchantMemoryCompanion copyWith({
+    Value<String>? merchantKey,
+    Value<String>? categoryId,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return MerchantMemoryCompanion(
+      merchantKey: merchantKey ?? this.merchantKey,
+      categoryId: categoryId ?? this.categoryId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (merchantKey.present) {
+      map['merchant_key'] = Variable<String>(merchantKey.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantMemoryCompanion(')
+          ..write('merchantKey: $merchantKey, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3845,6 +5398,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BalanceCheckpointsTable balanceCheckpoints = $BalanceCheckpointsTable(this);
   late final $BackupConfigsTable backupConfigs = $BackupConfigsTable(this);
   late final $BackupRunsTable backupRuns = $BackupRunsTable(this);
+  late final $CaptureDraftsTable captureDrafts = $CaptureDraftsTable(this);
+  late final $TransactionSourcesTable transactionSources = $TransactionSourcesTable(this);
+  late final $MerchantMemoryTable merchantMemory = $MerchantMemoryTable(this);
+  late final Index transactionSourcesOneRole = Index(
+    'transaction_sources_one_role',
+    'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -3859,6 +5419,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     balanceCheckpoints,
     backupConfigs,
     backupRuns,
+    captureDrafts,
+    transactionSources,
+    merchantMemory,
+    transactionSourcesOneRole,
   ];
 }
 
@@ -6568,6 +8132,880 @@ typedef $$BackupRunsTableProcessedTableManager =
       BackupRun,
       PrefetchHooks Function()
     >;
+typedef $$CaptureDraftsTableCreateCompanionBuilder = CaptureDraftsCompanion Function({
+  required String id,
+  required String identity,
+  required String source,
+  Value<String?> senderCode,
+  Value<String?> body,
+  required int receivedAt,
+  required int occurredAt,
+  required String kind,
+  required int amountPaise,
+  Value<String?> method,
+  Value<String?> channel,
+  Value<String?> last4,
+  Value<String?> payee,
+  Value<bool> toPerson,
+  Value<String?> reference,
+  Value<String?> accountId,
+  Value<String?> categoryId,
+  required String status,
+  required String transactionId,
+  Value<String?> batch,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$CaptureDraftsTableUpdateCompanionBuilder = CaptureDraftsCompanion Function({
+  Value<String> id,
+  Value<String> identity,
+  Value<String> source,
+  Value<String?> senderCode,
+  Value<String?> body,
+  Value<int> receivedAt,
+  Value<int> occurredAt,
+  Value<String> kind,
+  Value<int> amountPaise,
+  Value<String?> method,
+  Value<String?> channel,
+  Value<String?> last4,
+  Value<String?> payee,
+  Value<bool> toPerson,
+  Value<String?> reference,
+  Value<String?> accountId,
+  Value<String?> categoryId,
+  Value<String> status,
+  Value<String> transactionId,
+  Value<String?> batch,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$CaptureDraftsTableReferences extends BaseReferences<_$AppDatabase, $CaptureDraftsTable, CaptureDraft> {
+  $$CaptureDraftsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TransactionSourcesTable, List<TransactionSource>> _transactionSourcesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.transactionSources,
+    aliasName: 'capture_drafts__id__transaction_sources__draft_id',
+  );
+
+  $$TransactionSourcesTableProcessedTableManager get transactionSourcesRefs {
+    final manager = $$TransactionSourcesTableTableManager(
+      $_db,
+      $_db.transactionSources,
+    ).filter((f) => f.draftId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_transactionSourcesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$CaptureDraftsTableFilterComposer extends Composer<_$AppDatabase, $CaptureDraftsTable> {
+  $$CaptureDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get identity =>
+      $composableBuilder(column: $table.identity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get senderCode =>
+      $composableBuilder(column: $table.senderCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get last4 =>
+      $composableBuilder(column: $table.last4, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payee =>
+      $composableBuilder(column: $table.payee, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get toPerson =>
+      $composableBuilder(column: $table.toPerson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get batch =>
+      $composableBuilder(column: $table.batch, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> transactionSourcesRefs(Expression<bool> Function($$TransactionSourcesTableFilterComposer f) f) {
+    final $$TransactionSourcesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactionSources,
+      getReferencedColumn: (t) => t.draftId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TransactionSourcesTableFilterComposer(
+            $db: $db,
+            $table: $db.transactionSources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CaptureDraftsTableOrderingComposer extends Composer<_$AppDatabase, $CaptureDraftsTable> {
+  $$CaptureDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get identity =>
+      $composableBuilder(column: $table.identity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get senderCode =>
+      $composableBuilder(column: $table.senderCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get last4 =>
+      $composableBuilder(column: $table.last4, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payee =>
+      $composableBuilder(column: $table.payee, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get toPerson =>
+      $composableBuilder(column: $table.toPerson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get batch =>
+      $composableBuilder(column: $table.batch, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CaptureDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $CaptureDraftsTable> {
+  $$CaptureDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get senderCode => $composableBuilder(column: $table.senderCode, builder: (column) => column);
+
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get receivedAt => $composableBuilder(column: $table.receivedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAt => $composableBuilder(column: $table.occurredAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(column: $table.amountPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get method => $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get channel => $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get last4 => $composableBuilder(column: $table.last4, builder: (column) => column);
+
+  GeneratedColumn<String> get payee => $composableBuilder(column: $table.payee, builder: (column) => column);
+
+  GeneratedColumn<bool> get toPerson => $composableBuilder(column: $table.toPerson, builder: (column) => column);
+
+  GeneratedColumn<String> get reference => $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId => $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get batch => $composableBuilder(column: $table.batch, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> transactionSourcesRefs<T extends Object>(
+    Expression<T> Function($$TransactionSourcesTableAnnotationComposer a) f,
+  ) {
+    final $$TransactionSourcesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactionSources,
+      getReferencedColumn: (t) => t.draftId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TransactionSourcesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactionSources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CaptureDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CaptureDraftsTable,
+          CaptureDraft,
+          $$CaptureDraftsTableFilterComposer,
+          $$CaptureDraftsTableOrderingComposer,
+          $$CaptureDraftsTableAnnotationComposer,
+          $$CaptureDraftsTableCreateCompanionBuilder,
+          $$CaptureDraftsTableUpdateCompanionBuilder,
+          (CaptureDraft, $$CaptureDraftsTableReferences),
+          CaptureDraft,
+          PrefetchHooks Function({bool transactionSourcesRefs})
+        > {
+  $$CaptureDraftsTableTableManager(_$AppDatabase db, $CaptureDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CaptureDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CaptureDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CaptureDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> identity = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> senderCode = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<int> receivedAt = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String?> method = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
+                Value<bool> toPerson = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> accountId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> transactionId = const Value.absent(),
+                Value<String?> batch = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureDraftsCompanion(
+                id: id,
+                identity: identity,
+                source: source,
+                senderCode: senderCode,
+                body: body,
+                receivedAt: receivedAt,
+                occurredAt: occurredAt,
+                kind: kind,
+                amountPaise: amountPaise,
+                method: method,
+                channel: channel,
+                last4: last4,
+                payee: payee,
+                toPerson: toPerson,
+                reference: reference,
+                accountId: accountId,
+                categoryId: categoryId,
+                status: status,
+                transactionId: transactionId,
+                batch: batch,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String identity,
+                required String source,
+                Value<String?> senderCode = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                required int receivedAt,
+                required int occurredAt,
+                required String kind,
+                required int amountPaise,
+                Value<String?> method = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
+                Value<bool> toPerson = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> accountId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                required String status,
+                required String transactionId,
+                Value<String?> batch = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureDraftsCompanion.insert(
+                id: id,
+                identity: identity,
+                source: source,
+                senderCode: senderCode,
+                body: body,
+                receivedAt: receivedAt,
+                occurredAt: occurredAt,
+                kind: kind,
+                amountPaise: amountPaise,
+                method: method,
+                channel: channel,
+                last4: last4,
+                payee: payee,
+                toPerson: toPerson,
+                reference: reference,
+                accountId: accountId,
+                categoryId: categoryId,
+                status: status,
+                transactionId: transactionId,
+                batch: batch,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CaptureDraftsTable, CaptureDraft>(table),
+                  $$CaptureDraftsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionSourcesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (transactionSourcesRefs) db.transactionSources],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (transactionSourcesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      CaptureDraft,
+                      $CaptureDraftsTable,
+                      TransactionSource,
+                      $TransactionSourcesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CaptureDraftsTableReferences._transactionSourcesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CaptureDraftsTableReferences(db, table, p0).transactionSourcesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'draft_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CaptureDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CaptureDraftsTable,
+      CaptureDraft,
+      $$CaptureDraftsTableFilterComposer,
+      $$CaptureDraftsTableOrderingComposer,
+      $$CaptureDraftsTableAnnotationComposer,
+      $$CaptureDraftsTableCreateCompanionBuilder,
+      $$CaptureDraftsTableUpdateCompanionBuilder,
+      (CaptureDraft, $$CaptureDraftsTableReferences),
+      CaptureDraft,
+      PrefetchHooks Function({bool transactionSourcesRefs})
+    >;
+typedef $$TransactionSourcesTableCreateCompanionBuilder = TransactionSourcesCompanion Function({
+  required String draftId,
+  required String transactionId,
+  required String role,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$TransactionSourcesTableUpdateCompanionBuilder = TransactionSourcesCompanion Function({
+  Value<String> draftId,
+  Value<String> transactionId,
+  Value<String> role,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $$TransactionSourcesTableReferences
+    extends BaseReferences<_$AppDatabase, $TransactionSourcesTable, TransactionSource> {
+  $$TransactionSourcesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CaptureDraftsTable _draftIdTable(_$AppDatabase db) =>
+      db.captureDrafts.createAlias('transaction_sources__draft_id__capture_drafts__id');
+
+  $$CaptureDraftsTableProcessedTableManager get draftId {
+    final $_column = $_itemColumn<String>('draft_id')!;
+
+    final manager = $$CaptureDraftsTableTableManager($_db, $_db.captureDrafts).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_draftIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$TransactionSourcesTableFilterComposer extends Composer<_$AppDatabase, $TransactionSourcesTable> {
+  $$TransactionSourcesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get role => $composableBuilder(column: $table.role, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$CaptureDraftsTableFilterComposer get draftId {
+    final $$CaptureDraftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableFilterComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TransactionSourcesTableOrderingComposer extends Composer<_$AppDatabase, $TransactionSourcesTable> {
+  $$TransactionSourcesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$CaptureDraftsTableOrderingComposer get draftId {
+    final $$CaptureDraftsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableOrderingComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TransactionSourcesTableAnnotationComposer extends Composer<_$AppDatabase, $TransactionSourcesTable> {
+  $$TransactionSourcesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get transactionId =>
+      $composableBuilder(column: $table.transactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get role => $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CaptureDraftsTableAnnotationComposer get draftId {
+    final $$CaptureDraftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.draftId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TransactionSourcesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TransactionSourcesTable,
+          TransactionSource,
+          $$TransactionSourcesTableFilterComposer,
+          $$TransactionSourcesTableOrderingComposer,
+          $$TransactionSourcesTableAnnotationComposer,
+          $$TransactionSourcesTableCreateCompanionBuilder,
+          $$TransactionSourcesTableUpdateCompanionBuilder,
+          (TransactionSource, $$TransactionSourcesTableReferences),
+          TransactionSource,
+          PrefetchHooks Function({bool draftId})
+        > {
+  $$TransactionSourcesTableTableManager(_$AppDatabase db, $TransactionSourcesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$TransactionSourcesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$TransactionSourcesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$TransactionSourcesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> draftId = const Value.absent(),
+                Value<String> transactionId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TransactionSourcesCompanion(
+                draftId: draftId,
+                transactionId: transactionId,
+                role: role,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String draftId,
+                required String transactionId,
+                required String role,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TransactionSourcesCompanion.insert(
+                draftId: draftId,
+                transactionId: transactionId,
+                role: role,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TransactionSourcesTable, TransactionSource>(table),
+                  $$TransactionSourcesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({draftId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (draftId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.draftId,
+                        referencedTable: $$TransactionSourcesTableReferences._draftIdTable(db),
+                        referencedColumn: $$TransactionSourcesTableReferences._draftIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TransactionSourcesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TransactionSourcesTable,
+      TransactionSource,
+      $$TransactionSourcesTableFilterComposer,
+      $$TransactionSourcesTableOrderingComposer,
+      $$TransactionSourcesTableAnnotationComposer,
+      $$TransactionSourcesTableCreateCompanionBuilder,
+      $$TransactionSourcesTableUpdateCompanionBuilder,
+      (TransactionSource, $$TransactionSourcesTableReferences),
+      TransactionSource,
+      PrefetchHooks Function({bool draftId})
+    >;
+typedef $$MerchantMemoryTableCreateCompanionBuilder = MerchantMemoryCompanion Function({
+  required String merchantKey,
+  required String categoryId,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$MerchantMemoryTableUpdateCompanionBuilder = MerchantMemoryCompanion Function({
+  Value<String> merchantKey,
+  Value<String> categoryId,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$MerchantMemoryTableFilterComposer extends Composer<_$AppDatabase, $MerchantMemoryTable> {
+  $$MerchantMemoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get merchantKey =>
+      $composableBuilder(column: $table.merchantKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$MerchantMemoryTableOrderingComposer extends Composer<_$AppDatabase, $MerchantMemoryTable> {
+  $$MerchantMemoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get merchantKey =>
+      $composableBuilder(column: $table.merchantKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MerchantMemoryTableAnnotationComposer extends Composer<_$AppDatabase, $MerchantMemoryTable> {
+  $$MerchantMemoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get merchantKey =>
+      $composableBuilder(column: $table.merchantKey, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MerchantMemoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MerchantMemoryTable,
+          MerchantMemoryData,
+          $$MerchantMemoryTableFilterComposer,
+          $$MerchantMemoryTableOrderingComposer,
+          $$MerchantMemoryTableAnnotationComposer,
+          $$MerchantMemoryTableCreateCompanionBuilder,
+          $$MerchantMemoryTableUpdateCompanionBuilder,
+          (MerchantMemoryData, BaseReferences<_$AppDatabase, $MerchantMemoryTable, MerchantMemoryData>),
+          MerchantMemoryData,
+          PrefetchHooks Function()
+        > {
+  $$MerchantMemoryTableTableManager(_$AppDatabase db, $MerchantMemoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$MerchantMemoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$MerchantMemoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$MerchantMemoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> merchantKey = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantMemoryCompanion(
+                merchantKey: merchantKey,
+                categoryId: categoryId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String merchantKey,
+                required String categoryId,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantMemoryCompanion.insert(
+                merchantKey: merchantKey,
+                categoryId: categoryId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MerchantMemoryTable, MerchantMemoryData>(table),
+                  BaseReferences<_$AppDatabase, $MerchantMemoryTable, MerchantMemoryData>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MerchantMemoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MerchantMemoryTable,
+      MerchantMemoryData,
+      $$MerchantMemoryTableFilterComposer,
+      $$MerchantMemoryTableOrderingComposer,
+      $$MerchantMemoryTableAnnotationComposer,
+      $$MerchantMemoryTableCreateCompanionBuilder,
+      $$MerchantMemoryTableUpdateCompanionBuilder,
+      (MerchantMemoryData, BaseReferences<_$AppDatabase, $MerchantMemoryTable, MerchantMemoryData>),
+      MerchantMemoryData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6585,6 +9023,10 @@ class $AppDatabaseManager {
       $$BalanceCheckpointsTableTableManager(_db, _db.balanceCheckpoints);
   $$BackupConfigsTableTableManager get backupConfigs => $$BackupConfigsTableTableManager(_db, _db.backupConfigs);
   $$BackupRunsTableTableManager get backupRuns => $$BackupRunsTableTableManager(_db, _db.backupRuns);
+  $$CaptureDraftsTableTableManager get captureDrafts => $$CaptureDraftsTableTableManager(_db, _db.captureDrafts);
+  $$TransactionSourcesTableTableManager get transactionSources =>
+      $$TransactionSourcesTableTableManager(_db, _db.transactionSources);
+  $$MerchantMemoryTableTableManager get merchantMemory => $$MerchantMemoryTableTableManager(_db, _db.merchantMemory);
 }
 
 // **************************************************************************

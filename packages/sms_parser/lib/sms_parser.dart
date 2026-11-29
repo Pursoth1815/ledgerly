@@ -1,0 +1,8 @@
+/// Reads Indian bank transaction SMS (proposal section 5). Pure Dart: no
+/// Flutter, no database, no network, and no message text is stored here.
+library;
+
+export 'src/identity.dart' show smsIdentity;
+export 'src/model.dart';
+export 'src/parse.dart' show parseSms;
+export 'src/sender.dart' show isPromotional, senderCode;

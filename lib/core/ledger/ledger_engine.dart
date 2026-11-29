@@ -349,6 +349,9 @@ class LedgerEngine {
   /// method must fit the account (UPI → bank, Credit Card → card, Cash →
   /// Cash in hand). A card paid by UPI QR is [PaymentMethod.creditCard] with
   /// channel `upi_qr`.
+  ///
+  /// A detected payment passes the [id] it was given when it was detected
+  /// (ADR 0007), so confirming it twice can never save it twice.
   Future<String> recordExpense({
     required int amountPaise,
     required PaymentMethod method,
@@ -358,6 +361,7 @@ class LedgerEngine {
     String? merchant,
     String? note,
     String? channel,
+    String? id,
   }) => _create(
     _expenseEntry(
       amountPaise: amountPaise,
@@ -369,7 +373,36 @@ class LedgerEngine {
       note: note,
       channel: channel,
     ),
+    id: id,
   );
+
+  /// The live expenses paid from [fundingAccountId] for exactly
+  /// [amountPaise], dated within [window] of [around]: a payment typed in by
+  /// hand that a bank SMS may be about (proposal section 5, step 7).
+  Future<List<String>> expensesLike({
+    required int amountPaise,
+    required String fundingAccountId,
+    required DateTime around,
+    Duration window = const Duration(days: 1),
+  }) async {
+    final at = around.toUtc().millisecondsSinceEpoch;
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id FROM ledger_transactions t JOIN postings p ON p.transaction_id = t.id '
+          "WHERE t.kind = 'expense' AND t.deleted_at IS NULL AND p.account_id = ? AND p.amount_paise = ? "
+          'AND t.occurred_at BETWEEN ? AND ? ORDER BY ABS(t.occurred_at - ?)',
+          variables: [
+            Variable.withString(fundingAccountId),
+            Variable.withInt(-amountPaise),
+            Variable.withInt(at - window.inMilliseconds),
+            Variable.withInt(at + window.inMilliseconds),
+            Variable.withInt(at),
+          ],
+          readsFrom: {_db.ledgerTransactions, _db.postings},
+        )
+        .get();
+    return [for (final row in rows) row.read<String>('id')];
+  }
 
   /// Changes an expense: method, account or card, category, amount, date,
   /// merchant or note. The id, its refunds and its SMS links stay.
@@ -692,23 +725,26 @@ class LedgerEngine {
 
   /// The bank accounts or credit cards that are not removed, oldest first, as
   /// they change.
-  Stream<List<LedgerAccount>> watchAccounts(AccountKind kind) => _dao
-      .watchActiveAccounts(kind)
-      .map(
-        (rows) => [
-          for (final row in rows)
-            LedgerAccount(
-              id: row.id,
-              kind: kind,
-              nickname: row.name,
-              bankName: row.bankName,
-              bankCode: row.bankCode,
-              last4: row.last4,
-              billDueDay: row.billDueDay,
-              isDefault: row.isDefault,
-            ),
-        ],
-      );
+  Stream<List<LedgerAccount>> watchAccounts(AccountKind kind) =>
+      _dao.watchActiveAccounts(kind).map((rows) => _accountsOf(kind, rows));
+
+  /// The bank accounts or credit cards that are not removed, oldest first,
+  /// read once.
+  Future<List<LedgerAccount>> accounts(AccountKind kind) async => _accountsOf(kind, await _dao.activeAccounts(kind));
+
+  static List<LedgerAccount> _accountsOf(AccountKind kind, List<Account> rows) => [
+    for (final row in rows)
+      LedgerAccount(
+        id: row.id,
+        kind: kind,
+        nickname: row.name,
+        bankName: row.bankName,
+        bankCode: row.bankCode,
+        last4: row.last4,
+        billDueDay: row.billDueDay,
+        isDefault: row.isDefault,
+      ),
+  ];
 
   /// The expense categories that are not removed, in their sheet order, as
   /// they change.
@@ -891,10 +927,13 @@ class LedgerEngine {
     if (paise <= 0) throw const LedgerException(LedgerFailure.invalidAmount);
   }
 
-  Future<String> _create(LedgerEntry entry) => _db.transaction(() async {
-    final id = _newId();
-    await _write(id, entry, action: 'create');
-    return id;
+  Future<String> _create(LedgerEntry entry, {String? id}) => _db.transaction(() async {
+    if (id != null && await _dao.getTransaction(id) != null) {
+      throw const LedgerException(LedgerFailure.alreadyRecorded);
+    }
+    final newId = id ?? _newId();
+    await _write(newId, entry, action: 'create');
+    return newId;
   });
 
   Future<void> _replace(String id, LedgerEntry entry, {required String action}) => _db.transaction(() async {

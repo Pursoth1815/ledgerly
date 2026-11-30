@@ -16,6 +16,9 @@ class FakeNoticeApi extends NoticeApi {
   /// Already answered or explained, unless a test says otherwise.
   bool granted = true;
   bool permissionAnswered = true;
+
+  /// Allow was tapped on Loopd's own question.
+  bool allowedHere = false;
   bool explained = true;
   int settingsOpened = 0;
 
@@ -32,7 +35,7 @@ class FakeNoticeApi extends NoticeApi {
   @override
   Future<NoticeSetup> nextSetup() async {
     if (!granted) return permissionAnswered ? NoticeSetup.none : NoticeSetup.permission;
-    return explained ? NoticeSetup.none : NoticeSetup.lockScreen;
+    return allowedHere && !explained ? NoticeSetup.lockScreen : NoticeSetup.none;
   }
 
   @override
@@ -42,7 +45,7 @@ class FakeNoticeApi extends NoticeApi {
     final given = answer;
     if (given == null) return;
     permissionAnswered = true;
-    granted = given;
+    granted = allowedHere = given;
   }
 
   @override

@@ -34,20 +34,22 @@ class NoticeContentTest {
     }
 
     @Test
-    fun `each setup step is asked once, and the lock screen only when they are allowed`() {
+    fun `each setup step is asked once, and the lock screen only after Allow in Loopd`() {
         fun next(
             declared: Boolean = true,
             granted: Boolean = true,
             enabled: Boolean = granted,
-            asked: Boolean = false,
+            asked: Boolean = true,
+            allowedHere: Boolean = true,
             explained: Boolean = false,
-        ) = NoticeContent.nextSetup(declared, granted, enabled, asked, explained)
+        ) = NoticeContent.nextSetup(declared, granted, enabled, asked, allowedHere, explained)
         assertEquals(NoticeSetup.NONE, next(declared = false))
-        assertEquals(NoticeSetup.PERMISSION, next(granted = false))
-        assertEquals(NoticeSetup.NONE, next(granted = false, asked = true))
+        assertEquals(NoticeSetup.PERMISSION, next(granted = false, asked = false, allowedHere = false))
+        assertEquals(NoticeSetup.NONE, next(granted = false, allowedHere = false))
         assertEquals(NoticeSetup.LOCK_SCREEN, next())
-        // Allowed later, in the phone's settings.
-        assertEquals(NoticeSetup.LOCK_SCREEN, next(asked = true))
+        // Already allowed before, or allowed in the phone's settings.
+        assertEquals(NoticeSetup.NONE, next(asked = false, allowedHere = false))
+        assertEquals(NoticeSetup.NONE, next(allowedHere = false))
         assertEquals(NoticeSetup.NONE, next(enabled = false))
         assertEquals(NoticeSetup.NONE, next(explained = true))
     }

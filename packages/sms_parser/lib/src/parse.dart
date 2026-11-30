@@ -99,6 +99,14 @@ final _cardPaymentOut = RegExp(
   caseSensitive: false,
 );
 final _cardPurchase = RegExp(r'\b(spent|used (for|at)|purchase[d]?)\b', caseSensitive: false);
+
+/// Money back that has already happened. Such a message often names the old
+/// payment first. Only a finished refund counts: many payments mention
+/// disputes, or a refund that may come later.
+final _moneyBack = RegExp(
+  r'\bwe have (credited|refunded|reversed)\b|\b(has|have) been (refunded|reversed)\b|\bwas (refunded|reversed)\b',
+  caseSensitive: false,
+);
 final _atm = RegExp(r'\batm\b|cash withdrawal|\bwithdrawn\b', caseSensitive: false);
 final _cardWords = RegExp(r'credit card|\bcard\b', caseSensitive: false);
 
@@ -114,6 +122,7 @@ SmsKind? _kind(String text) {
   final debit = _debitVerb.firstMatch(text);
   final credit = _creditVerb.firstMatch(text);
   if (debit == null && credit == null) return null;
+  if (_moneyBack.hasMatch(text)) return SmsKind.moneyIn;
   if (!_debitFirst(text)) {
     // A card's "payment received" is the second half of a bill payment.
     if (_cardPaymentIn.hasMatch(text) && _cardWords.hasMatch(text)) return SmsKind.cardPayment;
@@ -224,6 +233,8 @@ String? _payee(String text, SmsKind kind) {
 String? _clean(String raw) {
   var name = raw.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   name = name.replaceFirst(RegExp(r'^vpa\s+', caseSensitive: false), '');
+  // A dispute message: "at UPI_STATE TRANSPORT merchant".
+  name = name.replaceFirstMapped(RegExp(r'^UPI (.+) merchant$'), (m) => m[1]!);
   name = name.replaceFirst(RegExp(r'[\s.-]+$'), '');
   if (name.length < 2 || _notPayee.hasMatch(name)) return null;
   // A number alone is a phone number or an account, not a name.

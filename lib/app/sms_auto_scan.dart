@@ -8,6 +8,7 @@ import '../core/capture_inbox/payment_notifier.dart';
 import '../core/capture_inbox/sms_scanner.dart';
 import '../core/ledger/ledger_types.dart';
 import '../features/accounts/accounts.dart';
+import '../features/app_lock/app_lock.dart';
 import 'config/app_config.dart';
 
 final _log = Logger('app.sms');
@@ -47,14 +48,18 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
     } on PlatformException catch (error) {
       _log.warning('scan_failed code=${error.code}');
     }
-    await _rematch();
-    if (!mounted) return;
-    // The owner sees these on Today, so they are not announced later.
-    try {
-      await ref.read(paymentNoticesProvider).markSeen();
-    } on PlatformException catch (error) {
-      _log.warning('mark_seen_failed code=${error.code}');
+    // First, so closing Loopd straight away never announces them later. Not
+    // while it is locked or has left the screen: the owner has not seen them.
+    if (mounted &&
+        !ref.read(appLockProvider).locked &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      try {
+        await ref.read(paymentNoticesProvider).markSeen();
+      } on PlatformException catch (error) {
+        _log.warning('mark_seen_failed code=${error.code}');
+      }
     }
+    if (mounted) await _rematch();
   }
 
   Future<void> _rematch() async {

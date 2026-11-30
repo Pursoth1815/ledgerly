@@ -39,17 +39,21 @@ object NoticeContent {
     /**
      * What to ask next. [granted] is Android's permission; [enabled] is also
      * false when the owner turned Loopd's notifications off in the settings.
+     * The lock screen is explained only to someone who has just said Allow to
+     * Loopd's question ([allowedHere]): Loopd can't tell whether it is already
+     * on, and must not ask someone who set it up before (owner, 30 Nov 2026).
      */
     fun nextSetup(
         declared: Boolean,
         granted: Boolean,
         enabled: Boolean,
         askedPermission: Boolean,
+        allowedHere: Boolean,
         explainedLockScreen: Boolean,
     ): NoticeSetup = when {
         !declared -> NoticeSetup.NONE
         !granted -> if (askedPermission) NoticeSetup.NONE else NoticeSetup.PERMISSION
-        enabled && !explainedLockScreen -> NoticeSetup.LOCK_SCREEN
+        enabled && allowedHere && !explainedLockScreen -> NoticeSetup.LOCK_SCREEN
         else -> NoticeSetup.NONE
     }
 

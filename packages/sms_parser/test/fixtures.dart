@@ -98,6 +98,15 @@ final fixtures = <Fixture>[
     'Rs.318.00 spent on HDFC Bank Debit Card XX8124 at STATIONERY HUB on 10-11-26.',
     nov,
   ),
+  // Money back on a card: it names the old payment first (30 Nov 2026 bug).
+  Fixture(
+    'yes_dispute_credited',
+    'AX-YESBNK-S',
+    'Dear Cardmember, Dispute raised against your YES BANK Credit Card ending 4417 for transaction of INR 512.40 '
+        'at UPI_STATE TRANSPORT IND merchant has been resolved in your favour. We have credited the disputed '
+        'amount to your card account on 12-11-2026. Call 18000000000 for assistance.',
+    nov,
+  ),
   Fixture('unknown_method', 'AX-ICICIT-S', 'Rs 899.00 paid to PAYU MERCHANT on 12-11-26. Ref 112233445566', nov),
 ];
 

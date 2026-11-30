@@ -149,9 +149,10 @@ enum NoticeSetup {
   /// Android's own question, to allow notifications.
   permission,
 
-  /// They are allowed. Some phones still keep them off the lock screen, and
-  /// Android has no question for that, so Loopd explains it and offers the
-  /// phone's settings.
+  /// The owner has just allowed them in Loopd. Some phones still keep them
+  /// off the lock screen, and Android has no question for that, so Loopd
+  /// explains it and offers the phone's settings. Never for someone who had
+  /// already allowed them.
   lockScreen,
 }
 

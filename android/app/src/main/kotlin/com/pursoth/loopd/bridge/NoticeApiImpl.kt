@@ -41,7 +41,10 @@ class NoticeApiImpl private constructor(private val context: Context) : NoticeAp
     fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
         if (requestCode != REQUEST_CODE) return false
         // Empty when another question interrupted it: not an answer.
-        if (grantResults.isNotEmpty()) asked.edit().putBoolean(KEY_ASKED, true).apply()
+        if (grantResults.isNotEmpty()) {
+            val allowed = grantResults.first() == PackageManager.PERMISSION_GRANTED
+            asked.edit().putBoolean(KEY_ASKED, true).putBoolean(KEY_ALLOWED_HERE, allowed).apply()
+        }
         pending?.invoke()
         pending = null
         return true
@@ -52,6 +55,7 @@ class NoticeApiImpl private constructor(private val context: Context) : NoticeAp
         granted = isGranted(),
         enabled = notices.enabled,
         askedPermission = asked.getBoolean(KEY_ASKED, false),
+        allowedHere = asked.getBoolean(KEY_ALLOWED_HERE, false),
         explainedLockScreen = asked.getBoolean(KEY_LOCK_SCREEN, false),
     )
 
@@ -95,6 +99,7 @@ class NoticeApiImpl private constructor(private val context: Context) : NoticeAp
         private const val PERMISSION = Manifest.permission.POST_NOTIFICATIONS
         private const val REQUEST_CODE = 4418
         private const val KEY_ASKED = "asked"
+        private const val KEY_ALLOWED_HERE = "allowed_here"
         private const val KEY_LOCK_SCREEN = "lock_screen_explained"
 
         @Volatile private var instance: NoticeApiImpl? = null

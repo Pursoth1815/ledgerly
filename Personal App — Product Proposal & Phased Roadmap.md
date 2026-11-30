@@ -562,7 +562,7 @@ When each permission is asked:
 | Permission | Asked when |
 | --- | --- |
 | SMS | You switch on transaction or ticket detection |
-| Notifications | SMS detection is on (asked once, the next time Loopd is open and unlocked), or you create your first reminder or ticket. Once they are allowed, Loopd explains once that the phone may keep them off the lock screen, and can open its settings |
+| Notifications | SMS detection is on (asked once, the next time Loopd is open and unlocked), or you create your first reminder or ticket. Right after you tap Allow there, Loopd explains once that the phone may keep them off the lock screen, and can open its settings |
 | Exact alarms | You create your first reminder or ticket |
 | Usage access | You open Digital Wellbeing |
 | Camera | You photograph a document |

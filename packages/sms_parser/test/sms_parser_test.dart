@@ -157,6 +157,39 @@ void main() {
     expect(s.last4, '6630');
   });
 
+  group('money back is never spending, even when the old payment comes first', () {
+    ParsedSms? parse(String body) => parseSms(address: 'AX-YESBNK-S', body: body, receivedAt: nov);
+
+    test('a dispute settled in your favour', () {
+      final f = fixtures.firstWhere((f) => f.name == 'yes_dispute_credited');
+      final sms = parseSms(address: f.address, body: f.body, receivedAt: f.received)!;
+      expect(sms.kind, SmsKind.moneyIn);
+      expect(sms.amountPaise, 51240);
+      expect(sms.method, SmsMethod.card);
+      expect(sms.last4, '4417');
+      expect(sms.payee, 'STATE TRANSPORT IND');
+      expect(sms.occurredAt.day, 12);
+    });
+
+    test('a payment that has been reversed or refunded', () {
+      for (final done in ['has been reversed', 'has been refunded', 'was reversed']) {
+        final sms = parse('Your transaction of Rs 300.00 at BOOK SHOP on YES BANK Card X4417 $done on 12-11-2026.');
+        expect(sms!.kind, SmsKind.moneyIn, reason: done);
+      }
+    });
+
+    test('a payment that only mentions disputes or refunds is still spending', () {
+      for (final body in [
+        'Rs.54.00 spent on your Credit Card ending with 4417 at BOOK SHOP on 11-11-26. Not you? Report at '
+            'https://bank.example/Dispute',
+        'Rs 99.00 debited from A/c XX2210 to BOOK SHOP; BOOK SHOP credited. To raise a dispute call 18000000000.',
+        'INR 75.00 spent on YES BANK Card X4417 at BOOK SHOP. If cancelled, it will be refunded.',
+      ]) {
+        expect(parse(body)!.kind, SmsKind.spend, reason: body);
+      }
+    });
+  });
+
   test('a debit card swipe counts as UPI', () {
     final s = read('debit_card_swipe');
     expect(s.method, SmsMethod.upi);

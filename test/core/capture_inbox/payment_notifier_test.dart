@@ -45,7 +45,7 @@ void main() {
   Future<void> receive(List<IncomingSms> Function() messages, {bool onScreen = false}) async {
     now = now.add(const Duration(minutes: 1));
     await inbox.ingest(messages());
-    await notifier.announce(onScreen: onScreen);
+    await notifier.announce(isOnScreen: () => onScreen);
   }
 
   Future<void> remember(String category) async {
@@ -166,14 +166,14 @@ void main() {
     test('a first import is never announced', () async {
       now = now.add(const Duration(minutes: 1));
       await inbox.ingest([tea(240)], batch: 'import');
-      expect(await notifier.announce(onScreen: false), 0);
+      expect(await notifier.announce(isOnScreen: () => false), 0);
       expect(api.showing, isEmpty);
     });
 
     test('nothing is announced while Loopd is on the screen, nor later', () async {
       await receive(() => [tea(240)], onScreen: true);
       now = now.add(const Duration(minutes: 1));
-      await notifier.announce(onScreen: false);
+      await notifier.announce(isOnScreen: () => false);
       expect(api.announced, isEmpty);
     });
 
@@ -181,7 +181,7 @@ void main() {
       now = now.add(const Duration(minutes: 1));
       await inbox.ingest([tea(240)]);
       await notifier.markSeen();
-      await notifier.announce(onScreen: false);
+      await notifier.announce(isOnScreen: () => false);
       expect(api.announced, isEmpty);
     });
 
@@ -198,14 +198,14 @@ void main() {
       now = now.add(const Duration(minutes: 1));
       await inbox.ingest([tea(240)]);
       now = now.add(const Duration(minutes: 5));
-      await notifier.announce(onScreen: false);
+      await notifier.announce(isOnScreen: () => false);
       expect(api.announced, hasLength(1));
     });
 
     test('a clock set back does not keep it quiet', () async {
       await NoticeSettingStore(db).saveSeenUntil(now.add(const Duration(days: 30)).millisecondsSinceEpoch);
       await inbox.ingest([tea(240)]);
-      await notifier.announce(onScreen: false);
+      await notifier.announce(isOnScreen: () => false);
       expect(api.announced, hasLength(1));
     });
 
@@ -214,6 +214,62 @@ void main() {
       expect(api.announced, hasLength(PaymentNotifier.maxAtOnce));
       expect(await inbox.pending(), hasLength(15));
     });
+  });
+
+  group('Loopd is opened (30 Nov 2026 bug)', () {
+    test('every notification goes away, and the payments still wait', () async {
+      await receive(() => [tea(240), tea(90, shop: 'OTHER SHOP')]);
+      expect(api.showing, hasLength(2));
+      now = now.add(const Duration(minutes: 1));
+      await notifier.markSeen();
+      expect(api.showing, isEmpty);
+      expect(await inbox.pending(), hasLength(2));
+      // Neither comes back with the next one.
+      await receive(() => [tea(50, shop: 'THIRD SHOP')]);
+      expect(only().title, startsWith('₹50'));
+    });
+
+    test('opened while one is being shown, it does not stay', () async {
+      now = now.add(const Duration(minutes: 1));
+      await inbox.ingest([tea(240)]);
+      var checks = 0;
+      // In the background when it starts, on the screen once it has shown it.
+      await notifier.announce(isOnScreen: () => checks++ > 0);
+      expect(api.announced, hasLength(1));
+      expect(api.showing, isEmpty);
+      expect(await inbox.pending(), hasLength(1));
+    });
+
+    test('a slower background job never moves what was seen back', () async {
+      final store = NoticeSettingStore(db);
+      final at = now.millisecondsSinceEpoch;
+      await store.advanceSeenUntil(at, now: at);
+      await store.advanceSeenUntil(at - 60000, now: at);
+      expect(await store.seenUntil(), at);
+      // Unless the clock was set back.
+      await store.advanceSeenUntil(at - 60000, now: at - 30000);
+      expect(await store.seenUntil(), at - 60000);
+    });
+  });
+
+  test('a dispute settled in your favour is money back, never a payment (30 Nov 2026 bug)', () async {
+    await receive(
+      () => [
+        sms(
+          'AX-YESBNK-S',
+          'Dear Cardmember, Dispute raised against your YES BANK Credit Card ending 4417 for transaction of '
+              'INR 512.40 at UPI_STATE TRANSPORT IND merchant has been resolved in your favour. We have credited the '
+              'disputed amount to your card account on 12-11-2026. Call 18000000000 for assistance.',
+        ),
+      ],
+    );
+    expect(only().title, '₹512.40 · Money received');
+    expect(only().status, 'Not spending');
+    for (final action in [NoticeAction.looksGood, NoticeAction.delete]) {
+      expect(await notifier.act(NoticeCommand(action, only().id, only().version)), isFalse);
+    }
+    await expectLater(inbox.confirm((await inbox.pending()).single.id), throwsA(isA<InboxException>()));
+    expect(await live(), 0);
   });
 
   group('the same as the inbox', () {

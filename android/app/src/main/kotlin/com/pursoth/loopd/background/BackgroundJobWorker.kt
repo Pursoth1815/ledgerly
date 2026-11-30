@@ -64,7 +64,7 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
                 engineName = engine.name
 
                 val result = try {
-                    engine.run(runId, kind, runAttemptCount)
+                    engine.run(runId, kind, runAttemptCount, inputData.getString(KEY_PAYLOAD))
                 } finally {
                     if (lease != null) withContext(NonCancellable) { runtime.headless.close(lease) }
                 }
@@ -95,13 +95,18 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
     companion object {
         private const val KEY_KIND = "kind"
         private const val KEY_NOT_BEFORE = "not_before"
+        private const val KEY_PAYLOAD = "payload"
         private const val MAX_HANDOVERS = 3
         private const val APP_WAIT_MILLIS = 30_000L
         const val TAG = "loopd.background"
 
         /**
          * Schedules the Dart job [kind] to run after [delayMillis], replacing
-         * any unfinished work with the same [uniqueName].
+         * any unfinished work with the same [uniqueName], or, with
+         * [afterExisting], running after it instead.
+         *
+         * [payload] is what the job is about: ids and codes only, because
+         * WorkManager keeps it unencrypted.
          *
          * [expedited] work starts at once and may run while the phone sleeps
          * (Doze); it is for work started by an event, such as an SMS arriving
@@ -115,11 +120,14 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
             delayMillis: Long = 0,
             uniqueName: String = kind,
             expedited: Boolean = false,
+            payload: String? = null,
+            afterExisting: Boolean = false,
         ) {
             require(!expedited || delayMillis == 0L) { "Expedited work cannot be delayed" }
             val input = Data.Builder()
                 .putString(KEY_KIND, kind)
                 .putLong(KEY_NOT_BEFORE, System.currentTimeMillis() + delayMillis)
+                .putString(KEY_PAYLOAD, payload)
                 .build()
             val builder = OneTimeWorkRequest.Builder(BackgroundJobWorker::class.java)
                 .setInputData(input)
@@ -132,7 +140,8 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
                 builder.setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
             }
             val request = builder.build()
-            WorkManager.getInstance(context).enqueueUniqueWork(uniqueName, ExistingWorkPolicy.REPLACE, request)
+            val policy = if (afterExisting) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+            WorkManager.getInstance(context).enqueueUniqueWork(uniqueName, policy, request)
         }
 
         fun stopReasonName(reason: Int): String = when (reason) {

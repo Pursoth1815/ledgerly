@@ -1,6 +1,7 @@
 package com.pursoth.loopd
 
 import android.content.Intent
+import android.os.Bundle
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.EngineConnection
 import com.pursoth.loopd.bridge.AppBackgroundHostApi
@@ -11,6 +12,8 @@ import com.pursoth.loopd.bridge.DeviceApi
 import com.pursoth.loopd.bridge.DeviceApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
+import com.pursoth.loopd.bridge.NoticeApi
+import com.pursoth.loopd.bridge.NoticeApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
 import io.flutter.embedding.android.FlutterActivity
@@ -18,6 +21,17 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var connection: EngineConnection? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Started again by Android, not by a notification: it was dealt with.
+        if (savedInstanceState == null) NoticeApiImpl.shared(applicationContext).onIntent(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        NoticeApiImpl.shared(applicationContext).onIntent(intent)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -29,6 +43,8 @@ class MainActivity : FlutterActivity() {
         DeviceApi.setUp(messenger, DeviceApiImpl.shared(applicationContext).also { it.attach(this) })
         // SMS capture: the permission prompt needs this activity (ADR 0007).
         SmsApi.setUp(messenger, SmsApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Payment notifications: so does theirs (ADR 0008).
+        NoticeApi.setUp(messenger, NoticeApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -50,11 +66,13 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (SmsApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
+        if (NoticeApiImpl.shared(applicationContext).onPermissionResult(requestCode, grantResults)) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         SmsApiImpl.shared(applicationContext).attach(null)
+        NoticeApiImpl.shared(applicationContext).attach(null)
         BackupApiImpl.shared(applicationContext).attach(null)
         DeviceApiImpl.shared(applicationContext).attach(null)
         connection?.close()

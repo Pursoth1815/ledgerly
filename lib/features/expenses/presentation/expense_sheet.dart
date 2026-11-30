@@ -361,6 +361,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           note: text(_note),
           channel: channel,
         );
+        if (_categoryId != original.categoryId) {
+          await ref.read(captureInboxEngineProvider).learnCategory(original.id, _categoryId!);
+        }
         done = ExpenseDone(
           id: original.id,
           revision: original.revision + 1,

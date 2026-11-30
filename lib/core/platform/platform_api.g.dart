@@ -123,6 +123,38 @@ enum SmsAccess {
   unavailable,
 }
 
+/// What a payment notification is about (screens N1 to N5): its circle,
+/// colour and buttons.
+enum NoticeTone {
+  /// Ready, with its shop's category: Looks Good, Review, Delete.
+  ready,
+
+  /// Needs the owner's answer: Review only.
+  review,
+  moneyIn,
+  cash,
+  transfer,
+  cardBill,
+}
+
+/// A button that works without opening Loopd. Review opens Loopd instead.
+enum NoticeAction { looksGood, delete, dismiss }
+
+/// What is still to be set up for payment notifications on this phone. Each
+/// is asked once.
+enum NoticeSetup {
+  /// Nothing, or this build has none.
+  none,
+
+  /// Android's own question, to allow notifications.
+  permission,
+
+  /// They are allowed. Some phones still keep them off the lock screen, and
+  /// Android has no question for that, so Loopd explains it and offers the
+  /// phone's settings.
+  lockScreen,
+}
+
 /// The result of one job run. [detail] holds safe fields only, such as
 /// `step=412/900`, never personal data.
 class JobResult {
@@ -520,6 +552,132 @@ class InboxSms {
   }
 }
 
+/// One payment notification.
+class PaymentNotice {
+  PaymentNotice({
+    required this.id,
+    required this.version,
+    required this.tone,
+    required this.title,
+    required this.text,
+    required this.status,
+    required this.at,
+  });
+
+  /// The inbox item's id; for a self transfer or card bill, the money-out one.
+  String id;
+
+  /// Changes whenever what it says or is about changes. A button carries it
+  /// back, so it only acts on what was shown.
+  String version;
+
+  NoticeTone tone;
+
+  /// The amount, then the shop, such as "₹180 · Chai Kings". The only part
+  /// shown on a lock screen that hides sensitive content.
+  String title;
+
+  /// Where the money is from, such as "Kiwi ••4417 · Credit Card".
+  String text;
+
+  /// The category, the question, or "Not spending".
+  String status;
+
+  /// When the message arrived, in milliseconds since 1970 (UTC).
+  int at;
+
+  List<Object?> _toList() {
+    return <Object?>[id, version, tone, title, text, status, at];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PaymentNotice decode(Object result) {
+    result as List<Object?>;
+    return PaymentNotice(
+      id: result[0]! as String,
+      version: result[1]! as String,
+      tone: result[2]! as NoticeTone,
+      title: result[3]! as String,
+      text: result[4]! as String,
+      status: result[5]! as String,
+      at: result[6]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PaymentNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(version, other.version) &&
+        _deepEquals(tone, other.tone) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(status, other.status) &&
+        _deepEquals(at, other.at);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PaymentNotice(id: $id, version: $version, tone: $tone, title: $title, text: $text, status: $status, at: $at)';
+  }
+}
+
+/// A payment notification that is showing now.
+class ShownNotice {
+  ShownNotice({required this.id, required this.version});
+
+  String id;
+
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[id, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ShownNotice decode(Object result) {
+    result as List<Object?>;
+    return ShownNotice(id: result[0]! as String, version: result[1]! as String);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ShownNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) && _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ShownNotice(id: $id, version: $version)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -533,26 +691,41 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is SmsAccess) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is JobResult) {
+    } else if (value is NoticeTone) {
       buffer.putUint8(131);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupFolderInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is NoticeAction) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupRequest) {
+      writeValue(buffer, value.index);
+    } else if (value is NoticeSetup) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupWritten) {
+      writeValue(buffer, value.index);
+    } else if (value is JobResult) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is FoundBackupInfo) {
+    } else if (value is BackupFolderInfo) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is OpenedBackupInfo) {
+    } else if (value is BackupRequest) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is InboxSms) {
+    } else if (value is BackupWritten) {
       buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    } else if (value is FoundBackupInfo) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is OpenedBackupInfo) {
+      buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is InboxSms) {
+      buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    } else if (value is PaymentNotice) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
+    } else if (value is ShownNotice) {
+      buffer.putUint8(142);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -569,19 +742,32 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : SmsAccess.values[value];
       case 131:
-        return JobResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NoticeTone.values[value];
       case 132:
-        return BackupFolderInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NoticeAction.values[value];
       case 133:
-        return BackupRequest.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NoticeSetup.values[value];
       case 134:
-        return BackupWritten.decode(readValue(buffer)!);
+        return JobResult.decode(readValue(buffer)!);
       case 135:
-        return FoundBackupInfo.decode(readValue(buffer)!);
+        return BackupFolderInfo.decode(readValue(buffer)!);
       case 136:
-        return OpenedBackupInfo.decode(readValue(buffer)!);
+        return BackupRequest.decode(readValue(buffer)!);
       case 137:
+        return BackupWritten.decode(readValue(buffer)!);
+      case 138:
+        return FoundBackupInfo.decode(readValue(buffer)!);
+      case 139:
+        return OpenedBackupInfo.decode(readValue(buffer)!);
+      case 140:
         return InboxSms.decode(readValue(buffer)!);
+      case 141:
+        return PaymentNotice.decode(readValue(buffer)!);
+      case 142:
+        return ShownNotice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -694,8 +880,10 @@ abstract class BackgroundJobApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   /// Runs the job [kind]. [runId] names this run, and [attempt] counts the
-  /// earlier runs of the same work.
-  Future<JobResult> runJob(String runId, String kind, int attempt);
+  /// earlier runs of the same work. [payload] is what the job is about, for
+  /// the few jobs that need it: ids and codes only, never personal data,
+  /// because WorkManager keeps it unencrypted.
+  Future<JobResult> runJob(String runId, String kind, int attempt, String? payload);
 
   /// Asks the run [runId] to save its progress and stop at its next
   /// checkpoint. Its `runJob` call then returns [JobOutcome.stopped].
@@ -717,8 +905,9 @@ abstract class BackgroundJobApi {
           final String arg_runId = args[0]! as String;
           final String arg_kind = args[1]! as String;
           final int arg_attempt = args[2]! as int;
+          final String? arg_payload = args[3] as String?;
           try {
-            final JobResult output = await api.runJob(arg_runId, arg_kind, arg_attempt);
+            final JobResult output = await api.runJob(arg_runId, arg_kind, arg_attempt, arg_payload);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
@@ -1187,5 +1376,142 @@ class SmsApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<InboxSms>();
+  }
+}
+
+/// Payment notifications (ADR 0008, proposal section 5). Only the personal
+/// build has them, because only it reads SMS.
+class NoticeApi {
+  /// Constructor for [NoticeApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  NoticeApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// What to ask next, if anything.
+  Future<NoticeSetup> nextSetup() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.nextSetup$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as NoticeSetup;
+  }
+
+  /// Shows Android's question, and returns once it is answered.
+  Future<void> askPermission() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.askPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// The lock screen was explained; it is not explained again.
+  Future<void> lockScreenExplained() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.loopd.NoticeApi.lockScreenExplained$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens Loopd's notifications in the phone's settings.
+  Future<void> openSettings() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.openSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// The payment notifications showing now; a swiped-away one is not.
+  Future<List<ShownNotice>> shown() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.shown$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<ShownNotice>();
+  }
+
+  /// Shows [notices], oldest first. With [onlyIfShown], one that is no longer
+  /// showing is left away, so a swiped one never comes back by itself.
+  Future<void> show(List<PaymentNotice> notices, bool onlyIfShown) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.show$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[notices, onlyIfShown]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  Future<void> cancel(List<String> ids) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// What a notification opened Loopd for: an item's id, or `inbox` for the
+  /// Review Inbox. Null when none did, and once it has been read.
+  Future<String?> takeOpened() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.NoticeApi.takeOpened$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
   }
 }

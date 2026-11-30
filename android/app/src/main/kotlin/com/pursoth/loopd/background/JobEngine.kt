@@ -14,8 +14,8 @@ interface JobEngine {
     /** `app` or `headless`, for the run log. */
     val name: String
 
-    /** Runs [kind] and returns how it ended; a closed engine returns [Outcome.STOPPED]. */
-    suspend fun run(runId: String, kind: String, attempt: Int): RunResult
+    /** Runs [kind], about [payload] if it needs one, and returns how it ended; a closed engine returns [Outcome.STOPPED]. */
+    suspend fun run(runId: String, kind: String, attempt: Int, payload: String?): RunResult
 
     /** Asks [runId] to save its progress and stop at its next checkpoint. */
     suspend fun stop(runId: String)

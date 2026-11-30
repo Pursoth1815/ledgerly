@@ -7,6 +7,8 @@ import com.pursoth.loopd.bridge.BackgroundHostApi
 import com.pursoth.loopd.bridge.HeadlessBackgroundHostApi
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
+import com.pursoth.loopd.bridge.NoticeApi
+import com.pursoth.loopd.bridge.NoticeApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
 import io.flutter.FlutterInjector
@@ -94,6 +96,8 @@ class HeadlessEngineHost(
         BackgroundHostApi.setUp(messenger, HeadlessBackgroundHostApi(this))
         // The SMS scan job reads the inbox (ADR 0007).
         SmsApi.setUp(messenger, SmsApiImpl.shared(context))
+        // It announces what it found, and a notification's button acts (ADR 0008).
+        NoticeApi.setUp(messenger, NoticeApiImpl.shared(context))
         connection = EngineConnection("headless", messenger)
         engine = flutter
         flutter.dartExecutor.executeDartEntrypoint(

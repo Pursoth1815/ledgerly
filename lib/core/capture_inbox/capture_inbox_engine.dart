@@ -253,6 +253,20 @@ class CaptureInboxEngine {
   /// Every waiting message, newest first, both halves of a pair included.
   Future<List<InboxItem>> pending() async => [for (final row in await _dao.pending()) _item(row)];
 
+  /// The ids of what was detected after [since] and still waits, and the
+  /// time of the newest, for new notifications. Never a first import's.
+  Future<({Set<String> ids, int newest})> detectedAfter(int since) async {
+    final rows = await _dao.detectedAfter(since);
+    return (
+      ids: {for (final row in rows) row.id},
+      newest: rows.fold(since, (newest, row) => max(newest, row.createdAt)),
+    );
+  }
+
+  /// Runs [work] as one change: all of it happens, or none, and nothing else
+  /// changes the inbox in between.
+  Future<T> together<T>(Future<T> Function() work) => _db.transaction(work);
+
   /// What one import found, for its summary (mockup `SmsSetup.dc.html`,
   /// S4b): only what still waits. A pair counts when either half is in it.
   Future<InboxView> viewOfBatch(String batch) async {
@@ -280,10 +294,15 @@ class CaptureInboxEngine {
   /// still shows.
   Future<String> confirm(String id, {InboxExpense? expense}) => _db.transaction(() async {
     final row = await _unanswered(id);
-    return _save(row, expense ?? _asDetected(row, await view()));
+    return _save(
+      row,
+      expense ?? _asDetected(row, await view()),
+      // Saved as Misc only because none was chosen: nothing to remember.
+      chosen: expense != null || row.categoryId != null,
+    );
   });
 
-  Future<String> _save(CaptureDraft row, InboxExpense details) async {
+  Future<String> _save(CaptureDraft row, InboxExpense details, {required bool chosen}) async {
     final id = row.id;
     await _ledger.recordExpense(
       id: row.transactionId,
@@ -302,11 +321,22 @@ class CaptureInboxEngine {
       id,
       CaptureDraftsCompanion(status: const Value('confirmed'), body: const Value(null), updatedAt: Value(now)),
     );
-    // The next payment at this shop comes with the same category.
-    final key = _merchantKey(details.merchant ?? row.payee);
-    if (key != null) await _dao.remember(key, details.categoryId, now);
+    // The next payment at this shop comes with the same category. It is
+    // kept under the name in the SMS, because that is how the next message
+    // writes it, even when the owner renames the shop.
+    final key = _merchantKey(row.payee ?? details.merchant);
+    if (key != null && chosen) await _dao.remember(key, details.categoryId, now);
     return row.transactionId;
   }
+
+  /// The owner changed the category of a saved expense: when it came from an
+  /// SMS, its shop remembers the new one (owner, 30 Nov 2026).
+  Future<void> learnCategory(String transactionId, String categoryId) => _db.transaction(() async {
+    for (final row in await _dao.draftsOf(transactionId)) {
+      final key = _merchantKey(row.payee);
+      if (key != null) await _dao.remember(key, categoryId, _now);
+    }
+  });
 
   /// Looks Good on several ready items at once, such as one bank's or one
   /// shop's after an import (owner, 29 Nov 2026). With a [categoryId] they
@@ -319,7 +349,11 @@ class CaptureInboxEngine {
     final saved = <String>[];
     for (final id in ids) {
       final row = await _unanswered(id);
-      await _save(row, _asDetected(row, before, categoryId: categoryId));
+      await _save(
+        row,
+        _asDetected(row, before, categoryId: categoryId),
+        chosen: categoryId != null || row.categoryId != null,
+      );
       saved.add(id);
     }
     return saved;

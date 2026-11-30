@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
@@ -17,6 +19,7 @@ import 'package:loopd/features/expenses/expenses.dart';
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 11, 17, 9);
+  late AppDatabase formDatabase;
 
   Future<LedgerEngine> pumpForm(
     WidgetTester tester, {
@@ -26,6 +29,7 @@ void main() {
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
+    formDatabase = database;
     final ledger = LedgerEngine(database, clock: () => now);
     await ledger.ensureDefaults();
     await seed?.call(ledger);
@@ -83,6 +87,33 @@ void main() {
 
   Future<int> spentIn(LedgerEngine ledger, String accountId) async =>
       (await ledger.watchMonthSpending(now).first)[accountId] ?? 0;
+
+  testWidgets('changing the category of an SMS payment in Money is remembered for its shop', (tester) async {
+    late String id;
+    late CaptureInboxEngine inbox;
+    IncomingSms tea(int rupees) => IncomingSms(
+      address: 'AX-YESBNK-S',
+      body: 'INR $rupees.00 spent on YES BANK Card X4417 @UPI_CHAI KINGS 14-11-2026 10:39:21 am.',
+      receivedAt: DateTime(2026, 11, 14, 11),
+    );
+    await pumpForm(
+      tester,
+      seed: (ledger) async {
+        await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', bankCode: 'YESBNK', last4: '4417');
+        inbox = CaptureInboxEngine(formDatabase, ledger, clock: () => now);
+        await inbox.ingest([tea(240)]);
+        id = await inbox.confirm((await inbox.pending()).single.id);
+      },
+      expenseId: () => id,
+    );
+    await tapText(tester, 'Snacks');
+    await tester.tap(find.byWidgetPredicate((w) => w is LoopdButton && w.label.startsWith('Save')));
+    await tester.pumpAndSettle();
+    await inbox.ingest([tea(180)]);
+    expect((await inbox.pending()).single.categoryId, 'category-snacks');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('adds a UPI expense from the default account, then Undo removes it', (tester) async {
     late String primary;

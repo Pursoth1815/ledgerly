@@ -26,7 +26,7 @@ class PairCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    void open() => openPair(context, ref, pair, accounts, onAddAccount: onAddAccount);
+    void open() => openPair(context, pair, accounts, onAddAccount: onAddAccount);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

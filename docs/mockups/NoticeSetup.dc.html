@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>N6 · Lock screen: asked once</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: {{c.back}}; color: {{c.t1}}">
+<section aria-label="Show on the lock screen?" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 30px 30px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Show on the lock screen?</h1>
+<p style="margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: {{c.t2}}">Your phone may keep Loopd’s notifications off the lock screen, even when they are allowed. Loopd can’t change this for you.</p>
+<p style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4">In settings, turn on Lock screen for Loopd. It may be inside Payments to confirm and Not spending, so check both. If it’s already on, choose Not now.</p>
+<p style="margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{c.blueT}}; font-size: 12px; font-weight: 500; line-height: 1.5"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.blue}}" stroke-width="2" stroke-linecap="round" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg><span>Anyone who can see your phone can then read the amount and shop. If your phone shows all content, they may see more.</span></p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 700">Not now</button>
+<button style="height: 48px; border-radius: 24px; border: 0; background: {{c.btn}}; color: {{c.btnT}}; font-family: inherit; font-size: 14px; font-weight: 700">Open settings</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.theme === 'light'
+      ? {back:'#8A8B90',s1:'#FFFFFF',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',blue:'#3B5BDB',blueT:'#E3E9FC',btn:'#11141B',btnT:'#FFFFFF'}
+      : {back:'#050608',s1:'#161922',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',blue:'#7C9BFF',blueT:'#262F47',btn:'#F3F5F9',btnT:'#0D0F14'};
+    return { c };
+  }
+}
+</script>
+</body>
+</html>

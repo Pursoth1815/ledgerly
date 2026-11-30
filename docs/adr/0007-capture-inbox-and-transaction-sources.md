@@ -49,7 +49,7 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **Matching:** the account or card comes from the sender code (with aliases such as SBICRD for SBI, Not Yet Verified) and the last four digits. A payment already typed in by hand (same account and amount within a day) gets the message as `evidence` and no new item.
 - **Matching again** (owner, 29 Nov 2026): whenever an account or card is added, changed or removed, and after each scan, `rematch()` matches every waiting item again and fills in a shop's remembered category, so a payment read before its card was saved does not stay unknown.
 - **States:** ready (Looks Good saves it), needs a look (unknown method, unknown digits, or sent to a person: one orange Review), not spending (ATM, money in, card bill: Dismiss). The text is removed on confirm and on dismiss.
-- **Not built yet:** the notification, and paste or share.
+- **Not built yet:** paste or share. The notification was built on 30 Nov 2026 (below).
 
 ## Pairs and ignored messages (30 Nov 2026)
 
@@ -65,3 +65,12 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **"It's a payment"** is stored in `split_pairs` as the same id twice. That item is never matched again, by name or amount. Rows with two different ids come from the first build of round 12 and still count.
 - **A bill with one message** (owner, 30 Nov 2026): a `card_payment` from a bank, with no card message to pair it with, is a pair with no arriving half (`bankSays`). Like a match by name, it is never sure. The sheet asks which saved bank or card got the money. The answer is not stored, because nothing uses it later. The sheet follows the live view, because adding an account from it can complete the pair.
 - **Lent** (schema v13, owner, 30 Nov 2026): `capture_drafts.lent_at` marks a pending item the owner said they lent. `pairUp()` keeps these apart (`InboxView.lent`). They are never counted or paired, and "ignore messages like this" skips them. The engine refuses to confirm one, even with corrections. They write nothing to the ledger, and Phase 4 will take them over. Their text is kept while they wait, like any pending item.
+
+## Payment notifications (30 Nov 2026)
+
+- **What one says** is worked out from the inbox each time (`payment_notices.dart`), never stored. Its `version` is a hash of its words and of what its buttons would act on.
+- **A button acts only on what was shown.** The tap carries the item's id and the version. In one database transaction, the engine works out the current notification, and does nothing unless the version still matches and the action fits (Looks Good and Delete for a ready payment, Dismiss for what is not spending). Otherwise the current notification is shown again, so nothing looks saved that is not. Running it twice is safe.
+- **Ready (green)** needs a known category that still exists. Misc does not count.
+- **Announced once:** `notices.seen_until` (app settings) holds how far payments were announced or seen. It moves only after they are shown, so a job that is cut short announces them the next time. A first import, what is found while Loopd is on the screen, and what already waited when this was added are never announced. At most the 10 newest are announced at once.
+- **Kept in step:** after each scan, each action and each change to the inbox in the app, what is showing is updated silently or removed. A swiped one never comes back by itself.
+- **What a shop remembers** was changed (owner, 30 Nov 2026): the category is kept under the name in the SMS, even after a rename. Misc saved only because none was chosen is not remembered. Changing the category of an SMS payment later in Money updates it (`learnCategory`).

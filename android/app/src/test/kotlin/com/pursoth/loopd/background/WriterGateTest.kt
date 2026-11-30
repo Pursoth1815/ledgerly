@@ -134,7 +134,7 @@ private class FakeHandover(private val onForceStop: () -> Unit = {}) : WriterGat
 }
 
 private class FakeEngine(override val name: String) : JobEngine {
-    override suspend fun run(runId: String, kind: String, attempt: Int) = RunResult(Outcome.DONE, "")
+    override suspend fun run(runId: String, kind: String, attempt: Int, payload: String?) = RunResult(Outcome.DONE, "")
 
     override suspend fun stop(runId: String) = Unit
 }

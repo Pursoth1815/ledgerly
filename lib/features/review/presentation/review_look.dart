@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/own_name.dart';
+import '../../../core/capture_inbox/payment_notices.dart';
 import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
@@ -164,15 +165,7 @@ const monthFullNames = [
 String itemLine(InboxItem item, {LedgerAccount? account, String? categoryName}) {
   final reasons = item.reasons;
   if (item.state == InboxState.needsLook) {
-    return switch (reasons.first) {
-      LookReason.maybeTransfer => 'A payment, or a self transfer?',
-      LookReason.toPerson => 'Sent to a person · loan or expense?',
-      LookReason.unknownMethod => 'UPI or card? The SMS doesn’t say',
-      LookReason.unknownAccount =>
-        item.method == PaymentMethod.creditCard
-            ? 'Card ••${item.last4 ?? '????'} isn’t saved · add it?'
-            : 'Account ••${item.last4 ?? '????'} isn’t saved · add it?',
-    };
+    return lookQuestion(item, reasons.first);
   }
   final where = account == null ? null : '${account.nickname}${account.last4 == null ? '' : ' ••${account.last4}'}';
   if (item.state == InboxState.notSpending) {

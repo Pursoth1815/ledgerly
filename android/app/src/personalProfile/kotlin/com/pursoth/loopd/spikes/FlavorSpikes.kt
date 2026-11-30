@@ -3,7 +3,7 @@ package com.pursoth.loopd.spikes
 import android.Manifest
 import android.widget.LinearLayout
 
-/** SMS spike buttons, in the personal build only (ADR 0017). */
+/** SMS and payment notification buttons, in the personal build only (ADR 0017). */
 object FlavorSpikes {
     fun addButtons(lab: SpikeLabActivity, column: LinearLayout) {
         lab.addButton(column, "11 · SMS: allow SMS permission") {
@@ -14,6 +14,9 @@ object FlavorSpikes {
         }
         lab.addButton(column, "13 · SMS: new messages received") {
             lab.runSpike("SMS received") { report -> SmsSpike(lab.applicationContext).showReceived(report) }
+        }
+        lab.addButton(column, "18 · Sample payment notifications in 5 s (made up; saves nothing)") {
+            lab.runSpike("Sample notifications") { report -> NoticeSamples(lab.applicationContext).show(report) }
         }
     }
 }

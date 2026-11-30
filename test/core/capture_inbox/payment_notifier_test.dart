@@ -1,0 +1,353 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/background/background_job.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/payment_notifier.dart';
+import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_defaults.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/platform/platform_api.g.dart';
+import 'package:loopd/core/settings/notice_setting.dart';
+import 'package:loopd/core/settings/profile_name_setting.dart';
+
+import '../../support/fake_notice_api.dart';
+
+/// Payment notifications (screens N1 to N5; owner, 30 Nov 2026). All
+/// messages are made up.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late AppDatabase db;
+  late LedgerEngine ledger;
+  late CaptureInboxEngine inbox;
+  late FakeNoticeApi api;
+  late PaymentNotifier notifier;
+  late String kiwi;
+  late DateTime now;
+
+  IncomingSms sms(String address, String body) => IncomingSms(address: address, body: body, receivedAt: now);
+  IncomingSms tea(int rupees, {String shop = 'CHAI KINGS'}) => sms(
+    'AX-YESBNK-S',
+    'INR $rupees.00 spent on YES BANK Card X4417 @UPI_$shop 14-11-2026 10:39:21 am. Avl Lmt INR 1,000.00',
+  );
+  IncomingSms moneyOut(int ref) =>
+      sms('VM-FEDBNK-S', 'Rs 150.00 debited from your A/c XX2210 to VPA asha@okaxis. UPI Ref No 63340000000$ref');
+  IncomingSms moneyIn(int ref) =>
+      sms('AD-HDFCBK-S', 'Rs 150.00 credited to A/c XX8124 from VPA asha@okaxis. UPI Ref No 63340000000$ref');
+
+  Future<int> live() async =>
+      (await db.customSelect('SELECT COUNT(*) AS n FROM ledger_transactions WHERE deleted_at IS NULL').getSingle())
+          .read<int>('n');
+
+  /// Reads [messages] a minute after whatever came before, and announces.
+  Future<void> receive(List<IncomingSms> Function() messages, {bool onScreen = false}) async {
+    now = now.add(const Duration(minutes: 1));
+    await inbox.ingest(messages());
+    await notifier.announce(onScreen: onScreen);
+  }
+
+  Future<void> remember(String category) async {
+    await inbox.ingest([tea(90)]);
+    final item = (await inbox.pending()).single;
+    await inbox.confirm(
+      item.id,
+      expense: InboxExpense(
+        amountPaise: item.amountPaise,
+        method: PaymentMethod.creditCard,
+        fundingAccountId: kiwi,
+        categoryId: category,
+        occurredAt: item.occurredAt,
+        merchant: item.payee,
+      ),
+    );
+  }
+
+  PaymentNotice only() => api.showing.values.single;
+  NoticeCommand tap(NoticeAction action, [PaymentNotice? notice]) {
+    final on = notice ?? only();
+    // Kotlin takes it away at once.
+    api.showing.remove(on.id);
+    return NoticeCommand(action, on.id, on.version);
+  }
+
+  setUp(() async {
+    now = DateTime(2026, 11, 14, 11);
+    db = AppDatabase(NativeDatabase.memory());
+    ledger = LedgerEngine(db, clock: () => now);
+    await ledger.ensureDefaults();
+    kiwi = await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', bankCode: 'YESBNK', last4: '4417');
+    await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', bankCode: 'FEDBNK', last4: '2210');
+    await ledger.addAccount(kind: AccountKind.bank, name: 'Savings', bankCode: 'HDFCBK', last4: '8124');
+    inbox = CaptureInboxEngine(db, ledger, clock: () => now);
+    api = FakeNoticeApi();
+    notifier = PaymentNotifier(api, inbox, ledger, NoticeSettingStore(db), clock: () => now);
+    await notifier.start();
+  });
+  tearDown(() async {
+    expect(await ledger.healthCheck(), isEmpty);
+    await db.close();
+  });
+
+  group('what it says', () {
+    test('a new shop is orange, and has no Looks Good to save it', () async {
+      await receive(() => [tea(240)]);
+      expect(only().tone, NoticeTone.review);
+      expect(only().title, startsWith('₹240 · '));
+      expect(only().text, 'Kiwi ••4417 · Credit Card');
+      expect(only().status, 'New shop · pick a category');
+      expect(await notifier.act(tap(NoticeAction.looksGood)), isFalse);
+      expect(await live(), 0);
+    });
+
+    test('its next payment is green, with only the category', () async {
+      await remember('category-snacks');
+      await receive(() => [tea(180)]);
+      expect(only().tone, NoticeTone.ready);
+      expect(only().status, 'Snacks');
+    });
+
+    test('Misc never makes it green', () async {
+      await remember(miscCategoryId);
+      await receive(() => [tea(180)]);
+      expect(only().tone, NoticeTone.review);
+      expect(only().status, 'Pick a category');
+    });
+
+    test('a category that was deleted does not make it green', () async {
+      final mine = await ledger.addCategory(name: 'Tea', colour: 14, icon: 'phone');
+      await remember(mine);
+      await ledger.deleteCategories([mine]);
+      await receive(() => [tea(180)]);
+      expect(only().tone, NoticeTone.review);
+    });
+
+    test('money in and ATM cash say they are not spending', () async {
+      await receive(() => [moneyIn(1), sms('VM-FEDBNK-S', 'Rs 2000.00 withdrawn at ATM from your A/c XX2210')]);
+      final byTone = {for (final notice in api.showing.values) notice.tone: notice};
+      expect(byTone[NoticeTone.moneyIn]!.title, '₹150 · Money received');
+      expect(byTone[NoticeTone.moneyIn]!.text, 'Savings ••8124');
+      expect(byTone[NoticeTone.cash]!.title, '₹2,000 · ATM cash');
+      expect(byTone.values.map((notice) => notice.status).toSet(), {'Not spending'});
+    });
+
+    test('a card bill with only the bank SMS asks which card', () async {
+      await receive(
+        () => [sms('AD-FEDBNK-S', 'Rs 8,240.00 debited from your A/c XX2210 via UPI to Kiwi Credit on 14-11-2026.')],
+      );
+      expect(only().tone, NoticeTone.review);
+      expect(only().title, '₹8,240 · Card bill?');
+      expect(only().text, 'Primary ••2210');
+      expect(only().status, 'Which card?');
+    });
+
+    test('sent to your own name asks if it is you', () async {
+      await ProfileNameStore(db).save('Asha');
+      await receive(
+        () => [
+          sms('AD-HDFCBK-S', 'Sent Rs.150.00 from A/c *8124 on 14-11-26 to ASHA KUMAR.RRN 633400000009.Avl Bal Rs.1.'),
+        ],
+      );
+      expect(only().title, '₹150 · Self transfer?');
+      expect(only().text, 'Savings → ASHA KUMAR');
+      expect(only().status, 'Is this you?');
+    });
+  });
+
+  group('when it shows', () {
+    test('what already waited the first time is never announced', () async {
+      await inbox.ingest([tea(50)]);
+      await NoticeSettingStore(db).saveSeenUntil(now.millisecondsSinceEpoch);
+      await receive(() => [tea(240)]);
+      expect(api.announced.single.title, startsWith('₹240'));
+    });
+
+    test('a first import is never announced', () async {
+      now = now.add(const Duration(minutes: 1));
+      await inbox.ingest([tea(240)], batch: 'import');
+      expect(await notifier.announce(onScreen: false), 0);
+      expect(api.showing, isEmpty);
+    });
+
+    test('nothing is announced while Loopd is on the screen, nor later', () async {
+      await receive(() => [tea(240)], onScreen: true);
+      now = now.add(const Duration(minutes: 1));
+      await notifier.announce(onScreen: false);
+      expect(api.announced, isEmpty);
+    });
+
+    test('what was seen in Loopd is not announced later', () async {
+      now = now.add(const Duration(minutes: 1));
+      await inbox.ingest([tea(240)]);
+      await notifier.markSeen();
+      await notifier.announce(onScreen: false);
+      expect(api.announced, isEmpty);
+    });
+
+    test('each is announced once, and a swiped one stays gone', () async {
+      await receive(() => [tea(240)]);
+      api.swipe(only().id);
+      await notifier.refresh();
+      await receive(() => [tea(90, shop: 'OTHER SHOP')]);
+      expect(api.announced, hasLength(2));
+      expect(only().title, startsWith('₹90'));
+    });
+
+    test('a job cut short before it announced does so the next time', () async {
+      now = now.add(const Duration(minutes: 1));
+      await inbox.ingest([tea(240)]);
+      now = now.add(const Duration(minutes: 5));
+      await notifier.announce(onScreen: false);
+      expect(api.announced, hasLength(1));
+    });
+
+    test('a clock set back does not keep it quiet', () async {
+      await NoticeSettingStore(db).saveSeenUntil(now.add(const Duration(days: 30)).millisecondsSinceEpoch);
+      await inbox.ingest([tea(240)]);
+      await notifier.announce(onScreen: false);
+      expect(api.announced, hasLength(1));
+    });
+
+    test('a long backlog announces only the newest', () async {
+      await receive(() => [for (var i = 1; i <= 15; i++) tea(i, shop: 'SHOP ${String.fromCharCode(64 + i)}')]);
+      expect(api.announced, hasLength(PaymentNotifier.maxAtOnce));
+      expect(await inbox.pending(), hasLength(15));
+    });
+  });
+
+  group('the same as the inbox', () {
+    test('dealt with in Loopd, it goes away', () async {
+      await receive(() => [tea(240)]);
+      await inbox.deleteItem(only().id);
+      await notifier.refresh();
+      expect(api.showing, isEmpty);
+    });
+
+    test('marked as lent, it goes away', () async {
+      await receive(() => [tea(240)]);
+      await inbox.markLent(only().id);
+      await notifier.refresh();
+      expect(api.showing, isEmpty);
+    });
+
+    test('a second SMS turns a payment into one self transfer', () async {
+      await receive(() => [moneyOut(1)]);
+      final before = only();
+      expect(before.tone, NoticeTone.review);
+      await receive(() => [moneyIn(1)]);
+      expect(only().id, before.id);
+      expect(only().tone, NoticeTone.transfer);
+      expect(only().title, '₹150 · Self transfer');
+      expect(only().text, 'Primary → Savings');
+      // Updated, not announced again.
+      expect(api.announced, hasLength(1));
+    });
+
+    test('the money-in one goes away when it becomes half of one', () async {
+      await receive(() => [moneyIn(1)]);
+      await receive(() => [moneyOut(1)]);
+      expect(only().tone, NoticeTone.transfer);
+    });
+  });
+
+  group('its buttons', () {
+    setUp(() async {
+      await remember('category-snacks');
+      await receive(() => [tea(180)]);
+    });
+
+    test('Looks Good saves what was shown, once', () async {
+      final before = await live();
+      final command = tap(NoticeAction.looksGood);
+      expect(await notifier.act(command), isTrue);
+      expect(await live(), before + 1);
+      expect(api.showing, isEmpty);
+      // The job may run twice.
+      expect(await notifier.act(command), isFalse);
+      expect(await live(), before + 1);
+      expect(api.showing, isEmpty);
+    });
+
+    test('it never saves something other than what was shown', () async {
+      final before = await live();
+      final command = tap(NoticeAction.looksGood);
+      // The card it was paid with was renamed, so it says something else now.
+      final card = (await ledger.accounts(AccountKind.creditCard)).single;
+      await ledger.saveAccountDetails(card.id, nickname: 'Other', isDefault: card.isDefault);
+      expect(await notifier.act(command), isFalse);
+      expect(await live(), before);
+      expect(only().text, startsWith('Other'), reason: 'the current one is shown, so it never looks saved');
+      expect(await notifier.act(tap(NoticeAction.looksGood)), isTrue);
+      expect(await live(), before + 1);
+    });
+
+    test('an old one cannot save what became a self transfer', () async {
+      await inbox.confirm((await inbox.pending()).single.id);
+      await notifier.refresh();
+      await receive(() => [moneyOut(1)]);
+      final old = only();
+      await receive(() => [moneyIn(1)]);
+      final before = await live();
+      for (final action in [NoticeAction.looksGood, NoticeAction.delete, NoticeAction.dismiss]) {
+        expect(await notifier.act(NoticeCommand(action, old.id, old.version)), isFalse);
+      }
+      expect(await live(), before);
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('Delete takes it out of the inbox, and saves nothing', () async {
+      final before = await live();
+      expect(await notifier.act(tap(NoticeAction.delete)), isTrue);
+      expect(await inbox.pending(), isEmpty);
+      expect(await live(), before);
+    });
+
+    test('Dismiss never works on a payment', () async {
+      expect(await notifier.act(tap(NoticeAction.dismiss)), isFalse);
+      expect(await inbox.pending(), hasLength(1));
+      expect(api.showing, hasLength(1));
+    });
+
+    test('Dismiss on a sure self transfer takes both messages', () async {
+      await notifier.act(tap(NoticeAction.delete));
+      await receive(() => [moneyOut(1), moneyIn(1)]);
+      final before = await live();
+      expect(await notifier.act(tap(NoticeAction.dismiss)), isTrue);
+      expect(await inbox.pending(), isEmpty);
+      expect(await live(), before);
+    });
+
+    test('a removed card shows it again as unclear, and saves nothing', () async {
+      final before = await live();
+      final command = tap(NoticeAction.looksGood);
+      await ledger.removeAccount(kiwi);
+      await inbox.rematch();
+      expect(await notifier.act(command), isFalse);
+      expect(await live(), before);
+      expect(only().tone, NoticeTone.review);
+    });
+
+    test('the job does what the tap says', () async {
+      final before = await live();
+      final on = only();
+      final result = await NoticeActionJob(notifier)
+          .run(JobRun(runId: 'r', attempt: 0, payload: 'looksGood:${on.id}:${on.version}'));
+      expect(result.outcome, JobOutcome.done);
+      expect(result.detail, 'action=looksGood changed=true');
+      expect(await live(), before + 1);
+    });
+  });
+
+  test('a job with a payload it cannot read changes nothing', () async {
+    for (final payload in [null, '', 'looksGood', 'looksGood:a', 'save:a:b', 'looksGood::b', 'looksGood:a:b:c']) {
+      final result = await NoticeActionJob(notifier).run(JobRun(runId: 'r', attempt: 0, payload: payload));
+      expect(result.outcome, JobOutcome.failed, reason: '$payload');
+    }
+  });
+
+  test('the version holds none of the words', () async {
+    await receive(() => [tea(240)]);
+    expect(only().version, matches(RegExp(r'^[0-9a-f]{16}$')));
+  });
+}

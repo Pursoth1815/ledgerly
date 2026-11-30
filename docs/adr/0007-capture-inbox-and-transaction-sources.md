@@ -75,6 +75,15 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **Answered together:** joining is worked out each time, like pairs. When the first message is dismissed, deleted or saved, the copy is closed, its text is removed, and its `settled_with` is set to the first one's id. Undo brings both back. A copy that comes after the answer is closed as it is read, or at the next `rematch()`, and is never announced. A copy never counts as an arrival.
 - **Limits:** items read before this fix keep their old reading. If both messages were answered separately before their card was saved, they are not joined later.
 
+## Names, digits and APY (30 Nov 2026)
+
+- **Who sent money in** is read by its own code (`_sender`), not with the shop patterns, which took a branch after "at", a code after "Info" and "clearing" after "to". It reads the name in HDFC's "NEFT Cr-IFSC-NAME-…", or after "from" or "by". "From" and "by" count only in the sentence that says the money came, so "not done by you" or "by calling" is never a name. Nor is an amount, a way of paying, an account, a bank, a reference, or whoever it was "received by". With no name, `payee` is null and the screens show "From Unknown" (owner). A refund still names the shop.
+- **Notifications** for money in show no name, so they still say "Money received", as approved.
+- **Card digits** in brackets, such as `credit card (4417)`, or after the first digits, such as `4xxx4417`, are read. A message with fewer than four digits gives none, because the missing ones are never filled in.
+- **A payment company's code** of two or three letters before a star is dropped: `RSP*LAKE FOODS` is LAKE FOODS. A longer word before the star is kept as part of the name.
+- **APY** (Atal Pension Yojana) is never read, including a bank debit that says it is for APY (owner: leave it out completely). The letters alone are not enough, so a shop called APY is still spending. A bank debit that doesn't mention APY can't be recognised.
+- Items read before this change keep their old name and digits.
+
 ## Payment notifications (30 Nov 2026)
 
 - **What one says** is worked out from the inbox each time (`payment_notices.dart`), never stored. Its `version` is a hash of its words and of what its buttons would act on.

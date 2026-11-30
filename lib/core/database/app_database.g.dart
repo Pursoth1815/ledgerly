@@ -4267,7 +4267,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
   /// when the message does not say how it was paid.
   final String? method;
 
-  /// upi_qr for a card paid by UPI QR.
+  /// upi_qr for a card paid by UPI QR; bill_app for a card bill told by the
+  /// app that paid it, which is never copied to an expense.
   final String? channel;
   final String? last4;
 
@@ -4295,7 +4296,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
 
   /// For money that arrived: the money-out item it was dismissed with. It is
   /// used for one transfer or card bill only, never for a later payment of
-  /// the same amount.
+  /// the same amount. For a second message about one card bill: the first.
   final String? settledWith;
 
   /// When the owner said "I lent it"; null when they have not. A lent item

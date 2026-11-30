@@ -39,7 +39,8 @@ class CaptureDrafts extends Table {
   /// when the message does not say how it was paid.
   TextColumn get method => text().nullable()();
 
-  /// upi_qr for a card paid by UPI QR.
+  /// upi_qr for a card paid by UPI QR; bill_app for a card bill told by the
+  /// app that paid it, which is never copied to an expense.
   TextColumn get channel => text().nullable()();
   TextColumn get last4 => text().nullable()();
 
@@ -68,7 +69,7 @@ class CaptureDrafts extends Table {
 
   /// For money that arrived: the money-out item it was dismissed with. It is
   /// used for one transfer or card bill only, never for a later payment of
-  /// the same amount.
+  /// the same amount. For a second message about one card bill: the first.
   TextColumn get settledWith => text().nullable()();
 
   /// When the owner said "I lent it"; null when they have not. A lent item

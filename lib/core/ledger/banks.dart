@@ -49,6 +49,18 @@ Bank? bankNamed(String? name) {
   return null;
 }
 
+/// The listed bank a message calls [name], such as "YES Bank", "HDFC" or
+/// "SBI": with or without "Bank", or by the short name in brackets.
+Bank? bankCalled(String name) {
+  String plain(String text) => text.trim().toLowerCase().replaceFirst(RegExp(r'\s+bank$'), '');
+  final wanted = plain(name);
+  for (final bank in banks) {
+    final short = RegExp(r'\((.+)\)$').firstMatch(bank.name)?.group(1);
+    if (plain(bank.name) == wanted || short?.toLowerCase() == wanted) return bank;
+  }
+  return null;
+}
+
 /// Other six-letter codes a listed bank sends SMS from, such as a card
 /// division, mapped to the code its accounts are saved with. Not Yet
 /// Verified: checked against the owner's messages in Phase 3.

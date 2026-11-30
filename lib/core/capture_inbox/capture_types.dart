@@ -65,6 +65,7 @@ class InboxItem {
     this.senderCode,
     this.method,
     this.channel,
+    this.isFromBillApp = false,
     this.last4,
     this.payee,
     this.toPerson = false,
@@ -95,6 +96,10 @@ class InboxItem {
   /// How it was paid; null when the message does not say.
   final PaymentMethod? method;
   final String? channel;
+
+  /// A card bill told by the app that paid it, such as Kiwi, and not by the
+  /// card: it can be the same bill as the card's own message.
+  final bool isFromBillApp;
   final String? last4;
 
   /// The shop or person as the message wrote it.
@@ -134,6 +139,7 @@ class InboxItem {
     senderCode: senderCode,
     method: method,
     channel: channel,
+    isFromBillApp: isFromBillApp,
     last4: last4,
     payee: payee,
     toPerson: toPerson,

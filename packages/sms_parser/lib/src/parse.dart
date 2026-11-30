@@ -24,12 +24,21 @@ ParsedSms? parseSms({required String address, required String body, required Dat
 
   final at = readMessageTime(text, receivedAt);
   final payee = _payee(text, kind);
+  final fromBillApp = kind == SmsKind.cardPayment && _isBillAppMessage(text);
   var method = _method(text);
-  // A bill is paid from a bank account, even when the bank's message names
-  // the credit card it paid.
-  if (kind == SmsKind.cardPayment && _debitFirst(text)) method = SmsMethod.upi;
+  if (fromBillApp) {
+    method = SmsMethod.card;
+  } else if (kind == SmsKind.cardPayment && _debitFirst(text)) {
+    // A bill is paid from a bank account, even when the bank's message names
+    // the credit card it paid.
+    method = SmsMethod.upi;
+  }
   String? channel;
-  if (method == SmsMethod.card && _upiMarker.hasMatch(text)) channel = 'upi_qr';
+  if (fromBillApp) {
+    channel = billAppChannel;
+  } else if (method == SmsMethod.card && _upiMarker.hasMatch(text)) {
+    channel = 'upi_qr';
+  }
   if (method == SmsMethod.upi) {
     if (_debitCard.hasMatch(text)) {
       channel = 'debit_card';
@@ -46,6 +55,7 @@ ParsedSms? parseSms({required String address, required String body, required Dat
     amountPaise: amount,
     method: method,
     channel: channel,
+    cardBank: fromBillApp ? _cardBank.firstMatch(text)?.group(1) : null,
     last4: _last4(text),
     payee: payee,
     toPerson: kind == SmsKind.spend && _toPerson(text, payee),
@@ -98,6 +108,14 @@ final _cardPaymentOut = RegExp(
   r'|\bto [a-z0-9 ]{1,30}? credit\b(?! (card|limit))|\binfobil\b|billdesk|\bcred\b',
   caseSensitive: false,
 );
+
+/// "Your YES Bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been
+/// successfully paid via Kiwi", whichever the bank or the app.
+final _billPaid = RegExp(
+  r'credit card\b.{0,40}?\bbill of (?:rs\.?|inr|₹)\s*[\d,]+(?:\.\d+)? (?:has been|was|is) (?:successfully )?paid\b',
+  caseSensitive: false,
+);
+final _cardBank = RegExp(r'\byour ([a-z][a-z ]{1,30}?) credit card\b', caseSensitive: false);
 final _cardPurchase = RegExp(r'\b(spent|used (for|at)|purchase[d]?)\b', caseSensitive: false);
 
 /// Money back that has already happened. Such a message often names the old
@@ -118,11 +136,16 @@ bool _debitFirst(String text) {
   return debit != null && (credit == null || debit.start < credit.start);
 }
 
+/// Whether the app that paid a card bill is telling, and not the bank it was
+/// paid from: a bank names its account.
+bool _isBillAppMessage(String text) => _billPaid.hasMatch(text) && !_bankAccount.hasMatch(text);
+
 SmsKind? _kind(String text) {
   final debit = _debitVerb.firstMatch(text);
   final credit = _creditVerb.firstMatch(text);
   if (debit == null && credit == null) return null;
   if (_moneyBack.hasMatch(text)) return SmsKind.moneyIn;
+  if (_billPaid.hasMatch(text)) return SmsKind.cardPayment;
   if (!_debitFirst(text)) {
     // A card's "payment received" is the second half of a bill payment.
     if (_cardPaymentIn.hasMatch(text) && _cardWords.hasMatch(text)) return SmsKind.cardPayment;
@@ -182,6 +205,8 @@ final _last4Patterns = [
     caseSensitive: false,
   ),
   RegExp(r'(?:^|[\s(])[x*•]{1,12}(\d{4})\b', caseSensitive: false),
+  // "XXXX-4417", and "XXXX-XXXX-XXXX-4417".
+  RegExp(r'(?:^|[\s(])(?:[x*•]{2,4}-){1,3}(\d{4})\b', caseSensitive: false),
   RegExp(r'\bending(?:\s*(?:with|in))?\s*(\d{4})\b', caseSensitive: false),
 ];
 

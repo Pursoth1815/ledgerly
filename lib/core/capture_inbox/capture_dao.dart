@@ -67,6 +67,19 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
           ))
           .get();
 
+  /// Card bills told from the card's side that the owner has answered: the
+  /// card's "payment received", or the app that paid it.
+  Future<List<CaptureDraft>> answeredCardBills() => (select(
+    captureDrafts,
+  )..where((row) => _isCardBill(row) & row.status.isIn(const ['dismissed', 'confirmed']))).get();
+
+  /// What was answered together with card bill [id], as its copy.
+  Future<List<CaptureDraft>> copiesOf(String id) =>
+      (select(captureDrafts)..where((row) => _isCardBill(row) & row.settledWith.equals(id))).get();
+
+  static Expression<bool> _isCardBill($CaptureDraftsTable row) =>
+      row.kind.equals('card_payment') & row.method.equals('credit_card');
+
   /// Emits once now and again after every change to what the Review Inbox
   /// shows: the items, the owner's answers, and their name (in the settings).
   ///

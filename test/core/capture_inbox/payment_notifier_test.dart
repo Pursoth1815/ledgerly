@@ -142,6 +142,34 @@ void main() {
       expect(only().status, 'Which card?');
     });
 
+    test('a card bill told by the card and by Kiwi is one notification, announced once', () async {
+      IncomingSms card() => sms(
+        'AX-YESBNK-S',
+        'Payment of INR 8,240.00 has been received on your YES BANK Credit Card X4417 on 14-11-2026.',
+      );
+      IncomingSms app() => sms(
+        'AX-KIWIAP-S',
+        'Your YES Bank Credit Card XXXX-4417 bill of Rs. 8240.0 has been successfully paid via Kiwi.',
+      );
+      for (final order in [
+        [card, app],
+        [app, card],
+      ]) {
+        await receive(() => [order.first()]);
+        final first = only();
+        expect((first.tone, first.title), (NoticeTone.cardBill, '₹8,240 · Card bill paid'));
+        expect((first.text, first.status), ('Kiwi ••4417', 'Not spending'));
+        api.announced.clear();
+        await receive(() => [order.last()]);
+        expect(api.announced, isEmpty);
+        // The button shown first still works, and takes both.
+        expect(await notifier.act(tap(NoticeAction.dismiss, first)), isTrue);
+        expect(await inbox.pending(), isEmpty);
+        expect(api.showing, isEmpty);
+        await db.delete(db.captureDrafts).go();
+      }
+    });
+
     test('sent to your own name asks if it is you', () async {
       await ProfileNameStore(db).save('Asha');
       await receive(

@@ -595,6 +595,163 @@ void main() {
     }
   });
 
+  group('a card bill paid through an app such as Kiwi (30 Nov 2026)', () {
+    final fromBank = sms(
+      'AD-FEDBNK-S',
+      'Rs 8,450.00 debited from your A/c XX2210 via UPI to Kiwi Credit on 10-11-2026. Ref 778899001122',
+    );
+    final fromCard = sms(
+      'AX-YESBNK-S',
+      'Payment of INR 8,450.00 has been received on your YES BANK Credit Card X4417 on 10-11-2026. Thank you.',
+    );
+    IncomingSms app({String from = 'AX-KIWIAP-S', DateTime? at}) => IncomingSms(
+      address: from,
+      body: 'Your YES Bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been successfully paid via Kiwi.',
+      receivedAt: at ?? received,
+    );
+    Future<String> only() async => (await inbox.view()).items.single.id;
+
+    test('is never spending, and is matched to the card whoever sends it', () async {
+      for (final from in ['AX-KIWIAP-S', 'AX-YESBNK-S']) {
+        await inbox.ingest([app(from: from)]);
+        final item = (await inbox.view()).items.single;
+        expect((item.kind, item.state), (InboxKind.cardPayment, InboxState.notSpending), reason: from);
+        expect((item.accountId, item.senderCode), (kiwi, 'YESBNK'), reason: from);
+        await expectLater(inbox.confirm(item.id), throwsA(isA<InboxException>()));
+        await inbox.deleteItem(item.id);
+      }
+      expect(await live(), 0);
+    });
+
+    test('all three messages are one sure card bill, in any order', () async {
+      final all = [fromBank, fromCard, app()];
+      for (final order in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+      ]) {
+        await inbox.ingest([for (final i in order) all[i]]);
+        final view = await inbox.view();
+        expect(view.items, isEmpty, reason: '$order');
+        expect(view.pairs.single.evidence, PairEvidence.bothSides, reason: '$order');
+        await inbox.dismissPair(view.pairs.single);
+        expect(await inbox.pending(), isEmpty, reason: '$order');
+        await db.delete(db.captureDrafts).go();
+      }
+    });
+
+    test('a bank debit that names no card bill is asked about, and is never a one-tap save', () async {
+      final plain = sms('AD-FEDBNK-S', 'Rs 8,450.00 debited from your A/c XX2210 on 10-11-2026. Ref 778899001122');
+      await inbox.ingest([plain, fromCard, app()]);
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      expect((view.pairs.single.kind, view.pairs.single.isSure), (PairKind.cardBill, false));
+      await expectLater(inbox.confirmAll([view.pairs.single.out.id]), throwsA(isA<InboxException>()));
+    });
+
+    test('Undo after dismissing all three brings back one card bill', () async {
+      await inbox.ingest([fromBank, fromCard, app()]);
+      final pair = (await inbox.view()).pairs.single;
+      final dismissed = await inbox.dismissPair(pair);
+      await inbox.restorePair(pair, dismissed);
+      expect(await inbox.pending(), hasLength(3));
+      expect((await inbox.view()).count, 1);
+    });
+
+    test('the card and the app are one item; Dismiss, Delete and Undo take both', () async {
+      await inbox.ingest([fromCard, app()]);
+      for (final close in [inbox.dismiss, inbox.deleteItem]) {
+        final id = await only();
+        await close(id);
+        expect(await inbox.pending(), isEmpty);
+        final texts = await db.select(db.captureDrafts).get();
+        expect(texts.map((row) => row.body), everyElement(isNull), reason: 'no text is kept');
+        await inbox.restore(id);
+        expect(await inbox.pending(), hasLength(2));
+        expect((await inbox.view()).count, 1);
+      }
+    });
+
+    test('one that comes after the bill was dismissed is not asked about again', () async {
+      for (final (first, second) in [(fromCard, app()), (app(), fromCard)]) {
+        await inbox.ingest([first]);
+        final id = await only();
+        await inbox.dismiss(id);
+        expect((await inbox.ingest([second])).added, 0);
+        expect(await inbox.pending(), isEmpty);
+        // The bank's message still finds one other half, not two.
+        await inbox.ingest([fromBank]);
+        expect((await inbox.view()).pairs.single.into!.id, id);
+        await db.delete(db.captureDrafts).go();
+      }
+    });
+
+    test('one that comes after the bank and card were dismissed is not asked about either', () async {
+      await inbox.ingest([fromBank, fromCard]);
+      await inbox.dismissPair((await inbox.view()).pairs.single);
+      await inbox.ingest([app()]);
+      expect(await inbox.pending(), isEmpty);
+    });
+
+    test('corrected into an expense: saved once, without the app’s mark, and Undo brings back one', () async {
+      await inbox.ingest([app(at: received.subtract(const Duration(hours: 1))), fromCard]);
+      final item = (await inbox.view()).items.single;
+      expect(item.isFromBillApp, isTrue);
+      expect(item.channel, isNull);
+      final saved = await inbox.confirm(
+        item.id,
+        expense: InboxExpense(
+          amountPaise: item.amountPaise,
+          method: PaymentMethod.creditCard,
+          fundingAccountId: kiwi,
+          categoryId: miscCategoryId,
+          occurredAt: item.occurredAt,
+          channel: item.channel,
+        ),
+      );
+      expect((await ledger.getExpense(saved))!.channel, isNull);
+      expect(await inbox.pending(), isEmpty);
+      await inbox.undoConfirm(item.id);
+      expect((await inbox.view()).count, 1);
+      expect(await live(), 0);
+    });
+
+    test('a card saved later makes the two one', () async {
+      await ledger.removeAccount(kiwi);
+      await inbox.ingest([
+        // No digits here, so nothing says it is the same card yet.
+        sms('AX-YESBNK-S', 'Payment of INR 8,450.00 received on your YES BANK Credit Card on 10-11-2026.'),
+        app(),
+      ]);
+      expect((await inbox.view()).items, hasLength(2));
+      await ledger.addAccount(kind: AccountKind.creditCard, name: 'New', bankCode: 'YESBNK', last4: '4417');
+      await inbox.rematch();
+      expect((await inbox.view()).items, hasLength(1));
+    });
+
+    test('ignoring messages like it counts only what is shown', () async {
+      await inbox.ingest([fromCard, app()]);
+      final id = await only();
+      expect((await inbox.previewIgnore(id))!.others, 0);
+      final ignored = await inbox.ignoreLike(id);
+      expect(await inbox.pending(), isEmpty);
+      await inbox.undoIgnore(ignored);
+      expect((await inbox.view()).count, 1);
+    });
+
+    test('ignored messages from the app stay ignored', () async {
+      await inbox.ingest([app()]);
+      await inbox.ignoreLike(await only());
+      await inbox.ingest([
+        sms('AX-KIWIAP-S', 'Your YES Bank Credit Card XXXX-4417 bill of Rs. 99.0 has been successfully paid via Kiwi.'),
+      ]);
+      expect(await inbox.pending(), isEmpty);
+    });
+  });
+
   group('money in dismissed first (30 Nov 2026 bug)', () {
     final debit = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 14-11-26 to ASHA K. UPI:633400000001.');
     final credit = sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001');

@@ -308,6 +308,102 @@ void main() {
     });
   });
 
+  group('who sent money in', () {
+    String? sender(String body) {
+      final s = parseSms(address: 'AD-HDFCBK-S', body: body, receivedAt: nov)!;
+      expect(s.kind, SmsKind.moneyIn, reason: body);
+      return s.payee;
+    }
+
+    test('a code, a branch or another word is never a name', () {
+      expect(read('icici_salary_info').payee, isNull);
+      expect(read('hdfc_cash_deposit').payee, isNull);
+      for (final rest in [
+        'by Rs.500.00 on 12-11-26',
+        'by INR 500.00 on 12-11-26',
+        'by UPI on 12-11-26',
+        'by NEFT on 12-11-26',
+        'by cash deposit on 12-11-26',
+        'by cheque no 0001 on 12-11-26',
+        'by transfer on 12-11-26',
+        'by 12-11-26',
+        'by INFT00012345 on 12-11-26',
+        'from A/c XX2210 on 12-11-26',
+        'from XX2210 on 12-11-26',
+        'from HDFC Bank on 12-11-26',
+        'from Lake Bank on 12-11-26',
+        'on 12-11-26. If not done by you, call 18000000000',
+        'on 12-11-26, not by you, call 18000000000',
+        'on 12-11-26. Check by calling 18000000000.',
+        'on 12-11-26. Beware of calls from Fraudsters.',
+        'on 12-11-26 at LAKE VIEW BRANCH. Info: SAL*0001',
+        'on 12-11-26. Deposits are subject to clearing',
+      ]) {
+        expect(sender('Rs.500.00 credited to A/c XX8124 $rest'), isNull, reason: rest);
+      }
+    });
+
+    test('who received it is not who sent it', () {
+      expect(sender('Premium Rs.1500.0 for Policy No 0001 received by LAKE OFFICE on 06/11/2026.'), isNull);
+      expect(sender('Rs.1500.0 received by asha@okaxis on 06/11/2026.'), isNull);
+    });
+
+    test('the name is read where the message gives it', () {
+      expect(read('hdfc_neft').payee, 'ASHA KUMAR');
+      expect(read('indian_credit').payee, 'Asha Kumar');
+      expect(read('icici_salary').payee, 'ACME TECH');
+      for (final (rest, name) in [
+        ('by MR. ASHA KUMAR on 12-11-26', 'ASHA KUMAR'),
+        ('by NEFT from ACME TECH. Avl bal Rs 10', 'ACME TECH'),
+        ('from VPA asha.k@okaxis (UPI 600000000001)', 'asha.k@okaxis'),
+        ('on 12-11-26 from ASHA KUMAR. Not done by you? Call 18000000000', 'ASHA KUMAR'),
+      ]) {
+        expect(sender('Rs.500.00 credited to A/c XX8124 $rest'), name);
+      }
+      expect(sender('Rs 500 received from Asha Kumar in A/c XX8124.'), 'Asha Kumar');
+    });
+
+    test('a refund still names the shop', () {
+      expect(read('yes_dispute_credited').payee, 'STATE TRANSPORT IND');
+      expect(sender('Rs 300.00 paid to BOOK SHOP has been refunded to A/c XX8124.'), 'BOOK SHOP');
+    });
+  });
+
+  group('card digits', () {
+    test('in brackets, and after the first digit', () {
+      expect(read('rbl_card_brackets').last4, '5512');
+      expect(read('rbl_card_brackets').payee, 'LAKE BOOKS');
+      expect(read('icici_bill_received').last4, '7781');
+    });
+
+    test('fewer than four are never filled in', () {
+      expect(read('rbl_bill_received').last4, isNull);
+      expect(read('icici_salary_info').last4, isNull);
+    });
+  });
+
+  test('a shop after a payment company’s code is read', () {
+    ParsedSms card(String shop) => parseSms(
+      address: 'VM-HDFCBK-S',
+      body: 'Spent Rs.420 On HDFC Bank Card 2290 At $shop On 2026-11-04:20:15:30.Not You? Call 18001234567',
+      receivedAt: nov,
+    )!;
+    expect(read('hdfc_card_gateway').payee, 'LAKE FOODS PVT LTD');
+    expect(card('PYU*LAKE BOOKS').payee, 'LAKE BOOKS');
+    // A longer word before the star is part of the name.
+    expect(card('LAKESIDE*BOOKS').payee, 'LAKESIDE BOOKS');
+    expect(card('LAKE BOOKS').payee, 'LAKE BOOKS');
+  });
+
+  test('a shop called APY is still spending', () {
+    final s = parseSms(
+      address: 'AD-FEDBNK-S',
+      body: 'Rs 99.00 debited from A/c XX2210 on 05-11-2026 to APY STORES.',
+      receivedAt: nov,
+    )!;
+    expect((s.kind, s.payee), (SmsKind.spend, 'APY STORES'));
+  });
+
   group('messages like this', () {
     bool alike(String a, String b, {String from = 'HDFCBK', String other = 'HDFCBK'}) =>
         smsPatternIdentity(from, a) == smsPatternIdentity(other, b);

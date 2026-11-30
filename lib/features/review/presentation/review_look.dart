@@ -72,10 +72,11 @@ List<BankGroup> groupByBank(List<InboxItem> items) {
   return groups;
 }
 
-/// The name a row shows: the shop or person, or what happened.
+/// The name a row shows: the shop or person, or what happened. Money in that
+/// names no sender is from "Unknown" (owner, 30 Nov 2026).
 String itemTitle(InboxItem item) => switch (item.kind) {
   InboxKind.atm => 'ATM withdrawal',
-  InboxKind.moneyIn => item.payee == null ? 'Money received' : 'From ${item.payee}',
+  InboxKind.moneyIn => 'From ${item.payee ?? 'Unknown'}',
   InboxKind.cardPayment => 'Card bill paid',
   InboxKind.spend => item.payee ?? 'Payment',
 };

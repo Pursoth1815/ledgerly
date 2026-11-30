@@ -87,6 +87,11 @@ final _ignore = RegExp(
     r'\bpre-?approved\b',
     r'\boffer\b',
     r'mandate .*(registered|created|set up)',
+    // Atal Pension Yojana is never included (owner, 30 Nov 2026). A shop
+    // called APY is.
+    r'\bapy\b.{0,40}\b(contribution|pran|pension)',
+    r'\b(contribution|pension)\b.{0,20}\bapy\b',
+    r'\batal pension\b',
   ].join('|'),
   caseSensitive: false,
 );
@@ -205,6 +210,10 @@ final _last4Patterns = [
     caseSensitive: false,
   ),
   RegExp(r'(?:^|[\s(])[x*•]{1,12}(\d{4})\b', caseSensitive: false),
+  // RBL: "credit card (4417)".
+  RegExp(r'\b(?:card|a/c|acct|account)\s*\([x*•]{0,12}(\d{4})\)', caseSensitive: false),
+  // ICICI: "Account 4xxx4417", with the first digits shown too.
+  RegExp(r'(?:^|[\s(])\d{1,6}[x*•]{2,12}(\d{4})\b', caseSensitive: false),
   // "XXXX-4417", and "XXXX-XXXX-XXXX-4417".
   RegExp(r'(?:^|[\s(])(?:[x*•]{2,4}-){1,3}(\d{4})\b', caseSensitive: false),
   RegExp(r'\bending(?:\s*(?:with|in))?\s*(\d{4})\b', caseSensitive: false),
@@ -220,12 +229,14 @@ String? _last4(String text) {
 
 // --- The shop or person ---------------------------------------------------
 
-final _stop =
-    r'(?=\s+(?:on|via|using|ref|refno|txn|upi|avl|avbl|bal|for|dated|from|at|is|has|not)\b|[.,;(]|\s+\d{1,2}[-/]|$)';
+const _nameEnd =
+    r'\s+(?:on|via|using|ref|refno|txn|upi|avl|avbl|bal|for|dated|from|at|is|has|not)\b|[.,;(]|\s+\d{1,2}[-/]|$';
+const _stop = '(?=$_nameEnd)';
 final _payeePatterns = [
   // YES BANK cards: "@UPI_STATE TRANSPORT CO 14-11-2026"
   RegExp(r'@UPI_([A-Za-z0-9][A-Za-z0-9_ &.\x27-]{1,40}?)(?=\s+\d{1,2}[-/]|\s+on\b|[.,;]|$)'),
-  RegExp(r'\b(?:at|@)\s+([A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)' + _stop, caseSensitive: false),
+  // "At RSP*LAKE FOODS": a payment company's code can come first.
+  RegExp(r'\b(?:at|@)\s+((?:[a-z]{2,12}\*)?[A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)' + _stop, caseSensitive: false),
   RegExp(
     r'\b(?:to|trf to|transferred to|sent to)\s+(?:vpa\s+)?(?!your\b|a/c\b|ac\b|account\b)([A-Za-z0-9][A-Za-z0-9 &.\x27_@-]{1,40}?)' +
         _stop,
@@ -234,18 +245,14 @@ final _payeePatterns = [
   RegExp(r'\binfo[:\s-]+([A-Za-z0-9][^.;]{1,40}?)(?=[.;]|\s+avl|\s+bal|$)', caseSensitive: false),
   // ICICI cards: "on 07-Nov-26 on AMAZON."
   RegExp(r'\bon ([A-Z][A-Z0-9 &.\x27_-]{1,40}?)(?=[.,;]|\s+avl|\s+avbl|$)'),
-  RegExp(
-    r'\bfrom\s+(?!your\b|a/c\b|ac\b|account\b|hdfc|icici|sbi|yes\b)([A-Za-z0-9][A-Za-z0-9 &.\x27_@-]{1,40}?)' + _stop,
-    caseSensitive: false,
-  ),
 ];
 final _vpa = RegExp(r'\b([a-z0-9._-]{2,})@([a-z]{2,})\b', caseSensitive: false);
 final _notPayee = RegExp(r'^(atm|upi|your|a/?c|card|bank|rs|inr|the|vpa)$', caseSensitive: false);
 
 String? _payee(String text, SmsKind kind) {
+  // A refund names the shop of the old payment.
+  if (kind == SmsKind.moneyIn && !_moneyBack.hasMatch(text)) return _sender(text);
   for (final pattern in _payeePatterns) {
-    // "from" names who paid in, so it is read only for money in.
-    if (identical(pattern, _payeePatterns.last) && kind == SmsKind.spend) continue;
     for (final m in pattern.allMatches(text)) {
       final name = _clean(m[1]!);
       if (name != null) return name;
@@ -255,8 +262,63 @@ String? _payee(String text, SmsKind kind) {
   return vpa == null ? null : vpa[0];
 }
 
+// --- Who sent money in ----------------------------------------------------
+
+// HDFC: "NEFT Cr-ABCD0EF0001-ASHA KUMAR-...": the sender's bank, then them.
+final _neftSender = RegExp(
+  r"\b(?:neft|imps|rtgs) cr-[a-z]{4}0[a-z0-9]{6}-([a-z][a-z0-9 &.']{1,40}?)-",
+  caseSensitive: false,
+);
+// "Received by" names who got it, so that "by" is left out.
+final _senderVpa = RegExp(
+  r'\b(?:from|(?<!received )by)\s+(?:vpa\s+)?([a-z0-9._-]{2,}@[a-z]{2,})\b',
+  caseSensitive: false,
+);
+final _senderName = RegExp(
+  r"\b(?:from|(?<!received )by)\s+(?:(?:mr|mrs|ms|dr|shri|smt)\b\.?\s*)?([a-z][a-z0-9 &.'_-]{1,40}?)"
+  r'(?=\s+(?:in|into|to|through|towards|credited)\b|'
+  '$_nameEnd)',
+  caseSensitive: false,
+);
+final _titleDot = RegExp(r'\b(mr|mrs|ms|dr|shri|smt)\.', caseSensitive: false);
+
+// A full stop inside an amount or a UPI id does not end a sentence.
+final _sentenceEnd = RegExp(r'[?;]|\.\s*(?=[A-Z])|\.\s+(?=[a-z])');
+
+/// Words after "from" or "by" that are not who sent it: how it came, an
+/// amount, the owner, or advice such as "by calling".
+final _notSender = RegExp(
+  r'^(you|your|us|the|a/?c|acct?|account|mobile|linked|rs|inr|upi|vpa|neft|imps|rtgs|nach|ach|ecs|atm|cash|cheque|chq'
+  r'|transfer|trf|clearing|deposit|net ?banking|calling|clicking|visiting|sending|sms|hdfc|icici|sbi|yes)\b'
+  r'|\bbank$',
+  caseSensitive: false,
+);
+
+/// Who sent the money, only where the message names them: null shows as
+/// "Unknown" (owner, 30 Nov 2026). A branch, a code or another word is never
+/// a name, so "from" and "by" count only in the sentence that says it came.
+String? _sender(String text) {
+  final neft = _neftSender.firstMatch(text);
+  if (neft != null) return _clean(neft[1]!);
+  final sentences = text.replaceAllMapped(_titleDot, (m) => m[1]!).split(_sentenceEnd);
+  final said = sentences.where(_creditVerb.hasMatch).firstOrNull;
+  if (said == null) return null;
+  final vpa = _senderVpa.firstMatch(said);
+  if (vpa != null) return vpa[1];
+  for (final m in _senderName.allMatches(said)) {
+    final name = _clean(m[1]!);
+    if (name == null || _notSender.hasMatch(name)) continue;
+    // A reference, such as "INFT00012345".
+    if (RegExp(r'\d{4}').hasMatch(name)) continue;
+    return name;
+  }
+  return null;
+}
+
 String? _clean(String raw) {
-  var name = raw.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  // "RSP*LAKE FOODS": a short code is the payment company's, not the shop's.
+  var name = raw.replaceFirst(RegExp(r'^[A-Z]{2,3}\*'), '').replaceAll('*', ' ');
+  name = name.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   name = name.replaceFirst(RegExp(r'^vpa\s+', caseSensitive: false), '');
   // A dispute message: "at UPI_STATE TRANSPORT merchant".
   name = name.replaceFirstMapped(RegExp(r'^UPI (.+) merchant$'), (m) => m[1]!);

@@ -278,9 +278,9 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Transfer between your own accounts | The debit and credit show as one Self transfer card, from one bank to the other. It is not spending, so you dismiss it |
 | A transfer whose SMS names you but not the account | Some banks do this, and the other bank may send nothing. The name is compared with yours: one shared word is enough to show it as "Self transfer?". Someone else can have the same name, so it is never sure, and only you can confirm it. You pick which of your other saved banks got it, and the pick is not saved. If you lent the money instead, **I lent it** keeps it in the inbox as Lent, never as spending, until Lending (Phase 4) (owner, 30 November 2026) |
 | A card bill whose SMS does not say which card | When no card SMS matches it, you pick one of your saved cards before saying yes. It is not spending, and the pick is not saved (owner, 30 November 2026) |
-| Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS has no sender's name, it says "Unknown", never a bank code, a branch or another word (30 November 2026; not built yet) |
+| Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS names the sender, it says "From" and that name. When it doesn't, it says "From Unknown", never a bank code, a branch or another word (30 November 2026) |
 | A card bill "paid via Kiwi" | Not spending, for any bank and whoever sends it. The bank, the card and Kiwi can each send a message about one bill. When they match one to one, they show as one card bill, and Dismiss and Undo cover all of them (30 November 2026) |
-| APY contribution | Never included (30 November 2026; not built yet) |
+| APY contribution | Never included: neither the pension's message nor a bank debit that says it is for APY (30 November 2026) |
 | ATM withdrawal | A Review Inbox card. It is not spending, so you dismiss it, or correct it into an expense if it was one |
 | Money from someone who owes you | The card offers "Record as repayment" |
 | Reinstall or restore | Each message has an identity hash, so nothing is imported twice |

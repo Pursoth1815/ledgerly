@@ -72,6 +72,7 @@ void main() {
     expect(itemTitle(item('a', kind: InboxKind.atm)), 'ATM withdrawal');
     expect(itemTitle(item('a', kind: InboxKind.cardPayment)), 'Card bill paid');
     expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: 'ACME')), 'From ACME');
+    expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: null)), 'From Unknown');
     expect(itemTitle(item('a', payee: null)), 'Payment');
   });
 }

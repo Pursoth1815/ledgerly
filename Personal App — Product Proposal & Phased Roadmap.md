@@ -278,7 +278,9 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Transfer between your own accounts | The debit and credit show as one Self transfer card, from one bank to the other. It is not spending, so you dismiss it |
 | A transfer whose SMS names you but not the account | Some banks do this, and the other bank may send nothing. The name is compared with yours: one shared word is enough to show it as "Self transfer?". Someone else can have the same name, so it is never sure, and only you can confirm it. You pick which of your other saved banks got it, and the pick is not saved. If you lent the money instead, **I lent it** keeps it in the inbox as Lent, never as spending, until Lending (Phase 4) (owner, 30 November 2026) |
 | A card bill whose SMS does not say which card | When no card SMS matches it, you pick one of your saved cards before saying yes. It is not spending, and the pick is not saved (owner, 30 November 2026) |
-| Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it |
+| Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS has no sender's name, it says "Unknown", never a bank code, a branch or another word (30 November 2026; not built yet) |
+| A card bill "paid via Kiwi" | Not spending. Loopd still reads it as spending, so this is the first SMS format to fix. Several messages about one bill show as one card bill (not built yet) |
+| APY contribution | Never included (30 November 2026; not built yet) |
 | ATM withdrawal | A Review Inbox card. It is not spending, so you dismiss it, or correct it into an expense if it was one |
 | Money from someone who owes you | The card offers "Record as repayment" |
 | Reinstall or restore | Each message has an identity hash, so nothing is imported twice |
@@ -1004,7 +1006,7 @@ docs/architecture.md, docs/adr/
 .github/workflows/ci.yml
 ```
 
-#### Phase 0B: Native spikes on your phone (5 days), next
+#### Phase 0B: Native spikes on your phone (5 days), done
 
 | Item | Detail |
 | --- | --- |
@@ -1016,7 +1018,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Every spike and benchmark, on your phone, with the results recorded in the ADRs. The encryption design counts as verified only after this |
 | Needs an iPhone | Nothing. The iOS project only has to compile |
 
-### Phase 1: Design system and Today shell (8 days)
+### Phase 1: Design system and Today shell (8 days), done
 
 | Item | Detail |
 | --- | --- |
@@ -1027,10 +1029,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Component gallery and visual tests in both themes |
 | Needs an iPhone | A visual check on a real device. Until then, Not Yet Verified |
 
-### Phase 2: Expenses with UPI, Credit Card and Cash (12 days)
+### Phase 2: Expenses with UPI, Credit Card and Cash (12 days), done
 
 | Item | Detail |
 | --- | --- |
+| Status | **Done and approved by you on 28 November 2026** (PRs #29 to #43) |
 | Objective | A manual expense tracker you can use every day, with data that is safe |
 | Features | Bank accounts and cards with nickname, last four digits and default, added from a sheet with a searchable bank list and live preview; the shared expense form with UPI, Credit Card and Cash; categories with the category sheet; totals by period, category, method, account and card, with refunds in the purchase month; editing with history and undo; refunds linked to originals; the Accounts and cards wallet with a bill due date on each card; encrypted backup and restore with its screen, read-back verification and keeping the last three backups; app lock; app-switcher privacy |
 | Technical dependencies | Phase 1 components. The ledger engine (section 13) and the first version of the backup engine are built here; Bouncy Castle is added for Argon2id |
@@ -1038,10 +1041,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything, including restore onto a clean install |
 | Needs an iPhone | File picker, biometric lock and cover screen. Not Yet Verified |
 
-### Phase 3: SMS capture and Review Inbox (10 days)
+### Phase 3: SMS capture and Review Inbox (10 days), in progress
 
 | Item | Detail |
 | --- | --- |
+| Status | **In progress on 30 November 2026.** Merged: SMS setup, import and Review Inbox (#44); self transfers, card bills, Lent, your name and logo (#45); payment notifications and their fixes (#48, #49). Left: SMS format fixes, paste or share, and the 95% check on your phone. Details in `proposal-status.md` |
 | Objective | Payments arrive as cards that you confirm |
 | Features | SMS setup with the restricted-settings guide; first-run import; receiver and inbox scan; templates for your banks; sender-code matching; method and account identification, card before UPI; ATM, own-transfer, salary and card bill messages as Review Inbox cards that are not spending; duplicate matching; pairing the two messages of a card bill or own transfer into one card; the transaction card on Today (stacked), in the Review Inbox (with its opening animation) and as a notification; the single Review button for unclear items; delete with Undo; "Not a payment"; paste or share a message as the alternative; merchant memory |
 | Technical dependencies | The SMS spike; scrambled fixtures exported from your phone; your list of banks and cards. The capture inbox engine is built here |
@@ -1154,6 +1158,7 @@ docs/architecture.md, docs/adr/
 | --- | --- |
 | Objective | Keep investments apart from spending, in a section of their own |
 | Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
+| Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY is left out (30 November 2026) |
 | Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
 | Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
 | Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd does not have. Fund houses and brokers word their messages differently, so each needs a template |
@@ -1259,7 +1264,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phase 0A was finished on 17 November 2026; the next step is Phase 0B on your phone.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, and Phase 2 on 28 November 2026. Phase 3 is in progress.
 
 ## 19. Questions that still need your answer
 

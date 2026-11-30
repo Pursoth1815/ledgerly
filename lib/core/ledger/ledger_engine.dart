@@ -748,18 +748,21 @@ class LedgerEngine {
 
   /// The expense categories that are not removed, in their sheet order, as
   /// they change.
-  Stream<List<LedgerCategory>> watchCategories() => _dao.watchActiveCategories().map(
-    (rows) => [
-      for (final (account, category) in rows)
-        LedgerCategory(
-          id: account.id,
-          name: account.name,
-          colour: category.colour,
-          icon: category.icon,
-          builtIn: defaultCategoryIds.contains(account.id),
-        ),
-    ],
-  );
+  Stream<List<LedgerCategory>> watchCategories() => _dao.watchActiveCategories().map(_categoriesOf);
+
+  /// The same, read once.
+  Future<List<LedgerCategory>> categories() async => _categoriesOf(await _dao.activeCategories());
+
+  static List<LedgerCategory> _categoriesOf(List<(Account, Category)> rows) => [
+    for (final (account, category) in rows)
+      LedgerCategory(
+        id: account.id,
+        name: account.name,
+        colour: category.colour,
+        icon: category.icon,
+        builtIn: defaultCategoryIds.contains(account.id),
+      ),
+  ];
 
   /// An expense to edit, or null when it is missing, deleted or not an
   /// expense.

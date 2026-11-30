@@ -4,6 +4,9 @@
          needs "Allow restricted settings" once before Android grants these. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
+    <!-- Payment notifications (ADR 0008). Asked once, after SMS detection is
+         turned on. Reminders (Phase 5) will move this to the main manifest. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application>
         <!-- The fast path: a new SMS starts a scan. Each time Loopd runs it
@@ -17,5 +20,10 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
             </intent-filter>
         </receiver>
+
+        <!-- The buttons on a payment notification. Only Loopd can reach it. -->
+        <receiver
+            android:name="com.pursoth.loopd.notices.NoticeActionReceiver"
+            android:exported="false"/>
     </application>
 </manifest>

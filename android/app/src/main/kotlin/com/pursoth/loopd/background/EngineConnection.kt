@@ -32,12 +32,17 @@ class EngineConnection(override val name: String, messenger: BinaryMessenger) : 
     private val running: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    override suspend fun run(runId: String, kind: String, attempt: Int): RunResult = withContext(Dispatchers.Main) {
+    override suspend fun run(
+        runId: String,
+        kind: String,
+        attempt: Int,
+        payload: String?,
+    ): RunResult = withContext(Dispatchers.Main) {
         if (closed.isCompleted) return@withContext RunResult(Outcome.STOPPED, "engine_closed")
         running += runId
         // Not a child of the caller: if the worker is cancelled, Dart keeps
         // the call until it has saved its progress.
-        val call = scope.async { api.runJob(runId, kind, attempt.toLong()) }
+        val call = scope.async { api.runJob(runId, kind, attempt.toLong(), payload) }
         try {
             select {
                 call.onAwait { it.toRunResult() }

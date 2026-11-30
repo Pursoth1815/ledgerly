@@ -15,12 +15,16 @@ abstract interface class BackgroundJob {
 
 /// One run of a [BackgroundJob].
 class JobRun {
-  JobRun({required this.runId, required this.attempt});
+  JobRun({required this.runId, required this.attempt, this.payload});
 
   final String runId;
 
   /// How many earlier runs of the same work there were.
   final int attempt;
+
+  /// What the job is about, such as which button was tapped: ids and codes
+  /// only. Null for most jobs.
+  final String? payload;
 
   bool _stopRequested = false;
 

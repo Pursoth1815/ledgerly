@@ -3,13 +3,16 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/background/background_job.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/payment_notifier.dart';
 import 'package:loopd/core/capture_inbox/sms_scanner.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
+import 'package:loopd/core/settings/notice_setting.dart';
 import 'package:loopd/core/settings/sms_capture_setting.dart';
 
+import '../../support/fake_notice_api.dart';
 import '../../support/fake_sms_api.dart';
 
 /// Reading the SMS inbox from where it last stopped (ADR 0007).
@@ -104,8 +107,11 @@ void main() {
   test('the background job reads the new messages', () async {
     await settings.saveCheckpoint(SmsCheckpoint(DateTime(2026, 11).millisecondsSinceEpoch, 0));
     await settings.setEnabled(enabled: true);
-    final result = await SmsScanJob(scanner).run(JobRun(runId: 'r1', attempt: 0));
+    final notices = FakeNoticeApi();
+    final notifier = PaymentNotifier(notices, inbox, LedgerEngine(db), NoticeSettingStore(db));
+    final result = await SmsScanJob(scanner, notifier, isOnScreen: () => false).run(JobRun(runId: 'r1', attempt: 0));
     expect(result.outcome, JobOutcome.done);
-    expect(result.detail, 'read=5 added=4');
+    expect(result.detail, 'read=5 added=4 announced=${notices.showing.length}');
+    expect(notices.showing, isNotEmpty);
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,6 +13,7 @@ import '../platform/platform_api.g.dart';
 import '../settings/sms_capture_setting.dart';
 import 'capture_inbox_engine.dart';
 import 'capture_types.dart';
+import 'payment_notifier.dart';
 
 part 'sms_scanner.g.dart';
 
@@ -125,30 +127,45 @@ class SmsScanner {
 }
 
 /// The background job the SMS receiver starts (ADR 0013): reads the new
-/// messages into the Review Inbox, then stops.
+/// messages into the Review Inbox, announces them, then stops.
 class SmsScanJob implements BackgroundJob {
-  SmsScanJob(this._scanner);
+  SmsScanJob(this._scanner, this._notifier, {required this._isOnScreen});
 
   final SmsScanner _scanner;
+  final PaymentNotifier _notifier;
+
+  /// Whether the owner is looking at Loopd, where Today shows the card.
+  final bool Function() _isOnScreen;
 
   @override
   String get kind => 'sms.scan';
 
   @override
   Future<JobResult> run(JobRun run) async {
+    await _notifier.start();
     final report = await _scanner.scan(stop: () => run.stopRequested);
-    return JobResult(
-      outcome: run.stopRequested ? JobOutcome.stopped : JobOutcome.done,
-      detail: 'read=${report.read} added=${report.added}',
-    );
+    final detail = 'read=${report.read} added=${report.added}';
+    // Stopped for the app to take over: it carries on there, and announces.
+    if (run.stopRequested) return JobResult(outcome: JobOutcome.stopped, detail: detail);
+    var announced = 0;
+    try {
+      announced = await _notifier.announce(onScreen: _isOnScreen());
+    } on PlatformException catch (error) {
+      // The payments are in the inbox either way.
+      _log.warning('announce_failed code=${error.code}');
+    }
+    return JobResult(outcome: JobOutcome.done, detail: '$detail announced=$announced');
   }
 }
 
 /// The scan job for an engine that has only the database (the headless
 /// one).
-SmsScanJob smsScanJob(AppDatabase database) => SmsScanJob(
-  SmsScanner(SmsApi(), CaptureInboxEngine(database, LedgerEngine(database)), SmsCaptureSettingStore(database)),
-);
+SmsScanJob smsScanJob(AppDatabase database, PaymentNotifier notifier, {required bool Function() isOnScreen}) =>
+    SmsScanJob(
+      SmsScanner(SmsApi(), CaptureInboxEngine(database, LedgerEngine(database)), SmsCaptureSettingStore(database)),
+      notifier,
+      isOnScreen: isOnScreen,
+    );
 
 @Riverpod(keepAlive: true)
 SmsScanner smsScanner(Ref ref) =>

@@ -40,3 +40,17 @@ Read from the phone's system log over USB.
 - One owner for scheduling. Proven on the phone in Phase 0B; built in Phase 5.
 - Pending: whether the personal build uses the install-time exact-alarm permission (`USE_EXACT_ALARM`). The spike lab uses it.
 - The ⏰ icon shows while a Loopd reminder is pending, and Android lists it as the next alarm.
+
+## Payment notifications (30 Nov 2026)
+
+The first real notifications. They use no schedule: the SMS scan job shows them, and Dart decides what they say (ADR 0007).
+
+- **Drawing:** `notices/PaymentNotices.kt`, in Android's own style, through the Pigeon `NoticeApi`. The big circle is Android's large icon, drawn in code. There are two channels, "Payments to confirm" (high importance) and "Not spending" (default), and one group with a summary.
+- **Buttons:** `NoticeActionReceiver` (not exported) queues the expedited job `notice.act`, then takes the notification away. Taps on one payment run one after the other, so none is lost. WorkManager keeps the payload unencrypted, so it holds only the action, the random item id and the version hash. Every button needs the phone to be unlocked (`setAuthenticationRequired`).
+- **Lock screen:** the notification is private. Its public version, shown when the phone hides sensitive content, has only the title and a smaller circle. When the phone shows all content, Android uses the normal notification.
+- **Opening Loopd:** Review and a tap open `MainActivity` with CLEAR_TOP and SINGLE_TOP, so there is never a second app engine, which would be a second writer (ADR 0013). The target is an extra, not a data URI, because Flutter reads a URI as a route. Dart takes it once Loopd is unlocked (`PaymentNoticeHost`).
+- **Permission:** `POST_NOTIFICATIONS` is in the personal build only. It is asked once on each phone, when SMS detection is on and Loopd is unlocked. The answer is kept in the phone's own preferences and not in the database, because a backup can move the database to another phone.
+- **Phone test (owner, 30 Nov 2026):** with notifications allowed, HiOS still kept them off the lock screen until the owner turned that on in the phone's settings; then they showed. Android has no permission for this. An app can't set it, and Android's own channel value may not match HiOS's setting, so Loopd does not guess. `NoticeSetup.lockScreen` explains it once on each phone (N6) and opens Loopd's notification settings, with both channels already created.
+- **App lock:** `OutsideActivity` covers only the time Android's permission question is up. Wrapping every return would make App lock miss the owner leaving again within half a second.
+- **Seeing them:** the spike lab's button 18 shows made-up samples (personal profile build only).
+- **Not Yet Verified:** the lock screen when the phone hides sensitive content, HiOS's settings page opened from N6, and every button with real bank SMS. iOS has none (Coming Soon).

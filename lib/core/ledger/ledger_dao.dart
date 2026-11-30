@@ -123,12 +123,18 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
 
   /// Categories that are not removed, in their sheet order, with their
   /// colour and icon.
-  Stream<List<(Account, Category)>> watchActiveCategories() {
-    final query = select(accounts).join([innerJoin(categories, categories.accountId.equalsExp(accounts.id))])
-      ..where(accounts.removedAt.isNull())
-      ..orderBy([OrderingTerm.asc(categories.sortOrder)]);
-    return query.watch().map((rows) => [for (final row in rows) (row.readTable(accounts), row.readTable(categories))]);
-  }
+  Stream<List<(Account, Category)>> watchActiveCategories() => _activeCategories().watch().map(_categoryRows);
+
+  Future<List<(Account, Category)>> activeCategories() async => _categoryRows(await _activeCategories().get());
+
+  JoinedSelectStatement<HasResultSet, dynamic> _activeCategories() =>
+      select(accounts).join([innerJoin(categories, categories.accountId.equalsExp(accounts.id))])
+        ..where(accounts.removedAt.isNull())
+        ..orderBy([OrderingTerm.asc(categories.sortOrder)]);
+
+  List<(Account, Category)> _categoryRows(List<TypedResult> rows) => [
+    for (final row in rows) (row.readTable(accounts), row.readTable(categories)),
+  ];
 
   /// Emits once now and again after every change to the ledger, so a reader
   /// built from several queries stays current.

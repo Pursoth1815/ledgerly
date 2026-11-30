@@ -137,6 +137,63 @@ void main() {
     expect((await pending()).single.categoryId, 'category-travel');
   });
 
+  group('what a shop remembers (30 Nov 2026)', () {
+    IncomingSms again(int rupees) => sms(
+      'AX-YESBNK-S',
+      'INR $rupees.00 spent on YES BANK Card X4417 @UPI_STATE TRANSPORT CO 15-11-2026 09:00:00 am.',
+    );
+    Future<String> save({required String category, String? merchant}) async {
+      final item = (await pending()).single;
+      return inbox.confirm(
+        item.id,
+        expense: InboxExpense(
+          amountPaise: item.amountPaise,
+          method: PaymentMethod.creditCard,
+          fundingAccountId: kiwi,
+          categoryId: category,
+          occurredAt: item.occurredAt,
+          merchant: merchant ?? item.payee,
+        ),
+      );
+    }
+
+    test('Looks Good with no category saves Misc, but does not remember it', () async {
+      await inbox.ingest([kiwiSpend]);
+      final id = await inbox.confirm((await pending()).single.id);
+      expect((await ledger.getExpense(id))!.categoryId, miscCategoryId);
+      await inbox.ingest([again(300)]);
+      expect((await pending()).single.categoryId, isNull);
+    });
+
+    test('Misc the owner picks is remembered', () async {
+      await inbox.ingest([kiwiSpend]);
+      await save(category: miscCategoryId);
+      await inbox.ingest([again(300)]);
+      expect((await pending()).single.categoryId, miscCategoryId);
+    });
+
+    test('a renamed shop is still known by the name in its SMS', () async {
+      await inbox.ingest([kiwiSpend]);
+      await save(category: 'category-travel', merchant: 'The bus');
+      await inbox.ingest([again(300)]);
+      expect((await pending()).single.categoryId, 'category-travel');
+    });
+
+    test('a category changed later in Money is remembered', () async {
+      await inbox.ingest([kiwiSpend]);
+      final id = await save(category: 'category-travel', merchant: 'The bus');
+      await inbox.learnCategory(id, 'category-food');
+      await inbox.ingest([again(300)]);
+      expect((await pending()).single.categoryId, 'category-food');
+    });
+
+    test('an expense typed in by hand teaches nothing', () async {
+      await inbox.learnCategory('no-such-transaction', 'category-food');
+      await inbox.ingest([kiwiSpend]);
+      expect((await pending()).single.categoryId, isNull);
+    });
+  });
+
   test('Undo after Looks Good removes the expense and the item waits again', () async {
     await inbox.ingest([kiwiSpend]);
     final item = (await pending()).single;

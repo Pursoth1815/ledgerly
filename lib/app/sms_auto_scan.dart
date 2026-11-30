@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import '../core/capture_inbox/capture_inbox_engine.dart';
+import '../core/capture_inbox/payment_notifier.dart';
 import '../core/capture_inbox/sms_scanner.dart';
 import '../core/ledger/ledger_types.dart';
 import '../features/accounts/accounts.dart';
@@ -47,6 +48,13 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
       _log.warning('scan_failed code=${error.code}');
     }
     await _rematch();
+    if (!mounted) return;
+    // The owner sees these on Today, so they are not announced later.
+    try {
+      await ref.read(paymentNoticesProvider).markSeen();
+    } on PlatformException catch (error) {
+      _log.warning('mark_seen_failed code=${error.code}');
+    }
   }
 
   Future<void> _rematch() async {

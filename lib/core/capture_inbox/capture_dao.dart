@@ -112,6 +112,19 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
     TransactionSourcesCompanion.insert(draftId: draftId, transactionId: transactionId, role: role, createdAt: now),
   );
 
+  /// The detected items [transactionId] came from, or that are its evidence.
+  Future<List<CaptureDraft>> draftsOf(String transactionId) async {
+    final query = select(captureDrafts)
+        .join([innerJoin(transactionSources, transactionSources.draftId.equalsExp(captureDrafts.id))]);
+    query.where(transactionSources.transactionId.equals(transactionId));
+    return [for (final row in await query.get()) row.readTable(captureDrafts)];
+  }
+
+  /// What was detected after [since] and still waits. A first import is left
+  /// out: its payments are never announced.
+  Future<List<CaptureDraft>> detectedAfter(int since) =>
+      (_pending()..where((row) => row.createdAt.isBiggerThanValue(since) & row.batch.isNull())).get();
+
   Future<void> removeSource(String draftId) =>
       (delete(transactionSources)..where((row) => row.draftId.equals(draftId))).go();
 

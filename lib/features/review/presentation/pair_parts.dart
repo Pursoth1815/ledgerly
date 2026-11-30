@@ -90,7 +90,7 @@ class _PairEntry extends ConsumerWidget {
     final c = context.colors;
     final title = pairTitle(pair);
     final amount = formatRupees(pair.out.amountPaise);
-    void open() => openPair(context, ref, pair, accounts, onAddAccount: onAddAccount);
+    void open() => openPair(context, pair, accounts, onAddAccount: onAddAccount);
     Widget pill(String label, VoidCallback onTap, {required bool review}) => LoopdPressable(
       onTap: onTap,
       label: '$label $title, $amount',
@@ -182,12 +182,11 @@ enum _PairChoice { yes, payment, lent }
 /// what they chose, with one Undo.
 Future<void> openPair(
   BuildContext context,
-  WidgetRef ref,
   InboxPair pair,
   Map<String, LedgerAccount> accounts, {
   AddAccountAction? onAddAccount,
 }) async {
-  final inbox = ref.read(captureInboxEngineProvider);
+  final inbox = ProviderScope.containerOf(context, listen: false).read(captureInboxEngineProvider);
   // The page, not the row or card that was tapped: adding an account from the
   // sheet can rebuild the list and take that row away, and the answer must
   // still count.

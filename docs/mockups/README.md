@@ -17,14 +17,15 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 3 · SMS setup | S1, S2, S3, S4b, S4a (not chosen) |
 | 4 · Review Inbox | 2, 2b, S5, S6, S10 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
-| 6 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
-| 7 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
-| 8 · Accounts and cards: the wallet | A1 to A4 |
-| 9 · Accounts and cards: add and edit | 4b, 4c, A5 to A8 |
-| 10 · Travel | 6, 6b, 6c, 7 |
-| 11 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
-| 12 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
-| 13 · Backup | 10f, 10i, 10j, 10k, 10l |
+| 6 · Payment notifications | N1 to N6 |
+| 7 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
+| 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
+| 9 · Accounts and cards: the wallet | A1 to A4 |
+| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8 |
+| 11 · Travel | 6, 6b, 6c, 7 |
+| 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
+| 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
+| 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -87,6 +88,12 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S12 | Self transfer? The SMS has your name | 5 | Pick the bank that got it, then Yes, a self transfer; or No, a payment; or No, I lent it |
 | S13 | Card bill? The SMS does not say which card | 5 | Pick the card, then Yes, a card bill; or No, it’s a payment |
 | S14 | Review Inbox, Lent | 5 | Delete, or Not lent (asks again); Undo |
+| N1 | Notification: a shop is remembered | 5 | |
+| N2 | Notification: something to answer | 5 | |
+| N3 | Notification: not spending | 5 | |
+| N4 | Notification: more than one waits | 5 | |
+| N5 | Notification: lock screen | 5 | |
+| N6 | Show on the lock screen? (sheet, shown once) | 5 | |
 | 10o | Your name, first open | 3, 11 | Type a name; the icons rise |
 
 Each `*Light.dc.html` file shows the same screen with the light palette.
@@ -265,6 +272,29 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 13: payment notifications (30 Nov 2026)
+
+Designed for Phase 3 (screens N1 to N5), one component, `PaymentNotice.dc.html`, with a view: ready, unclear, notspending, several or locked. The owner's comments and answers up to canvas version 124 (30 Nov 2026) are included. **The owner approved the design on 30 Nov 2026, and it is built in the same pull request.** Everything in it is made up.
+
+- **Android's own style:** Android and HiOS draw the buttons, so they are plain text buttons, and their look can differ. At most three fit, and icons on them are not shown.
+- **No category picker (owner):** a payment can be in any category. Android allows three buttons and has no simple full list, so the two category buttons tried first are removed. The category is picked in Loopd.
+- **A shop is remembered (N1, owner):** the first payment at a shop is **orange**, "New shop · pick a category", with only **Review**. Once it is saved with a category in Loopd, the next payment at that shop is **green** and shows only the category, for example "Snacks", with **Looks Good**, **Review** and **Delete**. Each shop has its own category, so many shops can share one. The last category chosen for a shop is used, and Review changes it for one that is different. Nothing is saved until the owner confirms. A shop is matched by the name in the SMS, so the same shop under two names is learned twice. In the app, a payment with no category can still be saved as Misc.
+- **The tick is on the card, not the button (owner's canvas comment, 30 Nov 2026):** the button says only **Looks Good**, and the tick is in the green circle. "as last time" is removed.
+- **A big circle, no coloured background (owner's canvas comment, 30 Nov 2026):** the soft coloured panels tried first are removed. A large circle on the right says what it is: **orange with !** needs Review, **green with ✓** is ready, and what is not spending has its own icon and colour (below). The icons are dark on bright circles, the same in both themes. The words say it too, so it never depends on colour alone. The circle is Android's own large icon (`setLargeIcon`), so no custom layout is needed. The phone's theme colours the card, Android draws the buttons, and the button colours are only a hint it may ignore. **On the lock screen (N5) the circle and its icon are smaller** (owner's canvas comment, 30 Nov 2026): 36 px and 20 px, instead of 52 px and 30 px. Android sets the space for a large icon, so the lock screen's own version draws a smaller circle with clear space around it. That version shows only when the phone hides sensitive content. When it shows all content, Android uses the normal notification, with the normal circle. How HiOS shows the circle is checked on the phone. The group (N4) has no circle, but each payment in it does.
+- **Remembering shops:** saving from the Review Inbox, or with By shop, already remembered the shop's category (`merchant_memory`). **Three gaps fixed in this part:** (1) Looks Good with no category saves Misc and also remembers it, which would wrongly turn the next one green. Misc never counts as a known category here, and a Misc the owner did not pick is not remembered. (2) After a rename in Review, the category is remembered only under the new name, so the next SMS does not match. Remember it under the name in the SMS. (3) Changing the category later in Money must update what the shop remembers.
+- **One tap, no message after (owner):** Looks Good saves the payment and Delete removes it from the inbox, without opening Loopd. The notification goes away, with no "Saved" or "Deleted" message and no Undo. A saved payment can be changed or deleted in Money.
+- **Something to answer (N2):** an unclear payment, "Self transfer?" or "Card bill?" has only **Review**, which opens that question in Loopd. Nothing can be saved from the notification.
+- **Not spending (N3, owner):** money in, ATM cash, and a sure self transfer or card bill also notify, with **Dismiss** and **Review**. There is never a Looks Good. No message follows Dismiss.
+- **Icons for what is not spending (N3):** the owner's canvas comment (30 Nov 2026, "change it") did not say what was wrong. **This answer was approved with the rest:** the same grey "i" on all four is replaced with a blue down arrow for money in, a sky blue banknote for ATM cash (Cash's colour), blue arrows for a self transfer, and a violet card for a card bill (Credit Card's colour). Every title starts with the amount, as for payments, for example "₹45,000 · Money received", and routes use an arrow ("Savings → Primary").
+- **More than one (N4):** grouped. Tapping the group opens the Review Inbox. There is no Looks Good all.
+- **Lock screen (N5, owner):** it shows the amount and shop. If the phone hides sensitive content, it shows nothing else. If the phone shows all content, Android can also show the account, category and buttons. Every button that changes something needs the phone to be unlocked first.
+- **App lock (owner):** on an unlocked phone, the details and all the buttons work even with App lock on. Review opens Loopd, which asks for the lock.
+- **Always the same as the inbox:** if a second SMS makes a payment a self transfer, or it is dealt with in the app, its notification changes or goes away. Saving uses the same check as the app, so an old notification can't save something that is no longer ready.
+- **No notification** for payments brought in by the first import, or while Loopd is on the screen, where Today shows the card.
+- **Show on the lock screen? (N6, owner's phone test, 30 Nov 2026; in the app):** notifications were allowed, but HiOS kept them off the lock screen until the owner turned that on in its settings. Android has no question for this, and Loopd can't turn it on or reliably tell whether it is on. So once notifications are allowed, a sheet explains it and what others could then see, with **Not now** and **Open settings** (`NoticeSetup.dc.html`). It is shown once on each phone, also when the setting is already on, and never over another sheet. Closing it any other way counts as Not now.
+- **Permission (owner, 30 Nov 2026):** asked once, when SMS detection is on and Loopd is open and unlocked, so also for someone who already has it on. If it is refused, payments still wait in the Review Inbox.
+- **HiOS limit (ADR 0007):** when Loopd is frozen in recent apps, it does not receive the SMS broadcast, so the notification can't arrive on time. The payment still reaches the inbox the next time Loopd runs, if its SMS has not been deleted. The owner agreed on 17 Nov 2026 to try closing Loopd's process shortly after it leaves the screen. That is tested on the phone, with its effect on opening speed, before it is kept.
 
 ## Review round 12: pairs and Not a payment (30 Nov 2026)
 

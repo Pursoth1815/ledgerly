@@ -6,6 +6,8 @@
 /// as an [OpenReviewItem] (architecture rule 3).
 library;
 
+export 'presentation/lock_screen_sheet.dart' show LockScreenSheet, showLockScreenSheet;
+export 'presentation/open_inbox_item.dart' show openInboxItem;
 export 'presentation/providers/review_providers.dart' show smsCaptureOnProvider;
 export 'presentation/review_inbox_screen.dart' show ReviewInboxScreen;
 export 'presentation/review_parts.dart' show OpenReviewItem;

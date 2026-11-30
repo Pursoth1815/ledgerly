@@ -256,13 +256,13 @@ Both triggers feed the same scan. A new transaction always stops at the card and
 | Header | A round avatar in the category's colour, the name as the SMS wrote it (for example "MALABAR CORN"), the bank and time, and a red delete icon |
 | Amount | Large, for example ₹705.00 |
 | Payment source | A strip with a mini card in the bank's colour, the account or card nickname, its last four digits, how it was paid, and a UPI, CC or Cash chip |
-| Category | The category learned from earlier payments at that shop. For a new shop, one-tap category chips; choosing one is optional and is remembered with any rename |
+| Category | The category learned from earlier payments at that shop. For a new shop, one-tap category chips; choosing one is optional. It is remembered for the shop under the name in its SMS, even if you rename the shop. Changing it later in Money updates it, and Misc is remembered only when you pick it |
 | Review | Opens the transaction details, where every field can be edited |
 | Looks Good ✓ | Confirms the details and saves the transaction to Money, with Undo |
 | Delete | Removes the item from the inbox, with Undo |
 | An unclear item | When the method is unknown, or money went to a person (loan or expense?), the card gets an orange border and a single orange Review button. The missing part shows as a dashed "?" strip or a short note. Nothing is half-filled on the card |
 
-The card appears in three places: on Today, in the Review Inbox, and as an Android notification with the same actions, so you can confirm without opening the app. An unconfirmed card stays in the Review Inbox until you act on it. Inside Review you can also choose "Not a payment · ignore messages like this", which removes it and skips similar messages in future.
+The card appears in three places: on Today, in the Review Inbox, and as an Android notification, so you can confirm without opening the app. A notification is **ready** (green tick, with Looks Good, Review and Delete) only when the shop's category is already known. Anything that needs an answer (orange !) has only Review, and the category is picked in Loopd. Money in, ATM cash, and sure self transfers and card bills also notify, with Dismiss and Review. Looks Good and Delete take one tap, with no message after, and every button that changes something needs the phone to be unlocked. The lock screen shows the amount and shop (owner, 30 November 2026). An unconfirmed card stays in the Review Inbox until you act on it. Inside Review you can also choose "Not a payment · ignore messages like this", which removes it and skips similar messages in future.
 
 ### Edge cases
 
@@ -562,7 +562,8 @@ When each permission is asked:
 | Permission | Asked when |
 | --- | --- |
 | SMS | You switch on transaction or ticket detection |
-| Notifications and exact alarms | You create your first reminder or ticket |
+| Notifications | SMS detection is on (asked once, the next time Loopd is open and unlocked), or you create your first reminder or ticket. Once they are allowed, Loopd explains once that the phone may keep them off the lock screen, and can open its settings |
+| Exact alarms | You create your first reminder or ticket |
 | Usage access | You open Digital Wellbeing |
 | Camera | You photograph a document |
 | Display over other apps | You switch on the floating bubble |

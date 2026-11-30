@@ -11,6 +11,7 @@ The SMS parser is Dart. The review-card notification, notification actions, the 
 - The SMS receiver saves the message to an encrypted queue and starts expedited WorkManager work.
 - If the app is running, the work is handed to it. Otherwise a short-lived headless Flutter engine starts at `backgroundMain()`, uses the same engines, and shuts down when done.
 - Notification actions, the usage snapshot and backups use the same path.
+- A job can be given a payload (30 Nov 2026), such as which button was tapped. WorkManager keeps it unencrypted, so it holds ids and codes only, never personal data.
 - Only one copy of the app writes the database at a time. The open app refreshes its live queries when it returns to the foreground.
 
 ## How it is built (Phase 0B)

@@ -7,7 +7,7 @@ import 'package:loopd/core/platform/platform_api.g.dart';
 
 void main() {
   test('an unknown job kind fails without running anything', () async {
-    final result = await JobRunner([]).runJob('run-1', 'nothing.here', 0);
+    final result = await JobRunner([]).runJob('run-1', 'nothing.here', 0, null);
 
     expect(result.outcome, JobOutcome.failed);
     expect(result.detail, 'reason=unknown_kind');
@@ -16,7 +16,7 @@ void main() {
   test('a job that throws fails with its error type only', () async {
     final runner = JobRunner([_FakeJob('boom', (_) => throw StateError('secret text'))]);
 
-    final result = await runner.runJob('run-1', 'boom', 0);
+    final result = await runner.runJob('run-1', 'boom', 0, null);
 
     expect(result.outcome, JobOutcome.failed);
     expect(result.detail, 'error=StateError');
@@ -34,7 +34,7 @@ void main() {
       }),
     ]);
 
-    final result = runner.runJob('run-1', 'wait', 2);
+    final result = runner.runJob('run-1', 'wait', 2, null);
     await started.future;
     runner.stopJob('run-1');
 
@@ -46,8 +46,8 @@ void main() {
     final release = Completer<JobResult>();
     final runner = JobRunner([_FakeJob('slow', (_) => release.future)]);
 
-    final first = runner.runJob('run-1', 'slow', 0);
-    final second = await runner.runJob('run-1', 'slow', 0);
+    final first = runner.runJob('run-1', 'slow', 0, null);
+    final second = await runner.runJob('run-1', 'slow', 0, null);
     release.complete(JobResult(outcome: JobOutcome.done, detail: ''));
 
     expect(second.detail, 'reason=already_running');

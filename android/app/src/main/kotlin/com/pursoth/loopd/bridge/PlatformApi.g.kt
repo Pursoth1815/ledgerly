@@ -247,6 +247,69 @@ enum class SmsAccess(val raw: Int) {
 }
 
 /**
+ * What a payment notification is about (screens N1 to N5): its circle,
+ * colour and buttons.
+ */
+enum class NoticeTone(val raw: Int) {
+  /** Ready, with its shop's category: Looks Good, Review, Delete. */
+  READY(0),
+  /** Needs the owner's answer: Review only. */
+  REVIEW(1),
+  MONEY_IN(2),
+  CASH(3),
+  TRANSFER(4),
+  CARD_BILL(5);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeTone? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** A button that works without opening Loopd. Review opens Loopd instead. */
+enum class NoticeAction(val raw: Int) {
+  LOOKS_GOOD(0),
+  DELETE(1),
+  DISMISS(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeAction? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/**
+ * What is still to be set up for payment notifications on this phone. Each
+ * is asked once.
+ */
+enum class NoticeSetup(val raw: Int) {
+  /** Nothing, or this build has none. */
+  NONE(0),
+  /** Android's own question, to allow notifications. */
+  PERMISSION(1),
+  /**
+   * They are allowed. Some phones still keep them off the lock screen, and
+   * Android has no question for that, so Loopd explains it and offers the
+   * phone's settings.
+   */
+  LOCK_SCREEN(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeSetup? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/**
  * The result of one job run. [detail] holds safe fields only, such as
  * `step=412/900`, never personal data.
  *
@@ -622,6 +685,128 @@ data class InboxSms (
     return "InboxSms(id=$id, address=$address, body=$body, receivedAt=$receivedAt)"
   }
 }
+
+/**
+ * One payment notification.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PaymentNotice (
+  /** The inbox item's id; for a self transfer or card bill, the money-out one. */
+  val id: String,
+  /**
+   * Changes whenever what it says or is about changes. A button carries it
+   * back, so it only acts on what was shown.
+   */
+  val version: String,
+  val tone: NoticeTone,
+  /**
+   * The amount, then the shop, such as "₹180 · Chai Kings". The only part
+   * shown on a lock screen that hides sensitive content.
+   */
+  val title: String,
+  /** Where the money is from, such as "Kiwi ••4417 · Credit Card". */
+  val text: String,
+  /** The category, the question, or "Not spending". */
+  val status: String,
+  /** When the message arrived, in milliseconds since 1970 (UTC). */
+  val at: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PaymentNotice {
+      val id = pigeonVar_list[0] as String
+      val version = pigeonVar_list[1] as String
+      val tone = pigeonVar_list[2] as NoticeTone
+      val title = pigeonVar_list[3] as String
+      val text = pigeonVar_list[4] as String
+      val status = pigeonVar_list[5] as String
+      val at = pigeonVar_list[6] as Long
+      return PaymentNotice(id, version, tone, title, text, status, at)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      version,
+      tone,
+      title,
+      text,
+      status,
+      at,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PaymentNotice
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.version, other.version) && PlatformApiPigeonUtils.deepEquals(this.tone, other.tone) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.status, other.status) && PlatformApiPigeonUtils.deepEquals(this.at, other.at)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.id)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.tone)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.status)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.at)
+    return result
+  }
+  override fun toString(): String {
+    return "PaymentNotice(id=$id, version=$version, tone=$tone, title=$title, text=$text, status=$status, at=$at)"
+  }
+}
+
+/**
+ * A payment notification that is showing now.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ShownNotice (
+  val id: String,
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ShownNotice {
+      val id = pigeonVar_list[0] as String
+      val version = pigeonVar_list[1] as String
+      return ShownNotice(id, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ShownNotice
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.id)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "ShownNotice(id=$id, version=$version)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -636,38 +821,63 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       131.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          JobResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NoticeTone.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BackupFolderInfo.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NoticeAction.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BackupRequest.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NoticeSetup.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupWritten.fromList(it)
+          JobResult.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FoundBackupInfo.fromList(it)
+          BackupFolderInfo.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          OpenedBackupInfo.fromList(it)
+          BackupRequest.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          BackupWritten.fromList(it)
+        }
+      }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          FoundBackupInfo.fromList(it)
+        }
+      }
+      139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          OpenedBackupInfo.fromList(it)
+        }
+      }
+      140.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           InboxSms.fromList(it)
+        }
+      }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PaymentNotice.fromList(it)
+        }
+      }
+      142.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ShownNotice.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -683,32 +893,52 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is JobResult -> {
+      is NoticeTone -> {
         stream.write(131)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupFolderInfo -> {
+      is NoticeAction -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupRequest -> {
+      is NoticeSetup -> {
         stream.write(133)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupWritten -> {
+      is JobResult -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is FoundBackupInfo -> {
+      is BackupFolderInfo -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is OpenedBackupInfo -> {
+      is BackupRequest -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is InboxSms -> {
+      is BackupWritten -> {
         stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is FoundBackupInfo -> {
+        stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is OpenedBackupInfo -> {
+        stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is InboxSms -> {
+        stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is PaymentNotice -> {
+        stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is ShownNotice -> {
+        stream.write(142)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -862,15 +1092,17 @@ class BackgroundJobApi(private val binaryMessenger: BinaryMessenger, private val
   }
   /**
    * Runs the job [kind]. [runId] names this run, and [attempt] counts the
-   * earlier runs of the same work.
+   * earlier runs of the same work. [payload] is what the job is about, for
+   * the few jobs that need it: ids and codes only, never personal data,
+   * because WorkManager keeps it unencrypted.
    */
-  suspend fun runJob(runIdArg: String, kindArg: String, attemptArg: Long): JobResult
+  suspend fun runJob(runIdArg: String, kindArg: String, attemptArg: Long, payloadArg: String?): JobResult
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
       val channelName = "dev.flutter.pigeon.loopd.BackgroundJobApi.runJob$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
-      channel.send(listOf(runIdArg, kindArg, attemptArg)) {
+      channel.send(listOf(runIdArg, kindArg, attemptArg, payloadArg)) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
@@ -1461,6 +1693,179 @@ interface SmsApi {
             val limitArg = args[2] as Long
             val wrapped: List<Any?> = try {
               listOf(api.readInbox(sinceMillisArg, afterIdArg, limitArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Payment notifications (ADR 0008, proposal section 5). Only the personal
+ * build has them, because only it reads SMS.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface NoticeApi {
+  /** What to ask next, if anything. */
+  fun nextSetup(): NoticeSetup
+  /** Shows Android's question, and returns once it is answered. */
+  suspend fun askPermission()
+  /** The lock screen was explained; it is not explained again. */
+  fun lockScreenExplained()
+  /** Opens Loopd's notifications in the phone's settings. */
+  fun openSettings()
+  /** The payment notifications showing now; a swiped-away one is not. */
+  fun shown(): List<ShownNotice>
+  /**
+   * Shows [notices], oldest first. With [onlyIfShown], one that is no longer
+   * showing is left away, so a swiped one never comes back by itself.
+   */
+  fun show(notices: List<PaymentNotice>, onlyIfShown: Boolean)
+  fun cancel(ids: List<String>)
+  /**
+   * What a notification opened Loopd for: an item's id, or `inbox` for the
+   * Review Inbox. Null when none did, and once it has been read.
+   */
+  fun takeOpened(): String?
+
+  companion object {
+    /** The codec used by NoticeApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `NoticeApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: NoticeApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.nextSetup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.nextSetup())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.askPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.askPermission()
+                listOf(null)
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.lockScreenExplained$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.lockScreenExplained()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.openSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.shown$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.shown())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.show$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val noticesArg = args[0] as List<PaymentNotice>
+            val onlyIfShownArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.show(noticesArg, onlyIfShownArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.cancel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idsArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.cancel(idsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.takeOpened$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeOpened())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

@@ -14,7 +14,7 @@ class JobRunner implements BackgroundJobApi {
   final Map<String, JobRun> _running = {};
 
   @override
-  Future<JobResult> runJob(String runId, String kind, int attempt) async {
+  Future<JobResult> runJob(String runId, String kind, int attempt, String? payload) async {
     final job = _jobs[kind];
     if (job == null) {
       _log.warning('job_unknown kind=$kind');
@@ -23,7 +23,7 @@ class JobRunner implements BackgroundJobApi {
     if (_running.containsKey(runId)) {
       return JobResult(outcome: JobOutcome.failed, detail: 'reason=already_running');
     }
-    final run = JobRun(runId: runId, attempt: attempt);
+    final run = JobRun(runId: runId, attempt: attempt, payload: payload);
     _running[runId] = run;
     _log.info('job_started kind=$kind attempt=$attempt');
     try {

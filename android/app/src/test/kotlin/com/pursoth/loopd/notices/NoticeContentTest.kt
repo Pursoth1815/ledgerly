@@ -1,0 +1,66 @@
+package com.pursoth.loopd.notices
+
+import com.pursoth.loopd.bridge.NoticeAction
+import com.pursoth.loopd.bridge.NoticeSetup
+import com.pursoth.loopd.bridge.NoticeTone
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** What each payment notification offers (screens N1 to N5). */
+class NoticeContentTest {
+    @Test
+    fun `only a ready payment can be saved or deleted`() {
+        for (tone in NoticeTone.entries) {
+            val actions = listOfNotNull(NoticeContent.firstAction(tone), NoticeContent.lastAction(tone))
+            val expected = when (tone) {
+                NoticeTone.READY -> listOf(NoticeAction.LOOKS_GOOD, NoticeAction.DELETE)
+                NoticeTone.REVIEW -> emptyList()
+                else -> listOf(NoticeAction.DISMISS)
+            }
+            assertEquals(tone.name, expected, actions)
+        }
+    }
+
+    @Test
+    fun `the button says only Looks Good`() = assertEquals("Looks Good", NoticeContent.label(NoticeAction.LOOKS_GOOD))
+
+    @Test
+    fun `the payload is the action and codes, or nothing`() {
+        assertEquals("looksGood:ab12:9f", NoticeContent.payload("looksGood", "ab12", "9f"))
+        assertNull(NoticeContent.payload("looksGood", null, "9f"))
+        assertNull(NoticeContent.payload("looksGood", "", "9f"))
+        assertNull(NoticeContent.payload("looksGood", "a:b", "9f"))
+    }
+
+    @Test
+    fun `each setup step is asked once, and the lock screen only when they are allowed`() {
+        fun next(
+            declared: Boolean = true,
+            granted: Boolean = true,
+            enabled: Boolean = granted,
+            asked: Boolean = false,
+            explained: Boolean = false,
+        ) = NoticeContent.nextSetup(declared, granted, enabled, asked, explained)
+        assertEquals(NoticeSetup.NONE, next(declared = false))
+        assertEquals(NoticeSetup.PERMISSION, next(granted = false))
+        assertEquals(NoticeSetup.NONE, next(granted = false, asked = true))
+        assertEquals(NoticeSetup.LOCK_SCREEN, next())
+        // Allowed later, in the phone's settings.
+        assertEquals(NoticeSetup.LOCK_SCREEN, next(asked = true))
+        assertEquals(NoticeSetup.NONE, next(enabled = false))
+        assertEquals(NoticeSetup.NONE, next(explained = true))
+    }
+
+    @Test
+    fun `the group counts what is ready, needs Review and is not spending`() {
+        assertEquals(
+            "3 payments to confirm" to "1 ready · 2 need Review",
+            NoticeContent.summary(listOf(NoticeTone.READY, NoticeTone.REVIEW, NoticeTone.REVIEW)),
+        )
+        assertEquals(
+            "3 to check" to "1 needs Review · 2 not spending",
+            NoticeContent.summary(listOf(NoticeTone.REVIEW, NoticeTone.CASH, NoticeTone.MONEY_IN)),
+        )
+    }
+}

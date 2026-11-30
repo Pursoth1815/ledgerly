@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>N1 · Notification: a shop is remembered</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{height}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.wall}}; color: {{c.t1}}">
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<div style="padding-top: 88px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 18px; font-weight: 600">Saturday, 14 November</span>
+<span style="font-size: 88px; font-weight: 700; letter-spacing: -3px; line-height: 1">10:39</span>
+</div>
+</sc-if>
+<main style="padding: {{pad}} 14px 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{notices}}" as="n" hint-placeholder-count="3">
+<sc-if value="{{n.hasLabel}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 12px 4px 0; font-size: 13px; font-weight: 700; color: {{c.t2}}">{{n.label}}</h2></sc-if>
+<article aria-label="Notification: {{n.title}}" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: {{c.t3}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 96 96" style="flex-shrink: 0"><rect width="96" height="96" rx="29" fill="#3B5BDB"></rect><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="75" cy="51" r="5.5" fill="#34D399"></circle></svg><span>Loopd · {{n.when}}</span></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 800">{{n.title}}</span>
+<span style="font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{n.text}}</span>
+<sc-if value="{{n.hasStatus}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 700">{{n.status}}</span></sc-if>
+</div>
+<sc-if value="{{n.hasIcon}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: {{n.circleSize}}; height: {{n.circleSize}}; flex-shrink: 0; border-radius: 50%; background: {{n.circle}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{n.isGreen}}" hint-placeholder-val="{{ false }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{n.isOrange}}" hint-placeholder-val="{{ true }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M12 19.5v.01"></path></svg></sc-if>
+<sc-if value="{{n.isIn}}" hint-placeholder-val="{{ false }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6.5 10.5L12 16l5.5-5.5M5 20h14"></path></svg></sc-if>
+<sc-if value="{{n.isCash}}" hint-placeholder-val="{{ false }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"></rect><circle cx="12" cy="12" r="2.6"></circle><path d="M6 12h.01M18 12h.01"></path></svg></sc-if>
+<sc-if value="{{n.isSwap}}" hint-placeholder-val="{{ false }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"></path></svg></sc-if>
+<sc-if value="{{n.isCard}}" hint-placeholder-val="{{ false }}"><svg width="{{n.iconSize}}" height="{{n.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="#0D0F14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M3 10h18M7 15h4"></path></svg></sc-if>
+</span></sc-if>
+</div>
+<sc-if value="{{n.hasActions}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 4px; margin-left: -10px">
+<sc-for list="{{n.actions}}" as="a" hint-placeholder-count="2"><button style="height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: transparent; color: {{n.button}}; font-family: inherit; font-size: 14px; font-weight: 700">{{a.text}}</button></sc-for>
+</div></sc-if>
+</article>
+</sc-for>
+<p style="margin: 8px 4px 0; font-size: 12px; line-height: 1.5; color: {{c.t2}}">{{foot}}</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["ready","unclear","notspending","several","locked"],"default":"ready"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.theme === 'light';
+    const c = light
+      ? {wall:'#E6EAF3',s1:'#FFFFFF',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474'}
+      : {wall:'#0D0F14',s1:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#A3A9B7'};
+    // No coloured background. A big circle, Android's own large icon, says
+    // what it is: green with a tick is ready, and orange with ! needs Review.
+    // What is not spending has its own icon and colour: blue for money in and
+    // self transfers, sky blue for cash and violet for card bills. The words
+    // always say it too. The phone's theme colours the card, and Android
+    // draws the buttons.
+    const tones = {
+      green: { circle: '#34D399', button: light ? '#047857' : '#34D399' },
+      orange: { circle: '#FF9F5A', button: light ? '#B03A0A' : '#FF9F5A' },
+      in: { circle: '#8FA6FF', button: light ? '#3B5BDB' : '#8FA6FF' },
+      swap: { circle: '#8FA6FF', button: light ? '#3B5BDB' : '#8FA6FF' },
+      cash: { circle: '#38BDF8', button: light ? '#0369A1' : '#38BDF8' },
+      card: { circle: '#C4A5FF', button: light ? '#6D28D9' : '#C4A5FF' },
+      none: { circle: 'transparent', button: c.t1 }
+    };
+    const view = this.props.view || 'ready';
+    const make = (tone, label, when, title, text, status, actions) => ({
+      ...tones[tone], hasIcon: tone !== 'none', isGreen: tone === 'green', isOrange: tone === 'orange',
+      isIn: tone === 'in', isSwap: tone === 'swap', isCash: tone === 'cash', isCard: tone === 'card', label, hasLabel: !!label, when, title, text, status, hasStatus: !!status,
+      // Smaller on the lock screen.
+      circleSize: view === 'locked' ? '36px' : '52px', iconSize: view === 'locked' ? '20' : '30',
+      hasActions: actions.length > 0, actions: actions.map((a) => ({ text: a }))
+    });
+    const green = (label, when, title, category) =>
+      make('green', label, when, title, 'Kiwi ••4417 · Credit Card', category, ['Looks Good', 'Review', 'Delete']);
+    const orange = (label, when, title, text, status) => make('orange', label, when, title, text, status, ['Review']);
+    const other = (tone, label, title, text) => make(tone, label, 'now', title, text, 'Not spending', ['Dismiss', 'Review']);
+    // Everything here is made up.
+    const V = {
+      ready: [[
+        orange('1. First payment at a shop', '14 Nov', '₹240 · Chai Kings', 'Kiwi ••4417 · Credit Card', 'New shop · pick a category'),
+        green('2. Next payment at the same shop', '18 Nov', '₹180 · Chai Kings', 'Snacks')
+      ], 'In between, you tap Review, pick Snacks in Loopd and save. Each shop has its own category, so three shops can be Food and two can be Snacks. If this payment is different, tap Review to change it.'],
+      unclear: [[
+        orange('When something is unclear', 'now', '₹640 · Chennai Books', 'YES BANK', 'UPI or card? The SMS doesn’t say'),
+        orange('When it may be a self transfer', 'now', '₹150 · Self transfer?', 'Indian Bank → ASHA KUMAR', 'Is this you?'),
+        orange('When a bill SMS doesn’t name the card', 'now', '₹8,240 · Card bill?', 'Primary ••2210', 'Which card?')
+      ], 'Review opens the question in Loopd. Nothing is saved from here.'],
+      notspending: [[
+        other('in', 'Money in', '₹45,000 · Money received', 'Salary ••5530'),
+        other('cash', 'ATM cash', '₹2,000 · ATM cash', 'Primary ••2210'),
+        other('swap', 'Definite self transfer', '₹5,000 · Self transfer', 'Savings → Primary'),
+        other('card', 'Definite card bill', '₹8,450 · Card bill paid', 'Primary → Kiwi')
+      ], ''],
+      several: [[
+        make('none', 'When more than one waits', 'now', '3 payments to confirm', '1 ready · 2 need Review', '', []),
+        green('Opened', 'now', '₹180 · Chai Kings', 'Snacks'),
+        orange('', '5 min ago', '₹705 · State Transport Co', 'Kiwi ••4417 · Credit Card', 'New shop · pick a category'),
+        orange('', '20 min ago', '₹640 · Chennai Books', 'YES BANK', 'UPI or card? The SMS doesn’t say')
+      ], ''],
+      locked: [[make('green', '', 'now', '₹180 · Chai Kings', 'Unlock your phone to confirm', '', [])],
+        'If your phone hides sensitive content, only this shows. If it shows all content, the account, category and buttons can show too. You still unlock your phone before saving, deleting or dismissing.']
+    };
+    const [notices, foot] = V[view] || V.ready;
+    const isLocked = view === 'locked';
+    // Tall enough for every notification in the view.
+    const height = { notspending: '980px', several: '870px' }[view] || '844px';
+    return { c, notices, foot, height, isLocked, pad: isLocked ? '64px' : '28px' };
+  }
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,28 @@ Key screens of Loopd, in dark (designed first) and light themes, for approval be
 
 The files in this folder are the source of that canvas, kept in git so every revision is reviewable in a PR. They are design references, not app code.
 
+## How the canvas is arranged
+
+Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one row with its own title, in the order below. Dark screens are on the left, and their light versions are on the same row on the right, in the same order. Screen numbers have not changed. A design that was not chosen comes last in its group, and its title says "not chosen".
+
+| Group | Screens |
+| --- | --- |
+| 1 · Start and lock | Logo, 10o, 10m, 10n-b, 10n (not chosen) |
+| 2 · Today and capture | 1, S11, 12 |
+| 3 · SMS setup | S1, S2, S3, S4b, S4a (not chosen) |
+| 4 · Review Inbox | 2, 2b, S5, S6, S10 |
+| 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
+| 6 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
+| 7 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
+| 8 · Accounts and cards: the wallet | A1 to A4 |
+| 9 · Accounts and cards: add and edit | 4b, 4c, A5 to A8 |
+| 10 · Travel | 6, 6b, 6c, 7 |
+| 11 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
+| 12 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
+| 13 · Backup | 10f, 10i, 10j, 10k, 10l |
+
+Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
+
 ## Screens
 
 | # | Screen | Plan section | Interactive |

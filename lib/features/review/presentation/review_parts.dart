@@ -6,11 +6,14 @@ import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
 import 'review_look.dart';
 
@@ -149,6 +152,91 @@ class InboxAvatar extends StatelessWidget {
         letter,
         style: LoopdType.small.copyWith(color: foreground, fontSize: size * 0.37),
       ),
+    );
+  }
+}
+
+/// The top of a full card, on Today and in the paste sheet: the avatar, the
+/// name, where it came from and when, and the amount.
+class InboxItemHead extends StatelessWidget {
+  const InboxItemHead({required this.item, this.category, super.key});
+
+  final InboxItem item;
+  final LedgerCategory? category;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            InboxAvatar(item: item, category: category, size: 42),
+            const SizedBox(width: LoopdSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    itemTitle(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontSize: 16),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${foundIn(item)} · ${shortDayTime(item.occurredAt)}',
+                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: LoopdSpace.lg),
+        Text(formatRupees(item.amountPaise), style: LoopdType.amountLarge.copyWith(color: c.textPrimary)),
+      ],
+    );
+  }
+}
+
+/// The account or card of a full card, and how it was paid.
+class InboxSourceStrip extends StatelessWidget {
+  const InboxSourceStrip({required this.item, this.account, super.key});
+
+  final InboxItem item;
+  final LedgerAccount? account;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final account = this.account;
+    final (chip, chipColour, chipTint) = switch (item.method?.shownAs) {
+      PaymentMethod.creditCard => ('CC', c.creditCard, c.creditCardTint),
+      PaymentMethod.upi => ('UPI', c.money, c.moneyTint),
+      _ => (null, c.textMuted, c.surfaceRaised),
+    };
+    final title = account == null
+        ? (item.senderCode == null ? 'Account not known' : groupByBank([item]).single.name)
+        // A blank nickname falls back to the bank's name; say it once.
+        : [account.nickname, if (account.bankName case final bank? when bank != account.nickname) bank].join(' · ');
+    final line = item.state != InboxState.ready
+        ? itemLine(item, account: account)
+        : [
+            if (item.method == PaymentMethod.creditCard)
+              'Credit card ••${item.last4 ?? account?.last4 ?? ''}'
+            else
+              ['Bank account', if (account?.last4 ?? item.last4 case final last4?) '••$last4'].join(' '),
+            if (item.channel == 'upi_qr') 'paid by UPI QR',
+          ].join(' · ');
+    return LoopdSourceStrip(
+      leading: account == null
+          ? LoopdMiniCard(color: c.cardBlank)
+          : LoopdMiniCard(color: bankColour(account.bankName, c), lastFour: account.last4),
+      title: title,
+      subtitle: line,
+      trailing: chip == null ? null : LoopdBadge(label: chip, color: chipColour, tint: chipTint),
     );
   }
 }

@@ -292,7 +292,7 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | --- | --- | --- |
 | Personal build installed from an APK | SMS permissions work. On Android 15 and later, a sideloaded app must be given "Allow restricted settings" once ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)) | This is the build you use daily. A one-time setup screen guides the step |
 | Google Play | SMS permissions are restricted. "SMS-based money management" is a listed exception, reviewed case by case ([policy](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)) | Approval is not assumed. A Play release is in TO-DO.md |
-| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Design approved on 30 November 2026, to be built in Phase 3. Pasting is for every platform (iOS: Not Yet Verified) |
+| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built in Phase 3 (30 November 2026), waiting for your test on the phone. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
 | Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used |
 | Android's SMS verification APIs | Built for one-time codes, not for reading transaction messages | Not used |
 | iOS | No SMS inbox access for any app | Manual entry and paste or share only. No automatic detection is promised |

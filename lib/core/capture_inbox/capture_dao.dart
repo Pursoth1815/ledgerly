@@ -19,8 +19,37 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   Future<CaptureDraft?> getDraft(String id) =>
       (select(captureDrafts)..where((row) => row.id.equals(id))).getSingleOrNull();
 
-  Future<bool> hasIdentity(String identity) async =>
-      await (select(captureDrafts)..where((row) => row.identity.equals(identity))).getSingleOrNull() != null;
+  /// Whether a message with any of [identities] is kept, whatever became of
+  /// it.
+  Future<bool> hasIdentity(Set<String> identities) async =>
+      await (select(captureDrafts)
+            ..where((row) => row.identity.isIn(identities))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
+  /// Every sender a kept message came from.
+  Future<Set<String>> senderCodes() async {
+    final query = selectOnly(captureDrafts, distinct: true)
+      ..addColumns([captureDrafts.senderCode])
+      ..where(captureDrafts.senderCode.isNotNull());
+    return {for (final row in await query.get()) row.read(captureDrafts.senderCode)!};
+  }
+
+  /// Whether this bill told by an app is kept already. Its text has only the
+  /// bank, the digits and the amount, so the same three are the same text.
+  Future<bool> hasAppBill(String channel, String? senderCode, String? last4, int amountPaise) async =>
+      await (select(captureDrafts)
+            ..where(
+              (row) =>
+                  row.channel.equals(channel) &
+                  row.senderCode.equalsNullable(senderCode) &
+                  row.last4.equalsNullable(last4) &
+                  row.amountPaise.equals(amountPaise),
+            )
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
 
   /// Whether a payment with this bank reference and amount is already kept:
   /// the same payment told twice (proposal section 5, step 7).
@@ -28,17 +57,26 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   /// The two halves of a transfer or a card bill inside one bank share the
   /// sender, the reference and the amount, and are not a repeat: they differ
   /// in [kind], and the halves of a bill in [method].
+  ///
+  /// A pasted message may have no sender. With [acrossPasted], a payment
+  /// with another sender counts too when it was pasted, or when this one
+  /// [isPasted]. Use it only for a reference that is surely a bank's.
   Future<bool> hasReference(
-    String senderCode,
+    String? senderCode,
     String reference,
     int amountPaise, {
     required String kind,
     required String? method,
+    required bool isPasted,
+    required bool acrossPasted,
   }) async =>
       await (select(captureDrafts)
             ..where(
               (row) =>
-                  row.senderCode.equals(senderCode) &
+                  (row.senderCode.equalsNullable(senderCode) |
+                      (acrossPasted
+                          ? (isPasted ? const Constant(true) : row.source.equals('paste'))
+                          : const Constant(false))) &
                   row.reference.equals(reference) &
                   row.amountPaise.equals(amountPaise) &
                   row.kind.equals(kind) &
@@ -133,10 +171,12 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
     return [for (final row in await query.get()) row.readTable(captureDrafts)];
   }
 
-  /// What was detected after [since] and still waits. A first import is left
-  /// out: its payments are never announced.
+  /// What was detected after [since] and still waits. A first import and
+  /// what the owner pasted are left out: they are never announced.
   Future<List<CaptureDraft>> detectedAfter(int since) =>
-      (_pending()..where((row) => row.createdAt.isBiggerThanValue(since) & row.batch.isNull())).get();
+      (_pending()
+            ..where((row) => row.createdAt.isBiggerThanValue(since) & row.batch.isNull() & row.source.equals('sms')))
+          .get();
 
   Future<void> removeSource(String draftId) =>
       (delete(transactionSources)..where((row) => row.draftId.equals(draftId))).go();

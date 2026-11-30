@@ -752,6 +752,188 @@ void main() {
     });
   });
 
+  group('a pasted message', () {
+    const spend =
+        'INR 705.00 spent on YES BANK Card X4417 @UPI_STATE TRANSPORT CO 14-11-2026 10:39:21 am. Avl Lmt INR 1,23,456.00';
+    const federal =
+        'Rs 62.00 debited from your A/c XX2210 to VPA malabarcorn@okaxis on 13-11-2026 10:29. '
+        'UPI Ref No 456712398765 - Federal Bank';
+    Future<String> add(String text) async {
+      final added = await inbox.addPasted(text);
+      expect(added.outcome, PasteOutcome.added);
+      return added.itemId!;
+    }
+
+    test('reading it saves nothing, and adding it is not money yet', () async {
+      final read = await inbox.readPasted(spend);
+      expect(read.status, PasteStatus.found);
+      expect((read.item!.accountId, read.item!.state), (kiwi, InboxState.ready));
+      expect((read.item!.isPasted, read.item!.senderCode), (true, 'YESBNK'));
+      expect(await db.select(db.captureDrafts).get(), isEmpty);
+      final id = await add(spend);
+      expect((await pending()).single.id, id);
+      expect((await pending()).single.isPasted, isTrue);
+      expect(await live(), 0);
+      await inbox.confirm(id);
+      expect(await live(), 1);
+      expect((await db.select(db.captureDrafts).get()).single.body, isNull);
+    });
+
+    test('one that is not a payment, is empty or is too long adds nothing', () async {
+      for (final text in [
+        '',
+        '   ',
+        'See you at 5',
+        '482913 is your OTP for Rs 499.00.',
+        '$spend ${'x' * CaptureInboxEngine.pasteMax}',
+      ]) {
+        expect((await inbox.readPasted(text)).status, PasteStatus.none);
+        expect((await inbox.addPasted(text)).outcome, PasteOutcome.none);
+      }
+      expect(await db.select(db.captureDrafts).get(), isEmpty);
+    });
+
+    test('the same message is kept once, by SMS or pasted, in either order', () async {
+      final viaSms = IncomingSms(address: 'AX-YESBNK-S', body: spend, receivedAt: received);
+      // A sender Loopd does not list, known only from the SMS itself.
+      final unlisted = IncomingSms(address: 'AX-NEWBNK-S', body: '$federal.', receivedAt: received);
+      await inbox.ingest([viaSms, unlisted]);
+      for (final text in [spend, '  ${spend.replaceAll(' ', '\n')} ', '$federal.']) {
+        expect((await inbox.readPasted(text)).status, PasteStatus.already, reason: text);
+        expect((await inbox.addPasted(text)).outcome, PasteOutcome.already, reason: text);
+      }
+      expect(await pending(), hasLength(2));
+      await db.delete(db.captureDrafts).go();
+
+      await add(spend);
+      expect((await inbox.ingest([viaSms])).added, 0);
+      expect((await inbox.addPasted(spend)).outcome, PasteOutcome.already);
+      expect(await pending(), hasLength(1));
+    });
+
+    test('it stays known after it was dealt with', () async {
+      await inbox.ingest([kiwiSpend]);
+      await inbox.confirm((await pending()).single.id);
+      expect((await inbox.readPasted(kiwiSpend.body)).status, PasteStatus.already);
+    });
+
+    test('a forwarded copy with other words is known by its reference, in either order', () async {
+      final viaSms = IncomingSms(address: 'VM-FEDBNK-S', body: federal, receivedAt: received);
+      const forwarded = 'Fwd: $federal';
+      await inbox.ingest([viaSms]);
+      expect((await inbox.readPasted(forwarded)).status, PasteStatus.already);
+      await db.delete(db.captureDrafts).go();
+      // Without the bank's name, so it has no sender at all.
+      await add('Fwd: ${federal.replaceAll(' - Federal Bank', '')}');
+      expect((await inbox.ingest([viaSms])).added, 0);
+    });
+
+    test('a message from a sender that is not listed is known by its text alone', () async {
+      // No reference, so nothing else can tell.
+      const text = 'Rs 45.00 debited from A/c XX7788 to LAKE STORES on 13-11-2026.';
+      await inbox.ingest([sms('AX-NEWBNK-S', text)]);
+      expect((await pending()).single.reference, isNull);
+      expect((await inbox.readPasted(text)).status, PasteStatus.already);
+    });
+
+    test('a word read as a reference never hides another payment', () async {
+      // The same sender, or none, and the same amount each time.
+      for (final bank in ['', ' -Federal Bank']) {
+        for (final shop in ['ONE', 'TWO']) {
+          await add('Rs 99.00 debited from A/c XX2210 to SHOP $shop. Ref pending$bank');
+        }
+      }
+      final items = await pending();
+      expect(items, hasLength(4));
+      expect(items.map((item) => item.reference), everyElement('pending'));
+    });
+
+    test('a Kiwi bill is known again, though its sender was not kept', () async {
+      const bill = 'Your YES Bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been successfully paid via Kiwi.';
+      await inbox.ingest([sms('AX-KIWIAP-S', bill)]);
+      await inbox.dismiss((await pending()).single.id);
+      expect((await inbox.readPasted(bill)).status, PasteStatus.already);
+      expect((await inbox.readPasted(bill.replaceAll('8450', '8460'))).status, PasteStatus.found);
+    });
+
+    test('an expense typed in by hand is matched, not added twice', () async {
+      await ledger.recordExpense(
+        amountPaise: 70500,
+        method: PaymentMethod.creditCard,
+        fundingAccountId: kiwi,
+        categoryId: miscCategoryId,
+        occurredAt: DateTime(2026, 11, 14, 12),
+      );
+      expect((await inbox.addPasted(spend)).outcome, PasteOutcome.matched);
+      expect(await pending(), isEmpty);
+      expect(await live(), 1);
+    });
+
+    test('the account is never guessed, now or after accounts change', () async {
+      for (final text in [
+        // No bank.
+        'Rs 10.00 debited from A/c XX2210 to SHOP A on 13-11-2026.',
+        // The bank, but no digits: it may be who was paid.
+        'Rs 20.00 paid to Federal Bank via UPI on 13-11-2026.',
+        // Two banks.
+        'Rs 30.00 debited from Federal Bank A/c XX2210 to HDFC Bank on 13-11-2026.',
+        // Not the bank that is listed.
+        'Rs 40.00 debited from South Indian Bank A/c XX6630 on 13-11-2026.',
+        'Rs 50.00 debited from A/c XX3306 to VPA asha@sbi on 13-11-2026.',
+      ]) {
+        final read = await inbox.readPasted(text);
+        expect(read.item!.accountId, isNull, reason: text);
+        expect(read.item!.state, InboxState.needsLook, reason: text);
+        await add(text);
+      }
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Indian', bankCode: 'INDBNK', last4: '6630');
+      await ledger.addAccount(kind: AccountKind.bank, name: 'State', bankCode: 'SBIINB', last4: '3306');
+      await inbox.rematch();
+      expect((await pending()).map((item) => item.accountId), everyElement(isNull));
+    });
+
+    test('an account saved later is matched by its bank and digits', () async {
+      await add('Rs 10.00 debited from HDFC Bank A/c XX8124 to SHOP A on 13-11-2026.');
+      final hdfc = await ledger.addAccount(kind: AccountKind.bank, name: 'Savings', bankCode: 'HDFCBK', last4: '8124');
+      await inbox.rematch();
+      expect((await pending()).single.accountId, hdfc);
+    });
+
+    test('an old message pairs by its own date, not by when it was pasted', () async {
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Savings', bankCode: 'HDFCBK', last4: '8124');
+      IncomingSms out(int day) => IncomingSms(
+        address: 'VM-FEDBNK-S',
+        body: 'Rs 5,000.00 debited from your A/c XX2210 on 0$day-11-2026.',
+        receivedAt: DateTime(2026, 11, day, 12),
+      );
+      const credit = 'Rs 5,000.00 credited to HDFC Bank A/c XX8124 on 02-11-2026.';
+      await inbox.ingest([out(2)]);
+      await add(credit);
+      expect((await inbox.view()).pairs, hasLength(1));
+      await db.delete(db.captureDrafts).go();
+      await inbox.ingest([out(9)]);
+      await add(credit);
+      expect((await inbox.view()).pairs, isEmpty);
+    });
+
+    test('pasting is asked for, so ignored messages can still be added', () async {
+      await inbox.ingest([kiwiSpend]);
+      await inbox.ignoreLike((await pending()).single.id);
+      final other = kiwiSpend.body.replaceAll('705.00', '706.00');
+      expect((await inbox.readPasted(other)).status, PasteStatus.found);
+    });
+
+    test('with no bank there is no pattern to ignore', () async {
+      final id = await add('Rs 10.00 debited from A/c XX2210 to SHOP A on 13-11-2026.');
+      expect(await inbox.previewIgnore(id), isNull);
+    });
+
+    test('it is never announced', () async {
+      await add(spend);
+      expect((await inbox.detectedAfter(0)).ids, isEmpty);
+    });
+  });
+
   group('money in dismissed first (30 Nov 2026 bug)', () {
     final debit = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 14-11-26 to ASHA K. UPI:633400000001.');
     final credit = sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001');

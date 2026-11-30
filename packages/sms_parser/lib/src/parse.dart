@@ -14,6 +14,14 @@ import 'sender.dart';
 ParsedSms? parseSms({required String address, required String body, required DateTime receivedAt}) {
   final code = senderCode(address);
   if (code == null || isPromotional(address)) return null;
+  return _parse(code, body, receivedAt);
+}
+
+/// Reads a message the owner pasted or shared, by the same rules. Its sender
+/// is not known, so who sent it is not checked. [now] is when it was pasted.
+ParsedSms? parsePasted({required String body, required DateTime now}) => _parse(null, body, now);
+
+ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
   if (text.isEmpty || _ignore.hasMatch(text)) return null;
 

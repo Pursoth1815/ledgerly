@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/payment_notices.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/features/review/presentation/review_look.dart';
 
@@ -66,6 +67,26 @@ void main() {
     const kiwi = LedgerAccount(id: 'kiwi', kind: AccountKind.creditCard, nickname: 'Kiwi', isDefault: false);
     expect(itemLine(item('a'), account: kiwi, categoryName: 'Travel'), '10 Nov · Travel · Kiwi');
     expect(itemLine(item('a')), '10 Nov · Misc');
+  });
+
+  test('a pasted one says so, and is never shown under SMS', () {
+    final pasted = InboxItem(
+      id: 'p',
+      kind: InboxKind.spend,
+      amountPaise: 100,
+      occurredAt: DateTime(2026, 11, 10),
+      receivedAt: DateTime(2026, 11, 10),
+      transactionId: 't',
+      method: PaymentMethod.upi,
+      last4: '2210',
+      isPasted: true,
+    );
+    expect(foundIn(pasted), 'From your message');
+    expect(foundIn(item('a')), 'Detected from SMS');
+    expect(groupByBank([pasted]).single.name, 'Pasted');
+    // It may well be saved, so it never says it isn't.
+    expect(lookQuestion(pasted, LookReason.unknownAccount), 'Which account was it?');
+    expect(lookQuestion(item('a'), LookReason.unknownAccount), contains('isn’t saved'));
   });
 
   test('titles for what is not a shop', () {

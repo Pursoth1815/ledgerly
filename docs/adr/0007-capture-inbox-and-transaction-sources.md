@@ -49,7 +49,7 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **Matching:** the account or card comes from the sender code (with aliases such as SBICRD for SBI, Not Yet Verified) and the last four digits. A payment already typed in by hand (same account and amount within a day) gets the message as `evidence` and no new item.
 - **Matching again** (owner, 29 Nov 2026): whenever an account or card is added, changed or removed, and after each scan, `rematch()` matches every waiting item again and fills in a shop's remembered category, so a payment read before its card was saved does not stay unknown.
 - **States:** ready (Looks Good saves it), needs a look (unknown method, unknown digits, or sent to a person: one orange Review), not spending (ATM, money in, card bill: Dismiss). The text is removed on confirm and on dismiss.
-- **Not built yet:** paste or share. The notification was built on 30 Nov 2026 (below).
+- Notifications and paste or share were built on 30 Nov 2026 (below).
 
 ## Pairs and ignored messages (30 Nov 2026)
 
@@ -83,6 +83,17 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **A payment company's code** of two or three letters before a star is dropped: `RSP*LAKE FOODS` is LAKE FOODS. A longer word before the star is kept as part of the name.
 - **APY** (Atal Pension Yojana) is never read, including a bank debit that says it is for APY (owner: leave it out completely). The letters alone are not enough, so a shop called APY is still spending. A bank debit that doesn't mention APY can't be recognised.
 - Items read before this change keep their old name and digits.
+
+## Pasted and shared messages (30 Nov 2026)
+
+- **One path:** `readPasted()` reads the text and saves nothing. `addPasted()` reads it again and keeps it in one database transaction, through the same code as an SMS (`_keep`). An expense typed in by hand gets the message as evidence. The draft's `source` is `paste`, which the schema already allowed. Text over 1,600 characters is not read. The text is kept only while the item waits.
+- **The bank comes from the text:** `bankNamedIn()` accepts exactly one listed bank, by its full name or the short name in brackets. South Indian Bank and UPI ids such as `asha@sbi` don't count. The account is matched only when the message names that bank **and** has four digits, because the only bank it names may be who was paid. `rematch()` follows the same rule. Otherwise it needs a look ("Which account was it?").
+- **The same message, in either order:** a pasted message's identity is its text with an empty sender, which no SMS has. A new SMS is checked against that too. A pasted one is checked against the text with every listed sender and every sender kept so far. A Kiwi bill's real sender is not kept, so it is also checked by bank, digits and amount, which is all its text has. A forwarded copy with other words is known by its reference, if it has at least six digits.
+- **Its own day:** pairs compare when messages came. A pasted one counts as coming on the date it gives, or now if it gives none.
+- **Ignored patterns don't apply** to a pasted message, because the owner asked for it. With no sender there is no pattern, so "ignore messages like this" is hidden for it.
+- **Never announced:** `detectedAfter()` leaves pasted items out.
+- **Sharing:** Android can start the app that receives a share inside the sharing app's own task. `MainActivity` there would be a second engine and a second database writer (ADR 0013). `ShareActivity` takes the share instead, shows nothing, keeps the text in memory (`SharedText`) and opens the Loopd that is already there, with the same flags as a notification. The text is never put in an intent that Loopd sends. `SharedTextHost` takes it once Loopd is unlocked and opens the sheet. If Android ends Loopd before that, the text is lost and must be shared again. It is in both builds and needs no permission.
+- **Limits:** one message at a time; with two, only the first amount is read. A message that was deleted from the inbox still counts as already in Loopd.
 
 ## Payment notifications (30 Nov 2026)
 

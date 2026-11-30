@@ -52,7 +52,7 @@ bool _sameBill(InboxItem a, InboxItem b) =>
 /// digits; a message with fewer digits is not guessed.
 bool _sameCard(InboxItem a, InboxItem b) {
   if (a.accountId != null || b.accountId != null) return a.accountId == b.accountId;
-  return a.last4 != null && a.last4 == b.last4 && _bank(a) == _bank(b);
+  return a.last4 != null && a.last4 == b.last4 && _bank(a) != null && _bank(a) == _bank(b);
 }
 
 String? _bank(InboxItem item) => item.senderCode == null ? null : bankCodeOfSender(item.senderCode!);

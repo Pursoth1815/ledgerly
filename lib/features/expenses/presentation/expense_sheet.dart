@@ -626,15 +626,20 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           if (_reviewItem != null) ...[
             if (_reviewItem!.body != null) ...[
               const SizedBox(height: 22),
-              FormSectionTitle('Original message · ${_reviewItem!.senderCode ?? 'SMS'}'),
+              FormSectionTitle(
+                'Original message · ${_reviewItem!.isPasted ? 'pasted' : _reviewItem!.senderCode ?? 'SMS'}',
+              ),
               const SizedBox(height: 10),
               _OriginalMessage(_reviewItem!.body!),
-              const SizedBox(height: 10),
-              LoopdButton(
-                label: 'Not a payment · ignore messages like this',
-                style: LoopdButtonStyle.outlined,
-                onTap: _saving ? null : _ignoreMessages,
-              ),
+              // A pattern needs a sender, and a pasted one may have none.
+              if (_reviewItem!.senderCode != null) ...[
+                const SizedBox(height: 10),
+                LoopdButton(
+                  label: 'Not a payment · ignore messages like this',
+                  style: LoopdButtonStyle.outlined,
+                  onTap: _saving ? null : _ignoreMessages,
+                ),
+              ],
             ],
             const SizedBox(height: LoopdSpace.xxl),
             Semantics(

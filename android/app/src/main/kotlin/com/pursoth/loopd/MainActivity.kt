@@ -14,6 +14,8 @@ import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
 import com.pursoth.loopd.bridge.NoticeApi
 import com.pursoth.loopd.bridge.NoticeApiImpl
+import com.pursoth.loopd.bridge.ShareApi
+import com.pursoth.loopd.bridge.ShareApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
 import io.flutter.embedding.android.FlutterActivity
@@ -45,6 +47,8 @@ class MainActivity : FlutterActivity() {
         SmsApi.setUp(messenger, SmsApiImpl.shared(applicationContext).also { it.attach(this) })
         // Payment notifications: so does theirs (ADR 0008).
         NoticeApi.setUp(messenger, NoticeApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Text shared from another app.
+        ShareApi.setUp(messenger, ShareApiImpl())
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).

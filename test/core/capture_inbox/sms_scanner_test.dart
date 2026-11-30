@@ -49,7 +49,7 @@ void main() {
     expect(result.report.added, 4);
     expect(progress.last, (5, 5));
     expect(await settings.isEnabled(), isTrue);
-    expect(await inbox.pendingInBatch(result.batch), hasLength(4));
+    expect((await inbox.viewOfBatch(result.batch)).count, 4);
   });
 
   test('a scan carries on from where the last one stopped', () async {
@@ -73,7 +73,7 @@ void main() {
     final result = await scanner.startImport();
     expect(result.report.read, 0);
     expect(await scanner.scan(), isA<Object>());
-    expect((await inbox.watchPending().first), isEmpty);
+    expect(await inbox.pending(), isEmpty);
   });
 
   test('turned off, it reads nothing; turned on again, it carries on', () async {

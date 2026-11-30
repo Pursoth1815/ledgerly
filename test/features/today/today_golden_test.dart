@@ -12,6 +12,7 @@ import 'package:loopd/core/backup/backup_engine.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/today/today.dart';
 
@@ -63,6 +64,7 @@ void main() {
             appDatabaseProvider.overrideWithValue(database),
             ledgerEngineProvider.overrideWithValue(ledger),
             backupEngineProvider.overrideWithValue(backup),
+            initialProfileNameProvider.overrideWithValue('Asha Kumar'),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,

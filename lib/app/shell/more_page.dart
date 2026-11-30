@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/routing/route_paths.dart';
+import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/theme_setting.dart';
 import '../../design_system/components/loopd_button.dart';
 import '../../design_system/components/loopd_pressable.dart';
@@ -15,6 +16,7 @@ import '../../design_system/loopd_typography.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/profile/profile.dart';
 import '../../features/review/review.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
@@ -70,6 +72,18 @@ class MorePage extends ConsumerWidget {
                     color: const Color(0xFF0F766E),
                     onTap: () => soon('Screen time', 'in Phase 8'),
                   ),
+                ),
+              ],
+            ),
+            _Group(
+              name: 'You',
+              rows: [
+                _LinkRow(
+                  label: 'Your name',
+                  hint: ref.watch(profileNameProvider),
+                  dot: c.vault,
+                  tint: c.vaultTint,
+                  onTap: () => showNameSheet(context),
                 ),
               ],
             ),

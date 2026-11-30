@@ -50,39 +50,38 @@ final class CaptureInboxEngineProvider
 
 String _$captureInboxEngineHash() => r'00becd3842183c3cb6566439ecf11d685bafb94f';
 
-/// The items waiting in the Review Inbox, as they change.
+/// What waits in the Review Inbox, as it changes.
 
-@ProviderFor(pendingInboxItems)
-final pendingInboxItemsProvider = PendingInboxItemsProvider._();
+@ProviderFor(inboxView)
+final inboxViewProvider = InboxViewProvider._();
 
-/// The items waiting in the Review Inbox, as they change.
+/// What waits in the Review Inbox, as it changes.
 
-final class PendingInboxItemsProvider
-    extends $FunctionalProvider<AsyncValue<List<InboxItem>>, List<InboxItem>, Stream<List<InboxItem>>>
-    with $FutureModifier<List<InboxItem>>, $StreamProvider<List<InboxItem>> {
-  /// The items waiting in the Review Inbox, as they change.
-  PendingInboxItemsProvider._()
+final class InboxViewProvider extends $FunctionalProvider<AsyncValue<InboxView>, InboxView, Stream<InboxView>>
+    with $FutureModifier<InboxView>, $StreamProvider<InboxView> {
+  /// What waits in the Review Inbox, as it changes.
+  InboxViewProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'pendingInboxItemsProvider',
+        name: r'inboxViewProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$pendingInboxItemsHash();
+  String debugGetCreateSourceHash() => _$inboxViewHash();
 
   @$internal
   @override
-  $StreamProviderElement<List<InboxItem>> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+  $StreamProviderElement<InboxView> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
 
   @override
-  Stream<List<InboxItem>> create(Ref ref) {
-    return pendingInboxItems(ref);
+  Stream<InboxView> create(Ref ref) {
+    return inboxView(ref);
   }
 }
 
-String _$pendingInboxItemsHash() => r'4458ea027a6ba652f84c746cd58e18896bf530bc';
+String _$inboxViewHash() => r'c851d2feade4899973bf43027909762ed3c392b8';

@@ -131,6 +131,32 @@ void main() {
     expect(received.last4, '4417');
   });
 
+  test('Indian Bank names the person and not their account', () {
+    final s = parseSms(
+      address: 'AD-INDBNK-S',
+      body:
+          'Sent Rs.150.00 from A/c *6630 on 14-11-26 to ASHA KUMAR.RRN 633400000001.Avl Bal Rs.1234.50.'
+          'Not you?SMS BLOCK to 9200000000-Indian Bank',
+      receivedAt: nov,
+    )!;
+    expect(s.kind, SmsKind.spend);
+    expect(s.amountPaise, 15000);
+    expect(s.method, SmsMethod.upi);
+    expect(s.last4, '6630');
+    expect(s.payee, 'ASHA KUMAR');
+    expect(s.reference, '633400000001');
+  });
+
+  test('a UPI reference written as "UPI:" and twelve digits', () {
+    final s = parseSms(
+      address: 'AD-INDBNK-S',
+      body: 'A/c *6630 debited Rs. 150.00 on 14-11-26 to ASHA K. UPI:633400000001. -Indian Bank',
+      receivedAt: nov,
+    )!;
+    expect(s.reference, '633400000001');
+    expect(s.last4, '6630');
+  });
+
   test('a debit card swipe counts as UPI', () {
     final s = read('debit_card_swipe');
     expect(s.method, SmsMethod.upi);
@@ -187,6 +213,64 @@ void main() {
 
     test('is 16 hex digits', () {
       expect(smsIdentity('HDFCBK', 'x'), matches(RegExp(r'^[0-9a-f]{16}$')));
+    });
+  });
+
+  test('a bill paid from a bank is a bank debit, even when it names the card', () {
+    final s = parseSms(
+      address: 'AD-FEDBNK-S',
+      body: 'Rs 8,450.00 debited from your A/c XX2210 towards Credit Card payment on 10-11-2026.',
+      receivedAt: nov,
+    )!;
+    expect(s.kind, SmsKind.cardPayment);
+    expect(s.method, SmsMethod.upi);
+    expect(s.last4, '2210');
+    expect(read('card_bill_received').method, SmsMethod.card);
+  });
+
+  group('messages like this', () {
+    bool alike(String a, String b, {String from = 'HDFCBK', String other = 'HDFCBK'}) =>
+        smsPatternIdentity(from, a) == smsPatternIdentity(other, b);
+
+    test('numbers, amounts, dates, times and masked digits may differ', () {
+      expect(
+        alike(
+          'Rs.120 paid in reward points credited to card XX2290 on 03-Nov-26 10:15 am',
+          'Rs.1,950.50 paid in reward points credited to card XX8124 on 28-Dec-26 9:05 pm',
+        ),
+        isTrue,
+      );
+      expect(alike('INR120 added on 13Nov26. Ref 612345678901', 'INR9,000 added on 1Dec26. Ref 1'), isTrue);
+      expect(alike('Spent on 2026-11-04:20:15:30', 'Spent on 2026-12-31:01:02:03'), isTrue);
+    });
+
+    test('the words and the sender must be the same', () {
+      expect(alike('Rs 10 paid to SWIGGY', 'Rs 10 paid to ZOMATO'), isFalse);
+      expect(alike('Rs 10 paid', 'Rs 10 paid', other: 'ICICIT'), isFalse);
+      expect(alike('Rs 10  Paid', 'rs 20 paid'), isTrue);
+    });
+
+    test('who was paid never varies, even when it is made of numbers', () {
+      expect(alike('Rs 10 sent to paytmqr28100@paytm', 'Rs 10 sent to paytmqr99999@paytm'), isFalse);
+      expect(alike('Rs 10 sent to 9876500000@ybl', 'Rs 10 sent to 9876511111@ybl'), isFalse);
+      expect(alike('Rs 10 sent to 9876500000 on 1-11-26', 'Rs 10 sent to 9876511111 on 2-11-26'), isFalse);
+      expect(alike('Rs 10 spent at Q1234567', 'Rs 10 spent at Q7654321'), isFalse);
+      expect(alike('INR 10 spent @UPI_7 ELEVEN', 'INR 10 spent @UPI_9 ELEVEN'), isFalse);
+    });
+
+    test('a shop name that starts like a month is not a date', () {
+      expect(alike('Rs 10 spent at 5 MARKET', 'Rs 10 spent at 5 MARINA'), isFalse);
+    });
+
+    test('the parts put together are the message', () {
+      for (final f in fixtures) {
+        expect(smsPattern(f.body).map((p) => p.text).join(), f.body.replaceAll(RegExp(r'\s+'), ' ').trim());
+      }
+    });
+
+    test('no two different fixtures are alike', () {
+      final seen = {for (final f in fixtures) smsPatternIdentity(senderCode(f.address)!, f.body)};
+      expect(seen, hasLength(fixtures.length));
     });
   });
 }

@@ -7,7 +7,7 @@ part 'capture_dao.g.dart';
 
 /// Reads and writes the capture inbox's tables. Used only inside
 /// `core/capture_inbox` (architecture rule 4).
-@DriftAccessor(tables: [CaptureDrafts, TransactionSources, MerchantMemory])
+@DriftAccessor(tables: [CaptureDrafts, TransactionSources, MerchantMemory, SplitPairs, IgnoredPatterns])
 class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   CaptureDao(super.attachedDatabase);
 
@@ -24,13 +24,25 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
 
   /// Whether a payment with this bank reference and amount is already kept:
   /// the same payment told twice (proposal section 5, step 7).
-  Future<bool> hasReference(String senderCode, String reference, int amountPaise) async =>
+  ///
+  /// The two halves of a transfer or a card bill inside one bank share the
+  /// sender, the reference and the amount, and are not a repeat: they differ
+  /// in [kind], and the halves of a bill in [method].
+  Future<bool> hasReference(
+    String senderCode,
+    String reference,
+    int amountPaise, {
+    required String kind,
+    required String? method,
+  }) async =>
       await (select(captureDrafts)
             ..where(
               (row) =>
                   row.senderCode.equals(senderCode) &
                   row.reference.equals(reference) &
                   row.amountPaise.equals(amountPaise) &
+                  row.kind.equals(kind) &
+                  (kind == 'card_payment' ? row.method.equalsNullable(method) : const Constant(true)) &
                   row.status.equals('deleted').not(),
             )
             ..limit(1))
@@ -41,15 +53,49 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
     ..where((row) => row.status.equals('pending'))
     ..orderBy([(row) => OrderingTerm.desc(row.occurredAt), (row) => OrderingTerm.desc(row.receivedAt)]);
 
-  /// The items waiting in the Review Inbox, newest first, as they change.
-  Stream<List<CaptureDraft>> watchPending() => _pending().watch();
-
-  /// The same, read once.
+  /// The items waiting in the Review Inbox, newest first.
   Future<List<CaptureDraft>> pending() => _pending().get();
 
-  /// Everything one import found, whatever has happened to it since.
-  Future<List<CaptureDraft>> draftsInBatch(String batch) =>
-      (select(captureDrafts)..where((row) => row.batch.equals(batch))).get();
+  /// Money that arrived and was dismissed on its own. It can still be the
+  /// other half of a transfer or a card bill, until it is used for one.
+  Future<List<CaptureDraft>> dismissedArrivals() =>
+      (select(captureDrafts)..where(
+            (row) =>
+                row.status.equals('dismissed') &
+                row.kind.isIn(const ['money_in', 'card_payment']) &
+                row.settledWith.isNull(),
+          ))
+          .get();
+
+  /// Emits once now and again after every change to what the Review Inbox
+  /// shows: the items, the owner's answers, and their name (in the settings).
+  ///
+  /// The SQL must be this watcher's own: Drift shares one stream between
+  /// equal SQL, whatever tables each reads from. With the ledger's SQL, this
+  /// would only hear the ledger's changes.
+  Stream<void> watchInboxChanges() => customSelect(
+    "SELECT 'inbox'",
+    readsFrom: {captureDrafts, splitPairs, attachedDatabase.appSettings},
+  ).watch().map((_) {});
+
+  Future<Set<(String, String)>> allSplitPairs() async => {
+    for (final row in await select(splitPairs).get()) (row.outId, row.intoId),
+  };
+
+  Future<void> addSplitPair(String outId, String intoId, int now) =>
+      into(splitPairs).insertOnConflictUpdate(SplitPairsCompanion.insert(outId: outId, intoId: intoId, createdAt: now));
+
+  Future<void> removeSplitPair(String outId, String intoId) =>
+      (delete(splitPairs)..where((row) => row.outId.equals(outId) & row.intoId.equals(intoId))).go();
+
+  Future<bool> isIgnored(String pattern) async =>
+      await (select(ignoredPatterns)..where((row) => row.pattern.equals(pattern))).getSingleOrNull() != null;
+
+  Future<void> addIgnored(String pattern, int now) =>
+      into(ignoredPatterns).insert(IgnoredPatternsCompanion.insert(pattern: pattern, createdAt: now));
+
+  Future<void> removeIgnored(String pattern) =>
+      (delete(ignoredPatterns)..where((row) => row.pattern.equals(pattern))).go();
 
   Future<void> updateDraft(String id, CaptureDraftsCompanion changes) =>
       (update(captureDrafts)..where((row) => row.id.equals(id))).write(changes);

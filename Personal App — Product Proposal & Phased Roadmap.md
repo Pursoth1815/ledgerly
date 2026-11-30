@@ -133,6 +133,8 @@ Your real-time chat and calling experience is not used. Nothing in a single-user
 
 ## 3. Today and navigation
 
+**Your name** (owner, 30 November 2026). The first time Loopd opens, it asks for your real name, as your bank writes it in SMS (screen 10o). Today greets you with it, and SMS capture uses it to spot money you send to yourself. You can change it in More. It stays on this phone, in the encrypted database and its encrypted backups.
+
 Today is the home screen and shows only what needs your attention, in this order. A card that has nothing to say is not shown.
 
 | Card | Shows | Fed by |
@@ -145,7 +147,7 @@ Today is the home screen and shows only what needs your attention, in this order
 | Screen time | Today's total and the top three apps with their icons | Digital Wellbeing, Android only |
 | Backup | A nudge when the last backup is more than seven days old | Backup |
 
-The header shows the date above the title, with two buttons on the title line: an hourglass that opens Digital Wellbeing, and a sun or moon that switches between dark and light.
+The header's large title is "Hi", a waving hand in the title's colour, and your name. Below it are a smaller "Today", the month, and this week from Monday to Sunday, with today in the logo's blue. No day can be tapped (owner, 30 November 2026). Two buttons are on the title line: an hourglass that opens Digital Wellbeing, and a sun or moon that switches between dark and light.
 
 Navigation has five tabs and one capture button.
 
@@ -273,7 +275,9 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Money sent to a person | The card asks whether it was money lent or an expense |
 | The same message sent twice | The identity hash drops the copy |
 | Refund or reversal | Linked to the original expense and shown as refunded |
-| Transfer between your own accounts | The debit and credit show as one Review Inbox card. It is not spending, so you dismiss it |
+| Transfer between your own accounts | The debit and credit show as one Self transfer card, from one bank to the other. It is not spending, so you dismiss it |
+| A transfer whose SMS names you but not the account | Some banks do this, and the other bank may send nothing. The name is compared with yours: one shared word is enough to show it as "Self transfer?". Someone else can have the same name, so it is never sure, and only you can confirm it. You pick which of your other saved banks got it, and the pick is not saved. If you lent the money instead, **I lent it** keeps it in the inbox as Lent, never as spending, until Lending (Phase 4) (owner, 30 November 2026) |
+| A card bill whose SMS does not say which card | When no card SMS matches it, you pick one of your saved cards before saying yes. It is not spending, and the pick is not saved (owner, 30 November 2026) |
 | Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it |
 | ATM withdrawal | A Review Inbox card. It is not spending, so you dismiss it, or correct it into an expense if it was one |
 | Money from someone who owes you | The card offers "Record as repayment" |

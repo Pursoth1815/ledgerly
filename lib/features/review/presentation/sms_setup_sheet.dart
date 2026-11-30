@@ -68,7 +68,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
   /// While reading: messages read and the total.
   (int, int)? _progress;
   SmsImport? _import;
-  List<InboxItem> _found = const [];
+  InboxView _found = const InboxView();
 
   SmsScanner get _scanner => ref.read(smsScannerProvider);
 
@@ -112,7 +112,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
       Navigator.of(context).pop();
       return;
     }
-    final found = await ref.read(captureInboxEngineProvider).pendingInBatch(result.batch);
+    final found = await ref.read(captureInboxEngineProvider).viewOfBatch(result.batch);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -200,7 +200,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
     );
   }
 
-  String get _foundTitle => switch (_found.length) {
+  String get _foundTitle => switch (_found.count) {
     0 => 'No new payments',
     1 => '1 payment found',
     final n => '$n payments found',
@@ -332,14 +332,15 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
   }
 
   List<Widget> _doneStep(LoopdColors c) {
-    final groups = groupByBank(_found);
+    final groups = groupByBank(_found.items);
+    final pairs = _found.pairs.length;
     final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
     final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
     final accounts = {
       for (final a in [...banks, ...cards]) a.id: a,
     };
     return [
-      if (groups.isNotEmpty) ...[
+      if (!_found.isEmpty) ...[
         Text('By bank', style: LoopdType.small.copyWith(color: c.textSecondary)),
         const SizedBox(height: LoopdSpace.sm),
         // The list scrolls inside the sheet when it is long, so the handle
@@ -354,6 +355,15 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
                   group: group,
                   accounts: _accountLine(group, accounts),
                   onTap: () => Navigator.of(context).pop(SmsSetupResult(bankCode: group.code)),
+                ),
+              // A pair belongs to two accounts, so it is counted here and not
+              // under a bank.
+              if (pairs > 0)
+                _PairsRow(
+                  title: pairsTitle(_found.pairs),
+                  count: pairs,
+                  needsLook: _found.pairs.any((pair) => !pair.isSure),
+                  onTap: () => Navigator.of(context).pop(const SmsSetupResult()),
                 ),
             ],
           ),
@@ -375,7 +385,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
               onTap: () => Navigator.of(context).pop(),
             ),
           ),
-          if (_found.isNotEmpty) ...[
+          if (!_found.isEmpty) ...[
             const SizedBox(width: 10),
             Expanded(
               child: Semantics(
@@ -632,6 +642,64 @@ class _Progress extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Self transfers and card bills in the summary: how many were found.
+class _PairsRow extends StatelessWidget {
+  const _PairsRow({required this.title, required this.count, required this.needsLook, required this.onTap});
+
+  final String title;
+  final int count;
+  final bool needsLook;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LoopdPressable(
+      onTap: onTap,
+      pressedScale: 1,
+      label: '$title, $count${needsLook ? ', some to check' : ''}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Row(
+          children: [
+            SizedBox(width: 46, child: Icon(Icons.swap_horiz_rounded, size: 22, color: c.textSecondary)),
+            const SizedBox(width: LoopdSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: LoopdType.label.copyWith(color: c.textPrimary)),
+                  const SizedBox(height: 1),
+                  Text(
+                    'Not spending until you check',
+                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+            if (needsLook) ...[
+              const SizedBox(width: LoopdSpace.sm),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: c.review, shape: BoxShape.circle),
+              ),
+            ],
+            const SizedBox(width: 10),
+            Text(
+              '$count',
+              style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, size: 18, color: c.textMuted),
+          ],
+        ),
       ),
     );
   }

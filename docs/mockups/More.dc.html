@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 390px; height: 1300px; position: relative; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}; transition: background 300ms ease, color 300ms ease">
+<div style="width: 390px; height: 1410px; position: relative; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}; transition: background 300ms ease, color 300ms ease">
 <main style="padding: 28px 20px 120px; display: flex; flex-direction: column; gap: 20px">
 
 <header style="display: flex; flex-direction: column; gap: 6px">
@@ -84,7 +84,7 @@
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1410}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -107,6 +107,9 @@ class Component extends DCLogic {
     });
     const mk = (name, rows) => ({ name, rows: rows.map((r, i) => ({ ...r, divider: i < rows.length - 1 ? '1px solid ' + c.line : '0' })) });
     const groups = [
+      mk('You', [
+        link('Your name', '', c.vault, c.vaultT, 'More.dc.html', 'Asha Kumar')
+      ]),
       mk('Money', [
         link('Accounts and cards', '', c.money, c.moneyT, 'Wallet.dc.html'),
         link('Expense categories', '12', c.money, c.moneyT, 'CategorySheet.dc.html', 'Food, Travel, Shopping and your own'),

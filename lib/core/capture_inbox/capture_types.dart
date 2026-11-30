@@ -1,4 +1,7 @@
+import 'package:sms_parser/sms_parser.dart' show SmsPatternPart;
+
 import '../ledger/ledger_types.dart';
+import 'own_name.dart';
 
 /// What a detected item is about (proposal section 5).
 enum InboxKind {
@@ -36,6 +39,10 @@ enum InboxState {
 
 /// Why an item needs a look, for the line under its name.
 enum LookReason {
+  /// It may be one half of a transfer or a card bill, but more than one
+  /// message could be the other half (owner, 30 Nov 2026).
+  maybeTransfer,
+
   /// The message does not say whether it was UPI or a card.
   unknownMethod,
 
@@ -65,6 +72,10 @@ class InboxItem {
     this.categoryId,
     this.batch,
     this.body,
+    this.reference,
+    this.maybeTransfer = false,
+    this.isDismissed = false,
+    this.isLent = false,
   });
 
   final String id;
@@ -101,8 +112,44 @@ class InboxItem {
   /// dismissed (owner, 21 Nov 2026).
   final String? body;
 
+  /// The bank's reference number, to tell the halves of a transfer.
+  final String? reference;
+
+  /// Set by pairing: see [LookReason.maybeTransfer].
+  final bool maybeTransfer;
+
+  /// Dismissed already. Only ever the arriving half of a pair.
+  final bool isDismissed;
+
+  /// The owner said "I lent it": never spending. It waits for Lending.
+  final bool isLent;
+
+  InboxItem asMaybeTransfer() => InboxItem(
+    id: id,
+    kind: kind,
+    amountPaise: amountPaise,
+    occurredAt: occurredAt,
+    receivedAt: receivedAt,
+    transactionId: transactionId,
+    senderCode: senderCode,
+    method: method,
+    channel: channel,
+    last4: last4,
+    payee: payee,
+    toPerson: toPerson,
+    accountId: accountId,
+    categoryId: categoryId,
+    batch: batch,
+    body: body,
+    reference: reference,
+    maybeTransfer: true,
+    isDismissed: isDismissed,
+    isLent: isLent,
+  );
+
   /// Why it needs a look, most important first; empty when it is ready.
   List<LookReason> get reasons => [
+    if (kind == InboxKind.spend && maybeTransfer) LookReason.maybeTransfer,
     if (kind == InboxKind.spend && toPerson) LookReason.toPerson,
     if (kind == InboxKind.spend && method == null) LookReason.unknownMethod,
     if (kind == InboxKind.spend && method != null && accountId == null) LookReason.unknownAccount,
@@ -112,6 +159,112 @@ class InboxItem {
     if (kind != InboxKind.spend) return InboxState.notSpending;
     return reasons.isEmpty ? InboxState.ready : InboxState.needsLook;
   }
+}
+
+/// What a pair is about. Neither is spending.
+enum PairKind { cardBill, transfer }
+
+/// Why something is shown as a self transfer or a card bill, the strongest
+/// first.
+enum PairEvidence {
+  /// Both have the same bank reference number.
+  sameReference,
+
+  /// The bank says it paid a card bill, and the card says it was received.
+  bothSides,
+
+  /// The bank says it paid a card bill, but no card said it was received, so
+  /// the owner is asked which card (owner, 30 Nov 2026).
+  bankSays,
+
+  /// It was sent to the owner's own name. Another person can share the name,
+  /// so the owner always confirms (owner, 30 Nov 2026).
+  yourName,
+
+  /// Only the amount and the days match. A payment and money from a friend
+  /// can look the same, so the owner decides (owner, 30 Nov 2026).
+  sameAmount,
+}
+
+/// A self transfer or a card bill (ADR 0007): usually two messages shown as
+/// one card. It is never saved as spending with one tap, and never part of
+/// Looks Good all.
+class InboxPair {
+  const InboxPair({
+    required this.out,
+    required this.into,
+    required this.kind,
+    required this.evidence,
+    this.nameMatch = NameMatch.none,
+  });
+
+  /// The message about the money leaving.
+  final InboxItem out;
+
+  /// The message about it arriving. Null when only the first one came: some
+  /// banks name who was paid but not the account, or say card bill but not
+  /// which card. Then the owner is asked where it went.
+  final InboxItem? into;
+  final PairKind kind;
+  final PairEvidence evidence;
+
+  /// How much of the owner's name [out] has.
+  final NameMatch nameMatch;
+
+  /// Whether no message says where the money went, so the owner must pick
+  /// one of their own accounts or cards before saying yes.
+  bool get asksWhere => into == null;
+
+  bool get isSure => evidence == PairEvidence.sameReference || evidence == PairEvidence.bothSides;
+
+  DateTime get newest {
+    final arrived = into?.occurredAt;
+    return arrived != null && arrived.isAfter(out.occurredAt) ? arrived : out.occurredAt;
+  }
+}
+
+/// Everything waiting in the Review Inbox: single items, and pairs shown as
+/// one card each, and what the owner said they lent. A message is in one of
+/// them only.
+class InboxView {
+  const InboxView({this.items = const [], this.pairs = const [], this.lent = const []});
+
+  /// Newest first.
+  final List<InboxItem> items;
+  final List<InboxPair> pairs;
+
+  /// Answered with "I lent it", newest first. They stay in the Review Inbox
+  /// until Lending (Phase 4), but nothing about them waits for an answer, so
+  /// they are never counted and never on Today.
+  final List<InboxItem> lent;
+
+  /// How many cards wait for an answer.
+  int get count => items.length + pairs.length;
+
+  bool get isEmpty => count == 0;
+}
+
+/// What "Not a payment · ignore messages like this" would do (screen S10).
+class IgnorePreview {
+  const IgnorePreview({required this.parts, required this.others});
+
+  /// The message, split into its words and what may differ.
+  final List<SmsPatternPart> parts;
+
+  /// How many other waiting messages are like it.
+  final int others;
+}
+
+/// What ignoring did, for its Undo.
+class IgnoredMessages {
+  const IgnoredMessages({required this.pattern, required this.itemIds, required this.isNew});
+
+  /// The pattern's identity; its words are not kept.
+  final String pattern;
+  final List<String> itemIds;
+
+  /// Whether this added the pattern, so Undo removes only what it added.
+  final bool isNew;
 }
 
 /// The details an item is saved with: what it was detected with, changed in

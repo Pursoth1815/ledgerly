@@ -8,6 +8,7 @@ import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
+import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 
@@ -22,6 +23,7 @@ Future<AppDatabase> pumpLoopdApp(
   AppLockSettings appLock = const AppLockSettings(),
   DeviceAuth? device,
   DateTime Function()? lockClock,
+  String? name = 'Asha Kumar',
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Drift otherwise closes streams on a timer, which a widget test reports
@@ -35,6 +37,7 @@ Future<AppDatabase> pumpLoopdApp(
         appDatabaseProvider.overrideWithValue(database),
         initialThemeModeProvider.overrideWithValue(theme),
         initialAppLockProvider.overrideWithValue(appLock),
+        initialProfileNameProvider.overrideWithValue(name),
         deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
         if (lockClock != null) appLockClockProvider.overrideWithValue(lockClock),
       ],

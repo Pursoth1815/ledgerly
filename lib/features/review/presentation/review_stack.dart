@@ -16,6 +16,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
+import 'pair_card.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
 
@@ -24,24 +25,31 @@ import 'review_parts.dart';
 /// others peeking out below it; they open the Review Inbox. Nothing shows
 /// when the inbox is empty.
 class ReviewStack extends ConsumerWidget {
-  const ReviewStack({required this.onReview, super.key});
+  const ReviewStack({required this.onReview, this.onAddAccount, super.key});
 
   final OpenReviewItem onReview;
 
-  /// Whether Today has a card to show for the inbox.
-  static bool hasSomething(List<InboxItem>? items) => items != null && items.isNotEmpty;
+  /// Adds a bank or card when there is none to pick (S12 and S13).
+  final AddAccountAction? onAddAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final items = ref.watch(pendingInboxItemsProvider).value;
-    if (!hasSomething(items)) return const SizedBox.shrink();
-    final top = items!.first;
+    final view = ref.watch(inboxViewProvider).value;
+    if (view == null || view.isEmpty) return const SizedBox.shrink();
+    // The newest one first, whether it is a payment or a self transfer
+    // (owner, 30 Nov 2026).
+    final item = view.items.firstOrNull;
+    final pair = view.pairs.firstOrNull;
+    final top = item == null || (pair != null && !pair.newest.isBefore(item.occurredAt)) ? null : item;
     final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
     final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
     final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
-    final account = [...banks, ...cards].where((a) => a.id == top.accountId).firstOrNull;
-    final category = top.categoryId == null ? null : categoryLook(top.categoryId!, categories);
+    final accounts = {
+      for (final a in [...banks, ...cards]) a.id: a,
+    };
+    final categoryId = top?.categoryId;
+    final category = categoryId == null ? null : categoryLook(categoryId, categories);
     void openInbox() => context.push(RoutePaths.review);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,15 +68,17 @@ class ReviewStack extends ConsumerWidget {
                 child: Text('Waiting for confirmation', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
               ),
             ),
-            LoopdBadge(label: items.length == 1 ? 'New' : '${items.length} New', color: c.review, tint: c.reviewTint),
+            LoopdBadge(label: view.count == 1 ? 'New' : '${view.count} New', color: c.review, tint: c.reviewTint),
           ],
         ),
         const SizedBox(height: 10),
         LoopdCardStack(
-          behind: items.length - 1,
+          behind: view.count - 1,
           onOpen: openInbox,
-          openLabel: 'Open Review Inbox, ${items.length - 1} more waiting',
-          top: _TopCard(item: top, account: account, category: category, onReview: onReview),
+          openLabel: 'Open Review Inbox, ${view.count - 1} more waiting',
+          top: top == null
+              ? PairCard(pair: pair!, accounts: accounts, onAddAccount: onAddAccount)
+              : _TopCard(item: top, account: accounts[top.accountId], category: category, onReview: onReview),
         ),
       ],
     );
@@ -87,10 +97,7 @@ class _TopCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final look = item.state == InboxState.needsLook;
-    final at = item.occurredAt;
-    final time = TimeOfDay.fromDateTime(at);
-    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final when = '${shortDay(at)}, $hour:${time.minute.toString().padLeft(2, '0')} ${time.period.name}';
+    final when = shortDayTime(item.occurredAt);
     final isCard = item.method == PaymentMethod.creditCard;
     final (chip, chipColour, chipTint) = switch (item.method?.shownAs) {
       PaymentMethod.creditCard => ('CC', c.creditCard, c.creditCardTint),
@@ -99,14 +106,15 @@ class _TopCard extends ConsumerWidget {
     };
     final sourceTitle = account == null
         ? (bankLabel(item) ?? 'Account not known')
-        : '${account!.nickname}${account!.bankName == null ? '' : ' · ${account!.bankName}'}';
+        // A blank nickname falls back to the bank's name; say it once.
+        : [account!.nickname, if (account!.bankName case final bank? when bank != account!.nickname) bank].join(' · ');
     final sourceLine = look || item.state == InboxState.notSpending
         ? itemLine(item, account: account)
         : [
             if (isCard)
               'Credit card ••${item.last4 ?? account?.last4 ?? ''}'
             else
-              account?.bankAndDigits ?? 'Bank account',
+              ['Bank account', if (account?.last4 ?? item.last4 case final last4?) '••$last4'].join(' '),
             if (item.channel == 'upi_qr') 'paid by UPI QR',
           ].join(' · ');
     // An unclear one has an orange border and one orange Review button.

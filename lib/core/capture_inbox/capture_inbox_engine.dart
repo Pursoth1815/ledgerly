@@ -10,8 +10,10 @@ import '../ledger/banks.dart';
 import '../ledger/ledger_defaults.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
+import '../settings/profile_name_setting.dart';
 import 'capture_dao.dart';
 import 'capture_types.dart';
+import 'pairing.dart';
 
 part 'capture_inbox_engine.g.dart';
 
@@ -65,10 +67,8 @@ class CaptureInboxEngine {
     if (parsed == null) return skipped;
     final identity = smsIdentity(parsed.senderCode, message.body);
     if (await _dao.hasIdentity(identity)) return skipped;
-    final reference = parsed.reference;
-    if (reference != null && await _dao.hasReference(parsed.senderCode, reference, parsed.amountPaise)) {
-      return skipped;
-    }
+    // "Not a payment · ignore messages like this".
+    if (await _dao.isIgnored(smsPatternIdentity(parsed.senderCode, message.body))) return skipped;
 
     final kind = switch (parsed.kind) {
       SmsKind.spend => InboxKind.spend,
@@ -78,6 +78,11 @@ class CaptureInboxEngine {
     };
     final account = _match(parsed.senderCode, parsed.last4, parsed.method, accounts);
     final method = _methodOf(parsed, account);
+    final reference = parsed.reference;
+    if (reference != null &&
+        await _dao.hasReference(parsed.senderCode, reference, parsed.amountPaise, kind: kind.db, method: method?.db)) {
+      return skipped;
+    }
     final merchantKey = _merchantKey(parsed.payee);
     final categoryId = merchantKey == null ? null : await _dao.rememberedCategory(merchantKey);
     final id = _newId();
@@ -164,11 +169,12 @@ class CaptureInboxEngine {
   /// changed or removed (owner, 29 Nov 2026): a payment read before its card
   /// was saved gets the card, and the method when the message did not say.
   /// It also takes a shop's remembered category when it has none. Returns
-  /// how many changed.
+  /// how many changed. Dismissed money that arrived is matched too, because
+  /// it can still be half of a pair.
   Future<int> rematch() => _db.transaction(() async {
     final accounts = [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)];
     var changed = 0;
-    for (final row in await _dao.pending()) {
+    for (final row in [...await _dao.pending(), ...await _dao.dismissedArrivals()]) {
       final by = switch (row.method) {
         null => SmsMethod.unknown,
         'credit_card' => SmsMethod.card,
@@ -232,18 +238,36 @@ class CaptureInboxEngine {
 
   // --- The Review Inbox ---------------------------------------------------
 
-  /// The items waiting for the owner, newest first, as they change.
-  Stream<List<InboxItem>> watchPending() => _dao.watchPending().map((rows) => [for (final row in rows) _item(row)]);
+  /// What waits for the owner, as it changes: single items, and the pairs
+  /// shown as one card each.
+  Stream<InboxView> watchView() => _dao.watchInboxChanges().asyncMap((_) => view());
 
-  /// The items waiting, read once.
+  /// The same, read once.
+  Future<InboxView> view() async => pairUp(
+    await pending(),
+    ownName: await ProfileNameStore(_db).load(),
+    dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
+    split: await _dao.allSplitPairs(),
+  );
+
+  /// Every waiting message, newest first, both halves of a pair included.
   Future<List<InboxItem>> pending() async => [for (final row in await _dao.pending()) _item(row)];
 
   /// What one import found, for its summary (mockup `SmsSetup.dc.html`,
-  /// S4b): only the items still waiting.
-  Future<List<InboxItem>> pendingInBatch(String batch) async => [
-    for (final row in await _dao.draftsInBatch(batch))
-      if (row.status == 'pending') _item(row),
-  ];
+  /// S4b): only what still waits. A pair counts when either half is in it.
+  Future<InboxView> viewOfBatch(String batch) async {
+    final all = await view();
+    return InboxView(
+      items: [
+        for (final item in all.items)
+          if (item.batch == batch) item,
+      ],
+      pairs: [
+        for (final pair in all.pairs)
+          if (pair.out.batch == batch || pair.into?.batch == batch) pair,
+      ],
+    );
+  }
 
   Future<InboxItem?> getItem(String id) async {
     final row = await _dao.getDraft(id);
@@ -251,12 +275,16 @@ class CaptureInboxEngine {
   }
 
   /// Looks Good: saves the item as an expense, as detected or with the
-  /// owner's corrections in [expense]. Returns the expense's id.
+  /// owner's corrections in [expense]. Returns the expense's id. As
+  /// detected, it must be ready: half of a pair never is, whatever a screen
+  /// still shows.
   Future<String> confirm(String id, {InboxExpense? expense}) => _db.transaction(() async {
-    final row = await _pending(id);
-    final item = _item(row);
-    if (expense == null && item.kind != InboxKind.spend) throw const InboxException(InboxFailure.notSpending);
-    final details = expense ?? _asDetected(item);
+    final row = await _unanswered(id);
+    return _save(row, expense ?? _asDetected(row, await view()));
+  });
+
+  Future<String> _save(CaptureDraft row, InboxExpense details) async {
+    final id = row.id;
     await _ledger.recordExpense(
       id: row.transactionId,
       amountPaise: details.amountPaise,
@@ -275,35 +303,23 @@ class CaptureInboxEngine {
       CaptureDraftsCompanion(status: const Value('confirmed'), body: const Value(null), updatedAt: Value(now)),
     );
     // The next payment at this shop comes with the same category.
-    final key = _merchantKey(details.merchant ?? item.payee);
+    final key = _merchantKey(details.merchant ?? row.payee);
     if (key != null) await _dao.remember(key, details.categoryId, now);
     return row.transactionId;
-  });
+  }
 
   /// Looks Good on several ready items at once, such as one bank's or one
   /// shop's after an import (owner, 29 Nov 2026). With a [categoryId] they
   /// are all saved in it, and the shop remembers it. All are saved, or none.
   /// Returns the items saved, for one Undo.
   Future<List<String>> confirmAll(Iterable<String> ids, {String? categoryId}) => _db.transaction(() async {
+    // Read once, before anything is saved: saving one must not change what
+    // another one is.
+    final before = await view();
     final saved = <String>[];
     for (final id in ids) {
-      if (categoryId == null) {
-        await confirm(id);
-      } else {
-        final detected = _asDetected(_item(await _pending(id)));
-        await confirm(
-          id,
-          expense: InboxExpense(
-            amountPaise: detected.amountPaise,
-            method: detected.method,
-            fundingAccountId: detected.fundingAccountId,
-            categoryId: categoryId,
-            occurredAt: detected.occurredAt,
-            merchant: detected.merchant,
-            channel: detected.channel,
-          ),
-        );
-      }
+      final row = await _unanswered(id);
+      await _save(row, _asDetected(row, before, categoryId: categoryId));
       saved.add(id);
     }
     return saved;
@@ -316,16 +332,17 @@ class CaptureInboxEngine {
     }
   });
 
-  /// The details Looks Good saves without a correction.
-  InboxExpense _asDetected(InboxItem item) {
-    final method = item.method;
-    final account = item.accountId;
-    if (method == null || account == null || item.toPerson) throw const InboxException(InboxFailure.incomplete);
+  /// The details Looks Good saves without a correction, when [row] is ready
+  /// in [view]. Half of a pair is not one of its items.
+  static InboxExpense _asDetected(CaptureDraft row, InboxView view, {String? categoryId}) {
+    if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
+    final item = view.items.where((item) => item.id == row.id).firstOrNull;
+    if (item == null || item.state != InboxState.ready) throw const InboxException(InboxFailure.incomplete);
     return InboxExpense(
       amountPaise: item.amountPaise,
-      method: method,
-      fundingAccountId: account,
-      categoryId: item.categoryId ?? miscCategoryId,
+      method: item.method!,
+      fundingAccountId: item.accountId!,
+      categoryId: categoryId ?? item.categoryId ?? miscCategoryId,
       occurredAt: item.occurredAt,
       merchant: item.payee,
       channel: item.channel,
@@ -364,12 +381,133 @@ class CaptureInboxEngine {
   Future<void> restore(String id) => _db.transaction(() async {
     final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
     if (row.status != 'dismissed' && row.status != 'deleted') throw const InboxException(InboxFailure.alreadyHandled);
-    await _dao.updateDraft(id, CaptureDraftsCompanion(status: const Value('pending'), updatedAt: Value(_now)));
+    await _dao.updateDraft(
+      id,
+      CaptureDraftsCompanion(status: const Value('pending'), settledWith: const Value(null), updatedAt: Value(_now)),
+    );
   });
+
+  // --- Pairs ---------------------------------------------------------------
+
+  /// Dismisses [pair]: not spending. Whatever still waits is dismissed, and
+  /// the arriving half is used up, so it never matches a later payment. All,
+  /// or nothing. Returns the ids it dismissed, for its Undo.
+  Future<List<String>> dismissPair(InboxPair pair) => _db.transaction(() async {
+    await _unanswered(pair.out.id);
+    final half = pair.into;
+    if (half == null) {
+      await dismiss(pair.out.id);
+      return [pair.out.id];
+    }
+    final into = await _dao.getDraft(half.id) ?? (throw const InboxException(InboxFailure.notFound));
+    final open = into.status == 'pending';
+    if (!open && (into.status != 'dismissed' || into.settledWith != null)) {
+      throw const InboxException(InboxFailure.alreadyHandled);
+    }
+    await dismiss(pair.out.id);
+    if (open) await dismiss(into.id);
+    await _dao.updateDraft(into.id, CaptureDraftsCompanion(settledWith: Value(pair.out.id)));
+    return [pair.out.id, if (open) into.id];
+  });
+
+  /// Undo after dismissing a pair: only what [dismissed] names comes back,
+  /// so a half dismissed earlier stays dismissed.
+  Future<void> restorePair(InboxPair pair, List<String> dismissed) => _db.transaction(() async {
+    for (final id in dismissed) {
+      await restore(id);
+    }
+    final into = pair.into;
+    if (into != null) await _dao.updateDraft(into.id, const CaptureDraftsCompanion(settledWith: Value(null)));
+  });
+
+  /// "It's a payment": the money out is an ordinary item again, whatever its
+  /// name or amount matches, and is never asked about again.
+  Future<void> keepAsPayment(InboxPair pair) => _db.transaction(() async {
+    await _unanswered(pair.out.id);
+    await _dao.addSplitPair(pair.out.id, pair.out.id, _now);
+  });
+
+  /// Undo after "It's a payment".
+  Future<void> undoKeepAsPayment(InboxPair pair) => _dao.removeSplitPair(pair.out.id, pair.out.id);
+
+  // --- Lent ----------------------------------------------------------------
+
+  /// "I lent it": the money out stays in the inbox, marked as lent, and is
+  /// never spending. Nothing is written to the ledger. Lending itself is
+  /// Phase 4, which will take these over (owner, 30 Nov 2026).
+  Future<void> markLent(String id) => _db.transaction(() async {
+    final row = await _unanswered(id);
+    if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
+    await _dao.updateDraft(id, CaptureDraftsCompanion(lentAt: Value(_now), updatedAt: Value(_now)));
+  });
+
+  /// "Not lent", and Undo after "I lent it": the item waits for an answer
+  /// again.
+  Future<void> unmarkLent(String id) => _db.transaction(() async {
+    final row = await _pending(id);
+    if (row.lentAt == null) throw const InboxException(InboxFailure.alreadyHandled);
+    await _dao.updateDraft(id, CaptureDraftsCompanion(lentAt: const Value(null), updatedAt: Value(_now)));
+  });
+
+  // --- Not a payment --------------------------------------------------------
+
+  /// What ignoring messages like [id] would cover; null when its text is
+  /// gone, because the pattern comes from the text.
+  Future<IgnorePreview?> previewIgnore(String id) async {
+    final row = await _unanswered(id);
+    final body = row.body;
+    if (body == null) return null;
+    final alike = await _alike(_patternOf(row)!);
+    return IgnorePreview(parts: smsPattern(body), others: alike.length - 1);
+  }
+
+  /// "Not a payment · ignore messages like this": takes [id] and every
+  /// waiting message like it out of the inbox, and skips such messages from
+  /// now on. All, or nothing.
+  Future<IgnoredMessages> ignoreLike(String id) => _db.transaction(() async {
+    final pattern = _patternOf(await _unanswered(id));
+    if (pattern == null) throw const InboxException(InboxFailure.incomplete);
+    final isNew = !await _dao.isIgnored(pattern);
+    if (isNew) await _dao.addIgnored(pattern, _now);
+    final ids = [for (final row in await _alike(pattern)) row.id];
+    for (final id in ids) {
+      // Deleted, not dismissed: what is not a payment is never half of one.
+      await deleteItem(id);
+    }
+    _log.info('ignored items=${ids.length}');
+    return IgnoredMessages(pattern: pattern, itemIds: ids, isNew: isNew);
+  });
+
+  /// Undo after ignoring: they wait again, and such messages are read again.
+  Future<void> undoIgnore(IgnoredMessages ignored) => _db.transaction(() async {
+    if (ignored.isNew) await _dao.removeIgnored(ignored.pattern);
+    for (final id in ignored.itemIds) {
+      await restore(id);
+    }
+  });
+
+  static String? _patternOf(CaptureDraft row) {
+    final (sender, body) = (row.senderCode, row.body);
+    return sender == null || body == null ? null : smsPatternIdentity(sender, body);
+  }
+
+  Future<List<CaptureDraft>> _alike(String pattern) async => [
+    for (final row in await _dao.pending())
+      // What the owner said they lent is kept.
+      if (row.lentAt == null && _patternOf(row) == pattern) row,
+  ];
 
   Future<CaptureDraft> _pending(String id) async {
     final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
     if (row.status != 'pending') throw const InboxException(InboxFailure.alreadyHandled);
+    return row;
+  }
+
+  /// A waiting item the owner has not said they lent. A screen can still
+  /// show one after that, and must not save it as spending.
+  Future<CaptureDraft> _unanswered(String id) async {
+    final row = await _pending(id);
+    if (row.lentAt != null) throw const InboxException(InboxFailure.alreadyHandled);
     return row;
   }
 
@@ -390,6 +528,9 @@ class CaptureInboxEngine {
     categoryId: row.categoryId,
     batch: row.batch,
     body: row.body,
+    reference: row.reference,
+    isDismissed: row.status == 'dismissed',
+    isLent: row.lentAt != null,
   );
 }
 
@@ -398,6 +539,6 @@ class CaptureInboxEngine {
 CaptureInboxEngine captureInboxEngine(Ref ref) =>
     CaptureInboxEngine(ref.watch(appDatabaseProvider), ref.watch(ledgerEngineProvider));
 
-/// The items waiting in the Review Inbox, as they change.
+/// What waits in the Review Inbox, as it changes.
 @riverpod
-Stream<List<InboxItem>> pendingInboxItems(Ref ref) => ref.watch(captureInboxEngineProvider).watchPending();
+Stream<InboxView> inboxView(Ref ref) => ref.watch(captureInboxEngineProvider).watchView();

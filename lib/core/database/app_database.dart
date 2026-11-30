@@ -33,13 +33,15 @@ part 'app_database.g.dart';
     CaptureDrafts,
     TransactionSources,
     MerchantMemory,
+    SplitPairs,
+    IgnoredPatterns,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -110,6 +112,19 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(schema.transactionSources);
         await migrator.createIndex(schema.transactionSourcesOneRole);
         await migrator.createTable(schema.merchantMemory);
+      },
+      // Phase 3, round 12: Not a pair, and messages to ignore.
+      from10To11: (migrator, schema) async {
+        await migrator.createTable(schema.splitPairs);
+        await migrator.createTable(schema.ignoredPatterns);
+      },
+      // Phase 3, round 12 fix: money that arrived is half of one pair only.
+      from11To12: (migrator, schema) async {
+        await migrator.addColumn(schema.captureDrafts, schema.captureDrafts.settledWith);
+      },
+      // Phase 3, round 12: "I lent it", kept in the inbox until Phase 4.
+      from12To13: (migrator, schema) async {
+        await migrator.addColumn(schema.captureDrafts, schema.captureDrafts.lentAt);
       },
     ),
     beforeOpen: (details) async {

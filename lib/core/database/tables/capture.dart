@@ -65,6 +65,16 @@ class CaptureDrafts extends Table {
 
   /// The first-run import it came from, if any.
   TextColumn get batch => text().nullable()();
+
+  /// For money that arrived: the money-out item it was dismissed with. It is
+  /// used for one transfer or card bill only, never for a later payment of
+  /// the same amount.
+  TextColumn get settledWith => text().nullable()();
+
+  /// When the owner said "I lent it"; null when they have not. A lent item
+  /// stays pending, but is never spending and never asked about. Lending
+  /// itself is Phase 4.
+  IntColumn get lentAt => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -90,6 +100,38 @@ class TransactionSources extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {draftId};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// What the owner answered about a possible self transfer or card bill. The
+/// same id twice means "It's a payment": that item is never asked about
+/// again. Two ids mean those two messages are not a pair.
+class SplitPairs extends Table {
+  @ReferenceName('splitAsOut')
+  TextColumn get outId => text().references(CaptureDrafts, #id)();
+
+  @ReferenceName('splitAsInto')
+  TextColumn get intoId => text().references(CaptureDrafts, #id)();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {outId, intoId};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Messages to skip from now on ("Not a payment · ignore messages like
+/// this", screen S10). Only a hash of the sender and the pattern is kept,
+/// never the words.
+class IgnoredPatterns extends Table {
+  TextColumn get pattern => text()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {pattern};
 
   @override
   bool get isStrict => true;

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Inbox, self transfer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<sc-if value="{{isToday}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 28px 20px; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Hi <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -3px"><path d="M6.05 9.8C5.86 9.98 5.86 10.31 6.05 10.5C7.12 11.58 7.22 13.27 6.33 14.44C6.19 14.62 6.23 14.91 6.42 15.09C6.61 15.28 6.98 15.28 7.17 15.05C8.25 13.59 8.2 11.58 7.12 10.17L14.72 2.58C15.23 2.06 16.03 2.06 16.5 2.58C17.02 3.05 17.02 3.84 16.5 4.31L11.39 9.47C11.2 9.66 11.2 9.98 11.39 10.17C11.58 10.36 11.91 10.36 12.09 10.17L18.61 3.61C19.12 3.14 19.92 3.14 20.39 3.61C20.91 4.12 20.91 4.92 20.39 5.39L13.88 11.95C13.64 12.14 13.64 12.47 13.88 12.66C14.06 12.84 14.39 12.84 14.58 12.66L20.06 7.17C20.53 6.7 21.33 6.7 21.8 7.17C22.31 7.64 22.31 8.44 21.8 8.95L15.61 15.14C15.42 15.33 15.42 15.66 15.61 15.84C15.84 16.03 16.12 16.03 16.36 15.84L20.39 11.77C20.91 11.3 21.7 11.3 22.17 11.77C22.69 12.28 22.69 13.03 22.17 13.55L15.09 20.62C11.91 23.81 6.66 23.81 3.42 20.62C0.23 17.39 0.23 12.14 3.42 8.95L8.06 4.36C8.53 3.84 9.33 3.84 9.8 4.36C10.31 4.83 10.31 5.62 9.8 6.09L6.05 9.8ZM6.98 1.78C6.98 1.41 6.66 1.03 6.23 1.03C6.19 1.03 6.19 1.03 6.14 1.08C3.52 1.45 1.45 3.52 1.08 6.14C1.08 6.19 1.03 6.19 1.03 6.23C1.03 6.66 1.41 6.98 1.78 6.98C2.2 6.98 2.48 6.7 2.53 6.38C2.81 4.41 4.36 2.81 6.33 2.53C6.7 2.48 6.98 2.2 6.98 1.78ZM17.02 22.22C17.02 22.59 17.34 22.97 17.77 22.97C17.81 22.97 17.81 22.97 17.86 22.92C20.48 22.55 22.55 20.48 22.92 17.86C22.92 17.81 22.97 17.81 22.97 17.77C22.97 17.34 22.59 17.02 22.22 17.02C21.8 17.02 21.52 17.3 21.47 17.62C21.19 19.59 19.64 21.19 17.67 21.47C17.3 21.52 17.02 21.8 17.02 22.22Z"></path></svg> Asha</h1>
+<div style="display: flex; flex-direction: column; gap: 8px; margin: 2px 0 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 17px; font-weight: 800; color: {{c.t2}}">Today</span><span style="font-size: 13px; font-weight: 600; color: {{c.t3}}">November</span></div>
+<div role="img" aria-label="Saturday, 14 November" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 16px; background: {{d.bg}}; color: {{d.fg}}"><span style="font-size: 18px; font-weight: 800">{{d.n}}</span><span style="font-size: 11px; font-weight: 600; color: {{d.small}}">{{d.day}}</span></div></sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{c.review}}"></span>Waiting for confirmation</h2>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.reviewT}}; color: {{c.review}}; font-size: 12px; font-weight: 800">New</span>
+</div>
+<article aria-label="{{p.title}} {{p.amount}}" style="display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 24px; background: {{c.s1}}; border: 1.5px solid {{c.review}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 21px; background: {{c.s2}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{p.title}}</span><span style="font-size: 12px; color: {{c.t3}}">Detected from SMS · {{p.when}}</span></span>
+</div>
+<p style="margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">{{p.amount}}</p>
+<div role="img" aria-label="From {{p.fromName}} to {{p.toName}}" style="display: flex; align-items: flex-start; padding: 14px 12px; border-radius: 16px; background: {{c.s2}}">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">From</span><span style="width: 46px; height: 30px; border-radius: 6px; background: {{p.fromColor}}"></span><span style="font-size: 14px; font-weight: 700">{{p.fromName}}</span></span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; margin-top: 17px; border-radius: 20px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">To</span>
+<sc-if value="{{p.toBank}}" hint-placeholder-val="{{ true }}"><span style="width: 46px; height: 30px; border-radius: 6px; background: {{p.toColor}}"></span></sc-if>
+<sc-if value="{{p.toPerson}}" hint-placeholder-val="{{ false }}"><span style="width: 46px; height: 30px; border-radius: 15px; background: {{c.reviewT}}; color: {{c.review}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1-4 4-6 7-6s6 2 7 6"></path></svg></span></sc-if>
+<span style="font-size: 14px; font-weight: 700">{{p.toName}}</span>
+<sc-if value="{{p.toPerson}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.review}}">Part of your name</span></sc-if>
+</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{c.review}}">{{p.note}}</p>
+<button onClick="{{openToday}}" style="height: 48px; border-radius: 24px; border: 0; background: {{c.review}}; color: {{c.onAccent}}; font-family: inherit; font-size: 15px; font-weight: 800">Review</button>
+</article>
+</main>
+</sc-if>
+
+<sc-if value="{{isLent}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Review Inbox</h1>
+<p style="margin: 0; font-size: 14px; color: {{c.t2}}">Nothing is saved until you press Looks Good.</p>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{c.t3}}">Self transfers and the banks come first, as on S7.</p>
+<section aria-label="Lent" style="display: flex; flex-direction: column; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px"><span style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700"><span>Lent</span><span style="color: {{c.t3}}">1</span></span><span style="font-size: 12px; color: {{c.t2}}">Not spending. Kept here until Lending is ready.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">ASHA KUMAR</span><span style="font-size: 12px; color: {{c.t3}}">14 Nov, 6:30 pm · Indian Bank</span></span><span style="font-size: 18px; font-weight: 700">₹150</span></div>
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+<button onClick="{{deleteLent}}" aria-label="Delete from the inbox" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+<button onClick="{{notLent}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">Not lent</button>
+</div>
+</div>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isInbox}}" hint-placeholder-val="{{ true }}">
+<main style="height: 844px; box-sizing: border-box; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Review Inbox</h1>
+<p style="margin: 0; font-size: 14px; color: {{c.t2}}">Nothing is saved until you press Looks Good.</p>
+</div>
+<section aria-label="Self transfer" style="flex-shrink: 0; display: flex; flex-direction: column; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: {{c.t2}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"></path></svg><h2 style="flex: 1; margin: 0; font-size: 15px; font-weight: 700; color: {{c.t1}}">Self transfer</h2><span style="font-size: 15px; font-weight: 700">{{count}}</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-top: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{r.title}}</span><span style="font-size: 12px; color: {{c.t3}}">{{r.when}}</span></span><span style="font-size: 18px; font-weight: 800">{{r.amount}}</span></div>
+<div role="img" aria-label="From {{r.fromName}} to {{r.toName}}" style="display: flex; align-items: flex-start; padding: 14px 12px; border-radius: 16px; background: {{c.s2}}">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">From</span><span style="width: 46px; height: 30px; border-radius: 6px; background: {{r.fromColor}}"></span><span style="font-size: 14px; font-weight: 700">{{r.fromName}}</span></span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; margin-top: 17px; border-radius: 20px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">To</span>
+<sc-if value="{{r.toBank}}" hint-placeholder-val="{{ true }}"><span style="width: 46px; height: 30px; border-radius: 6px; background: {{r.toColor}}"></span></sc-if>
+<sc-if value="{{r.toPerson}}" hint-placeholder-val="{{ false }}"><span style="width: 46px; height: 30px; border-radius: 15px; background: {{c.reviewT}}; color: {{c.review}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1-4 4-6 7-6s6 2 7 6"></path></svg></span></sc-if>
+<span style="font-size: 14px; font-weight: 700">{{r.toName}}</span>
+<sc-if value="{{r.toPerson}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.review}}">Part of your name</span></sc-if>
+</span>
+</div>
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="flex: 1; font-size: 12px; color: {{r.whyColor}}">{{r.why}}</span>
+<sc-if value="{{r.sure}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.dismiss}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">Dismiss</button></sc-if>
+<sc-if value="{{r.toPerson}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.remove}}" aria-label="Delete from the inbox" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></sc-if>
+<sc-if value="{{r.unsure}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.open}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: {{c.review}}; color: {{c.onAccent}}; font-family: inherit; font-size: 13px; font-weight: 800">Review</button></sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{c.t3}}">The banks follow below, as on S5.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+</sc-if>
+
+<sc-if value="{{isPair}}" hint-placeholder-val="{{ false }}">
+<section aria-label="{{p.title}}" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 32px; border-radius: 30px 30px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 14px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.handle}}"></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">{{p.title}}</h2>
+<p style="margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">{{p.amount}}</p>
+<div role="img" aria-label="From {{p.fromName}} to {{p.toName}}" style="display: flex; align-items: flex-start; padding: 14px 12px; border-radius: 16px; background: {{c.s2}}">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">From</span><span style="width: 46px; height: 30px; border-radius: 6px; background: {{p.fromColor}}"></span><span style="font-size: 14px; font-weight: 700">{{p.fromName}}</span></span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; margin-top: 17px; border-radius: 20px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">To</span>
+<sc-if value="{{p.toBank}}" hint-placeholder-val="{{ true }}"><span style="width: 46px; height: 30px; border-radius: 6px; background: {{p.toColor}}"></span></sc-if>
+<sc-if value="{{p.toAsk}}" hint-placeholder-val="{{ false }}"><span style="width: 46px; height: 30px; box-sizing: border-box; border-radius: 6px; border: 1.5px dashed {{c.review}}; color: {{c.review}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">?</span></sc-if>
+<span style="font-size: 14px; font-weight: 700">{{p.toName}}</span>
+</span>
+</div>
+<sc-for list="{{p.said}}" as="m" hint-placeholder-count="1"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700">{{m.text}}</span><span style="font-size: 12px; color: {{c.t3}}">{{m.when}}</span></div></sc-for>
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{p.noteBg}}; font-size: 13px; line-height: 1.5">{{p.note}}</p>
+<sc-if value="{{p.ask}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="{{p.question}}" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 700">{{p.question}}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{choices}}" as="b" hint-placeholder-count="3"><button role="radio" aria-checked="{{b.on}}" onClick="{{b.pick}}" style="min-height: 56px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border-radius: 16px; border: 1.5px solid {{b.line}}; background: {{c.s2}}; color: {{c.t1}}; font-family: inherit; text-align: left"><span aria-hidden="true" style="width: 28px; height: 18px; flex-shrink: 0; border-radius: 4px; background: {{b.color}}"></span><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{b.name}}</span><span style="font-size: 12px; color: {{c.t3}}">{{b.sub}}</span></span></button></sc-for>
+</div>
+</div>
+</sc-if>
+<button onClick="{{p.yes}}" aria-disabled="{{p.yesOff}}" style="height: 48px; border-radius: 24px; border: 0; background: {{c.btn}}; color: {{c.btnT}}; opacity: {{p.yesOpacity}}; font-family: inherit; font-size: 15px; font-weight: 700">{{p.yesLabel}}</button>
+<sc-if value="{{p.plainNo}}" hint-placeholder-val="{{ true }}"><button onClick="{{p.no}}" style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">No, it’s a payment</button></sc-if>
+<sc-if value="{{p.canLend}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{p.no}}" style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">No, a payment</button>
+<button onClick="{{p.lent}}" style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">No, I lent it</button>
+</div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{isIgnore}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Not a payment?" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 32px; border-radius: 30px 30px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.handle}}"></span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Not a payment?</h2>
+<span style="font-size: 13px; line-height: 1.45; color: {{c.t2}}">This one leaves the inbox, and Loopd skips messages like it from now on.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">Messages like this · HDFCBK</span>
+<p style="margin: 0; padding: 14px 16px; border-radius: 18px; background: {{c.s2}}; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: {{c.t1}}">Rs.<strong style="color: {{c.review}}">•••</strong> paid in reward points credited to your HDFC Bank card <strong style="color: {{c.review}}">••••</strong> on <strong style="color: {{c.review}}">•••</strong></p>
+</div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.s2}}; font-size: 13px; line-height: 1.5; color: {{c.t1}}">Only the dotted parts (numbers and dates) may differ. The sender, every word and who was paid must be the same. 2 more like this are waiting, and they leave too.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{close}}" style="height: 52px; border-radius: 26px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">Cancel</button>
+<button onClick="{{ignore}}" style="height: 52px; border-radius: 26px; border: 1.5px solid {{c.red}}; background: transparent; color: {{c.red}}; font-family: inherit; font-size: 15px; font-weight: 800">Ignore these</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 18px; background: {{c.btn}}; color: {{c.btnT}}">
+<span style="flex: 1; font-size: 14px; font-weight: 700">{{toast}}</span>
+<button onClick="{{undo}}" style="height: 44px; padding: 0 14px; border: 0; background: transparent; color: {{c.btnT}}; font-family: inherit; font-size: 14px; font-weight: 800; text-decoration: underline">Undo</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","name","bill","lent","transfer","unsure","ignore","today"],"default":"list"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: (props && props.view) || 'list', gone: {}, toast: null, last: null, bank: null };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',redT:'#FBE3E3',onAccent:'#FFFFFF',handle:'#C3C8D2',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',redT:'rgba(255,123,123,0.16)',onAccent:'#0D0F14',handle:'#4A5163',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = this.state || {};
+    const gone = s.gone || {};
+    const end = (id, text) => this.setState({ gone: { ...gone, [id]: true }, view: 'list', toast: text, last: id, bank: null });
+    // Made up. "name" is one SMS that names the owner and no account.
+    const P = {
+      name: {
+        title: 'Self transfer?', amount: '₹150', when: '14 Nov, 6:30 pm', sure: false, why: 'Is this you?',
+        from: ['Indian Bank', '#0F766E'], to: ['ASHA KUMAR', null], said: [['Sent to ASHA KUMAR', '14 Nov, 6:30 pm']],
+        note: 'The name in the SMS matches part of yours. Someone else can have the same name, so please check.'
+      },
+      // One SMS from the bank: it says card bill, but not which card.
+      bill: {
+        title: 'Card bill?', amount: '₹8,240', when: '14 Nov, 10:05 am', sure: false, why: 'The SMS doesn’t say which card',
+        from: ['Savings', '#1E3A8A'], to: ['Which card?', null], said: [['Paid to a credit card', '14 Nov, 10:05 am']],
+        note: 'A card bill is not spending. The purchases were counted when you made them.'
+      },
+      transfer: {
+        title: 'Self transfer', amount: '₹5,000', when: '14 Nov, 6:21 pm', sure: true, why: 'Same reference number',
+        from: ['Savings', '#1E3A8A'], to: ['Primary', '#A16207'], said: [['Sent', '14 Nov, 6:20 pm'], ['Received', '14 Nov, 6:21 pm']],
+        note: 'Both accounts are yours, so this is not spending.'
+      },
+      unsure: {
+        title: 'Self transfer?', amount: '₹500', when: '14 Nov, 11:30 am', sure: false, why: 'Same amount, 1 day apart',
+        from: ['Primary', '#A16207'], to: ['Savings', '#1E3A8A'], said: [['Sent to grocer@okaxis', '13 Nov, 5:02 pm'], ['Received from friend@okaxis', '14 Nov, 11:30 am']],
+        note: 'Both accounts are yours and the amount matches. Is this a self transfer, or a payment?'
+      }
+    };
+    const route = (x) => ({ fromName: x.from[0], fromColor: x.from[1], toName: x.to[0], toColor: x.to[1] || 'transparent', toBank: !!x.to[1], toPerson: !x.to[1] });
+    const rows = ['name', 'transfer', 'unsure'].filter((id) => !gone[id]).map((id) => {
+      const x = P[id];
+      return {
+        ...route(x), title: x.title, amount: x.amount, when: x.when, why: x.why, sure: x.sure, unsure: !x.sure,
+        whyColor: x.sure ? c.t3 : c.review,
+        open: () => this.setState({ view: id, toast: null, bank: null }),
+        dismiss: () => end(id, 'Self transfer · not spending'),
+        remove: () => end(id, 'Deleted from inbox')
+      };
+    });
+    const view = s.view;
+    const id = P[view] ? view : 'name';
+    const x = P[id];
+    // The SMS does not say where it went, so the sheet asks. S12 lists the
+    // saved bank accounts, never the one it was sent from; S13 lists the
+    // saved credit cards. Nothing else is offered, and nothing is picked.
+    const bill = view === 'bill';
+    const ask = view === 'name' || bill;
+    const A = bill
+      ? [['Kiwi', 'YES BANK ••4417', '#1D4ED8'], ['Amazon Pay', 'ICICI Bank ••7781', '#9A3412'], ['Swiggy', 'HDFC Bank ••2290', '#1E3A8A'], ['RBL card', 'RBL Bank ••5512', '#7C2D12'], ['SBI card', 'SBI Card ••3306', '#155E75']]
+      : [['Primary', 'Federal Bank ••2210', '#A16207'], ['Savings', 'HDFC Bank ••8124', '#1E3A8A'], ['Salary', 'ICICI Bank ••5530', '#9A3412']];
+    const got = ask ? A.find((b) => b[0] === s.bank) : null;
+    const choices = A.map((b) => ({
+      name: b[0], sub: b[1], color: b[2],
+      on: s.bank === b[0] ? 'true' : 'false', line: s.bank === b[0] ? c.t1 : c.line,
+      pick: () => this.setState({ bank: b[0] })
+    }));
+    const to = ask ? { toName: got ? got[0] : bill ? 'Which card?' : 'Which bank?', toColor: got ? got[2] : 'transparent', toBank: !!got, toPerson: false } : {};
+    const off = ask && !got;
+    const p = {
+      ...route(x), ...to, ask, canLend: view === 'name', plainNo: view !== 'name',
+      question: bill ? 'Which card did you pay?' : 'Which of your banks got it?',
+      yesLabel: bill ? 'Yes, a card bill' : 'Yes, a self transfer', toAsk: off, yesOff: off ? 'true' : 'false',
+      yesOpacity: off ? '0.4' : '1',
+      // It stays in the inbox, marked as lent (S14), until Lending (Phase 4).
+      lent: () => this.setState({ view: 'lent', toast: 'Lent · not spending', last: null, bank: null }),
+      title: x.title, amount: x.amount, when: x.when, note: x.note, noteBg: x.sure ? c.s2 : c.reviewT,
+      said: x.said.map((m) => ({ text: m[0], when: m[1] })),
+      yes: () => { if (!off) end(id, bill ? 'Card bill · not spending' : 'Self transfer · not spending'); },
+      no: () => end(id, 'Kept as a payment')
+    };
+    const isPair = !!P[view];
+    // This week, Monday to Sunday, with today in the logo's blue. No day can
+    // be tapped.
+    const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+      const on = i === 5;
+      return { day, n: String(9 + i), bg: on ? '#3B5BDB' : 'transparent', fg: on ? '#FFFFFF' : c.t2, small: on ? '#FFFFFF' : c.t3 };
+    });
+    return {
+      c, week, rows, p, choices, count: String(rows.length),
+      isToday: view === 'today', isInbox: view !== 'today' && view !== 'lent', isLent: view === 'lent',
+      deleteLent: () => this.setState({ view: 'list', toast: 'Deleted from inbox', last: null }),
+      notLent: () => this.setState({ view: 'list', toast: 'Not lent · check it again', last: null }),
+      isPair, isIgnore: view === 'ignore', sheet: isPair || view === 'ignore',
+      openToday: () => this.setState({ view: 'name', toast: null, bank: null }),
+      close: () => this.setState({ view: 'list' }),
+      ignore: () => this.setState({ view: 'list', toast: 'Ignored 3 · not payments', last: null }),
+      hasToast: !!s.toast, toast: s.toast || '',
+      undo: () => {
+        const g = { ...gone };
+        if (s.last) delete g[s.last];
+        this.setState({ gone: g, toast: null, last: null });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

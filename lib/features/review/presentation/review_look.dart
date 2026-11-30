@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/capture_inbox/capture_types.dart';
+import '../../../core/capture_inbox/own_name.dart';
 import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
@@ -81,6 +82,63 @@ String itemTitle(InboxItem item) => switch (item.kind) {
 /// "14 Nov", as rows show the day.
 String shortDay(DateTime at) => '${at.day} ${_months[at.month - 1]}';
 
+/// "14 Nov, 10:39 am".
+String shortDayTime(DateTime at) {
+  final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
+  return '${shortDay(at)}, $hour:${at.minute.toString().padLeft(2, '0')} ${at.hour < 12 ? 'am' : 'pm'}';
+}
+
+/// What a pair is (mockup S7); a question when only the amount matches.
+String pairTitle(InboxPair pair) => switch ((pair.kind, pair.isSure)) {
+  (PairKind.cardBill, true) => 'Card bill paid',
+  (PairKind.cardBill, false) => 'Card bill?',
+  (PairKind.transfer, true) => 'Self transfer',
+  (PairKind.transfer, false) => 'Self transfer?',
+};
+
+/// The heading over self transfers; card bills sit with them.
+String pairsTitle(List<InboxPair> pairs) {
+  final bills = pairs.where((pair) => pair.kind == PairKind.cardBill).length;
+  if (bills == 0) return 'Self transfer';
+  return bills == pairs.length ? 'Card bill' : 'Self transfer and card bill';
+}
+
+/// Why Loopd thinks so, in a few words.
+String pairWhy(InboxPair pair) {
+  switch (pair.evidence) {
+    case PairEvidence.sameReference:
+      return 'Same reference number';
+    case PairEvidence.bothSides:
+      return 'Bank and card messages match';
+    case PairEvidence.bankSays:
+      return 'The SMS doesn’t say which card';
+    case PairEvidence.yourName:
+      // With one message, the route already says how much of the name matches.
+      return pair.into == null ? 'Is this you?' : 'Your name and the amount match';
+    case PairEvidence.sameAmount:
+      final into = pair.into!;
+      DateTime day(InboxItem item) => DateTime.utc(item.receivedAt.year, item.receivedAt.month, item.receivedAt.day);
+      final days = day(pair.out).difference(day(into)).inDays.abs();
+      return 'Same amount, ${switch (days) {
+        0 => 'same day',
+        1 => '1 day apart',
+        _ => '$days days apart',
+      }}';
+  }
+}
+
+/// What the owner needs to know before they answer.
+String pairNote(InboxPair pair) => switch ((pair.evidence, pair.kind)) {
+  (PairEvidence.yourName, _) =>
+    'The name in the SMS matches ${pair.nameMatch == NameMatch.full ? 'yours' : 'part of yours'}. Someone else can '
+        'have the same name, so please check.',
+  (PairEvidence.sameAmount, PairKind.cardBill) => 'The amount matches. Is this a card bill, or a payment?',
+  (PairEvidence.sameAmount, PairKind.transfer) =>
+    'Both accounts are yours and the amount matches. Is this a self transfer, or a payment?',
+  (_, PairKind.cardBill) => 'A card bill is not spending. The purchases were counted when you made them.',
+  (_, PairKind.transfer) => 'Both accounts are yours, so this is not spending.',
+};
+
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// "November", for the import's first choice (owner, 29 Nov 2026: the
@@ -107,6 +165,7 @@ String itemLine(InboxItem item, {LedgerAccount? account, String? categoryName}) 
   final reasons = item.reasons;
   if (item.state == InboxState.needsLook) {
     return switch (reasons.first) {
+      LookReason.maybeTransfer => 'A payment, or a self transfer?',
       LookReason.toPerson => 'Sent to a person · loan or expense?',
       LookReason.unknownMethod => 'UPI or card? The SMS doesn’t say',
       LookReason.unknownAccount =>

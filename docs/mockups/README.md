@@ -15,7 +15,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 1 · Start and lock | Logo, 10o, 10m, 10n-b, 10n (not chosen) |
 | 2 · Today and capture | 1, S11, 12 |
 | 3 · SMS setup | S1, S2, S3, S4b, S4a (not chosen) |
-| 4 · Review Inbox | 2, 2b, S5, S6, S10 |
+| 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
 | 7 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
@@ -87,6 +87,9 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S11 | Today: Self transfer? and the greeting | 3, 5 | Review opens S12 |
 | S12 | Self transfer? The SMS has your name | 5 | Pick the bank that got it, then Yes, a self transfer; or No, a payment; or No, I lent it |
 | S13 | Card bill? The SMS does not say which card | 5 | Pick the card, then Yes, a card bill; or No, it’s a payment |
+| S15 | Paste a bank message (sheet) | 5 | Paste, edit or Clear; Tweaks has all five modes |
+| S16 | Paste a bank message: payment found | 5 | Add to Review Inbox; editing the text reads it again |
+| S17 | Paste a bank message: no payment found | 5 | Clear, or Add expense myself |
 | S14 | Review Inbox, Lent | 5 | Delete, or Not lent (asks again); Undo |
 | N1 | Notification: a shop is remembered | 5 | |
 | N2 | Notification: something to answer | 5 | |
@@ -272,6 +275,19 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 15: paste or share a bank message (30 Nov 2026)
+
+**Approved by the owner on 30 Nov 2026. Not built yet.** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
+
+- **One sheet, five modes:** empty (S15), payment found (S16) and no payment found (S17). **Unclear** and **already in Loopd** are in its Tweaks (`step`).
+- **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in. If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.
+- **The clipboard** is read only when Paste is tapped. The text is read as soon as it is in the box, so there is no Read button.
+- **Payment found:** it shows the shop, amount, date, and the account or card. **Add to Review Inbox** puts it there, like a payment from SMS. It is not spending until the owner confirms it there. Nothing is added by pasting or sharing alone.
+- **Unclear:** orange, with a dashed "?", and the question is answered in Review. Pasted text has no sender ID, so the bank comes from the text. If it can't be matched to a saved account or card, Review asks. It is never guessed.
+- **Already in Loopd:** the same message is not added twice, whether it came by SMS or was pasted before.
+- **No payment found:** OTPs, offers, reminders and failed payments are skipped, as for SMS. Nothing is added, and the text is not kept. **Add expense myself** opens Add expense. It was "Type it in", which the owner found unclear.
+- One message at a time. A message's text is kept only while its item waits in the Review Inbox, as for SMS.
 
 ## Review round 13: payment notifications (30 Nov 2026)
 

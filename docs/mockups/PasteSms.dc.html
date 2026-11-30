@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paste a bank message</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<div aria-hidden="true" style="padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 34px; font-weight: 800">Today</span>
+<span style="height: 160px; border-radius: 24px; background: {{c.s1}}"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+
+<section aria-label="Paste a bank message" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 64px); box-sizing: border-box; overflow-y: auto; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 32px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.handle}}"></span>
+
+<div style="display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Paste a bank message</h1>
+<a href="Capture.dc.html" aria-label="Close" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+
+<div style="display: flex; flex-shrink: 0; flex-direction: column; gap: 6px; padding: 14px 14px 8px; border-radius: 22px; background: {{c.s2}}; border: 1.5px solid {{boxLine}}">
+<textarea aria-label="The bank message" value="{{text}}" onChange="{{setText}}" rows="{{rows}}" placeholder="Paste one whole message here" style="width: 100%; box-sizing: border-box; border: 0; outline: none; resize: none; padding: 0; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.5"></textarea>
+<div style="display: flex; justify-content: flex-end">
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{paste}}" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: {{c.btn}}; color: {{c.btnT}}; font-family: inherit; font-size: 14px; font-weight: 700">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3"></path></svg>Paste</button>
+</sc-if>
+<sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{clear}}" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 0; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 14px; font-weight: 700">Clear</button>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">You can also share a message’s text to Loopd from another app. It opens here, already filled in.</p>
+<div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{c.blueT}}; font-size: 12px; font-weight: 500; line-height: 1.5">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.blue}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"></path></svg>
+<span>Read on this phone only. Loopd looks at what you copied only when you tap Paste.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{hasCard}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-shrink: 0; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; border: {{cardLine}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 21px; background: {{avatarBg}}; color: {{avatarFg}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800">{{initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700">{{shop}}</span>
+<span style="font-size: 12px; color: {{c.t3}}">From your message · {{when}}</span>
+</span>
+</div>
+<p style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.8px">{{amount}}</p>
+<sc-if value="{{isFound}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: {{c.s2}}">
+<span aria-hidden="true" style="position: relative; width: 46px; height: 30px; flex-shrink: 0; border-radius: 6px; background: #1D4ED8">
+<span style="position: absolute; left: 6px; top: 7px; width: 10px; height: 8px; border-radius: 2px; background: #FCD34D"></span>
+<span style="position: absolute; right: 5px; bottom: 3px; font-size: 8px; font-weight: 700; color: #FFFFFF; font-family: 'JetBrains Mono', monospace">4417</span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">Kiwi · YES BANK</span>
+<span style="font-size: 12px; color: {{c.t3}}">Credit card ••4417 · paid by UPI QR</span>
+</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.cardT}}; color: {{c.card}}; font-size: 12px; font-weight: 800">CC</span>
+</div>
+</sc-if>
+<sc-if value="{{isUnclear}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; border: 1.5px dashed {{c.line}}">
+<span aria-hidden="true" style="width: 46px; height: 30px; flex-shrink: 0; border-radius: 6px; border: 1.5px dashed {{c.t3}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{c.t3}}; font-size: 14px; font-weight: 800">?</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">UPI or card?</span>
+<span style="font-size: 12px; color: {{c.review}}">The message doesn’t say. You choose in Review.</span>
+</span>
+</div>
+</sc-if>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">Nothing is saved as spending yet. It waits in the Review Inbox, like a payment from SMS.</p>
+<a href="Review.dc.html" style="height: 56px; flex-shrink: 0; border-radius: 28px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; text-decoration: none">Add to Review Inbox</a>
+</sc-if>
+
+<sc-if value="{{isAlready}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 22px; border: 1px solid {{c.line}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{c.s2}}; color: {{c.t2}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"></path></svg>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">Already in Loopd</span>
+<span style="font-size: 13px; line-height: 1.5; color: {{c.t2}}">Loopd has read this message before, so it isn’t added again.</span>
+</span>
+</div>
+<a href="Main.dc.html" style="height: 52px; flex-shrink: 0; border-radius: 26px; border: 1.5px solid {{c.line}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; text-decoration: none">Done</a>
+</sc-if>
+
+<sc-if value="{{isNone}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 22px; border: 1px solid {{c.line}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{c.s2}}; color: {{c.t2}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 700">No payment found</span>
+<span style="font-size: 13px; line-height: 1.5; color: {{c.t2}}">OTPs, offers, reminders and failed payments are skipped. Nothing was added, and the text isn’t kept.</span>
+</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">If it was a payment, paste the whole message or add the expense yourself.</p>
+<a href="AddExpense.dc.html" style="height: 52px; flex-shrink: 0; border-radius: 26px; border: 1.5px solid {{c.line}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; text-decoration: none">Add expense myself</a>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"step":{"editor":"enum","options":["empty","found","unclear","already","none"],"default":"empty"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { text: null, from: null };
+  }
+  // Made-up messages, one for each mode.
+  samples() {
+    return {
+      empty: '',
+      found: 'INR 175.00 spent on YES BANK Card X4417 @UPI_CHAI KINGS 14-11-2026 10:39:21 am. Avl Lmt INR 1,23,456.00',
+      unclear: 'Rs 899.00 paid to LAKE BOOKS on 12-11-26. Ref 112233445566',
+      already: 'Rs 62.00 debited from your A/c XX2210 to VPA malabarcorn@okaxis on 13-11-2026 10:29. - Federal Bank',
+      none: '482913 is your OTP for a payment of Rs 499.00. Do not share it with anyone.'
+    };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',card:'#6D28D9',cardT:'#EFE7FD',blue:'#3B5BDB',blueT:'#E3E9FC',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',handle:'#C3C8D2',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',blue:'#7C9BFF',blueT:'#262F47',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',handle:'#4A5163',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const samples = this.samples();
+    const step = this.props.step ?? 'empty';
+    const s = this.state || {};
+    // What is typed here lasts until another mode is picked in Tweaks.
+    const text = s.from === step && s.text !== null ? s.text : samples[step];
+    const set = (value) => this.setState({ text: value, from: step });
+    const trimmed = text.trim();
+    const mode = !trimmed ? 'empty' : (['found', 'unclear', 'already'].find((k) => samples[k] === trimmed) || 'none');
+    const unclear = mode === 'unclear';
+    return {
+      c, text,
+      rows: mode === 'empty' ? 5 : 4,
+      setText: (e) => set(e.target.value),
+      paste: () => set(samples.found),
+      clear: () => set(''),
+      boxLine: unclear ? c.review : (mode === 'found' ? c.money : c.line),
+      isEmpty: mode === 'empty', hasText: mode !== 'empty',
+      hasCard: mode === 'found' || unclear,
+      isFound: mode === 'found', isUnclear: unclear,
+      isAlready: mode === 'already', isNone: mode === 'none',
+      cardLine: unclear ? '1.5px solid ' + c.review : '1px solid ' + c.line,
+      avatarBg: unclear ? c.reviewT : '#60A5FA',
+      avatarFg: unclear ? c.review : '#0D0F14',
+      initial: unclear ? 'L' : 'C',
+      shop: unclear ? 'Lake Books' : 'Chai Kings',
+      when: unclear ? '12 Nov' : '14 Nov, 10:39 am',
+      amount: unclear ? '₹899.00' : '₹175.00'
+    };
+  }
+}
+</script>
+</body>
+</html>

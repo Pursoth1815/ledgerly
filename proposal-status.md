@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-11-28. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is built and merged** (parts 1 to 8, PRs #29 to #41, docs #39) and waits for the owner's approval. **Phase 3, SMS capture and Review Inbox, starts after that approval.**
+As of 2026-11-30. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is in progress**; see "Phase 3 progress" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -89,3 +89,41 @@ Phase 1 was finished on 17 Nov 2026 (PRs #26, #27, #28). Phase 2 is built in sev
 
 Parts 1 to 7 were merged by 21 Nov 2026 (PRs #29 to #38). Before Phase 2 closes, an eighth part builds what is left, to the approved mockups (owner, 23 Nov 2026): Today's Spending and Backup cards; the Accounts and cards wallet with bill due dates; adding and editing refunds; and removing Cash in hand and Update cash. Part 8 was merged on 24 Nov 2026 (PRs #40 and #41), with the closing docs in #39.
 
+The fixes found while closing Phase 2 were merged as #42 and #43, and the owner approved Phase 2 on 28 Nov 2026.
+
+## Phase 3 progress (30 Nov 2026)
+
+**Merged**
+
+| PR | What |
+| --- | --- |
+| #44 | SMS setup, the first import, the SMS parser, and the Review Inbox by bank and by shop |
+| #45 | Self transfers and card bills, Lent, "Not a payment", the owner's name, the logo, and Today's header |
+| #46, #47 | The mockup canvas arranged by feature; CI gets the SMS parser's packages and runs its tests |
+| #48 | Payment notifications, and what a shop's category remembers |
+| #49 | Opening and unlocking Loopd clears its payment notifications; refunds that have already happened are read as money in; the lock screen is explained only after Allow is tapped in Loopd |
+
+**Left in Phase 3, in this order**
+
+1. **SMS formats** (`fix/sms-formats`, not started). Every fixture uses made-up names, numbers and amounts.
+   - First: a card bill "paid via Kiwi" must never be spending, for any bank, and several messages about one bill show as one.
+   - Money in with no sender's name shows "Unknown" (owner). Where the SMS names the sender, show that name.
+   - Read the card digits the parser misses, and a shop written after a code such as `RSP*`.
+   - Leave APY out completely (owner).
+   - *Suggested, not confirmed by the owner:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
+2. **Paste or share a bank message** into Loopd. Design it on the canvas first.
+3. **The 95% check** on the owner's real inbox, on their phone, sharing only totals. The messages the owner sent are a sample and can't prove it. A tool to export scrambled messages is not needed for the formats already sent; the check itself still has to be designed.
+4. **The owner's approval** to close Phase 3. Lending (Phase 4) is next.
+
+**Not decided by the owner**
+
+- Whether to try closing Loopd's own process after it leaves the screen, so that HiOS does not freeze it and make notifications late (ADR 0007). It is not built. It could lose a half-typed form, make App lock ask every time, or stop a backup. The suggestion is a separate branch that closes it only when SMS detection is on, nothing is open or running, and App lock is off or set to Now.
+- Whether to remove the eight old images in `test/app/shell/failures/`.
+- Whether to have a list of ignored messages, and whether to remove the Loopd Spikes icon.
+
+**Known problems**
+
+- Items already in the inbox or Money keep their old reading after a parser fix, so wrong entries are removed by hand.
+- HiOS can make notifications late.
+- The tab bar is 16 px too wide on a 320 px screen with 1.5x text.
+- Why a refund was announced together with a later payment on 30 Nov 2026 is likely, but not proven (ADR 0007).

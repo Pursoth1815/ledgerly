@@ -261,6 +261,53 @@ void main() {
     expect(read('card_bill_received').method, SmsMethod.card);
   });
 
+  group('a card bill paid through an app such as Kiwi', () {
+    ParsedSms? parse(String body, {String from = 'AX-KIWIAP-S'}) =>
+        parseSms(address: from, body: body, receivedAt: nov);
+
+    test('is a card bill on the card, for any bank and any sender', () {
+      for (final bank in ['YES Bank', 'RBL Bank', 'HDFC Bank', 'SBI', 'Some New Bank']) {
+        for (final from in ['AX-KIWIAP-S', 'AX-YESBNK-S']) {
+          final s = parse(
+            'Your $bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been successfully paid via Kiwi.',
+            from: from,
+          )!;
+          expect(s.kind, SmsKind.cardPayment, reason: bank);
+          expect(s.method, SmsMethod.card, reason: bank);
+          expect(s.channel, billAppChannel, reason: bank);
+          expect(s.cardBank, bank);
+          expect(s.last4, '4417', reason: bank);
+          expect(s.amountPaise, 845000, reason: bank);
+          expect(s.payee, isNull, reason: bank);
+        }
+      }
+    });
+
+    test('paid through UPI in the app, it is still not a purchase by UPI QR', () {
+      final s = parse('Your YES Bank Credit Card XXXX-4417 bill of Rs. 512.5 has been paid via Kiwi UPI.')!;
+      expect((s.kind, s.channel, s.amountPaise), (SmsKind.cardPayment, billAppChannel, 51250));
+    });
+
+    test('a bank that says which account paid is the bank’s own message', () {
+      final s = parse(
+        'Your YES Bank Credit Card bill of Rs. 8450.00 has been paid from A/c XX2210 on 10-11-2026.',
+        from: 'AD-FEDBNK-S',
+      )!;
+      expect((s.kind, s.method, s.last4), (SmsKind.cardPayment, SmsMethod.upi, '2210'));
+      expect(s.channel, isNull);
+      expect(s.cardBank, isNull);
+    });
+
+    test('a purchase on the card, and the card’s own message, are not marked', () {
+      expect(read('yes_card_upi_qr').cardBank, isNull);
+      expect(read('card_bill_received').channel, isNull);
+      expect(
+        parse('INR 75.00 spent on YES Bank Credit Card XXXX-4417 at KIWI FRUITS.', from: 'AX-YESBNK-S')!.kind,
+        SmsKind.spend,
+      );
+    });
+  });
+
   group('messages like this', () {
     bool alike(String a, String b, {String from = 'HDFCBK', String other = 'HDFCBK'}) =>
         smsPatternIdentity(from, a) == smsPatternIdentity(other, b);

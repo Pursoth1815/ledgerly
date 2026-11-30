@@ -30,6 +30,10 @@ enum SmsMethod {
   unknown,
 }
 
+/// The [ParsedSms.channel] of a card bill told by the app that paid it, such
+/// as Kiwi. It is about the card, like the card's own "payment received".
+const billAppChannel = 'bill_app';
+
 /// The details read from one transaction SMS. Amounts are in paise.
 class ParsedSms {
   const ParsedSms({
@@ -40,6 +44,7 @@ class ParsedSms {
     required this.occurredAt,
     required this.dateFromMessage,
     this.channel,
+    this.cardBank,
     this.last4,
     this.payee,
     this.toPerson = false,
@@ -54,8 +59,13 @@ class ParsedSms {
 
   /// `upi_qr` for a credit card paid by scanning a UPI code; `debit_card`,
   /// `auto_debit` or `net_banking` for a bank account paid that way (all
-  /// counted as UPI); otherwise null.
+  /// counted as UPI); [billAppChannel] for a card bill told by the app that
+  /// paid it; otherwise null.
   final String? channel;
+
+  /// The card's bank as the text names it, such as "YES Bank". Only for
+  /// [billAppChannel], because the app may send it and not the bank.
+  final String? cardBank;
 
   /// The last four digits of the account or card, when the message has them.
   final String? last4;

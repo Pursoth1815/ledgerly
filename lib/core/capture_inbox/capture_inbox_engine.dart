@@ -11,6 +11,7 @@ import '../ledger/ledger_defaults.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import '../settings/profile_name_setting.dart';
+import 'bill_copies.dart';
 import 'capture_dao.dart';
 import 'capture_types.dart';
 import 'pairing.dart';
@@ -67,8 +68,13 @@ class CaptureInboxEngine {
     if (parsed == null) return skipped;
     final identity = smsIdentity(parsed.senderCode, message.body);
     if (await _dao.hasIdentity(identity)) return skipped;
+    // The bank it is about: an app that paid a card bill names the card's.
+    final cardBank = parsed.cardBank;
+    final sender = (cardBank == null ? null : bankCalled(cardBank)?.code) ?? parsed.senderCode;
     // "Not a payment · ignore messages like this".
-    if (await _dao.isIgnored(smsPatternIdentity(parsed.senderCode, message.body))) return skipped;
+    for (final from in {sender, parsed.senderCode}) {
+      if (await _dao.isIgnored(smsPatternIdentity(from, message.body))) return skipped;
+    }
 
     final kind = switch (parsed.kind) {
       SmsKind.spend => InboxKind.spend,
@@ -76,11 +82,11 @@ class CaptureInboxEngine {
       SmsKind.atm => InboxKind.atm,
       SmsKind.cardPayment => InboxKind.cardPayment,
     };
-    final account = _match(parsed.senderCode, parsed.last4, parsed.method, accounts);
+    final account = _match(sender, parsed.last4, parsed.method, accounts);
     final method = _methodOf(parsed, account);
     final reference = parsed.reference;
     if (reference != null &&
-        await _dao.hasReference(parsed.senderCode, reference, parsed.amountPaise, kind: kind.db, method: method?.db)) {
+        await _dao.hasReference(sender, reference, parsed.amountPaise, kind: kind.db, method: method?.db)) {
       return skipped;
     }
     final merchantKey = _merchantKey(parsed.payee);
@@ -110,7 +116,7 @@ class CaptureInboxEngine {
           id: id,
           identity: identity,
           source: 'sms',
-          senderCode: Value(parsed.senderCode),
+          senderCode: Value(sender),
           // Evidence needs only the details, not the text.
           body: Value(status == 'pending' ? message.body : null),
           receivedAt: message.receivedAt.toUtc().millisecondsSinceEpoch,
@@ -137,6 +143,8 @@ class CaptureInboxEngine {
         await _dao.addSource(id, evidenceFor, 'evidence', now);
         return const IngestReport(read: 1, matched: 1);
       }
+      // Its card bill was answered already: it is not asked about again.
+      if (kind == InboxKind.cardPayment && (await _closeLateCopies()).contains(id)) return skipped;
       return const IngestReport(read: 1, added: 1);
     });
   }
@@ -203,8 +211,80 @@ class CaptureInboxEngine {
       changed++;
     }
     if (changed > 0) _log.info('rematched changed=$changed');
+    // A card saved just now can show that two messages are one bill.
+    await _closeLateCopies();
     return changed;
   });
+
+  // --- Card bills told twice -----------------------------------------------
+
+  /// The second messages about one card bill, each with the first one's id
+  /// (see [billCopies]). Worked out each time, like pairs.
+  Future<Map<String, String>> _billCopies([List<InboxItem>? items]) async {
+    final waiting = (items ?? await pending()).where(isCardSideBill).toList();
+    if (waiting.isEmpty) return const {};
+    final answered = await _dao.answeredCardBills();
+    final ids = {for (final item in waiting) item.id, for (final row in answered) row.id};
+    // Joined to another message already: a bill has one copy at most.
+    final joined = {
+      for (final row in answered)
+        if (ids.contains(row.settledWith)) ...[row.id, row.settledWith],
+    };
+    return billCopies(
+      [
+        for (final item in waiting)
+          if (!joined.contains(item.id)) item,
+      ],
+      answered: [
+        for (final row in answered)
+          if (!joined.contains(row.id)) _item(row),
+      ],
+    );
+  }
+
+  /// Closes [id] as the copy of card bill [first], so it never waits or
+  /// counts as money that arrived. Its text goes too.
+  Future<void> _closeCopy(String id, String first, {String status = 'dismissed'}) => _dao.updateDraft(
+    id,
+    CaptureDraftsCompanion(
+      status: Value(status),
+      body: const Value(null),
+      settledWith: Value(first),
+      updatedAt: Value(_now),
+    ),
+  );
+
+  /// Closes the waiting copy of [row], when it is a card bill being answered.
+  Future<void> _closeCopyOf(CaptureDraft row, {String status = 'dismissed'}) async {
+    if (!isCardSideBill(_item(row))) return;
+    for (final MapEntry(key: copy, value: first) in (await _billCopies()).entries) {
+      if (first == row.id) await _closeCopy(copy, first, status: status);
+    }
+  }
+
+  /// Closes the copies whose card bill was answered before they came.
+  /// Returns their ids.
+  Future<Set<String>> _closeLateCopies() async {
+    final copies = await _billCopies();
+    final closed = <String>{};
+    for (final MapEntry(key: copy, value: first) in copies.entries) {
+      if ((await _dao.getDraft(first))?.status == 'pending') continue;
+      await _closeCopy(copy, first);
+      closed.add(copy);
+    }
+    return closed;
+  }
+
+  /// Undo for [row]: the copy closed with its card bill waits again too.
+  Future<void> _reopenCopyOf(CaptureDraft row) async {
+    if (!isCardSideBill(_item(row))) return;
+    for (final copy in await _dao.copiesOf(row.id)) {
+      await _dao.updateDraft(
+        copy.id,
+        CaptureDraftsCompanion(status: const Value('pending'), settledWith: const Value(null), updatedAt: Value(_now)),
+      );
+    }
+  }
 
   /// The payment method to save: a card is Credit Card; a bank account is
   /// UPI, or the bank-only method the message names. Unknown until the
@@ -242,15 +322,24 @@ class CaptureInboxEngine {
   /// shown as one card each.
   Stream<InboxView> watchView() => _dao.watchInboxChanges().asyncMap((_) => view());
 
-  /// The same, read once.
-  Future<InboxView> view() async => pairUp(
-    await pending(),
-    ownName: await ProfileNameStore(_db).load(),
-    dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
-    split: await _dao.allSplitPairs(),
-  );
+  /// The same, read once. A second message about one card bill is left out:
+  /// it goes wherever the first one goes.
+  Future<InboxView> view() async {
+    final waiting = await pending();
+    final copies = await _billCopies(waiting);
+    return pairUp(
+      [
+        for (final item in waiting)
+          if (!copies.containsKey(item.id)) item,
+      ],
+      ownName: await ProfileNameStore(_db).load(),
+      dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
+      split: await _dao.allSplitPairs(),
+    );
+  }
 
-  /// Every waiting message, newest first, both halves of a pair included.
+  /// Every waiting message, newest first, with both halves of a pair and
+  /// second messages about one card bill.
   Future<List<InboxItem>> pending() async => [for (final row in await _dao.pending()) _item(row)];
 
   /// The ids of what was detected after [since] and still waits, and the
@@ -304,6 +393,7 @@ class CaptureInboxEngine {
 
   Future<String> _save(CaptureDraft row, InboxExpense details, {required bool chosen}) async {
     final id = row.id;
+    await _closeCopyOf(row);
     await _ledger.recordExpense(
       id: row.transactionId,
       amountPaise: details.amountPaise,
@@ -390,6 +480,7 @@ class CaptureInboxEngine {
     if (row.status != 'confirmed') throw const InboxException(InboxFailure.alreadyHandled);
     await _ledger.delete(row.transactionId);
     await _dao.removeSource(id);
+    await _reopenCopyOf(row);
     await _dao.updateDraft(
       id,
       CaptureDraftsCompanion(status: const Value('pending'), transactionId: Value(_newId()), updatedAt: Value(_now)),
@@ -404,7 +495,7 @@ class CaptureInboxEngine {
   Future<void> deleteItem(String id) => _close(id, 'deleted');
 
   Future<void> _close(String id, String status) => _db.transaction(() async {
-    await _pending(id);
+    await _closeCopyOf(await _pending(id), status: status);
     await _dao.updateDraft(
       id,
       CaptureDraftsCompanion(status: Value(status), body: const Value(null), updatedAt: Value(_now)),
@@ -415,6 +506,7 @@ class CaptureInboxEngine {
   Future<void> restore(String id) => _db.transaction(() async {
     final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
     if (row.status != 'dismissed' && row.status != 'deleted') throw const InboxException(InboxFailure.alreadyHandled);
+    await _reopenCopyOf(row);
     await _dao.updateDraft(
       id,
       CaptureDraftsCompanion(status: const Value('pending'), settledWith: const Value(null), updatedAt: Value(_now)),
@@ -525,11 +617,14 @@ class CaptureInboxEngine {
     return sender == null || body == null ? null : smsPatternIdentity(sender, body);
   }
 
-  Future<List<CaptureDraft>> _alike(String pattern) async => [
-    for (final row in await _dao.pending())
-      // What the owner said they lent is kept.
-      if (row.lentAt == null && _patternOf(row) == pattern) row,
-  ];
+  Future<List<CaptureDraft>> _alike(String pattern) async {
+    final copies = await _billCopies();
+    return [
+      for (final row in await _dao.pending())
+        // What the owner said they lent is kept. A copy goes with its bill.
+        if (row.lentAt == null && !copies.containsKey(row.id) && _patternOf(row) == pattern) row,
+    ];
+  }
 
   Future<CaptureDraft> _pending(String id) async {
     final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
@@ -554,7 +649,9 @@ class CaptureInboxEngine {
     transactionId: row.transactionId,
     senderCode: row.senderCode,
     method: row.method == null ? null : PaymentMethod.fromDb(row.method!),
-    channel: row.channel,
+    // Only how an expense was paid may reach the ledger.
+    channel: row.channel == billAppChannel ? null : row.channel,
+    isFromBillApp: row.channel == billAppChannel,
     last4: row.last4,
     payee: row.payee,
     toPerson: row.toPerson,

@@ -66,6 +66,15 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **A bill with one message** (owner, 30 Nov 2026): a `card_payment` from a bank, with no card message to pair it with, is a pair with no arriving half (`bankSays`). Like a match by name, it is never sure. The sheet asks which saved bank or card got the money. The answer is not stored, because nothing uses it later. The sheet follows the live view, because adding an account from it can complete the pair.
 - **Lent** (schema v13, owner, 30 Nov 2026): `capture_drafts.lent_at` marks a pending item the owner said they lent. `pairUp()` keeps these apart (`InboxView.lent`). They are never counted or paired, and "ignore messages like this" skips them. The engine refuses to confirm one, even with corrections. They write nothing to the ledger, and Phase 4 will take them over. Their text is kept while they wait, like any pending item.
 
+## Card bills paid through an app (30 Nov 2026)
+
+- **What was wrong:** "Your YES Bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been successfully paid via Kiwi" (made-up details) was read as a card purchase. It is now a `card_payment` told from the card's side, like the card's "payment received". If the message names a bank account, it is the bank's own message instead.
+- **Which card:** the app may be the sender, and its sender ID is not known. When the text names a listed bank, the draft is stored with that bank's sender code, so matching, `rematch()` and the bank groups work as usual. Otherwise it keeps the real sender. The identity hash always uses the real sender, so messages kept before are still recognised.
+- **The mark** is the draft's `channel`, `bill_app`, so the schema did not change. It stays in the inbox: `InboxItem` shows it as `isFromBillApp` and gives no channel, so a bill corrected into an expense never takes it to the ledger.
+- **Told twice:** `billCopies()` (`core/capture_inbox/bill_copies.dart`) joins one app message and one card message for the same card and amount, received within the pair window. Before the card is saved, the bank and all four digits must match. Two of the same sort are two bills, and if more than one could match, none are joined. The message that came first is shown. If one was already dismissed or saved, it counts as the first. Pairs are worked out after this, so the bank's debit finds one other half, not two.
+- **Answered together:** joining is worked out each time, like pairs. When the first message is dismissed, deleted or saved, the copy is closed, its text is removed, and its `settled_with` is set to the first one's id. Undo brings both back. A copy that comes after the answer is closed as it is read, or at the next `rematch()`, and is never announced. A copy never counts as an arrival.
+- **Limits:** items read before this fix keep their old reading. If both messages were answered separately before their card was saved, they are not joined later.
+
 ## Payment notifications (30 Nov 2026)
 
 - **What one says** is worked out from the inbox each time (`payment_notices.dart`), never stored. Its `version` is a hash of its words and of what its buttons would act on.

@@ -105,10 +105,10 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
 
 **Left in Phase 3, in this order**
 
-1. **SMS formats** (`fix/sms-formats`, not started). Every fixture uses made-up names, numbers and amounts.
-   - First: a card bill "paid via Kiwi" must never be spending, for any bank, and several messages about one bill show as one.
+1. **SMS formats** (`fix/sms-formats`, started 30 Nov 2026). Every fixture uses made-up names, numbers and amounts.
+   - **Built, waiting for the owner's test:** a card bill "paid via Kiwi" is never spending, for any bank, and matching messages about one bill show as one (ADR 0007). Card digits written `XXXX-####` are read.
    - Money in with no sender's name shows "Unknown" (owner). Where the SMS names the sender, show that name.
-   - Read the card digits the parser misses, and a shop written after a code such as `RSP*`.
+   - Read the other card digits the parser misses, and a shop written after a code such as `RSP*`.
    - Leave APY out completely (owner).
    - *Suggested, not confirmed by the owner:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
 2. **Paste or share a bank message** into Loopd. Design it on the canvas first.

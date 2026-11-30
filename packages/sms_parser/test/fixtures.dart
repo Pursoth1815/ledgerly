@@ -92,6 +92,13 @@ final fixtures = <Fixture>[
     'Payment of INR 8,450.00 has been received on your YES BANK Credit Card X4417 on 10-11-2026. Thank you.',
     nov,
   ),
+  // The app that paid the bill says so too; its sender ID is made up.
+  Fixture(
+    'card_bill_from_app',
+    'AX-KIWIAP-S',
+    'Your YES Bank Credit Card XXXX-4417 bill of Rs. 8450.0 has been successfully paid via Kiwi.',
+    nov,
+  ),
   Fixture(
     'debit_card_swipe',
     'AD-HDFCBK-S',

@@ -1879,3 +1879,42 @@ interface NoticeApi {
     }
   }
 }
+/**
+ * Text shared to Loopd from another app, such as a forwarded bank message.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ShareApi {
+  /**
+   * The text shared last. Null when there is none, and once it has been
+   * read. It is kept in memory only.
+   */
+  fun takeText(): String?
+
+  companion object {
+    /** The codec used by ShareApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `ShareApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ShareApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.takeText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeText())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}

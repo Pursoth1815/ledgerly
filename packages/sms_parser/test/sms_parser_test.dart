@@ -404,6 +404,33 @@ void main() {
     expect((s.kind, s.payee), (SmsKind.spend, 'APY STORES'));
   });
 
+  group('a pasted message', () {
+    test('is read like an SMS, with no sender', () {
+      for (final f in fixtures) {
+        final sms = parseSms(address: f.address, body: f.body, receivedAt: f.received)!;
+        final pasted = parsePasted(body: f.body, now: f.received)!;
+        expect(pasted.senderCode, isNull, reason: f.name);
+        expect(
+          (pasted.kind, pasted.amountPaise, pasted.method, pasted.last4, pasted.payee, pasted.occurredAt),
+          (sms.kind, sms.amountPaise, sms.method, sms.last4, sms.payee, sms.occurredAt),
+          reason: f.name,
+        );
+      }
+    });
+
+    test('is skipped for the same reasons, except who sent it', () {
+      for (final f in ignored.where((f) => f.name != 'phone' && f.name != 'promo')) {
+        expect(
+          parsePasted(body: f.body, now: f.received),
+          isNull,
+          reason: f.name,
+        );
+      }
+      expect(parsePasted(body: '  ', now: nov), isNull);
+      expect(parsePasted(body: 'See you at 5', now: nov), isNull);
+    });
+  });
+
   group('messages like this', () {
     bool alike(String a, String b, {String from = 'HDFCBK', String other = 'HDFCBK'}) =>
         smsPatternIdentity(from, a) == smsPatternIdentity(other, b);

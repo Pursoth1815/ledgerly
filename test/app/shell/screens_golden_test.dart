@@ -58,7 +58,10 @@ void main() {
         Builder(
           builder: (context) => Scaffold(
             body: Center(
-              child: TextButton(onPressed: () => showCaptureSheet(context), child: const Text('open')),
+              child: TextButton(
+                onPressed: () => showCaptureSheet(context, onPaste: () {}),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),

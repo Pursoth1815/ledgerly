@@ -1,13 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
 import '../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../core/capture_inbox/payment_notifier.dart';
 import '../../core/platform/platform_api.g.dart';
-import '../../core/routing/route_paths.dart';
 import '../../core/security/device_auth.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/review/review.dart';
@@ -133,9 +131,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
 
   Future<void> _open(String target) async {
     if (target == openInboxTarget) {
-      // Every open page, because the URI does not include pushed ones.
-      final open = GoRouter.of(context).routerDelegate.currentConfiguration.matches;
-      if (!open.any((match) => match.matchedLocation == RoutePaths.review)) context.push(RoutePaths.review).ignore();
+      openReviewInbox(context);
       return;
     }
     // Not awaited: it lasts as long as its sheet is open.

@@ -77,6 +77,7 @@ class InboxItem {
     this.maybeTransfer = false,
     this.isDismissed = false,
     this.isLent = false,
+    this.isPasted = false,
   });
 
   final String id;
@@ -129,6 +130,9 @@ class InboxItem {
   /// The owner said "I lent it": never spending. It waits for Lending.
   final bool isLent;
 
+  /// The owner pasted or shared it; it did not come from the SMS inbox.
+  final bool isPasted;
+
   InboxItem asMaybeTransfer() => InboxItem(
     id: id,
     kind: kind,
@@ -151,6 +155,7 @@ class InboxItem {
     maybeTransfer: true,
     isDismissed: isDismissed,
     isLent: isLent,
+    isPasted: isPasted,
   );
 
   /// Why it needs a look, most important first; empty when it is ready.
@@ -297,13 +302,47 @@ class InboxExpense {
   final String? channel;
 }
 
-/// One message to read, from the SMS inbox or pasted in.
+/// One message to read from the SMS inbox.
 class IncomingSms {
   const IncomingSms({required this.address, required this.body, required this.receivedAt});
 
   final String address;
   final String body;
   final DateTime receivedAt;
+}
+
+/// What a pasted message holds. Reading it saves nothing.
+enum PasteStatus {
+  /// Not a payment, or not one whole message.
+  none,
+
+  /// Loopd has this message already, by SMS or pasted.
+  already,
+
+  /// A payment, or money that is not spending.
+  found,
+}
+
+class PastedMessage {
+  const PastedMessage(this.status, [this.item]);
+
+  final PasteStatus status;
+
+  /// What was found, to show before it is added; its ids are empty. Only
+  /// with [PasteStatus.found].
+  final InboxItem? item;
+}
+
+/// What adding a pasted message did.
+enum PasteOutcome {
+  none,
+  already,
+
+  /// It waits in the Review Inbox.
+  added,
+
+  /// The expense was typed in by hand already: the message was attached.
+  matched,
 }
 
 /// What reading a set of messages found.

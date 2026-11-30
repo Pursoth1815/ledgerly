@@ -278,7 +278,7 @@ Built from the mockups, with these additions for a phase where no features exist
 
 ## Review round 15: paste or share a bank message (30 Nov 2026)
 
-**Approved by the owner on 30 Nov 2026. Not built yet.** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
+**Approved by the owner on 30 Nov 2026, and built the same day (waiting for the owner's test).** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
 
 - **One sheet, five modes:** empty (S15), payment found (S16) and no payment found (S17). **Unclear** and **already in Loopd** are in its Tweaks (`step`).
 - **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in. If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.
@@ -287,6 +287,8 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Unclear:** orange, with a dashed "?", and the question is answered in Review. Pasted text has no sender ID, so the bank comes from the text. If it can't be matched to a saved account or card, Review asks. It is never guessed.
 - **Already in Loopd:** the same message is not added twice, whether it came by SMS or was pasted before.
 - **No payment found:** OTPs, offers, reminders and failed payments are skipped, as for SMS. Nothing is added, and the text is not kept. **Add expense myself** opens Add expense. It was "Type it in", which the owner found unclear.
+- **Built differently from the mockup:** the card uses the same parts as Today's. The shop is shown as the message writes it, the avatar shows its category once that is known, and whole rupees have no ".00". A date without a time shows as 12:00 pm, and a long line under the account is cut short, as on Today. In the Review Inbox, a pasted message that names no bank is under **Pasted**.
+- **Asked in Review:** "UPI or card? The message doesn’t say", "Which card was it?" or "Which account was it?". After Add, the Review Inbox opens. If the expense was already typed in by hand, the sheet closes and a message says so.
 - One message at a time. A message's text is kept only while its item waits in the Review Inbox, as for SMS.
 
 ## Review round 13: payment notifications (30 Nov 2026)

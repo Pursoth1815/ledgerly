@@ -65,32 +65,165 @@ class CaptureInboxEngine {
   Future<IngestReport> _ingestOne(IncomingSms message, List<LedgerAccount> accounts, String? batch) async {
     const skipped = IngestReport(read: 1, skipped: 1);
     final parsed = parseSms(address: message.address, body: message.body, receivedAt: message.receivedAt);
-    if (parsed == null) return skipped;
-    final identity = smsIdentity(parsed.senderCode, message.body);
-    if (await _dao.hasIdentity(identity)) return skipped;
+    final from = parsed?.senderCode;
+    if (parsed == null || from == null) return skipped;
+    final identity = smsIdentity(from, message.body);
+    if (await _dao.hasIdentity({identity, _pastedIdentity(message.body)})) return skipped;
     // The bank it is about: an app that paid a card bill names the card's.
-    final cardBank = parsed.cardBank;
-    final sender = (cardBank == null ? null : bankCalled(cardBank)?.code) ?? parsed.senderCode;
+    final sender = _cardBankCode(parsed) ?? from;
     // "Not a payment · ignore messages like this".
-    for (final from in {sender, parsed.senderCode}) {
-      if (await _dao.isIgnored(smsPatternIdentity(from, message.body))) return skipped;
+    for (final code in {sender, from}) {
+      if (await _dao.isIgnored(smsPatternIdentity(code, message.body))) return skipped;
     }
-
-    final kind = switch (parsed.kind) {
-      SmsKind.spend => InboxKind.spend,
-      SmsKind.moneyIn => InboxKind.moneyIn,
-      SmsKind.atm => InboxKind.atm,
-      SmsKind.cardPayment => InboxKind.cardPayment,
+    final found = await _detailsOf(
+      parsed,
+      sender: sender,
+      identity: identity,
+      body: message.body,
+      receivedAt: message.receivedAt,
+      accounts: accounts,
+    );
+    if (await _hasReference(found)) return skipped;
+    return switch ((await _keep(found, batch: batch)).outcome) {
+      PasteOutcome.added => const IngestReport(read: 1, added: 1),
+      PasteOutcome.matched => const IngestReport(read: 1, matched: 1),
+      PasteOutcome.already || PasteOutcome.none => skipped,
     };
-    final account = _match(sender, parsed.last4, parsed.method, accounts);
-    final method = _methodOf(parsed, account);
-    final reference = parsed.reference;
-    if (reference != null &&
-        await _dao.hasReference(sender, reference, parsed.amountPaise, kind: kind.db, method: method?.db)) {
-      return skipped;
+  }
+
+  static String? _cardBankCode(ParsedSms parsed) {
+    final bank = parsed.cardBank;
+    return bank == null ? null : bankCalled(bank)?.code;
+  }
+
+  // --- Pasted messages -----------------------------------------------------
+
+  /// The longest text read as one message. A bank's are far shorter.
+  static const pasteMax = 1600;
+
+  /// What [text] holds, for the paste sheet. Nothing is saved, and the text
+  /// is not kept.
+  Future<PastedMessage> readPasted(String text) async {
+    final (status, found) = await _readPasted(text);
+    return PastedMessage(status, found == null ? null : _preview(found));
+  }
+
+  /// Adds what [text] holds to the Review Inbox. It is read again here, so
+  /// what came by SMS meanwhile is not added twice. Only when it was added,
+  /// `itemId` is its id.
+  ///
+  /// Ignored patterns are for what Loopd finds by itself: this one the owner
+  /// asked for.
+  Future<({PasteOutcome outcome, String? itemId})> addPasted(String text) => _db.transaction(() async {
+    final (status, found) = await _readPasted(text);
+    if (found == null) {
+      return (outcome: status == PasteStatus.already ? PasteOutcome.already : PasteOutcome.none, itemId: null);
     }
+    final kept = await _keep(found);
+    _log.info('pasted outcome=${kept.outcome.name}');
+    return kept;
+  });
+
+  Future<(PasteStatus, _Found?)> _readPasted(String text) async {
+    final body = text.trim();
+    if (body.isEmpty || body.length > pasteMax) return (PasteStatus.none, null);
+    final now = _clock();
+    final parsed = parsePasted(body: body, now: now);
+    if (parsed == null) return (PasteStatus.none, null);
+    final identity = _pastedIdentity(body);
+    final senders = {...knownSenderCodes, ...await _dao.senderCodes()};
+    if (await _dao.hasIdentity({identity, for (final code in senders) smsIdentity(code, body)})) {
+      return (PasteStatus.already, null);
+    }
+    final found = await _detailsOf(
+      parsed,
+      sender: _cardBankCode(parsed) ?? bankNamedIn(body)?.code,
+      identity: identity,
+      body: body,
+      // Pairs compare when messages came, so an old one counts on its own
+      // day and not on the day it was pasted.
+      receivedAt: parsed.dateFromMessage ? parsed.occurredAt : now,
+      accounts: [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)],
+      isPasted: true,
+    );
+    final again =
+        await _hasReference(found) ||
+        (parsed.channel == billAppChannel &&
+            await _dao.hasAppBill(billAppChannel, found.sender, parsed.last4, parsed.amountPaise));
+    return again ? (PasteStatus.already, null) : (PasteStatus.found, found);
+  }
+
+  /// A pasted message has no sender, so its text alone is its identity. No
+  /// SMS has an empty sender, so the two never clash.
+  static String _pastedIdentity(String body) => smsIdentity('', body);
+
+  static InboxItem _preview(_Found found) => InboxItem(
+    id: '',
+    transactionId: '',
+    kind: found.kind,
+    amountPaise: found.parsed.amountPaise,
+    occurredAt: found.parsed.occurredAt,
+    receivedAt: found.receivedAt,
+    senderCode: found.sender,
+    method: found.method,
+    channel: found.channel == billAppChannel ? null : found.channel,
+    isFromBillApp: found.channel == billAppChannel,
+    last4: found.parsed.last4,
+    payee: found.parsed.payee,
+    toPerson: found.parsed.toPerson,
+    accountId: found.account?.id,
+    categoryId: found.categoryId,
+    isPasted: true,
+  );
+
+  // --- Keeping what was read ------------------------------------------------
+
+  Future<_Found> _detailsOf(
+    ParsedSms parsed, {
+    required String? sender,
+    required String identity,
+    required String body,
+    required DateTime receivedAt,
+    required List<LedgerAccount> accounts,
+    bool isPasted = false,
+  }) async {
+    final account = _match(sender, parsed.last4, parsed.method, accounts, isPasted: isPasted);
     final merchantKey = _merchantKey(parsed.payee);
-    final categoryId = merchantKey == null ? null : await _dao.rememberedCategory(merchantKey);
+    return _Found(
+      parsed: parsed,
+      sender: sender,
+      identity: identity,
+      body: body,
+      receivedAt: receivedAt,
+      account: account,
+      method: _methodOf(parsed, account),
+      categoryId: merchantKey == null ? null : await _dao.rememberedCategory(merchantKey),
+      isPasted: isPasted,
+    );
+  }
+
+  /// Whether this payment is kept already, by its bank reference.
+  Future<bool> _hasReference(_Found found) async {
+    final reference = found.parsed.reference;
+    if (reference == null) return false;
+    final sure = looksLikeReference(reference);
+    // With no sender, a word read as a reference says nothing.
+    if (found.isPasted && !sure) return false;
+    return _dao.hasReference(
+      found.sender,
+      reference,
+      found.parsed.amountPaise,
+      kind: found.kind.db,
+      method: found.method?.db,
+      isPasted: found.isPasted,
+      acrossPasted: sure,
+    );
+  }
+
+  /// Adds [found] to the inbox, or attaches it to the expense that was typed
+  /// in by hand.
+  Future<({PasteOutcome outcome, String? itemId})> _keep(_Found found, {String? batch}) {
+    final _Found(:parsed, :kind, :account, :method) = found;
     final id = _newId();
     final now = _now;
 
@@ -114,23 +247,23 @@ class CaptureInboxEngine {
       final added = await _dao.insertDraft(
         CaptureDraftsCompanion.insert(
           id: id,
-          identity: identity,
-          source: 'sms',
-          senderCode: Value(sender),
+          identity: found.identity,
+          source: found.isPasted ? 'paste' : 'sms',
+          senderCode: Value(found.sender),
           // Evidence needs only the details, not the text.
-          body: Value(status == 'pending' ? message.body : null),
-          receivedAt: message.receivedAt.toUtc().millisecondsSinceEpoch,
+          body: Value(status == 'pending' ? found.body : null),
+          receivedAt: found.receivedAt.toUtc().millisecondsSinceEpoch,
           occurredAt: parsed.occurredAt.toUtc().millisecondsSinceEpoch,
           kind: kind.db,
           amountPaise: parsed.amountPaise,
           method: Value(method?.db),
-          channel: Value(parsed.method == SmsMethod.card ? parsed.channel : null),
+          channel: Value(found.channel),
           last4: Value(parsed.last4),
           payee: Value(parsed.payee),
           toPerson: Value(parsed.toPerson),
-          reference: Value(reference),
+          reference: Value(parsed.reference),
           accountId: Value(account?.id),
-          categoryId: Value(categoryId),
+          categoryId: Value(found.categoryId),
           status: status,
           transactionId: evidenceFor ?? _newId(),
           batch: Value(batch),
@@ -138,22 +271,33 @@ class CaptureInboxEngine {
           updatedAt: now,
         ),
       );
-      if (!added) return skipped;
+      if (!added) return (outcome: PasteOutcome.already, itemId: null);
       if (evidenceFor != null) {
         await _dao.addSource(id, evidenceFor, 'evidence', now);
-        return const IngestReport(read: 1, matched: 1);
+        return (outcome: PasteOutcome.matched, itemId: null);
       }
       // Its card bill was answered already: it is not asked about again.
-      if (kind == InboxKind.cardPayment && (await _closeLateCopies()).contains(id)) return skipped;
-      return const IngestReport(read: 1, added: 1);
+      if (kind == InboxKind.cardPayment && (await _closeLateCopies()).contains(id)) {
+        return (outcome: PasteOutcome.already, itemId: null);
+      }
+      return (outcome: PasteOutcome.added, itemId: id);
     });
   }
 
   /// The saved account or card the message is about: the same bank by its
   /// sender code, and the same last four digits. With no digits, the bank's
   /// only account (or card) of that kind.
-  static LedgerAccount? _match(String? senderCode, String? last4, SmsMethod by, List<LedgerAccount> accounts) {
-    if (senderCode == null) return null;
+  ///
+  /// A pasted message always needs the digits: the only bank it names may be
+  /// who was paid.
+  static LedgerAccount? _match(
+    String? senderCode,
+    String? last4,
+    SmsMethod by,
+    List<LedgerAccount> accounts, {
+    required bool isPasted,
+  }) {
+    if (senderCode == null || (isPasted && last4 == null)) return null;
     final code = bankCodeOfSender(senderCode);
     final kinds = switch (by) {
       SmsMethod.card => {AccountKind.creditCard},
@@ -188,7 +332,7 @@ class CaptureInboxEngine {
         'credit_card' => SmsMethod.card,
         _ => SmsMethod.upi,
       };
-      final account = _match(row.senderCode, row.last4, by, accounts);
+      final account = _match(row.senderCode, row.last4, by, accounts, isPasted: row.source == 'paste');
       final method =
           row.method ??
           switch (account?.kind) {
@@ -578,12 +722,12 @@ class CaptureInboxEngine {
   // --- Not a payment --------------------------------------------------------
 
   /// What ignoring messages like [id] would cover; null when its text is
-  /// gone, because the pattern comes from the text.
+  /// gone or its sender is not known, because the pattern needs both.
   Future<IgnorePreview?> previewIgnore(String id) async {
     final row = await _unanswered(id);
-    final body = row.body;
-    if (body == null) return null;
-    final alike = await _alike(_patternOf(row)!);
+    final (body, pattern) = (row.body, _patternOf(row));
+    if (body == null || pattern == null) return null;
+    final alike = await _alike(pattern);
     return IgnorePreview(parts: smsPattern(body), others: alike.length - 1);
   }
 
@@ -662,7 +806,44 @@ class CaptureInboxEngine {
     reference: row.reference,
     isDismissed: row.status == 'dismissed',
     isLent: row.lentAt != null,
+    isPasted: row.source == 'paste',
   );
+}
+
+/// What was read from one message, before it is kept.
+class _Found {
+  const _Found({
+    required this.parsed,
+    required this.sender,
+    required this.identity,
+    required this.body,
+    required this.receivedAt,
+    required this.account,
+    required this.method,
+    required this.categoryId,
+    required this.isPasted,
+  });
+
+  final ParsedSms parsed;
+
+  /// The code of the bank it is about; null when a pasted one names none.
+  final String? sender;
+  final String identity;
+  final String body;
+  final DateTime receivedAt;
+  final LedgerAccount? account;
+  final PaymentMethod? method;
+  final String? categoryId;
+  final bool isPasted;
+
+  String? get channel => parsed.method == SmsMethod.card ? parsed.channel : null;
+
+  InboxKind get kind => switch (parsed.kind) {
+    SmsKind.spend => InboxKind.spend,
+    SmsKind.moneyIn => InboxKind.moneyIn,
+    SmsKind.atm => InboxKind.atm,
+    SmsKind.cardPayment => InboxKind.cardPayment,
+  };
 }
 
 /// The capture inbox, shared by the Review Inbox, Today and the SMS scan.

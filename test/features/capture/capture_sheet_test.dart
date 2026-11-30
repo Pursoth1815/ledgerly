@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/features/review/review.dart';
 
 import '../../support/pump_loopd_app.dart';
 
@@ -26,6 +27,15 @@ void main() {
     await tester.tap(find.bySemanticsLabel('New Trip'));
     await tester.pump();
     expect(find.text('Trip is built in Phase 5'), findsOneWidget);
+  });
+
+  testWidgets('Paste a bank message closes it and opens the paste sheet', (tester) async {
+    await openSheet(tester);
+    await tester.tap(find.bySemanticsLabel('Paste a bank message'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add anything'), findsNothing);
+    expect(find.byType(PasteSheet), findsOneWidget);
+    expect(find.text('Paste one whole message here'), findsOneWidget);
   });
 
   testWidgets('typing works, though nothing is understood until Phase 9', (tester) async {

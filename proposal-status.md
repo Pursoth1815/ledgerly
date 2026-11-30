@@ -105,6 +105,7 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
 | #50 | The Phase 2 completion and Phase 3 progress updates |
 | #51 | A card bill "paid via Kiwi" is never spending, for any bank, and matching messages about one bill show as one (ADR 0007) |
 | #52 | Who sent money in, or "From Unknown"; more card digits; shops after a code such as `RSP*`; APY left out |
+| #53 | The design for pasting or sharing a bank message |
 
 **Left in Phase 3, in this order**
 
@@ -113,7 +114,7 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
    - Card digits in brackets, and written like `4xxx####`, are read. Missing digits are never filled in. A shop after a code such as `RSP*` is read.
    - APY is left out completely (owner).
    - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
-2. **Paste or share a bank message** into Loopd. **The design was approved on 30 Nov 2026 (S15 to S17, and a row on screen 12); it is not built yet.** See round 15 in `docs/mockups/README.md`.
+2. **Paste or share a bank message** into Loopd. **Built to the approved design (S15 to S17, and a row on screen 12); waiting for the owner's test on the phone (`feat/paste-message`).** See round 15 in `docs/mockups/README.md`.
 3. **The 95% check** on the owner's real inbox, on their phone, sharing only totals. The messages the owner sent are a sample and can't prove it. A tool to export scrambled messages is not needed for the formats already sent; the check itself still has to be designed.
 4. **The owner's approval** to close Phase 3. Lending (Phase 4) is next.
 

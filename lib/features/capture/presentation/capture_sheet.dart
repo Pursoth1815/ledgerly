@@ -18,20 +18,24 @@ import '../../../design_system/loopd_typography.dart';
 /// [shortcuts] says what each built shortcut opens. `app/` passes them in,
 /// because the forms belong to other features (architecture rule 3). A
 /// shortcut closes this sheet and then runs; one without an entry says which
-/// phase builds it.
-Future<void> showCaptureSheet(BuildContext context, {Map<CaptureShortcut, VoidCallback> shortcuts = const {}}) =>
-    showLoopdSheet<void>(
-      context: context,
-      builder: (_) => _CaptureSheet(shortcuts: shortcuts),
-    );
+/// phase builds it. [onPaste] does the same for "Paste a bank message".
+Future<void> showCaptureSheet(
+  BuildContext context, {
+  required VoidCallback onPaste,
+  Map<CaptureShortcut, VoidCallback> shortcuts = const {},
+}) => showLoopdSheet<void>(
+  context: context,
+  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste),
+);
 
 /// The five "Or start from" shortcuts, in the mockup's order.
 enum CaptureShortcut { expense, lent, trip, note, task }
 
 class _CaptureSheet extends StatefulWidget {
-  const _CaptureSheet({required this.shortcuts});
+  const _CaptureSheet({required this.shortcuts, required this.onPaste});
 
   final Map<CaptureShortcut, VoidCallback> shortcuts;
+  final VoidCallback onPaste;
 
   @override
   State<_CaptureSheet> createState() => _CaptureSheetState();
@@ -106,6 +110,21 @@ class _CaptureSheetState extends State<_CaptureSheet> {
             ],
           ),
           const SizedBox(height: 18),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LoopdRadius.card),
+              border: Border.all(color: c.line),
+            ),
+            child: _SheetRow(
+              label: 'Paste a bank message',
+              leading: Icon(Icons.content_paste_rounded, size: 20, color: c.money),
+              onTap: () {
+                Navigator.of(context).pop();
+                widget.onPaste();
+              },
+            ),
+          ),
+          const SizedBox(height: 18),
           Text('Ask', style: LoopdType.caption.copyWith(color: c.textMuted)),
           const SizedBox(height: LoopdSpace.sm),
           DecoratedBox(
@@ -121,7 +140,15 @@ class _CaptureSheetState extends State<_CaptureSheet> {
                   ('Spent this month', c.money),
                 ].indexed) ...[
                   if (index > 0) Divider(height: 1, thickness: 1, color: c.line),
-                  _AskRow(question: question, dot: dot, onTap: () => soon('Answers', 9)),
+                  _SheetRow(
+                    label: question,
+                    leading: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                    ),
+                    onTap: () => soon('Answers', 9),
+                  ),
                 ],
               ],
             ),
@@ -222,11 +249,12 @@ class _Shortcut extends StatelessWidget {
   }
 }
 
-class _AskRow extends StatelessWidget {
-  const _AskRow({required this.question, required this.dot, required this.onTap});
+/// A row that opens something: the paste sheet, or a question's answer.
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({required this.label, required this.leading, required this.onTap});
 
-  final String question;
-  final Color dot;
+  final String label;
+  final Widget leading;
   final VoidCallback onTap;
 
   @override
@@ -234,7 +262,7 @@ class _AskRow extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: question,
+      label: label,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -246,14 +274,10 @@ class _AskRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                ),
+                leading,
                 const SizedBox(width: LoopdSpace.md),
                 Expanded(
-                  child: Text(question, style: LoopdType.body.copyWith(color: c.textPrimary)),
+                  child: Text(label, style: LoopdType.body.copyWith(color: c.textPrimary)),
                 ),
                 Icon(Icons.chevron_right_rounded, size: 20, color: c.textMuted),
               ],

@@ -47,7 +47,8 @@ class BankGroup {
 List<BankGroup> groupByBank(List<InboxItem> items) {
   final byCode = <String, List<InboxItem>>{};
   for (final item in items) {
-    final code = bankCodeOfSender(item.senderCode ?? 'SMS');
+    // Only a pasted message can have no sender.
+    final code = bankCodeOfSender(item.senderCode ?? 'Pasted');
     byCode.putIfAbsent(code, () => []).add(item);
   }
   int rank(InboxState state) => switch (state) {
@@ -80,6 +81,9 @@ String itemTitle(InboxItem item) => switch (item.kind) {
   InboxKind.cardPayment => 'Card bill paid',
   InboxKind.spend => item.payee ?? 'Payment',
 };
+
+/// Where an item's details came from, as its card says.
+String foundIn(InboxItem item) => item.isPasted ? 'From your message' : 'Detected from SMS';
 
 /// "14 Nov", as rows show the day.
 String shortDay(DateTime at) => '${at.day} ${_months[at.month - 1]}';
@@ -246,7 +250,7 @@ List<ShopGroup> groupByShop(List<InboxItem> items) {
           lookCount: looks[k] ?? 0,
           bankNames: {
             for (final item in list)
-              bankOfCode(bankCodeOfSender(item.senderCode ?? ''))?.name ?? item.senderCode ?? 'SMS',
+              bankOfCode(bankCodeOfSender(item.senderCode ?? ''))?.name ?? item.senderCode ?? 'Pasted',
           }.toList(),
         ),
   ];

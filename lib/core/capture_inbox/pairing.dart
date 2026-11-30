@@ -168,5 +168,8 @@ _Edge? _edge(InboxItem out, InboxItem into, {required bool named}) {
 /// never make a pair sure.
 String? _reference(InboxItem item) {
   final reference = item.reference?.toUpperCase();
-  return reference != null && RegExp(r'\d').allMatches(reference).length >= 6 ? reference : null;
+  return reference != null && looksLikeReference(reference) ? reference : null;
 }
+
+/// Whether [reference] has enough digits to be a bank's, and not a word.
+bool looksLikeReference(String reference) => RegExp(r'\d').allMatches(reference).length >= 6;

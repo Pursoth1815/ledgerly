@@ -408,3 +408,11 @@ abstract class NoticeApi {
   /// Review Inbox. Null when none did, and once it has been read.
   String? takeOpened();
 }
+
+/// Text shared to Loopd from another app, such as a forwarded bank message.
+@HostApi()
+abstract class ShareApi {
+  /// The text shared last. Null when there is none, and once it has been
+  /// read. It is kept in memory only.
+  String? takeText();
+}

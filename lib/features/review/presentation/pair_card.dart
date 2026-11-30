@@ -53,7 +53,8 @@ class PairCard extends ConsumerWidget {
                     Text(pairTitle(pair), style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontSize: 16)),
                     const SizedBox(height: 2),
                     Text(
-                      'Detected from SMS · ${shortDayTime(pair.newest)}',
+                      '${pair.out.isPasted || (pair.into?.isPasted ?? false) ? 'From your messages' : 'Detected from SMS'}'
+                      ' · ${shortDayTime(pair.newest)}',
                       style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
                     ),
                   ],

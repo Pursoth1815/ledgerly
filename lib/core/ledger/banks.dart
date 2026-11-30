@@ -61,6 +61,25 @@ Bank? bankCalled(String name) {
   return null;
 }
 
+/// The one listed bank that [text] names in full, such as "HDFC Bank", or by
+/// the short name in brackets, such as "SBI". Null when it names none, or
+/// more than one. A UPI id, such as asha@sbi, names no bank.
+Bank? bankNamedIn(String text) {
+  final found = <String, Bank>{};
+  for (final bank in banks.where((bank) => !bank.cardsOnly)) {
+    final short = RegExp(r'^(.+) \((.+)\)$').firstMatch(bank.name);
+    for (final name in short == null ? [bank.name] : [short[1]!, short[2]!]) {
+      // South Indian Bank is another bank.
+      final named = RegExp('(?<![@.\\w])(?<!south )${RegExp.escape(name)}(?!\\w)', caseSensitive: false);
+      if (named.hasMatch(text.replaceAll(RegExp(r'\s+'), ' '))) found[bank.code] = bank;
+    }
+  }
+  return found.length == 1 ? found.values.single : null;
+}
+
+/// Every code a listed bank is known to send from.
+Set<String> get knownSenderCodes => {for (final bank in banks) bank.code, ..._senderAliases.keys};
+
 /// Other six-letter codes a listed bank sends SMS from, such as a card
 /// division, mapped to the code its accounts are saved with. Not Yet
 /// Verified: checked against the owner's messages in Phase 3.

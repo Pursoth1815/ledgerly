@@ -10,7 +10,9 @@ import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import 'capture_button_visibility.dart';
 import 'loopd_tab_bar.dart';
+import 'open_review.dart';
 import 'payment_notice_host.dart';
+import 'shared_text_host.dart';
 
 /// The five-tab shell (ADR 0003). Each tab keeps its own navigator and history.
 ///
@@ -26,7 +28,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: Stack(
       children: [
-        PaymentNoticeHost(child: navigationShell),
+        PaymentNoticeHost(child: SharedTextHost(child: navigationShell)),
         const Positioned(right: 20, bottom: 20, child: _CaptureButtonSlot()),
       ],
     ),
@@ -80,6 +82,7 @@ class CaptureButton extends StatelessWidget {
     return LoopdPressable(
       onTap: () => showCaptureSheet(
         context,
+        onPaste: () => openPasteSheet(context),
         shortcuts: {
           CaptureShortcut.expense: () =>
               showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind)),

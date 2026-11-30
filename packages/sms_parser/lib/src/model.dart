@@ -51,8 +51,8 @@ class ParsedSms {
     this.reference,
   });
 
-  /// The six-letter sender code, such as `YESBNK`.
-  final String senderCode;
+  /// The six-letter sender code, such as `YESBNK`; null for a pasted message.
+  final String? senderCode;
   final SmsKind kind;
   final int amountPaise;
   final SmsMethod method;

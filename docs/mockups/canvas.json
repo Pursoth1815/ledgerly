@@ -1299,6 +1299,60 @@
       "w": 390,
       "x": 5640,
       "y": 25702
+    },
+    "PasteSms.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S15 · Paste a bank message",
+      "x": 2350,
+      "y": 5758
+    },
+    "PasteSmsLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S15 · Paste a bank message (light)",
+      "x": 6110,
+      "y": 5758
+    },
+    "PasteSmsFound.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S16 · Paste a bank message: payment found",
+      "x": 2820,
+      "y": 5758
+    },
+    "PasteSmsFoundLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S16 · Paste a bank message: payment found (light)",
+      "x": 6580,
+      "y": 5758
+    },
+    "PasteSmsNone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S17 · Paste a bank message: no payment found",
+      "x": 3290,
+      "y": 5758
+    },
+    "PasteSmsNoneLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S17 · Paste a bank message: no payment found (light)",
+      "x": 7050,
+      "y": 5758
     }
   },
   "createdOnFiles": {
@@ -1588,6 +1642,12 @@
     "ReviewImportShopLight.dc.html",
     "ReviewPairIgnore.dc.html",
     "ReviewPairIgnoreLight.dc.html",
+    "PasteSms.dc.html",
+    "PasteSmsLight.dc.html",
+    "PasteSmsFound.dc.html",
+    "PasteSmsFoundLight.dc.html",
+    "PasteSmsNone.dc.html",
+    "PasteSmsNoneLight.dc.html",
     "ReviewPairs.dc.html",
     "ReviewPairsLight.dc.html",
     "ReviewPairTransfer.dc.html",

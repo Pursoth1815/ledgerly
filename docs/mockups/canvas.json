@@ -2,1107 +2,21 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "AddAccount.dc.html": {
-      "h": 980,
-      "is_interactive": true,
+    "LogoOptions.dc.html": {
+      "h": 480,
       "radius": 28,
-      "title": "4b · Add bank account, searching \"hd\"",
       "w": 390,
-      "x": 8460,
-      "y": 0
-    },
-    "AddAccountCard.dc.html": {
-      "h": 980,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "4c · Add credit card, bank chosen",
-      "w": 390,
-      "x": 8930,
-      "y": 0
-    },
-    "AddAccountCardLight.dc.html": {
-      "h": 980,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "4c · Add credit card (light)",
-      "w": 390,
-      "x": 8930,
-      "y": 2560
-    },
-    "AddAccountLight.dc.html": {
-      "h": 980,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "4b · Add bank account (light)",
-      "w": 390,
-      "x": 8460,
-      "y": 2560
-    },
-    "AddExpense.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3 · Add expense, UPI",
-      "w": 390,
-      "x": 1410,
-      "y": 0
-    },
-    "AddExpenseCard.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3b · Add expense, Credit Card",
-      "w": 390,
-      "x": 1880,
-      "y": 0
-    },
-    "AddExpenseCardLight.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3b · Add expense, Credit Card (light)",
-      "w": 390,
-      "x": 1880,
-      "y": 2560
-    },
-    "AddExpenseLight.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3 · Add expense, UPI (light)",
-      "w": 390,
-      "x": 1410,
-      "y": 2560
-    },
-    "AddNote.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "8b · Add note sheet",
-      "w": 390,
-      "x": 12220,
-      "y": 0
-    },
-    "AddNoteLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "8b · Add note sheet (light)",
-      "w": 390,
-      "x": 12220,
-      "y": 2560
-    },
-    "AddTask.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9c · Add task sheet",
-      "w": 390,
-      "x": 13630,
-      "y": 0
-    },
-    "AddTaskLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9c · Add task sheet (light)",
-      "w": 390,
-      "x": 13630,
-      "y": 2560
-    },
-    "Capture.dc.html": {
-      "h": 844,
-      "radius": 28,
-      "title": "12 · Capture sheet (+ button)",
-      "w": 390,
-      "x": 18330,
-      "y": 0,
-      "is_interactive": true
-    },
-    "CaptureLight.dc.html": {
-      "h": 844,
-      "radius": 28,
-      "title": "12 · Capture sheet (light)",
-      "w": 390,
-      "x": 18330,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "Lending.dc.html": {
-      "h": 1380,
-      "radius": 28,
-      "title": "5 · Lending: person page",
-      "w": 390,
-      "x": 9400,
-      "y": 0
-    },
-    "LendingLight.dc.html": {
-      "h": 1380,
-      "radius": 28,
-      "title": "5 · Lending (light)",
-      "w": 390,
-      "x": 9400,
-      "y": 2560
-    },
-    "LockScreen.dc.html": {
-      "h": 844,
-      "radius": 28,
-      "title": "7 · Lock screen, 15 min before",
-      "w": 390,
-      "x": 11280,
-      "y": 0
-    },
-    "LockScreenLight.dc.html": {
-      "h": 844,
-      "radius": 28,
-      "title": "7 · Lock screen (light)",
-      "w": 390,
-      "x": 11280,
-      "y": 2560
-    },
-    "Main.dc.html": {
-      "h": 2270,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "1 · Today",
-      "w": 390,
+      "title": "Logo",
       "x": 0,
       "y": 0
     },
-    "More.dc.html": {
-      "h": 1410,
+    "LogoOptionsLight.dc.html": {
+      "h": 480,
       "radius": 28,
-      "title": "10 · More (last tab)",
       "w": 390,
-      "x": 14100,
-      "y": 0
-    },
-    "MoreLight.dc.html": {
-      "h": 1410,
-      "radius": 28,
-      "title": "10 · More (light)",
-      "w": 390,
-      "x": 14100,
-      "y": 2560
-    },
-    "Notes.dc.html": {
-      "h": 980,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "8 · Planner: Notes (one note tapped)",
-      "w": 390,
-      "x": 11750,
-      "y": 0
-    },
-    "NotesLight.dc.html": {
-      "h": 980,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "8 · Planner: Notes (light)",
-      "w": 390,
-      "x": 11750,
-      "y": 2560
-    },
-    "Review.dc.html": {
-      "h": 2200,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "2 · Review Inbox",
-      "w": 390,
-      "x": 470,
-      "y": 0
-    },
-    "ReviewDetail.dc.html": {
-      "h": 1660,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "2b · Transaction details (Review button)",
-      "w": 390,
-      "x": 940,
-      "y": 0
-    },
-    "ReviewDetailLight.dc.html": {
-      "h": 1660,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "2b · Transaction details (light)",
-      "w": 390,
-      "x": 940,
-      "y": 2560
-    },
-    "ReviewLight.dc.html": {
-      "h": 2200,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "2 · Review Inbox (light)",
-      "w": 390,
-      "x": 470,
-      "y": 2560
-    },
-    "Tasks.dc.html": {
-      "h": 960,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9 · Planner: Tasks, Today",
-      "w": 390,
-      "x": 12690,
-      "y": 0
-    },
-    "TasksLight.dc.html": {
-      "h": 960,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9 · Planner: Tasks, Today (light)",
-      "w": 390,
-      "x": 12690,
-      "y": 2560
-    },
-    "TasksUpcoming.dc.html": {
-      "h": 960,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9b · Planner: Tasks, Upcoming",
-      "w": 390,
-      "x": 13160,
-      "y": 0
-    },
-    "TasksUpcomingLight.dc.html": {
-      "h": 960,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "9b · Planner: Tasks, Upcoming (light)",
-      "w": 390,
-      "x": 13160,
-      "y": 2560
-    },
-    "Ticket.dc.html": {
-      "h": 1400,
-      "radius": 28,
-      "title": "6b · Ticket details, train",
-      "w": 390,
-      "x": 10340,
-      "y": 0
-    },
-    "TicketBus.dc.html": {
-      "h": 1400,
-      "radius": 28,
-      "title": "6c · Ticket details, bus",
-      "w": 390,
-      "x": 10810,
-      "y": 0
-    },
-    "TicketBusLight.dc.html": {
-      "h": 1400,
-      "radius": 28,
-      "title": "6c · Ticket details, bus (light)",
-      "w": 390,
-      "x": 10810,
-      "y": 2560
-    },
-    "TicketLight.dc.html": {
-      "h": 1400,
-      "radius": 28,
-      "title": "6b · Ticket details, train (light)",
-      "w": 390,
-      "x": 10340,
-      "y": 2560
-    },
-    "TodayLight.dc.html": {
-      "h": 2270,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "1 · Today (light)",
-      "w": 390,
-      "x": 0,
-      "y": 2560
-    },
-    "Travel.dc.html": {
-      "h": 1180,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "6 · Travel list",
-      "w": 390,
-      "x": 9870,
-      "y": 0
-    },
-    "TravelLight.dc.html": {
-      "h": 1180,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "6 · Travel list (light)",
-      "w": 390,
-      "x": 9870,
-      "y": 2560
-    },
-    "Vault.dc.html": {
-      "h": 1110,
-      "radius": 28,
-      "title": "10b · Document Vault (inside More)",
-      "w": 390,
-      "x": 16920,
-      "y": 0
-    },
-    "VaultLight.dc.html": {
-      "h": 1110,
-      "radius": 28,
-      "title": "10b · Document Vault (light)",
-      "w": 390,
-      "x": 16920,
-      "y": 2560
-    },
-    "Wellbeing.dc.html": {
-      "h": 1240,
-      "radius": 28,
-      "title": "11 · Digital Wellbeing",
-      "w": 390,
-      "x": 17860,
-      "y": 0
-    },
-    "WellbeingLight.dc.html": {
-      "h": 1240,
-      "radius": 28,
-      "title": "11 · Digital Wellbeing (light)",
-      "w": 390,
-      "x": 17860,
-      "y": 2560
-    },
-    "CategorySheet.dc.html": {
-      "h": 1060,
-      "radius": 28,
-      "title": "10c · Expense categories sheet",
-      "w": 390,
-      "x": 14570,
-      "y": 0,
-      "is_interactive": true
-    },
-    "CategorySheetLight.dc.html": {
-      "h": 1060,
-      "radius": 28,
-      "title": "10c · Expense categories sheet (light)",
-      "w": 390,
-      "x": 14570,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "ExpenseCategoryNew.dc.html": {
-      "h": 980,
-      "radius": 28,
-      "title": "10d · New expense category",
-      "w": 390,
-      "x": 15040,
-      "y": 0,
-      "is_interactive": true
-    },
-    "ExpenseCategoryNewLight.dc.html": {
-      "h": 980,
-      "radius": 28,
-      "title": "10d · New expense category (light)",
-      "w": 390,
-      "x": 15040,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "VaultCategoryNew.dc.html": {
-      "h": 980,
-      "radius": 28,
-      "title": "10e · New Vault category",
-      "w": 390,
-      "x": 17390,
-      "y": 0,
-      "is_interactive": true
-    },
-    "VaultCategoryNewLight.dc.html": {
-      "h": 980,
-      "radius": 28,
-      "title": "10e · New Vault category (light)",
-      "w": 390,
-      "x": 17390,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "SettingsPage.dc.html": {
-      "h": 1240,
-      "radius": 28,
-      "title": "10f · Backup & restore",
-      "w": 390,
-      "x": 15510,
-      "y": 0,
-      "is_interactive": true
-    },
-    "SettingsPageLight.dc.html": {
-      "h": 1240,
-      "radius": 28,
-      "title": "10f · Backup & restore (light)",
-      "w": 390,
-      "x": 15510,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "TaskReminders.dc.html": {
-      "h": 1270,
-      "radius": 28,
-      "title": "10g · Task reminders",
-      "w": 390,
-      "x": 15980,
-      "y": 0,
-      "is_interactive": true
-    },
-    "TaskRemindersLight.dc.html": {
-      "h": 1270,
-      "radius": 28,
-      "title": "10g · Task reminders (light)",
-      "w": 390,
-      "x": 15980,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "ExportLogs.dc.html": {
-      "h": 1120,
-      "radius": 28,
-      "title": "10h · Export logs",
-      "w": 390,
-      "x": 16450,
-      "y": 0,
-      "is_interactive": true
-    },
-    "ExportLogsLight.dc.html": {
-      "h": 1120,
-      "radius": 28,
-      "title": "10h · Export logs (light)",
-      "w": 390,
-      "x": 16450,
-      "y": 2560,
-      "is_interactive": true
-    },
-    "AddExpenseCash.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3c · Add expense, Cash",
-      "w": 390,
-      "x": 2350,
-      "y": 0
-    },
-    "AddExpenseCashLight.dc.html": {
-      "h": 1300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "3c · Add expense, Cash (light)",
-      "w": 390,
-      "x": 2350,
-      "y": 2560
-    },
-    "Money.dc.html": {
-      "h": 2300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5a · Money tab: Expenses",
-      "w": 390,
-      "x": 18800,
-      "y": 0
-    },
-    "MoneyLight.dc.html": {
-      "h": 2300,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5a · Money tab: Expenses (light)",
-      "w": 390,
-      "x": 18800,
-      "y": 2560
-    },
-    "MoneyAll.dc.html": {
-      "h": 1100,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5b · Show all categories (Kiwi chosen)",
-      "w": 390,
-      "x": 19270,
-      "y": 0
-    },
-    "MoneyAllExpenses.dc.html": {
-      "h": 1100,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5c · Show all expenses (Kiwi chosen)",
-      "w": 390,
-      "x": 19740,
-      "y": 0
-    },
-    "MoneyAllLight.dc.html": {
-      "h": 1100,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5b · Show all categories (light)",
-      "w": 390,
-      "x": 19270,
-      "y": 2560
-    },
-    "MoneyAllExpensesLight.dc.html": {
-      "h": 1100,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "5c · Show all expenses (light)",
-      "w": 390,
-      "x": 19740,
-      "y": 2560
-    },
-    "BackupSheet.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10i · Set up backup",
-      "w": 390,
-      "x": 20210,
-      "y": 0
-    },
-    "BackupSheetLight.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10i · Set up backup (light)",
-      "w": 390,
-      "x": 20210,
-      "y": 2560
-    },
-    "BackupRestore.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10j · Restore from a backup",
-      "w": 390,
-      "x": 20680,
-      "y": 0
-    },
-    "BackupRestoreLight.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10j · Restore from a backup (light)",
-      "w": 390,
-      "x": 20680,
-      "y": 2560
-    },
-    "BackupChange.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10k · Change passphrase",
-      "w": 390,
-      "x": 21150,
-      "y": 0
-    },
-    "BackupChangeLight.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10k · Change passphrase (light)",
-      "w": 390,
-      "x": 21150,
-      "y": 2560
-    },
-    "BackupForgot.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10l · Forgot passphrase",
-      "w": 390,
-      "x": 21620,
-      "y": 0
-    },
-    "BackupForgotLight.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10l · Forgot passphrase (light)",
-      "w": 390,
-      "x": 21620,
-      "y": 2560
-    },
-    "AppLock.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10m · App lock",
-      "w": 390,
-      "x": 22090,
-      "y": 0
-    },
-    "AppLockLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10m · App lock (light)",
-      "w": 390,
-      "x": 22090,
-      "y": 2560
-    },
-    "AppLocked.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10n · Loopd is locked, glow (option)",
-      "w": 390,
-      "x": 22560,
-      "y": 0
-    },
-    "AppLockedLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10n · Loopd is locked (light)",
-      "w": 390,
-      "x": 22560,
-      "y": 2560
-    },
-    "AppLockedIcons.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10n-b · Loopd is locked, floating icons (option)",
-      "w": 390,
-      "x": 23030,
-      "y": 0
-    },
-    "AppLockedIconsLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "10n-b · Floating icons (light)",
-      "w": 390,
-      "x": 23030,
-      "y": 2560
-    },
-    "ExpenseEditRefund.dc.html": {
-      "h": 1480,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A9 · Edit expense, with Add refund",
-      "w": 390,
-      "x": 6580,
-      "y": 0
-    },
-    "ExpenseEditRefundLight.dc.html": {
-      "h": 1480,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A9 · Edit expense, with Add refund (light)",
-      "w": 390,
-      "x": 6580,
-      "y": 2560
-    },
-    "BillDueDay.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A7 · Bill due date",
-      "w": 390,
-      "x": 5640,
-      "y": 0
-    },
-    "BillDueDayLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A7 · Bill due date (light)",
-      "w": 390,
-      "x": 5640,
-      "y": 2560
-    },
-    "CardBillReminder.dc.html": {
-      "h": 420,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A8 · Card bill reminder (Phase 5)",
-      "w": 390,
-      "x": 6110,
-      "y": 0
-    },
-    "CardBillReminderLight.dc.html": {
-      "h": 420,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A8 · Card bill reminder (Phase 5) (light)",
-      "w": 390,
-      "x": 6110,
-      "y": 2560
-    },
-    "AccountDetails.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A5 · Account details",
-      "w": 390,
-      "x": 4700,
-      "y": 0
-    },
-    "AccountDetailsLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A5 · Account details (light)",
-      "w": 390,
-      "x": 4700,
-      "y": 2560
-    },
-    "AccountDetailsCard.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A6 · Card details",
-      "w": 390,
-      "x": 5170,
-      "y": 0
-    },
-    "AccountDetailsCardLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "title": "A6 · Card details (light)",
-      "w": 390,
-      "x": 5170,
-      "y": 2560
-    },
-    "EntryRefund.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A10 · Add refund",
-      "x": 7050,
-      "y": 0
-    },
-    "EntryRefundLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A10 · Add refund (light)",
-      "x": 7050,
-      "y": 2560
-    },
-    "Wallet.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A1 · Accounts and cards (wallet)",
-      "x": 2820,
-      "y": 0
-    },
-    "WalletLight.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A1 · Accounts and cards (wallet) (light)",
-      "x": 2820,
-      "y": 2560
-    },
-    "WalletCard.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A2 · A credit card opened",
-      "x": 3290,
-      "y": 0
-    },
-    "WalletCardLight.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A2 · A credit card opened (light)",
-      "x": 3290,
-      "y": 2560
-    },
-    "WalletBank.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A3 · A bank account opened",
+      "title": "Logo (light)",
       "x": 3760,
       "y": 0
-    },
-    "WalletBankLight.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A3 · A bank account opened (light)",
-      "x": 3760,
-      "y": 2560
-    },
-    "WalletCash.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A4 · Cash opened",
-      "x": 4230,
-      "y": 0
-    },
-    "WalletCashLight.dc.html": {
-      "h": 880,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A4 · Cash opened (light)",
-      "x": 4230,
-      "y": 2560
-    },
-    "EntryRefundEdit.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A11 · Edit refund",
-      "x": 7520,
-      "y": 0
-    },
-    "EntryRefundEditLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A11 · Edit refund (light)",
-      "x": 7520,
-      "y": 2560
-    },
-    "DeleteRefunded.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A12 · Delete an expense with refunds",
-      "x": 7990,
-      "y": 0
-    },
-    "DeleteRefundedLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "A12 · Delete an expense with refunds (light)",
-      "x": 7990,
-      "y": 2560
-    },
-    "SmsSetup.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S1 · SMS setup: allow",
-      "x": 23500,
-      "y": 0
-    },
-    "SmsSetupLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S1 · SMS setup: allow (light)",
-      "x": 23500,
-      "y": 2560
-    },
-    "SmsSetupBlocked.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S2 · SMS setup: restricted settings",
-      "x": 23970,
-      "y": 0
-    },
-    "SmsSetupBlockedLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S2 · SMS setup: restricted settings (light)",
-      "x": 23970,
-      "y": 2560
-    },
-    "SmsSetupImport.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S3 · SMS setup: bring in payments",
-      "x": 24440,
-      "y": 0
-    },
-    "SmsSetupImportLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S3 · SMS setup: bring in payments (light)",
-      "x": 24440,
-      "y": 2560
-    },
-    "SmsSetupDone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S4a · SMS setup: payments found, tiles",
-      "x": 24910,
-      "y": 0
-    },
-    "SmsSetupDoneLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S4a · SMS setup: payments found, tiles (light)",
-      "x": 24910,
-      "y": 2560
-    },
-    "SmsSetupDoneBanks.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S4b · SMS setup: payments found, by bank",
-      "x": 25380,
-      "y": 0
-    },
-    "SmsSetupDoneBanksLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S4b · SMS setup: payments found, by bank (light)",
-      "x": 25380,
-      "y": 2560
-    },
-    "ReviewImport.dc.html": {
-      "h": 2400,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S5 · Review Inbox after import, by bank",
-      "x": 25850,
-      "y": 0
-    },
-    "ReviewImportLight.dc.html": {
-      "h": 2400,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S5 · Review Inbox after import, by bank (light)",
-      "x": 25850,
-      "y": 2560
-    },
-    "ReviewImportShop.dc.html": {
-      "h": 2400,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S6 · Review Inbox, by shop",
-      "x": 26320,
-      "y": 0
-    },
-    "ReviewImportShopLight.dc.html": {
-      "h": 2400,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S6 · Review Inbox, by shop (light)",
-      "x": 26320,
-      "y": 2560
-    },
-    "ReviewPairs.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S7 · Review Inbox, Self transfer",
-      "x": 26790,
-      "y": 0
-    },
-    "ReviewPairsLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S7 · Review Inbox, Self transfer (light)",
-      "x": 26790,
-      "y": 2560
-    },
-    "ReviewPairTransfer.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S8 · Self transfer, same reference",
-      "x": 27260,
-      "y": 0
-    },
-    "ReviewPairTransferLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S8 · Self transfer, same reference (light)",
-      "x": 27260,
-      "y": 2560
-    },
-    "ReviewPairUnsure.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S9 · Self transfer? only the amount matches",
-      "x": 27730,
-      "y": 0
-    },
-    "ReviewPairUnsureLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S9 · Self transfer? only the amount matches (light)",
-      "x": 27730,
-      "y": 2560
-    },
-    "ReviewPairIgnore.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S10 · Not a payment: ignore messages like this",
-      "x": 28200,
-      "y": 0
-    },
-    "ReviewPairIgnoreLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S10 · Not a payment: ignore messages like this (light)",
-      "x": 28200,
-      "y": 2560
-    },
-    "ReviewPairToday.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S11 · Today: self transfer",
-      "x": 28670,
-      "y": 0
-    },
-    "ReviewPairTodayLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "S11 · Today: self transfer (light)",
-      "x": 28670,
-      "y": 2560
     },
     "NameScreen.dc.html": {
       "h": 844,
@@ -1110,7 +24,7 @@
       "radius": 28,
       "w": 390,
       "title": "10o · Your name, first open",
-      "x": 29140,
+      "x": 470,
       "y": 0
     },
     "NameScreenLight.dc.html": {
@@ -1119,8 +33,350 @@
       "radius": 28,
       "w": 390,
       "title": "10o · Your name, first open (light)",
-      "x": 29140,
-      "y": 2560
+      "x": 4230,
+      "y": 0
+    },
+    "AppLock.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10m · App lock",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "AppLockLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10m · App lock (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 0
+    },
+    "AppLockedIcons.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10n-b · Loopd is locked, floating icons",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "AppLockedIconsLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10n-b · Loopd is locked, floating icons (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 0
+    },
+    "AppLocked.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10n · Loopd is locked, glow (not chosen)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "AppLockedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10n · Loopd is locked, glow (not chosen) (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 2270,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "1 · Today",
+      "w": 390,
+      "x": 0,
+      "y": 1444
+    },
+    "TodayLight.dc.html": {
+      "h": 2270,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "1 · Today (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 1444
+    },
+    "ReviewPairToday.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S11 · Today: self transfer",
+      "x": 470,
+      "y": 1444
+    },
+    "ReviewPairTodayLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S11 · Today: self transfer (light)",
+      "x": 4230,
+      "y": 1444
+    },
+    "Capture.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "12 · Capture sheet (+ button)",
+      "w": 390,
+      "x": 940,
+      "y": 1444,
+      "is_interactive": true
+    },
+    "CaptureLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "12 · Capture sheet (+ button) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 1444,
+      "is_interactive": true
+    },
+    "SmsSetup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S1 · SMS setup: allow",
+      "x": 0,
+      "y": 4314
+    },
+    "SmsSetupLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S1 · SMS setup: allow (light)",
+      "x": 3760,
+      "y": 4314
+    },
+    "SmsSetupBlocked.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S2 · SMS setup: restricted settings",
+      "x": 470,
+      "y": 4314
+    },
+    "SmsSetupBlockedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S2 · SMS setup: restricted settings (light)",
+      "x": 4230,
+      "y": 4314
+    },
+    "SmsSetupImport.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S3 · SMS setup: bring in payments",
+      "x": 940,
+      "y": 4314
+    },
+    "SmsSetupImportLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S3 · SMS setup: bring in payments (light)",
+      "x": 4700,
+      "y": 4314
+    },
+    "SmsSetupDoneBanks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4b · SMS setup: payments found, by bank",
+      "x": 1410,
+      "y": 4314
+    },
+    "SmsSetupDoneBanksLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4b · SMS setup: payments found, by bank (light)",
+      "x": 5170,
+      "y": 4314
+    },
+    "SmsSetupDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4a · SMS setup: payments found, tiles (not chosen)",
+      "x": 1880,
+      "y": 4314
+    },
+    "SmsSetupDoneLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S4a · SMS setup: payments found, tiles (not chosen) (light)",
+      "x": 5640,
+      "y": 4314
+    },
+    "Review.dc.html": {
+      "h": 2200,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2 · Review Inbox",
+      "w": 390,
+      "x": 0,
+      "y": 5758
+    },
+    "ReviewLight.dc.html": {
+      "h": 2200,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2 · Review Inbox (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 5758
+    },
+    "ReviewDetail.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2b · Transaction details (Review button)",
+      "w": 390,
+      "x": 470,
+      "y": 5758
+    },
+    "ReviewDetailLight.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2b · Transaction details (Review button) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 5758
+    },
+    "ReviewImport.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S5 · Review Inbox after import, by bank",
+      "x": 940,
+      "y": 5758
+    },
+    "ReviewImportLight.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S5 · Review Inbox after import, by bank (light)",
+      "x": 4700,
+      "y": 5758
+    },
+    "ReviewImportShop.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S6 · Review Inbox, by shop",
+      "x": 1410,
+      "y": 5758
+    },
+    "ReviewImportShopLight.dc.html": {
+      "h": 2400,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S6 · Review Inbox, by shop (light)",
+      "x": 5170,
+      "y": 5758
+    },
+    "ReviewPairIgnore.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S10 · Not a payment: ignore messages like this",
+      "x": 1880,
+      "y": 5758
+    },
+    "ReviewPairIgnoreLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S10 · Not a payment: ignore messages like this (light)",
+      "x": 5640,
+      "y": 5758
+    },
+    "ReviewPairs.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S7 · Review Inbox, Self transfer",
+      "x": 0,
+      "y": 8758
+    },
+    "ReviewPairsLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S7 · Review Inbox, Self transfer (light)",
+      "x": 3760,
+      "y": 8758
+    },
+    "ReviewPairTransfer.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S8 · Self transfer, same reference",
+      "x": 470,
+      "y": 8758
+    },
+    "ReviewPairTransferLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S8 · Self transfer, same reference (light)",
+      "x": 4230,
+      "y": 8758
+    },
+    "ReviewPairUnsure.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S9 · Self transfer? only the amount matches",
+      "x": 940,
+      "y": 8758
+    },
+    "ReviewPairUnsureLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S9 · Self transfer? only the amount matches (light)",
+      "x": 4700,
+      "y": 8758
     },
     "ReviewPairName.dc.html": {
       "h": 844,
@@ -1128,8 +384,8 @@
       "radius": 28,
       "w": 390,
       "title": "S12 · Self transfer? the SMS has your name",
-      "x": 29610,
-      "y": 0
+      "x": 1410,
+      "y": 8758
     },
     "ReviewPairNameLight.dc.html": {
       "h": 844,
@@ -1137,24 +393,8 @@
       "radius": 28,
       "w": 390,
       "title": "S12 · Self transfer? the SMS has your name (light)",
-      "x": 29610,
-      "y": 2560
-    },
-    "LogoOptions.dc.html": {
-      "h": 480,
-      "radius": 28,
-      "w": 390,
-      "title": "Logo",
-      "x": 30080,
-      "y": 0
-    },
-    "LogoOptionsLight.dc.html": {
-      "h": 480,
-      "radius": 28,
-      "w": 390,
-      "title": "Logo (light)",
-      "x": 30080,
-      "y": 2560
+      "x": 5170,
+      "y": 8758
     },
     "ReviewPairBill.dc.html": {
       "h": 844,
@@ -1162,8 +402,8 @@
       "radius": 28,
       "w": 390,
       "title": "S13 · Card bill? which card",
-      "x": 30550,
-      "y": 0
+      "x": 1880,
+      "y": 8758
     },
     "ReviewPairBillLight.dc.html": {
       "h": 844,
@@ -1171,8 +411,8 @@
       "radius": 28,
       "w": 390,
       "title": "S13 · Card bill? which card (light)",
-      "x": 30550,
-      "y": 2560
+      "x": 5640,
+      "y": 8758
     },
     "ReviewPairLent.dc.html": {
       "h": 844,
@@ -1180,8 +420,8 @@
       "radius": 28,
       "w": 390,
       "title": "S14 · Review Inbox: Lent",
-      "x": 31020,
-      "y": 0
+      "x": 2350,
+      "y": 8758
     },
     "ReviewPairLentLight.dc.html": {
       "h": 844,
@@ -1189,8 +429,768 @@
       "radius": 28,
       "w": 390,
       "title": "S14 · Review Inbox: Lent (light)",
-      "x": 31020,
-      "y": 2560
+      "x": 6110,
+      "y": 8758
+    },
+    "Money.dc.html": {
+      "h": 2300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5a · Money tab: Expenses",
+      "w": 390,
+      "x": 0,
+      "y": 10202
+    },
+    "MoneyLight.dc.html": {
+      "h": 2300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5a · Money tab: Expenses (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 10202
+    },
+    "MoneyAll.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5b · Show all categories (Kiwi chosen)",
+      "w": 390,
+      "x": 470,
+      "y": 10202
+    },
+    "MoneyAllLight.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5b · Show all categories (Kiwi chosen) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 10202
+    },
+    "MoneyAllExpenses.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5c · Show all expenses (Kiwi chosen)",
+      "w": 390,
+      "x": 940,
+      "y": 10202
+    },
+    "MoneyAllExpensesLight.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5c · Show all expenses (Kiwi chosen) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 10202
+    },
+    "CategorySheet.dc.html": {
+      "h": 1060,
+      "radius": 28,
+      "title": "10c · Expense categories sheet",
+      "w": 390,
+      "x": 1410,
+      "y": 10202,
+      "is_interactive": true
+    },
+    "CategorySheetLight.dc.html": {
+      "h": 1060,
+      "radius": 28,
+      "title": "10c · Expense categories sheet (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 10202,
+      "is_interactive": true
+    },
+    "ExpenseCategoryNew.dc.html": {
+      "h": 980,
+      "radius": 28,
+      "title": "10d · New expense category",
+      "w": 390,
+      "x": 1880,
+      "y": 10202,
+      "is_interactive": true
+    },
+    "ExpenseCategoryNewLight.dc.html": {
+      "h": 980,
+      "radius": 28,
+      "title": "10d · New expense category (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 10202,
+      "is_interactive": true
+    },
+    "Lending.dc.html": {
+      "h": 1380,
+      "radius": 28,
+      "title": "5 · Lending: person page",
+      "w": 390,
+      "x": 2350,
+      "y": 10202
+    },
+    "LendingLight.dc.html": {
+      "h": 1380,
+      "radius": 28,
+      "title": "5 · Lending: person page (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 10202
+    },
+    "AddExpense.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3 · Add expense, UPI",
+      "w": 390,
+      "x": 0,
+      "y": 13102
+    },
+    "AddExpenseLight.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3 · Add expense, UPI (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 13102
+    },
+    "AddExpenseCard.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3b · Add expense, Credit Card",
+      "w": 390,
+      "x": 470,
+      "y": 13102
+    },
+    "AddExpenseCardLight.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3b · Add expense, Credit Card (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 13102
+    },
+    "AddExpenseCash.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3c · Add expense, Cash",
+      "w": 390,
+      "x": 940,
+      "y": 13102
+    },
+    "AddExpenseCashLight.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3c · Add expense, Cash (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 13102
+    },
+    "ExpenseEditRefund.dc.html": {
+      "h": 1480,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A9 · Edit expense, with Add refund",
+      "w": 390,
+      "x": 1410,
+      "y": 13102
+    },
+    "ExpenseEditRefundLight.dc.html": {
+      "h": 1480,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A9 · Edit expense, with Add refund (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 13102
+    },
+    "EntryRefund.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A10 · Add refund",
+      "x": 1880,
+      "y": 13102
+    },
+    "EntryRefundLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A10 · Add refund (light)",
+      "x": 5640,
+      "y": 13102
+    },
+    "EntryRefundEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A11 · Edit refund",
+      "x": 2350,
+      "y": 13102
+    },
+    "EntryRefundEditLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A11 · Edit refund (light)",
+      "x": 6110,
+      "y": 13102
+    },
+    "DeleteRefunded.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A12 · Delete an expense with refunds",
+      "x": 2820,
+      "y": 13102
+    },
+    "DeleteRefundedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A12 · Delete an expense with refunds (light)",
+      "x": 6580,
+      "y": 13102
+    },
+    "Wallet.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A1 · Accounts and cards (wallet)",
+      "x": 0,
+      "y": 15182
+    },
+    "WalletLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A1 · Accounts and cards (wallet) (light)",
+      "x": 3760,
+      "y": 15182
+    },
+    "WalletCard.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A2 · A credit card opened",
+      "x": 470,
+      "y": 15182
+    },
+    "WalletCardLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A2 · A credit card opened (light)",
+      "x": 4230,
+      "y": 15182
+    },
+    "WalletBank.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A3 · A bank account opened",
+      "x": 940,
+      "y": 15182
+    },
+    "WalletBankLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A3 · A bank account opened (light)",
+      "x": 4700,
+      "y": 15182
+    },
+    "WalletCash.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A4 · Cash opened",
+      "x": 1410,
+      "y": 15182
+    },
+    "WalletCashLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "A4 · Cash opened (light)",
+      "x": 5170,
+      "y": 15182
+    },
+    "AddAccount.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "4b · Add bank account, searching \"hd\"",
+      "w": 390,
+      "x": 0,
+      "y": 16662
+    },
+    "AddAccountLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "4b · Add bank account, searching \"hd\" (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 16662
+    },
+    "AddAccountCard.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "4c · Add credit card, bank chosen",
+      "w": 390,
+      "x": 470,
+      "y": 16662
+    },
+    "AddAccountCardLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "4c · Add credit card, bank chosen (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 16662
+    },
+    "AccountDetails.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A5 · Account details",
+      "w": 390,
+      "x": 940,
+      "y": 16662
+    },
+    "AccountDetailsLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A5 · Account details (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 16662
+    },
+    "AccountDetailsCard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A6 · Card details",
+      "w": 390,
+      "x": 1410,
+      "y": 16662
+    },
+    "AccountDetailsCardLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A6 · Card details (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 16662
+    },
+    "BillDueDay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A7 · Bill due date",
+      "w": 390,
+      "x": 1880,
+      "y": 16662
+    },
+    "BillDueDayLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A7 · Bill due date (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 16662
+    },
+    "CardBillReminder.dc.html": {
+      "h": 420,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A8 · Card bill reminder (Phase 5)",
+      "w": 390,
+      "x": 2350,
+      "y": 16662
+    },
+    "CardBillReminderLight.dc.html": {
+      "h": 420,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A8 · Card bill reminder (Phase 5) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 16662
+    },
+    "Travel.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "6 · Travel list",
+      "w": 390,
+      "x": 0,
+      "y": 18242
+    },
+    "TravelLight.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "6 · Travel list (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 18242
+    },
+    "Ticket.dc.html": {
+      "h": 1400,
+      "radius": 28,
+      "title": "6b · Ticket details, train",
+      "w": 390,
+      "x": 470,
+      "y": 18242
+    },
+    "TicketLight.dc.html": {
+      "h": 1400,
+      "radius": 28,
+      "title": "6b · Ticket details, train (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 18242
+    },
+    "TicketBus.dc.html": {
+      "h": 1400,
+      "radius": 28,
+      "title": "6c · Ticket details, bus",
+      "w": 390,
+      "x": 940,
+      "y": 18242
+    },
+    "TicketBusLight.dc.html": {
+      "h": 1400,
+      "radius": 28,
+      "title": "6c · Ticket details, bus (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 18242
+    },
+    "LockScreen.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "7 · Lock screen, 15 min before",
+      "w": 390,
+      "x": 1410,
+      "y": 18242
+    },
+    "LockScreenLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "7 · Lock screen, 15 min before (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 18242
+    },
+    "Notes.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "8 · Planner: Notes (one note tapped)",
+      "w": 390,
+      "x": 0,
+      "y": 20242
+    },
+    "NotesLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "8 · Planner: Notes (one note tapped) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 20242
+    },
+    "AddNote.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "8b · Add note sheet",
+      "w": 390,
+      "x": 470,
+      "y": 20242
+    },
+    "AddNoteLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "8b · Add note sheet (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 20242
+    },
+    "Tasks.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9 · Planner: Tasks, Today",
+      "w": 390,
+      "x": 940,
+      "y": 20242
+    },
+    "TasksLight.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9 · Planner: Tasks, Today (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 20242
+    },
+    "TasksUpcoming.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9b · Planner: Tasks, Upcoming",
+      "w": 390,
+      "x": 1410,
+      "y": 20242
+    },
+    "TasksUpcomingLight.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9b · Planner: Tasks, Upcoming (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 20242
+    },
+    "AddTask.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9c · Add task sheet",
+      "w": 390,
+      "x": 1880,
+      "y": 20242
+    },
+    "AddTaskLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9c · Add task sheet (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 20242
+    },
+    "TaskReminders.dc.html": {
+      "h": 1270,
+      "radius": 28,
+      "title": "10g · Task reminders",
+      "w": 390,
+      "x": 2350,
+      "y": 20242,
+      "is_interactive": true
+    },
+    "TaskRemindersLight.dc.html": {
+      "h": 1270,
+      "radius": 28,
+      "title": "10g · Task reminders (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 20242,
+      "is_interactive": true
+    },
+    "More.dc.html": {
+      "h": 1410,
+      "radius": 28,
+      "title": "10 · More (last tab)",
+      "w": 390,
+      "x": 0,
+      "y": 22112
+    },
+    "MoreLight.dc.html": {
+      "h": 1410,
+      "radius": 28,
+      "title": "10 · More (last tab) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 22112
+    },
+    "Vault.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "10b · Document Vault (inside More)",
+      "w": 390,
+      "x": 470,
+      "y": 22112
+    },
+    "VaultLight.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "10b · Document Vault (inside More) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 22112
+    },
+    "VaultCategoryNew.dc.html": {
+      "h": 980,
+      "radius": 28,
+      "title": "10e · New Vault category",
+      "w": 390,
+      "x": 940,
+      "y": 22112,
+      "is_interactive": true
+    },
+    "VaultCategoryNewLight.dc.html": {
+      "h": 980,
+      "radius": 28,
+      "title": "10e · New Vault category (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 22112,
+      "is_interactive": true
+    },
+    "Wellbeing.dc.html": {
+      "h": 1240,
+      "radius": 28,
+      "title": "11 · Digital Wellbeing",
+      "w": 390,
+      "x": 1410,
+      "y": 22112
+    },
+    "WellbeingLight.dc.html": {
+      "h": 1240,
+      "radius": 28,
+      "title": "11 · Digital Wellbeing (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 22112
+    },
+    "ExportLogs.dc.html": {
+      "h": 1120,
+      "radius": 28,
+      "title": "10h · Export logs",
+      "w": 390,
+      "x": 1880,
+      "y": 22112,
+      "is_interactive": true
+    },
+    "ExportLogsLight.dc.html": {
+      "h": 1120,
+      "radius": 28,
+      "title": "10h · Export logs (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 22112,
+      "is_interactive": true
+    },
+    "SettingsPage.dc.html": {
+      "h": 1240,
+      "radius": 28,
+      "title": "10f · Backup & restore",
+      "w": 390,
+      "x": 0,
+      "y": 24122,
+      "is_interactive": true
+    },
+    "SettingsPageLight.dc.html": {
+      "h": 1240,
+      "radius": 28,
+      "title": "10f · Backup & restore (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 24122,
+      "is_interactive": true
+    },
+    "BackupSheet.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10i · Set up backup",
+      "w": 390,
+      "x": 470,
+      "y": 24122
+    },
+    "BackupSheetLight.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10i · Set up backup (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 24122
+    },
+    "BackupRestore.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10j · Restore from a backup",
+      "w": 390,
+      "x": 940,
+      "y": 24122
+    },
+    "BackupRestoreLight.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10j · Restore from a backup (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 24122
+    },
+    "BackupChange.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10k · Change passphrase",
+      "w": 390,
+      "x": 1410,
+      "y": 24122
+    },
+    "BackupChangeLight.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10k · Change passphrase (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 24122
+    },
+    "BackupForgot.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10l · Forgot passphrase",
+      "w": 390,
+      "x": 1880,
+      "y": 24122
+    },
+    "BackupForgotLight.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10l · Forgot passphrase (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 24122
     }
   },
   "createdOnFiles": {
@@ -1204,117 +1204,304 @@
   "notes": {
     "darkTitle": {
       "kind": "title1",
-      "maxW": 8000,
-      "text": "Loopd · dark theme (designed first)",
+      "maxW": 3200,
+      "text": "Loopd · dark theme",
       "w": 240,
       "x": 0,
-      "y": -280
+      "y": -680
     },
     "lightTitle": {
       "kind": "title1",
-      "maxW": 8000,
+      "maxW": 3200,
       "text": "Loopd · light theme",
       "w": 240,
-      "x": 0,
-      "y": 2280
+      "x": 3760,
+      "y": -680
     },
-    "phase3Title": {
+    "group01Dark": {
       "kind": "title1",
-      "maxW": 7480,
-      "text": "Phase 3 · SMS capture",
-      "x": 23500,
+      "maxW": 3200,
+      "text": "1 · Start and lock",
+      "w": 240,
+      "x": 0,
       "y": -280
+    },
+    "group01Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "1 · Start and lock",
+      "w": 240,
+      "x": 3760,
+      "y": -280
+    },
+    "group02Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "2 · Today and capture",
+      "w": 240,
+      "x": 0,
+      "y": 1164
+    },
+    "group02Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "2 · Today and capture",
+      "w": 240,
+      "x": 3760,
+      "y": 1164
+    },
+    "group03Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "3 · SMS setup",
+      "w": 240,
+      "x": 0,
+      "y": 4034
+    },
+    "group03Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "3 · SMS setup",
+      "w": 240,
+      "x": 3760,
+      "y": 4034
+    },
+    "group04Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "4 · Review Inbox",
+      "w": 240,
+      "x": 0,
+      "y": 5478
+    },
+    "group04Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "4 · Review Inbox",
+      "w": 240,
+      "x": 3760,
+      "y": 5478
+    },
+    "group05Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "5 · Self transfers, card bills and Lent",
+      "w": 240,
+      "x": 0,
+      "y": 8478
+    },
+    "group05Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "5 · Self transfers, card bills and Lent",
+      "w": 240,
+      "x": 3760,
+      "y": 8478
+    },
+    "group06Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "6 · Money: Expenses and Lending",
+      "w": 240,
+      "x": 0,
+      "y": 9922
+    },
+    "group06Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "6 · Money: Expenses and Lending",
+      "w": 240,
+      "x": 3760,
+      "y": 9922
+    },
+    "group07Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "7 · Add and edit expenses",
+      "w": 240,
+      "x": 0,
+      "y": 12822
+    },
+    "group07Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "7 · Add and edit expenses",
+      "w": 240,
+      "x": 3760,
+      "y": 12822
+    },
+    "group08Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "8 · Accounts and cards: the wallet",
+      "w": 240,
+      "x": 0,
+      "y": 14902
+    },
+    "group08Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "8 · Accounts and cards: the wallet",
+      "w": 240,
+      "x": 3760,
+      "y": 14902
+    },
+    "group09Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "9 · Accounts and cards: add and edit",
+      "w": 240,
+      "x": 0,
+      "y": 16382
+    },
+    "group09Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "9 · Accounts and cards: add and edit",
+      "w": 240,
+      "x": 3760,
+      "y": 16382
+    },
+    "group10Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "10 · Travel",
+      "w": 240,
+      "x": 0,
+      "y": 17962
+    },
+    "group10Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "10 · Travel",
+      "w": 240,
+      "x": 3760,
+      "y": 17962
+    },
+    "group11Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "11 · Planner: Notes and Tasks",
+      "w": 240,
+      "x": 0,
+      "y": 19962
+    },
+    "group11Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "11 · Planner: Notes and Tasks",
+      "w": 240,
+      "x": 3760,
+      "y": 19962
+    },
+    "group12Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "12 · More: Vault, Screen time and logs",
+      "w": 240,
+      "x": 0,
+      "y": 21832
+    },
+    "group12Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "12 · More: Vault, Screen time and logs",
+      "w": 240,
+      "x": 3760,
+      "y": 21832
+    },
+    "group13Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "13 · Backup",
+      "w": 240,
+      "x": 0,
+      "y": 23842
+    },
+    "group13Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "13 · Backup",
+      "w": 240,
+      "x": 3760,
+      "y": 23842
     }
   },
   "order": [
-    "Main.dc.html",
-    "Review.dc.html",
-    "ReviewDetail.dc.html",
-    "AddExpense.dc.html",
-    "AddExpenseCard.dc.html",
-    "AddExpenseCash.dc.html",
-    "AddAccount.dc.html",
-    "AddAccountCard.dc.html",
-    "Lending.dc.html",
-    "Travel.dc.html",
-    "Ticket.dc.html",
-    "TicketBus.dc.html",
-    "LockScreen.dc.html",
-    "Notes.dc.html",
-    "AddNote.dc.html",
-    "Tasks.dc.html",
-    "TasksUpcoming.dc.html",
-    "AddTask.dc.html",
-    "More.dc.html",
-    "CategorySheet.dc.html",
-    "ExpenseCategoryNew.dc.html",
-    "SettingsPage.dc.html",
-    "TaskReminders.dc.html",
-    "ExportLogs.dc.html",
-    "Vault.dc.html",
-    "VaultCategoryNew.dc.html",
-    "Wellbeing.dc.html",
-    "Capture.dc.html",
-    "Money.dc.html",
-    "MoneyAll.dc.html",
-    "MoneyAllExpenses.dc.html",
-    "BackupSheet.dc.html",
-    "BackupRestore.dc.html",
-    "BackupChange.dc.html",
-    "BackupForgot.dc.html",
+    "LogoOptions.dc.html",
+    "LogoOptionsLight.dc.html",
+    "NameScreen.dc.html",
+    "NameScreenLight.dc.html",
     "AppLock.dc.html",
-    "AppLocked.dc.html",
-    "AppLockedIcons.dc.html",
-    "ExpenseEditRefund.dc.html",
-    "BillDueDay.dc.html",
-    "CardBillReminder.dc.html",
-    "TodayLight.dc.html",
-    "ReviewLight.dc.html",
-    "ReviewDetailLight.dc.html",
-    "AddExpenseLight.dc.html",
-    "AddExpenseCardLight.dc.html",
-    "AddExpenseCashLight.dc.html",
-    "AddAccountLight.dc.html",
-    "AddAccountCardLight.dc.html",
-    "LendingLight.dc.html",
-    "TravelLight.dc.html",
-    "TicketLight.dc.html",
-    "TicketBusLight.dc.html",
-    "LockScreenLight.dc.html",
-    "NotesLight.dc.html",
-    "AddNoteLight.dc.html",
-    "TasksLight.dc.html",
-    "TasksUpcomingLight.dc.html",
-    "AddTaskLight.dc.html",
-    "MoreLight.dc.html",
-    "CategorySheetLight.dc.html",
-    "ExpenseCategoryNewLight.dc.html",
-    "SettingsPageLight.dc.html",
-    "TaskRemindersLight.dc.html",
-    "ExportLogsLight.dc.html",
-    "VaultLight.dc.html",
-    "VaultCategoryNewLight.dc.html",
-    "WellbeingLight.dc.html",
-    "CaptureLight.dc.html",
-    "MoneyLight.dc.html",
-    "MoneyAllLight.dc.html",
-    "MoneyAllExpensesLight.dc.html",
-    "BackupSheetLight.dc.html",
-    "BackupRestoreLight.dc.html",
-    "BackupChangeLight.dc.html",
-    "BackupForgotLight.dc.html",
     "AppLockLight.dc.html",
-    "AppLockedLight.dc.html",
+    "AppLockedIcons.dc.html",
     "AppLockedIconsLight.dc.html",
+    "AppLocked.dc.html",
+    "AppLockedLight.dc.html",
+    "Main.dc.html",
+    "TodayLight.dc.html",
+    "ReviewPairToday.dc.html",
+    "ReviewPairTodayLight.dc.html",
+    "Capture.dc.html",
+    "CaptureLight.dc.html",
+    "SmsSetup.dc.html",
+    "SmsSetupLight.dc.html",
+    "SmsSetupBlocked.dc.html",
+    "SmsSetupBlockedLight.dc.html",
+    "SmsSetupImport.dc.html",
+    "SmsSetupImportLight.dc.html",
+    "SmsSetupDoneBanks.dc.html",
+    "SmsSetupDoneBanksLight.dc.html",
+    "SmsSetupDone.dc.html",
+    "SmsSetupDoneLight.dc.html",
+    "Review.dc.html",
+    "ReviewLight.dc.html",
+    "ReviewDetail.dc.html",
+    "ReviewDetailLight.dc.html",
+    "ReviewImport.dc.html",
+    "ReviewImportLight.dc.html",
+    "ReviewImportShop.dc.html",
+    "ReviewImportShopLight.dc.html",
+    "ReviewPairIgnore.dc.html",
+    "ReviewPairIgnoreLight.dc.html",
+    "ReviewPairs.dc.html",
+    "ReviewPairsLight.dc.html",
+    "ReviewPairTransfer.dc.html",
+    "ReviewPairTransferLight.dc.html",
+    "ReviewPairUnsure.dc.html",
+    "ReviewPairUnsureLight.dc.html",
+    "ReviewPairName.dc.html",
+    "ReviewPairNameLight.dc.html",
+    "ReviewPairBill.dc.html",
+    "ReviewPairBillLight.dc.html",
+    "ReviewPairLent.dc.html",
+    "ReviewPairLentLight.dc.html",
+    "Money.dc.html",
+    "MoneyLight.dc.html",
+    "MoneyAll.dc.html",
+    "MoneyAllLight.dc.html",
+    "MoneyAllExpenses.dc.html",
+    "MoneyAllExpensesLight.dc.html",
+    "CategorySheet.dc.html",
+    "CategorySheetLight.dc.html",
+    "ExpenseCategoryNew.dc.html",
+    "ExpenseCategoryNewLight.dc.html",
+    "Lending.dc.html",
+    "LendingLight.dc.html",
+    "AddExpense.dc.html",
+    "AddExpenseLight.dc.html",
+    "AddExpenseCard.dc.html",
+    "AddExpenseCardLight.dc.html",
+    "AddExpenseCash.dc.html",
+    "AddExpenseCashLight.dc.html",
+    "ExpenseEditRefund.dc.html",
     "ExpenseEditRefundLight.dc.html",
-    "BillDueDayLight.dc.html",
-    "CardBillReminderLight.dc.html",
-    "AccountDetails.dc.html",
-    "AccountDetailsLight.dc.html",
-    "AccountDetailsCard.dc.html",
-    "AccountDetailsCardLight.dc.html",
     "EntryRefund.dc.html",
     "EntryRefundLight.dc.html",
+    "EntryRefundEdit.dc.html",
+    "EntryRefundEditLight.dc.html",
+    "DeleteRefunded.dc.html",
+    "DeleteRefundedLight.dc.html",
     "Wallet.dc.html",
     "WalletLight.dc.html",
     "WalletCard.dc.html",
@@ -1323,44 +1510,58 @@
     "WalletBankLight.dc.html",
     "WalletCash.dc.html",
     "WalletCashLight.dc.html",
-    "EntryRefundEdit.dc.html",
-    "EntryRefundEditLight.dc.html",
-    "DeleteRefunded.dc.html",
-    "DeleteRefundedLight.dc.html",
-    "SmsSetup.dc.html",
-    "SmsSetupLight.dc.html",
-    "SmsSetupBlocked.dc.html",
-    "SmsSetupBlockedLight.dc.html",
-    "SmsSetupImport.dc.html",
-    "SmsSetupImportLight.dc.html",
-    "SmsSetupDone.dc.html",
-    "SmsSetupDoneLight.dc.html",
-    "SmsSetupDoneBanks.dc.html",
-    "SmsSetupDoneBanksLight.dc.html",
-    "ReviewImport.dc.html",
-    "ReviewImportLight.dc.html",
-    "ReviewImportShop.dc.html",
-    "ReviewImportShopLight.dc.html",
-    "ReviewPairs.dc.html",
-    "ReviewPairsLight.dc.html",
-    "ReviewPairTransfer.dc.html",
-    "ReviewPairTransferLight.dc.html",
-    "ReviewPairUnsure.dc.html",
-    "ReviewPairUnsureLight.dc.html",
-    "ReviewPairIgnore.dc.html",
-    "ReviewPairIgnoreLight.dc.html",
-    "ReviewPairToday.dc.html",
-    "ReviewPairTodayLight.dc.html",
-    "NameScreen.dc.html",
-    "NameScreenLight.dc.html",
-    "ReviewPairName.dc.html",
-    "ReviewPairNameLight.dc.html",
-    "LogoOptions.dc.html",
-    "LogoOptionsLight.dc.html",
-    "ReviewPairBill.dc.html",
-    "ReviewPairBillLight.dc.html",
-    "ReviewPairLent.dc.html",
-    "ReviewPairLentLight.dc.html"
+    "AddAccount.dc.html",
+    "AddAccountLight.dc.html",
+    "AddAccountCard.dc.html",
+    "AddAccountCardLight.dc.html",
+    "AccountDetails.dc.html",
+    "AccountDetailsLight.dc.html",
+    "AccountDetailsCard.dc.html",
+    "AccountDetailsCardLight.dc.html",
+    "BillDueDay.dc.html",
+    "BillDueDayLight.dc.html",
+    "CardBillReminder.dc.html",
+    "CardBillReminderLight.dc.html",
+    "Travel.dc.html",
+    "TravelLight.dc.html",
+    "Ticket.dc.html",
+    "TicketLight.dc.html",
+    "TicketBus.dc.html",
+    "TicketBusLight.dc.html",
+    "LockScreen.dc.html",
+    "LockScreenLight.dc.html",
+    "Notes.dc.html",
+    "NotesLight.dc.html",
+    "AddNote.dc.html",
+    "AddNoteLight.dc.html",
+    "Tasks.dc.html",
+    "TasksLight.dc.html",
+    "TasksUpcoming.dc.html",
+    "TasksUpcomingLight.dc.html",
+    "AddTask.dc.html",
+    "AddTaskLight.dc.html",
+    "TaskReminders.dc.html",
+    "TaskRemindersLight.dc.html",
+    "More.dc.html",
+    "MoreLight.dc.html",
+    "Vault.dc.html",
+    "VaultLight.dc.html",
+    "VaultCategoryNew.dc.html",
+    "VaultCategoryNewLight.dc.html",
+    "Wellbeing.dc.html",
+    "WellbeingLight.dc.html",
+    "ExportLogs.dc.html",
+    "ExportLogsLight.dc.html",
+    "SettingsPage.dc.html",
+    "SettingsPageLight.dc.html",
+    "BackupSheet.dc.html",
+    "BackupSheetLight.dc.html",
+    "BackupRestore.dc.html",
+    "BackupRestoreLight.dc.html",
+    "BackupChange.dc.html",
+    "BackupChangeLight.dc.html",
+    "BackupForgot.dc.html",
+    "BackupForgotLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

@@ -4024,6 +4024,24 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _settledWithMeta = const VerificationMeta('settledWith');
+  @override
+  late final GeneratedColumn<String> settledWith = GeneratedColumn<String>(
+    'settled_with',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lentAtMeta = const VerificationMeta('lentAt');
+  @override
+  late final GeneratedColumn<int> lentAt = GeneratedColumn<int>(
+    'lent_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
@@ -4064,6 +4082,8 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     status,
     transactionId,
     batch,
+    settledWith,
+    lentAt,
     createdAt,
     updatedAt,
   ];
@@ -4157,6 +4177,12 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     if (data.containsKey('batch')) {
       context.handle(_batchMeta, batch.isAcceptableOrUnknown(data['batch']!, _batchMeta));
     }
+    if (data.containsKey('settled_with')) {
+      context.handle(_settledWithMeta, settledWith.isAcceptableOrUnknown(data['settled_with']!, _settledWithMeta));
+    }
+    if (data.containsKey('lent_at')) {
+      context.handle(_lentAtMeta, lentAt.isAcceptableOrUnknown(data['lent_at']!, _lentAtMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
@@ -4196,6 +4222,8 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
       status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       transactionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}transaction_id'])!,
       batch: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}batch']),
+      settledWith: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}settled_with']),
+      lentAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lent_at']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
     );
@@ -4264,6 +4292,16 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
 
   /// The first-run import it came from, if any.
   final String? batch;
+
+  /// For money that arrived: the money-out item it was dismissed with. It is
+  /// used for one transfer or card bill only, never for a later payment of
+  /// the same amount.
+  final String? settledWith;
+
+  /// When the owner said "I lent it"; null when they have not. A lent item
+  /// stays pending, but is never spending and never asked about. Lending
+  /// itself is Phase 4.
+  final int? lentAt;
   final int createdAt;
   final int updatedAt;
   const CaptureDraft({
@@ -4287,6 +4325,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     required this.status,
     required this.transactionId,
     this.batch,
+    this.settledWith,
+    this.lentAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4333,6 +4373,12 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     if (!nullToAbsent || batch != null) {
       map['batch'] = Variable<String>(batch);
     }
+    if (!nullToAbsent || settledWith != null) {
+      map['settled_with'] = Variable<String>(settledWith);
+    }
+    if (!nullToAbsent || lentAt != null) {
+      map['lent_at'] = Variable<int>(lentAt);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -4360,6 +4406,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       status: Value(status),
       transactionId: Value(transactionId),
       batch: batch == null && nullToAbsent ? const Value.absent() : Value(batch),
+      settledWith: settledWith == null && nullToAbsent ? const Value.absent() : Value(settledWith),
+      lentAt: lentAt == null && nullToAbsent ? const Value.absent() : Value(lentAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4388,6 +4436,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       status: serializer.fromJson<String>(json['status']),
       transactionId: serializer.fromJson<String>(json['transactionId']),
       batch: serializer.fromJson<String?>(json['batch']),
+      settledWith: serializer.fromJson<String?>(json['settledWith']),
+      lentAt: serializer.fromJson<int?>(json['lentAt']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -4416,6 +4466,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       'status': serializer.toJson<String>(status),
       'transactionId': serializer.toJson<String>(transactionId),
       'batch': serializer.toJson<String?>(batch),
+      'settledWith': serializer.toJson<String?>(settledWith),
+      'lentAt': serializer.toJson<int?>(lentAt),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -4442,6 +4494,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     String? status,
     String? transactionId,
     Value<String?> batch = const Value.absent(),
+    Value<String?> settledWith = const Value.absent(),
+    Value<int?> lentAt = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => CaptureDraft(
@@ -4465,6 +4519,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     status: status ?? this.status,
     transactionId: transactionId ?? this.transactionId,
     batch: batch.present ? batch.value : this.batch,
+    settledWith: settledWith.present ? settledWith.value : this.settledWith,
+    lentAt: lentAt.present ? lentAt.value : this.lentAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4490,6 +4546,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       status: data.status.present ? data.status.value : this.status,
       transactionId: data.transactionId.present ? data.transactionId.value : this.transactionId,
       batch: data.batch.present ? data.batch.value : this.batch,
+      settledWith: data.settledWith.present ? data.settledWith.value : this.settledWith,
+      lentAt: data.lentAt.present ? data.lentAt.value : this.lentAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4518,6 +4576,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
           ..write('status: $status, ')
           ..write('transactionId: $transactionId, ')
           ..write('batch: $batch, ')
+          ..write('settledWith: $settledWith, ')
+          ..write('lentAt: $lentAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4546,6 +4606,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     status,
     transactionId,
     batch,
+    settledWith,
+    lentAt,
     createdAt,
     updatedAt,
   ]);
@@ -4573,6 +4635,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
           other.status == this.status &&
           other.transactionId == this.transactionId &&
           other.batch == this.batch &&
+          other.settledWith == this.settledWith &&
+          other.lentAt == this.lentAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4598,6 +4662,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
   final Value<String> status;
   final Value<String> transactionId;
   final Value<String?> batch;
+  final Value<String?> settledWith;
+  final Value<int?> lentAt;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -4622,6 +4688,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     this.status = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.batch = const Value.absent(),
+    this.settledWith = const Value.absent(),
+    this.lentAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4647,6 +4715,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     required String status,
     required String transactionId,
     this.batch = const Value.absent(),
+    this.settledWith = const Value.absent(),
+    this.lentAt = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -4682,6 +4752,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     Expression<String>? status,
     Expression<String>? transactionId,
     Expression<String>? batch,
+    Expression<String>? settledWith,
+    Expression<int>? lentAt,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -4707,6 +4779,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
       if (status != null) 'status': status,
       if (transactionId != null) 'transaction_id': transactionId,
       if (batch != null) 'batch': batch,
+      if (settledWith != null) 'settled_with': settledWith,
+      if (lentAt != null) 'lent_at': lentAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4734,6 +4808,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     Value<String>? status,
     Value<String>? transactionId,
     Value<String?>? batch,
+    Value<String?>? settledWith,
+    Value<int?>? lentAt,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -4759,6 +4835,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
       status: status ?? this.status,
       transactionId: transactionId ?? this.transactionId,
       batch: batch ?? this.batch,
+      settledWith: settledWith ?? this.settledWith,
+      lentAt: lentAt ?? this.lentAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4828,6 +4906,12 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     if (batch.present) {
       map['batch'] = Variable<String>(batch.value);
     }
+    if (settledWith.present) {
+      map['settled_with'] = Variable<String>(settledWith.value);
+    }
+    if (lentAt.present) {
+      map['lent_at'] = Variable<int>(lentAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -4863,6 +4947,8 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
           ..write('status: $status, ')
           ..write('transactionId: $transactionId, ')
           ..write('batch: $batch, ')
+          ..write('settledWith: $settledWith, ')
+          ..write('lentAt: $lentAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -5385,6 +5471,417 @@ class MerchantMemoryCompanion extends UpdateCompanion<MerchantMemoryData> {
   }
 }
 
+class $SplitPairsTable extends SplitPairs with TableInfo<$SplitPairsTable, SplitPair> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SplitPairsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _outIdMeta = const VerificationMeta('outId');
+  @override
+  late final GeneratedColumn<String> outId = GeneratedColumn<String>(
+    'out_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES capture_drafts (id)'),
+  );
+  static const VerificationMeta _intoIdMeta = const VerificationMeta('intoId');
+  @override
+  late final GeneratedColumn<String> intoId = GeneratedColumn<String>(
+    'into_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES capture_drafts (id)'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [outId, intoId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'split_pairs';
+  @override
+  VerificationContext validateIntegrity(Insertable<SplitPair> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('out_id')) {
+      context.handle(_outIdMeta, outId.isAcceptableOrUnknown(data['out_id']!, _outIdMeta));
+    } else if (isInserting) {
+      context.missing(_outIdMeta);
+    }
+    if (data.containsKey('into_id')) {
+      context.handle(_intoIdMeta, intoId.isAcceptableOrUnknown(data['into_id']!, _intoIdMeta));
+    } else if (isInserting) {
+      context.missing(_intoIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {outId, intoId};
+  @override
+  SplitPair map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SplitPair(
+      outId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}out_id'])!,
+      intoId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}into_id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $SplitPairsTable createAlias(String alias) {
+    return $SplitPairsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class SplitPair extends DataClass implements Insertable<SplitPair> {
+  final String outId;
+  final String intoId;
+  final int createdAt;
+  const SplitPair({required this.outId, required this.intoId, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['out_id'] = Variable<String>(outId);
+    map['into_id'] = Variable<String>(intoId);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  SplitPairsCompanion toCompanion(bool nullToAbsent) {
+    return SplitPairsCompanion(outId: Value(outId), intoId: Value(intoId), createdAt: Value(createdAt));
+  }
+
+  factory SplitPair.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SplitPair(
+      outId: serializer.fromJson<String>(json['outId']),
+      intoId: serializer.fromJson<String>(json['intoId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'outId': serializer.toJson<String>(outId),
+      'intoId': serializer.toJson<String>(intoId),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  SplitPair copyWith({String? outId, String? intoId, int? createdAt}) =>
+      SplitPair(outId: outId ?? this.outId, intoId: intoId ?? this.intoId, createdAt: createdAt ?? this.createdAt);
+  SplitPair copyWithCompanion(SplitPairsCompanion data) {
+    return SplitPair(
+      outId: data.outId.present ? data.outId.value : this.outId,
+      intoId: data.intoId.present ? data.intoId.value : this.intoId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitPair(')
+          ..write('outId: $outId, ')
+          ..write('intoId: $intoId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(outId, intoId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SplitPair &&
+          other.outId == this.outId &&
+          other.intoId == this.intoId &&
+          other.createdAt == this.createdAt);
+}
+
+class SplitPairsCompanion extends UpdateCompanion<SplitPair> {
+  final Value<String> outId;
+  final Value<String> intoId;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const SplitPairsCompanion({
+    this.outId = const Value.absent(),
+    this.intoId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SplitPairsCompanion.insert({
+    required String outId,
+    required String intoId,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : outId = Value(outId),
+       intoId = Value(intoId),
+       createdAt = Value(createdAt);
+  static Insertable<SplitPair> custom({
+    Expression<String>? outId,
+    Expression<String>? intoId,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (outId != null) 'out_id': outId,
+      if (intoId != null) 'into_id': intoId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SplitPairsCompanion copyWith({
+    Value<String>? outId,
+    Value<String>? intoId,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SplitPairsCompanion(
+      outId: outId ?? this.outId,
+      intoId: intoId ?? this.intoId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (outId.present) {
+      map['out_id'] = Variable<String>(outId.value);
+    }
+    if (intoId.present) {
+      map['into_id'] = Variable<String>(intoId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitPairsCompanion(')
+          ..write('outId: $outId, ')
+          ..write('intoId: $intoId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IgnoredPatternsTable extends IgnoredPatterns with TableInfo<$IgnoredPatternsTable, IgnoredPattern> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IgnoredPatternsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _patternMeta = const VerificationMeta('pattern');
+  @override
+  late final GeneratedColumn<String> pattern = GeneratedColumn<String>(
+    'pattern',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [pattern, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ignored_patterns';
+  @override
+  VerificationContext validateIntegrity(Insertable<IgnoredPattern> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pattern')) {
+      context.handle(_patternMeta, pattern.isAcceptableOrUnknown(data['pattern']!, _patternMeta));
+    } else if (isInserting) {
+      context.missing(_patternMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {pattern};
+  @override
+  IgnoredPattern map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IgnoredPattern(
+      pattern: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pattern'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $IgnoredPatternsTable createAlias(String alias) {
+    return $IgnoredPatternsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class IgnoredPattern extends DataClass implements Insertable<IgnoredPattern> {
+  final String pattern;
+  final int createdAt;
+  const IgnoredPattern({required this.pattern, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pattern'] = Variable<String>(pattern);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  IgnoredPatternsCompanion toCompanion(bool nullToAbsent) {
+    return IgnoredPatternsCompanion(pattern: Value(pattern), createdAt: Value(createdAt));
+  }
+
+  factory IgnoredPattern.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IgnoredPattern(
+      pattern: serializer.fromJson<String>(json['pattern']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pattern': serializer.toJson<String>(pattern),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  IgnoredPattern copyWith({String? pattern, int? createdAt}) =>
+      IgnoredPattern(pattern: pattern ?? this.pattern, createdAt: createdAt ?? this.createdAt);
+  IgnoredPattern copyWithCompanion(IgnoredPatternsCompanion data) {
+    return IgnoredPattern(
+      pattern: data.pattern.present ? data.pattern.value : this.pattern,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IgnoredPattern(')
+          ..write('pattern: $pattern, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(pattern, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IgnoredPattern && other.pattern == this.pattern && other.createdAt == this.createdAt);
+}
+
+class IgnoredPatternsCompanion extends UpdateCompanion<IgnoredPattern> {
+  final Value<String> pattern;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const IgnoredPatternsCompanion({
+    this.pattern = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IgnoredPatternsCompanion.insert({required String pattern, required int createdAt, this.rowid = const Value.absent()})
+    : pattern = Value(pattern),
+      createdAt = Value(createdAt);
+  static Insertable<IgnoredPattern> custom({
+    Expression<String>? pattern,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (pattern != null) 'pattern': pattern,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IgnoredPatternsCompanion copyWith({Value<String>? pattern, Value<int>? createdAt, Value<int>? rowid}) {
+    return IgnoredPatternsCompanion(
+      pattern: pattern ?? this.pattern,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pattern.present) {
+      map['pattern'] = Variable<String>(pattern.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IgnoredPatternsCompanion(')
+          ..write('pattern: $pattern, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5401,6 +5898,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CaptureDraftsTable captureDrafts = $CaptureDraftsTable(this);
   late final $TransactionSourcesTable transactionSources = $TransactionSourcesTable(this);
   late final $MerchantMemoryTable merchantMemory = $MerchantMemoryTable(this);
+  late final $SplitPairsTable splitPairs = $SplitPairsTable(this);
+  late final $IgnoredPatternsTable ignoredPatterns = $IgnoredPatternsTable(this);
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -5422,6 +5921,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     captureDrafts,
     transactionSources,
     merchantMemory,
+    splitPairs,
+    ignoredPatterns,
     transactionSourcesOneRole,
   ];
 }
@@ -8153,6 +8654,8 @@ typedef $$CaptureDraftsTableCreateCompanionBuilder = CaptureDraftsCompanion Func
   required String status,
   required String transactionId,
   Value<String?> batch,
+  Value<String?> settledWith,
+  Value<int?> lentAt,
   required int createdAt,
   required int updatedAt,
   Value<int> rowid,
@@ -8178,6 +8681,8 @@ typedef $$CaptureDraftsTableUpdateCompanionBuilder = CaptureDraftsCompanion Func
   Value<String> status,
   Value<String> transactionId,
   Value<String?> batch,
+  Value<String?> settledWith,
+  Value<int?> lentAt,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> rowid,
@@ -8200,6 +8705,32 @@ final class $$CaptureDraftsTableReferences extends BaseReferences<_$AppDatabase,
     ).filter((f) => f.draftId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_transactionSourcesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$SplitPairsTable, List<SplitPair>> _splitAsOutTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.splitPairs, aliasName: 'capture_drafts__id__split_pairs__out_id');
+
+  $$SplitPairsTableProcessedTableManager get splitAsOut {
+    final manager = $$SplitPairsTableTableManager(
+      $_db,
+      $_db.splitPairs,
+    ).filter((f) => f.outId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_splitAsOutTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$SplitPairsTable, List<SplitPair>> _splitAsIntoTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.splitPairs, aliasName: 'capture_drafts__id__split_pairs__into_id');
+
+  $$SplitPairsTableProcessedTableManager get splitAsInto {
+    final manager = $$SplitPairsTableTableManager(
+      $_db,
+      $_db.splitPairs,
+    ).filter((f) => f.intoId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_splitAsIntoTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -8269,6 +8800,12 @@ class $$CaptureDraftsTableFilterComposer extends Composer<_$AppDatabase, $Captur
   ColumnFilters<String> get batch =>
       $composableBuilder(column: $table.batch, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get settledWith =>
+      $composableBuilder(column: $table.settledWith, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get lentAt =>
+      $composableBuilder(column: $table.lentAt, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
@@ -8285,6 +8822,42 @@ class $$CaptureDraftsTableFilterComposer extends Composer<_$AppDatabase, $Captur
           $$TransactionSourcesTableFilterComposer(
             $db: $db,
             $table: $db.transactionSources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> splitAsOut(Expression<bool> Function($$SplitPairsTableFilterComposer f) f) {
+    final $$SplitPairsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitPairs,
+      getReferencedColumn: (t) => t.outId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SplitPairsTableFilterComposer(
+            $db: $db,
+            $table: $db.splitPairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> splitAsInto(Expression<bool> Function($$SplitPairsTableFilterComposer f) f) {
+    final $$SplitPairsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitPairs,
+      getReferencedColumn: (t) => t.intoId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SplitPairsTableFilterComposer(
+            $db: $db,
+            $table: $db.splitPairs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -8361,6 +8934,12 @@ class $$CaptureDraftsTableOrderingComposer extends Composer<_$AppDatabase, $Capt
   ColumnOrderings<String> get batch =>
       $composableBuilder(column: $table.batch, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get settledWith =>
+      $composableBuilder(column: $table.settledWith, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get lentAt =>
+      $composableBuilder(column: $table.lentAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -8417,6 +8996,11 @@ class $$CaptureDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $Ca
 
   GeneratedColumn<String> get batch => $composableBuilder(column: $table.batch, builder: (column) => column);
 
+  GeneratedColumn<String> get settledWith =>
+      $composableBuilder(column: $table.settledWith, builder: (column) => column);
+
+  GeneratedColumn<int> get lentAt => $composableBuilder(column: $table.lentAt, builder: (column) => column);
+
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -8440,6 +9024,42 @@ class $$CaptureDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $Ca
     );
     return f(composer);
   }
+
+  Expression<T> splitAsOut<T extends Object>(Expression<T> Function($$SplitPairsTableAnnotationComposer a) f) {
+    final $$SplitPairsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitPairs,
+      getReferencedColumn: (t) => t.outId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SplitPairsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitPairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> splitAsInto<T extends Object>(Expression<T> Function($$SplitPairsTableAnnotationComposer a) f) {
+    final $$SplitPairsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitPairs,
+      getReferencedColumn: (t) => t.intoId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SplitPairsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitPairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CaptureDraftsTableTableManager
@@ -8455,7 +9075,7 @@ class $$CaptureDraftsTableTableManager
           $$CaptureDraftsTableUpdateCompanionBuilder,
           (CaptureDraft, $$CaptureDraftsTableReferences),
           CaptureDraft,
-          PrefetchHooks Function({bool transactionSourcesRefs})
+          PrefetchHooks Function({bool transactionSourcesRefs, bool splitAsOut, bool splitAsInto})
         > {
   $$CaptureDraftsTableTableManager(_$AppDatabase db, $CaptureDraftsTable table)
     : super(
@@ -8487,6 +9107,8 @@ class $$CaptureDraftsTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String> transactionId = const Value.absent(),
                 Value<String?> batch = const Value.absent(),
+                Value<String?> settledWith = const Value.absent(),
+                Value<int?> lentAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8511,6 +9133,8 @@ class $$CaptureDraftsTableTableManager
                 status: status,
                 transactionId: transactionId,
                 batch: batch,
+                settledWith: settledWith,
+                lentAt: lentAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -8537,6 +9161,8 @@ class $$CaptureDraftsTableTableManager
                 required String status,
                 required String transactionId,
                 Value<String?> batch = const Value.absent(),
+                Value<String?> settledWith = const Value.absent(),
+                Value<int?> lentAt = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -8561,6 +9187,8 @@ class $$CaptureDraftsTableTableManager
                 status: status,
                 transactionId: transactionId,
                 batch: batch,
+                settledWith: settledWith,
+                lentAt: lentAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -8573,10 +9201,14 @@ class $$CaptureDraftsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({transactionSourcesRefs = false}) {
+          prefetchHooksCallback: ({transactionSourcesRefs = false, splitAsOut = false, splitAsInto = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (transactionSourcesRefs) db.transactionSources],
+              explicitlyWatchedTables: [
+                if (transactionSourcesRefs) db.transactionSources,
+                if (splitAsOut) db.splitPairs,
+                if (splitAsInto) db.splitPairs,
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -8593,6 +9225,24 @@ class $$CaptureDraftsTableTableManager
                           $$CaptureDraftsTableReferences(db, table, p0).transactionSourcesRefs,
                       currentColumn: 'id',
                       referencedColumn: 'draft_id',
+                      typedResults: items,
+                    ),
+                  if (splitAsOut)
+                    await $_getPrefetchedDataByColumns<CaptureDraft, $CaptureDraftsTable, SplitPair, $SplitPairsTable>(
+                      currentTable: table,
+                      referencedTable: $$CaptureDraftsTableReferences._splitAsOutTable(db),
+                      managerFromTypedResult: (p0) => $$CaptureDraftsTableReferences(db, table, p0).splitAsOut,
+                      currentColumn: 'id',
+                      referencedColumn: 'out_id',
+                      typedResults: items,
+                    ),
+                  if (splitAsInto)
+                    await $_getPrefetchedDataByColumns<CaptureDraft, $CaptureDraftsTable, SplitPair, $SplitPairsTable>(
+                      currentTable: table,
+                      referencedTable: $$CaptureDraftsTableReferences._splitAsIntoTable(db),
+                      managerFromTypedResult: (p0) => $$CaptureDraftsTableReferences(db, table, p0).splitAsInto,
+                      currentColumn: 'id',
+                      referencedColumn: 'into_id',
                       typedResults: items,
                     ),
                 ];
@@ -8615,7 +9265,7 @@ typedef $$CaptureDraftsTableProcessedTableManager =
       $$CaptureDraftsTableUpdateCompanionBuilder,
       (CaptureDraft, $$CaptureDraftsTableReferences),
       CaptureDraft,
-      PrefetchHooks Function({bool transactionSourcesRefs})
+      PrefetchHooks Function({bool transactionSourcesRefs, bool splitAsOut, bool splitAsInto})
     >;
 typedef $$TransactionSourcesTableCreateCompanionBuilder = TransactionSourcesCompanion Function({
   required String draftId,
@@ -9006,6 +9656,404 @@ typedef $$MerchantMemoryTableProcessedTableManager =
       MerchantMemoryData,
       PrefetchHooks Function()
     >;
+typedef $$SplitPairsTableCreateCompanionBuilder = SplitPairsCompanion Function({
+  required String outId,
+  required String intoId,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$SplitPairsTableUpdateCompanionBuilder = SplitPairsCompanion Function({
+  Value<String> outId,
+  Value<String> intoId,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $$SplitPairsTableReferences extends BaseReferences<_$AppDatabase, $SplitPairsTable, SplitPair> {
+  $$SplitPairsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CaptureDraftsTable _outIdTable(_$AppDatabase db) =>
+      db.captureDrafts.createAlias('split_pairs__out_id__capture_drafts__id');
+
+  $$CaptureDraftsTableProcessedTableManager get outId {
+    final $_column = $_itemColumn<String>('out_id')!;
+
+    final manager = $$CaptureDraftsTableTableManager($_db, $_db.captureDrafts).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_outIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CaptureDraftsTable _intoIdTable(_$AppDatabase db) =>
+      db.captureDrafts.createAlias('split_pairs__into_id__capture_drafts__id');
+
+  $$CaptureDraftsTableProcessedTableManager get intoId {
+    final $_column = $_itemColumn<String>('into_id')!;
+
+    final manager = $$CaptureDraftsTableTableManager($_db, $_db.captureDrafts).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_intoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$SplitPairsTableFilterComposer extends Composer<_$AppDatabase, $SplitPairsTable> {
+  $$SplitPairsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$CaptureDraftsTableFilterComposer get outId {
+    final $$CaptureDraftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.outId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableFilterComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CaptureDraftsTableFilterComposer get intoId {
+    final $$CaptureDraftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.intoId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableFilterComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitPairsTableOrderingComposer extends Composer<_$AppDatabase, $SplitPairsTable> {
+  $$SplitPairsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$CaptureDraftsTableOrderingComposer get outId {
+    final $$CaptureDraftsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.outId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableOrderingComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CaptureDraftsTableOrderingComposer get intoId {
+    final $$CaptureDraftsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.intoId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableOrderingComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitPairsTableAnnotationComposer extends Composer<_$AppDatabase, $SplitPairsTable> {
+  $$SplitPairsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CaptureDraftsTableAnnotationComposer get outId {
+    final $$CaptureDraftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.outId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CaptureDraftsTableAnnotationComposer get intoId {
+    final $$CaptureDraftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.intoId,
+      referencedTable: $db.captureDrafts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CaptureDraftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.captureDrafts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitPairsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SplitPairsTable,
+          SplitPair,
+          $$SplitPairsTableFilterComposer,
+          $$SplitPairsTableOrderingComposer,
+          $$SplitPairsTableAnnotationComposer,
+          $$SplitPairsTableCreateCompanionBuilder,
+          $$SplitPairsTableUpdateCompanionBuilder,
+          (SplitPair, $$SplitPairsTableReferences),
+          SplitPair,
+          PrefetchHooks Function({bool outId, bool intoId})
+        > {
+  $$SplitPairsTableTableManager(_$AppDatabase db, $SplitPairsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SplitPairsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SplitPairsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SplitPairsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> outId = const Value.absent(),
+            Value<String> intoId = const Value.absent(),
+            Value<int> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SplitPairsCompanion(outId: outId, intoId: intoId, createdAt: createdAt, rowid: rowid),
+          createCompanionCallback: ({
+            required String outId,
+            required String intoId,
+            required int createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) => SplitPairsCompanion.insert(outId: outId, intoId: intoId, createdAt: createdAt, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$SplitPairsTable, SplitPair>(table), $$SplitPairsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({outId = false, intoId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (outId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.outId,
+                        referencedTable: $$SplitPairsTableReferences._outIdTable(db),
+                        referencedColumn: $$SplitPairsTableReferences._outIdTable(db).id,
+                      ) as T;
+                    }
+                    if (intoId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.intoId,
+                        referencedTable: $$SplitPairsTableReferences._intoIdTable(db),
+                        referencedColumn: $$SplitPairsTableReferences._intoIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SplitPairsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SplitPairsTable,
+      SplitPair,
+      $$SplitPairsTableFilterComposer,
+      $$SplitPairsTableOrderingComposer,
+      $$SplitPairsTableAnnotationComposer,
+      $$SplitPairsTableCreateCompanionBuilder,
+      $$SplitPairsTableUpdateCompanionBuilder,
+      (SplitPair, $$SplitPairsTableReferences),
+      SplitPair,
+      PrefetchHooks Function({bool outId, bool intoId})
+    >;
+typedef $$IgnoredPatternsTableCreateCompanionBuilder = IgnoredPatternsCompanion Function({
+  required String pattern,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$IgnoredPatternsTableUpdateCompanionBuilder = IgnoredPatternsCompanion Function({
+  Value<String> pattern,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+class $$IgnoredPatternsTableFilterComposer extends Composer<_$AppDatabase, $IgnoredPatternsTable> {
+  $$IgnoredPatternsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get pattern =>
+      $composableBuilder(column: $table.pattern, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$IgnoredPatternsTableOrderingComposer extends Composer<_$AppDatabase, $IgnoredPatternsTable> {
+  $$IgnoredPatternsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get pattern =>
+      $composableBuilder(column: $table.pattern, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$IgnoredPatternsTableAnnotationComposer extends Composer<_$AppDatabase, $IgnoredPatternsTable> {
+  $$IgnoredPatternsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get pattern => $composableBuilder(column: $table.pattern, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$IgnoredPatternsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IgnoredPatternsTable,
+          IgnoredPattern,
+          $$IgnoredPatternsTableFilterComposer,
+          $$IgnoredPatternsTableOrderingComposer,
+          $$IgnoredPatternsTableAnnotationComposer,
+          $$IgnoredPatternsTableCreateCompanionBuilder,
+          $$IgnoredPatternsTableUpdateCompanionBuilder,
+          (IgnoredPattern, BaseReferences<_$AppDatabase, $IgnoredPatternsTable, IgnoredPattern>),
+          IgnoredPattern,
+          PrefetchHooks Function()
+        > {
+  $$IgnoredPatternsTableTableManager(_$AppDatabase db, $IgnoredPatternsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$IgnoredPatternsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$IgnoredPatternsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$IgnoredPatternsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> pattern = const Value.absent(),
+            Value<int> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => IgnoredPatternsCompanion(pattern: pattern, createdAt: createdAt, rowid: rowid),
+          createCompanionCallback: ({
+            required String pattern,
+            required int createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) => IgnoredPatternsCompanion.insert(pattern: pattern, createdAt: createdAt, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IgnoredPatternsTable, IgnoredPattern>(table),
+                  BaseReferences<_$AppDatabase, $IgnoredPatternsTable, IgnoredPattern>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$IgnoredPatternsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IgnoredPatternsTable,
+      IgnoredPattern,
+      $$IgnoredPatternsTableFilterComposer,
+      $$IgnoredPatternsTableOrderingComposer,
+      $$IgnoredPatternsTableAnnotationComposer,
+      $$IgnoredPatternsTableCreateCompanionBuilder,
+      $$IgnoredPatternsTableUpdateCompanionBuilder,
+      (IgnoredPattern, BaseReferences<_$AppDatabase, $IgnoredPatternsTable, IgnoredPattern>),
+      IgnoredPattern,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9027,6 +10075,9 @@ class $AppDatabaseManager {
   $$TransactionSourcesTableTableManager get transactionSources =>
       $$TransactionSourcesTableTableManager(_db, _db.transactionSources);
   $$MerchantMemoryTableTableManager get merchantMemory => $$MerchantMemoryTableTableManager(_db, _db.merchantMemory);
+  $$SplitPairsTableTableManager get splitPairs => $$SplitPairsTableTableManager(_db, _db.splitPairs);
+  $$IgnoredPatternsTableTableManager get ignoredPatterns =>
+      $$IgnoredPatternsTableTableManager(_db, _db.ignoredPatterns);
 }
 
 // **************************************************************************

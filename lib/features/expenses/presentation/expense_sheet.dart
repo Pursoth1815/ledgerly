@@ -25,6 +25,7 @@ import 'amount_input.dart';
 import 'category_sheet.dart';
 import 'delete_refunded_sheet.dart';
 import 'form_parts.dart';
+import 'ignore_messages_sheet.dart';
 import 'providers/expense_providers.dart';
 import 'refund_sheet.dart' show showRefundSheet;
 import 'spending_parts.dart' show categoryLook;
@@ -410,6 +411,40 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     );
   }
 
+  /// Not a payment: shows what would be ignored first, then takes this one
+  /// and every waiting message like it out of the inbox, with one Undo.
+  Future<void> _ignoreMessages() async {
+    final item = _reviewItem!;
+    final inbox = ref.read(captureInboxEngineProvider);
+    FocusScope.of(context).unfocus();
+    try {
+      final preview = await inbox.previewIgnore(item.id);
+      if (preview == null || !mounted) return;
+      final sure = await showIgnoreMessagesSheet(context, sender: item.senderCode ?? 'SMS', preview: preview);
+      if (!sure || !mounted) return;
+      setState(() => _saving = true);
+      final ignored = await inbox.ignoreLike(item.id);
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        ExpenseDone(
+          id: item.transactionId,
+          revision: 0,
+          message: ignored.itemIds.length == 1
+              ? 'Ignored · not a payment'
+              : 'Ignored ${ignored.itemIds.length} · not payments',
+          undoneMessage: 'Back in the Review Inbox',
+          undo: () => inbox.undoIgnore(ignored),
+        ),
+      );
+    } on InboxException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'This payment was already dealt with.';
+      });
+    }
+  }
+
   Future<void> _delete() async {
     final original = _original!;
     final ledger = ref.read(ledgerEngineProvider);
@@ -591,6 +626,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               FormSectionTitle('Original message · ${_reviewItem!.senderCode ?? 'SMS'}'),
               const SizedBox(height: 10),
               _OriginalMessage(_reviewItem!.body!),
+              const SizedBox(height: 10),
+              LoopdButton(
+                label: 'Not a payment · ignore messages like this',
+                style: LoopdButtonStyle.outlined,
+                onTap: _saving ? null : _ignoreMessages,
+              ),
             ],
             const SizedBox(height: LoopdSpace.xxl),
             Semantics(

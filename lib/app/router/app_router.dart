@@ -42,7 +42,7 @@ GoRouter appRouter(Ref ref) {
                   builder: (context, state) => switch (tab) {
                     AppTab.today => TodayScreen(
                       onBackUp: (context) => showBackupSheet(context, startNow: true),
-                      review: const ReviewStack(onReview: openReviewItem),
+                      review: const ReviewStack(onReview: openReviewItem, onAddAccount: addAccountFromReview),
                     ),
                     // The Accounts and Add account sheets write, so they
                     // are passed in here (architecture rule 3).
@@ -61,8 +61,11 @@ GoRouter appRouter(Ref ref) {
       // Phase 3: the Review Inbox, over the tabs.
       GoRoute(
         path: RoutePaths.review,
-        builder: (context, state) =>
-            ReviewInboxScreen(onReview: openReviewItem, bankCode: state.uri.queryParameters['bank']),
+        builder: (context, state) => ReviewInboxScreen(
+          onReview: openReviewItem,
+          onAddAccount: addAccountFromReview,
+          bankCode: state.uri.queryParameters['bank'],
+        ),
       ),
       // Phase 1: every shared component on one page. Not in release builds.
       if (!kReleaseMode) GoRoute(path: RoutePaths.gallery, builder: (context, state) => const ComponentGallery()),

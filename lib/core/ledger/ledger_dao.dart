@@ -132,8 +132,11 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
 
   /// Emits once now and again after every change to the ledger, so a reader
   /// built from several queries stays current.
+  ///
+  /// The SQL must be this watcher's own, because Drift shares one stream
+  /// between equal SQL.
   Stream<void> watchLedgerChanges() => customSelect(
-    'SELECT 1',
+    "SELECT 'ledger'",
     readsFrom: {accounts, ledgerTransactions, postings, balanceCheckpoints},
   ).watch().map((_) {});
 

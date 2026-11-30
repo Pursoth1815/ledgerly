@@ -3,11 +3,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/own_name.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_defaults.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/profile_name_setting.dart';
 
 /// The capture inbox rules (ADR 0007, proposal section 5). All messages are
 /// made up.
@@ -30,7 +32,7 @@ void main() {
     'Rs 62.00 debited from your A/c XX2210 to VPA malabarcorn@okaxis on 13-11-2026 10:29. UPI Ref No 456712398765',
   );
 
-  Future<List<InboxItem>> pending() => inbox.watchPending().first;
+  Future<List<InboxItem>> pending() => inbox.pending();
   Future<int> live() async =>
       (await db.customSelect('SELECT COUNT(*) AS n FROM ledger_transactions WHERE deleted_at IS NULL').getSingle())
           .read<int>('n');
@@ -229,10 +231,10 @@ void main() {
 
   test('an import batch lists what is still waiting', () async {
     await inbox.ingest([kiwiSpend, primarySpend], batch: 'b1');
-    final batch = await inbox.pendingInBatch('b1');
-    expect(batch, hasLength(2));
-    await inbox.confirm(batch.first.id);
-    expect(await inbox.pendingInBatch('b1'), hasLength(1));
+    final batch = await inbox.viewOfBatch('b1');
+    expect(batch.count, 2);
+    await inbox.confirm(batch.items.first.id);
+    expect((await inbox.viewOfBatch('b1')).count, 1);
   });
 
   test('Looks Good all saves every ready one at once, and one Undo brings them all back', () async {
@@ -307,5 +309,503 @@ void main() {
     ]);
     await inbox.rematch();
     expect((await inbox.pending()).every((i) => i.categoryId == 'category-travel'), isTrue);
+  });
+
+  group('pairs', () {
+    final transferOut = sms(
+      'VM-FEDBNK-S',
+      'Rs 5,000.00 debited from your A/c XX2210 on 14-11-2026. UPI Ref No 612345678901',
+    );
+    final transferIn = sms(
+      'AD-HDFCBK-S',
+      'Rs 5,000.00 credited to your A/c XX8124 on 14-11-2026. UPI Ref No 612345678901',
+    );
+    Matcher failsWith(InboxFailure failure) =>
+        throwsA(isA<InboxException>().having((e) => e.failure, 'failure', failure));
+
+    setUp(() => ledger.addAccount(kind: AccountKind.bank, name: 'Savings', bankCode: 'HDFCBK', last4: '8124'));
+
+    test('a transfer between own accounts can never be saved with one tap', () async {
+      await inbox.ingest([transferOut, transferIn, kiwiSpend]);
+      final view = await inbox.view();
+      expect(view.pairs.single.isSure, isTrue);
+      expect(view.items.single.payee, 'STATE TRANSPORT CO');
+      final out = view.pairs.single.out.id;
+      await expectLater(inbox.confirm(out), failsWith(InboxFailure.incomplete));
+      // Even from a screen that still shows it as a single payment.
+      await expectLater(inbox.confirmAll([view.items.single.id, out]), failsWith(InboxFailure.incomplete));
+      await expectLater(inbox.confirmAll([out], categoryId: 'category-food'), failsWith(InboxFailure.incomplete));
+      expect(await live(), 0);
+    });
+
+    test('a payment that could be one of two transfers is not a one-tap save either', () async {
+      await inbox.ingest([
+        sms('VM-FEDBNK-S', 'Rs 500.00 debited from your A/c XX2210 to VPA grocer@okaxis on 13-11-2026.'),
+        sms('AD-HDFCBK-S', 'Rs 500.00 credited to A/c XX8124 on 14-11-26 from VPA friend@okaxis'),
+        sms('AD-HDFCBK-S', 'Rs 500.00 credited to A/c XX8124 on 14-11-26 from VPA cousin@okaxis'),
+      ]);
+      final view = await inbox.view();
+      expect(view.pairs, isEmpty);
+      final payment = view.items.firstWhere((i) => i.kind == InboxKind.spend);
+      await expectLater(inbox.confirmAll([payment.id]), failsWith(InboxFailure.incomplete));
+      // Checked by the owner in Review, it is saved.
+      await inbox.confirm(
+        payment.id,
+        expense: InboxExpense(
+          amountPaise: payment.amountPaise,
+          method: PaymentMethod.upi,
+          fundingAccountId: primary,
+          categoryId: 'category-groceries',
+          occurredAt: payment.occurredAt,
+        ),
+      );
+      expect(await live(), 1);
+    });
+
+    test('both halves are kept when one bank sends both with one reference', () async {
+      await ledger.addAccount(kind: AccountKind.creditCard, name: 'Swiggy', bankCode: 'HDFCBK', last4: '2290');
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Joint', bankCode: 'HDFCBK', last4: '3344');
+      final report = await inbox.ingest([
+        sms('AD-HDFCBK-S', 'Rs 900.00 debited from A/c XX8124 towards credit card bill on 10-11-26. Ref 700000000001'),
+        sms('AD-HDFCBK-S', 'Payment of Rs 900.00 received on your Credit Card XX2290 on 10-11-26. Ref 700000000001'),
+        sms('AD-HDFCBK-S', 'Rs 700.00 debited from A/c XX8124 on 11-11-26. Ref 700000000002'),
+        sms('AD-HDFCBK-S', 'Rs 700.00 credited to A/c XX3344 on 11-11-26. Ref 700000000002'),
+      ]);
+      expect(report.added, 4);
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      expect(view.pairs.map((p) => p.kind).toSet(), {PairKind.cardBill, PairKind.transfer});
+      // The same payment told twice is still kept once.
+      final again = await inbox.ingest([
+        sms('AD-HDFCBK-S', 'Alert: Rs 700.00 debited from A/c XX8124 on 11-11-26. Ref 700000000002'),
+      ]);
+      expect(again.added, 0);
+    });
+
+    test('Dismiss both, and its Undo, take both halves', () async {
+      await inbox.ingest([transferOut, transferIn]);
+      final pair = (await inbox.view()).pairs.single;
+      final dismissed = await inbox.dismissPair(pair);
+      expect(await inbox.pending(), isEmpty);
+      await inbox.restorePair(pair, dismissed);
+      expect((await inbox.view()).pairs, hasLength(1));
+      expect(await live(), 0);
+    });
+
+    test('Dismiss both changes nothing when one half was already dealt with', () async {
+      await inbox.ingest([transferOut, transferIn]);
+      final pair = (await inbox.view()).pairs.single;
+      await inbox.deleteItem(pair.into!.id);
+      await expectLater(inbox.dismissPair(pair), failsWith(InboxFailure.alreadyHandled));
+      expect((await inbox.pending()).single.id, pair.out.id);
+    });
+
+    test('It is a payment lasts, even after accounts change, until its Undo', () async {
+      await inbox.ingest([transferOut, transferIn]);
+      final pair = (await inbox.view()).pairs.single;
+      await inbox.keepAsPayment(pair);
+      await inbox.rematch();
+      final view = await inbox.view();
+      expect(view.pairs, isEmpty);
+      expect(view.items, hasLength(2));
+      await inbox.undoKeepAsPayment(pair);
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('the view updates when a pair is taken apart', () async {
+      await inbox.ingest([transferOut, transferIn]);
+      final counts = <int>[];
+      final sub = inbox.watchView().listen((view) => counts.add(view.pairs.length));
+      await pumpEventQueue();
+      await inbox.keepAsPayment((await inbox.view()).pairs.single);
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(counts.first, 1);
+      expect(counts.last, 0);
+    });
+
+    test('an import counts a pair as one', () async {
+      await inbox.ingest([transferOut, transferIn, kiwiSpend], batch: 'b1');
+      final found = await inbox.viewOfBatch('b1');
+      expect(found.count, 2);
+      expect(found.pairs, hasLength(1));
+    });
+
+    test('a card added later can complete a pair', () async {
+      await inbox.ingest([
+        sms('AD-FEDBNK-S', 'Rs 8,450.00 debited from your A/c XX2210 via UPI to Gold Credit on 10-11-2026.'),
+        sms(
+          'AX-YESBNK-S',
+          'Payment of INR 8,450.00 has been received on your YES BANK Credit Card X9021 on 10-11-2026.',
+        ),
+      ]);
+      // Until then the bank's message asks which card.
+      expect((await inbox.view()).pairs.single.evidence, PairEvidence.bankSays);
+      await ledger.addAccount(kind: AccountKind.creditCard, name: 'Gold', bankCode: 'YESBNK', last4: '9021');
+      await inbox.rematch();
+      final pair = (await inbox.view()).pairs.single;
+      expect((pair.kind, pair.evidence), (PairKind.cardBill, PairEvidence.bothSides));
+    });
+  });
+
+  group('not a payment', () {
+    IncomingSms points(int n, String date) =>
+        sms('AD-HDFCBK-S', 'Rs.$n paid in reward points credited to your HDFC Bank card XX2290 on $date');
+
+    test('ignores every message like it, now and later, and keeps none of its words', () async {
+      await inbox.ingest([points(120, '03-Nov-26'), points(95, '04-Nov-26'), kiwiSpend]);
+      final one = (await inbox.pending()).firstWhere((i) => i.amountPaise == 12000);
+      final preview = await inbox.previewIgnore(one.id);
+      expect(preview!.others, 1);
+      expect(preview.parts.where((p) => p.varies).map((p) => p.text), contains('120'));
+
+      final ignored = await inbox.ignoreLike(one.id);
+      expect(ignored.itemIds, hasLength(2));
+      expect((await inbox.pending()).single.payee, 'STATE TRANSPORT CO');
+      expect((await inbox.ingest([points(7, '09-Nov-26')])).added, 0);
+
+      final kept = await db.customSelect('SELECT pattern FROM ignored_patterns').getSingle();
+      expect(kept.read<String>('pattern'), matches(RegExp(r'^[0-9a-f]{16}$')));
+      final bodies = await db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM capture_drafts WHERE body LIKE ?',
+            variables: [Variable.withString('%reward%')],
+          )
+          .getSingle();
+      expect(bodies.read<int>('n'), 0);
+    });
+
+    test('Undo brings them back, and such messages are read again', () async {
+      await inbox.ingest([points(120, '03-Nov-26'), points(95, '04-Nov-26')]);
+      final ignored = await inbox.ignoreLike((await inbox.pending()).first.id);
+      await inbox.undoIgnore(ignored);
+      expect(await inbox.pending(), hasLength(2));
+      expect((await inbox.ingest([points(7, '09-Nov-26')])).added, 1);
+    });
+
+    test('ignoring one Paytm QR message never hides another shop', () async {
+      IncomingSms qr(String id, int n) =>
+          sms('VM-FEDBNK-S', 'Rs $n.00 debited from your A/c XX2210 to VPA paytmqr$id@paytm on 13-11-2026.');
+      await inbox.ingest([qr('28100', 40)]);
+      await inbox.ignoreLike((await inbox.pending()).single.id);
+      expect((await inbox.ingest([qr('99999', 60)])).added, 1);
+      expect((await inbox.ingest([qr('28100', 75)])).added, 0);
+    });
+
+    test('a message whose text is gone cannot be used', () async {
+      await inbox.ingest([points(120, '03-Nov-26')]);
+      final id = (await inbox.pending()).single.id;
+      await inbox.dismiss(id);
+      await inbox.restore(id);
+      expect(await inbox.previewIgnore(id), isNull);
+      await expectLater(inbox.ignoreLike(id), throwsA(isA<InboxException>()));
+    });
+  });
+
+  group('what Today hears (30 Nov 2026 bug)', () {
+    // Today watches the ledger and the inbox together. Drift shares a stream
+    // between equal SQL, so each must hear its own changes, whichever
+    // started first.
+    for (final ledgerFirst in [true, false]) {
+      test('a dismiss and a new expense both show, ledger first: $ledgerFirst', () async {
+        await inbox.ingest([kiwiSpend, primarySpend]);
+        final counts = <int>[];
+        final totals = <int>[];
+        final watchers = [
+          () => ledger
+              .watchSpending(DateTime(2026, 11), DateTime(2026, 12))
+              .listen((report) => totals.add(report.entries.length)),
+          () => inbox.watchView().listen((view) => counts.add(view.count)),
+        ];
+        final subs = [for (final start in ledgerFirst ? watchers : watchers.reversed) start()];
+        await pumpEventQueue();
+        await inbox.dismiss((await inbox.pending()).first.id);
+        await pumpEventQueue();
+        expect(counts.last, 1);
+        await ledger.recordExpense(
+          amountPaise: 100,
+          method: PaymentMethod.upi,
+          fundingAccountId: primary,
+          categoryId: 'category-food',
+          occurredAt: DateTime(2026, 11, 2),
+        );
+        await pumpEventQueue();
+        expect(totals.last, 1);
+        for (final sub in subs) {
+          await sub.cancel();
+        }
+      });
+    }
+  });
+
+  group('money in dismissed first (30 Nov 2026 bug)', () {
+    final debit = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 14-11-26 to ASHA K. UPI:633400000001.');
+    final credit = sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001');
+    final later = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 15-11-26 to GROCER. UPI:700000000001.');
+
+    Future<String> dismissMoneyIn() async {
+      final id = (await inbox.pending()).firstWhere((i) => i.kind == InboxKind.moneyIn).id;
+      await inbox.dismiss(id);
+      return id;
+    }
+
+    Future<void> addIndian() async {
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Indian', bankCode: 'INDBNK', last4: '6630');
+      await inbox.rematch();
+    }
+
+    test('the money out is still a self transfer once its bank is added', () async {
+      await inbox.ingest([debit, credit]);
+      await dismissMoneyIn();
+      await addIndian();
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      final pair = view.pairs.single;
+      expect(pair.evidence, PairEvidence.sameReference);
+      expect(pair.into!.isDismissed, isTrue);
+      await expectLater(inbox.confirmAll([pair.out.id]), throwsA(isA<InboxException>()));
+      expect(await live(), 0);
+    });
+
+    test('its own bank can be added after it was dismissed', () async {
+      await ledger.removeAccount(primary);
+      await inbox.ingest([debit, credit]);
+      await dismissMoneyIn();
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Federal', bankCode: 'FEDBNK', last4: '2210');
+      await addIndian();
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('saved by mistake, then undone: it is a self transfer', () async {
+      await addIndian();
+      await inbox.ingest([debit]);
+      final id = (await inbox.pending()).single.id;
+      await inbox.confirmAll([id]);
+      await inbox.ingest([credit]);
+      await inbox.undoConfirmAll([id]);
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('one arrival is used for one transfer, never for a later payment', () async {
+      await addIndian();
+      await inbox.ingest([debit, credit]);
+      await inbox.dismissPair((await inbox.view()).pairs.single);
+      await inbox.ingest([later]);
+      final view = await inbox.view();
+      expect(view.pairs, isEmpty);
+      expect(view.items.single.state, InboxState.ready);
+    });
+
+    test('Undo brings back only what that dismiss took, and frees the arrival', () async {
+      await addIndian();
+      await inbox.ingest([debit, credit]);
+      await dismissMoneyIn();
+      final pair = (await inbox.view()).pairs.single;
+      final dismissed = await inbox.dismissPair(pair);
+      expect(dismissed, [pair.out.id]);
+      await inbox.restorePair(pair, dismissed);
+      expect((await inbox.pending()).single.id, pair.out.id);
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('keeping them separate makes it an ordinary payment', () async {
+      await addIndian();
+      await inbox.ingest([debit, credit]);
+      await dismissMoneyIn();
+      await inbox.keepAsPayment((await inbox.view()).pairs.single);
+      expect((await inbox.view()).items.single.state, InboxState.ready);
+    });
+
+    test('a message ignored as not a payment is never the other half', () async {
+      await addIndian();
+      await inbox.ingest([credit]);
+      await inbox.ignoreLike((await inbox.pending()).single.id);
+      await inbox.ingest([debit]);
+      expect((await inbox.view()).pairs, isEmpty);
+    });
+  });
+
+  group('lent (30 Nov 2026)', () {
+    late InboxItem item;
+
+    setUp(() async {
+      await inbox.ingest([primarySpend]);
+      item = (await pending()).single;
+      await inbox.markLent(item.id);
+    });
+
+    Matcher refused() => throwsA(isA<InboxException>());
+
+    test('it stays in the inbox, kept apart and not counted', () async {
+      final view = await inbox.view();
+      expect(view.lent.single.id, item.id);
+      expect(view.items, isEmpty);
+      expect(view.count, 0);
+      expect(await live(), 0);
+    });
+
+    test('nothing can save it as spending', () async {
+      await expectLater(inbox.confirm(item.id), refused());
+      await expectLater(inbox.confirmAll([item.id]), refused());
+      await expectLater(
+        inbox.confirm(
+          item.id,
+          expense: InboxExpense(
+            amountPaise: item.amountPaise,
+            method: PaymentMethod.upi,
+            fundingAccountId: primary,
+            categoryId: miscCategoryId,
+            occurredAt: item.occurredAt,
+          ),
+        ),
+        refused(),
+      );
+      await expectLater(inbox.markLent(item.id), refused());
+      expect(await live(), 0);
+    });
+
+    test('Not lent asks about it again, once', () async {
+      await inbox.unmarkLent(item.id);
+      expect((await inbox.view()).items.single.state, InboxState.ready);
+      await expectLater(inbox.unmarkLent(item.id), refused());
+    });
+
+    test('deleted and undone, it is still lent', () async {
+      await inbox.deleteItem(item.id);
+      expect((await inbox.view()).lent, isEmpty);
+      await inbox.restore(item.id);
+      expect((await inbox.view()).lent.single.id, item.id);
+    });
+
+    test('ignoring messages like it leaves it alone', () async {
+      await inbox.ingest([
+        sms(
+          'VM-FEDBNK-S',
+          'Rs 75.00 debited from your A/c XX2210 to VPA malabarcorn@okaxis on 14-11-2026 11:05. UPI Ref No 456712398766',
+        ),
+      ]);
+      final other = (await inbox.view()).items.single;
+      expect((await inbox.previewIgnore(other.id))!.others, 0);
+      await inbox.ignoreLike(other.id);
+      expect((await inbox.view()).lent.single.id, item.id);
+    });
+
+    test('only money out can be lent', () async {
+      await inbox.ingest([sms('VM-FEDBNK-S', 'Rs 90.00 credited to your A/c XX2210. UPI Ref No 633400000009')]);
+      await expectLater(inbox.markLent((await inbox.view()).items.single.id), refused());
+    });
+  });
+
+  group('sent to your own name (30 Nov 2026)', () {
+    // Indian Bank's wording, with every name and number made up. It names the
+    // person and not the account, and the other bank sends nothing.
+    IncomingSms sent(String to, {int n = 1}) => sms(
+      'AD-INDBNK-S',
+      'Sent Rs.150.00 from A/c *6630 on 14-11-26 to $to.RRN 63340000000$n.Avl Bal Rs.1234.50.'
+          'Not you?SMS BLOCK to 9200000000-Indian Bank',
+    );
+
+    setUp(() async {
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Indian', bankCode: 'INDBNK', last4: '6630');
+      await ProfileNameStore(db).save('Asha');
+    });
+
+    test('one message, part of the name: asked about, and never a one-tap save', () async {
+      await inbox.ingest([sent('ASHA KUMAR')]);
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      final pair = view.pairs.single;
+      expect(pair.into, isNull);
+      expect(pair.kind, PairKind.transfer);
+      expect(pair.evidence, PairEvidence.yourName);
+      expect(pair.nameMatch, NameMatch.part);
+      expect(pair.isSure, isFalse);
+      await expectLater(inbox.confirm(pair.out.id), throwsA(isA<InboxException>()));
+      await expectLater(inbox.confirmAll([pair.out.id]), throwsA(isA<InboxException>()));
+      expect(await live(), 0);
+    });
+
+    test('the whole name is still asked about', () async {
+      await ProfileNameStore(db).save('Asha Kumar');
+      await inbox.ingest([sent('ASHA KUMAR')]);
+      final pair = (await inbox.view()).pairs.single;
+      expect(pair.nameMatch, NameMatch.full);
+      expect(pair.isSure, isFalse);
+    });
+
+    test('before its bank is added, it is asked about too', () async {
+      await inbox.ingest([
+        sms('AD-HDFCBK-S', 'Sent Rs.90.00 from A/c *8124 on 14-11-26 to ASHA KUMAR.RRN 633400000009.'),
+      ]);
+      expect((await inbox.view()).pairs.single.out.accountId, isNull);
+    });
+
+    test('someone else is an ordinary payment', () async {
+      await inbox.ingest([sent('RAVI STORES')]);
+      expect((await inbox.view()).pairs, isEmpty);
+    });
+
+    test('a card payment to a shop with the same name is not a transfer', () async {
+      await inbox.ingest([sms('AX-YESBNK-S', 'INR 80.00 spent on YES BANK Card X4417 @UPI_ASHA STORES 14-11-2026.')]);
+      expect((await inbox.view()).items.single.state, InboxState.ready);
+    });
+
+    test('with both messages, the same reference still makes it sure', () async {
+      await inbox.ingest([
+        sent('ASHA KUMAR'),
+        sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001'),
+      ]);
+      final pair = (await inbox.view()).pairs.single;
+      expect(pair.isSure, isTrue);
+      expect(pair.into, isNotNull);
+    });
+
+    test('your name is stronger than a matching amount', () async {
+      await inbox.ingest([
+        sent('ASHA KUMAR'),
+        sent('GROCER', n: 2),
+        sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026.'),
+      ]);
+      final view = await inbox.view();
+      expect(view.pairs.single.out.payee, 'ASHA KUMAR');
+      expect(view.pairs.single.into, isNotNull);
+      expect(view.items.single.state, InboxState.ready);
+    });
+
+    test('Yes, with its Undo: nothing is saved', () async {
+      await inbox.ingest([sent('ASHA KUMAR')]);
+      final pair = (await inbox.view()).pairs.single;
+      final dismissed = await inbox.dismissPair(pair);
+      expect(await inbox.pending(), isEmpty);
+      await inbox.restorePair(pair, dismissed);
+      expect((await inbox.view()).pairs, hasLength(1));
+      expect(await live(), 0);
+    });
+
+    test('It is a payment: never asked again, even with a second message', () async {
+      await inbox.ingest([sent('ASHA KUMAR')]);
+      final pair = (await inbox.view()).pairs.single;
+      await inbox.keepAsPayment(pair);
+      expect((await inbox.view()).items.single.state, InboxState.ready);
+      await inbox.ingest([sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026.')]);
+      final view = await inbox.view();
+      expect(view.pairs, isEmpty);
+      expect(view.items.firstWhere((i) => i.kind == InboxKind.spend).state, InboxState.ready);
+      await inbox.undoKeepAsPayment(pair);
+      expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    test('changing your name checks what already waits', () async {
+      await ProfileNameStore(db).save('Ravi');
+      await inbox.ingest([sent('ASHA KUMAR')]);
+      final seen = <int>[];
+      final sub = inbox.watchView().listen((view) => seen.add(view.pairs.length));
+      await pumpEventQueue();
+      await ProfileNameStore(db).save('Asha');
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(seen.first, 0);
+      expect(seen.last, 1);
+    });
   });
 }

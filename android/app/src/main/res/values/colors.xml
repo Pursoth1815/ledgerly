@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="loopd_logo_tile">#3B5BDB</color>
+    <!-- The app's own background, so opening it does not flash. -->
+    <color name="loopd_background">#F3F4F8</color>
+</resources>

@@ -25,6 +25,9 @@ ParsedSms? parseSms({required String address, required String body, required Dat
   final at = readMessageTime(text, receivedAt);
   final payee = _payee(text, kind);
   var method = _method(text);
+  // A bill is paid from a bank account, even when the bank's message names
+  // the credit card it paid.
+  if (kind == SmsKind.cardPayment && _debitFirst(text)) method = SmsMethod.upi;
   String? channel;
   if (method == SmsMethod.card && _upiMarker.hasMatch(text)) channel = 'upi_qr';
   if (method == SmsMethod.upi) {
@@ -99,12 +102,19 @@ final _cardPurchase = RegExp(r'\b(spent|used (for|at)|purchase[d]?)\b', caseSens
 final _atm = RegExp(r'\batm\b|cash withdrawal|\bwithdrawn\b', caseSensitive: false);
 final _cardWords = RegExp(r'credit card|\bcard\b', caseSensitive: false);
 
+/// Whether money left the account: the first verb decides, because a debit
+/// often adds who was credited.
+bool _debitFirst(String text) {
+  final debit = _debitVerb.firstMatch(text);
+  final credit = _creditVerb.firstMatch(text);
+  return debit != null && (credit == null || debit.start < credit.start);
+}
+
 SmsKind? _kind(String text) {
   final debit = _debitVerb.firstMatch(text);
   final credit = _creditVerb.firstMatch(text);
   if (debit == null && credit == null) return null;
-  final debitFirst = debit != null && (credit == null || debit.start < credit.start);
-  if (!debitFirst) {
+  if (!_debitFirst(text)) {
     // A card's "payment received" is the second half of a bill payment.
     if (_cardPaymentIn.hasMatch(text) && _cardWords.hasMatch(text)) return SmsKind.cardPayment;
     return SmsKind.moneyIn;
@@ -242,4 +252,7 @@ final _referencePattern = RegExp(
   caseSensitive: false,
 );
 
-String? _reference(String text) => _referencePattern.firstMatch(text)?[1];
+// "UPI:633412345678": a UPI reference is always twelve digits.
+final _upiReference = RegExp(r'\bupi\s*[:/]\s*(\d{12})\b', caseSensitive: false);
+
+String? _reference(String text) => (_upiReference.firstMatch(text) ?? _referencePattern.firstMatch(text))?[1];

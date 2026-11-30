@@ -5,4 +5,5 @@ library;
 export 'src/identity.dart' show smsIdentity;
 export 'src/model.dart';
 export 'src/parse.dart' show parseSms;
+export 'src/pattern.dart' show SmsPatternPart, smsPattern, smsPatternIdentity;
 export 'src/sender.dart' show isPromotional, senderCode;

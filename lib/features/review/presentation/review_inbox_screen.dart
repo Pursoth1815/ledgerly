@@ -16,6 +16,8 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
+import 'lent_section.dart';
+import 'pair_parts.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
 
@@ -23,10 +25,13 @@ import 'review_parts.dart';
 /// owner, 29 Nov 2026): filter chips by bank, then one section per bank.
 /// Nothing in it is saved until Looks Good.
 class ReviewInboxScreen extends ConsumerStatefulWidget {
-  const ReviewInboxScreen({required this.onReview, this.bankCode, super.key});
+  const ReviewInboxScreen({required this.onReview, this.onAddAccount, this.bankCode, super.key});
 
   /// Opens an item's Transaction details.
   final OpenReviewItem onReview;
+
+  /// Adds a bank or card when there is none to pick (S12 and S13).
+  final AddAccountAction? onAddAccount;
 
   /// The bank to show first, as tapped in the import summary; null for all.
   final String? bankCode;
@@ -47,14 +52,15 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final itemsAsync = ref.watch(pendingInboxItemsProvider);
+    final viewAsync = ref.watch(inboxViewProvider);
     final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
     final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
     final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
     final accounts = {
       for (final a in [...banks, ...cards]) a.id: a,
     };
-    final items = itemsAsync.value;
+    final view = viewAsync.value;
+    final items = view?.items;
     final groups = items == null ? const <BankGroup>[] : groupByBank(items);
     // A bank emptied by Looks Good falls back to all.
     final bank = groups.any((g) => g.code == _bank) ? _bank : null;
@@ -82,8 +88,8 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
               child: Text('Review Inbox', style: LoopdType.pageTitle.copyWith(color: c.textPrimary)),
             ),
           ),
-          if (items != null)
-            LoopdBadge(label: items.isEmpty ? 'Done' : '${items.length} New', color: c.review, tint: c.reviewTint),
+          if (view != null)
+            LoopdBadge(label: view.isEmpty ? 'Done' : '${view.count} New', color: c.review, tint: c.reviewTint),
         ],
       ),
       const SizedBox(height: LoopdSpace.sm),
@@ -94,13 +100,13 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       const SizedBox(height: 18),
     ];
 
-    if (itemsAsync.hasError) {
+    if (viewAsync.hasError) {
       children.add(const LoopdErrorNote('The Review Inbox could not be read. Close it and open it again.'));
-    } else if (items == null) {
+    } else if (view == null) {
       // Nothing until it has loaded, so the list never fills in in steps.
-    } else if (items.isEmpty) {
-      children.add(const _AllCaughtUp());
-    } else {
+    } else if (view.isEmpty) {
+      if (view.lent.isEmpty) children.add(const _AllCaughtUp());
+    } else if (items!.isNotEmpty) {
       children
         ..add(
           LoopdSegmented<bool>(
@@ -112,6 +118,13 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
             onChanged: (byShop) => setState(() => _byShop = byShop),
           ),
         )
+        ..add(const SizedBox(height: 18));
+    }
+    // Self transfers come first, above the banks (owner, 30 Nov 2026), and
+    // only with all of them shown. Never in By shop.
+    if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || view.items.isEmpty)) {
+      children
+        ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts, onAddAccount: widget.onAddAccount))
         ..add(const SizedBox(height: 18));
     }
     if (items != null && items.isNotEmpty && _byShop) {
@@ -175,6 +188,11 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
           )
           ..add(const SizedBox(height: LoopdSpace.lg));
       }
+    }
+
+    // Last, because nothing about them waits for an answer (S14).
+    if (view != null && view.lent.isNotEmpty && bank == null && (!_byShop || view.items.isEmpty)) {
+      children.add(LentSection(items: view.lent, accounts: accounts));
     }
 
     return Scaffold(

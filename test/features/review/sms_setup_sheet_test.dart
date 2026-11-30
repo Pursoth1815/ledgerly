@@ -120,4 +120,25 @@ void main() {
     final count = await database.customSelect('SELECT COUNT(*) AS n FROM capture_drafts').getSingle();
     expect(count.read<int>('n'), 0);
   });
+
+  testWidgets('a pair counts as one in what was found', (tester) async {
+    InboxSms sms(int id, String address, String body, int day) =>
+        InboxSms(id: id, address: address, body: body, receivedAt: DateTime(2026, 11, day, 9).millisecondsSinceEpoch);
+    final api = FakeSmsApi(
+      inbox: [
+        sms(1, 'AD-FEDBNK-S', 'Rs 8,450.00 debited from your A/c XX2210 via UPI to Kiwi Credit on 10-11-2026.', 10),
+        sms(2, 'AX-YESBNK-S', 'Payment of INR 8,450.00 has been received on your YES BANK Credit Card X4417.', 11),
+      ],
+    );
+    final (_, result) = await pumpSetup(tester, api);
+    await tester.tap(find.byKey(SmsSetupSheet.allowKey));
+    await tester.pumpAndSettle();
+    await bringIn(tester);
+    // Two messages, shown and counted as one.
+    expect(find.text('1 payment found'), findsOneWidget);
+    expect(find.text('Federal Bank'), findsNothing);
+    await tester.tap(find.text('Card bill'));
+    await tester.pumpAndSettle();
+    expect((await result)!.bankCode, isNull);
+  });
 }

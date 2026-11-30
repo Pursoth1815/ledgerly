@@ -11,13 +11,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 390px; height: 2210px; position: relative; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<div style="width: 390px; height: 2270px; position: relative; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
 <main style="padding: 24px 20px 120px; display: flex; flex-direction: column; gap: 16px">
 
 <header style="display: flex; flex-direction: column; gap: 2px">
-<p style="margin: 0; font-size: 13px; font-weight: 600; color: {{c.t3}}">Sunday, 15 November</p>
 <div style="display: flex; align-items: center; justify-content: space-between">
-<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Today</h1>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Hi <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -3px"><path d="M6.05 9.8C5.86 9.98 5.86 10.31 6.05 10.5C7.12 11.58 7.22 13.27 6.33 14.44C6.19 14.62 6.23 14.91 6.42 15.09C6.61 15.28 6.98 15.28 7.17 15.05C8.25 13.59 8.2 11.58 7.12 10.17L14.72 2.58C15.23 2.06 16.03 2.06 16.5 2.58C17.02 3.05 17.02 3.84 16.5 4.31L11.39 9.47C11.2 9.66 11.2 9.98 11.39 10.17C11.58 10.36 11.91 10.36 12.09 10.17L18.61 3.61C19.12 3.14 19.92 3.14 20.39 3.61C20.91 4.12 20.91 4.92 20.39 5.39L13.88 11.95C13.64 12.14 13.64 12.47 13.88 12.66C14.06 12.84 14.39 12.84 14.58 12.66L20.06 7.17C20.53 6.7 21.33 6.7 21.8 7.17C22.31 7.64 22.31 8.44 21.8 8.95L15.61 15.14C15.42 15.33 15.42 15.66 15.61 15.84C15.84 16.03 16.12 16.03 16.36 15.84L20.39 11.77C20.91 11.3 21.7 11.3 22.17 11.77C22.69 12.28 22.69 13.03 22.17 13.55L15.09 20.62C11.91 23.81 6.66 23.81 3.42 20.62C0.23 17.39 0.23 12.14 3.42 8.95L8.06 4.36C8.53 3.84 9.33 3.84 9.8 4.36C10.31 4.83 10.31 5.62 9.8 6.09L6.05 9.8ZM6.98 1.78C6.98 1.41 6.66 1.03 6.23 1.03C6.19 1.03 6.19 1.03 6.14 1.08C3.52 1.45 1.45 3.52 1.08 6.14C1.08 6.19 1.03 6.19 1.03 6.23C1.03 6.66 1.41 6.98 1.78 6.98C2.2 6.98 2.48 6.7 2.53 6.38C2.81 4.41 4.36 2.81 6.33 2.53C6.7 2.48 6.98 2.2 6.98 1.78ZM17.02 22.22C17.02 22.59 17.34 22.97 17.77 22.97C17.81 22.97 17.81 22.97 17.86 22.92C20.48 22.55 22.55 20.48 22.92 17.86C22.92 17.81 22.97 17.81 22.97 17.77C22.97 17.34 22.59 17.02 22.22 17.02C21.8 17.02 21.52 17.3 21.47 17.62C21.19 19.59 19.64 21.19 17.67 21.47C17.3 21.52 17.02 21.8 17.02 22.22Z"></path></svg> Asha</h1>
 <div style="display: flex; align-items: center; gap: 8px">
 <a href="Wellbeing.dc.html" aria-label="Digital Wellbeing" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.wellT}}; color: {{c.well}}">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v2.5a4 4 0 0 0 1.6 3.2L12 10.5l2.4-1.8A4 4 0 0 0 16 5.5V3M8 21v-2.5a4 4 0 0 1 1.6-3.2L12 13.5l2.4 1.8a4 4 0 0 1 1.6 3.2V21"></path></svg>
@@ -26,6 +25,12 @@
 <sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg></sc-if>
 <sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if>
 </button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 17px; font-weight: 800; color: {{c.t2}}">Today</span><span style="font-size: 13px; font-weight: 600; color: {{c.t3}}">November</span></div>
+<div role="img" aria-label="Sunday, 15 November" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 16px; background: {{d.bg}}; color: {{d.fg}}"><span style="font-size: 18px; font-weight: 800">{{d.n}}</span><span style="font-size: 11px; font-weight: 600; color: {{d.small}}">{{d.day}}</span></div></sc-for>
 </div>
 </div>
 </header>
@@ -238,7 +243,7 @@
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":2210}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":2270}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -253,6 +258,12 @@ class Component extends DCLogic {
     const baseLight = this.props.theme === 'light';
     const light = s.flip ? !baseLight : baseLight;
     const c = this.pal(light ? 'light' : 'dark');
+    // This week, Monday to Sunday, with today in the logo's blue. No day can
+    // be tapped.
+    const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+      const on = i === 6;
+      return { day, n: String(9 + i), bg: on ? '#3B5BDB' : 'transparent', fg: on ? '#FFFFFF' : c.t2, small: on ? '#FFFFFF' : c.t3 };
+    });
     const pending = 5;
     const done = s.done || {};
     const taskDefs = [
@@ -288,6 +299,7 @@ class Component extends DCLogic {
       { name: 'Instagram', initial: 'I', color: '#C026D3', time: '31 m', pct: '53%' }
     ];
     return {
+      week,
       c,
       badge: pending > 1 ? pending + ' New' : 'New',
       isDark: !light,

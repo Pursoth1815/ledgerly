@@ -14,6 +14,7 @@ import '../core/logging/logging_setup.dart';
 import '../core/platform/platform_api.g.dart';
 import '../core/security/database_key_store.dart';
 import '../core/settings/app_lock_setting.dart';
+import '../core/settings/profile_name_setting.dart';
 import '../core/settings/theme_setting.dart';
 import '../design_system/font_licenses.dart';
 import 'app.dart';
@@ -68,6 +69,7 @@ Future<void> bootstrap() async {
   // and a locked app never shows its content first.
   final themeMode = await ThemeSettingStore(database).load();
   final appLock = await AppLockSettingStore(database).load();
+  final name = await ProfileNameStore(database).load();
 
   runApp(
     ProviderScope(
@@ -76,6 +78,7 @@ Future<void> bootstrap() async {
         appDatabaseProvider.overrideWithValue(database),
         initialThemeModeProvider.overrideWithValue(themeMode),
         initialAppLockProvider.overrideWithValue(appLock),
+        initialProfileNameProvider.overrideWithValue(name),
       ],
       child: const LoopdApp(),
     ),

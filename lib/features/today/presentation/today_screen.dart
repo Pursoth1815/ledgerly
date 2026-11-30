@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../../core/capture_inbox/own_name.dart';
+import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../design_system/components/loopd_card.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -13,6 +17,7 @@ import 'backup_card.dart';
 import 'providers/today_providers.dart';
 import 'spending_card.dart';
 import 'today_date.dart';
+import 'week_strip.dart';
 
 /// Opens Backup & restore; passed in by `app/` (architecture rule 3).
 typedef OpenBackup = Future<void> Function(BuildContext context);
@@ -21,7 +26,10 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 /// card that has nothing to say. So far Spending and Backup feed it; the other
 /// cards arrive with their modules (Phases 3 to 8). With nothing to show it
 /// is all clear.
-class TodayScreen extends ConsumerWidget {
+///
+/// It moves to the new day by itself, at midnight and when Loopd is opened
+/// again: HiOS keeps Loopd frozen overnight without closing it.
+class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({required this.onBackUp, this.review, this.clock = DateTime.now, super.key});
 
   /// The Backup card opens Backup & restore and starts a backup.
@@ -36,18 +44,56 @@ class TodayScreen extends ConsumerWidget {
   final DateTime Function() clock;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  late final AppLifecycleListener _lifecycle;
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _waitForMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Draws again with the current time.
+  void _refresh() {
+    setState(() {});
+    _waitForMidnight();
+  }
+
+  void _waitForMidnight() {
+    final now = widget.clock();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    _midnight?.cancel();
+    // A second late, so it is never still the old day.
+    _midnight = Timer(midnight.difference(now) + const Duration(seconds: 1), _refresh);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TodayScreen(:onBackUp, :review, :clock) = widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
+    final name = ref.watch(profileNameProvider);
     final month = ref.watch(todayMonthSpendingProvider(DateTime(now.year, now.month))).value;
     final backupAsync = ref.watch(todayBackupStatusProvider);
     final backup = backupAsync.value;
     // Nothing until all are read, so All clear never flashes before a card.
     // A backup status that cannot be read shows no nudge.
-    final waiting = ref.watch(pendingInboxItemsProvider);
+    final waiting = ref.watch(inboxViewProvider);
     final ready = month != null && (backup != null || backupAsync.hasError) && !waiting.isLoading;
-    final reviewing = ready && review != null && (waiting.value?.isNotEmpty ?? false);
+    final reviewing = ready && review != null && !(waiting.value?.isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);
     final backupDue = ready && backup != null && BackupCard.isDue(backup, now);
     return Scaffold(
@@ -57,19 +103,19 @@ class TodayScreen extends ConsumerWidget {
           // Room at the bottom for the capture button.
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
           children: [
-            Text(
-              todayDateLabel(now),
-              style: LoopdType.small.copyWith(color: colors.textMuted, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: LoopdSpace.xxs),
+            // The name is the title, because the tab bar already says Today
+            // (owner, 30 Nov 2026).
             Row(
               children: [
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: Text('Today', style: LoopdType.display.copyWith(color: colors.textPrimary)),
+                    child: name == null
+                        ? Text('Today', style: LoopdType.display.copyWith(color: colors.textPrimary))
+                        : _Greeting(name: greetingName(name)),
                   ),
                 ),
+                const SizedBox(width: LoopdSpace.md),
                 LoopdRoundButton(
                   icon: Icons.hourglass_empty_rounded,
                   label: 'Digital Wellbeing',
@@ -87,9 +133,27 @@ class TodayScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: name == null
+                      ? const SizedBox.shrink()
+                      : Text('Today', style: LoopdType.heading.copyWith(color: colors.textSecondary)),
+                ),
+                ExcludeSemantics(
+                  child: Text(
+                    monthName(now),
+                    style: LoopdType.small.copyWith(color: colors.textMuted, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: LoopdSpace.sm),
+            WeekStrip(today: now),
             const SizedBox(height: LoopdSpace.xl),
             // In the order of proposal section 3.
-            if (reviewing) ...[review!, const SizedBox(height: LoopdSpace.xxl)],
+            if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
             if (ready && !reviewing && !spending && !backupDue) const _AllClear(),
@@ -129,6 +193,36 @@ class _AllClear extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Hi", a waving hand, then the name (owner, 30 Nov 2026). The hand is the
+/// title's own colour, white in dark mode: an emoji would always be yellow. A
+/// screen reader hears only "Hi" and the name.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = LoopdType.display.copyWith(color: context.colors.textPrimary);
+    return Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: 'Hi '),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Icon(Icons.waving_hand_rounded, size: 30, color: style.color),
+          ),
+          TextSpan(text: ' $name'),
+        ],
+      ),
+      semanticsLabel: 'Hi $name',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }

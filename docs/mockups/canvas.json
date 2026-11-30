@@ -161,7 +161,7 @@
       "y": 2560
     },
     "Main.dc.html": {
-      "h": 2210,
+      "h": 2270,
       "is_interactive": true,
       "radius": 28,
       "title": "1 · Today",
@@ -170,7 +170,7 @@
       "y": 0
     },
     "More.dc.html": {
-      "h": 1300,
+      "h": 1410,
       "radius": 28,
       "title": "10 · More (last tab)",
       "w": 390,
@@ -178,7 +178,7 @@
       "y": 0
     },
     "MoreLight.dc.html": {
-      "h": 1300,
+      "h": 1410,
       "radius": 28,
       "title": "10 · More (light)",
       "w": 390,
@@ -308,7 +308,7 @@
       "y": 2560
     },
     "TodayLight.dc.html": {
-      "h": 2210,
+      "h": 2270,
       "is_interactive": true,
       "radius": 28,
       "title": "1 · Today (light)",
@@ -1013,6 +1013,184 @@
       "title": "S6 · Review Inbox, by shop (light)",
       "x": 26320,
       "y": 2560
+    },
+    "ReviewPairs.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S7 · Review Inbox, Self transfer",
+      "x": 26790,
+      "y": 0
+    },
+    "ReviewPairsLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S7 · Review Inbox, Self transfer (light)",
+      "x": 26790,
+      "y": 2560
+    },
+    "ReviewPairTransfer.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S8 · Self transfer, same reference",
+      "x": 27260,
+      "y": 0
+    },
+    "ReviewPairTransferLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S8 · Self transfer, same reference (light)",
+      "x": 27260,
+      "y": 2560
+    },
+    "ReviewPairUnsure.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S9 · Self transfer? only the amount matches",
+      "x": 27730,
+      "y": 0
+    },
+    "ReviewPairUnsureLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S9 · Self transfer? only the amount matches (light)",
+      "x": 27730,
+      "y": 2560
+    },
+    "ReviewPairIgnore.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S10 · Not a payment: ignore messages like this",
+      "x": 28200,
+      "y": 0
+    },
+    "ReviewPairIgnoreLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S10 · Not a payment: ignore messages like this (light)",
+      "x": 28200,
+      "y": 2560
+    },
+    "ReviewPairToday.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S11 · Today: self transfer",
+      "x": 28670,
+      "y": 0
+    },
+    "ReviewPairTodayLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S11 · Today: self transfer (light)",
+      "x": 28670,
+      "y": 2560
+    },
+    "NameScreen.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "10o · Your name, first open",
+      "x": 29140,
+      "y": 0
+    },
+    "NameScreenLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "10o · Your name, first open (light)",
+      "x": 29140,
+      "y": 2560
+    },
+    "ReviewPairName.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S12 · Self transfer? the SMS has your name",
+      "x": 29610,
+      "y": 0
+    },
+    "ReviewPairNameLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S12 · Self transfer? the SMS has your name (light)",
+      "x": 29610,
+      "y": 2560
+    },
+    "LogoOptions.dc.html": {
+      "h": 480,
+      "radius": 28,
+      "w": 390,
+      "title": "Logo",
+      "x": 30080,
+      "y": 0
+    },
+    "LogoOptionsLight.dc.html": {
+      "h": 480,
+      "radius": 28,
+      "w": 390,
+      "title": "Logo (light)",
+      "x": 30080,
+      "y": 2560
+    },
+    "ReviewPairBill.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S13 · Card bill? which card",
+      "x": 30550,
+      "y": 0
+    },
+    "ReviewPairBillLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S13 · Card bill? which card (light)",
+      "x": 30550,
+      "y": 2560
+    },
+    "ReviewPairLent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S14 · Review Inbox: Lent",
+      "x": 31020,
+      "y": 0
+    },
+    "ReviewPairLentLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "S14 · Review Inbox: Lent (light)",
+      "x": 31020,
+      "y": 2560
     }
   },
   "createdOnFiles": {
@@ -1042,7 +1220,7 @@
     },
     "phase3Title": {
       "kind": "title1",
-      "maxW": 3210,
+      "maxW": 7480,
       "text": "Phase 3 · SMS capture",
       "x": 23500,
       "y": -280
@@ -1162,7 +1340,27 @@
     "ReviewImport.dc.html",
     "ReviewImportLight.dc.html",
     "ReviewImportShop.dc.html",
-    "ReviewImportShopLight.dc.html"
+    "ReviewImportShopLight.dc.html",
+    "ReviewPairs.dc.html",
+    "ReviewPairsLight.dc.html",
+    "ReviewPairTransfer.dc.html",
+    "ReviewPairTransferLight.dc.html",
+    "ReviewPairUnsure.dc.html",
+    "ReviewPairUnsureLight.dc.html",
+    "ReviewPairIgnore.dc.html",
+    "ReviewPairIgnoreLight.dc.html",
+    "ReviewPairToday.dc.html",
+    "ReviewPairTodayLight.dc.html",
+    "NameScreen.dc.html",
+    "NameScreenLight.dc.html",
+    "ReviewPairName.dc.html",
+    "ReviewPairNameLight.dc.html",
+    "LogoOptions.dc.html",
+    "LogoOptionsLight.dc.html",
+    "ReviewPairBill.dc.html",
+    "ReviewPairBillLight.dc.html",
+    "ReviewPairLent.dc.html",
+    "ReviewPairLentLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

@@ -87,7 +87,7 @@ body{margin:0}
 </section>
 </sc-if>
 
-<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{hasBackground}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{isIcons}}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; background: {{c.paper}}; background-image: radial-gradient({{c.dot}} 1.2px, transparent 1.3px); background-size: 22px 22px">
 <sc-for list="{{floaters}}" as="f" hint-placeholder-count="12">
@@ -121,6 +121,8 @@ body{margin:0}
 </svg>
 </div>
 </sc-if>
+</sc-if>
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Loopd is locked" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 40px 32px">
 <span aria-hidden="true" class="lp-float" style="width: 88px; height: 88px; border-radius: 28px; background: {{c.blue}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px {{c.tileShadow}}">
 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
@@ -135,9 +137,24 @@ Unlock
 </button>
 </section>
 </sc-if>
+<sc-if value="{{isName}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+<svg role="img" aria-label="Loopd logo" width="104" height="104" viewBox="0 0 96 96"><rect width="96" height="96" rx="29" fill="#3B5BDB"></rect><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="75" cy="51" r="5.5" fill="#34D399"></circle></svg>
+<h1 style="margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1px">Loopd</h1>
+</div>
+<section aria-label="What’s your name?" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 10px 20px 28px; border-radius: 30px 30px 0 0; background: {{c.s1}}">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">What’s your name?</h2>
+<input aria-label="Your real name" placeholder="Your real name" value="{{name}}" onChange="{{setName}}" style="height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 1.5px solid {{c.line}}; background: {{c.bg}}; color: {{c.t1}}; font-family: inherit; font-size: 17px; font-weight: 800">
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.blueT}}; font-size: 12px; line-height: 1.5; color: {{c.t1}}">Use your real name, as your bank writes it in SMS. Not a nickname, and not only a surname. Loopd uses it to spot money you send to yourself, and always asks you first. It stays on this phone.</p>
+<button style="height: 48px; border-radius: 24px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{nameOp}}; font-family: inherit; font-size: 15px; font-weight: 800">Continue</button>
+</section>
+</div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["settings","locked"],"default":"settings"},"background":{"editor":"enum","options":["glow","icons"],"default":"glow"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["settings","locked","name"],"default":"settings"},"background":{"editor":"enum","options":["glow","icons"],"default":"glow"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -150,8 +167,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state || {};
     const c = this.pal(this.props.theme);
-    const mode = this.props.mode === 'locked' ? 'locked' : 'settings';
-    const bg = this.props.background === 'icons' ? 'icons' : 'glow';
+    const mode = this.props.mode === 'locked' || this.props.mode === 'name' ? this.props.mode : 'settings';
+    const bg = mode === 'name' || this.props.background === 'icons' ? 'icons' : 'glow';
     // Loopd's own line icons, each in its module's colour, rising slowly.
     const I = {
       rupee: 'M7 4h10M7 8h10M7 4c5 0 7 2 7 4s-2 4-7 4l8 8',
@@ -180,7 +197,10 @@ class Component extends DCLogic {
     const afterText = s.after === 0 ? 'every time you come back' : 'after ' + s.after + ' min away';
     return {
       c, times,
-      isSettings: mode === 'settings', isLocked: mode === 'locked',
+      isSettings: mode === 'settings', isLocked: mode === 'locked', isName: mode === 'name',
+      hasBackground: mode !== 'settings',
+      name: s.name || '', setName: (e) => this.setState({ name: e.target.value }),
+      nameOp: /[A-Za-z]{2}/.test(s.name || '') ? '1' : '0.5',
       isIcons: bg === 'icons', isGlow: bg === 'glow', floaters,
       on: s.on, off: !s.on,
       checked: s.on ? 'true' : 'false', track: s.on ? c.blue : c.off, knobX: s.on ? '20px' : '0px',

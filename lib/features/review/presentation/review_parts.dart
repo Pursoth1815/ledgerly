@@ -36,7 +36,7 @@ Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
     context,
     'Saved ${formatRupees(item.amountPaise)} · ${categoryName ?? 'Misc'}',
     action: 'Undo',
-    onAction: () => _undo(context, () => inbox.undoConfirm(item.id)),
+    onAction: () => undoInboxAction(context, () => inbox.undoConfirm(item.id)),
   );
 }
 
@@ -54,7 +54,7 @@ Future<void> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) as
     context,
     'Dismissed · not spending',
     action: 'Undo',
-    onAction: () => _undo(context, () => inbox.restore(item.id)),
+    onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
   );
 }
 
@@ -87,7 +87,7 @@ Future<void> looksGoodAll(
     context,
     ['Saved ${saved.length}', ?category?.name, formatRupees(total)].join(' · '),
     action: 'Undo',
-    onAction: () => _undo(context, () => inbox.undoConfirmAll(saved)),
+    onAction: () => undoInboxAction(context, () => inbox.undoConfirmAll(saved)),
   );
 }
 
@@ -106,11 +106,12 @@ Future<void> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item
     context,
     'Deleted from inbox',
     action: 'Undo',
-    onAction: () => _undo(context, () => inbox.restore(item.id)),
+    onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
   );
 }
 
-Future<void> _undo(BuildContext context, Future<void> Function() undo) async {
+/// Runs an Undo from a toast, and says so if it cannot be done.
+Future<void> undoInboxAction(BuildContext context, Future<void> Function() undo) async {
   try {
     await undo();
   } on Exception {
@@ -191,22 +192,7 @@ class InboxRow extends ConsumerWidget {
       InboxState.needsLook => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LoopdPressable(
-            onTap: () => deleteFromInbox(context, ref, item),
-            label: 'Delete $title from the inbox',
-            child: SizedBox(
-              width: LoopdSize.minTouch,
-              height: LoopdSize.minTouch,
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: c.dangerTint, shape: BoxShape.circle),
-                  child: Icon(Icons.delete_outline_rounded, size: 18, color: c.danger),
-                ),
-              ),
-            ),
-          ),
+          InboxDeleteButton(label: title, onTap: () => deleteFromInbox(context, ref, item)),
           const SizedBox(width: LoopdSpace.xs),
           LoopdPressable(
             onTap: () => onReview(context, item.id),
@@ -291,6 +277,37 @@ class InboxRow extends ConsumerWidget {
           const SizedBox(width: LoopdSpace.md),
           action,
         ],
+      ),
+    );
+  }
+}
+
+/// The small red bin: deletes an unclear one without opening it (owner,
+/// 29 Nov 2026).
+class InboxDeleteButton extends StatelessWidget {
+  const InboxDeleteButton({required this.label, required this.onTap, super.key});
+
+  /// What it deletes, for screen readers.
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LoopdPressable(
+      onTap: onTap,
+      label: 'Delete $label from the inbox',
+      child: SizedBox(
+        width: LoopdSize.minTouch,
+        height: LoopdSize.minTouch,
+        child: Center(
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: c.dangerTint, shape: BoxShape.circle),
+            child: Icon(Icons.delete_outline_rounded, size: 18, color: c.danger),
+          ),
+        ),
       ),
     );
   }

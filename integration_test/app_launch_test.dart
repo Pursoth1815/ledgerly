@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:loopd/app/bootstrap.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/database/database_opener.dart';
+import 'package:loopd/features/profile/profile.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -17,10 +18,16 @@ void main() {
 
   testWidgets('launches into the shell with an encrypted database', (tester) async {
     await bootstrap();
-    await tester.pumpAndSettle();
+    // Not pumpAndSettle: the name screen's icons never stop moving.
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (find.byType(NameScreen).evaluate().isNotEmpty || find.byType(LoopdTabBar).evaluate().isNotEmpty) break;
+    }
 
-    expect(find.byType(LoopdTabBar), findsOneWidget);
-    expect(find.text('Built in Phase 1'), findsOneWidget);
+    // A fresh install asks for the owner's name first; after that it opens
+    // into the tabs.
+    final asksName = find.byType(NameScreen).evaluate().isNotEmpty;
+    expect(find.byType(LoopdTabBar), asksName ? findsNothing : findsOneWidget);
 
     final directory = await getApplicationSupportDirectory();
     final file = File(p.join(directory.path, databaseFileName));

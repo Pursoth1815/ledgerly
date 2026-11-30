@@ -69,31 +69,37 @@ class PaymentNotifier {
   /// Announces what was detected since the last time. While Loopd is on the
   /// screen nothing new is shown, because Today already shows the card.
   /// Returns how many were announced.
-  Future<int> announce({required bool onScreen}) => _inTurn(() async {
+  Future<int> announce({required bool Function() isOnScreen}) => _inTurn(() async {
     if (!_supported) return 0;
     // A clock that was set back must not keep everything quiet.
     final saved = await _settings.seenUntil() ?? _now;
     final since = saved > _now ? _now - 1 : saved;
     final found = await _inbox.detectedAfter(since);
     var fresh = const <PaymentNotice>[];
-    if (!onScreen && found.ids.isNotEmpty) {
+    if (!isOnScreen() && found.ids.isNotEmpty) {
       fresh = [
         for (final notice in (await _current()).values)
           if (notice.itemIds.any(found.ids.contains)) notice.notice,
       ]..sort((a, b) => a.at.compareTo(b.at));
       if (fresh.length > maxAtOnce) fresh = fresh.sublist(fresh.length - maxAtOnce);
       if (fresh.isNotEmpty) await _api.show(fresh, false);
+      // Loopd was opened meanwhile, and may have cleared them already.
+      if (isOnScreen()) await _api.cancel([for (final notice in fresh) notice.id]);
     }
     await _refresh();
     // Last, so a job that is cut short announces them the next time.
-    if (found.newest != saved) await _settings.saveSeenUntil(found.newest);
+    if (found.newest != saved) await _settings.advanceSeenUntil(found.newest, now: _now);
     return fresh.length;
   });
 
-  /// The owner is looking at Loopd: what waits now is not announced later.
+  /// The owner is looking at Loopd, unlocked: what waits now is not announced
+  /// later, and every payment notification goes away (owner, 30 Nov 2026).
+  /// The payments themselves still wait on Today and in the Review Inbox.
   Future<void> markSeen() => _inTurn(() async {
-    await _settings.saveSeenUntil(_now);
-    if (_supported) await _refresh();
+    await _settings.advanceSeenUntil(_now, now: _now);
+    if (!_supported) return;
+    final shown = await _api.shown();
+    if (shown.isNotEmpty) await _api.cancel([for (final notice in shown) notice.id]);
   });
 
   /// Makes what is showing the same as the inbox: what was dealt with goes

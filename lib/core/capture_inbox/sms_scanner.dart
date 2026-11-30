@@ -149,7 +149,7 @@ class SmsScanJob implements BackgroundJob {
     if (run.stopRequested) return JobResult(outcome: JobOutcome.stopped, detail: detail);
     var announced = 0;
     try {
-      announced = await _notifier.announce(onScreen: _isOnScreen());
+      announced = await _notifier.announce(isOnScreen: _isOnScreen);
     } on PlatformException catch (error) {
       // The payments are in the inbox either way.
       _log.warning('announce_failed code=${error.code}');

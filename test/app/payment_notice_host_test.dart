@@ -9,6 +9,7 @@ import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
+import 'package:loopd/core/settings/notice_setting.dart';
 import 'package:loopd/core/settings/sms_capture_setting.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 import 'package:loopd/features/expenses/expenses.dart';
@@ -178,15 +179,24 @@ void main() {
       expect(find.byType(LockScreenSheet), findsNothing);
     });
 
-    testWidgets('already allowed: it still explains the lock screen, and Not now is an answer', (tester) async {
+    testWidgets('already allowed: nothing is asked or explained (owner, 30 Nov 2026)', (tester) async {
       final api = FakeNoticeApi()..explained = false;
       await pumpLoopdApp(tester, notices: api, seed: smsOn);
       await settle(tester);
+      await comeBack(tester);
       expect(api.asked, 0);
+      expect(find.byType(LockScreenSheet), findsNothing);
+    });
+
+    testWidgets('Not now is an answer', (tester) async {
+      final api = FakeNoticeApi()..fresh();
+      await pumpLoopdApp(tester, notices: api, seed: smsOn);
+      await settle(tester);
       await tester.tap(find.text('Not now'));
       await settle(tester);
       expect(api.settingsOpened, 0);
       expect(api.explained, isTrue);
+      await comeBack(tester);
       expect(find.byType(LockScreenSheet), findsNothing);
     });
 
@@ -212,7 +222,9 @@ void main() {
     });
 
     testWidgets('it waits for an open sheet to close', (tester) async {
-      final api = FakeNoticeApi()..explained = false;
+      final api = FakeNoticeApi()
+        ..allowedHere = true
+        ..explained = false;
       await pumpLoopdApp(
         tester,
         notices: api,
@@ -231,7 +243,9 @@ void main() {
     });
 
     testWidgets('a notification tapped while it is open still opens', (tester) async {
-      final api = FakeNoticeApi()..explained = false;
+      final api = FakeNoticeApi()
+        ..allowedHere = true
+        ..explained = false;
       await pumpLoopdApp(
         tester,
         notices: api,
@@ -262,6 +276,67 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 10));
       expect(OutsideActivity.active, isFalse);
+    });
+  });
+
+  group('clearing them (30 Nov 2026 bug)', () {
+    // For a payment that really waits: one that does not is always removed.
+    void showOne(FakeNoticeApi api) => api.showing[id] = PaymentNotice(
+      id: id,
+      version: 'v',
+      tone: NoticeTone.review,
+      title: 'made up',
+      text: '',
+      status: '',
+      at: 0,
+    );
+
+    testWidgets('opening Loopd clears them, and so does coming back', (tester) async {
+      final api = FakeNoticeApi();
+      final database = await pumpLoopdApp(
+        tester,
+        notices: api,
+        seed: (database) async {
+          await payment(database);
+          showOne(api);
+        },
+      );
+      await settle(tester);
+      expect(api.showing, isEmpty);
+      showOne(api);
+      await comeBack(tester);
+      expect(api.showing, isEmpty);
+      // The payment itself still waits.
+      expect(await CaptureInboxEngine(database, LedgerEngine(database)).pending(), hasLength(1));
+      expect(find.text('Waiting for confirmation'), findsOneWidget);
+    });
+
+    testWidgets('locked, nothing is cleared or counted as seen until it is unlocked', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final api = FakeNoticeApi();
+      final device = FakeDeviceAuth()..passes = false;
+      final database = await pumpLoopdApp(
+        tester,
+        notices: api,
+        device: device,
+        appLock: const AppLockSettings(enabled: true),
+        seed: (database) async {
+          await payment(database);
+          showOne(api);
+        },
+      );
+      await comeBack(tester);
+      expect(find.byType(LockScreen), findsOneWidget);
+      expect(api.showing, hasLength(1));
+      expect(await NoticeSettingStore(database).seenUntil(), isNull);
+      device.passes = true;
+      await tester.tap(find.text('Unlock'));
+      await settle(tester);
+      expect(api.showing, isEmpty);
+      expect(await NoticeSettingStore(database).seenUntil(), isNotNull);
     });
   });
 

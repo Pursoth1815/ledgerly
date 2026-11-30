@@ -20,6 +20,7 @@ final _log = Logger('app.payment_notices');
 /// The app's side of payment notifications (ADR 0008), in the personal build
 /// only:
 /// - opens what a notification's Review was about, once Loopd is unlocked;
+/// - clears the payment notifications once Loopd is open and unlocked;
 /// - keeps what is showing the same as the Review Inbox;
 /// - once SMS detection is on, asks Android to allow notifications, then
 ///   explains the lock screen, each once (owner, 30 Nov 2026).
@@ -39,6 +40,10 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
   late final AppLifecycleListener _lifecycle;
   bool _busy = false;
 
+  /// Loopd came to the screen, or was unlocked, and its notifications have
+  /// not been cleared for that yet. Not for every sheet that closes.
+  bool _cameToFront = true;
+
   /// Something happened while it was busy, such as a tap on a notification.
   bool _again = false;
 
@@ -52,7 +57,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _onFront);
+    _lifecycle = AppLifecycleListener(onResume: _onShown);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
   }
 
@@ -60,6 +65,11 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  Future<void> _onShown() {
+    _cameToFront = true;
+    return _onFront();
   }
 
   /// Loopd is on the screen. While it is locked, what was opened is left
@@ -76,6 +86,10 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
     try {
       final notifier = ref.read(paymentNoticesProvider);
       final target = await _quietly(notifier.takeOpened);
+      if (_cameToFront) {
+        _cameToFront = false;
+        await _quietly(notifier.markSeen);
+      }
       if (target != null && mounted) {
         // What the owner came for comes first; setup waits for it to close.
         await _open(target);
@@ -148,7 +162,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
           if (previous?.value == false && next.value == true) _onFront();
         })
         ..listen(appLockProvider.select((lock) => lock.locked), (_, locked) {
-          if (!locked) _onFront();
+          if (!locked) _onShown();
         })
         // The last sheet closed, such as the SMS setup: setup can go on.
         ..listen(openOverlaysProvider, (_, open) {

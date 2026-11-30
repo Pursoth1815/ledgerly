@@ -32,6 +32,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # The app's pub get does not fetch a package's own dev dependencies, and
+      # flutter analyze also reads the package's tests.
+      - name: Get the SMS parser's packages
+        working-directory: packages/sms_parser
+        run: dart pub get
       - name: Generated code is up to date
         run: |
           dart run pigeon --input pigeons/platform_api.dart
@@ -44,6 +49,9 @@ jobs:
       # Visual (golden) tests run on the Mac only: text renders slightly
       # differently on Linux. See dart_test.yaml.
       - run: flutter test --exclude-tags golden
+      - name: SMS parser tests
+        working-directory: packages/sms_parser
+        run: dart test
 
   android:
     name: Android builds and Kotlin tests

@@ -101,6 +101,14 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **Now** the name after "towards mandate for" is read, including a UPI, autopay or e-mandate. An amount, an account or a plain word such as "your" is never a name. A mandate that is only set up, or a debit that has not happened yet, is still skipped.
 - Messages that are waiting or already saved keep the name they were read with.
 
+## Debits that have not happened yet (1 Dec 2026)
+
+- **What was wrong:** only "will be debited" and messages about something due were skipped. An SMS that said "to be debited", with no due date, was read as spending at a shop called "be debited", and could be saved with one tap.
+- **Now** a money-out message is skipped when its first money-out word is still to come ("to be", "will be" or "shall be" debited, charged, deducted and so on). It is not skipped here when it also says the money was taken ("has been debited"), or when the first word is a finished payment, because a real payment can mention a later fee. The older skip words still apply first.
+- **Paid standing instructions:** ICICI's message when the money is taken says "successfully processed payment of", which was skipped. It is now spending, and the shop is the name after "to Merchant". One that failed, a refund and a request are not spending, and a payment towards a credit card is a card bill. If the bank also sends its usual "spent" SMS for the same payment, the two share no reference, so both would wait in the inbox (not known yet).
+- Nothing is kept for the future debit. Showing upcoming debits is Phase 10.
+- Items that are waiting or already saved don't change.
+
 ## Pasted and shared messages (30 Nov 2026)
 
 - **One path:** `readPasted()` reads the text and saves nothing. `addPasted()` reads it again and keeps it in one database transaction, through the same code as an SMS (`_keep`). An expense typed in by hand gets the message as evidence. The draft's `source` is `paste`, which the schema already allowed. Text over 1,600 characters is not read. The text is kept only while the item waits.

@@ -110,7 +110,9 @@ final _ignore = RegExp(
 // --- The kind of movement -------------------------------------------------
 
 final _debitVerb = RegExp(
-  r'\b(debited|spent|paid|sent|withdrawn|withdrawal|deducted|purchase[d]?|charged|used (for|at)|txn of|transaction of)\b',
+  r'\b(debited|spent|paid|sent|withdrawn|withdrawal|deducted|purchase[d]?|charged|used (for|at)|txn of|transaction of'
+  // ICICI: a standing instruction that was paid.
+  r'|(?<!\bnot )successfully processed (?:(?:a|the|your) )?payment of)\b',
   caseSensitive: false,
 );
 final _creditVerb = RegExp(r'\b(credited|received|deposited|refunded|reversed)\b', caseSensitive: false);
@@ -152,6 +154,21 @@ bool _debitFirst(String text) {
   return debit != null && (credit == null || debit.start < credit.start);
 }
 
+// Right before a verb: it has not happened yet, "to be debited".
+final _notYet = RegExp(r'\b(?:to|will|shall) be (?:auto[- ]?)?$', caseSensitive: false);
+final _taken = RegExp(
+  r'\b(?:has been|have been|was|is) (?:successfully )?(?:auto[- ]?)?(?:debited|deducted|charged)\b',
+  caseSensitive: false,
+);
+
+/// Whether the money is still to be taken. The first verb decides, because a
+/// real payment can mention a later one, such as a fee that will be charged.
+/// A message that says the money was taken is never skipped here.
+bool _isUpcoming(String text) {
+  final debit = _debitVerb.firstMatch(text);
+  return debit != null && _notYet.hasMatch(text.substring(0, debit.start)) && !_taken.hasMatch(text);
+}
+
 /// Whether the app that paid a card bill is telling, and not the bank it was
 /// paid from: a bank names its account.
 bool _isBillAppMessage(String text) => _billPaid.hasMatch(text) && !_bankAccount.hasMatch(text);
@@ -167,6 +184,7 @@ SmsKind? _kind(String text) {
     if (_cardPaymentIn.hasMatch(text) && _cardWords.hasMatch(text)) return SmsKind.cardPayment;
     return SmsKind.moneyIn;
   }
+  if (_isUpcoming(text)) return null;
   if (_atm.hasMatch(text)) return SmsKind.atm;
   // Paying the card bill from a bank account; a purchase on the card is not.
   if (_cardPaymentOut.hasMatch(text) && !_cardPurchase.hasMatch(text)) return SmsKind.cardPayment;
@@ -268,6 +286,11 @@ const _stop = '(?=$_nameEnd)';
 final _payeePatterns = [
   // YES BANK cards: "@UPI_STATE TRANSPORT CO 14-11-2026"
   RegExp(r'@UPI_([A-Za-z0-9][A-Za-z0-9_ &.\x27-]{1,40}?)(?=\s+\d{1,2}[-/]|\s+on\b|[.,;]|$)'),
+  // A standing instruction: "to Merchant LAKEFLIX.COM, as per".
+  RegExp(
+    r"\bto merchant\s+([A-Za-z0-9][A-Za-z0-9 &.'_/*-]{1,40}?)(?=,|\s+(?:as per|on|for|via)\b|$)",
+    caseSensitive: false,
+  ),
   // An auto-debit: "towards mandate for LAKE GOLD on 14-11-26".
   RegExp(
     r'\btowards\s+(?:(?:your|the|upi|auto-?pay)\s+)*(?:e-?)?mandate\s+for\s+'

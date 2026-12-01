@@ -196,7 +196,7 @@ The last four digits are how an SMS is tied to the right account or card. There 
 
 The nickname, bank and last four digits can all be changed later in Details (screens A5 and A6, owner, 24 November 2026). The Bank row opens the same searchable list as the Add sheet. Digits already used by another account of the same kind are blocked, and so is the same ending at the same bank, such as 742 and 7742. A bank account and a card may share digits. Past expenses stay on the account and show the new details.
 
-**Bank accounts with 3 digits** (owner, 1 December 2026; built, and waiting for your test on the phone). Some banks show only 3 account digits in their SMS. A bank account can then be saved with its last 3 or 4 digits, and SMS are matched by their endings at the same bank. Loopd never fills in a missing digit, and doesn't choose if no account fits or more than one does. Credit cards still need four. With 3 digits, Add can check an example SMS, found on the phone or pasted. This is optional, and the example isn't saved. The rules are in round 16 of `docs/mockups/README.md` (screens A13 and A14).
+**Bank accounts with 3 digits** (owner, 1 December 2026; built and merged, and it worked in your test on the phone). Some banks show only 3 account digits in their SMS. A bank account can then be saved with its last 3 or 4 digits, and SMS are matched by their endings at the same bank. Loopd never fills in a missing digit, and doesn't choose if no account fits or more than one does. Credit cards still need four. With 3 digits, Add can check an example SMS, found on the phone or pasted. This is optional, and the example isn't saved. The rules are in round 16 of `docs/mockups/README.md` (screens A13 and A14).
 
 A card used by family members still counts fully in your spending. There is no shared-card state.
 
@@ -294,13 +294,13 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | --- | --- | --- |
 | Personal build installed from an APK | SMS permissions work. On Android 15 and later, a sideloaded app must be given "Allow restricted settings" once ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)) | This is the build you use daily. A one-time setup screen guides the step |
 | Google Play | SMS permissions are restricted. "SMS-based money management" is a listed exception, reviewed case by case ([policy](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)) | Approval is not assumed. A Play release is in TO-DO.md |
-| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built in Phase 3 (30 November 2026), waiting for your test on the phone. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
+| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built and merged in Phase 3 (30 November 2026, #54). Sharing from a real app is Not Yet Verified. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
 | Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used |
 | Android's SMS verification APIs | Built for one-time codes, not for reading transaction messages | Not used |
 | iOS | No SMS inbox access for any app | Manual entry and paste or share only. No automatic detection is promised |
 | Paid parsing services | Not needed | The parser is your own Dart code, tested against your own messages with digits scrambled |
 
-Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card.
+Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card. **Reached on 1 December 2026:** you checked 161 transaction messages from 1 to 30 November on your phone. The first run scored 96.8%, with 1 risky card. After the fix in #56 it scored 97.5%, with none. The second score uses the same messages, so it is not a fresh test. Both are from before #57. Scores are never rounded up. A risky card is wrong or extra, but could still be saved with one tap. The check was a temporary tool. It was never committed, and it has been removed.
 
 ## 6. Money lent and repayments
 
@@ -1043,11 +1043,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything, including restore onto a clean install |
 | Needs an iPhone | File picker, biometric lock and cover screen. Not Yet Verified |
 
-### Phase 3: SMS capture and Review Inbox (10 days), in progress
+### Phase 3: SMS capture and Review Inbox (10 days), done
 
 | Item | Detail |
 | --- | --- |
-| Status | **In progress on 30 November 2026.** Merged: SMS setup, import and Review Inbox (#44); self transfers, card bills, Lent, your name and logo (#45); payment notifications and their fixes (#48, #49). Left: SMS format fixes, paste or share, and the 95% check on your phone. Details in `proposal-status.md` |
+| Status | **Done and approved by you on 1 December 2026** (PRs #44 to #57). SMS setup, import and Review Inbox (#44); self transfers, card bills, Lent, your name and logo (#45); payment notifications and their fixes (#48, #49); SMS formats (#51, #52); paste or share (#53, #54); bank accounts with 3 digits (#55); who a mandate was for (#56); paid standing instructions, and debits still to come left out (#57). The 95% target was reached. No tool to export scrambled messages was needed, so none was built: every fixture is made up. Details, and what is Not Yet Verified, are in `proposal-status.md` |
 | Objective | Payments arrive as cards that you confirm |
 | Features | SMS setup with the restricted-settings guide; first-run import; receiver and inbox scan; templates for your banks; sender-code matching; method and account identification, card before UPI; ATM, own-transfer, salary and card bill messages as Review Inbox cards that are not spending; duplicate matching; pairing the two messages of a card bill or own transfer into one card; the transaction card on Today (stacked), in the Review Inbox (with its opening animation) and as a notification; the single Review button for unclear items; delete with Undo; "Not a payment"; paste or share a message as the alternative; merchant memory |
 | Technical dependencies | The SMS spike; scrambled fixtures exported from your phone; your list of banks and cards. The capture inbox engine is built here |
@@ -1266,7 +1266,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, and Phase 2 on 28 November 2026. Phase 3 is in progress.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is next.
 
 ## 19. Questions that still need your answer
 

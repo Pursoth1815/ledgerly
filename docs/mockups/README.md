@@ -280,7 +280,7 @@ Built from the mockups, with these additions for a phase where no features exist
 
 ## Review round 16: bank accounts with 3 digits (1 Dec 2026)
 
-**Approved by the owner on 1 Dec 2026, and built the same day in one pull request with this design (waiting for the owner's test).** Some banks, such as ICICI Bank, show only the last 3 digits of an account in their SMS. Loopd needed 4 to save an account and ignored the 3 in the SMS. Every number here is made up.
+**Approved by the owner on 1 Dec 2026, and built the same day in one pull request with this design (#55). The owner tested it on the phone and said all the steps work.** Some banks, such as ICICI Bank, show only the last 3 digits of an account in their SMS. Loopd needed 4 to save an account and ignored the 3 in the SMS. Every number here is made up.
 
 - **Bank accounts take 3 or 4 digits** (4b, A5): "Last 3 or 4 digits". With fewer than 3 and the bank list closed, Add says "If your bank’s SMS shows only 3, enter those." Credit cards still need four (4c, A6). Three digits are never padded with a zero, so the preview shows `864`. They can be changed to four later, and past expenses stay on the account.
 - **Matching** compares endings at the same bank, for the same type. An SMS with 3 digits matches a saved account that ends in them, and an SMS with 4 matches a saved 3-digit account when its last 3 are the same. Four against four must be equal. If none fits, or more than one does, Loopd doesn't choose, even if the bank has only one account. If more than one fits a payment, Review asks "Which account was it?". A missing digit is never filled in.
@@ -296,7 +296,7 @@ Built from the mockups, with these additions for a phase where no features exist
 
 ## Review round 15: paste or share a bank message (30 Nov 2026)
 
-**Approved by the owner on 30 Nov 2026, and built the same day (waiting for the owner's test).** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
+**Approved by the owner on 30 Nov 2026, and built the same day (#54, merged). The owner has not reported each test step, and sharing from a real app is Not Yet Verified.** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
 
 - **One sheet, five modes:** empty (S15), payment found (S16) and no payment found (S17). **Unclear** and **already in Loopd** are in its Tweaks (`step`).
 - **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in. If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.

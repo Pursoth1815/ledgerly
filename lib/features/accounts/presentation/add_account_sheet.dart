@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/ledger/account_digits.dart';
 import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
@@ -16,9 +17,11 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'account_example_box.dart';
 import 'account_look.dart';
 import 'bank_field.dart';
 import 'bill_due_sheet.dart';
+import 'digits_text.dart';
 import 'providers/accounts_providers.dart';
 
 /// Opens the Add bank account or Add credit card sheet (mockup
@@ -30,8 +33,9 @@ Future<String?> showAddAccountSheet(BuildContext context, {required AccountKind 
 );
 
 /// One sheet for both kinds, with a type switch at the top: a live card
-/// preview, a searchable bank list, nickname, last four digits and a default
-/// switch. Nothing becomes the default unless you turn the switch on.
+/// preview, a searchable bank list, nickname, last digits and a default
+/// switch. Nothing becomes the default unless you turn the switch on. A bank
+/// account can have only three digits, which an example SMS can check.
 class AddAccountSheet extends ConsumerStatefulWidget {
   const AddAccountSheet({required this.initialKind, super.key});
 
@@ -154,36 +158,31 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
       setState(() {
         _saving = false;
         _error = error.failure == LedgerFailure.duplicateAccount
-            ? _takenMessage(last4, null)
-            : 'Check the bank and the last four digits.';
+            ? digitsTakenMessage(_kind, last4, null)
+            : 'Check the bank and the last digits.';
       });
     }
   }
 
-  /// The bank account or card of this kind that already has [last4], if any.
-  LedgerAccount? _takenBy(String last4) {
-    if (last4.length != 4) return null;
+  /// The bank account or card of this kind that keeps [digits] from being
+  /// saved, if any.
+  LedgerAccount? _takenBy(String digits) {
     final saved = ref.watch(accountsOfKindProvider(_kind)).value ?? const <LedgerAccount>[];
-    for (final account in saved) {
-      if (account.last4 == last4) return account;
-    }
-    return null;
-  }
-
-  String _takenMessage(String last4, LedgerAccount? owner) {
-    final kind = _isCard ? 'card' : 'bank account';
-    return owner == null
-        ? 'A $kind ending ••$last4 is already saved.'
-        : '${owner.nickname} already ends ••$last4. Each $kind needs its own last four digits.';
+    if (!digitsComplete(_kind, digits)) return null;
+    return digitsTakenBy(saved, digits, bankCode: _chosen?.code, bankName: _bankName);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final accent = _isCard ? c.creditCard : c.money;
-    final taken = _takenBy(_last4.text);
-    final error = taken != null ? _takenMessage(_last4.text, taken) : _error;
-    final ready = _bankName != null && _last4.text.length == 4 && taken == null && !_saving;
+    final digits = _last4.text;
+    final complete = digitsComplete(_kind, digits);
+    final taken = _takenBy(digits);
+    final error = taken != null ? digitsTakenMessage(_kind, digits, taken) : _error;
+    final ready = _bankName != null && complete && taken == null && !_saving;
+    // Only for a listed bank: the SMS of one typed by hand are not linked.
+    final example = !_isCard && !_open && digits.length == 3 && taken == null ? _chosen : null;
     final title = _isCard ? 'Add credit card' : 'Add bank account';
     return SingleChildScrollView(
       child: Column(
@@ -222,7 +221,8 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
             bank: _bankName ?? 'Choose a bank',
             kindLabel: _isCard ? 'Credit card' : 'Used for UPI',
             nickname: _nickname.text.trim().isEmpty ? (_bankName ?? 'Nickname') : _nickname.text.trim(),
-            last4: _last4.text.padRight(4, '0'),
+            // Three digits are never filled in to four.
+            digits: complete ? digits : digits.padRight(4, '0'),
           ),
           const SizedBox(height: LoopdSpace.lg),
           Text('Bank', style: LoopdType.caption.copyWith(color: c.textMuted)),
@@ -252,7 +252,8 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
           const SizedBox(height: LoopdSpace.lg),
           _Fields(
             nickname: _nickname,
-            last4: _last4,
+            digits: _last4,
+            digitsLabel: digitsLabel(_kind),
             nicknameHint: _isCard ? 'e.g. Kiwi' : 'e.g. Primary',
             defaultLabel: _isCard ? 'Default credit card' : 'Default for UPI',
             isDefault: _makeDefault,
@@ -260,7 +261,18 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
             onDefault: (value) => setState(() => _makeDefault = value),
             dueRow: _isCard ? BillDueRow(day: _dueDay, onTap: _pickDueDay, bordered: false) : null,
           ),
+          if (!_isCard && !_open && digits.length < 3) ...[
+            const SizedBox(height: LoopdSpace.sm),
+            Text(
+              'If your bank’s SMS shows only 3, enter those.',
+              style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+            ),
+          ],
           if (error != null) ...[const SizedBox(height: LoopdSpace.sm), LoopdErrorNote(error)],
+          if (example != null) ...[
+            const SizedBox(height: LoopdSpace.lg),
+            AccountExampleBox(bank: example, digits: digits, onUse: (use) => _last4.text = use),
+          ],
           const SizedBox(height: LoopdSpace.xl),
           LoopdButton(label: _isCard ? 'Add card' : 'Add account', onTap: ready ? _save : null),
         ],
@@ -276,14 +288,14 @@ class _CardPreview extends StatelessWidget {
     required this.bank,
     required this.kindLabel,
     required this.nickname,
-    required this.last4,
+    required this.digits,
   });
 
   final Color colour;
   final String bank;
   final String kindLabel;
   final String nickname;
-  final String last4;
+  final String digits;
 
   static const _white = Color(0xFFFFFFFF);
 
@@ -338,7 +350,7 @@ class _CardPreview extends StatelessWidget {
                 ),
               ),
               Text(
-                '•••• $last4',
+                '•••• $digits',
                 style: LoopdType.code.copyWith(
                   color: _white,
                   fontSize: 15,
@@ -410,11 +422,12 @@ class _SenderNote extends StatelessWidget {
   }
 }
 
-/// Nickname, last four digits and the default switch, on one outlined card.
+/// Nickname, last digits and the default switch, on one outlined card.
 class _Fields extends StatelessWidget {
   const _Fields({
     required this.nickname,
-    required this.last4,
+    required this.digits,
+    required this.digitsLabel,
     required this.nicknameHint,
     required this.defaultLabel,
     required this.isDefault,
@@ -427,7 +440,8 @@ class _Fields extends StatelessWidget {
   final Widget? dueRow;
 
   final TextEditingController nickname;
-  final TextEditingController last4;
+  final TextEditingController digits;
+  final String digitsLabel;
   final String nicknameHint;
   final String defaultLabel;
   final bool isDefault;
@@ -476,12 +490,12 @@ class _Fields extends StatelessWidget {
           row(
             Row(
               children: [
-                Expanded(child: Text('Last four digits', style: label)),
+                Expanded(child: Text(digitsLabel, style: label)),
                 SizedBox(
                   width: 96,
                   child: TextField(
                     key: AddAccountSheet.last4FieldKey,
-                    controller: last4,
+                    controller: digits,
                     textAlign: TextAlign.end,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],

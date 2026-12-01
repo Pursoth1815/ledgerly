@@ -190,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(AddAccountSheet.last4FieldKey), '2210');
     await tester.pumpAndSettle();
-    const taken = 'Primary already ends ••2210. Each bank account needs its own last four digits.';
+    const taken = 'Primary already ends ••2210. Each bank account needs its own digits.';
     expect(find.text(taken), findsOneWidget, reason: 'another bank, the same digits');
     expect(button(tester, 'Add account').onTap, isNull);
 
@@ -387,8 +387,52 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(AccountDetailsSheet.last4Key), '8124');
     await tester.pumpAndSettle();
-    expect(find.text('Savings already ends ••8124. Each bank account needs its own last four digits.'), findsOneWidget);
+    expect(find.text('Savings already ends ••8124. Each bank account needs its own digits.'), findsOneWidget);
     expect(button(tester, 'Save changes').onTap, isNull);
+  });
+
+  testWidgets('Details take three digits for a bank account, and check its bank for the same ending', (tester) async {
+    final ledger = await pumpAccounts(
+      tester,
+      seed: (ledger) async {
+        await seedWallet(ledger);
+        await ledger.addAccount(
+          kind: AccountKind.bank,
+          name: 'Joint',
+          bankName: 'ICICI Bank',
+          bankCode: 'ICICIT',
+          last4: '7742',
+        );
+      },
+    );
+    await openCard(tester, 'Primary');
+    await tester.tap(find.text('Account details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Last 3 or 4 digits'), findsOneWidget);
+    await tester.enterText(find.byKey(AccountDetailsSheet.last4Key), '74');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the last 3 or 4 digits to link SMS from FEDBNK.'), findsOneWidget);
+    await tester.enterText(find.byKey(AccountDetailsSheet.last4Key), '742');
+    await tester.pumpAndSettle();
+    expect(find.text('SMS from FEDBNK ending 742 are linked here.'), findsOneWidget);
+    expect(button(tester, 'Save changes').onTap, isNotNull, reason: 'another bank');
+
+    await tester.tap(find.byKey(AccountDetailsSheet.bankRowKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(AccountDetailsSheet.bankSearchKey), 'icici');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('ICICI Bank').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Joint at this bank already ends ••7742. Enter all 4 digits so Loopd can tell them apart.'),
+      findsOneWidget,
+    );
+    expect(button(tester, 'Save changes').onTap, isNull);
+    await tester.enterText(find.byKey(AccountDetailsSheet.last4Key), '864');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Save changes');
+    final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.bank).first))!;
+    expect(saved.firstWhere((a) => a.nickname == 'Primary').last4, '864');
   });
 
   testWidgets('removing the open account asks once, then returns to the stack', (tester) async {

@@ -1353,6 +1353,42 @@
       "title": "S17 · Paste a bank message: no payment found (light)",
       "x": 7050,
       "y": 5758
+    },
+    "AddAccountExample.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A13 · Add bank account, 3 digits: example SMS found",
+      "w": 390,
+      "x": 2820,
+      "y": 18242
+    },
+    "AddAccountExampleLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A13 · Add bank account, 3 digits: example SMS found (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 18242
+    },
+    "AddAccountPaste.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A14 · Add bank account, 3 digits: paste an example SMS",
+      "w": 390,
+      "x": 3290,
+      "y": 18242
+    },
+    "AddAccountPasteLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "A14 · Add bank account, 3 digits: paste an example SMS (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 18242
     }
   },
   "createdOnFiles": {
@@ -1718,6 +1754,10 @@
     "BillDueDayLight.dc.html",
     "CardBillReminder.dc.html",
     "CardBillReminderLight.dc.html",
+    "AddAccountExample.dc.html",
+    "AddAccountExampleLight.dc.html",
+    "AddAccountPaste.dc.html",
+    "AddAccountPasteLight.dc.html",
     "Travel.dc.html",
     "TravelLight.dc.html",
     "Ticket.dc.html",

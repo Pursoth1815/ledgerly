@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/capture_inbox/own_name.dart';
+import 'package:loopd/core/capture_inbox/payment_notices.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_defaults.dart';
@@ -749,6 +750,141 @@ void main() {
         sms('AX-KIWIAP-S', 'Your YES Bank Credit Card XXXX-4417 bill of Rs. 99.0 has been successfully paid via Kiwi.'),
       ]);
       expect(await inbox.pending(), isEmpty);
+    });
+  });
+
+  group('an SMS with two or three digits (1 Dec 2026)', () {
+    final salary = sms('VM-ICICIT-S', 'ICICI Bank Account XX864 credited:Rs. 520.00 on 01-Nov-26. Info INF*INFT*01.');
+    final debit = sms(
+      'AD-ICICIT-S',
+      'ICICI Bank Acct XX864 debited for Rs 150.00 on 14-Nov-26; LAKE FOODS credited. UPI:633412345678.',
+    );
+    Future<String> icici(String digits, {AccountKind kind = AccountKind.bank}) =>
+        ledger.addAccount(kind: kind, name: 'ICICI $digits', bankName: 'ICICI Bank', bankCode: 'ICICIT', last4: digits);
+    String question(InboxItem item) => lookQuestion(item, item.reasons.first);
+
+    test('matches the account that ends in them, saved with three digits or four', () async {
+      for (final saved in ['864', '4864']) {
+        final account = await icici(saved);
+        // Another account at the bank, and its card, are not confused with it.
+        final other = await icici('7742');
+        final card = await icici('3864', kind: AccountKind.creditCard);
+        await inbox.ingest([salary, debit]);
+        final items = await pending();
+        expect(items.map((item) => item.accountId), everyElement(account), reason: saved);
+        expect(items.map((item) => item.last4), everyElement('864'), reason: 'never filled in');
+        final spend = items.firstWhere((item) => item.kind == InboxKind.spend);
+        expect(spend.state, InboxState.ready);
+        final id = await inbox.confirm(spend.id);
+        expect((await ledger.getExpense(id))!.fundingAccountId, account, reason: 'so Money counts it there');
+        await db.customStatement('DELETE FROM transaction_sources');
+        await db.customStatement('DELETE FROM capture_drafts');
+        for (final id in [account, other, card]) {
+          await ledger.removeAccount(id);
+        }
+      }
+    });
+
+    test('never picks the bank’s only account when its digits differ', () async {
+      await icici('7742');
+      await inbox.ingest([debit]);
+      final item = (await pending()).single;
+      expect((item.accountId, item.state), (null, InboxState.needsLook));
+      expect(question(item), 'Account ••864 isn’t saved · add it?');
+      await expectLater(inbox.confirm(item.id), throwsA(isA<InboxException>()));
+    });
+
+    test('asks which account when two fit, and stops asking when one is left', () async {
+      final first = await icici('4864');
+      final second = await icici('3864');
+      await inbox.ingest([debit]);
+      final item = (await pending()).single;
+      expect((item.accountId, item.state), (null, InboxState.needsLook));
+      expect(question(item), 'Which account was it?');
+      expect(question((await inbox.getItem(item.id))!), 'Which account was it?');
+      await ledger.removeAccount(second);
+      await inbox.rematch();
+      expect((await pending()).single.accountId, first);
+    });
+
+    test('four digits match a three-digit account, and only equal four digits', () async {
+      final short = await icici('864');
+      IncomingSms four(String digits) =>
+          sms('AD-ICICIT-S', 'ICICI Bank Acct XX$digits debited for Rs 160.00 on 14-Nov-26; LAKE FOODS credited.');
+      await inbox.ingest([four('4864'), four('3927')]);
+      expect({for (final i in await pending()) i.last4: i.accountId}, {'4864': short, '3927': null});
+      await ledger.saveAccountDetails(short, nickname: 'Salary', isDefault: false, last4: '3864');
+      await inbox.rematch();
+      expect((await pending()).map((i) => i.accountId), everyElement(isNull));
+    });
+
+    test('two digits only confirm the bank’s one card', () async {
+      final bill = sms('AD-RBLBNK-S', 'Payment of INR 850.00 received on RBL Bank Credit Card XX12 on 13-11-2026.');
+      Future<String> rbl(String digits) =>
+          ledger.addAccount(kind: AccountKind.creditCard, name: 'RBL $digits', bankCode: 'RBLBNK', last4: digits);
+      final wrong = await rbl('5534');
+      await inbox.ingest([bill]);
+      expect((await pending()).single.accountId, isNull);
+      final right = await rbl('5512');
+      await inbox.rematch();
+      expect((await pending()).single.accountId, isNull, reason: 'two cards');
+      await ledger.removeAccount(wrong);
+      await inbox.rematch();
+      expect((await pending()).single.accountId, right);
+    });
+
+    test('with two digits and two accounts, it asks which, and never says it isn’t saved', () async {
+      await icici('4864');
+      await icici('7742');
+      await inbox.ingest([
+        sms('AD-ICICIT-S', 'ICICI Bank Acct XX64 debited for Rs 150.00 on 14-Nov-26; LAKE FOODS credited.'),
+      ]);
+      expect(question((await pending()).single), 'Which account was it?');
+    });
+
+    test('waiting messages are read again; dealt with ones and Money are left alone', () async {
+      final wrong = await icici('7742');
+      final other = sms('AD-ICICIT-S', 'ICICI Bank Acct XX864 debited for Rs 99.00 on 13-Nov-26; LAKE BOOKS credited.');
+      await inbox.ingest([debit, other]);
+      // As they were kept before: no digits, and the bank's only account.
+      await db.customStatement('UPDATE capture_drafts SET last4 = NULL, account_id = ?', [wrong]);
+      final items = await pending();
+      final saved = await inbox.confirm(items.firstWhere((i) => i.amountPaise == 9900).id);
+      expect(await inbox.rematch(), 1);
+      final item = (await pending()).single;
+      expect((item.last4, item.accountId), ('864', null));
+      expect((await ledger.getExpense(saved))!.fundingAccountId, wrong);
+      final right = await icici('864');
+      await inbox.rematch();
+      expect((await pending()).single.accountId, right);
+      expect(await inbox.rematch(), 0, reason: 'nothing more to change');
+    });
+
+    test('a pasted one is never matched, now or later', () async {
+      await icici('864');
+      const text = 'ICICI Bank Acct XX864 debited for Rs 150.00 on 14-Nov-26; LAKE FOODS credited.';
+      final read = await inbox.readPasted(text);
+      expect((read.item!.accountId, question(read.item!)), (null, 'Which account was it?'));
+      await inbox.addPasted(text);
+      await inbox.rematch();
+      final item = (await pending()).single;
+      expect((item.accountId, question(item)), (null, 'Which account was it?'));
+    });
+
+    test('a saved account changes the question even when the item stays the same', () async {
+      await icici('7742');
+      await inbox.ingest([
+        sms('AD-ICICIT-S', 'ICICI Bank Acct XX64 debited for Rs 150.00 on 14-Nov-26; LAKE FOODS credited.'),
+      ]);
+      final questions = <String>[];
+      final watching = inbox.watchView().listen((view) => questions.add(question(view.items.single)));
+      await pumpEventQueue();
+      await icici('4864');
+      expect(await inbox.rematch(), 0);
+      await pumpEventQueue();
+      expect(questions.first, 'Account ••64 isn’t saved · add it?');
+      expect(questions.last, 'Which account was it?');
+      await watching.cancel();
     });
   });
 

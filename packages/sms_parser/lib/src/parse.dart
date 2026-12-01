@@ -57,6 +57,7 @@ ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
     }
   }
   if (kind != SmsKind.spend && method == SmsMethod.unknown) method = SmsMethod.upi;
+  final (digits, digitsText) = _digits(text, kind, method);
   return ParsedSms(
     senderCode: code,
     kind: kind,
@@ -64,7 +65,9 @@ ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
     method: method,
     channel: channel,
     cardBank: fromBillApp ? _cardBank.firstMatch(text)?.group(1) : null,
-    last4: _last4(text),
+    last4: digits?.length == 4 ? digits : null,
+    shortDigits: digits != null && digits.length < 4 ? digits : null,
+    digitsText: digitsText,
     payee: payee,
     toPerson: kind == SmsKind.spend && _toPerson(text, payee),
     occurredAt: at ?? receivedAt,
@@ -227,12 +230,34 @@ final _last4Patterns = [
   RegExp(r'\bending(?:\s*(?:with|in))?\s*(\d{4})\b', caseSensitive: false),
 ];
 
-String? _last4(String text) {
+// Only two or three, as ICICI's "Account XX864" and RBL's "Card XX12" show.
+// They must be masked: a short plain number could be anything.
+const _shortMask =
+    r'(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*\(?'
+    r'(?:\d{1,6}[x*•#]{2,12}|[x*•#]{1,12})-?(\d{2,3})(?!\w|[.,]\d)';
+final _shortAccount = RegExp(r'\b(?:a/c|ac|acct|account)' + _shortMask, caseSensitive: false);
+final _shortAccountOrCard = RegExp(r'\b(?:card|a/c|ac|acct|account)' + _shortMask, caseSensitive: false);
+
+// Right before an account: it is the other side's, "from HDFC Bank A/c".
+final _fromOther = RegExp(r'\b(?:from|by)\s+(?:(?!(?:in|into|to|on|your)\b)[a-z]+\s+){0,3}$', caseSensitive: false);
+final _toOther = RegExp(r'\bto\s+(?:(?!(?:from|via|using|on|your)\b)[a-z]+\s+){0,3}$', caseSensitive: false);
+
+/// The digits the message shows, and the part that shows them. Two or three
+/// count only when no four come before them: a message can name who was paid
+/// after the owner's own account.
+(String?, String?) _digits(String text, SmsKind kind, SmsMethod method) {
+  RegExpMatch? four;
   for (final pattern in _last4Patterns) {
-    final m = pattern.firstMatch(text);
-    if (m != null) return m[1];
+    four = pattern.firstMatch(text);
+    if (four != null) break;
   }
-  return null;
+  // A bank account's message can name a card too, such as the one it paid.
+  final pattern = method == SmsMethod.upi ? _shortAccount : _shortAccountOrCard;
+  final other = kind == SmsKind.moneyIn ? _fromOther : _toOther;
+  final short = pattern.allMatches(text).where((m) => !other.hasMatch(text.substring(0, m.start))).firstOrNull;
+  final found = short != null && (four == null || short.start < four.start) ? short : four;
+  if (found == null) return (null, null);
+  return (found[1], found[0]!.replaceFirst(RegExp(r'^[\s(]+'), ''));
 }
 
 // --- The shop or person ---------------------------------------------------

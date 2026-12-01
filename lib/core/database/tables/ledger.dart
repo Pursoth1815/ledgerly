@@ -41,7 +41,8 @@ class Accounts extends Table {
   /// The six-letter SMS sender code, such as FEDBNK (banks and cards).
   TextColumn get bankCode => text().nullable()();
 
-  /// Last four digits of the account or card number.
+  /// Last four digits of the account or card number. A bank account can have
+  /// only its last three (owner, 1 Dec 2026).
   TextColumn get last4 => text().nullable()();
 
   /// The day of the month a credit card's bill is due, 1 to 31; a shorter

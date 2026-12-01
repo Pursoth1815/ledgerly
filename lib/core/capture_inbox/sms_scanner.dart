@@ -5,12 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sms_parser/sms_parser.dart';
 
 import '../background/background_job.dart';
 import '../database/app_database.dart';
+import '../ledger/banks.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../settings/sms_capture_setting.dart';
+import 'account_example.dart';
 import 'capture_inbox_engine.dart';
 import 'capture_types.dart';
 import 'payment_notifier.dart';
@@ -95,6 +98,36 @@ class SmsScanner {
     final result = _queue.then((_) => _scan(batch, onProgress, stop));
     _queue = result.then((_) {}, onError: (_) {});
     return result;
+  }
+
+  /// How far back [findExample] looks.
+  static const exampleWindow = Duration(days: 90);
+
+  /// The newest SMS from the bank with [bankCode] whose account digits fit
+  /// [digits], for Add bank account (mockup A13). It only reads: nothing is
+  /// kept, and the scan's checkpoint stays where it was. [stop] ends it
+  /// early, when the owner has typed something else.
+  Future<AccountExample> findExample({required String bankCode, required String digits, bool Function()? stop}) async {
+    if (!await _settings.isEnabled() || await access() != SmsAccess.granted) {
+      return const AccountExample(ExampleStatus.notLooked);
+    }
+    var found = const AccountExample(ExampleStatus.none);
+    var at = SmsCheckpoint(_clock().subtract(exampleWindow).toUtc().millisecondsSinceEpoch, 0);
+    while (!(stop?.call() ?? false)) {
+      final page = await _api.readInbox(at.receivedAt, at.rowId, pageSize);
+      for (final sms in page) {
+        final sender = senderCode(sms.address);
+        if (sender == null || bankCodeOfSender(sender) != bankCode) continue;
+        final receivedAt = DateTime.fromMillisecondsSinceEpoch(sms.receivedAt);
+        final parsed = parseSms(address: sms.address, body: sms.body, receivedAt: receivedAt);
+        final example = compareExample(parsed, digits, receivedAt: receivedAt);
+        // Oldest first, so the last one that fits is the newest.
+        if (example.status == ExampleStatus.matches || example.status == ExampleStatus.allFour) found = example;
+      }
+      if (page.length < pageSize) break;
+      at = SmsCheckpoint(page.last.receivedAt, page.last.id);
+    }
+    return found;
   }
 
   Future<IngestReport> _scan(String? batch, void Function(int, int)? onProgress, bool Function()? stop) async {

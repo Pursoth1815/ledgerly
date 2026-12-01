@@ -187,14 +187,16 @@ The sheet is a wallet (screens A1 to A4, owner, 23 November 2026). Credit cards,
 | --- | --- | --- |
 | Bank | Chosen from a searchable list (typing "hd" suggests HDFC Bank); a bank not in the list can be added by name | The same list |
 | Nickname | For example "Primary", "Salary" or "Investments" | For example "Kiwi" or "Amazon Pay" |
-| Last four digits | Of the account number | Of the card number |
+| Last digits | The last 3 or 4 of the account number | The last 4 of the card number |
 | Default | At most one default bank account, only if you choose one | At most one default card, only if you choose one |
 
 An account or card is added from a sheet with a live card preview. The sheet shows which SMS sender code it will be linked to, for example FEDBNK.
 
 The last four digits are how an SMS is tied to the right account or card. There is no archived state: removing an account or card keeps its past transactions under the name they were saved with.
 
-The nickname, bank and last four digits can all be changed later in Details (screens A5 and A6, owner, 24 November 2026). The Bank row opens the same searchable list as the Add sheet. Digits already used by another account of the same kind are blocked, though a bank account and a card may share digits. Past expenses stay on the account and show the new details.
+The nickname, bank and last four digits can all be changed later in Details (screens A5 and A6, owner, 24 November 2026). The Bank row opens the same searchable list as the Add sheet. Digits already used by another account of the same kind are blocked, and so is the same ending at the same bank, such as 742 and 7742. A bank account and a card may share digits. Past expenses stay on the account and show the new details.
+
+**Bank accounts with 3 digits** (owner, 1 December 2026; built, and waiting for your test on the phone). Some banks show only 3 account digits in their SMS. A bank account can then be saved with its last 3 or 4 digits, and SMS are matched by their endings at the same bank. Loopd never fills in a missing digit, and doesn't choose if no account fits or more than one does. Credit cards still need four. With 3 digits, Add can check an example SMS, found on the phone or pasted. This is optional, and the example isn't saved. The rules are in round 16 of `docs/mockups/README.md` (screens A13 and A14).
 
 A card used by family members still counts fully in your spending. There is no shared-card state.
 

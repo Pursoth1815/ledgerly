@@ -60,15 +60,74 @@ void main() {
       expect((await banks()).map((a) => a.isDefault), [false, true]);
     });
 
-    test('needs a nickname and exactly four digits', () async {
+    test('needs a nickname, and three or four digits; a card needs four', () async {
       await expectLater(bank(' ', '1111'), fails(LedgerFailure.invalidAccount));
-      await expectLater(bank('Primary', '111'), fails(LedgerFailure.invalidAccount));
+      for (final wrong in ['11', '11111']) {
+        await expectLater(bank('Primary', wrong), fails(LedgerFailure.invalidAccount));
+      }
+      await expectLater(
+        ledger.addAccount(kind: AccountKind.creditCard, name: 'Card', last4: '111'),
+        fails(LedgerFailure.invalidAccount),
+      );
+      await bank('Salary', '864');
+      expect((await banks()).single.last4, '864', reason: 'never filled in to four');
       await expectLater(bank('Primary', '11a1'), fails(LedgerFailure.invalidAccount));
       await expectLater(
         ledger.addAccount(kind: AccountKind.cash, name: 'Wallet'),
         fails(LedgerFailure.invalidAccount),
         reason: 'there is only one Cash in hand',
       );
+    });
+
+    test('one bank cannot have the same ending twice, in either order', () async {
+      Future<String> at(String code, String digits) => ledger.addAccount(
+        kind: AccountKind.bank,
+        name: '$code $digits',
+        bankName: code,
+        bankCode: code,
+        last4: digits,
+      );
+      await at('ICICIT', '7742');
+      await expectLater(at('ICICIT', '742'), fails(LedgerFailure.duplicateAccount));
+      await at('HDFCBK', '864');
+      await expectLater(at('HDFCBK', '4864'), fails(LedgerFailure.duplicateAccount));
+      // Two accounts with four digits are different, and so are two banks.
+      await at('ICICIT', '3742');
+      await at('ICICIT', '4864');
+      final typed = await ledger.addAccount(kind: AccountKind.bank, name: 'Typed', bankName: 'Lake Bank', last4: '927');
+      await expectLater(
+        ledger.addAccount(kind: AccountKind.bank, name: 'Typed 2', bankName: ' lake bank', last4: '5927'),
+        fails(LedgerFailure.duplicateAccount),
+        reason: 'a bank typed by hand is known by its name',
+      );
+      // Removing one frees its ending.
+      await ledger.removeAccount(typed);
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Typed 2', bankName: 'Lake Bank', last4: '5927');
+    });
+
+    test('a new bank is checked for the same ending too, and three digits can become four', () async {
+      final salary = await ledger.addAccount(
+        kind: AccountKind.bank,
+        name: 'Salary',
+        bankName: 'HDFC Bank',
+        bankCode: 'HDFCBK',
+        last4: '742',
+      );
+      await ledger.addAccount(
+        kind: AccountKind.bank,
+        name: 'Joint',
+        bankName: 'ICICI Bank',
+        bankCode: 'ICICIT',
+        last4: '7742',
+      );
+      Future<void> save({({String name, String? code})? bank, String? last4}) =>
+          ledger.saveAccountDetails(salary, nickname: 'Salary', isDefault: false, bank: bank, last4: last4);
+      const icici = (name: 'ICICI Bank', code: 'ICICIT');
+      await expectLater(save(bank: icici), fails(LedgerFailure.duplicateAccount));
+      expect((await ledger.getAccount(salary))!.bankCode, 'HDFCBK', reason: 'nothing was saved');
+      await save(bank: icici, last4: '3742');
+      expect((await ledger.getAccount(salary))!.last4, '3742');
+      await expectLater(save(last4: '742'), fails(LedgerFailure.duplicateAccount));
     });
 
     test('the same four digits cannot be saved twice for one kind, whatever the bank', () async {

@@ -12,7 +12,8 @@ String lookQuestion(InboxItem item, LookReason reason) => switch (reason) {
   LookReason.toPerson => 'Sent to a person · loan or expense?',
   LookReason.unknownMethod => 'UPI or card? The ${item.isPasted ? 'message' : 'SMS'} doesn’t say',
   // It may be saved: the message does not say enough to match it.
-  LookReason.unknownAccount when item.isPasted && (item.senderCode == null || item.last4 == null) =>
+  LookReason.unknownAccount
+      when item.maybeSaved || (item.isPasted && (item.senderCode == null || item.last4?.length != 4)) =>
     item.method == PaymentMethod.creditCard ? 'Which card was it?' : 'Which account was it?',
   LookReason.unknownAccount =>
     item.method == PaymentMethod.creditCard

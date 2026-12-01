@@ -119,14 +119,15 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
       row.kind.equals('card_payment') & row.method.equals('credit_card');
 
   /// Emits once now and again after every change to what the Review Inbox
-  /// shows: the items, the owner's answers, and their name (in the settings).
+  /// shows: the items, the owner's answers, their name (in the settings), and
+  /// the accounts an item may be about.
   ///
   /// The SQL must be this watcher's own: Drift shares one stream between
   /// equal SQL, whatever tables each reads from. With the ledger's SQL, this
   /// would only hear the ledger's changes.
   Stream<void> watchInboxChanges() => customSelect(
     "SELECT 'inbox'",
-    readsFrom: {captureDrafts, splitPairs, attachedDatabase.appSettings},
+    readsFrom: {captureDrafts, splitPairs, attachedDatabase.appSettings, attachedDatabase.accounts},
   ).watch().map((_) {});
 
   Future<Set<(String, String)>> allSplitPairs() async => {

@@ -710,7 +710,8 @@ class Account extends DataClass implements Insertable<Account> {
   /// The six-letter SMS sender code, such as FEDBNK (banks and cards).
   final String? bankCode;
 
-  /// Last four digits of the account or card number.
+  /// Last four digits of the account or card number. A bank account can have
+  /// only its last three (owner, 1 Dec 2026).
   final String? last4;
 
   /// The day of the month a credit card's bill is due, 1 to 31; a shorter
@@ -4270,6 +4271,9 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
   /// upi_qr for a card paid by UPI QR; bill_app for a card bill told by the
   /// app that paid it, which is never copied to an expense.
   final String? channel;
+
+  /// The last digits the message shows: four, or only two or three. The
+  /// missing ones are never filled in (owner, 1 Dec 2026).
   final String? last4;
 
   /// The shop or person, as the message writes it.

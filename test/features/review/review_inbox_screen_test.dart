@@ -47,7 +47,11 @@ void main() {
         ],
         child: MaterialApp(
           theme: loopdTheme(Brightness.dark),
-          home: ReviewInboxScreen(bankCode: bank, onReview: (context, id) async => opened.add(id)),
+          home: ReviewInboxScreen(
+            bankCode: bank,
+            onReview: (context, id) async => opened.add(id),
+            onLend: (context, id, {personId}) async {},
+          ),
         ),
       ),
     );

@@ -7,6 +7,9 @@ abstract final class RoutePaths {
   static const planner = '/planner';
   static const more = '/more';
 
+  /// One person's lending, inside the Money tab.
+  static String lendingPerson(String personId) => '$money/lending/$personId';
+
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
   /// opens it on one bank.
   static const review = '/review';

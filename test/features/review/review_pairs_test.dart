@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/app/shell/open_review.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/database/app_database.dart';
@@ -73,6 +74,7 @@ void main() {
               home ??
               ReviewInboxScreen(
                 onReview: (context, id) => showExpenseSheet(context, reviewItemId: id),
+                onLend: openLending,
                 onAddAccount: onAddAccount,
               ),
         ),
@@ -185,8 +187,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('No, I lent it'));
       await tester.pumpAndSettle();
-      expect(find.text('Lent · not spending'), findsOneWidget);
-      expect(find.text('Lent'), findsOneWidget);
+      // The toast, and the card's heading.
+      expect(find.text('Lent · not spending'), findsNWidgets(2));
+      expect(find.text('Add to Lending'), findsOneWidget);
       expect(find.text('All caught up'), findsNothing);
       expect(find.text('Looks Good'), findsNothing);
       expect(find.text('Review'), findsNothing);

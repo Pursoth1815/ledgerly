@@ -64,7 +64,7 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **The owner's name** (30 Nov 2026): some banks name who was paid and not the account, and the other bank may send nothing. `matchOwnName()` compares whole words of the owner's name with that payee. A payment out of a bank account with at least one shared word becomes a pair whose `into` is null, with the evidence `yourName`. This evidence ranks below the same reference and both sides, and above the same amount. It is never sure, even on a full match, and never a one-tap save. Card purchases are not matched, because a shop can share the name. The name is in `app_settings` (`profile.name`), inside the encrypted database and its backups, and is never logged.
 - **"It's a payment"** is stored in `split_pairs` as the same id twice. That item is never matched again, by name or amount. Rows with two different ids come from the first build of round 12 and still count.
 - **A bill with one message** (owner, 30 Nov 2026): a `card_payment` from a bank, with no card message to pair it with, is a pair with no arriving half (`bankSays`). Like a match by name, it is never sure. The sheet asks which saved bank or card got the money. The answer is not stored, because nothing uses it later. The sheet follows the live view, because adding an account from it can complete the pair.
-- **Lent** (schema v13, owner, 30 Nov 2026): `capture_drafts.lent_at` marks a pending item the owner said they lent. `pairUp()` keeps these apart (`InboxView.lent`). They are never counted or paired, and "ignore messages like this" skips them. The engine refuses to confirm one, even with corrections. They write nothing to the ledger, and Phase 4 will take them over. Their text is kept while they wait, like any pending item.
+- **Lent** (schema v13, owner, 30 Nov 2026): `capture_drafts.lent_at` marks a pending item the owner said they lent. `pairUp()` keeps these apart (`InboxView.lent`). They are never counted or paired, and "ignore messages like this" skips them. The engine refuses to confirm one, even with corrections. They write nothing to the ledger until they are added to Lending (below). Their text is kept while they wait, like any pending item.
 
 ## Card bills paid through an app (30 Nov 2026)
 
@@ -108,6 +108,14 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **Paid standing instructions:** ICICI's message when the money is taken says "successfully processed payment of", which was skipped. It is now spending, and the shop is the name after "to Merchant". One that failed, a refund and a request are not spending, and a payment towards a credit card is a card bill. If the bank also sends its usual "spent" SMS for the same payment, the two share no reference, so both would wait in the inbox (not known yet).
 - Nothing is kept for the future debit. Showing upcoming debits is Phase 10.
 - Items that are waiting or already saved don't change.
+
+## Loans and repayments (Phase 4, 1 Dec 2026)
+
+- **`confirmLoan()`** saves money out as a loan, whether or not it was marked as lent. **`confirmRepayment()`** saves money in as a repayment. Like `confirm()`, each is one transaction, uses the item's own transaction id, adds its source, and removes the text. Undo brings the item back, under Lent if it was there, but not once something was paid back.
+- **Lent or expense?** Money sent to a person is asked about first, wherever its Review is tapped (Today, the inbox or a notification). Closing the question changes nothing. `toPerson` is unchanged.
+- **Money back?** (`matchRepayments()`): money in whose name matches someone who owes money, using the same name rule as self transfers. A whole name is better than part of one, and a tie suggests nobody. It is only a suggestion, worked out each time, and it is not shown in its bank's section too. Halves of pairs are left out.
+- A name from a message is only offered, never filled in. Its account is filled in only when it matched a saved bank account.
+- **Typed in by hand first:** the SMS of a loan or repayment is attached to it as evidence, as for an expense (same account, same amount, within a day).
 
 ## Pasted and shared messages (30 Nov 2026)
 

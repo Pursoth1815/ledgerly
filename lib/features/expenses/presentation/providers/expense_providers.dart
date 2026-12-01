@@ -26,3 +26,13 @@ Stream<int> expenseRefunded(Ref ref, String expenseId) => ref.watch(ledgerEngine
 @riverpod
 Stream<SpendingReport> spending(Ref ref, DateTime from, DateTime to) =>
     ref.watch(ledgerEngineProvider).watchSpending(from, to);
+
+/// Whether the Money tab shows Lending instead of Expenses. Today's lending
+/// card turns it on before it opens the tab.
+@Riverpod(keepAlive: true)
+class MoneyShowsLending extends _$MoneyShowsLending {
+  @override
+  bool build() => false;
+
+  void set({required bool lending}) => state = lending;
+}

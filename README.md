@@ -4,7 +4,7 @@ A personal, Android-first app that turns bank and ticket SMS into cards you conf
 
 ## Status
 
-Phases 0 to 3 are done. Expenses, accounts and cards, backup, app lock, SMS capture, the Review Inbox and payment notifications are built. Lending, Travel, Planner, Vault, Screen time and the assistant are not built yet.
+Phases 0 to 3 are done, and Phase 4 (lending) is built and waiting for the owner's test. Expenses, accounts and cards, backup, app lock, SMS capture, the Review Inbox, payment notifications and lending are built. Travel, Planner, Vault, Screen time and the assistant are not built yet.
 
 | Item | Where |
 | --- | --- |
@@ -15,7 +15,7 @@ Phases 0 to 3 are done. Expenses, accounts and cards, backup, app lock, SMS capt
 | Rules for working on this repository | [CLAUDE.md](CLAUDE.md) |
 | Architecture and decision records | [docs/architecture.md](docs/architecture.md), [docs/adr](docs/adr/README.md) |
 
-Next step: Phase 4, lending, design first. See [docs/architecture.md](docs/architecture.md) for how the code is organised.
+Next step: the owner's test of Phase 4. See [docs/architecture.md](docs/architecture.md) for how the code is organised.
 
 ## What it does
 

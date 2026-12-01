@@ -299,6 +299,13 @@ Built from the mockups, with these additions for a phase where no features exist
 - **L4, redesigned** (the owner was not satisfied with the first one): one card for all three kinds. It has a big circle with the person's first letter and a small arrow for money in or out, then the amount, the same bank strip as Today's card, and one row of buttons with the main one widest. The headings are Money back?, Lent or expense? and Lent · not spending. Money back? also shows what the person owes now and after the repayment. L4 shows one of each kind together. In the app, Money back? comes first, a payment to a person stays under its bank (S5), and Lent stays last.
 - **Person page (5):** the history column is now "Still owed", not "Balance", so it isn't taken for a bank balance. Write off (L7) is in the ⋯ menu. It isn't a repayment or spending, and it stays in the history. The statement opens the phone's share sheet. Loopd sends nothing itself.
 - **Today (1)** shows the same amounts as L1, and the suggested repayment shows which bank got it.
+- **Built differently from the mockups:**
+  - "All paid back" is "Nothing owed", because some may have been written off. It opens under its row.
+  - Tap a history row to change or delete it. A changed one says Edited, and a write-off can be removed. This is the plan's "corrections" (proposal section 6), which the mockups don't show.
+  - "Lent" and "back" cover open loans only, so they always differ by what is owed.
+  - Today lists three people, then "2 more". With large text or a narrow screen, L4's main button has its own row.
+  - With no default account, no bank is picked. Cash is picked only when no bank is saved.
+  - The Review Inbox now says "Nothing is saved until you confirm it."
 
 ## Review round 16: bank accounts with 3 digits (1 Dec 2026)
 

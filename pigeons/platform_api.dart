@@ -409,10 +409,23 @@ abstract class NoticeApi {
   String? takeOpened();
 }
 
-/// Text shared to Loopd from another app, such as a forwarded bank message.
+/// Text shared to Loopd from another app, such as a forwarded bank message,
+/// and text the owner shares from Loopd.
 @HostApi()
 abstract class ShareApi {
   /// The text shared last. Null when there is none, and once it has been
   /// read. It is kept in memory only.
   String? takeText();
+
+  /// Opens Android's share sheet with [text], such as a lending statement.
+  /// Loopd sends nothing itself.
+  void shareText(String text);
+}
+
+/// Picks a person from the phone's contacts, with no contacts permission.
+@HostApi()
+abstract class ContactApi {
+  /// The name picked; null when none was, or the phone has no contacts app.
+  @async
+  String? pickName();
 }

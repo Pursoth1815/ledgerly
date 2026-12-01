@@ -134,7 +134,8 @@ class InboxItem {
   /// Dismissed already. Only ever the arriving half of a pair.
   final bool isDismissed;
 
-  /// The owner said "I lent it": never spending. It waits for Lending.
+  /// The owner said "I lent it": never spending. It waits to be added to
+  /// Lending.
   final bool isLent;
 
   /// The owner pasted or shared it; it did not come from the SMS inbox.
@@ -253,8 +254,8 @@ class InboxView {
   final List<InboxPair> pairs;
 
   /// Answered with "I lent it", newest first. They stay in the Review Inbox
-  /// until Lending (Phase 4), but nothing about them waits for an answer, so
-  /// they are never counted and never on Today.
+  /// until they are added to Lending, but they are never counted as New and
+  /// never on Today.
   final List<InboxItem> lent;
 
   /// How many cards wait for an answer.
@@ -385,8 +386,11 @@ enum InboxFailure {
   /// It was confirmed, dismissed or deleted already.
   alreadyHandled,
 
-  /// Only spending can become an expense.
+  /// Only spending can become an expense or a loan.
   notSpending,
+
+  /// Only money in can become a repayment.
+  notMoneyIn,
 
   /// It needs a look first: Looks Good needs the method and the account.
   incomplete,

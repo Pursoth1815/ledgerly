@@ -3,12 +3,15 @@ import 'package:drift/drift.dart';
 import '../database/app_database.dart';
 import '../database/tables/ledger.dart';
 import 'ledger_types.dart';
+import 'lending_types.dart';
 
 part 'ledger_dao.g.dart';
 
 /// Reads and writes the ledger tables. Used only inside `core/ledger`
 /// (architecture rule 4); everything else goes through [LedgerEngine].
-@DriftAccessor(tables: [Accounts, Categories, LedgerTransactions, Postings, TransactionRevisions, BalanceCheckpoints])
+@DriftAccessor(
+  tables: [Accounts, Categories, LedgerTransactions, Postings, TransactionRevisions, BalanceCheckpoints, People, Loans],
+)
 class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   LedgerDao(super.attachedDatabase);
 
@@ -143,7 +146,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   /// between equal SQL.
   Stream<void> watchLedgerChanges() => customSelect(
     "SELECT 'ledger'",
-    readsFrom: {accounts, ledgerTransactions, postings, balanceCheckpoints},
+    readsFrom: {accounts, ledgerTransactions, postings, balanceCheckpoints, people, loans},
   ).watch().map((_) {});
 
   /// What each funding account spent on expenses dated from [fromDate] up to
@@ -300,6 +303,57 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     final row = await query.getSingleOrNull();
     if (row == null) return null;
     return (row.readTable(postings).amountPaise, row.readTable(ledgerTransactions).occurredAt);
+  }
+
+  // --- Lending -------------------------------------------------------------
+
+  Future<List<Person>> allPeople() => (select(people)..orderBy([(p) => OrderingTerm.asc(p.createdAt)])).get();
+
+  Future<Loan?> getLoan(String accountId) =>
+      (select(loans)..where((l) => l.accountId.equals(accountId))).getSingleOrNull();
+
+  /// Everything live on loans, oldest first: one row for each loan a
+  /// transaction touches. On the same day, a loan comes before what was paid
+  /// back. Only one person's with [personId], or one loan's with [loanId];
+  /// without the transaction [excluding].
+  Future<List<LoanPosting>> loanPostings({String? personId, String? loanId, String? excluding}) async {
+    final rows = await customSelect(
+      '''
+      SELECT t.id, t.kind, t.occurred_at, t.local_date, t.merchant, t.note, t.revision,
+             l.account_id AS loan_id, l.person_id, p.amount_paise,
+             (SELECT f.account_id FROM postings f JOIN accounts a ON a.id = f.account_id
+               WHERE f.transaction_id = t.id AND a.kind IN ('bank', 'cash')) AS money_id,
+             COALESCE((SELECT r.action = 'edit' FROM transaction_revisions r
+               WHERE r.transaction_id = t.id AND r.revision = t.revision), 0) AS edited
+      FROM loans l
+      JOIN postings p ON p.account_id = l.account_id
+      JOIN ledger_transactions t ON t.id = p.transaction_id
+      WHERE t.deleted_at IS NULL
+        AND (?1 IS NULL OR l.person_id = ?1)
+        AND (?2 IS NULL OR l.account_id = ?2)
+        AND (?3 IS NULL OR t.id <> ?3)
+      ORDER BY t.local_date, t.kind <> 'loan', t.occurred_at, t.created_at, t.rowid
+      ''',
+      variables: [Variable<String>(personId), Variable<String>(loanId), Variable<String>(excluding)],
+      readsFrom: {loans, postings, ledgerTransactions, accounts, transactionRevisions},
+    ).get();
+    return [
+      for (final row in rows)
+        LoanPosting(
+          transactionId: row.read<String>('id'),
+          kind: TransactionKind.fromDb(row.read<String>('kind')),
+          occurredAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('occurred_at')),
+          localDate: row.read<String>('local_date'),
+          about: row.readNullable<String>('merchant'),
+          note: row.readNullable<String>('note'),
+          revision: row.read<int>('revision'),
+          loanId: row.read<String>('loan_id'),
+          personId: row.read<String>('person_id'),
+          paise: row.read<int>('amount_paise'),
+          accountId: row.readNullable<String>('money_id'),
+          isEdited: row.read<bool>('edited'),
+        ),
+    ];
   }
 
   /// Every transaction that is not deleted (for the health check).

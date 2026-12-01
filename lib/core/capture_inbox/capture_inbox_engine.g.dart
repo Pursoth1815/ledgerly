@@ -85,3 +85,48 @@ final class InboxViewProvider extends $FunctionalProvider<AsyncValue<InboxView>,
 }
 
 String _$inboxViewHash() => r'c851d2feade4899973bf43027909762ed3c392b8';
+
+/// Money in that may be someone paying back, as either side changes. Empty
+/// until both are read.
+
+@ProviderFor(repaymentMatches)
+final repaymentMatchesProvider = RepaymentMatchesProvider._();
+
+/// Money in that may be someone paying back, as either side changes. Empty
+/// until both are read.
+
+final class RepaymentMatchesProvider
+    extends $FunctionalProvider<List<RepaymentMatch>, List<RepaymentMatch>, List<RepaymentMatch>>
+    with $Provider<List<RepaymentMatch>> {
+  /// Money in that may be someone paying back, as either side changes. Empty
+  /// until both are read.
+  RepaymentMatchesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'repaymentMatchesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$repaymentMatchesHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<RepaymentMatch>> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  List<RepaymentMatch> create(Ref ref) {
+    return repaymentMatches(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<RepaymentMatch> value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<List<RepaymentMatch>>(value));
+  }
+}
+
+String _$repaymentMatchesHash() => r'2eb29da74eb6f6e42f5fae7ebaacd9bee9b811b2';

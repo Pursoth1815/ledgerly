@@ -31,7 +31,11 @@ void main() {
         overrides: [appDatabaseProvider.overrideWithValue(database), ledgerEngineProvider.overrideWithValue(ledger)],
         child: MaterialApp(
           theme: loopdTheme(Brightness.dark),
-          home: MoneyScreen(onOpenAccounts: (context) async => opened.add(context), clock: () => now),
+          home: MoneyScreen(
+            onOpenAccounts: (context) async => opened.add(context),
+            lending: const Text('Lending here'),
+            clock: () => now,
+          ),
         ),
       ),
     );
@@ -154,14 +158,18 @@ void main() {
     expect(find.text('November 2026 · 12 entries'), findsOneWidget);
   });
 
-  testWidgets('Lending says when it comes; the wallet opens Accounts and cards', (tester) async {
+  testWidgets('the segments switch to Lending and back; the wallet opens Accounts and cards', (tester) async {
     final (_, opened) = await pumpMoney(tester);
     await tester.tap(find.bySemanticsLabel('Accounts and cards'));
     expect(opened, hasLength(1));
     await tester.tap(find.bySemanticsLabel('Lending'));
     await tester.pump();
-    expect(find.text('Lending is built in Phase 4'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(find.text('Lending here'), findsOneWidget);
+    expect(find.text('Spent from'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Expenses').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Lending here'), findsNothing);
+    expect(find.text('Spent from'), findsOneWidget);
   });
 
   testWidgets('with nothing spent, it says so', (tester) async {

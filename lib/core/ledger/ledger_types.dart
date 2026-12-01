@@ -81,8 +81,9 @@ abstract final class SystemAccounts {
   static const adjustment = 'adjustment';
   static const opening = 'opening';
   static const income = 'income';
+  static const writeOff = 'write_off';
 
-  static const all = {cash, adjustment, opening, income};
+  static const all = {cash, adjustment, opening, income, writeOff};
 }
 
 /// Where a balance checkpoint came from.

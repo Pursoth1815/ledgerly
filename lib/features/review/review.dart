@@ -2,10 +2,13 @@
 /// `SmsSetup.dc.html`, `ReviewImport.dc.html` and Today's review stack in
 /// `Main.dc.html`). Public file of the feature.
 ///
-/// The Transaction details form belongs to Expenses, so `app/` passes it in
-/// as an [OpenReviewItem] (architecture rule 3).
+/// The Transaction details form belongs to Expenses and the lending sheet to
+/// Lending, so `app/` passes them in as an [OpenReviewItem] and an
+/// [OpenLending] (architecture rule 3).
 library;
 
+export 'presentation/lending_card.dart' show LendingCard, OpenLending;
+export 'presentation/lent_or_expense_sheet.dart' show PersonPayment, showLentOrExpenseSheet;
 export 'presentation/lock_screen_sheet.dart' show LockScreenSheet, showLockScreenSheet;
 export 'presentation/open_inbox_item.dart' show openInboxItem;
 export 'presentation/paste_sheet.dart' show PasteResult, PasteSheet, showPasteSheet;

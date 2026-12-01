@@ -137,8 +137,17 @@ enum LedgerFailure {
   /// expenses must move to one that stays.
   builtInCategory('built_in_category'),
 
-  /// Loans, repayments and write-offs arrive with lending (Phase 4).
-  notBuiltYet('not_built_yet');
+  /// Lending needs a person's name.
+  invalidPerson('invalid_person'),
+
+  /// More would come back, or be written off, than is still owed.
+  moreThanOwed('more_than_owed'),
+
+  /// A loan cannot be deleted while something was paid back or written off.
+  loanHasRepayments('loan_has_repayments'),
+
+  /// A repayment or write-off cannot be dated before its loan.
+  beforeLoan('before_loan');
 
   const LedgerFailure(this.code);
 

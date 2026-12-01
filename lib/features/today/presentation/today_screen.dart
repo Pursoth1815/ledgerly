@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/own_name.dart';
+import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../design_system/components/loopd_card.dart';
@@ -23,14 +24,14 @@ import 'week_strip.dart';
 typedef OpenBackup = Future<void> Function(BuildContext context);
 
 /// Today shows only what needs attention (proposal section 3), and hides a
-/// card that has nothing to say. So far Spending and Backup feed it; the other
-/// cards arrive with their modules (Phases 3 to 8). With nothing to show it
+/// card that has nothing to say. So far the payments to confirm, Lending,
+/// Spending and Backup feed it; the other cards arrive with their modules. With nothing to show it
 /// is all clear.
 ///
 /// It moves to the new day by itself, at midnight and when Loopd is opened
 /// again: HiOS keeps Loopd frozen overnight without closing it.
 class TodayScreen extends ConsumerStatefulWidget {
-  const TodayScreen({required this.onBackUp, this.review, this.clock = DateTime.now, super.key});
+  const TodayScreen({required this.onBackUp, this.review, this.lending, this.clock = DateTime.now, super.key});
 
   /// The Backup card opens Backup & restore and starts a backup.
   final OpenBackup onBackUp;
@@ -39,6 +40,10 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// to the Review Inbox, so `app/` passes it in; Today shows it first,
   /// while anything waits.
   final Widget? review;
+
+  /// Lent to friends (Phase 4). It belongs to Lending, so `app/` passes it
+  /// in; Today shows it while anyone owes money.
+  final Widget? lending;
 
   /// The current time; replaced in tests.
   final DateTime Function() clock;
@@ -81,7 +86,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TodayScreen(:onBackUp, :review, :clock) = widget;
+    final TodayScreen(:onBackUp, :review, :lending, :clock) = widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
@@ -92,7 +97,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     // Nothing until all are read, so All clear never flashes before a card.
     // A backup status that cannot be read shows no nudge.
     final waiting = ref.watch(inboxViewProvider);
-    final ready = month != null && (backup != null || backupAsync.hasError) && !waiting.isLoading;
+    final lent = ref.watch(lendingReportProvider);
+    final ready = month != null && (backup != null || backupAsync.hasError) && !waiting.isLoading && !lent.isLoading;
+    final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);
     final backupDue = ready && backup != null && BackupCard.isDue(backup, now);
@@ -154,9 +161,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             const SizedBox(height: LoopdSpace.xl),
             // In the order of proposal section 3.
             if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
+            if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-            if (ready && !reviewing && !spending && !backupDue) const _AllClear(),
+            if (ready && !reviewing && !owed && !spending && !backupDue) const _AllClear(),
           ],
         ),
       ),

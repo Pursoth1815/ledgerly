@@ -12,6 +12,9 @@ void main() {
     'cash': AccountKind.cash,
     'income': AccountKind.income,
     'adjustment': AccountKind.adjustment,
+    'loan': AccountKind.loan,
+    'loan2': AccountKind.loan,
+    'off': AccountKind.writeOff,
   };
   final at = DateTime.utc(2026, 11, 17);
 
@@ -90,9 +93,36 @@ void main() {
     expect(() => checkEntry(refund, kinds), fails(LedgerFailure.refundWithoutOriginal));
   });
 
-  test('loans, repayments and write-offs wait for lending (Phase 4)', () {
-    final loan = LedgerEntry(kind: TransactionKind.loan, occurredAt: at, postings: const {'bank': -100, 'cash': 100});
-    expect(() => checkEntry(loan, kinds), fails(LedgerFailure.notBuiltYet));
+  test('lending moves money between a loan and a bank or Cash only', () {
+    LedgerEntry entry(TransactionKind kind, Map<String, int> postings, [PaymentMethod? method]) =>
+        LedgerEntry(kind: kind, method: method, occurredAt: at, postings: postings);
+    const upi = PaymentMethod.upi;
+    checkEntry(entry(TransactionKind.loan, {'loan': 500, 'bank': -500}, upi), kinds);
+    checkEntry(entry(TransactionKind.repayment, {'bank': 500, 'loan': -300, 'loan2': -200}, upi), kinds);
+    checkEntry(entry(TransactionKind.writeOff, {'off': 500, 'loan': -300, 'loan2': -200}), kinds);
+    for (final wrong in [
+      entry(TransactionKind.loan, {'loan': -500, 'bank': 500}, upi),
+      entry(TransactionKind.loan, {'food': 500, 'bank': -500}, upi),
+      entry(TransactionKind.loan, {'loan': 500, 'card': -500}, PaymentMethod.creditCard),
+      entry(TransactionKind.repayment, {'loan': 500, 'bank': -500}, upi),
+      entry(TransactionKind.repayment, {'bank': 500, 'loan': -400, 'food': -100}, upi),
+      entry(TransactionKind.repayment, {'bank': 500, 'loan': -600, 'loan2': 100}, upi),
+      entry(TransactionKind.writeOff, {'bank': 500, 'loan': -500}),
+      entry(TransactionKind.writeOff, {'off': -500, 'loan': 500}),
+    ]) {
+      expect(
+        () => checkEntry(wrong, kinds),
+        fails(LedgerFailure.wrongShape),
+        reason: '${wrong.kind} ${wrong.postings}',
+      );
+    }
+    for (final wrong in [
+      entry(TransactionKind.loan, {'loan': 500, 'bank': -500}),
+      entry(TransactionKind.loan, {'loan': 500, 'cash': -500}, upi),
+      entry(TransactionKind.writeOff, {'off': 500, 'loan': -500}, upi),
+    ]) {
+      expect(() => checkEntry(wrong, kinds), fails(LedgerFailure.methodMismatch));
+    }
   });
 
   test('bank-only methods count as UPI; the others show as themselves', () {

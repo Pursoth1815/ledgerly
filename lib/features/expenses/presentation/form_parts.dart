@@ -114,8 +114,12 @@ class DetailsCard extends StatelessWidget {
     this.noteKey,
     this.whenKey,
     this.whenTitle = 'Date and time',
+    this.rows = const [],
     super.key,
   });
+
+  /// Between the date and the note, such as [DetailsField]s.
+  final List<Widget> rows;
 
   /// The date row's label, such as "Paid on" for a card bill.
   final String whenTitle;
@@ -135,7 +139,6 @@ class DetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final divider = Divider(height: 1, thickness: 1, color: c.line);
-    final rowLabel = LoopdType.label.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500);
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -170,53 +173,89 @@ class DetailsCard extends StatelessWidget {
             ),
             divider,
           ],
-          LoopdPressable(
-            key: whenKey,
-            onTap: onWhen,
-            label: '$whenTitle, $whenLabel',
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(whenTitle, style: rowLabel)),
-                    Text(
-                      '$whenLabel ›',
-                      style: LoopdType.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
-                    ),
-                  ],
+          DetailsButton(key: whenKey, label: whenTitle, value: whenLabel, onTap: onWhen),
+          for (final row in rows) ...[divider, row],
+          divider,
+          DetailsField(label: 'Note', hint: 'Add a note', controller: note, fieldKey: noteKey),
+        ],
+      ),
+    );
+  }
+}
+
+TextStyle _rowLabel(BuildContext context) =>
+    LoopdType.label.copyWith(color: context.colors.textSecondary, fontWeight: FontWeight.w500);
+
+/// A row of a [DetailsCard] that opens a choice, such as Date and time.
+class DetailsButton extends StatelessWidget {
+  const DetailsButton({required this.label, required this.value, required this.onTap, super.key});
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => LoopdPressable(
+    onTap: onTap,
+    label: '$label, $value',
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 54),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: _rowLabel(context))),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 250),
+              child: Text(
+                '$value ›',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LoopdType.body.copyWith(color: context.colors.textPrimary, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A row of a [DetailsCard] with a text field, such as Note.
+class DetailsField extends StatelessWidget {
+  const DetailsField({required this.label, required this.hint, required this.controller, this.fieldKey, super.key});
+
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final Key? fieldKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 54),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
+        child: Row(
+          children: [
+            Text(label, style: _rowLabel(context)),
+            const SizedBox(width: LoopdSpace.md),
+            Expanded(
+              child: TextField(
+                key: fieldKey,
+                controller: controller,
+                textAlign: TextAlign.right,
+                textCapitalization: TextCapitalization.sentences,
+                style: LoopdType.body.copyWith(color: c.textPrimary),
+                decoration: InputDecoration.collapsed(
+                  hintText: hint,
+                  hintStyle: LoopdType.body.copyWith(color: c.textMuted),
                 ),
               ),
             ),
-          ),
-          divider,
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 54),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-              child: Row(
-                children: [
-                  Text('Note', style: rowLabel),
-                  const SizedBox(width: LoopdSpace.md),
-                  Expanded(
-                    child: TextField(
-                      key: noteKey,
-                      controller: note,
-                      textAlign: TextAlign.right,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: LoopdType.body.copyWith(color: c.textPrimary),
-                      decoration: InputDecoration.collapsed(
-                        hintText: 'Add a note',
-                        hintStyle: LoopdType.body.copyWith(color: c.textMuted),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

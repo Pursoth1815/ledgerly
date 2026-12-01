@@ -11,8 +11,10 @@ import 'ledger_dao.dart';
 import 'ledger_defaults.dart';
 import 'ledger_rules.dart';
 import 'ledger_types.dart';
+import 'lending_types.dart';
 
 part 'ledger_engine.g.dart';
+part 'ledger_lending.dart';
 
 /// A balance as the ledger knows it (proposal section 13). With a starting
 /// point (an opening balance, or an Update count of Cash in hand) it is the
@@ -48,7 +50,7 @@ class CashInHand {
 }
 
 /// Every money movement goes through here (ADR 0006): expenses, refunds,
-/// income, transfers (including ATM withdrawals into Cash in hand), card
+/// lending (`ledger_lending.dart`), income, transfers (including ATM withdrawals into Cash in hand), card
 /// settlements and Update count. Modules never write money rows
 /// themselves, so the totals cannot disagree.
 ///
@@ -85,6 +87,7 @@ class LedgerEngine {
     await system(SystemAccounts.adjustment, AccountKind.adjustment, 'Adjustments');
     await system(SystemAccounts.opening, AccountKind.opening, 'Opening balances');
     await system(SystemAccounts.income, AccountKind.income, 'Income');
+    await system(SystemAccounts.writeOff, AccountKind.writeOff, 'Written off');
     // A default added in a later version (Misc) joins an existing install
     // after the categories already there.
     for (final (id, name, colour, icon) in defaultCategories) {
@@ -383,24 +386,27 @@ class LedgerEngine {
     id: id,
   );
 
-  /// The live expenses paid from [fundingAccountId] for exactly
-  /// [amountPaise], dated within [window] of [around]: a payment typed in by
-  /// hand that a bank SMS may be about (proposal section 5, step 7).
-  Future<List<String>> expensesLike({
+  /// What was typed in by hand that a bank SMS may be about (proposal
+  /// section 5, step 7): the live expenses and loans paid from [accountId],
+  /// or with [moneyIn] the live repayments into it, for exactly
+  /// [amountPaise] and dated within [window] of [around].
+  Future<List<String>> recordedLike({
     required int amountPaise,
-    required String fundingAccountId,
+    required String accountId,
     required DateTime around,
+    bool moneyIn = false,
     Duration window = const Duration(days: 1),
   }) async {
     final at = around.toUtc().millisecondsSinceEpoch;
     final rows = await _db
         .customSelect(
           'SELECT t.id FROM ledger_transactions t JOIN postings p ON p.transaction_id = t.id '
-          "WHERE t.kind = 'expense' AND t.deleted_at IS NULL AND p.account_id = ? AND p.amount_paise = ? "
+          "WHERE t.kind IN (${moneyIn ? "'repayment'" : "'expense', 'loan'"}) AND t.deleted_at IS NULL "
+          'AND p.account_id = ? AND p.amount_paise = ? '
           'AND t.occurred_at BETWEEN ? AND ? ORDER BY ABS(t.occurred_at - ?)',
           variables: [
-            Variable.withString(fundingAccountId),
-            Variable.withInt(-amountPaise),
+            Variable.withString(accountId),
+            Variable.withInt(moneyIn ? amountPaise : -amountPaise),
             Variable.withInt(at - window.inMilliseconds),
             Variable.withInt(at + window.inMilliseconds),
             Variable.withInt(at),
@@ -919,6 +925,14 @@ class LedgerEngine {
         );
       }
     }
+    final byLoan = <String, List<LoanPosting>>{};
+    for (final posting in await _dao.loanPostings()) {
+      (byLoan[posting.loanId] ??= []).add(posting);
+    }
+    for (final MapEntry(key: loanId, value: loan) in byLoan.entries) {
+      final problem = LedgerLending._loanProblem(loan);
+      if (problem != null) problems.add('$loanId ${LedgerException(problem).code}');
+    }
     final byId = {for (final row in live) row.id: row};
     for (final MapEntry(key: originalId, value: total) in refunded.entries) {
       final original = byId[originalId];
@@ -1002,6 +1016,7 @@ class LedgerEngine {
     );
     await _db.into(_db.ledgerTransactions).insertOnConflictUpdate(companion);
     await _dao.savePostings(id, entry.postings, _newId);
+    await _checkLoans({...entry.postings.keys, ...oldPostings.keys});
     await _revision(id, revision, action, _Snapshot(entry, deleted: false));
 
     // Anything dated before a checked balance marks that check for a recheck.
@@ -1044,6 +1059,7 @@ class LedgerEngine {
       ),
     );
     final postings = await _dao.getPostings(row.id);
+    await _checkLoans(postings.keys);
     await _revision(
       row.id,
       revision,

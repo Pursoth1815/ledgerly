@@ -41,7 +41,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: loopdTheme(brightness),
-          home: MoneyScreen(onOpenAccounts: (_) async {}, clock: () => now),
+          home: MoneyScreen(onOpenAccounts: (_) async {}, lending: const SizedBox.shrink(), clock: () => now),
         ),
       ),
     );

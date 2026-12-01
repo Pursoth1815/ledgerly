@@ -309,12 +309,12 @@ The Lending segment answers two questions at a glance: who owes you, and how muc
 | Feature | Detail |
 | --- | --- |
 | People list | Each person with the amount still out and a bar showing how much came back, largest balance first |
-| Recording a loan | Person, amount, date, purpose, notes, and the bank account or Cash it was paid from. A UPI payment to a person can become a loan from its card in the Review Inbox |
+| Recording a loan | Person, amount, date, purpose, notes, and the bank account or Cash it was paid from. That is only a label: Loopd never tracks or works out a bank balance (owner, 1 December 2026). A UPI payment to a person can become a loan from its card in the Review Inbox |
 | Several loans per person | Each loan keeps its own balance; a repayment settles the oldest loan first unless you choose another |
-| Repayments | Any amount, any time, in full or in part, into a bank account or Cash |
-| Person page | The amount owed, the last repayment, open loans with progress bars, and a history with a running balance |
+| Repayments | Any amount up to what is owed, any time after the loan, into a bank account or Cash (only a label) |
+| Person page | The amount owed, the last repayment, open loans with progress bars, and a history with the bank on each entry and what was still owed after it |
 | Mark received | One tap from the list or the person page |
-| History | Every loan, repayment and note for a person, in date order. Corrections show as visible adjustments |
+| History | Every loan, repayment and note for a person, in date order. Tap an entry to change or delete it; a changed one says Edited |
 | Statement | A plain-text summary you can share when someone asks what they owe. Nothing is ever sent to the other person by the app |
 | Suggested repayment | A bank credit SMS from a borrower is offered as a repayment, on Today and on its card |
 | Write off | Closes a balance without recording a false repayment |
@@ -702,7 +702,9 @@ transaction_sources    draft_id (primary key), transaction_id, role, linked_at  
 balance_checkpoints    id, account_id, as_of, actual_paise, source, note, created_at, deleted_at
 transaction_revisions  id, transaction_id, revision, action, snapshot_json, reason,
                        operation_id, changed_at
-loans                  account_id → accounts, person_id, purpose                    (lending)
+people                 id, name, created_at                                         (lending)
+loans                  account_id → accounts, person_id → people                    (lending; what it was
+                       for is in its transaction)
 ```
 
 **The sign convention.** Every posting says how much moved into (+) or out of (−) one account, and the postings of a transaction always sum to zero. A bank account, Cash or a loan has a positive balance when you have money or are owed money. A credit card has a negative balance for the amount you owe and a positive one for a credit on the card. A category's positive balance is spending, and an income account's negative balance is income.
@@ -1055,10 +1057,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A replay over your own inbox, measured against the 95% target |
 | Needs an iPhone | Only the paste path exists on iOS. Not Yet Verified |
 
-### Phase 4: Lending and repayments (6 days)
+### Phase 4: Lending and repayments (6 days), in progress
 
 | Item | Detail |
 | --- | --- |
+| Status | **Built on 1 December 2026, waiting for your test on the phone.** You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
 | Objective | Replace the mental list of who owes what |
 | Features | Everything in section 6: people, loans, repayments of any amount, balances with progress, the person page, history, statement, suggested repayment from a bank credit, and turning a UPI payment to a person into a loan |
 | Technical dependencies | The ledger engine from Phase 2 and the SMS pipeline from Phase 3 |
@@ -1266,7 +1269,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is next.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is built and waiting for your test.
 
 ## 19. Questions that still need your answer
 
@@ -1299,6 +1302,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
 - [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, built in Phase 5 (23 November 2026).
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026).
+- [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 
 ### Still open
 
@@ -1306,9 +1310,6 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 
 - [ ] **Text tools** in section 10 (tidy spacing, sort lines, count words, pull out amounts) have no screen in the mockups. Should they be commands typed in the capture line, or be dropped?
   If you say nothing: commands in the capture line, built in Phase 9.
-
-- [ ] **Lending without balances.** A loan and a repayment still name a bank account or Cash, but Loopd no longer keeps balances. Decide in the Phase 4 design whether to keep that field.
-  If you say nothing: it stays as a label only.
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 

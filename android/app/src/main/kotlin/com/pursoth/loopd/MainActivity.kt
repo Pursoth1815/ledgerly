@@ -8,6 +8,8 @@ import com.pursoth.loopd.bridge.AppBackgroundHostApi
 import com.pursoth.loopd.bridge.BackgroundHostApi
 import com.pursoth.loopd.bridge.BackupApi
 import com.pursoth.loopd.bridge.BackupApiImpl
+import com.pursoth.loopd.bridge.ContactApi
+import com.pursoth.loopd.bridge.ContactApiImpl
 import com.pursoth.loopd.bridge.DeviceApi
 import com.pursoth.loopd.bridge.DeviceApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
@@ -47,8 +49,10 @@ class MainActivity : FlutterActivity() {
         SmsApi.setUp(messenger, SmsApiImpl.shared(applicationContext).also { it.attach(this) })
         // Payment notifications: so does theirs (ADR 0008).
         NoticeApi.setUp(messenger, NoticeApiImpl.shared(applicationContext).also { it.attach(this) })
-        // Text shared from another app.
-        ShareApi.setUp(messenger, ShareApiImpl())
+        // Text shared from another app, and from Loopd.
+        ShareApi.setUp(messenger, ShareApiImpl(this))
+        // Lending: the system contact picker needs this activity.
+        ContactApi.setUp(messenger, ContactApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -61,9 +65,10 @@ class MainActivity : FlutterActivity() {
         )
     }
 
-    @Deprecated("The folder picker still reports through it; FlutterActivity has no result API.")
+    @Deprecated("The folder and contact pickers still report through it; FlutterActivity has no result API.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (BackupApiImpl.shared(applicationContext).onActivityResult(requestCode, resultCode, data)) return
+        if (ContactApiImpl.shared(applicationContext).onActivityResult(requestCode, resultCode, data)) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -79,6 +84,7 @@ class MainActivity : FlutterActivity() {
         NoticeApiImpl.shared(applicationContext).attach(null)
         BackupApiImpl.shared(applicationContext).attach(null)
         DeviceApiImpl.shared(applicationContext).attach(null)
+        ContactApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

@@ -42,6 +42,33 @@ class PairRoute extends StatelessWidget {
         : asking
         ? const _End.unknown('Which bank?')
         : _End.person(pair.out.payee ?? 'You', pair.nameMatch);
+    return _Route(from: from, to: to);
+  }
+}
+
+/// From the bank to the person who was paid, in "Lent or expense?" (L5).
+class PersonRoute extends StatelessWidget {
+  const PersonRoute({required this.item, required this.account, super.key});
+
+  final InboxItem item;
+  final LedgerAccount? account;
+
+  @override
+  Widget build(BuildContext context) => _Route(
+    from: _End.bank(item, {?account?.id: ?account}, context.colors),
+    to: _End(title: item.payee ?? 'Someone', isLending: true),
+  );
+}
+
+class _Route extends StatelessWidget {
+  const _Route({required this.from, required this.to});
+
+  final _End from;
+  final _End to;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
     return Semantics(
       container: true,
       excludeSemantics: true,
@@ -75,10 +102,10 @@ class PairRoute extends StatelessWidget {
 
 /// One end of the route: a bank account or card, or a person.
 class _End {
-  const _End({required this.title, this.subtitle, this.colour, this.last4}) : isUnknown = false;
+  const _End({required this.title, this.subtitle, this.colour, this.last4, this.isLending = false}) : isUnknown = false;
 
   /// Not known yet: the owner is asked.
-  const _End.unknown(this.title) : subtitle = null, colour = null, last4 = null, isUnknown = true;
+  const _End.unknown(this.title) : subtitle = null, colour = null, last4 = null, isLending = false, isUnknown = true;
 
   factory _End.bank(InboxItem half, Map<String, LedgerAccount> accounts, LoopdColors c) {
     final account = accounts[half.accountId];
@@ -113,6 +140,9 @@ class _End {
   final Color? colour;
   final String? last4;
   final bool isUnknown;
+
+  /// Amber instead of orange: the question is not whether it is the owner.
+  final bool isLending;
 
   String get spoken => [title, ?last4, ?subtitle].join(' ');
 }
@@ -150,8 +180,11 @@ class _RouteEnd extends StatelessWidget {
           Container(
             width: 46,
             height: 30,
-            decoration: BoxDecoration(color: c.reviewTint, borderRadius: BorderRadius.circular(15)),
-            child: Icon(Icons.person_outline_rounded, size: 20, color: c.review),
+            decoration: BoxDecoration(
+              color: end.isLending ? c.lendingTint : c.reviewTint,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(Icons.person_outline_rounded, size: 20, color: end.isLending ? c.lending : c.review),
           ),
         const SizedBox(height: 6),
         line(end.title, LoopdType.label.copyWith(color: c.textPrimary), lines: 2),

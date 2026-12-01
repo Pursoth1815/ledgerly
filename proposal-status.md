@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-01. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is next**, design first.
+As of 2026-12-01. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is built and waiting for the owner's test**; see "Phase 4" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -75,7 +75,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 ## Open points awaiting the user
 
 1. Text tools in section 10 have no screen: commands in the capture line (default), or drop them.
-2. Lending without balances: a loan and a repayment still name an account or Cash. Decide in the Phase 4 design whether to keep that field.
+2. Decided on 1 Dec 2026: a loan and a repayment show the bank or Cash, only as a label. Loopd never tracks or works out a bank balance.
 3. Architecture choices still pending (listed in section 19 of the proposal): weekly backup conditions; an in-app test restore (new scope); exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
 4. How the personal build is installed (found in Phase 0B, 17 Nov 2026): Google Play Protect blocks installing it from a file (Files app, browser, messaging app) because it asks for SMS permissions. In India this is Google's anti-fraud rule for sideloaded apps. Installing from the Mac over USB (`adb`) works. Options: install and update over USB, or turn Play Protect scanning off while installing.
 
@@ -147,6 +147,21 @@ The owner approved closing Phase 3 on 1 Dec 2026.
 - The tab bar is 16 px too wide on a 320 px screen with 1.5x text, and the Add account card preview is 17 px too wide.
 - Why a refund was announced together with a later payment on 30 Nov 2026 is likely, but not proven (ADR 0007).
 
-## Phase 4: next
+## Phase 4: built (1 Dec 2026), waiting for the owner's test
 
-Lending and repayments (proposal section 6). The design comes first, and nothing is built until the owner approves the screens. Open point 2, whether a loan and a repayment name an account or Cash, is decided in that design.
+The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.md`), with L4 redesigned. They asked for simple code, and for one final pull request with the Phase 3 closing documents, the design and all the code, instead of one for each part.
+
+- **The bank is only a label** (owner). Each loan shows which bank the money went from, and each repayment which bank got it, or Cash. The only amount worked out is what each person still owes. Lending never changes spending totals.
+- **Built:** the loan rules and saved data (schema v14, ADR 0006); the Lending segment, a person's page, the lend and received sheet, write-off and the statement; the Review Inbox cards (ADR 0007); Today's card; and Lent on the + sheet.
+- **Contacts and sharing:** Android's contact picker gives only the name of the contact picked, with no contacts permission. The statement opens Android's share screen, has no bank details or notes, and Loopd sends nothing itself.
+
+**Not Yet Verified**
+
+- Everything on the phone: the owner has not tested it yet. This includes the contact picker and the share screen on HiOS, and the upgrade of their own data to schema v14.
+- Money back? and Lent or expense? with real SMS, and Review from their notifications.
+- Everything on iOS. The contact picker and sharing a statement are Coming Soon there.
+
+**Known problems**
+
+- With 1.3x text, the Expenses tab's Spent from cards are 8 px too short. This was there before Lending and is not changed.
+- A person can't be renamed, and a loan or repayment can't move to another person: delete it and add it again.

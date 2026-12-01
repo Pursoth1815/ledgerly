@@ -7,7 +7,6 @@ import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
-import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -26,9 +25,19 @@ typedef OpenAccounts = Future<void> Function(BuildContext context);
 /// The Money tab, Expenses segment (mockup `Money.dc.html`, screen 5a):
 /// the period's total with its UPI, Credit Card and Cash split, where it was
 /// spent from, the top categories and the expenses by day. Refunds count in
-/// their purchase's period (owner, 18 Nov 2026). Lending joins in Phase 4.
+/// their purchase's period (owner, 18 Nov 2026). Its Lending segment belongs
+/// to Lending, so `app/` passes it in as [lending].
 class MoneyScreen extends ConsumerStatefulWidget {
-  const MoneyScreen({required this.onOpenAccounts, this.onAddAccount, this.clock = DateTime.now, super.key});
+  const MoneyScreen({
+    required this.onOpenAccounts,
+    required this.lending,
+    this.onAddAccount,
+    this.clock = DateTime.now,
+    super.key,
+  });
+
+  /// The Lending segment (L1).
+  final Widget lending;
 
   final OpenAccounts onOpenAccounts;
 
@@ -74,8 +83,12 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final failed = [reportAsync, categoriesAsync, banksAsync, cardsAsync].any((a) => a.hasError);
     final ready = _shown != null && [categoriesAsync, banksAsync, cardsAsync].every((a) => a.hasValue);
 
+    final showsLending = ref.watch(moneyShowsLendingProvider);
+
     final body = <Widget>[];
-    if (failed) {
+    if (showsLending) {
+      body.add(_padded(widget.lending));
+    } else if (failed) {
       body.add(_padded(const LoopdErrorNote('Spending could not be loaded. Switch tabs and come back.')));
     } else if (ready) {
       final all = _shown!;
@@ -180,6 +193,8 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          // Each segment starts at its top.
+          key: ValueKey(showsLending),
           // Room at the bottom for the capture button.
           padding: const EdgeInsets.fromLTRB(0, 28, 0, 120),
           children: [
@@ -213,15 +228,18 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                   LoopdSegment(value: _Segment.expenses, label: 'Expenses', color: c.money),
                   LoopdSegment(value: _Segment.lending, label: 'Lending', color: c.lending),
                 ],
-                selected: _Segment.expenses,
-                onChanged: (segment) {
-                  if (segment == _Segment.lending) showLoopdToast(context, 'Lending is built in Phase 4');
-                },
+                selected: showsLending ? _Segment.lending : _Segment.expenses,
+                onChanged: (segment) =>
+                    ref.read(moneyShowsLendingProvider.notifier).set(lending: segment == _Segment.lending),
               ),
             ),
             const SizedBox(height: 18),
-            _padded(_PeriodPicker(period: _period, now: now, onChanged: (period) => setState(() => _period = period))),
-            const SizedBox(height: 18),
+            if (!showsLending) ...[
+              _padded(
+                _PeriodPicker(period: _period, now: now, onChanged: (period) => setState(() => _period = period)),
+              ),
+              const SizedBox(height: 18),
+            ],
             ...body,
           ],
         ),

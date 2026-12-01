@@ -8,6 +8,7 @@ import '../../design_system/loopd_motion.dart';
 import '../../features/accounts/accounts.dart';
 import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/lending/lending.dart';
 import 'capture_button_visibility.dart';
 import 'loopd_tab_bar.dart';
 import 'open_review.dart';
@@ -86,6 +87,7 @@ class CaptureButton extends StatelessWidget {
         shortcuts: {
           CaptureShortcut.expense: () =>
               showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind)),
+          CaptureShortcut.lent: () => showLendSheet(context),
         },
       ),
       label: 'Add anything',

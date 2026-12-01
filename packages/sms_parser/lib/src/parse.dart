@@ -268,6 +268,14 @@ const _stop = '(?=$_nameEnd)';
 final _payeePatterns = [
   // YES BANK cards: "@UPI_STATE TRANSPORT CO 14-11-2026"
   RegExp(r'@UPI_([A-Za-z0-9][A-Za-z0-9_ &.\x27-]{1,40}?)(?=\s+\d{1,2}[-/]|\s+on\b|[.,;]|$)'),
+  // An auto-debit: "towards mandate for LAKE GOLD on 14-11-26".
+  RegExp(
+    r'\btowards\s+(?:(?:your|the|upi|auto-?pay)\s+)*(?:e-?)?mandate\s+for\s+'
+    r'(?!(?:rs|inr)\b|(?:rs|inr)\.?\s*\d|(?:your|the|a/c|ac|acct|account|upi|payment)\b)'
+    r'([A-Za-z0-9][A-Za-z0-9 &.\x27_-]{1,40}?)'
+    '$_stop',
+    caseSensitive: false,
+  ),
   // "At RSP*LAKE FOODS": a payment company's code can come first.
   RegExp(r'\b(?:at|@)\s+((?:[a-z]{2,12}\*)?[A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)' + _stop, caseSensitive: false),
   RegExp(

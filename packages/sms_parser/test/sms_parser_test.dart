@@ -433,6 +433,42 @@ void main() {
     expect(card('LAKE BOOKS').payee, 'LAKE BOOKS');
   });
 
+  test('a mandate that was paid names who it was for', () {
+    ParsedSms? debit(String words) =>
+        parseSms(address: 'AD-INDBNK-S', body: 'Your A/c *6630 is debited with Rs.640.00 $words', receivedAt: nov);
+    for (final (words, name) in [
+      ('towards mandate for LakeGold on 14-11-26. RRN 112233445566.', 'LakeGold'),
+      ('towards mandate for LAKE GOLD on 14-Nov-26', 'LAKE GOLD'),
+      ('towards UPI mandate for Lake Gold. Call 18001234567 to block.', 'Lake Gold'),
+      ('towards your autopay mandate for LakeGold via UPI.', 'LakeGold'),
+      ('towards e-mandate for LakeGold on 14-11-26', 'LakeGold'),
+    ]) {
+      final s = debit(words)!;
+      expect((s.kind, s.payee, s.amountPaise), (SmsKind.spend, name, 64000), reason: words);
+      expect((s.method, s.channel, s.toPerson), (SmsMethod.upi, 'auto_debit', false), reason: words);
+    }
+    // An amount, an account or another plain word is never a name.
+    for (final words in [
+      'towards mandate for Rs.640.00 on 14-11-26.',
+      'towards mandate for INR 640 on 14-11-26.',
+      'towards mandate for A/c *7742 on 14-11-26.',
+      'towards mandate for your account on 14-11-26.',
+      'towards mandate on 14-11-26.',
+    ]) {
+      expect(debit(words)!.payee, isNull, reason: words);
+    }
+    // Not paid yet, or only set up, is still never read.
+    expect(
+      parseSms(
+        address: 'AD-INDBNK-S',
+        body: 'Rs.640.00 will be debited from A/c *6630 towards mandate for LakeGold on 14-11-26.',
+        receivedAt: nov,
+      ),
+      isNull,
+    );
+    expect(debit('limit: your mandate for LakeGold is created.'), isNull);
+  });
+
   test('a shop called APY is still spending', () {
     final s = parseSms(
       address: 'AD-FEDBNK-S',

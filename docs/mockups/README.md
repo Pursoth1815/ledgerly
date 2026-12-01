@@ -18,7 +18,8 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
-| 7 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
+| 7 · Money: Expenses | 5a, 5b, 5c, 10c, 10d |
+| 7b · Lending | L1, 5, L2 to L7 |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
@@ -51,7 +52,14 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | A12 | Delete an expense with refunds | 4 | Keep or Delete all |
 | A13 | Add bank account, 3 digits: example SMS found | 4, 5 | Change the digits (742 shows the error); Tweaks has all eight states |
 | A14 | Add bank account, 3 digits: paste an example SMS | 4, 5 | Paste |
-| 5 | Lending: person page | 6 | |
+| 5 | Lending: person page | 6 | ⋯ shows Write off; Mark received, Lend more |
+| L1 | Money tab: Lending | 6 | Lend money, Record, a person, or Mark received; Tweaks has the empty state |
+| L2 | Lend money (sheet) | 6 | Person, amount, and the bank it went from or Cash |
+| L3 | Mark received, from an SMS (the same sheet) | 6 | Person, amount, and the bank that got it or Cash; an amount above what they owe shows the error |
+| L4 | Review Inbox: lending | 5, 6 | Record as repayment, Review, Add to Lending |
+| L5 | Lent or expense? (sheet) | 5, 6 | I lent it, or It’s an expense |
+| L6 | Add to Lending, from an SMS (the same sheet) | 5, 6 | Pick who it was, then Save |
+| L7 | Write off what is left (sheet) | 6 | Cancel, or Write off |
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
 | 5c | Show all expenses (sheet) | 4 | The same sheet in its expenses view |
@@ -277,6 +285,20 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 17: Lending (1 Dec 2026)
+
+**Approved by the owner on 1 Dec 2026, with L4 redesigned the same day, and built in the same pull request (waiting for the owner's test).** The owner asked to keep the code simple: Loopd shows which bank money went from or came into, and never tracks or works out a bank balance. Everything here is made up.
+
+- **The bank is only a label** (owner). Each loan shows the bank it went from, and each repayment the bank that got it, or Cash. Both are shown in the person's history. The only amount Loopd works out is what each person still owes. Loans, repayments and write-offs never change spending totals.
+- **Choosing the bank:** it is filled in from the SMS when the account is clear. If it isn't clear, nothing is picked. When you add one yourself, your default account is picked. It can be changed.
+- **L1** shows the total owed to you and the people, with the largest amount first. The green arrow is Mark received. People who owe nothing are under "All paid back". There are no due dates or interest.
+- **One sheet** for L2, L3 and L6. A repayment can be any amount up to what the person owes, and pays back the oldest loan first unless another is chosen. Save is green.
+- **People** are picked from the list or the phone's contact picker, or typed. A name in an SMS is only offered: in L6, nobody is picked until you tap a name.
+- **Review Inbox (L4):** a payment to a person keeps its single orange Review button, which opens L5. "I lent it" opens L6, and "It’s an expense" opens the usual form (2b). Money in from someone who owes you offers Record as repayment, which opens L3. Nothing is saved until Save. When this is built, L4's Lent section replaces S14, with Add to Lending.
+- **L4, redesigned** (the owner was not satisfied with the first one): one card for all three kinds. It has a big circle with the person's first letter and a small arrow for money in or out, then the amount, the same bank strip as Today's card, and one row of buttons with the main one widest. The headings are Money back?, Lent or expense? and Lent · not spending. Money back? also shows what the person owes now and after the repayment. L4 shows one of each kind together. In the app, Money back? comes first, a payment to a person stays under its bank (S5), and Lent stays last.
+- **Person page (5):** the history column is now "Still owed", not "Balance", so it isn't taken for a bank balance. Write off (L7) is in the ⋯ menu. It isn't a repayment or spending, and it stays in the history. The statement opens the phone's share sheet. Loopd sends nothing itself.
+- **Today (1)** shows the same amounts as L1, and the suggested repayment shows which bank got it.
 
 ## Review round 16: bank accounts with 3 digits (1 Dec 2026)
 

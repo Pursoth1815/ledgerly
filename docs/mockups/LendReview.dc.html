@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Inbox: lending</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{rootH}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<main style="padding: 20px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Review Inbox</h1><p style="margin: 0; font-size: 14px; color: {{c.t2}}">Nothing is saved until you confirm it.</p></div>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="3">
+<section aria-label="{{i.group}}" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{i.tone}}"></span>{{i.group}}</h2>
+<article style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: {{i.border}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="position: relative; width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800">{{i.initial}}
+<span style="position: absolute; right: -5px; bottom: -3px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid {{c.s1}}; background: {{i.badge}}; color: {{i.badgeFg}}; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{i.arrow}}"></path></svg></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{i.name}}</span><span style="font-size: 12px; color: {{c.t3}}">{{i.when}}</span></span>
+<span style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: {{i.amountFg}}">{{i.amount}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: {{c.s2}}">
+<span aria-hidden="true" style="position: relative; width: 46px; height: 30px; flex-shrink: 0; border-radius: 6px; background: {{i.bankColor}}"><span style="position: absolute; left: 6px; top: 6px; width: 9px; height: 7px; border-radius: 2px; background: #FCD34D"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{i.bank}}</span><span style="font-size: 12px; color: {{c.t3}}">{{i.bankSub}}</span></span>
+</div>
+<sc-if value="{{i.isBack}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: {{c.t2}}"><span>Karthik owes you</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 700">₹2,100 <svg aria-label="becomes" role="img" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg> <span style="font-weight: 800; color: {{c.t1}}">₹1,300</span></span></div>
+<div style="display: flex; gap: 8px"><button style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; padding: 0 18px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-weight: 700">Dismiss</button><a href="LendSheetReceived.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.lend}}; color: {{c.onAccent}}; font-weight: 800">Record as repayment</a></div>
+</sc-if>
+<sc-if value="{{i.isAsk}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px"><button aria-label="Delete from the inbox" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button><button onClick="{{open}}" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; border: 0; background: {{c.review}}; color: {{c.onAccent}}; font-weight: 800">Review</button></div>
+</sc-if>
+<sc-if value="{{i.isLent}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px"><button aria-label="Delete from the inbox" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button><button style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; padding: 0 16px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-weight: 700">Not lent</button><a href="LendSheetSms.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.lend}}; color: {{c.onAccent}}; font-weight: 800">Add to Lending</a></div>
+</sc-if>
+</article>
+</section>
+</sc-for>
+</main>
+<sc-if value="{{isAsk}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" onClick="{{close}}" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section aria-label="Lent or expense?" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 32px; border-radius: 30px 30px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Lent or expense?</h2>
+<p style="margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">₹1,500</p>
+<div role="img" aria-label="From Federal Primary to MEENA R" style="display: flex; align-items: flex-start; padding: 14px 12px; border-radius: 16px; background: {{c.s2}}">
+<span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">From</span><span style="width: 46px; height: 30px; border-radius: 6px; background: #A16207"></span><span style="font-size: 14px; font-weight: 700">Primary</span><span style="font-size: 12px; color: {{c.t3}}">Federal Bank ••2210</span></span>
+<span style="width: 40px; height: 40px; flex-shrink: 0; margin-top: 17px; border-radius: 20px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 12px; font-weight: 700; color: {{c.t2}}">To</span><span style="width: 46px; height: 30px; border-radius: 15px; background: {{c.lendT}}; color: {{c.lend}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1-4 4-6 7-6s6 2 7 6"></path></svg></span><span style="font-size: 14px; font-weight: 700">MEENA R</span></span>
+</div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.lendT}}; font-size: 13px; line-height: 1.5">Money you lent is never counted as spending.</p>
+<a href="LendSheetSms.dc.html" style="height: 52px; border-radius: 26px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; text-decoration: none">I lent it</a>
+<a href="ReviewDetail.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 26px; border: 1.5px solid {{c.line}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; text-decoration: none">It’s an expense</a>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["inbox","ask"],"default":"inbox"},"$preview":{"width":390,"height":1010}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: (props && props.view) || 'inbox' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',cardT:'#EFE7FD',lend:'#A14A06',lendT:'#FDF0D8',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',vault:'#44536A',vaultT:'#E6EBF2',well:'#0F766E',wellT:'#DBF3EF',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',redT:'#FBE3E3',food:'#E8590C',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.13)',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',vault:'#A3B5CC',vaultT:'rgba(163,181,204,0.14)',well:'#2DD4BF',wellT:'rgba(45,212,191,0.14)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',redT:'rgba(255,123,123,0.14)',food:'#FF8A4C',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    // Made up. One card for all three; only its colours and buttons differ.
+    const inn = 'M17 7L7 17M15 17H7V9';
+    const out = 'M7 17L17 7M9 7h8v8';
+    const line = '1px solid ' + c.line;
+    const items = [
+      { group: 'Money back?', name: 'Karthik', when: '13 Nov, 5:20 pm', amount: '₹800', amountFg: c.money, tone: c.money, border: line,
+        badge: c.money, badgeFg: c.onAccent, arrow: inn, bank: 'Into Savings', bankSub: 'HDFC Bank ••8124', bankColor: '#1E3A8A', isBack: true },
+      { group: 'Lent or expense?', name: 'MEENA R', when: '14 Nov, 6:40 pm', amount: '₹1,500', amountFg: c.t1, tone: c.review, border: '1.5px solid ' + c.review,
+        badge: c.btn, badgeFg: c.btnT, arrow: out, bank: 'From Primary', bankSub: 'Federal Bank ••2210', bankColor: '#A16207', isAsk: true },
+      { group: 'Lent · not spending', name: 'ASHA KUMAR', when: '14 Nov, 6:30 pm', amount: '₹150', amountFg: c.t1, tone: c.lend, border: line,
+        badge: c.btn, badgeFg: c.btnT, arrow: out, bank: 'From Savings', bankSub: 'HDFC Bank ••8124', bankColor: '#1E3A8A', isLent: true }
+    ].map((i) => ({ isBack: false, isAsk: false, isLent: false, ...i, initial: i.name[0] }));
+    return {
+      c, items, rootH: this.props.view === 'ask' ? '900px' : '1010px', isAsk: (this.state || {}).view === 'ask',
+      open: () => this.setState({ view: 'ask' }), close: () => this.setState({ view: 'inbox' })
+    };
+  }
+}
+</script>
+</body>
+</html>

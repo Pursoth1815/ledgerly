@@ -469,6 +469,85 @@ void main() {
     expect(debit('limit: your mandate for LakeGold is created.'), isNull);
   });
 
+  group('a standing instruction that was paid', () {
+    String paid(String shop, {String on = 'ICICI Bank Credit Card 7781'}) =>
+        'We have successfully processed payment of INR 640.00 to Merchant $shop, as per Standing Instruction '
+        'AbCdEf1234 on 06/11/2026 for $on. To manage your Standing Instructions, visit the bank - Personal - '
+        'Cards - Manage Standing Instructions. Call 18001234567 for queries.';
+    ParsedSms? icici(String body) => parseSms(address: 'AD-ICICIT-S', body: body, receivedAt: nov);
+
+    test('is spending on the card, at the shop and on its day, by SMS or pasted', () {
+      for (final s in [icici(paid('Lake Play')), parsePasted(body: paid('Lake Play'), now: nov)]) {
+        expect((s?.kind, s?.amountPaise, s?.method), (SmsKind.spend, 64000, SmsMethod.card));
+        expect((s!.last4, s.payee, s.toPerson), ('7781', 'Lake Play', false));
+        expect((s.occurredAt.year, s.occurredAt.month, s.occurredAt.day), (2026, 11, 6));
+        expect((s.dateFromMessage, s.reference), (true, null));
+      }
+      for (final shop in ['LAKEFLIX.COM', 'Lake.com/bill', 'LAKE PLAY']) {
+        expect(icici(paid(shop))!.payee, shop);
+      }
+      final account = icici(paid('Lake Play', on: 'ICICI Bank Account XX864'))!;
+      expect((account.kind, account.method, account.digits), (SmsKind.spend, SmsMethod.upi, '864'));
+    });
+
+    test('that failed, or is only a request or a refund, is not spending', () {
+      for (final body in [
+        'We have not successfully processed payment of INR 640.00 to Merchant Lake Play for Credit Card 7781.',
+        'We have unsuccessfully processed payment of INR 640.00 to Merchant Lake Play for Credit Card 7781.',
+        'Payment of INR 640.00 to Merchant Lake Play for Credit Card 7781 could not be processed.',
+        'Your request for INR 640.00 is processed for Credit Card 7781.',
+        'We have successfully processed refund of INR 640.00 for Credit Card 7781.',
+      ]) {
+        expect(icici(body)?.kind, isNot(SmsKind.spend), reason: body);
+      }
+      expect(
+        icici('We have successfully processed payment of INR 640.00 towards your Credit Card 7781.')?.kind,
+        SmsKind.cardPayment,
+      );
+    });
+  });
+
+  group('a debit that has not happened yet', () {
+    ParsedSms? icici(String body) => parseSms(address: 'AD-ICICIT-S', body: body, receivedAt: nov);
+
+    test('is never read, by SMS or pasted', () {
+      const notice =
+          'Payment of INR 640.00 towards Merchant Lake Play to be debited from ICICI Bank Credit Card 7781, '
+          'as per Standing Instruction AbCdEf1234';
+      for (final body in [
+        '$notice, is due by 18/11/2026. To cancel this debit, visit the bank.',
+        '$notice.',
+        '$notice on 18/11/2026.',
+        'Rs.640.00 is to be auto-debited from A/c XX864 on 18-11-26 for LakeGold.',
+        'Rs.640.00 to be charged to your Credit Card XX7781 on 18-11-26 at LAKE PLAY.',
+        'Rs.640.00 will be charged to your Credit Card XX7781 on 18-11-26 at LAKE PLAY.',
+        'Rs.640.00 will be deducted from A/c XX864 on 18-11-26.',
+        'Rs.640.00 shall be debited from A/c XX864 on 18-11-26.',
+        'Rs.640.00 will be auto debited from A/c XX864 on 18-11-26.',
+      ]) {
+        expect(icici(body), isNull, reason: body);
+        expect(
+          parsePasted(body: body, now: nov),
+          isNull,
+          reason: body,
+        );
+      }
+    });
+
+    test('a real payment that only mentions one is still read', () {
+      for (final body in [
+        'Rs.640.00 debited from A/c XX864 on 14-11-26. If you did not authorise it to be debited, call us.',
+        'INR 640.00 spent using ICICI Bank Card XX7781 on 14-Nov-26 on LAKE PLAY. A fee of Rs 5 will be charged.',
+        'Rs.640.00 paid from A/c XX864 to LAKE PLAY. The next payment is to be deducted later.',
+        'The payment of Rs.640.00 to be debited on 14-11-26 has been debited from A/c XX864.',
+        'Rs.640.00 to be charged at LAKE PLAY was successfully charged to your Credit Card XX7781.',
+      ]) {
+        final s = icici(body);
+        expect((s?.kind, s?.amountPaise), (SmsKind.spend, 64000), reason: body);
+      }
+    });
+  });
+
   test('a shop called APY is still spending', () {
     final s = parseSms(
       address: 'AD-FEDBNK-S',

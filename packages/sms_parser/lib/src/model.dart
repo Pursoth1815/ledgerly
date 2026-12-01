@@ -46,6 +46,8 @@ class ParsedSms {
     this.channel,
     this.cardBank,
     this.last4,
+    this.shortDigits,
+    this.digitsText,
     this.payee,
     this.toPerson = false,
     this.reference,
@@ -70,6 +72,17 @@ class ParsedSms {
   /// The last four digits of the account or card, when the message has them.
   final String? last4;
 
+  /// The last two or three, when the message shows only those, such as
+  /// `XX864` from ICICI Bank. The missing ones are never filled in.
+  final String? shortDigits;
+
+  /// The part of the message the digits were read from, such as
+  /// `Account XX864`.
+  final String? digitsText;
+
+  /// As many of the last four digits as the message shows: two to four.
+  String? get digits => last4 ?? shortDigits;
+
   /// The shop or person, as the message writes it.
   final String? payee;
 
@@ -90,5 +103,5 @@ class ParsedSms {
   @override
   String toString() =>
       'ParsedSms($senderCode ${kind.name} $amountPaise ${method.name}'
-      '${channel == null ? '' : ' $channel'} last4=$last4 payee=$payee person=$toPerson)';
+      '${channel == null ? '' : ' $channel'} digits=$digits payee=$payee person=$toPerson)';
 }

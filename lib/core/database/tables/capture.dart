@@ -42,6 +42,9 @@ class CaptureDrafts extends Table {
   /// upi_qr for a card paid by UPI QR; bill_app for a card bill told by the
   /// app that paid it, which is never copied to an expense.
   TextColumn get channel => text().nullable()();
+
+  /// The last digits the message shows: four, or only two or three. The
+  /// missing ones are never filled in (owner, 1 Dec 2026).
   TextColumn get last4 => text().nullable()();
 
   /// The shop or person, as the message writes it.

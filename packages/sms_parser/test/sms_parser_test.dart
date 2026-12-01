@@ -380,6 +380,44 @@ void main() {
       expect(read('rbl_bill_received').last4, isNull);
       expect(read('icici_salary_info').last4, isNull);
     });
+
+    ParsedSms icici(String body) => parseSms(address: 'AD-ICICIT-S', body: body, receivedAt: nov)!;
+
+    test('two or three are read as they are, with the words that show them', () {
+      expect((read('rbl_bill_received').digits, read('rbl_bill_received').digitsText), ('12', 'Card XX12'));
+      expect((read('icici_salary_info').digits, read('icici_salary_info').digitsText), ('520', 'Account XX520'));
+      final debit = icici('ICICI Bank Acct XX864 debited for Rs 150.00 on 14-Nov-26; LAKE FOODS credited.');
+      expect((debit.kind, debit.method, debit.last4, debit.shortDigits), (SmsKind.spend, SmsMethod.upi, null, '864'));
+      expect(icici('Rs 10.00 debited from A/c 5xxx864 on 14-Nov-26.').digits, '864');
+      expect(icici('Rs 10.00 debited from A/c ending XX864 on 14-Nov-26.').digits, '864');
+      // Four are still four.
+      final four = icici('ICICI Bank Account XX4864 credited:Rs. 10.00 on 14-Nov-26.');
+      expect((four.last4, four.shortDigits, four.digits, four.digitsText), ('4864', null, '4864', 'Account XX4864'));
+    });
+
+    test('the owner’s own account is read, not the other one', () {
+      // Who was paid can show four digits.
+      expect(icici('Acct XX864 debited for Rs 10.00 on 14-Nov-26 & A/c XX7742 credited.').digits, '864');
+      expect(icici('Rs 10.00 sent to HDFC Bank A/c XX927 from your A/c XX864 on 14-Nov-26.').digits, '864');
+      // So can who paid.
+      expect(icici('Received Rs 10.00 from HDFC Bank A/c XX927 in your A/c XX7742 on 14-Nov-26.').digits, '7742');
+      expect(icici('Rs 10.00 credited by NEFT in A/c XX864 on 14-Nov-26.').digits, '864');
+      // A bank's message that names the card it paid.
+      expect(icici('Rs 10.00 debited from A/c XX864 towards your credit card XX12 on 14-Nov-26.').digits, '864');
+      expect(icici('Rs 10.00 debited via Debit Card XX12 from A/c XX864 on 14-Nov-26.').digits, '864');
+    });
+
+    test('a short number that is not masked, or is not an account’s, is never digits', () {
+      for (final body in [
+        'Rs 150.00 debited from your account on 14-Nov-26. Ref 864.',
+        'Rs 150.00 debited from your account 864 on 14-Nov-26.',
+        'Rs 150.00 debited from your A/c XX864,500.00 on 14-Nov-26.',
+        'Rs 150.00 debited from your account ending 30 Nov.',
+        'Rs 150.00 debited from your account on 14-Nov-26. Shop code XX864.',
+      ]) {
+        expect(icici(body).digits, isNull, reason: body);
+      }
+    });
   });
 
   test('a shop after a payment company’s code is read', () {

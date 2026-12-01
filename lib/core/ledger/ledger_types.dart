@@ -116,6 +116,9 @@ class LedgerAccount {
 
   /// The six-letter SMS sender code; empty for a bank typed by hand.
   final String? bankCode;
+
+  /// The last four digits; a bank account can have only its last three
+  /// (owner, 1 Dec 2026).
   final String? last4;
   final bool isDefault;
 

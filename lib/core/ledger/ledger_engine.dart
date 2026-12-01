@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../database/app_database.dart';
 import '../errors/app_exception.dart';
+import 'account_digits.dart';
 import 'ledger_dao.dart';
 import 'ledger_defaults.dart';
 import 'ledger_rules.dart';
@@ -101,9 +102,11 @@ class LedgerEngine {
   /// Adds a bank account (used for UPI) or a credit card. It becomes the
   /// default of its kind only when [makeDefault] is set; there may be none.
   ///
-  /// [last4], when given, must be four digits. The same four digits cannot
-  /// be saved twice among bank accounts, or twice among cards, whatever the
-  /// bank (owner, 18 Nov 2026). A bank account and a card may share them.
+  /// [last4], when given, must be four digits, or three for a bank account
+  /// whose SMS show only three (owner, 1 Dec 2026). The same digits cannot be
+  /// saved twice among bank accounts, or twice among cards, whatever the
+  /// bank (owner, 18 Nov 2026), and one bank cannot have the same ending
+  /// twice ([digitsTakenBy]). A bank account and a card may share them.
   Future<String> addAccount({
     required AccountKind kind,
     required String name,
@@ -120,12 +123,11 @@ class LedgerEngine {
     final nickname = name.trim();
     final bank = bankName?.trim();
     if (nickname.isEmpty || (bank != null && bank.isEmpty)) throw const LedgerException(LedgerFailure.invalidAccount);
-    if (last4 != null && !RegExp(r'^\d{4}$').hasMatch(last4)) {
+    if (last4 != null && !digitsComplete(kind, last4)) {
       throw const LedgerException(LedgerFailure.invalidAccount);
     }
     return _db.transaction(() async {
-      final existing = await _dao.activeAccounts(kind);
-      if (last4 != null && existing.any((a) => a.last4 == last4)) {
+      if (last4 != null && digitsTakenBy(await accounts(kind), last4, bankCode: bankCode, bankName: bank) != null) {
         throw const LedgerException(LedgerFailure.duplicateAccount);
       }
       final id = _newId();
@@ -151,9 +153,10 @@ class LedgerEngine {
 
   /// Saves what Account details can change: the nickname, whether it is the
   /// default of its kind, a credit card's bill due day, and, when given, the
-  /// bank and the last four digits. Past expenses stay on this account, so
-  /// they show the new name and digits. Two accounts of one kind cannot share
-  /// the same digits, because the digits link each SMS.
+  /// bank and the last digits. Past expenses stay on this account, so they
+  /// show the new name and digits. The digits follow the same rules as in
+  /// [addAccount], because they link each SMS. A new bank is checked too: its
+  /// other accounts may have the same ending.
   Future<void> saveAccountDetails(
     String accountId, {
     required String nickname,
@@ -173,12 +176,16 @@ class LedgerEngine {
     _checkBillDueDay(kind, billDueDay);
     final bankName = bank?.name.trim();
     if (bankName != null && bankName.isEmpty) throw const LedgerException(LedgerFailure.invalidAccount);
-    if (last4 != null) {
-      if (!RegExp(r'^\d{4}$').hasMatch(last4)) throw const LedgerException(LedgerFailure.invalidAccount);
-      final others = await _dao.activeAccounts(kind);
-      if (others.any((a) => a.id != accountId && a.last4 == last4)) {
-        throw const LedgerException(LedgerFailure.duplicateAccount);
-      }
+    if (last4 != null && !digitsComplete(kind, last4)) throw const LedgerException(LedgerFailure.invalidAccount);
+    final digits = last4 ?? account.last4;
+    if (digits != null && (last4 != null || bank != null)) {
+      final taken = digitsTakenBy(
+        (await accounts(kind)).where((other) => other.id != accountId),
+        digits,
+        bankCode: bank == null ? account.bankCode : bank.code,
+        bankName: bank == null ? account.bankName : bankName,
+      );
+      if (taken != null) throw const LedgerException(LedgerFailure.duplicateAccount);
     }
     if (isDefault) await _clearDefault(kind);
     await (_db.update(_db.accounts)..where((a) => a.id.equals(accountId))).write(

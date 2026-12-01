@@ -31,8 +31,8 @@
 </span>
 </a>
 <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
-<span style="font-size: 14px; color: {{c.t2}}">Last four digits</span>
-<input value="{{last4}}" onChange="{{setLast4}}" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Last four digits" style="width: 96px; border: 0; outline: none; background: transparent; color: {{c.t1}}; caret-color: {{accent}}; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: right">
+<span style="font-size: 14px; color: {{c.t2}}">{{digitsLabel}}</span>
+<input value="{{last4}}" onChange="{{setLast4}}" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="{{digitsLabel}}" style="width: 96px; border: 0; outline: none; background: transparent; color: {{c.t1}}; caret-color: {{accent}}; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: right">
 </label>
 <sc-if value="{{isCard}}" hint-placeholder-val="{{ false }}">
 <a href="BillDueDay.dc.html" aria-label="Bill due date, 5th of every month" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
@@ -78,13 +78,20 @@ class Component extends DCLogic {
     // Made-up accounts of the same kind, to show the blocked-digits error.
     const others = isCard ? { '7781': 'Amazon Pay', '2290': 'Swiggy' } : { '8124': 'Savings' };
     const takenBy = digits.length === 4 ? others[digits] : null;
+    // A bank account can have three digits (round 16). Savings is at the same
+    // bank here, so its ending cannot be used again.
+    const enough = digits.length === 4 || (!isCard && digits.length === 3);
+    const sameEnd = !isCard && digits === '124';
     return {
       c,
       isCard,
       title: isCard ? 'Card details' : 'Account details',
       accent: isCard ? c.card : c.money,
-      linked: digits.length === 4 ? 'SMS from ' + code + ' ending ' + digits + ' are linked here.' : 'Enter the last four digits to link SMS from ' + code + '.',
-      taken: takenBy ? takenBy + ' already ends ••' + digits + '. Each ' + (isCard ? 'card' : 'bank account') + ' needs its own last four digits.' : null,
+      digitsLabel: isCard ? 'Last four digits' : 'Last 3 or 4 digits',
+      linked: enough ? 'SMS from ' + code + ' ending ' + digits + ' are linked here.' : 'Enter the last ' + (isCard ? 'four' : '3 or 4') + ' digits to link SMS from ' + code + '.',
+      taken: sameEnd
+        ? 'Savings at this bank already ends ••8124. Enter all 4 digits so Loopd can tell them apart.'
+        : takenBy ? takenBy + ' already ends ••' + digits + '. Each ' + (isCard ? 'card needs its own last four digits.' : 'bank account needs its own digits.') : null,
       nick: s.nick,
       setNick: (e) => this.setState({ nick: e.target.value }),
       bank: isCard ? 'YES BANK' : 'Federal Bank',

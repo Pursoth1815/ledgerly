@@ -21,7 +21,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 7 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
-| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8 |
+| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
 | 11 · Travel | 6, 6b, 6c, 7 |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
@@ -39,16 +39,18 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 3 | Add expense, UPI | 4 | Switch method, account and category |
 | 3b | Add expense, Credit Card | 4 | Same form with Credit Card chosen |
 | 3c | Add expense, Cash | 4 | Same form with Cash chosen (no Cash in hand since round 10) |
-| 4b | Add bank account (sheet, searching "hd") | 4 | Type to search banks, pick one, nickname, last four digits, default; live preview |
+| 4b | Add bank account (sheet, searching "hd") | 4 | Type to search banks, pick one, nickname, last 3 or 4 digits, default; live preview |
 | 4c | Add credit card (sheet, bank chosen) | 4 | Same sheet for a card, with Bill due date |
 | A1 | Accounts and cards (wallet) | 4 | Tap a card; back returns it to the stack |
 | A2 to A4 | A credit card, bank account or Cash opened | 4 | Spending, bill due, View expenses, Details |
-| A5, A6 | Account and card details | 4 | Nickname, bank, last four digits, due date, default, Remove; type taken digits (8124 for an account, 7781 for a card) to see the error |
+| A5, A6 | Account and card details | 4 | Nickname, bank, last digits (3 or 4 for an account, 4 for a card), due date, default, Remove; type taken digits (8124 or 124 for an account, 7781 for a card) to see the error |
 | A7 | Bill due date (sheet) | 4 | Pick a day from 1 to 31 |
 | A8 | Card bill reminder (notification, Phase 5) | 4 | |
 | A9 | Edit expense | 4 | Add refund and Delete expense |
 | A10, A11 | Add and edit a refund | 4 | Warns above the amount left |
 | A12 | Delete an expense with refunds | 4 | Keep or Delete all |
+| A13 | Add bank account, 3 digits: example SMS found | 4, 5 | Change the digits (742 shows the error); Tweaks has all eight states |
+| A14 | Add bank account, 3 digits: paste an example SMS | 4, 5 | Paste |
 | 5 | Lending: person page | 6 | |
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
@@ -275,6 +277,22 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 16: bank accounts with 3 digits (1 Dec 2026)
+
+**Approved by the owner on 1 Dec 2026, and built the same day in one pull request with this design (waiting for the owner's test).** Some banks, such as ICICI Bank, show only the last 3 digits of an account in their SMS. Loopd needed 4 to save an account and ignored the 3 in the SMS. Every number here is made up.
+
+- **Bank accounts take 3 or 4 digits** (4b, A5): "Last 3 or 4 digits". With fewer than 3 and the bank list closed, Add says "If your bank’s SMS shows only 3, enter those." Credit cards still need four (4c, A6). Three digits are never padded with a zero, so the preview shows `864`. They can be changed to four later, and past expenses stay on the account.
+- **Matching** compares endings at the same bank, for the same type. An SMS with 3 digits matches a saved account that ends in them, and an SMS with 4 matches a saved 3-digit account when its last 3 are the same. Four against four must be equal. If none fits, or more than one does, Loopd doesn't choose, even if the bank has only one account. If more than one fits a payment, Review asks "Which account was it?". A missing digit is never filled in.
+- **An SMS with 2 digits** matches only when that bank has one saved account or card of that type and the ending fits. With no digits, the old rule stays. A pasted payment still needs four digits to pick its account. Before a card is saved, joining two messages about its bill still needs all four.
+- **The same ending at the same bank is blocked:** 742 can't be saved beside 7742, in either order. Type 742 in A13, or 124 in A5, to see the red note. If the saved account has 3 digits and the new one has 4, the note asks for the saved account's fourth digit first. Exactly the same digits are still blocked at any bank.
+- **An example SMS** (A13, A14; the owner asked for one when an account has only 3 digits). The box shows only in Add, for a listed bank account with 3 digits. Loopd first looks for one itself, when SMS detection is on and allowed: it checks that bank's account SMS from the last 90 days, never card SMS. If it finds none, or detection is off, it offers **Paste**. The clipboard is read only when Paste is tapped.
+- **The example is optional and only a check.** Add works without it. Loopd uses its normal rules on the SMS, compares the digits, and shows only the part with the digits, and the date for one it found. It doesn't learn a new format. The SMS isn't saved, and nothing is added to the Review Inbox. Digits change only when the owner taps Use.
+- **Its eight states** are in Tweaks on A13 and A14 (`example`): looking, found, four digits (Use 4864), none found, detection off, matches, different digits (Use 927, or Paste another), and can't be checked. Different digits may be another account, so they are orange and never block Add. A pasted SMS must name the bank, because it has no sender.
+- **Messages already waiting** in the Review Inbox have their digits read again from their kept text, then are matched again. Payments saved in Money don't change.
+- **Two accounts in one SMS:** it can name the other side's account too. Short digits count only when they are masked and next to a word such as "account" (or "card", when a card was used), and not when they are the other side's. They are used when they come before any four.
+- **Built differently from the mockup:** the buttons are the app's usual 48 px ones, and Use is narrower than Paste another. Loopd waits 0.4 seconds before it looks, in case a fourth digit is coming. If it doesn't choose because the SMS shows only 2 digits, but a saved account could fit, Review also asks "Which account was it?". The SMS of a credit card, a debit card or a card bill is never an example. On iOS, only Paste is offered (Not Yet Verified).
+- The sheet scrolls if it doesn't fit. Nothing here changes how totals are added up: they use the saved account, not its digits.
 
 ## Review round 15: paste or share a bank message (30 Nov 2026)
 

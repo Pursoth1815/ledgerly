@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sms_parser/sms_parser.dart';
 
 import '../database/app_database.dart';
+import '../ledger/account_digits.dart';
 import '../ledger/banks.dart';
 import '../ledger/ledger_defaults.dart';
 import '../ledger/ledger_engine.dart';
@@ -52,7 +53,7 @@ class CaptureInboxEngine {
   /// a second item (proposal section 5, step 7).
   Future<IngestReport> ingest(Iterable<IncomingSms> messages, {String? batch}) async {
     var report = const IngestReport();
-    final accounts = [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)];
+    final accounts = await _accounts();
     for (final message in messages) {
       report += await _ingestOne(message, accounts, batch);
     }
@@ -61,6 +62,11 @@ class CaptureInboxEngine {
     }
     return report;
   }
+
+  Future<List<LedgerAccount>> _accounts() async => [
+    ...await _ledger.accounts(AccountKind.bank),
+    ...await _ledger.accounts(AccountKind.creditCard),
+  ];
 
   Future<IngestReport> _ingestOne(IncomingSms message, List<LedgerAccount> accounts, String? batch) async {
     const skipped = IngestReport(read: 1, skipped: 1);
@@ -143,13 +149,13 @@ class CaptureInboxEngine {
       // Pairs compare when messages came, so an old one counts on its own
       // day and not on the day it was pasted.
       receivedAt: parsed.dateFromMessage ? parsed.occurredAt : now,
-      accounts: [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)],
+      accounts: await _accounts(),
       isPasted: true,
     );
     final again =
         await _hasReference(found) ||
         (parsed.channel == billAppChannel &&
-            await _dao.hasAppBill(billAppChannel, found.sender, parsed.last4, parsed.amountPaise));
+            await _dao.hasAppBill(billAppChannel, found.sender, parsed.digits, parsed.amountPaise));
     return again ? (PasteStatus.already, null) : (PasteStatus.found, found);
   }
 
@@ -168,7 +174,7 @@ class CaptureInboxEngine {
     method: found.method,
     channel: found.channel == billAppChannel ? null : found.channel,
     isFromBillApp: found.channel == billAppChannel,
-    last4: found.parsed.last4,
+    last4: found.parsed.digits,
     payee: found.parsed.payee,
     toPerson: found.parsed.toPerson,
     accountId: found.account?.id,
@@ -187,7 +193,7 @@ class CaptureInboxEngine {
     required List<LedgerAccount> accounts,
     bool isPasted = false,
   }) async {
-    final account = _match(sender, parsed.last4, parsed.method, accounts, isPasted: isPasted);
+    final account = _match(sender, parsed.digits, parsed.method, accounts, isPasted: isPasted);
     final merchantKey = _merchantKey(parsed.payee);
     return _Found(
       parsed: parsed,
@@ -258,7 +264,7 @@ class CaptureInboxEngine {
           amountPaise: parsed.amountPaise,
           method: Value(method?.db),
           channel: Value(found.channel),
-          last4: Value(parsed.last4),
+          last4: Value(parsed.digits),
           payee: Value(parsed.payee),
           toPerson: Value(parsed.toPerson),
           reference: Value(parsed.reference),
@@ -285,37 +291,58 @@ class CaptureInboxEngine {
   }
 
   /// The saved account or card the message is about: the same bank by its
-  /// sender code, and the same last four digits. With no digits, the bank's
-  /// only account (or card) of that kind.
+  /// sender code, and the same ending. An SMS or a bank account can have only
+  /// three digits, so as many as both have are compared. When more than one
+  /// fits, none is chosen (owner, 1 Dec 2026).
   ///
-  /// A pasted message always needs the digits: the only bank it names may be
-  /// who was paid.
+  /// Two digits are easy to share by chance, so they only confirm the bank's
+  /// one account (or card) of that kind. With no digits, it is that one.
+  ///
+  /// A pasted message always needs four digits: the only bank it names may
+  /// be who was paid.
   static LedgerAccount? _match(
     String? senderCode,
-    String? last4,
+    String? digits,
     SmsMethod by,
     List<LedgerAccount> accounts, {
     required bool isPasted,
   }) {
-    if (senderCode == null || (isPasted && last4 == null)) return null;
+    if (senderCode == null || (isPasted && digits?.length != 4)) return null;
+    final sameBank = _ofBank(senderCode, by, accounts);
+    if (digits != null) {
+      if (digits.length < 3 && sameBank.length != 1) return null;
+      final fits = _fitting(digits, sameBank);
+      return fits.length == 1 ? fits.single : null;
+    }
+    // No digits: only a bank whose kind is known and has exactly one.
+    if (by == SmsMethod.unknown) return null;
+    return sameBank.length == 1 ? sameBank.single : null;
+  }
+
+  static List<LedgerAccount> _ofBank(String senderCode, SmsMethod by, List<LedgerAccount> accounts) {
     final code = bankCodeOfSender(senderCode);
     final kinds = switch (by) {
       SmsMethod.card => {AccountKind.creditCard},
       SmsMethod.upi => {AccountKind.bank},
       SmsMethod.unknown => {AccountKind.bank, AccountKind.creditCard},
     };
-    final sameBank = [
+    return [
       for (final account in accounts)
         if (account.bankCode == code && kinds.contains(account.kind)) account,
     ];
-    if (last4 != null) {
-      final exact = sameBank.where((a) => a.last4 == last4).toList();
-      return exact.length == 1 ? exact.single : null;
-    }
-    // No digits: only a bank whose kind is known and has exactly one.
-    if (by == SmsMethod.unknown) return null;
-    return sameBank.length == 1 ? sameBank.single : null;
   }
+
+  static List<LedgerAccount> _fitting(String digits, List<LedgerAccount> accounts) => [
+    for (final account in accounts)
+      if (account.last4 case final saved? when sameEnding(saved, digits)) account,
+  ];
+
+  /// How a kept item was paid, as its message said.
+  static SmsMethod _methodOfRow(CaptureDraft row) => switch (row.method) {
+    null => SmsMethod.unknown,
+    'credit_card' => SmsMethod.card,
+    _ => SmsMethod.upi,
+  };
 
   /// Matches the waiting items again, after an account or card was added,
   /// changed or removed (owner, 29 Nov 2026): a payment read before its card
@@ -323,16 +350,15 @@ class CaptureInboxEngine {
   /// It also takes a shop's remembered category when it has none. Returns
   /// how many changed. Dismissed money that arrived is matched too, because
   /// it can still be half of a pair.
+  ///
+  /// While an item has its text, its digits are read again first: Loopd used
+  /// to leave out fewer than four (owner, 1 Dec 2026).
   Future<int> rematch() => _db.transaction(() async {
-    final accounts = [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)];
+    final accounts = await _accounts();
     var changed = 0;
     for (final row in [...await _dao.pending(), ...await _dao.dismissedArrivals()]) {
-      final by = switch (row.method) {
-        null => SmsMethod.unknown,
-        'credit_card' => SmsMethod.card,
-        _ => SmsMethod.upi,
-      };
-      final account = _match(row.senderCode, row.last4, by, accounts, isPasted: row.source == 'paste');
+      final digits = _digitsAgain(row);
+      final account = _match(row.senderCode, digits, _methodOfRow(row), accounts, isPasted: row.source == 'paste');
       final method =
           row.method ??
           switch (account?.kind) {
@@ -342,10 +368,12 @@ class CaptureInboxEngine {
           };
       final key = _merchantKey(row.payee);
       final category = row.categoryId ?? (key == null ? null : await _dao.rememberedCategory(key));
-      if (account?.id == row.accountId && method == row.method && category == row.categoryId) continue;
+      final same = digits == row.last4 && account?.id == row.accountId;
+      if (same && method == row.method && category == row.categoryId) continue;
       await _dao.updateDraft(
         row.id,
         CaptureDraftsCompanion(
+          last4: Value(digits),
           accountId: Value(account?.id),
           method: Value(method),
           categoryId: Value(category),
@@ -359,6 +387,15 @@ class CaptureInboxEngine {
     await _closeLateCopies();
     return changed;
   });
+
+  /// The digits in [row]'s text, or the kept ones once the text is gone. The
+  /// sender does not change them.
+  static String? _digitsAgain(CaptureDraft row) {
+    final body = row.body;
+    if (body == null) return row.last4;
+    final receivedAt = DateTime.fromMillisecondsSinceEpoch(row.receivedAt);
+    return parsePasted(body: body, now: receivedAt)?.digits ?? row.last4;
+  }
 
   // --- Card bills told twice -----------------------------------------------
 
@@ -484,7 +521,10 @@ class CaptureInboxEngine {
 
   /// Every waiting message, newest first, with both halves of a pair and
   /// second messages about one card bill.
-  Future<List<InboxItem>> pending() async => [for (final row in await _dao.pending()) _item(row)];
+  Future<List<InboxItem>> pending() async {
+    final accounts = await _accounts();
+    return [for (final row in await _dao.pending()) _item(row, accounts)];
+  }
 
   /// The ids of what was detected after [since] and still waits, and the
   /// time of the newest, for new notifications. Never a first import's.
@@ -518,7 +558,7 @@ class CaptureInboxEngine {
 
   Future<InboxItem?> getItem(String id) async {
     final row = await _dao.getDraft(id);
-    return row == null ? null : _item(row);
+    return row == null ? null : _item(row, await _accounts());
   }
 
   /// Looks Good: saves the item as an expense, as detected or with the
@@ -784,7 +824,16 @@ class CaptureInboxEngine {
     return row;
   }
 
-  static InboxItem _item(CaptureDraft row) => InboxItem(
+  /// Whether a saved account can be the one [row] is about, though none was
+  /// chosen.
+  static bool _maybeSaved(CaptureDraft row, List<LedgerAccount> accounts) {
+    final (sender, digits) = (row.senderCode, row.last4);
+    if (row.accountId != null || sender == null || digits == null) return false;
+    return _fitting(digits, _ofBank(sender, _methodOfRow(row), accounts)).isNotEmpty;
+  }
+
+  /// [accounts] are the saved ones; only a waiting item needs them.
+  static InboxItem _item(CaptureDraft row, [List<LedgerAccount> accounts = const []]) => InboxItem(
     id: row.id,
     kind: InboxKind.fromDb(row.kind),
     amountPaise: row.amountPaise,
@@ -804,6 +853,7 @@ class CaptureInboxEngine {
     batch: row.batch,
     body: row.body,
     reference: row.reference,
+    maybeSaved: _maybeSaved(row, accounts),
     isDismissed: row.status == 'dismissed',
     isLent: row.lentAt != null,
     isPasted: row.source == 'paste',

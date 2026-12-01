@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/ledger/account_digits.dart';
 import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
@@ -17,6 +18,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'bank_field.dart';
 import 'bill_due_sheet.dart';
+import 'digits_text.dart';
 import 'providers/accounts_providers.dart';
 
 /// Opens Account details or Card details (mockups A5 and A6). Shows a toast
@@ -33,10 +35,10 @@ Future<void> showAccountDetailsSheet(
   if (message != null && context.mounted) showLoopdToast(context, message);
 }
 
-/// The nickname, bank, last four digits, a card's bill due date, the default
+/// The nickname, bank, last digits, a card's bill due date, the default
 /// and Remove. Past expenses stay on this account and show the new details.
-/// Digits already used by another account of this kind cannot be saved,
-/// because they link each SMS. Removing asks once more.
+/// Digits already used by another account of this kind, or the same ending
+/// at the same bank, cannot be saved, because they link each SMS. Removing asks once more.
 class AccountDetailsSheet extends ConsumerStatefulWidget {
   const AccountDetailsSheet({required this.account, this.clock = DateTime.now, super.key});
 
@@ -70,7 +72,8 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
   bool get _isCard => _account.kind == AccountKind.creditCard;
   bool get _bankChanged => _bankName != _account.bankName || _bankCode != _account.bankCode;
   bool get _digitsChanged => _last4.text != (_account.last4 ?? '');
-  bool get _digitsComplete => _last4.text.length == 4 || (_last4.text.isEmpty && _account.last4 == null);
+  bool get _digitsComplete =>
+      digitsComplete(_account.kind, _last4.text) || (_last4.text.isEmpty && _account.last4 == null);
   bool get _changed =>
       _nickname.text.trim() != _account.nickname ||
       _isDefault != _account.isDefault ||
@@ -114,21 +117,13 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
     _closeBanks();
   }
 
-  /// Another account of this kind that already has [last4], if any.
-  LedgerAccount? _takenBy(String last4) {
-    if (last4.length != 4) return null;
+  /// Another account of this kind that keeps [digits] from being saved at
+  /// the bank shown, if any.
+  LedgerAccount? _takenBy(String digits) {
     final saved = ref.watch(accountsOfKindProvider(_account.kind)).value ?? const <LedgerAccount>[];
-    for (final other in saved) {
-      if (other.id != _account.id && other.last4 == last4) return other;
-    }
-    return null;
-  }
-
-  String _takenMessage(String last4, LedgerAccount? owner) {
-    final kind = _isCard ? 'card' : 'bank account';
-    return owner == null
-        ? 'A $kind ending ••$last4 is already saved.'
-        : '${owner.nickname} already ends ••$last4. Each $kind needs its own last four digits.';
+    if (!digitsComplete(_account.kind, digits)) return null;
+    final others = saved.where((other) => other.id != _account.id);
+    return digitsTakenBy(others, digits, bankCode: _bankCode, bankName: _bankName);
   }
 
   Future<void> _pickDueDay() async {
@@ -157,7 +152,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
       setState(() {
         _saving = false;
         _error = error.failure == LedgerFailure.duplicateAccount
-            ? _takenMessage(_last4.text, null)
+            ? digitsTakenMessage(_account.kind, _last4.text, null)
             : 'Could not save. Check the nickname, bank and digits.';
       });
     }
@@ -174,7 +169,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
     final code = _bankCode;
     final digits = _last4.text;
     final taken = _takenBy(digits);
-    final error = taken != null ? _takenMessage(digits, taken) : _error;
+    final error = taken != null ? digitsTakenMessage(_account.kind, digits, taken) : _error;
     final accent = _isCard ? c.creditCard : c.money;
     if (_confirmRemove) {
       return Column(
@@ -233,9 +228,9 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
         Text(
           code == null
               ? 'Not in the bank list, so SMS from this bank are not linked yet.'
-              : digits.length == 4
+              : digitsComplete(_account.kind, digits)
               ? 'SMS from $code ending $digits are linked here.'
-              : 'Enter the last four digits to link SMS from $code.',
+              : 'Enter the last ${_isCard ? 'four' : '3 or 4'} digits to link SMS from $code.',
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),
@@ -320,7 +315,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
                       row(
                         Row(
                           children: [
-                            Expanded(child: Text('Last four digits', style: label)),
+                            Expanded(child: Text(digitsLabel(_account.kind), style: label)),
                             SizedBox(
                               width: 96,
                               child: TextField(

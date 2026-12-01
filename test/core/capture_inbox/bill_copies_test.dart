@@ -37,6 +37,14 @@ void main() {
     expect(billCopies([bill('card', app: false, after: later), bill('app', app: true)]), {'card': 'app'});
   });
 
+  test('two or three of the same digits do not join an unsaved card’s bill', () {
+    for (final (digits, joined) in [('17', false), ('417', false), ('4417', true)]) {
+      final card = bill('card', app: false, card: null, last4: digits);
+      final app = bill('app', app: true, card: null, last4: digits, after: const Duration(hours: 1));
+      expect(billCopies([card, app]).isNotEmpty, joined, reason: digits);
+    }
+  });
+
   test('an answered one is always the first, and two answered ones are left alone', () {
     final card = bill('card', app: false);
     final app = bill('app', app: true, after: const Duration(hours: 1));

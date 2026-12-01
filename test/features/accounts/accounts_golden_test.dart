@@ -8,14 +8,31 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/capture_inbox/account_example.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/sms_scanner.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/sms_capture_setting.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/accounts/accounts.dart';
+import 'package:loopd/features/accounts/presentation/account_example_box.dart';
 import 'package:loopd/features/accounts/presentation/add_account_sheet.dart';
 
+import '../../support/fake_sms_api.dart';
 import '../../support/golden_fonts.dart';
+
+class _Scanner extends SmsScanner {
+  _Scanner(AppDatabase db, LedgerEngine ledger, this._example)
+    : super(FakeSmsApi(), CaptureInboxEngine(db, ledger), SmsCaptureSettingStore(db));
+
+  final AccountExample _example;
+
+  @override
+  Future<AccountExample> findExample({required String bankCode, required String digits, bool Function()? stop}) async =>
+      _example;
+}
 
 /// Visual tests for Accounts and cards and its Add sheet, in both themes
 /// (Mac only). The data is made up, as in the mockups.
@@ -59,7 +76,7 @@ void main() {
     return [primary, savings, salary, kiwi];
   }
 
-  Future<void> pump(WidgetTester tester, Brightness brightness, {bool withData = true}) async {
+  Future<void> pump(WidgetTester tester, Brightness brightness, {bool withData = true, AccountExample? example}) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final ledger = LedgerEngine(database, clock: () => DateTime(2026, 11, 1, 9));
@@ -71,7 +88,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          if (example != null) smsScannerProvider.overrideWithValue(_Scanner(database, ledger, example)),
+        ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: const Scaffold()),
       ),
     );
@@ -147,6 +167,38 @@ void main() {
       await tester.ensureVisible(find.text('Add account'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/add_bank_taken_$name.png'));
+    });
+
+    testWidgets('Add bank account, three digits and an example SMS, $name', (tester) async {
+      final examples = {
+        'found': AccountExample(
+          ExampleStatus.matches,
+          digits: '864',
+          shown: 'Account XX864',
+          receivedAt: DateTime(2026, 11, 28),
+        ),
+        'none': const AccountExample(ExampleStatus.none),
+        'different': const AccountExample(ExampleStatus.different, digits: '927', shown: 'Account XX927'),
+      };
+      for (final MapEntry(key: state, value: example) in examples.entries) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(tester, brightness, withData: false, example: example);
+        await tester.tap(find.text('+ Add account or card'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'icici');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ICICI Bank').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(AddAccountSheet.nicknameFieldKey), 'Salary');
+        await tester.enterText(find.byKey(AddAccountSheet.last4FieldKey), '864');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await tester.pump(AccountExampleBox.pause);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Add account'));
+        await tester.pumpAndSettle();
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/add_bank_example_${state}_$name.png'));
+      }
     });
 
     testWidgets('Add credit card, filled in, $name', (tester) async {

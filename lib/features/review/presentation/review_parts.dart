@@ -225,7 +225,7 @@ class InboxSourceStrip extends StatelessWidget {
         ? itemLine(item, account: account)
         : [
             if (item.method == PaymentMethod.creditCard)
-              'Credit card ••${item.last4 ?? account?.last4 ?? ''}'
+              'Credit card ••${account?.last4 ?? item.last4 ?? ''}'
             else
               ['Bank account', if (account?.last4 ?? item.last4 case final last4?) '••$last4'].join(' '),
             if (item.channel == 'upi_qr') 'paid by UPI QR',

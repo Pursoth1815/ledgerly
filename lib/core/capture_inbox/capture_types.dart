@@ -46,7 +46,7 @@ enum LookReason {
   /// The message does not say whether it was UPI or a card.
   unknownMethod,
 
-  /// Its last four digits match no saved account or card.
+  /// Its last digits match no saved account or card, or more than one.
   unknownAccount,
 
   /// The money went to a person: a loan or an expense?
@@ -75,6 +75,7 @@ class InboxItem {
     this.body,
     this.reference,
     this.maybeTransfer = false,
+    this.maybeSaved = false,
     this.isDismissed = false,
     this.isLent = false,
     this.isPasted = false,
@@ -101,6 +102,8 @@ class InboxItem {
   /// A card bill told by the app that paid it, such as Kiwi, and not by the
   /// card: it can be the same bill as the card's own message.
   final bool isFromBillApp;
+
+  /// The last digits the message shows: four, or only two or three.
   final String? last4;
 
   /// The shop or person as the message wrote it.
@@ -123,6 +126,10 @@ class InboxItem {
 
   /// Set by pairing: see [LookReason.maybeTransfer].
   final bool maybeTransfer;
+
+  /// No account was chosen, but a saved one can end in [last4]: the message
+  /// shows too few digits to be sure (owner, 1 Dec 2026).
+  final bool maybeSaved;
 
   /// Dismissed already. Only ever the arriving half of a pair.
   final bool isDismissed;
@@ -153,6 +160,7 @@ class InboxItem {
     body: body,
     reference: reference,
     maybeTransfer: true,
+    maybeSaved: maybeSaved,
     isDismissed: isDismissed,
     isLent: isLent,
     isPasted: isPasted,

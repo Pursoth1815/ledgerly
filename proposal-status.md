@@ -115,8 +115,9 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
    - APY is left out completely (owner).
    - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
 2. **Paste or share a bank message** into Loopd. **Built to the approved design (S15 to S17, and a row on screen 12); waiting for the owner's test on the phone (`feat/paste-message`).** See round 15 in `docs/mockups/README.md`.
-3. **The 95% check** on the owner's real inbox, on their phone, sharing only totals. The messages the owner sent are a sample and can't prove it. A tool to export scrambled messages is not needed for the formats already sent; the check itself still has to be designed.
-4. **The owner's approval** to close Phase 3. Lending (Phase 4) is next.
+3. **Bank accounts with 3 digits** (owner, 1 Dec 2026), before the 95% check. The screens (A13, A14, and changes to 4b and A5) are approved. **Built, waiting for the owner's test on the phone (`feat/short-account-digits`).** See ADR 0007 and round 16 in `docs/mockups/README.md`.
+4. **The 95% check** on the owner's real inbox, on their phone, sharing only totals. The messages the owner sent are a sample and can't prove it. A tool to export scrambled messages is not needed for the formats already sent; the check itself still has to be designed.
+5. **The owner's approval** to close Phase 3. Lending (Phase 4) is next.
 
 **Not decided by the owner**
 

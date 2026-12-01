@@ -25,6 +25,8 @@ part 'app_database.g.dart';
     Accounts,
     Categories,
     LedgerTransactions,
+    People,
+    Loans,
     Postings,
     TransactionRevisions,
     BalanceCheckpoints,
@@ -41,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -125,6 +127,11 @@ class AppDatabase extends _$AppDatabase {
       // Phase 3, round 12: "I lent it", kept in the inbox until Phase 4.
       from12To13: (migrator, schema) async {
         await migrator.addColumn(schema.captureDrafts, schema.captureDrafts.lentAt);
+      },
+      // Phase 4: who was lent money, and each loan (proposal section 6).
+      from13To14: (migrator, schema) async {
+        await migrator.createTable(schema.people);
+        await migrator.createTable(schema.loans);
       },
     ),
     beforeOpen: (details) async {

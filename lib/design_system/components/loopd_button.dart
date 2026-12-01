@@ -35,7 +35,8 @@ class LoopdButton extends StatelessWidget {
   final VoidCallback? onTap;
   final LoopdButtonStyle style;
 
-  /// The fill for [LoopdButtonStyle.accent]; green (Save, Looks Good) by default.
+  /// The fill for [LoopdButtonStyle.accent]; green (Save, Looks Good) by
+  /// default. For [LoopdButtonStyle.outlined], the outline instead of grey.
   final Color? accent;
 
   /// Shown before the label, such as a cloud on "Back up now".
@@ -50,7 +51,7 @@ class LoopdButton extends StatelessWidget {
     final (ownFill, ownForeground, ownBorder) = switch (style) {
       LoopdButtonStyle.accent => (accent ?? colors.money, colors.onAccent, null as Color?),
       LoopdButtonStyle.solid => (colors.buttonFill, colors.onButton, null as Color?),
-      LoopdButtonStyle.outlined => (null as Color?, colors.textPrimary, colors.line),
+      LoopdButtonStyle.outlined => (null as Color?, colors.textPrimary, accent ?? colors.line),
       LoopdButtonStyle.danger => (null as Color?, colors.danger, colors.danger),
     };
     // A disabled button keeps its own colours, faded (owner's choice, 17 Nov 2026).

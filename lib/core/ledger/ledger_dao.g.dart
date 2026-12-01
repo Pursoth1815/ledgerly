@@ -10,6 +10,8 @@ mixin _$LedgerDaoMixin on DatabaseAccessor<AppDatabase> {
   $PostingsTable get postings => attachedDatabase.postings;
   $TransactionRevisionsTable get transactionRevisions => attachedDatabase.transactionRevisions;
   $BalanceCheckpointsTable get balanceCheckpoints => attachedDatabase.balanceCheckpoints;
+  $PeopleTable get people => attachedDatabase.people;
+  $LoansTable get loans => attachedDatabase.loans;
   LedgerDaoManager get managers => LedgerDaoManager(this);
 }
 
@@ -25,4 +27,6 @@ class LedgerDaoManager {
       $$TransactionRevisionsTableTableManager(_db.attachedDatabase, _db.transactionRevisions);
   $$BalanceCheckpointsTableTableManager get balanceCheckpoints =>
       $$BalanceCheckpointsTableTableManager(_db.attachedDatabase, _db.balanceCheckpoints);
+  $$PeopleTableTableManager get people => $$PeopleTableTableManager(_db.attachedDatabase, _db.people);
+  $$LoansTableTableManager get loans => $$LoansTableTableManager(_db.attachedDatabase, _db.loans);
 }

@@ -18,7 +18,8 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
-| 7 · Money: Expenses and Lending | 5a, 5b, 5c, 10c, 10d, 5 |
+| 7 · Money: Expenses | 5a, 5b, 5c, 10c, 10d |
+| 7b · Lending | L1, 5, L2 to L7 |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
@@ -51,7 +52,14 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | A12 | Delete an expense with refunds | 4 | Keep or Delete all |
 | A13 | Add bank account, 3 digits: example SMS found | 4, 5 | Change the digits (742 shows the error); Tweaks has all eight states |
 | A14 | Add bank account, 3 digits: paste an example SMS | 4, 5 | Paste |
-| 5 | Lending: person page | 6 | |
+| 5 | Lending: person page | 6 | ⋯ shows Write off; Mark received, Lend more |
+| L1 | Money tab: Lending | 6 | Lend money, Record, a person, or Mark received; Tweaks has the empty state |
+| L2 | Lend money (sheet) | 6 | Person, amount, and the bank it went from or Cash |
+| L3 | Mark received, from an SMS (the same sheet) | 6 | Person, amount, and the bank that got it or Cash; an amount above what they owe shows the error |
+| L4 | Review Inbox: lending | 5, 6 | Record as repayment, Review, Add to Lending |
+| L5 | Lent or expense? (sheet) | 5, 6 | I lent it, or It’s an expense |
+| L6 | Add to Lending, from an SMS (the same sheet) | 5, 6 | Pick who it was, then Save |
+| L7 | Write off what is left (sheet) | 6 | Cancel, or Write off |
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
 | 5c | Show all expenses (sheet) | 4 | The same sheet in its expenses view |
@@ -278,9 +286,30 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 17: Lending (1 Dec 2026)
+
+**Approved by the owner on 1 Dec 2026, with L4 redesigned the same day, and built in the same pull request (waiting for the owner's test).** The owner asked to keep the code simple: Loopd shows which bank money went from or came into, and never tracks or works out a bank balance. Everything here is made up.
+
+- **The bank is only a label** (owner). Each loan shows the bank it went from, and each repayment the bank that got it, or Cash. Both are shown in the person's history. The only amount Loopd works out is what each person still owes. Loans, repayments and write-offs never change spending totals.
+- **Choosing the bank:** it is filled in from the SMS when the account is clear. If it isn't clear, nothing is picked. When you add one yourself, your default account is picked. It can be changed.
+- **L1** shows the total owed to you and the people, with the largest amount first. The green arrow is Mark received. People who owe nothing are under "All paid back". There are no due dates or interest.
+- **One sheet** for L2, L3 and L6. A repayment can be any amount up to what the person owes, and pays back the oldest loan first unless another is chosen. Save is green.
+- **People** are picked from the list or the phone's contact picker, or typed. A name in an SMS is only offered: in L6, nobody is picked until you tap a name.
+- **Review Inbox (L4):** a payment to a person keeps its single orange Review button, which opens L5. "I lent it" opens L6, and "It’s an expense" opens the usual form (2b). Money in from someone who owes you offers Record as repayment, which opens L3. Nothing is saved until Save. When this is built, L4's Lent section replaces S14, with Add to Lending.
+- **L4, redesigned** (the owner was not satisfied with the first one): one card for all three kinds. It has a big circle with the person's first letter and a small arrow for money in or out, then the amount, the same bank strip as Today's card, and one row of buttons with the main one widest. The headings are Money back?, Lent or expense? and Lent · not spending. Money back? also shows what the person owes now and after the repayment. L4 shows one of each kind together. In the app, Money back? comes first, a payment to a person stays under its bank (S5), and Lent stays last.
+- **Person page (5):** the history column is now "Still owed", not "Balance", so it isn't taken for a bank balance. Write off (L7) is in the ⋯ menu. It isn't a repayment or spending, and it stays in the history. The statement opens the phone's share sheet. Loopd sends nothing itself.
+- **Today (1)** shows the same amounts as L1, and the suggested repayment shows which bank got it.
+- **Built differently from the mockups:**
+  - "All paid back" is "Nothing owed", because some may have been written off. It opens under its row.
+  - Tap a history row to change or delete it. A changed one says Edited, and a write-off can be removed. This is the plan's "corrections" (proposal section 6), which the mockups don't show.
+  - "Lent" and "back" cover open loans only, so they always differ by what is owed.
+  - Today lists three people, then "2 more". With large text or a narrow screen, L4's main button has its own row.
+  - With no default account, no bank is picked. Cash is picked only when no bank is saved.
+  - The Review Inbox now says "Nothing is saved until you confirm it."
+
 ## Review round 16: bank accounts with 3 digits (1 Dec 2026)
 
-**Approved by the owner on 1 Dec 2026, and built the same day in one pull request with this design (waiting for the owner's test).** Some banks, such as ICICI Bank, show only the last 3 digits of an account in their SMS. Loopd needed 4 to save an account and ignored the 3 in the SMS. Every number here is made up.
+**Approved by the owner on 1 Dec 2026, and built the same day in one pull request with this design (#55). The owner tested it on the phone and said all the steps work.** Some banks, such as ICICI Bank, show only the last 3 digits of an account in their SMS. Loopd needed 4 to save an account and ignored the 3 in the SMS. Every number here is made up.
 
 - **Bank accounts take 3 or 4 digits** (4b, A5): "Last 3 or 4 digits". With fewer than 3 and the bank list closed, Add says "If your bank’s SMS shows only 3, enter those." Credit cards still need four (4c, A6). Three digits are never padded with a zero, so the preview shows `864`. They can be changed to four later, and past expenses stay on the account.
 - **Matching** compares endings at the same bank, for the same type. An SMS with 3 digits matches a saved account that ends in them, and an SMS with 4 matches a saved 3-digit account when its last 3 are the same. Four against four must be equal. If none fits, or more than one does, Loopd doesn't choose, even if the bank has only one account. If more than one fits a payment, Review asks "Which account was it?". A missing digit is never filled in.
@@ -296,7 +325,7 @@ Built from the mockups, with these additions for a phase where no features exist
 
 ## Review round 15: paste or share a bank message (30 Nov 2026)
 
-**Approved by the owner on 30 Nov 2026, and built the same day (waiting for the owner's test).** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
+**Approved by the owner on 30 Nov 2026, and built the same day (#54, merged). The owner has not reported each test step, and sharing from a real app is Not Yet Verified.** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
 
 - **One sheet, five modes:** empty (S15), payment found (S16) and no payment found (S17). **Unclear** and **already in Loopd** are in its Tweaks (`step`).
 - **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in. If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.

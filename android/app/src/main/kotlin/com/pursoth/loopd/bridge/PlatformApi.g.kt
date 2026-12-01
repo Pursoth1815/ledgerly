@@ -1880,7 +1880,8 @@ interface NoticeApi {
   }
 }
 /**
- * Text shared to Loopd from another app, such as a forwarded bank message.
+ * Text shared to Loopd from another app, such as a forwarded bank message,
+ * and text the owner shares from Loopd.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
@@ -1890,6 +1891,11 @@ interface ShareApi {
    * read. It is kept in memory only.
    */
   fun takeText(): String?
+  /**
+   * Opens Android's share sheet with [text], such as a lending statement.
+   * Loopd sends nothing itself.
+   */
+  fun shareText(text: String)
 
   companion object {
     /** The codec used by ShareApi. */
@@ -1910,6 +1916,62 @@ interface ShareApi {
               PlatformApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.shareText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val textArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.shareText(textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Picks a person from the phone's contacts, with no contacts permission.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ContactApi {
+  /** The name picked; null when none was, or the phone has no contacts app. */
+  suspend fun pickName(): String?
+
+  companion object {
+    /** The codec used by ContactApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `ContactApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ContactApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ContactApi.pickName$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.pickName())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

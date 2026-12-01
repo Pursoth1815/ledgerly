@@ -274,3 +274,54 @@ final class SpendingFamily extends $Family
   @override
   String toString() => r'spendingProvider';
 }
+
+/// Whether the Money tab shows Lending instead of Expenses. Today's lending
+/// card turns it on before it opens the tab.
+
+@ProviderFor(MoneyShowsLending)
+final moneyShowsLendingProvider = MoneyShowsLendingProvider._();
+
+/// Whether the Money tab shows Lending instead of Expenses. Today's lending
+/// card turns it on before it opens the tab.
+final class MoneyShowsLendingProvider extends $NotifierProvider<MoneyShowsLending, bool> {
+  /// Whether the Money tab shows Lending instead of Expenses. Today's lending
+  /// card turns it on before it opens the tab.
+  MoneyShowsLendingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'moneyShowsLendingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$moneyShowsLendingHash();
+
+  @$internal
+  @override
+  MoneyShowsLending create() => MoneyShowsLending();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+}
+
+String _$moneyShowsLendingHash() => r'c18b9fc4ca23a9d5842b6cf9f207bf90c78c8e27';
+
+/// Whether the Money tab shows Lending instead of Expenses. Today's lending
+/// card turns it on before it opens the tab.
+
+abstract class _$MoneyShowsLending extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

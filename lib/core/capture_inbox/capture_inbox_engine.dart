@@ -16,6 +16,7 @@ import 'bill_copies.dart';
 import 'capture_dao.dart';
 import 'capture_types.dart';
 import 'pairing.dart';
+import 'repayment_matches.dart';
 
 part 'capture_inbox_engine.g.dart';
 
@@ -226,8 +227,8 @@ class CaptureInboxEngine {
     );
   }
 
-  /// Adds [found] to the inbox, or attaches it to the expense that was typed
-  /// in by hand.
+  /// Adds [found] to the inbox, or attaches it to the expense, loan or
+  /// repayment that was typed in by hand.
   Future<({PasteOutcome outcome, String? itemId})> _keep(_Found found, {String? batch}) {
     final _Found(:parsed, :kind, :account, :method) = found;
     final id = _newId();
@@ -236,12 +237,13 @@ class CaptureInboxEngine {
     return _db.transaction(() async {
       var status = 'pending';
       String? evidenceFor;
-      if (kind == InboxKind.spend && account != null) {
+      if ((kind == InboxKind.spend || kind == InboxKind.moneyIn) && account != null) {
         // Typed in by hand already: attach the message, do not add it again.
-        for (final candidate in await _ledger.expensesLike(
+        for (final candidate in await _ledger.recordedLike(
           amountPaise: parsed.amountPaise,
-          fundingAccountId: account.id,
+          accountId: account.id,
           around: parsed.occurredAt,
+          moneyIn: kind == InboxKind.moneyIn,
         )) {
           if (!await _dao.hasSource(candidate)) {
             evidenceFor = candidate;
@@ -576,7 +578,6 @@ class CaptureInboxEngine {
   });
 
   Future<String> _save(CaptureDraft row, InboxExpense details, {required bool chosen}) async {
-    final id = row.id;
     await _closeCopyOf(row);
     await _ledger.recordExpense(
       id: row.transactionId,
@@ -590,17 +591,22 @@ class CaptureInboxEngine {
       channel: details.channel,
     );
     final now = _now;
-    await _dao.addSource(id, row.transactionId, 'primary', now);
-    await _dao.updateDraft(
-      id,
-      CaptureDraftsCompanion(status: const Value('confirmed'), body: const Value(null), updatedAt: Value(now)),
-    );
+    await _confirmed(row, now);
     // The next payment at this shop comes with the same category. It is
     // kept under the name in the SMS, because that is how the next message
     // writes it, even when the owner renames the shop.
     final key = _merchantKey(row.payee ?? details.merchant);
     if (key != null && chosen) await _dao.remember(key, details.categoryId, now);
     return row.transactionId;
+  }
+
+  /// Links [row] to what it was saved as, and removes its text.
+  Future<void> _confirmed(CaptureDraft row, int now) async {
+    await _dao.addSource(row.id, row.transactionId, 'primary', now);
+    await _dao.updateDraft(
+      row.id,
+      CaptureDraftsCompanion(status: const Value('confirmed'), body: const Value(null), updatedAt: Value(now)),
+    );
   }
 
   /// The owner changed the category of a saved expense: when it came from an
@@ -657,7 +663,8 @@ class CaptureInboxEngine {
     );
   }
 
-  /// Undo after Looks Good: the expense is removed and the item waits again,
+  /// Undo after Looks Good, Add to Lending or Record as repayment: what was
+  /// saved is removed and the item waits again (under Lent, if it was there),
   /// with a new id for its next confirmation.
   Future<void> undoConfirm(String id) => _db.transaction(() async {
     final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
@@ -742,9 +749,9 @@ class CaptureInboxEngine {
 
   // --- Lent ----------------------------------------------------------------
 
-  /// "I lent it": the money out stays in the inbox, marked as lent, and is
-  /// never spending. Nothing is written to the ledger. Lending itself is
-  /// Phase 4, which will take these over (owner, 30 Nov 2026).
+  /// "I lent it", on a self transfer question: the money out stays in the
+  /// inbox, marked as lent, until it is added to Lending. It is never
+  /// spending, and nothing is written to the ledger (owner, 30 Nov 2026).
   Future<void> markLent(String id) => _db.transaction(() async {
     final row = await _unanswered(id);
     if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
@@ -757,6 +764,60 @@ class CaptureInboxEngine {
     final row = await _pending(id);
     if (row.lentAt == null) throw const InboxException(InboxFailure.alreadyHandled);
     await _dao.updateDraft(id, CaptureDraftsCompanion(lentAt: const Value(null), updatedAt: Value(_now)));
+  });
+
+  /// Add to Lending (L6): saves money out as a loan, whether or not it was
+  /// marked as lent. Only when the owner saves it. Returns the loan's id.
+  Future<String> confirmLoan(
+    String id, {
+    required String person,
+    required int amountPaise,
+    required String fromAccountId,
+    required DateTime occurredAt,
+    String? about,
+    String? note,
+  }) => _db.transaction(() async {
+    final row = await _pending(id);
+    if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
+    await _ledger.recordLoan(
+      id: row.transactionId,
+      person: person,
+      amountPaise: amountPaise,
+      fromAccountId: fromAccountId,
+      occurredAt: occurredAt,
+      method: _item(row).method,
+      about: about,
+      note: note,
+    );
+    await _confirmed(row, _now);
+    return row.transactionId;
+  });
+
+  /// Record as repayment (L3): saves money in as what [personId] paid back.
+  /// The match is only ever suggested; the owner saves it. Returns its id.
+  Future<String> confirmRepayment(
+    String id, {
+    required String personId,
+    required int amountPaise,
+    required String toAccountId,
+    required DateTime occurredAt,
+    String? loanId,
+    String? note,
+  }) => _db.transaction(() async {
+    final row = await _pending(id);
+    if (row.kind != InboxKind.moneyIn.db) throw const InboxException(InboxFailure.notMoneyIn);
+    await _ledger.recordRepayment(
+      id: row.transactionId,
+      personId: personId,
+      amountPaise: amountPaise,
+      toAccountId: toAccountId,
+      occurredAt: occurredAt,
+      method: _item(row).method,
+      loanId: loanId,
+      note: note,
+    );
+    await _confirmed(row, _now);
+    return row.transactionId;
   });
 
   // --- Not a payment --------------------------------------------------------
@@ -904,3 +965,12 @@ CaptureInboxEngine captureInboxEngine(Ref ref) =>
 /// What waits in the Review Inbox, as it changes.
 @riverpod
 Stream<InboxView> inboxView(Ref ref) => ref.watch(captureInboxEngineProvider).watchView();
+
+/// Money in that may be someone paying back, as either side changes. Empty
+/// until both are read.
+@riverpod
+List<RepaymentMatch> repaymentMatches(Ref ref) {
+  final view = ref.watch(inboxViewProvider).value;
+  final lending = ref.watch(lendingReportProvider).value;
+  return view == null || lending == null ? const [] : matchRepayments(view.items, lending);
+}

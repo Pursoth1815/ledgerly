@@ -48,3 +48,40 @@ final class LedgerEngineProvider extends $FunctionalProvider<LedgerEngine, Ledge
 }
 
 String _$ledgerEngineHash() => r'60d4f283bddac33ba427656a3fdb6716b0634394';
+
+/// Everything lent, as it changes, for every Lending screen.
+
+@ProviderFor(lendingReport)
+final lendingReportProvider = LendingReportProvider._();
+
+/// Everything lent, as it changes, for every Lending screen.
+
+final class LendingReportProvider
+    extends $FunctionalProvider<AsyncValue<LendingReport>, LendingReport, Stream<LendingReport>>
+    with $FutureModifier<LendingReport>, $StreamProvider<LendingReport> {
+  /// Everything lent, as it changes, for every Lending screen.
+  LendingReportProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lendingReportProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lendingReportHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<LendingReport> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<LendingReport> create(Ref ref) {
+    return lendingReport(ref);
+  }
+}
+
+String _$lendingReportHash() => r'3d948640a88912be202ba945363e381fd8d102f3';

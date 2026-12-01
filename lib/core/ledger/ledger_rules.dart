@@ -94,9 +94,47 @@ void checkEntry(LedgerEntry entry, Map<String, AccountKind> kinds) {
       shape(where((kind) => kind == AccountKind.opening).length == 1);
       shape(where((kind) => kind.holdsMoney).length == 1);
 
-    case TransactionKind.loan || TransactionKind.repayment || TransactionKind.writeOff:
-      throw const LedgerException(LedgerFailure.notBuiltYet);
+    case TransactionKind.loan:
+      // Loan +amount, bank or cash −amount. Never spending.
+      shape(entries.length == 2);
+      final loan = where((kind) => kind == AccountKind.loan);
+      final from = where((kind) => kind == AccountKind.bank || kind == AccountKind.cash);
+      shape(loan.length == 1 && from.length == 1 && loan.single.value > 0);
+      methodFits(from.single);
+
+    case TransactionKind.repayment:
+      // Bank or cash +amount, one or more loans −their share. Never income.
+      final loans = where((kind) => kind == AccountKind.loan);
+      final into = where((kind) => kind == AccountKind.bank || kind == AccountKind.cash);
+      shape(into.length == 1 && loans.length == entries.length - 1);
+      shape(loans.every((posting) => posting.value < 0));
+      methodFits(into.single);
+
+    case TransactionKind.writeOff:
+      // Written off +amount, one or more loans −what was left. Never
+      // spending, and no money moved.
+      noMethod();
+      final loans = where((kind) => kind == AccountKind.loan);
+      final off = where((kind) => kind == AccountKind.writeOff);
+      shape(off.length == 1 && loans.length == entries.length - 1);
+      shape(loans.every((posting) => posting.value < 0));
   }
+}
+
+/// Shares a repayment of [paise] between [open] loans, oldest first: loan id
+/// → its share. The loan [first], when chosen, is paid before the others.
+Map<String, int> shareRepayment(int paise, List<({String id, int left})> open, {String? first}) {
+  final shares = <String, int>{};
+  var rest = paise;
+  for (final loan in [...open.where((loan) => loan.id == first), ...open.where((loan) => loan.id != first)]) {
+    if (rest == 0) break;
+    if (loan.left <= 0) continue;
+    final share = rest < loan.left ? rest : loan.left;
+    shares[loan.id] = share;
+    rest -= share;
+  }
+  if (rest > 0) throw const LedgerException(LedgerFailure.moreThanOwed);
+  return shares;
 }
 
 /// The amount of an expense: what went into its category.

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../../core/capture_inbox/capture_types.dart';
+import '../../../core/capture_inbox/repayment_matches.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_button.dart';
@@ -16,7 +18,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
-import 'lent_section.dart';
+import 'lending_card.dart';
 import 'pair_parts.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
@@ -25,10 +27,13 @@ import 'review_parts.dart';
 /// owner, 29 Nov 2026): filter chips by bank, then one section per bank.
 /// Nothing in it is saved until Looks Good.
 class ReviewInboxScreen extends ConsumerStatefulWidget {
-  const ReviewInboxScreen({required this.onReview, this.onAddAccount, this.bankCode, super.key});
+  const ReviewInboxScreen({required this.onReview, required this.onLend, this.onAddAccount, this.bankCode, super.key});
 
   /// Opens an item's Transaction details.
   final OpenReviewItem onReview;
+
+  /// Opens the lending sheet: Add to Lending, or Record as repayment.
+  final OpenLending onLend;
 
   /// Adds a bank or card when there is none to pick (S12 and S13).
   final AddAccountAction? onAddAccount;
@@ -60,7 +65,11 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       for (final a in [...banks, ...cards]) a.id: a,
     };
     final view = viewAsync.value;
-    final items = view?.items;
+    // Money from someone who owes money has its own card, so it is not in its
+    // bank's section too.
+    final matches = view == null ? const <RepaymentMatch>[] : ref.watch(repaymentMatchesProvider);
+    final matched = {for (final match in matches) match.item.id};
+    final items = view?.items.where((item) => !matched.contains(item.id)).toList();
     final groups = items == null ? const <BankGroup>[] : groupByBank(items);
     // A bank emptied by Looks Good falls back to all.
     final bank = groups.any((g) => g.code == _bank) ? _bank : null;
@@ -94,7 +103,7 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       ),
       const SizedBox(height: LoopdSpace.sm),
       Text(
-        'Nothing is saved until you press Looks Good.',
+        'Nothing is saved until you confirm it.',
         style: LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 18),
@@ -120,9 +129,26 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
         )
         ..add(const SizedBox(height: 18));
     }
+    // Money back? is first (L4), and like self transfers only with every bank
+    // shown, and never in By shop.
+    if (matches.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
+      for (final match in matches) {
+        children
+          ..add(
+            LendingCard.repayment(
+              key: ValueKey(match.item.id),
+              match: match,
+              account: accounts[match.item.accountId],
+              onLend: widget.onLend,
+              onReview: widget.onReview,
+            ),
+          )
+          ..add(const SizedBox(height: 18));
+      }
+    }
     // Self transfers come first, above the banks (owner, 30 Nov 2026), and
     // only with all of them shown. Never in By shop.
-    if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || view.items.isEmpty)) {
+    if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
       children
         ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts, onAddAccount: widget.onAddAccount))
         ..add(const SizedBox(height: 18));
@@ -190,9 +216,20 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       }
     }
 
-    // Last, because nothing about them waits for an answer (S14).
-    if (view != null && view.lent.isNotEmpty && bank == null && (!_byShop || view.items.isEmpty)) {
-      children.add(LentSection(items: view.lent, accounts: accounts));
+    // Last: they are never New, and wait only to be added to Lending (L4).
+    if (view != null && bank == null && (!_byShop || items!.isEmpty)) {
+      for (final item in view.lent) {
+        children
+          ..add(
+            LendingCard.lent(
+              key: ValueKey(item.id),
+              item: item,
+              account: accounts[item.accountId],
+              onLend: widget.onLend,
+            ),
+          )
+          ..add(const SizedBox(height: 18));
+      }
     }
 
     return Scaffold(
@@ -287,12 +324,19 @@ class _BankSection extends StatelessWidget {
             ],
             for (final item in items) ...[
               Divider(height: 1, thickness: 1, color: c.line),
-              InboxRow(
-                item: item,
-                account: accounts[item.accountId],
-                category: item.categoryId == null ? null : categoryLook(item.categoryId!, categories),
-                onReview: onReview,
-              ),
+              // Money sent to a person has its own card (L4), in its bank.
+              if (item.reasons.firstOrNull == LookReason.toPerson)
+                Padding(
+                  padding: const EdgeInsets.all(LoopdSpace.md),
+                  child: LendingCard.ask(item: item, account: accounts[item.accountId], onReview: onReview),
+                )
+              else
+                InboxRow(
+                  item: item,
+                  account: accounts[item.accountId],
+                  category: item.categoryId == null ? null : categoryLook(item.categoryId!, categories),
+                  onReview: onReview,
+                ),
             ],
             if (more > 0) ...[
               Divider(height: 1, thickness: 1, color: c.line),

@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-11-30. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is in progress**; see "Phase 3 progress" at the end.
+As of 2026-12-01. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is built and waiting for the owner's test**; see "Phase 4" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -75,7 +75,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 ## Open points awaiting the user
 
 1. Text tools in section 10 have no screen: commands in the capture line (default), or drop them.
-2. Lending without balances: a loan and a repayment still name an account or Cash. Decide in the Phase 4 design whether to keep that field.
+2. Decided on 1 Dec 2026: a loan and a repayment show the bank or Cash, only as a label. Loopd never tracks or works out a bank balance.
 3. Architecture choices still pending (listed in section 19 of the proposal): weekly backup conditions; an in-app test restore (new scope); exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
 4. How the personal build is installed (found in Phase 0B, 17 Nov 2026): Google Play Protect blocks installing it from a file (Files app, browser, messaging app) because it asks for SMS permissions. In India this is Google's anti-fraud rule for sideloaded apps. Installing from the Mac over USB (`adb`) works. Options: install and update over USB, or turn Play Protect scanning off while installing.
 
@@ -91,7 +91,9 @@ Parts 1 to 7 were merged by 21 Nov 2026 (PRs #29 to #38). Before Phase 2 closes,
 
 The fixes found while closing Phase 2 were merged as #42 and #43, and the owner approved Phase 2 on 28 Nov 2026.
 
-## Phase 3 progress (30 Nov 2026)
+## Phase 3: done (1 Dec 2026)
+
+The owner approved closing Phase 3 on 1 Dec 2026.
 
 **Merged**
 
@@ -106,18 +108,31 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
 | #51 | A card bill "paid via Kiwi" is never spending, for any bank, and matching messages about one bill show as one (ADR 0007) |
 | #52 | Who sent money in, or "From Unknown"; more card digits; shops after a code such as `RSP*`; APY left out |
 | #53 | The design for pasting or sharing a bank message |
+| #54 | Pasting or sharing a bank message |
+| #55 | Bank accounts with 3 digits, with an optional example SMS |
+| #56 | The name after "towards mandate for" is read (ADR 0007) |
+| #57 | ICICI's paid standing instructions are spending, and debits still to come are skipped (ADR 0007). Showing upcoming debits is Phase 10 |
 
-**Left in Phase 3, in this order**
+**How the last parts ended**
 
-1. **SMS formats**: built and merged (#51 and #52). **Waiting for the owner's test on the phone.** Every fixture uses made-up names, numbers and amounts.
+1. **SMS formats**: built and merged (#51, #52, #56 and #57). Every fixture uses made-up names, numbers and amounts, so a tool to export scrambled messages was not needed or built.
+   - The owner saw the mandate name on its real SMS (#56, in the 95% check), and tested both ICICI messages by pasting them (#57). For that ICICI payment, only the "successfully processed" SMS came, so it is not counted twice.
    - Money in shows the sender only where the SMS names them. Otherwise it shows "From Unknown" (owner).
    - Card digits in brackets, and written like `4xxx####`, are read. Missing digits are never filled in. A shop after a code such as `RSP*` is read.
    - APY is left out completely (owner).
    - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
-2. **Paste or share a bank message** into Loopd. **Built to the approved design (S15 to S17, and a row on screen 12); waiting for the owner's test on the phone (`feat/paste-message`).** See round 15 in `docs/mockups/README.md`.
-3. **Bank accounts with 3 digits** (owner, 1 Dec 2026), before the 95% check. The screens (A13, A14, and changes to 4b and A5) are approved. **Built, waiting for the owner's test on the phone (`feat/short-account-digits`).** See ADR 0007 and round 16 in `docs/mockups/README.md`.
-4. **The 95% check** on the owner's real inbox, on their phone, sharing only totals. The messages the owner sent are a sample and can't prove it. A tool to export scrambled messages is not needed for the formats already sent; the check itself still has to be designed.
-5. **The owner's approval** to close Phase 3. Lending (Phase 4) is next.
+2. **Paste or share a bank message** into Loopd: built and merged (#53 and #54). The owner has not reported each test step, and sharing from a real app is Not Yet Verified. See round 15 in `docs/mockups/README.md`.
+3. **Bank accounts with 3 digits** (owner, 1 Dec 2026): built and merged (#55). **The owner tested it on the phone and said all the steps work (1 Dec 2026).** See ADR 0007 and round 16 in `docs/mockups/README.md`.
+4. **The 95% check: done, and the target is reached (1 Dec 2026).** The owner checked 161 transaction messages from 1 to 30 November on their phone, and shared only totals. First run: 156 complete, 2 wrong, 3 missed, 2 extra, 1 risky (96.8%). After the fix in #56: 157 complete, 1 wrong, 3 missed, 2 extra, 0 risky (97.5%). It used the same messages, so it is not a fresh test. Both scores are from before #57, and scores are never rounded up. The check was a temporary tool, never committed and now removed.
+5. **The owner's approval** to close Phase 3: given on 1 Dec 2026.
+
+**Not Yet Verified**
+
+- New real SMS in the Kiwi, sender name, card digit, `RSP*` and APY formats, and their notifications.
+- The ICICI paid standing instruction and account debits, arriving as real SMS.
+- Sharing from a real app, including while Loopd is locked.
+- Every notification button with real SMS, the lock screen with sensitive content hidden, the lock screen explanation (N6) on a new install, a real refund SMS, and the integration test.
+- Everything on iOS.
 
 **Not decided by the owner**
 
@@ -129,5 +144,24 @@ The fixes found while closing Phase 2 were merged as #42 and #43, and the owner 
 
 - Items already in the inbox or Money keep their old reading after a parser fix, so wrong entries are removed by hand.
 - HiOS can make notifications late.
-- The tab bar is 16 px too wide on a 320 px screen with 1.5x text.
+- The tab bar is 16 px too wide on a 320 px screen with 1.5x text, and the Add account card preview is 17 px too wide.
 - Why a refund was announced together with a later payment on 30 Nov 2026 is likely, but not proven (ADR 0007).
+
+## Phase 4: built (1 Dec 2026), waiting for the owner's test
+
+The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.md`), with L4 redesigned. They asked for simple code, and for one final pull request with the Phase 3 closing documents, the design and all the code, instead of one for each part.
+
+- **The bank is only a label** (owner). Each loan shows which bank the money went from, and each repayment which bank got it, or Cash. The only amount worked out is what each person still owes. Lending never changes spending totals.
+- **Built:** the loan rules and saved data (schema v14, ADR 0006); the Lending segment, a person's page, the lend and received sheet, write-off and the statement; the Review Inbox cards (ADR 0007); Today's card; and Lent on the + sheet.
+- **Contacts and sharing:** Android's contact picker gives only the name of the contact picked, with no contacts permission. The statement opens Android's share screen, has no bank details or notes, and Loopd sends nothing itself.
+
+**Not Yet Verified**
+
+- Everything on the phone: the owner has not tested it yet. This includes the contact picker and the share screen on HiOS, and the upgrade of their own data to schema v14.
+- Money back? and Lent or expense? with real SMS, and Review from their notifications.
+- Everything on iOS. The contact picker and sharing a statement are Coming Soon there.
+
+**Known problems**
+
+- With 1.3x text, the Expenses tab's Spent from cards are 8 px too short. This was there before Lending and is not changed.
+- A person can't be renamed, and a loan or repayment can't move to another person: delete it and add it again.

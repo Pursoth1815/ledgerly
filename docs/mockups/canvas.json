@@ -631,20 +631,22 @@
       "is_interactive": true
     },
     "Lending.dc.html": {
-      "h": 1380,
+      "h": 1090,
       "radius": 28,
       "title": "5 · Lending: person page",
       "w": 390,
-      "x": 2350,
-      "y": 11782
+      "x": 470,
+      "y": 14682,
+      "is_interactive": true
     },
     "LendingLight.dc.html": {
-      "h": 1380,
+      "h": 1090,
       "radius": 28,
       "title": "5 · Lending: person page (light)",
       "w": 390,
-      "x": 6110,
-      "y": 11782
+      "x": 4230,
+      "y": 14682,
+      "is_interactive": true
     },
     "AddExpense.dc.html": {
       "h": 1300,
@@ -653,7 +655,7 @@
       "title": "3 · Add expense, UPI",
       "w": 390,
       "x": 0,
-      "y": 14682
+      "y": 16362
     },
     "AddExpenseLight.dc.html": {
       "h": 1300,
@@ -662,7 +664,7 @@
       "title": "3 · Add expense, UPI (light)",
       "w": 390,
       "x": 3760,
-      "y": 14682
+      "y": 16362
     },
     "AddExpenseCard.dc.html": {
       "h": 1300,
@@ -671,7 +673,7 @@
       "title": "3b · Add expense, Credit Card",
       "w": 390,
       "x": 470,
-      "y": 14682
+      "y": 16362
     },
     "AddExpenseCardLight.dc.html": {
       "h": 1300,
@@ -680,7 +682,7 @@
       "title": "3b · Add expense, Credit Card (light)",
       "w": 390,
       "x": 4230,
-      "y": 14682
+      "y": 16362
     },
     "AddExpenseCash.dc.html": {
       "h": 1300,
@@ -689,7 +691,7 @@
       "title": "3c · Add expense, Cash",
       "w": 390,
       "x": 940,
-      "y": 14682
+      "y": 16362
     },
     "AddExpenseCashLight.dc.html": {
       "h": 1300,
@@ -698,7 +700,7 @@
       "title": "3c · Add expense, Cash (light)",
       "w": 390,
       "x": 4700,
-      "y": 14682
+      "y": 16362
     },
     "ExpenseEditRefund.dc.html": {
       "h": 1480,
@@ -707,7 +709,7 @@
       "title": "A9 · Edit expense, with Add refund",
       "w": 390,
       "x": 1410,
-      "y": 14682
+      "y": 16362
     },
     "ExpenseEditRefundLight.dc.html": {
       "h": 1480,
@@ -716,7 +718,7 @@
       "title": "A9 · Edit expense, with Add refund (light)",
       "w": 390,
       "x": 5170,
-      "y": 14682
+      "y": 16362
     },
     "EntryRefund.dc.html": {
       "h": 844,
@@ -725,7 +727,7 @@
       "w": 390,
       "title": "A10 · Add refund",
       "x": 1880,
-      "y": 14682
+      "y": 16362
     },
     "EntryRefundLight.dc.html": {
       "h": 844,
@@ -734,7 +736,7 @@
       "w": 390,
       "title": "A10 · Add refund (light)",
       "x": 5640,
-      "y": 14682
+      "y": 16362
     },
     "EntryRefundEdit.dc.html": {
       "h": 844,
@@ -743,7 +745,7 @@
       "w": 390,
       "title": "A11 · Edit refund",
       "x": 2350,
-      "y": 14682
+      "y": 16362
     },
     "EntryRefundEditLight.dc.html": {
       "h": 844,
@@ -752,7 +754,7 @@
       "w": 390,
       "title": "A11 · Edit refund (light)",
       "x": 6110,
-      "y": 14682
+      "y": 16362
     },
     "DeleteRefunded.dc.html": {
       "h": 844,
@@ -761,7 +763,7 @@
       "w": 390,
       "title": "A12 · Delete an expense with refunds",
       "x": 2820,
-      "y": 14682
+      "y": 16362
     },
     "DeleteRefundedLight.dc.html": {
       "h": 844,
@@ -770,7 +772,7 @@
       "w": 390,
       "title": "A12 · Delete an expense with refunds (light)",
       "x": 6580,
-      "y": 14682
+      "y": 16362
     },
     "Wallet.dc.html": {
       "h": 880,
@@ -779,7 +781,7 @@
       "w": 390,
       "title": "A1 · Accounts and cards (wallet)",
       "x": 0,
-      "y": 16762
+      "y": 18442
     },
     "WalletLight.dc.html": {
       "h": 880,
@@ -788,7 +790,7 @@
       "w": 390,
       "title": "A1 · Accounts and cards (wallet) (light)",
       "x": 3760,
-      "y": 16762
+      "y": 18442
     },
     "WalletCard.dc.html": {
       "h": 880,
@@ -797,7 +799,7 @@
       "w": 390,
       "title": "A2 · A credit card opened",
       "x": 470,
-      "y": 16762
+      "y": 18442
     },
     "WalletCardLight.dc.html": {
       "h": 880,
@@ -806,7 +808,7 @@
       "w": 390,
       "title": "A2 · A credit card opened (light)",
       "x": 4230,
-      "y": 16762
+      "y": 18442
     },
     "WalletBank.dc.html": {
       "h": 880,
@@ -815,7 +817,7 @@
       "w": 390,
       "title": "A3 · A bank account opened",
       "x": 940,
-      "y": 16762
+      "y": 18442
     },
     "WalletBankLight.dc.html": {
       "h": 880,
@@ -824,7 +826,7 @@
       "w": 390,
       "title": "A3 · A bank account opened (light)",
       "x": 4700,
-      "y": 16762
+      "y": 18442
     },
     "WalletCash.dc.html": {
       "h": 880,
@@ -833,7 +835,7 @@
       "w": 390,
       "title": "A4 · Cash opened",
       "x": 1410,
-      "y": 16762
+      "y": 18442
     },
     "WalletCashLight.dc.html": {
       "h": 880,
@@ -842,7 +844,7 @@
       "w": 390,
       "title": "A4 · Cash opened (light)",
       "x": 5170,
-      "y": 16762
+      "y": 18442
     },
     "AddAccount.dc.html": {
       "h": 980,
@@ -851,7 +853,7 @@
       "title": "4b · Add bank account, searching \"hd\"",
       "w": 390,
       "x": 0,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountLight.dc.html": {
       "h": 980,
@@ -860,7 +862,7 @@
       "title": "4b · Add bank account, searching \"hd\" (light)",
       "w": 390,
       "x": 3760,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountCard.dc.html": {
       "h": 980,
@@ -869,7 +871,7 @@
       "title": "4c · Add credit card, bank chosen",
       "w": 390,
       "x": 470,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountCardLight.dc.html": {
       "h": 980,
@@ -878,7 +880,7 @@
       "title": "4c · Add credit card, bank chosen (light)",
       "w": 390,
       "x": 4230,
-      "y": 18242
+      "y": 19922
     },
     "AccountDetails.dc.html": {
       "h": 844,
@@ -887,7 +889,7 @@
       "title": "A5 · Account details",
       "w": 390,
       "x": 940,
-      "y": 18242
+      "y": 19922
     },
     "AccountDetailsLight.dc.html": {
       "h": 844,
@@ -896,7 +898,7 @@
       "title": "A5 · Account details (light)",
       "w": 390,
       "x": 4700,
-      "y": 18242
+      "y": 19922
     },
     "AccountDetailsCard.dc.html": {
       "h": 844,
@@ -905,7 +907,7 @@
       "title": "A6 · Card details",
       "w": 390,
       "x": 1410,
-      "y": 18242
+      "y": 19922
     },
     "AccountDetailsCardLight.dc.html": {
       "h": 844,
@@ -914,7 +916,7 @@
       "title": "A6 · Card details (light)",
       "w": 390,
       "x": 5170,
-      "y": 18242
+      "y": 19922
     },
     "BillDueDay.dc.html": {
       "h": 844,
@@ -923,7 +925,7 @@
       "title": "A7 · Bill due date",
       "w": 390,
       "x": 1880,
-      "y": 18242
+      "y": 19922
     },
     "BillDueDayLight.dc.html": {
       "h": 844,
@@ -932,7 +934,7 @@
       "title": "A7 · Bill due date (light)",
       "w": 390,
       "x": 5640,
-      "y": 18242
+      "y": 19922
     },
     "CardBillReminder.dc.html": {
       "h": 420,
@@ -941,7 +943,7 @@
       "title": "A8 · Card bill reminder (Phase 5)",
       "w": 390,
       "x": 2350,
-      "y": 18242
+      "y": 19922
     },
     "CardBillReminderLight.dc.html": {
       "h": 420,
@@ -950,7 +952,7 @@
       "title": "A8 · Card bill reminder (Phase 5) (light)",
       "w": 390,
       "x": 6110,
-      "y": 18242
+      "y": 19922
     },
     "Travel.dc.html": {
       "h": 1180,
@@ -959,7 +961,7 @@
       "title": "6 · Travel list",
       "w": 390,
       "x": 0,
-      "y": 19822
+      "y": 21502
     },
     "TravelLight.dc.html": {
       "h": 1180,
@@ -968,7 +970,7 @@
       "title": "6 · Travel list (light)",
       "w": 390,
       "x": 3760,
-      "y": 19822
+      "y": 21502
     },
     "Ticket.dc.html": {
       "h": 1400,
@@ -976,7 +978,7 @@
       "title": "6b · Ticket details, train",
       "w": 390,
       "x": 470,
-      "y": 19822
+      "y": 21502
     },
     "TicketLight.dc.html": {
       "h": 1400,
@@ -984,7 +986,7 @@
       "title": "6b · Ticket details, train (light)",
       "w": 390,
       "x": 4230,
-      "y": 19822
+      "y": 21502
     },
     "TicketBus.dc.html": {
       "h": 1400,
@@ -992,7 +994,7 @@
       "title": "6c · Ticket details, bus",
       "w": 390,
       "x": 940,
-      "y": 19822
+      "y": 21502
     },
     "TicketBusLight.dc.html": {
       "h": 1400,
@@ -1000,7 +1002,7 @@
       "title": "6c · Ticket details, bus (light)",
       "w": 390,
       "x": 4700,
-      "y": 19822
+      "y": 21502
     },
     "LockScreen.dc.html": {
       "h": 844,
@@ -1008,7 +1010,7 @@
       "title": "7 · Lock screen, 15 min before",
       "w": 390,
       "x": 1410,
-      "y": 19822
+      "y": 21502
     },
     "LockScreenLight.dc.html": {
       "h": 844,
@@ -1016,7 +1018,7 @@
       "title": "7 · Lock screen, 15 min before (light)",
       "w": 390,
       "x": 5170,
-      "y": 19822
+      "y": 21502
     },
     "Notes.dc.html": {
       "h": 980,
@@ -1025,7 +1027,7 @@
       "title": "8 · Planner: Notes (one note tapped)",
       "w": 390,
       "x": 0,
-      "y": 21822
+      "y": 23502
     },
     "NotesLight.dc.html": {
       "h": 980,
@@ -1034,7 +1036,7 @@
       "title": "8 · Planner: Notes (one note tapped) (light)",
       "w": 390,
       "x": 3760,
-      "y": 21822
+      "y": 23502
     },
     "AddNote.dc.html": {
       "h": 844,
@@ -1043,7 +1045,7 @@
       "title": "8b · Add note sheet",
       "w": 390,
       "x": 470,
-      "y": 21822
+      "y": 23502
     },
     "AddNoteLight.dc.html": {
       "h": 844,
@@ -1052,7 +1054,7 @@
       "title": "8b · Add note sheet (light)",
       "w": 390,
       "x": 4230,
-      "y": 21822
+      "y": 23502
     },
     "Tasks.dc.html": {
       "h": 960,
@@ -1061,7 +1063,7 @@
       "title": "9 · Planner: Tasks, Today",
       "w": 390,
       "x": 940,
-      "y": 21822
+      "y": 23502
     },
     "TasksLight.dc.html": {
       "h": 960,
@@ -1070,7 +1072,7 @@
       "title": "9 · Planner: Tasks, Today (light)",
       "w": 390,
       "x": 4700,
-      "y": 21822
+      "y": 23502
     },
     "TasksUpcoming.dc.html": {
       "h": 960,
@@ -1079,7 +1081,7 @@
       "title": "9b · Planner: Tasks, Upcoming",
       "w": 390,
       "x": 1410,
-      "y": 21822
+      "y": 23502
     },
     "TasksUpcomingLight.dc.html": {
       "h": 960,
@@ -1088,7 +1090,7 @@
       "title": "9b · Planner: Tasks, Upcoming (light)",
       "w": 390,
       "x": 5170,
-      "y": 21822
+      "y": 23502
     },
     "AddTask.dc.html": {
       "h": 844,
@@ -1097,7 +1099,7 @@
       "title": "9c · Add task sheet",
       "w": 390,
       "x": 1880,
-      "y": 21822
+      "y": 23502
     },
     "AddTaskLight.dc.html": {
       "h": 844,
@@ -1106,7 +1108,7 @@
       "title": "9c · Add task sheet (light)",
       "w": 390,
       "x": 5640,
-      "y": 21822
+      "y": 23502
     },
     "TaskReminders.dc.html": {
       "h": 1270,
@@ -1114,7 +1116,7 @@
       "title": "10g · Task reminders",
       "w": 390,
       "x": 2350,
-      "y": 21822,
+      "y": 23502,
       "is_interactive": true
     },
     "TaskRemindersLight.dc.html": {
@@ -1123,7 +1125,7 @@
       "title": "10g · Task reminders (light)",
       "w": 390,
       "x": 6110,
-      "y": 21822,
+      "y": 23502,
       "is_interactive": true
     },
     "More.dc.html": {
@@ -1132,7 +1134,7 @@
       "title": "10 · More (last tab)",
       "w": 390,
       "x": 0,
-      "y": 23692
+      "y": 25372
     },
     "MoreLight.dc.html": {
       "h": 1410,
@@ -1140,7 +1142,7 @@
       "title": "10 · More (last tab) (light)",
       "w": 390,
       "x": 3760,
-      "y": 23692
+      "y": 25372
     },
     "Vault.dc.html": {
       "h": 1110,
@@ -1148,7 +1150,7 @@
       "title": "10b · Document Vault (inside More)",
       "w": 390,
       "x": 470,
-      "y": 23692
+      "y": 25372
     },
     "VaultLight.dc.html": {
       "h": 1110,
@@ -1156,7 +1158,7 @@
       "title": "10b · Document Vault (inside More) (light)",
       "w": 390,
       "x": 4230,
-      "y": 23692
+      "y": 25372
     },
     "VaultCategoryNew.dc.html": {
       "h": 980,
@@ -1164,7 +1166,7 @@
       "title": "10e · New Vault category",
       "w": 390,
       "x": 940,
-      "y": 23692,
+      "y": 25372,
       "is_interactive": true
     },
     "VaultCategoryNewLight.dc.html": {
@@ -1173,7 +1175,7 @@
       "title": "10e · New Vault category (light)",
       "w": 390,
       "x": 4700,
-      "y": 23692,
+      "y": 25372,
       "is_interactive": true
     },
     "Wellbeing.dc.html": {
@@ -1182,7 +1184,7 @@
       "title": "11 · Digital Wellbeing",
       "w": 390,
       "x": 1410,
-      "y": 23692
+      "y": 25372
     },
     "WellbeingLight.dc.html": {
       "h": 1240,
@@ -1190,7 +1192,7 @@
       "title": "11 · Digital Wellbeing (light)",
       "w": 390,
       "x": 5170,
-      "y": 23692
+      "y": 25372
     },
     "ExportLogs.dc.html": {
       "h": 1120,
@@ -1198,7 +1200,7 @@
       "title": "10h · Export logs",
       "w": 390,
       "x": 1880,
-      "y": 23692,
+      "y": 25372,
       "is_interactive": true
     },
     "ExportLogsLight.dc.html": {
@@ -1207,7 +1209,7 @@
       "title": "10h · Export logs (light)",
       "w": 390,
       "x": 5640,
-      "y": 23692,
+      "y": 25372,
       "is_interactive": true
     },
     "SettingsPage.dc.html": {
@@ -1216,7 +1218,7 @@
       "title": "10f · Backup & restore",
       "w": 390,
       "x": 0,
-      "y": 25702,
+      "y": 27382,
       "is_interactive": true
     },
     "SettingsPageLight.dc.html": {
@@ -1225,7 +1227,7 @@
       "title": "10f · Backup & restore (light)",
       "w": 390,
       "x": 3760,
-      "y": 25702,
+      "y": 27382,
       "is_interactive": true
     },
     "BackupSheet.dc.html": {
@@ -1235,7 +1237,7 @@
       "title": "10i · Set up backup",
       "w": 390,
       "x": 470,
-      "y": 25702
+      "y": 27382
     },
     "BackupSheetLight.dc.html": {
       "h": 1000,
@@ -1244,7 +1246,7 @@
       "title": "10i · Set up backup (light)",
       "w": 390,
       "x": 4230,
-      "y": 25702
+      "y": 27382
     },
     "BackupRestore.dc.html": {
       "h": 1000,
@@ -1253,7 +1255,7 @@
       "title": "10j · Restore from a backup",
       "w": 390,
       "x": 940,
-      "y": 25702
+      "y": 27382
     },
     "BackupRestoreLight.dc.html": {
       "h": 1000,
@@ -1262,7 +1264,7 @@
       "title": "10j · Restore from a backup (light)",
       "w": 390,
       "x": 4700,
-      "y": 25702
+      "y": 27382
     },
     "BackupChange.dc.html": {
       "h": 1000,
@@ -1271,7 +1273,7 @@
       "title": "10k · Change passphrase",
       "w": 390,
       "x": 1410,
-      "y": 25702
+      "y": 27382
     },
     "BackupChangeLight.dc.html": {
       "h": 1000,
@@ -1280,7 +1282,7 @@
       "title": "10k · Change passphrase (light)",
       "w": 390,
       "x": 5170,
-      "y": 25702
+      "y": 27382
     },
     "BackupForgot.dc.html": {
       "h": 1000,
@@ -1289,7 +1291,7 @@
       "title": "10l · Forgot passphrase",
       "w": 390,
       "x": 1880,
-      "y": 25702
+      "y": 27382
     },
     "BackupForgotLight.dc.html": {
       "h": 1000,
@@ -1298,7 +1300,7 @@
       "title": "10l · Forgot passphrase (light)",
       "w": 390,
       "x": 5640,
-      "y": 25702
+      "y": 27382
     },
     "PasteSms.dc.html": {
       "h": 844,
@@ -1361,7 +1363,7 @@
       "title": "A13 · Add bank account, 3 digits: example SMS found",
       "w": 390,
       "x": 2820,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountExampleLight.dc.html": {
       "h": 980,
@@ -1370,7 +1372,7 @@
       "title": "A13 · Add bank account, 3 digits: example SMS found (light)",
       "w": 390,
       "x": 6580,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountPaste.dc.html": {
       "h": 980,
@@ -1379,7 +1381,7 @@
       "title": "A14 · Add bank account, 3 digits: paste an example SMS",
       "w": 390,
       "x": 3290,
-      "y": 18242
+      "y": 19922
     },
     "AddAccountPasteLight.dc.html": {
       "h": 980,
@@ -1388,7 +1390,133 @@
       "title": "A14 · Add bank account, 3 digits: paste an example SMS (light)",
       "w": 390,
       "x": 7050,
-      "y": 18242
+      "y": 19922
+    },
+    "MoneyLending.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L1 · Money tab: Lending",
+      "x": 0,
+      "y": 14682
+    },
+    "MoneyLendingLight.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L1 · Money tab: Lending (light)",
+      "x": 3760,
+      "y": 14682
+    },
+    "LendSheet.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L2 · Lend money",
+      "x": 940,
+      "y": 14682
+    },
+    "LendSheetLight.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L2 · Lend money (light)",
+      "x": 4700,
+      "y": 14682
+    },
+    "LendSheetReceived.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L3 · Mark received, from an SMS",
+      "x": 1410,
+      "y": 14682
+    },
+    "LendSheetReceivedLight.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L3 · Mark received, from an SMS (light)",
+      "x": 5170,
+      "y": 14682
+    },
+    "LendReview.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L4 · Review Inbox: lending",
+      "x": 1880,
+      "y": 14682
+    },
+    "LendReviewLight.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L4 · Review Inbox: lending (light)",
+      "x": 5640,
+      "y": 14682
+    },
+    "LendReviewAsk.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L5 · Lent or expense?",
+      "x": 2350,
+      "y": 14682
+    },
+    "LendReviewAskLight.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L5 · Lent or expense? (light)",
+      "x": 6110,
+      "y": 14682
+    },
+    "LendSheetSms.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L6 · Add to Lending, from an SMS",
+      "x": 2820,
+      "y": 14682
+    },
+    "LendSheetSmsLight.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L6 · Add to Lending, from an SMS (light)",
+      "x": 6580,
+      "y": 14682
+    },
+    "LendWriteOff.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L7 · Write off what is left",
+      "x": 3290,
+      "y": 14682
+    },
+    "LendWriteOffLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "L7 · Write off what is left (light)",
+      "x": 7050,
+      "y": 14682
     }
   },
   "createdOnFiles": {
@@ -1515,7 +1643,7 @@
     "group07Dark": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "7 · Money: Expenses and Lending",
+      "text": "7 · Money: Expenses",
       "w": 240,
       "x": 0,
       "y": 11502
@@ -1523,7 +1651,7 @@
     "group07Light": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "7 · Money: Expenses and Lending",
+      "text": "7 · Money: Expenses",
       "w": 240,
       "x": 3760,
       "y": 11502
@@ -1534,7 +1662,7 @@
       "text": "8 · Add and edit expenses",
       "w": 240,
       "x": 0,
-      "y": 14402
+      "y": 16082
     },
     "group08Light": {
       "kind": "title1",
@@ -1542,7 +1670,7 @@
       "text": "8 · Add and edit expenses",
       "w": 240,
       "x": 3760,
-      "y": 14402
+      "y": 16082
     },
     "group09Dark": {
       "kind": "title1",
@@ -1550,7 +1678,7 @@
       "text": "9 · Accounts and cards: the wallet",
       "w": 240,
       "x": 0,
-      "y": 16482
+      "y": 18162
     },
     "group09Light": {
       "kind": "title1",
@@ -1558,7 +1686,7 @@
       "text": "9 · Accounts and cards: the wallet",
       "w": 240,
       "x": 3760,
-      "y": 16482
+      "y": 18162
     },
     "group10Dark": {
       "kind": "title1",
@@ -1566,7 +1694,7 @@
       "text": "10 · Accounts and cards: add and edit",
       "w": 240,
       "x": 0,
-      "y": 17962
+      "y": 19642
     },
     "group10Light": {
       "kind": "title1",
@@ -1574,7 +1702,7 @@
       "text": "10 · Accounts and cards: add and edit",
       "w": 240,
       "x": 3760,
-      "y": 17962
+      "y": 19642
     },
     "group11Dark": {
       "kind": "title1",
@@ -1582,7 +1710,7 @@
       "text": "11 · Travel",
       "w": 240,
       "x": 0,
-      "y": 19542
+      "y": 21222
     },
     "group11Light": {
       "kind": "title1",
@@ -1590,7 +1718,7 @@
       "text": "11 · Travel",
       "w": 240,
       "x": 3760,
-      "y": 19542
+      "y": 21222
     },
     "group12Dark": {
       "kind": "title1",
@@ -1598,7 +1726,7 @@
       "text": "12 · Planner: Notes and Tasks",
       "w": 240,
       "x": 0,
-      "y": 21542
+      "y": 23222
     },
     "group12Light": {
       "kind": "title1",
@@ -1606,7 +1734,7 @@
       "text": "12 · Planner: Notes and Tasks",
       "w": 240,
       "x": 3760,
-      "y": 21542
+      "y": 23222
     },
     "group13Dark": {
       "kind": "title1",
@@ -1614,7 +1742,7 @@
       "text": "13 · More: Vault, Screen time and logs",
       "w": 240,
       "x": 0,
-      "y": 23412
+      "y": 25092
     },
     "group13Light": {
       "kind": "title1",
@@ -1622,7 +1750,7 @@
       "text": "13 · More: Vault, Screen time and logs",
       "w": 240,
       "x": 3760,
-      "y": 23412
+      "y": 25092
     },
     "group14Dark": {
       "kind": "title1",
@@ -1630,7 +1758,7 @@
       "text": "14 · Backup",
       "w": 240,
       "x": 0,
-      "y": 25422
+      "y": 27102
     },
     "group14Light": {
       "kind": "title1",
@@ -1638,7 +1766,23 @@
       "text": "14 · Backup",
       "w": 240,
       "x": 3760,
-      "y": 25422
+      "y": 27102
+    },
+    "group07bDark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "7b · Lending",
+      "w": 250,
+      "x": 0,
+      "y": 14402
+    },
+    "group07bLight": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "7b · Lending",
+      "w": 250,
+      "x": 3760,
+      "y": 14402
     }
   },
   "order": [
@@ -1797,7 +1941,21 @@
     "BackupChange.dc.html",
     "BackupChangeLight.dc.html",
     "BackupForgot.dc.html",
-    "BackupForgotLight.dc.html"
+    "BackupForgotLight.dc.html",
+    "MoneyLending.dc.html",
+    "MoneyLendingLight.dc.html",
+    "LendSheet.dc.html",
+    "LendSheetLight.dc.html",
+    "LendSheetReceived.dc.html",
+    "LendSheetReceivedLight.dc.html",
+    "LendReview.dc.html",
+    "LendReviewLight.dc.html",
+    "LendReviewAsk.dc.html",
+    "LendReviewAskLight.dc.html",
+    "LendSheetSms.dc.html",
+    "LendSheetSmsLight.dc.html",
+    "LendWriteOff.dc.html",
+    "LendWriteOffLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

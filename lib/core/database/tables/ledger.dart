@@ -6,7 +6,6 @@ import 'package:drift/drift.dart';
 
 // The double-entry ledger (ADR 0006, proposal section 13), owned by
 // `core/ledger`. Amounts are whole paise. Times are UTC milliseconds.
-// Loans (Phase 4) and transaction sources (Phase 3) arrive with their phases.
 
 /// Every place money can be: bank accounts, cards, Cash in hand, and the
 /// bookkeeping accounts behind categories, income, adjustments and openings.
@@ -116,6 +115,8 @@ class LedgerTransactions extends Table {
 
   /// The local calendar day, YYYY-MM-DD, for totals by day.
   TextColumn get localDate => text()();
+
+  /// The shop or person. For a loan: what it was for.
   TextColumn get merchant => text().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get refundOf => text().nullable().references(LedgerTransactions, #id)();
@@ -126,6 +127,33 @@ class LedgerTransactions extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Someone money was lent to (proposal section 6). Only a name is kept.
+@DataClassName('Person')
+class People extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Who each loan account belongs to. The amount, the day, and what it was
+/// for are in its transaction, so Undo covers them all.
+class Loans extends Table {
+  TextColumn get accountId => text().references(Accounts, #id)();
+  TextColumn get personId => text().references(People, #id)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {accountId};
 
   @override
   bool get isStrict => true;

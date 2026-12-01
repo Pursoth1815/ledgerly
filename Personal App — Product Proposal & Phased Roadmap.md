@@ -196,7 +196,7 @@ The last four digits are how an SMS is tied to the right account or card. There 
 
 The nickname, bank and last four digits can all be changed later in Details (screens A5 and A6, owner, 24 November 2026). The Bank row opens the same searchable list as the Add sheet. Digits already used by another account of the same kind are blocked, and so is the same ending at the same bank, such as 742 and 7742. A bank account and a card may share digits. Past expenses stay on the account and show the new details.
 
-**Bank accounts with 3 digits** (owner, 1 December 2026; built, and waiting for your test on the phone). Some banks show only 3 account digits in their SMS. A bank account can then be saved with its last 3 or 4 digits, and SMS are matched by their endings at the same bank. Loopd never fills in a missing digit, and doesn't choose if no account fits or more than one does. Credit cards still need four. With 3 digits, Add can check an example SMS, found on the phone or pasted. This is optional, and the example isn't saved. The rules are in round 16 of `docs/mockups/README.md` (screens A13 and A14).
+**Bank accounts with 3 digits** (owner, 1 December 2026; built and merged, and it worked in your test on the phone). Some banks show only 3 account digits in their SMS. A bank account can then be saved with its last 3 or 4 digits, and SMS are matched by their endings at the same bank. Loopd never fills in a missing digit, and doesn't choose if no account fits or more than one does. Credit cards still need four. With 3 digits, Add can check an example SMS, found on the phone or pasted. This is optional, and the example isn't saved. The rules are in round 16 of `docs/mockups/README.md` (screens A13 and A14).
 
 A card used by family members still counts fully in your spending. There is no shared-card state.
 
@@ -294,13 +294,13 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | --- | --- | --- |
 | Personal build installed from an APK | SMS permissions work. On Android 15 and later, a sideloaded app must be given "Allow restricted settings" once ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)) | This is the build you use daily. A one-time setup screen guides the step |
 | Google Play | SMS permissions are restricted. "SMS-based money management" is a listed exception, reviewed case by case ([policy](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)) | Approval is not assumed. A Play release is in TO-DO.md |
-| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built in Phase 3 (30 November 2026), waiting for your test on the phone. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
+| Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built and merged in Phase 3 (30 November 2026, #54). Sharing from a real app is Not Yet Verified. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
 | Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used |
 | Android's SMS verification APIs | Built for one-time codes, not for reading transaction messages | Not used |
 | iOS | No SMS inbox access for any app | Manual entry and paste or share only. No automatic detection is promised |
 | Paid parsing services | Not needed | The parser is your own Dart code, tested against your own messages with digits scrambled |
 
-Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card.
+Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card. **Reached on 1 December 2026:** you checked 161 transaction messages from 1 to 30 November on your phone. The first run scored 96.8%, with 1 risky card. After the fix in #56 it scored 97.5%, with none. The second score uses the same messages, so it is not a fresh test. Both are from before #57. Scores are never rounded up. A risky card is wrong or extra, but could still be saved with one tap. The check was a temporary tool. It was never committed, and it has been removed.
 
 ## 6. Money lent and repayments
 
@@ -309,12 +309,12 @@ The Lending segment answers two questions at a glance: who owes you, and how muc
 | Feature | Detail |
 | --- | --- |
 | People list | Each person with the amount still out and a bar showing how much came back, largest balance first |
-| Recording a loan | Person, amount, date, purpose, notes, and the bank account or Cash it was paid from. A UPI payment to a person can become a loan from its card in the Review Inbox |
+| Recording a loan | Person, amount, date, purpose, notes, and the bank account or Cash it was paid from. That is only a label: Loopd never tracks or works out a bank balance (owner, 1 December 2026). A UPI payment to a person can become a loan from its card in the Review Inbox |
 | Several loans per person | Each loan keeps its own balance; a repayment settles the oldest loan first unless you choose another |
-| Repayments | Any amount, any time, in full or in part, into a bank account or Cash |
-| Person page | The amount owed, the last repayment, open loans with progress bars, and a history with a running balance |
+| Repayments | Any amount up to what is owed, any time after the loan, into a bank account or Cash (only a label) |
+| Person page | The amount owed, the last repayment, open loans with progress bars, and a history with the bank on each entry and what was still owed after it |
 | Mark received | One tap from the list or the person page |
-| History | Every loan, repayment and note for a person, in date order. Corrections show as visible adjustments |
+| History | Every loan, repayment and note for a person, in date order. Tap an entry to change or delete it; a changed one says Edited |
 | Statement | A plain-text summary you can share when someone asks what they owe. Nothing is ever sent to the other person by the app |
 | Suggested repayment | A bank credit SMS from a borrower is offered as a repayment, on Today and on its card |
 | Write off | Closes a balance without recording a false repayment |
@@ -702,7 +702,9 @@ transaction_sources    draft_id (primary key), transaction_id, role, linked_at  
 balance_checkpoints    id, account_id, as_of, actual_paise, source, note, created_at, deleted_at
 transaction_revisions  id, transaction_id, revision, action, snapshot_json, reason,
                        operation_id, changed_at
-loans                  account_id → accounts, person_id, purpose                    (lending)
+people                 id, name, created_at                                         (lending)
+loans                  account_id → accounts, person_id → people                    (lending; what it was
+                       for is in its transaction)
 ```
 
 **The sign convention.** Every posting says how much moved into (+) or out of (−) one account, and the postings of a transaction always sum to zero. A bank account, Cash or a loan has a positive balance when you have money or are owed money. A credit card has a negative balance for the amount you owe and a positive one for a credit on the card. A category's positive balance is spending, and an income account's negative balance is income.
@@ -1043,11 +1045,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything, including restore onto a clean install |
 | Needs an iPhone | File picker, biometric lock and cover screen. Not Yet Verified |
 
-### Phase 3: SMS capture and Review Inbox (10 days), in progress
+### Phase 3: SMS capture and Review Inbox (10 days), done
 
 | Item | Detail |
 | --- | --- |
-| Status | **In progress on 30 November 2026.** Merged: SMS setup, import and Review Inbox (#44); self transfers, card bills, Lent, your name and logo (#45); payment notifications and their fixes (#48, #49). Left: SMS format fixes, paste or share, and the 95% check on your phone. Details in `proposal-status.md` |
+| Status | **Done and approved by you on 1 December 2026** (PRs #44 to #57). SMS setup, import and Review Inbox (#44); self transfers, card bills, Lent, your name and logo (#45); payment notifications and their fixes (#48, #49); SMS formats (#51, #52); paste or share (#53, #54); bank accounts with 3 digits (#55); who a mandate was for (#56); paid standing instructions, and debits still to come left out (#57). The 95% target was reached. No tool to export scrambled messages was needed, so none was built: every fixture is made up. Details, and what is Not Yet Verified, are in `proposal-status.md` |
 | Objective | Payments arrive as cards that you confirm |
 | Features | SMS setup with the restricted-settings guide; first-run import; receiver and inbox scan; templates for your banks; sender-code matching; method and account identification, card before UPI; ATM, own-transfer, salary and card bill messages as Review Inbox cards that are not spending; duplicate matching; pairing the two messages of a card bill or own transfer into one card; the transaction card on Today (stacked), in the Review Inbox (with its opening animation) and as a notification; the single Review button for unclear items; delete with Undo; "Not a payment"; paste or share a message as the alternative; merchant memory |
 | Technical dependencies | The SMS spike; scrambled fixtures exported from your phone; your list of banks and cards. The capture inbox engine is built here |
@@ -1055,10 +1057,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A replay over your own inbox, measured against the 95% target |
 | Needs an iPhone | Only the paste path exists on iOS. Not Yet Verified |
 
-### Phase 4: Lending and repayments (6 days)
+### Phase 4: Lending and repayments (6 days), in progress
 
 | Item | Detail |
 | --- | --- |
+| Status | **Built on 1 December 2026, waiting for your test on the phone.** You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
 | Objective | Replace the mental list of who owes what |
 | Features | Everything in section 6: people, loans, repayments of any amount, balances with progress, the person page, history, statement, suggested repayment from a bank credit, and turning a UPI payment to a person into a loan |
 | Technical dependencies | The ledger engine from Phase 2 and the SMS pipeline from Phase 3 |
@@ -1266,7 +1269,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, and Phase 2 on 28 November 2026. Phase 3 is in progress.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is built and waiting for your test.
 
 ## 19. Questions that still need your answer
 
@@ -1299,6 +1302,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
 - [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, built in Phase 5 (23 November 2026).
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026).
+- [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 
 ### Still open
 
@@ -1306,9 +1310,6 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 
 - [ ] **Text tools** in section 10 (tidy spacing, sort lines, count words, pull out amounts) have no screen in the mockups. Should they be commands typed in the capture line, or be dropped?
   If you say nothing: commands in the capture line, built in Phase 9.
-
-- [ ] **Lending without balances.** A loan and a repayment still name a bank account or Cash, but Loopd no longer keeps balances. Decide in the Phase 4 design whether to keep that field.
-  If you say nothing: it stays as a label only.
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 

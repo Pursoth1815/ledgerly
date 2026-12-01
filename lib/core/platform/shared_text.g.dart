@@ -8,15 +8,18 @@ part of 'shared_text.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Text shared to Loopd from another app. Android only (iOS: Coming Soon).
+/// Text shared to Loopd from another app, and shared from Loopd. Android only
+/// (iOS: Coming Soon).
 
 @ProviderFor(shareApi)
 final shareApiProvider = ShareApiProvider._();
 
-/// Text shared to Loopd from another app. Android only (iOS: Coming Soon).
+/// Text shared to Loopd from another app, and shared from Loopd. Android only
+/// (iOS: Coming Soon).
 
 final class ShareApiProvider extends $FunctionalProvider<ShareApi, ShareApi, ShareApi> with $Provider<ShareApi> {
-  /// Text shared to Loopd from another app. Android only (iOS: Coming Soon).
+  /// Text shared to Loopd from another app, and shared from Loopd. Android only
+  /// (iOS: Coming Soon).
   ShareApiProvider._()
     : super(
         from: null,

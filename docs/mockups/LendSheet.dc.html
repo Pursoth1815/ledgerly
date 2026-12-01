@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lend money or mark received</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 900px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{scrim}}; color: {{c.t1}}">
+<section aria-label="{{title}}" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">{{title}}</h1>
+<sc-if value="{{sms}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: {{c.t2}}">{{smsLine}}</p></sc-if>
+</header>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<label for="amt" style="font-size: 13px; font-weight: 600; color: {{c.t3}}">Amount</label>
+<div style="display: flex; align-items: baseline; justify-content: center; gap: 4px; width: 100%">
+<span style="font-size: 32px; font-weight: 700; color: {{c.lend}}">₹</span>
+<input id="amt" inputmode="decimal" value="{{amount}}" onChange="{{setAmount}}" style="width: {{amtW}}; max-width: 300px; padding: 0; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 48px; font-weight: 800; letter-spacing: -1px; text-align: center; font-variant-numeric: tabular-nums">
+</div>
+<sc-if value="{{hint}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; color: {{hintColor}}">{{hint}}</span></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">{{whoLabel}}</span>
+<sc-if value="{{isLend}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 0 16px; border-radius: 16px; background: {{c.s2}}">
+<input aria-label="Name" value="{{who}}" onChange="{{setWho}}" placeholder="Type a name" style="flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 16px; font-weight: 700">
+<button aria-label="Pick from contacts" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{c.lend}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1-4 4-6 7-6s6 2 7 6"></path></svg></button>
+</div>
+</sc-if>
+<div role="radiogroup" aria-label="{{whoLabel}}" style="display: flex; gap: 8px; overflow-x: auto">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3"><button role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="flex-shrink: 0; height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid {{p.line}}; background: {{p.bg}}; color: {{c.t1}}; font-family: inherit; font-size: 13px; font-weight: 700">{{p.name}}</button></sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">{{bankLabel}}</span><sc-if value="{{sms}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">Filled in from the SMS</span></sc-if></div>
+<div role="radiogroup" aria-label="{{bankLabel}}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{banks}}" as="b" hint-placeholder-count="4"><button role="radio" aria-checked="{{b.on}}" onClick="{{b.pick}}" style="min-height: 54px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: 16px; border: 1.5px solid {{b.line}}; background: {{c.s2}}; color: {{c.t1}}; font-family: inherit; text-align: left"><span aria-hidden="true" style="width: 28px; height: 18px; flex-shrink: 0; border-radius: 4px; background: {{b.color}}"></span><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{b.name}}</span><span style="font-size: 12px; color: {{c.t3}}; white-space: nowrap">{{b.sub}}</span></span></button></sc-for>
+</div>
+<span style="font-size: 12px; color: {{c.t3}}">Only a label. Loopd keeps no bank balance.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
+<button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="font-size: 14px; color: {{c.t2}}">Date and time</span><span style="font-size: 15px; font-weight: 700">{{dateText}} ›</span></button>
+<sc-if value="{{isLend}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-bottom: 1px solid {{c.line}}"><span style="font-size: 14px; color: {{c.t2}}">What for</span><input placeholder="Optional" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 600; text-align: right"></label></sc-if>
+<sc-if value="{{isReceived}}" hint-placeholder-val="{{ false }}"><button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="font-size: 14px; color: {{c.t2}}">Pays back</span><span style="font-size: 15px; font-weight: 700">Oldest loan first ›</span></button></sc-if>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px"><span style="font-size: 14px; color: {{c.t2}}">Note</span><input placeholder="Add a note" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 600; text-align: right"></label>
+</div>
+<button disabled="{{saveDisabled}}" style="height: 56px; flex-shrink: 0; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{saveOpacity}}; font-family: inherit; font-size: 17px; font-weight: 800">{{saveLabel}}</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["lend","received"],"default":"lend"},"sms":{"editor":"boolean","default":false},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const received = props && props.mode === 'received';
+    const sms = !!(props && props.sms);
+    this.state = {
+      amount: received ? '800' : sms ? '1,500' : '5,000',
+      who: received ? 'Karthik' : sms ? '' : 'Arun',
+      bank: received ? 'Savings' : 'Primary'
+    };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',cardT:'#EFE7FD',lend:'#A14A06',lendT:'#FDF0D8',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',vault:'#44536A',vaultT:'#E6EBF2',well:'#0F766E',wellT:'#DBF3EF',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',redT:'#FBE3E3',food:'#E8590C',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.13)',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',vault:'#A3B5CC',vaultT:'rgba(163,181,204,0.14)',well:'#2DD4BF',wellT:'rgba(45,212,191,0.14)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',redT:'rgba(255,123,123,0.14)',food:'#FF8A4C',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = this.state || {};
+    const received = this.props.mode === 'received';
+    const sms = !!this.props.sms;
+    const light = this.props.theme === 'light';
+    const owes = { Arun: 9600, Karthik: 2100, Divya: 700 };
+    const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+    const value = parseFloat(String(s.amount || '0').replace(/,/g, '')) || 0;
+    const left = owes[s.who] || 0;
+    const over = received && value > left;
+    const off = value <= 0 || over || !String(s.who || '').trim();
+    // A name from the SMS is only offered. It is used once it is tapped.
+    const names = (sms && !received ? ['Meena R'] : []).concat(Object.keys(owes));
+    const people = names.map((name) => {
+      const on = s.who === name;
+      return { name, on: on ? 'true' : 'false', line: on ? c.lend : c.line, bg: on ? c.lendT : 'transparent', pick: () => this.setState({ who: name }) };
+    });
+    // The bank is only a label on the loan or repayment. No balance is kept.
+    const banks = [
+      ['Primary', 'Federal ••2210', '#A16207'],
+      ['Savings', 'HDFC ••8124', '#1E3A8A'],
+      ['Salary', 'ICICI ••5530', '#9A3412'],
+      ['Cash', received ? 'Got cash' : 'Paid in cash', light ? '#0369A1' : '#38BDF8']
+    ].map((b) => {
+      const on = s.bank === b[0];
+      return { name: b[0], sub: b[1], color: b[2], on: on ? 'true' : 'false', line: on ? c.t1 : c.line, pick: () => this.setState({ bank: b[0] }) };
+    });
+    let hint = '';
+    if (received) {
+      hint = over ? 'More than the ' + rupees(left) + ' ' + s.who + ' owes'
+        : value === left ? s.who + ' pays it all back' : s.who + ' will still owe ' + rupees(left - value);
+    }
+    return {
+      c, people, banks, sms, hint,
+      scrim: light ? '#9CA3AF' : '#05060A',
+      isLend: !received, isReceived: received,
+      title: received ? 'Mark received' : sms ? 'Add to Lending' : 'Lend money',
+      smsLine: received ? 'SMS: ₹800 from KARTHIK' : 'SMS: ₹1,500 sent to MEENA R',
+      whoLabel: received ? 'Who paid you back?' : 'Who did you lend it to?',
+      bankLabel: received ? 'Which bank got it?' : 'Which bank did it go from?',
+      who: s.who, setWho: (e) => this.setState({ who: e.target.value }),
+      amount: s.amount,
+      amtW: 'calc(' + Math.max(1, String(s.amount || '').length) + 'ch + 6px)',
+      setAmount: (e) => this.setState({ amount: e.target.value }),
+      hintColor: over ? c.red : c.t3,
+      dateText: received ? '13 Nov, 5:20 pm' : sms ? '14 Nov, 6:40 pm' : 'Today, 10:00 am',
+      saveLabel: (received ? 'Save repayment ₹' : 'Save loan ₹') + (s.amount || '0'),
+      saveDisabled: off ? 'true' : null,
+      saveOpacity: off ? '0.4' : '1'
+    };
+  }
+}
+</script>
+</body>
+</html>

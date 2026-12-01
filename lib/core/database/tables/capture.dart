@@ -60,7 +60,7 @@ class CaptureDrafts extends Table {
   TextColumn get categoryId => text().nullable()();
 
   /// pending (in the Review Inbox), confirmed, dismissed, deleted, or linked
-  /// (attached as evidence to an expense typed in by hand).
+  /// (attached as evidence to what was typed in by hand).
   TextColumn get status =>
       text().check(status.isIn(const ['pending', 'confirmed', 'dismissed', 'deleted', 'linked']))();
 
@@ -76,8 +76,8 @@ class CaptureDrafts extends Table {
   TextColumn get settledWith => text().nullable()();
 
   /// When the owner said "I lent it"; null when they have not. A lent item
-  /// stays pending, but is never spending and never asked about. Lending
-  /// itself is Phase 4.
+  /// stays pending until it is added to Lending, and is never spending. It
+  /// keeps this once added, so Undo puts it back under Lent.
   IntColumn get lentAt => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

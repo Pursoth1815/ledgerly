@@ -7,6 +7,7 @@ import '../../design_system/gallery/component_gallery.dart';
 import '../../features/accounts/accounts.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
 import '../../features/today/today.dart';
 import '../shell/app_shell.dart';
@@ -43,16 +44,30 @@ GoRouter appRouter(Ref ref) {
                     AppTab.today => TodayScreen(
                       onBackUp: (context) => showBackupSheet(context, startNow: true),
                       review: const ReviewStack(onReview: openReviewItem, onAddAccount: addAccountFromReview),
+                      lending: LentCard(
+                        onOpen: (context) {
+                          ref.read(moneyShowsLendingProvider.notifier).set(lending: true);
+                          context.go(RoutePaths.money);
+                        },
+                      ),
                     ),
                     // The Accounts and Add account sheets write, so they
                     // are passed in here (architecture rule 3).
                     AppTab.money => MoneyScreen(
                       onOpenAccounts: openAccountsSheet,
+                      lending: const LendingView(),
                       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                     ),
                     AppTab.more => const MorePage(),
                     _ => PlaceholderPage(tab: tab),
                   },
+                  routes: [
+                    if (tab == AppTab.money)
+                      GoRoute(
+                        path: 'lending/:person',
+                        builder: (context, state) => PersonPage(personId: state.pathParameters['person']!),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -63,6 +78,7 @@ GoRouter appRouter(Ref ref) {
         path: RoutePaths.review,
         builder: (context, state) => ReviewInboxScreen(
           onReview: openReviewItem,
+          onLend: openLending,
           onAddAccount: addAccountFromReview,
           bankCode: state.uri.queryParameters['bank'],
         ),

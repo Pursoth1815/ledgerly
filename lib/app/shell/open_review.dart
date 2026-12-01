@@ -1,19 +1,47 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../core/capture_inbox/capture_types.dart';
+import '../../core/ledger/ledger_engine.dart';
 import '../../core/ledger/ledger_types.dart';
 import '../../core/routing/route_paths.dart';
 import '../../design_system/components/loopd_toast.dart';
 import '../../features/accounts/accounts.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
 
 /// Opens a detected payment's Transaction details: the expense form in
 /// review mode. The form belongs to Expenses and the Review Inbox to Review,
 /// so `app/` joins the two (architecture rule 3). A card that is not saved
 /// yet can be added from the form.
-Future<void> openReviewItem(BuildContext context, String itemId) =>
-    showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview);
+///
+/// Money sent to a person is asked about first (L5): lent or an expense?
+Future<void> openReviewItem(BuildContext context, String itemId) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final item = await container.read(captureInboxEngineProvider).getItem(itemId);
+  if (!context.mounted) return;
+  if (item != null && item.kind == InboxKind.spend && item.toPerson) {
+    final accountId = item.accountId;
+    final account = accountId == null ? null : await container.read(ledgerEngineProvider).getAccount(accountId);
+    if (!context.mounted) return;
+    final answer = await showLentOrExpenseSheet(context, item, account);
+    if (answer == null || !context.mounted) return;
+    if (answer == PersonPayment.lent) return openLending(context, itemId);
+  }
+  await showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview);
+}
+
+/// Opens the lending sheet for a detected payment: Add to Lending, or with
+/// [personId] Record as repayment.
+Future<void> openLending(BuildContext context, String itemId, {String? personId}) => showLendSheet(
+  context,
+  mode: personId == null ? LendMode.lend : LendMode.received,
+  personId: personId,
+  itemId: itemId,
+);
 
 /// Adds a bank or card from the Review Inbox, when there is none to pick.
 Future<void> addAccountFromReview(BuildContext context, AccountKind kind) async {
@@ -37,7 +65,7 @@ Future<void> openPasteSheet(BuildContext context, {String text = ''}) async {
     case PasteResult.added:
       openReviewInbox(context);
     case PasteResult.matched:
-      showLoopdToast(context, 'You already added this expense');
+      showLoopdToast(context, 'You already added this payment');
     case PasteResult.addExpense:
       await showExpenseSheet(context, onAddAccount: addAccountFromReview);
   }

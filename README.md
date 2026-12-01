@@ -4,25 +4,27 @@ A personal, Android-first app that turns bank and ticket SMS into cards you conf
 
 ## Status
 
-Planning, design and the architecture are done. Phase 0A, the project foundations, is done: the app opens an encrypted database and shows the five tabs. No feature is built yet.
+Phases 0 to 3 are done, and Phase 4 (lending) is built and waiting for the owner's test. Expenses, accounts and cards, backup, app lock, SMS capture, the Review Inbox, payment notifications and lending are built. Travel, Planner, Vault, Screen time and the assistant are not built yet.
 
 | Item | Where |
 | --- | --- |
-| Product plan (revision 3.2) | [Personal App — Product Proposal & Phased Roadmap.md](Personal%20App%20—%20Product%20Proposal%20&%20Phased%20Roadmap.md) |
+| Product plan (revision 3.3) | [Personal App — Product Proposal & Phased Roadmap.md](Personal%20App%20—%20Product%20Proposal%20&%20Phased%20Roadmap.md) |
 | Mockups and the design review record | [docs/mockups](docs/mockups/README.md) |
 | Postponed and removed features | [TO-DO.md](TO-DO.md) |
 | Decisions and open points | [proposal-status.md](proposal-status.md) |
 | Rules for working on this repository | [CLAUDE.md](CLAUDE.md) |
 | Architecture and decision records | [docs/architecture.md](docs/architecture.md), [docs/adr](docs/adr/README.md) |
 
-Next step: Phase 0B, the native spikes and benchmarks on the owner's phone. See [docs/architecture.md](docs/architecture.md) for how the code is organised.
+Next step: the owner's test of Phase 4. See [docs/architecture.md](docs/architecture.md) for how the code is organised.
 
 ## What it does
+
+This is the full plan. Status, above, says what is built.
 
 | Tab | What is in it |
 | --- | --- |
 | Today | Detected items waiting for confirmation, trips this week, tasks, money lent to friends, spending, screen time, backup nudge |
-| Money | Expenses (UPI, Credit Card or Cash), accounts and cards, Cash in hand, lending |
+| Money | Expenses (UPI, Credit Card or Cash), accounts and cards, lending |
 | Travel | Train and bus trips, ticket details, four reminders counted from departure, ending with the ticket on the lock screen 15 minutes before departure |
 | Planner | Notes and tasks |
 | More | Document Vault, screen time, and settings |

@@ -10,12 +10,15 @@ enum NameMatch {
   full,
 }
 
-/// Compares the owner's name with who a message says was paid: a name, or
-/// the part of a UPI id before the @. Whole words only, ignoring case, order,
-/// titles and initials.
-NameMatch matchOwnName(String? own, String? payee) {
-  if (own == null || payee == null) return NameMatch.none;
-  final mine = _words(own);
+/// Compares the owner's name with who a message says was paid.
+NameMatch matchOwnName(String? own, String? payee) => matchName(own, payee);
+
+/// Compares a [name] with the one in a message: a name, or the part of a UPI
+/// id before the @. Whole words only, ignoring case, order, titles and
+/// initials.
+NameMatch matchName(String? name, String? payee) {
+  if (name == null || payee == null) return NameMatch.none;
+  final mine = _words(name);
   final theirs = _words(payee.split('@').first);
   if (mine.intersection(theirs).isEmpty) return NameMatch.none;
   return mine.length == theirs.length && mine.containsAll(theirs) ? NameMatch.full : NameMatch.part;

@@ -1517,7 +1517,8 @@ class NoticeApi {
   }
 }
 
-/// Text shared to Loopd from another app, such as a forwarded bank message.
+/// Text shared to Loopd from another app, such as a forwarded bank message,
+/// and text the owner shares from Loopd.
 class ShareApi {
   /// Constructor for [ShareApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -1535,6 +1536,53 @@ class ShareApi {
   /// read. It is kept in memory only.
   Future<String?> takeText() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.takeText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// Opens Android's share sheet with [text], such as a lending statement.
+  /// Loopd sends nothing itself.
+  Future<void> shareText(String text) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.shareText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[text]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Picks a person from the phone's contacts, with no contacts permission.
+class ContactApi {
+  /// Constructor for [ContactApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ContactApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// The name picked; null when none was, or the phone has no contacts app.
+  Future<String?> pickName() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ContactApi.pickName$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

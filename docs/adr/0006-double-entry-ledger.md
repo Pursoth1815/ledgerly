@@ -28,7 +28,7 @@ Lending, ATM withdrawals, card bills, refunds and Cash in hand must never distor
 
 ## As built (Phase 2, part 1)
 
-- Tables in `core/database/tables/ledger.dart` (schema version 4), STRICT, with CHECK constraints on kinds, methods and non-zero postings, and `UNIQUE (transaction_id, account_id)`. Loans arrive in Phase 4 and transaction sources in Phase 3.
+- Tables in `core/database/tables/ledger.dart` (schema version 4), STRICT, with CHECK constraints on kinds, methods and non-zero postings, and `UNIQUE (transaction_id, account_id)`. Loans came in Phase 4 and transaction sources in Phase 3.
 - `LedgerEngine` commands: expense, refund, income, transfer (including ATM withdrawals), card payment, Update cash (changed in part 2, below), opening balance, verified balance, edit, delete (with refunds only on request) and undo (only while the revision is unchanged).
 - Every install gets Cash in hand, Adjustments, Opening balances, Income and the twelve default categories at start-up (`ensureDefaults`, safe to repeat).
 - An edit can never take a purchase below what was already refunded.
@@ -41,6 +41,15 @@ Lending, ATM withdrawals, card bills, refunds and Cash in hand must never distor
 - Nothing becomes a default by itself: not the first account, and not another one when the default is removed. There is at most one default per kind, and only if the owner chose it (18 Nov 2026). The expense form preselects it when there is one.
 - **Update cash** is a reset, not an adjustment (owner, 18 Nov 2026). Each count is a `balance_checkpoints` row with source `count`; Cash in hand is the latest count plus what is dated after it (the same rule as an opening balance, whichever is later). No money row is written, so a count is never spending, ₹0 is a valid count, and Cash in hand starts at ₹0 before the first one. Something dated before the latest count is already in it, so a late ATM SMS (read after a count, ADR 0007) does not add the money twice. Manual checkpoints on banks and cards are still only compared, never applied. The Adjustments account stays for the bank and card reconciliation in section 13.
 - Live reads for the screens: `watchAccounts`, `watchMonthSpending` (per funding account, net of refunds, in the purchase month) and `watchCashInHand` (balance, last count, last money moved in).
+
+## As built (Phase 4: lending, 1 Dec 2026)
+
+- Schema version 14 adds `people` (a name) and `loans` (each loan account and its person). A loan's amount, day, bank and what it was for (in `merchant`) are in its transaction, so Undo covers them all. The commands are in `ledger_lending.dart`, part of `LedgerEngine`.
+- **The bank or Cash is only a label** (owner, 1 Dec 2026). The ledger still needs it for the other posting, but no screen works out a balance from it. A credit card can't be used. The method is UPI for a bank account, unless the SMS names one that fits, and Cash for Cash.
+- **One check keeps every loan right** (`_checkLoans`). It runs after every save, edit, delete and Undo, in the same transaction: a loan is never below zero, nothing on it is dated before it, and it can't go while something was paid back or written off. Days are compared, not times. On the same day, a loan is listed first, so what was owed is never below zero. The health check uses the same rule.
+- **A repayment** pays the oldest loan first, or a chosen loan and then the oldest. It is never more than is owed. If it would need a loan made after it, it is refused, and another loan is never paid instead of a chosen one. An edit keeps its shares unless its amount or loan changes. A loan or repayment stays with its person.
+- **A write-off** closes what is left in all of a person's loans, against the new `write_off` account. It has no method or bank, is never spending, and can be removed.
+- **One read for every screen:** `watchLending()` gives a `LendingReport`. "Lent" and "back" cover open loans only, so they always differ by what is owed. A changed entry says Edited.
 
 ## Alternatives considered
 

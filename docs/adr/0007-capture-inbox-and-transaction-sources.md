@@ -95,6 +95,12 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **An example SMS** (`account_example.dart`): for a new bank account with three digits, `SmsScanner.findExample()` looks for the newest SMS from that bank in the last 90 days whose digits fit. It only reads. It saves nothing, doesn't move the checkpoint, and doesn't look when detection is off or not allowed. `checkPastedExample()` checks a pasted one, which must name the bank. The SMS of a card, a debit card or a card bill is not used, because its digits can be a card's. It doesn't teach Loopd a format, and Add works without it.
 - **Limits:** if only one of two accounts with the same last three digits is saved, an SMS that shows three can't tell them apart. ICICI's real account debit SMS has not been seen, so its format is Not Yet Verified. An unmasked short number, such as "account ending 864", is not read. Dismissed items read before this change keep their old reading.
 
+## Who a mandate was for (1 Dec 2026)
+
+- **What was wrong:** an auto-debit SMS that says "towards mandate for" and a name was read as spending with no name, so it could be saved with one tap as a payment to an unknown shop. The owner found it on the phone.
+- **Now** the name after "towards mandate for" is read, including a UPI, autopay or e-mandate. An amount, an account or a plain word such as "your" is never a name. A mandate that is only set up, or a debit that has not happened yet, is still skipped.
+- Messages that are waiting or already saved keep the name they were read with.
+
 ## Pasted and shared messages (30 Nov 2026)
 
 - **One path:** `readPasted()` reads the text and saves nothing. `addPasted()` reads it again and keeps it in one database transaction, through the same code as an SMS (`_keep`). An expense typed in by hand gets the message as evidence. The draft's `source` is `paste`, which the schema already allowed. Text over 1,600 characters is not read. The text is kept only while the item waits.

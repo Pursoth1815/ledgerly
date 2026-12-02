@@ -557,6 +557,37 @@ void main() {
     expect((s.kind, s.payee), (SmsKind.spend, 'APY STORES'));
   });
 
+  group('a bank transfer that ICICI calls InfoBIL', () {
+    ParsedSms? icici(String info, {String account = 'Acc XX864'}) => parseSms(
+      address: 'AD-ICICIT-S',
+      body:
+          'ICICI Bank $account debited Rs. 7,350.00 on 14-Nov-26 $info.Avl Bal Rs. 8,615.40.'
+          'To dispute call 18000000000 or SMS BLOCK 864 to 9000000000',
+      receivedAt: nov,
+    );
+
+    test('is money out of the account, and never a card bill', () {
+      for (final info in ['InfoBIL*NEFT*IN12', 'InfoBIL*IMPS*IN12', 'INFOBIL*RTGS*IN12', 'InfoBIL*INFT*IN12']) {
+        final sms = icici(info)!;
+        expect((sms.kind, sms.method, sms.amountPaise), (SmsKind.spend, SmsMethod.upi, 735000), reason: info);
+        expect((sms.digits, sms.payee), ('864', null), reason: info);
+      }
+    });
+
+    test('any other InfoBIL is still a card bill', () {
+      for (final info in ['InfoBIL*000012345678', 'InfoBIL*KIWI*NEFTY', 'InfoBIL']) {
+        expect(icici(info)!.kind, SmsKind.cardPayment, reason: info);
+      }
+    });
+
+    test('Acc is read like Acct, with three digits or four', () {
+      for (final account in ['Acc XX864', 'Acct XX864', 'A/c XX864']) {
+        expect(icici('InfoBIL*NEFT*IN12', account: account)!.digits, '864', reason: account);
+      }
+      expect(icici('InfoBIL*NEFT*IN12', account: 'Acc XX4864')!.digits, '4864');
+    });
+  });
+
   group('a pasted message', () {
     test('is read like an SMS, with no sender', () {
       for (final f in fixtures) {

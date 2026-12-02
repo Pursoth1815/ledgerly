@@ -123,7 +123,9 @@ final _cardPaymentIn = RegExp(
 );
 final _cardPaymentOut = RegExp(
   r'credit card (bill|payment|dues)|\bcc (bill|payment)\b|towards (your )?(\w+ )?credit card'
-  r'|\bto [a-z0-9 ]{1,30}? credit\b(?! (card|limit))|\binfobil\b|billdesk|\bcred\b',
+  r'|\bto [a-z0-9 ]{1,30}? credit\b(?! (card|limit))|billdesk|\bcred\b'
+  // ICICI writes InfoBIL for a bank transfer too: "InfoBIL*NEFT*IN12".
+  r'|\binfobil\b(?![\s*:/-]*(?:neft|imps|rtgs|inft)\b)',
   caseSensitive: false,
 );
 
@@ -235,12 +237,12 @@ SmsMethod _method(String text) {
 
 final _last4Patterns = [
   RegExp(
-    r'\b(?:card|a/c|ac|acct|account)(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*[x*#•.]{0,12}\s*(\d{4})\b',
+    r'\b(?:card|a/c|ac|acct?|account)(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*[x*#•.]{0,12}\s*(\d{4})\b',
     caseSensitive: false,
   ),
   RegExp(r'(?:^|[\s(])[x*•]{1,12}(\d{4})\b', caseSensitive: false),
   // RBL: "credit card (4417)".
-  RegExp(r'\b(?:card|a/c|acct|account)\s*\([x*•]{0,12}(\d{4})\)', caseSensitive: false),
+  RegExp(r'\b(?:card|a/c|acct?|account)\s*\([x*•]{0,12}(\d{4})\)', caseSensitive: false),
   // ICICI: "Account 4xxx4417", with the first digits shown too.
   RegExp(r'(?:^|[\s(])\d{1,6}[x*•]{2,12}(\d{4})\b', caseSensitive: false),
   // "XXXX-4417", and "XXXX-XXXX-XXXX-4417".
@@ -253,8 +255,8 @@ final _last4Patterns = [
 const _shortMask =
     r'(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*\(?'
     r'(?:\d{1,6}[x*•#]{2,12}|[x*•#]{1,12})-?(\d{2,3})(?!\w|[.,]\d)';
-final _shortAccount = RegExp(r'\b(?:a/c|ac|acct|account)' + _shortMask, caseSensitive: false);
-final _shortAccountOrCard = RegExp(r'\b(?:card|a/c|ac|acct|account)' + _shortMask, caseSensitive: false);
+final _shortAccount = RegExp(r'\b(?:a/c|ac|acct?|account)' + _shortMask, caseSensitive: false);
+final _shortAccountOrCard = RegExp(r'\b(?:card|a/c|ac|acct?|account)' + _shortMask, caseSensitive: false);
 
 // Right before an account: it is the other side's, "from HDFC Bank A/c".
 final _fromOther = RegExp(r'\b(?:from|by)\s+(?:(?!(?:in|into|to|on|your)\b)[a-z]+\s+){0,3}$', caseSensitive: false);

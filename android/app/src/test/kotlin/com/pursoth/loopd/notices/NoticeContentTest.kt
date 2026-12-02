@@ -23,6 +23,13 @@ class NoticeContentTest {
     }
 
     @Test
+    fun `the group's summary stays while one notification is left, so that one is not removed with it`() {
+        assertEquals(NoticeContent.SummaryChange.REMOVE, NoticeContent.summaryChange(0))
+        assertEquals(NoticeContent.SummaryChange.KEEP, NoticeContent.summaryChange(1))
+        for (count in 2..12) assertEquals(NoticeContent.SummaryChange.SHOW, NoticeContent.summaryChange(count))
+    }
+
+    @Test
     fun `the button says only Looks Good`() = assertEquals("Looks Good", NoticeContent.label(NoticeAction.LOOKS_GOOD))
 
     @Test

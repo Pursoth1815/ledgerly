@@ -54,3 +54,9 @@ The first real notifications. They use no schedule: the SMS scan job shows them,
 - **App lock:** `OutsideActivity` covers only the time Android's permission question is up. Wrapping every return would make App lock miss the owner leaving again within half a second.
 - **Seeing them:** the spike lab's button 18 shows made-up samples (personal profile build only).
 - **Not Yet Verified:** the lock screen when the phone hides sensitive content, HiOS's settings page opened from N6, and every button with real bank SMS. iOS has none (Coming Soon).
+
+## The group's summary while one is left (2 Dec 2026)
+
+- **What was wrong:** with two payment notifications, Looks Good on one also took the other away. Loopd removed the group's summary as soon as fewer than two were left, and Android removes every notification in a group when the app removes the group's summary. The owner saw it on the phone.
+- **Now** the summary is shown for two or more, left alone while one is left, and removed only when none are left (`NoticeContent.summaryChange`, tested on the JVM). Android shows a group with one notification as that notification on its own.
+- **Not Yet Verified:** how HiOS shows a summary with one notification left. Loopd Spikes' made-up notifications can't show this, because tapping one makes Loopd remove them all.

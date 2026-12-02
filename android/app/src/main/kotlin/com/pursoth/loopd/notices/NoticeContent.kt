@@ -59,6 +59,22 @@ object NoticeContent {
 
     fun isSpending(tone: NoticeTone): Boolean = tone == NoticeTone.READY || tone == NoticeTone.REVIEW
 
+    /** What happens to the group's summary (N4) when [count] payment notifications are left. */
+    enum class SummaryChange { SHOW, KEEP, REMOVE }
+
+    /**
+     * Two or more: show it. One: leave it alone. Android removes every
+     * notification in a group when the app removes the group's summary, so
+     * removing it here took the last payment's notification with it (owner,
+     * 2 Dec 2026). Android shows a group with one notification as that
+     * notification on its own. None: remove it.
+     */
+    fun summaryChange(count: Int): SummaryChange = when {
+        count >= 2 -> SummaryChange.SHOW
+        count == 1 -> SummaryChange.KEEP
+        else -> SummaryChange.REMOVE
+    }
+
     /** The group's title and line (N4). */
     fun summary(tones: Collection<NoticeTone>): Pair<String, String> {
         val ready = tones.count { it == NoticeTone.READY }

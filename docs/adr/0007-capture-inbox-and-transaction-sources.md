@@ -109,6 +109,15 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - Nothing is kept for the future debit. Showing upcoming debits is Phase 10.
 - Items that are waiting or already saved don't change.
 
+## Bank transfers that ICICI calls InfoBIL (1 Dec 2026)
+
+- **What was wrong:** a NEFT between the owner's own banks was "Card bill?", because ICICI's debit SMS says `InfoBIL*NEFT` and every InfoBIL was read as a card bill. What a bank calls a card bill is never joined to money into a bank account, so the credit SMS showed separately as money in.
+- **Now** InfoBIL followed by NEFT, IMPS, RTGS or INFT is money out of the account. Any other InfoBIL is still a card bill. Only the NEFT wording has been seen in a real SMS.
+- **"Acc"** is read like "Acct", so ICICI's `Acc XX864` gives the digits. Before, the account matched only when it was the bank's only one.
+- **No new pairing rule.** These two messages share no reference, so they match by the same amount, 3 days and two saved accounts, and the owner is asked: "Self transfer?" It is never sure.
+- **Limit:** the debit SMS doesn't say where the money went. Until the credit SMS comes, it is an ordinary payment that can be saved with one tap. If it is saved first, the two are not joined.
+- Messages that are waiting keep the kind they were read with, so they are dismissed by hand.
+
 ## Loans and repayments (Phase 4, 1 Dec 2026)
 
 - **`confirmLoan()`** saves money out as a loan, whether or not it was marked as lent. **`confirmRepayment()`** saves money in as a repayment. Like `confirm()`, each is one transaction, uses the item's own transaction id, adds its source, and removes the text. Undo brings the item back, under Lent if it was there, but not once something was paid back.

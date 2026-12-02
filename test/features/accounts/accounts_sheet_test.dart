@@ -57,6 +57,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> tapAdd(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Add account or card'));
+    await tester.pumpAndSettle();
+  }
+
   LoopdButton button(WidgetTester tester, String label) =>
       tester.widget<LoopdButton>(find.byWidgetPredicate((w) => w is LoopdButton && w.label == label));
 
@@ -66,19 +71,19 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^Cash, ₹0 spent')), findsOneWidget);
     expect(find.text('Update cash'), findsNothing);
     expect(find.text('Cash in hand'), findsNothing);
-    expect(find.text('+ Add account or card'), findsOneWidget);
+    expect(find.bySemanticsLabel('Add account or card'), findsOneWidget);
   });
 
   testWidgets('adds a bank account picked from the searchable list', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     expect(find.text('Add bank account'), findsOneWidget);
     expect(button(tester, 'Add account').onTap, isNull, reason: 'no bank or digits yet');
 
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
     await tester.pumpAndSettle();
     expect(find.text('HDFC Bank'), findsOneWidget);
-    expect(find.text('HDFC Bank Credit Cards'), findsNothing, reason: 'listed only for cards');
+    expect(find.text('HDFC Bank Credit Cards'), findsNothing);
     await tester.tap(find.text('HDFC Bank'));
     await tester.pumpAndSettle();
     expect(find.text('SMS from HDFCBK will be linked here, whatever the prefix.'), findsOneWidget);
@@ -97,7 +102,7 @@ void main() {
 
   testWidgets('finds SBI by its short name', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'sbi');
     await tester.pumpAndSettle();
     expect(find.text('State Bank of India (SBI)'), findsOneWidget);
@@ -105,7 +110,7 @@ void main() {
 
   testWidgets('the arrow and a tap outside a field put the keyboard away', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     bool focused(Key key) => tester
         .widget<EditableText>(find.descendant(of: find.byKey(key), matching: find.byType(EditableText)))
         .focusNode
@@ -128,7 +133,7 @@ void main() {
 
   testWidgets('the default switch starts off, even for the first account', (tester) async {
     final ledger = await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
     await tester.pumpAndSettle();
     await tester.tap(find.text('HDFC Bank'));
@@ -143,7 +148,7 @@ void main() {
 
   testWidgets('adds a credit card from a bank typed by hand; the nickname falls back to it', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle();
     expect(find.text('Add credit card'), findsWidgets);
@@ -165,7 +170,7 @@ void main() {
 
   testWidgets('the type switch turns the sheet into the other kind', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle();
     expect(find.text('Add credit card'), findsOneWidget);
@@ -183,7 +188,7 @@ void main() {
         last4: '2210',
       ),
     );
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
     await tester.pumpAndSettle();
     await tester.tap(find.text('HDFC Bank'));
@@ -247,7 +252,7 @@ void main() {
 
   testWidgets('a toast shows at the top of the screen', (tester) async {
     await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
     await tester.pumpAndSettle();
     await tester.tap(find.text('HDFC Bank'));
@@ -271,6 +276,109 @@ void main() {
     expect(find.textContaining('balance'), findsNothing);
   });
 
+  group('the floating Add button', () {
+    late Finder add;
+    final stack = find.byKey(AccountsSheet.stackKey);
+
+    Future<void> seedMany(LedgerEngine ledger) async {
+      for (var i = 0; i < 12; i++) {
+        await ledger.addAccount(
+          kind: AccountKind.bank,
+          name: 'Bank $i',
+          bankName: 'Federal Bank',
+          last4: '${3301 + i}',
+        );
+      }
+    }
+
+    testWidgets('is not there until the cards have finished, then rises from the bottom, fast then slow', (
+      tester,
+    ) async {
+      await pumpAccounts(tester, seed: seedMany);
+      add = find.bySemanticsLabel('Add account or card');
+      final place = tester.getRect(add);
+      final screen = tester.getSize(find.byType(MaterialApp));
+      expect(place.right, closeTo(screen.width - 20 - 15, 0.5));
+      expect(tester.getRect(stack).bottom - place.bottom, closeTo(30, 0.5));
+      Navigator.of(tester.element(stack)).pop();
+      await tester.pumpAndSettle();
+
+      unawaited(showAccountsSheet(tester.element(find.byType(Scaffold)), clock: () => DateTime(2026, 11, 17, 9)));
+      await tester.pump();
+      // The cards take a second to deal in.
+      for (var ms = 0; ms < 900; ms += 100) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(add, findsNothing, reason: 'at $ms ms the cards are still moving');
+      }
+      final tops = <double>[];
+      for (var frame = 0; frame < 80; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (add.evaluate().isEmpty) continue;
+        tops.add(tester.getTopLeft(add).dy);
+        expect(tester.getTopLeft(add).dx, closeTo(place.left, 0.5), reason: 'it only moves up');
+      }
+      expect(tops.first, greaterThan(place.top + 40), reason: 'it starts below its place');
+      expect(tops.last, closeTo(place.top, 0.5));
+      for (var i = 1; i < tops.length; i++) {
+        expect(tops[i], lessThanOrEqualTo(tops[i - 1]), reason: 'it never goes back down');
+      }
+      // Most of the way in the first part, and the rest slowly.
+      final third = tops[10];
+      expect(tops.first - third, greaterThan(third - place.top));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('stays in place while the cards scroll, and the last card scrolls clear of it', (tester) async {
+      await pumpAccounts(tester, seed: seedMany);
+      add = find.bySemanticsLabel('Add account or card');
+      final place = tester.getRect(add);
+      final firstTop = tester.getTopLeft(card('Bank 0')).dy;
+      final cards = find.descendant(of: stack, matching: find.byType(Scrollable)).first;
+      await tester.drag(cards, const Offset(0, -90));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(card('Bank 0')).dy, lessThan(firstTop));
+      expect(tester.getRect(add), place);
+      // What is cut off at the top is round, like the cards.
+      expect(tester.widget<ClipRRect>(stack).borderRadius, const BorderRadius.vertical(top: Radius.circular(22)));
+      await tester.drag(cards, const Offset(0, -2100));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(card('Cash')).bottom, lessThanOrEqualTo(place.top));
+      await tapAdd(tester);
+      expect(find.text('Add bank account'), findsOneWidget);
+    });
+
+    testWidgets('goes when a card opens, and comes back after Back', (tester) async {
+      await pumpAccounts(tester, seed: seedMany);
+      add = find.bySemanticsLabel('Add account or card');
+      final place = tester.getRect(add);
+      final at = tester.getTopLeft(card('Bank 3'));
+      await tester.tapAt(at + const Offset(110, 24));
+      await tester.pumpAndSettle();
+      expect(add, findsNothing);
+      await tester.tap(find.bySemanticsLabel('Back to all accounts and cards'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(add, findsNothing, reason: 'the cards are still coming back');
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(card('Bank 3')), at);
+      expect(tester.getRect(add), place);
+    });
+
+    testWidgets('a card opened while they deal in keeps it away', (tester) async {
+      await pumpAccounts(tester, seed: seedMany);
+      add = find.bySemanticsLabel('Add account or card');
+      Navigator.of(tester.element(stack)).pop();
+      await tester.pumpAndSettle();
+      unawaited(showAccountsSheet(tester.element(find.byType(Scaffold)), clock: () => DateTime(2026, 11, 17, 9)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.tapAt(tester.getTopLeft(card('Bank 0')) + const Offset(110, 24));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Back to all accounts and cards'), findsOneWidget);
+      expect(add, findsNothing);
+    });
+  });
+
   testWidgets('a card opens with its details and no other card; Back returns the stack', (tester) async {
     await pumpAccounts(tester, seed: seedWallet);
     await openCard(tester, 'Kiwi');
@@ -280,7 +388,7 @@ void main() {
     expect(find.text('Card details'), findsOneWidget);
     expect(card('Primary'), findsNothing, reason: 'the others have gone');
     expect(card('Cash'), findsNothing);
-    expect(find.text('+ Add account or card').hitTestable(), findsNothing);
+    expect(find.bySemanticsLabel('Add account or card').hitTestable(), findsNothing);
     final top = tester.getTopLeft(card('Kiwi')).dy;
     expect(tester.getTopLeft(find.bySemanticsLabel(RegExp('^Spent in'))).dy, greaterThan(top + 176));
 
@@ -456,7 +564,7 @@ void main() {
 
   testWidgets('a new credit card can have a due date; a bank account does not offer one', (tester) async {
     final ledger = await pumpAccounts(tester);
-    await tapText(tester, '+ Add account or card');
+    await tapAdd(tester);
     expect(find.text('Bill due date'), findsNothing);
     await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle();

@@ -101,7 +101,7 @@ class WalletCard extends StatelessWidget {
   const WalletCard({required this.item, required this.onTap, this.overlaps = true, super.key});
 
   static const height = 176.0;
-  static const _radius = 22.0;
+  static const radius = 22.0;
 
   final WalletItem item;
   final VoidCallback? onTap;
@@ -117,17 +117,17 @@ class WalletCard extends StatelessWidget {
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(radius),
         boxShadow: overlaps ? const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, -3))] : null,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(radius),
         child: Stack(
           fit: StackFit.expand,
           children: [
             if (item.isCard) const RepaintBoundary(child: CustomPaint(painter: _CirclesPainter())),
             if (item.isBank) const RepaintBoundary(child: CustomPaint(painter: _DotGridPainter())),
-            if (item.isCash) CustomPaint(painter: LoopdDashedBorder(c.cash, _radius)),
+            if (item.isCash) CustomPaint(painter: LoopdDashedBorder(c.cash, radius)),
             if (item.isCard)
               const Positioned(right: 18, top: 92, width: 24, height: 24, child: CustomPaint(painter: _WavesPainter())),
             Padding(

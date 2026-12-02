@@ -396,6 +396,36 @@ void main() {
       expect(await live(), 0);
     });
 
+    // ICICI writes InfoBIL*NEFT. The two messages share no reference, so the
+    // amount, the days and both accounts match them, and the owner is asked.
+    test('a NEFT transfer told by both banks is asked about as a self transfer', () async {
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Salary', bankCode: 'ICICIT', last4: '864');
+      final debit = sms(
+        'AD-ICICIT-S',
+        'ICICI Bank Acc XX864 debited Rs. 7,350.00 on 14-Nov-26 InfoBIL*NEFT*IN12.Avl Bal Rs. 8,615.40.',
+      );
+      final credit = sms(
+        'AD-HDFCBK-S',
+        'Update! INR 7,350.00 deposited in HDFC Bank A/c XX8124 on 14-NOV-26 for '
+            'NEFT Cr-ABCD0EF0001-ASHA KUMAR-Asha Kumar-INXXXXXXXXXX0000.Avl bal INR 9,615.40.',
+      );
+      for (final order in [
+        [debit, credit],
+        [credit, debit],
+      ]) {
+        await inbox.ingest(order);
+        final pair = (await inbox.view()).pairs.single;
+        expect((pair.kind, pair.isSure), (PairKind.transfer, false));
+        expect((pair.out.last4, pair.into?.last4), ('864', '8124'));
+        expect((await inbox.view()).items, isEmpty);
+        // Yes: nothing is saved, and neither message waits any more.
+        await inbox.dismissPair(pair);
+        expect((await inbox.view()).isEmpty, isTrue);
+        expect(await live(), 0);
+        await db.delete(db.captureDrafts).go();
+      }
+    });
+
     test('a payment that could be one of two transfers is not a one-tap save either', () async {
       await inbox.ingest([
         sms('VM-FEDBNK-S', 'Rs 500.00 debited from your A/c XX2210 to VPA grocer@okaxis on 13-11-2026.'),

@@ -26,4 +26,11 @@ void main() {
       expect(bankNamedIn(text), isNull, reason: text);
     }
   });
+
+  test('each bank is listed once, and an old card name is still its bank', () {
+    expect(banks.map((bank) => bank.code).toSet(), hasLength(banks.length));
+    expect(bankNamed('HDFC Bank Credit Cards'), bankNamed('HDFC Bank'));
+    expect(bankNamed('HDFC Bank'), isNotNull);
+    expect(bankOfCode('HDFCBK')?.name, 'HDFC Bank');
+  });
 }

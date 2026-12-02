@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
-import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
@@ -53,6 +52,9 @@ class AccountsSheet extends ConsumerStatefulWidget {
   /// Finds the loaded wallet in tests.
   static const listKey = ValueKey('accounts-list');
 
+  /// The part the cards scroll in, with rounded top corners.
+  static const stackKey = ValueKey('accounts-stack');
+
   @override
   ConsumerState<AccountsSheet> createState() => _AccountsSheetState();
 }
@@ -65,11 +67,24 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   static const _closeTime = Duration(milliseconds: 900);
   static const _easeOut = Cubic(0.22, 0.8, 0.24, 1);
 
+  /// Add: as big as the + button on the tabs, with room below it and on
+  /// its right (owner, 1 and 2 Dec 2026). It rises from below the screen, past the sheet's own
+  /// bottom padding: fast first, then slow.
+  static const _addSize = 60.0;
+  static const _addMargin = 30.0;
+  static const _addRight = 15.0;
+  static const _addTravel = _addSize + _addMargin + 28 + LoopdSpace.sm;
+  static const _addTime = Duration(milliseconds: 520);
+  static const _easeIn = Curves.easeOutCubic;
+
   /// 0 is the stack and 1 is one card open. Reversing it is the Back motion.
   late final _open = AnimationController(vsync: this, duration: _openTime, reverseDuration: _closeTime);
 
   /// The cards dealing in when the sheet opens.
   late final _deal = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
+
+  /// Add rising from the bottom. It goes back down when a card opens.
+  late final _add = AnimationController(vsync: this, duration: _addTime);
   final _scroll = ScrollController();
 
   /// The opened card; kept while the Back motion plays.
@@ -83,14 +98,22 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   void initState() {
     super.initState();
     _open.addStatusListener((status) {
-      if (status == AnimationStatus.dismissed && mounted) setState(() => _openId = null);
+      if (status == AnimationStatus.dismissed && mounted) {
+        setState(() => _openId = null);
+        _showAdd();
+      }
     });
+    _deal.addStatusListener((_) => _showAdd());
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduced = LoopdMotion.of(context).reduced;
+    final motion = LoopdMotion.of(context);
+    final reduced = motion.reduced;
+    _add
+      ..duration = reduced ? Duration.zero : _addTime
+      ..reverseDuration = motion.standard;
     _open
       ..duration = reduced ? Duration.zero : _openTime
       ..reverseDuration = reduced ? Duration.zero : _closeTime;
@@ -108,6 +131,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   void dispose() {
     _open.dispose();
     _deal.dispose();
+    _add.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -117,12 +141,13 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
       _openId = item.id;
       _openedAt = _scroll.hasClients ? _scroll.offset : 0;
     });
+    _add.reverse();
     _open.forward();
   }
 
   void _close() => _open.reverse();
 
-  Future<void> _add() async {
+  Future<void> _addAccount() async {
     final added = await showAddAccountSheet(context, kind: AccountKind.bank);
     if (added != null && mounted) showLoopdToast(context, 'Added $added');
   }
@@ -185,24 +210,72 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
               onBack: _close,
             ),
             const SizedBox(height: LoopdSpace.lg),
-            Expanded(child: _stage(items, opened, now)),
+            Expanded(
+              // Add rises from below the sheet's own edge.
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    // The top stays rounded while the cards scroll, instead
+                    // of being cut off flat (owner, 1 Dec 2026).
+                    child: ClipRRect(
+                      key: AccountsSheet.stackKey,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(WalletCard.radius)),
+                      child: _stage(items, opened, now),
+                    ),
+                  ),
+                  _addButton(),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
+  /// Floats over the cards, so it can be reached however many there are
+  /// (owner, 1 Dec 2026). It is not there at all until the cards have dealt
+  /// in; then it rises from the bottom, fast at first and slow at the end.
+  Widget _addButton() => Positioned(
+    right: _addRight,
+    bottom: _addMargin,
+    child: AnimatedBuilder(
+      animation: _add,
+      // Nothing to see, tap or read out until it starts to come in.
+      builder: (context, button) => _add.isDismissed
+          ? const SizedBox.shrink()
+          : Transform.translate(
+              offset: Offset(0, _addTravel * (1 - _easeIn.transform(_add.value))),
+              child: IgnorePointer(ignoring: _openId != null, child: button),
+            ),
+      child: LoopdRoundButton(
+        icon: Icons.add_rounded,
+        iconSize: 30,
+        size: _addSize,
+        label: 'Add account or card',
+        background: context.colors.buttonFill,
+        foreground: context.colors.onButton,
+        onTap: _addAccount,
+      ),
+    ),
+  );
+
+  /// Brings Add in once nothing else is moving.
+  void _showAdd() {
+    if (mounted && _deal.isCompleted && _open.isDismissed) _add.forward();
+  }
+
   Widget _stage(List<WalletItem> items, WalletItem? opened, DateTime now) {
-    final c = context.colors;
     final progress = _open.value;
     final openIndex = opened == null ? -1 : items.indexOf(opened);
     final stackHeight = (items.length - 1) * _step + WalletCard.height;
-    final addOpacity = 1 - const Interval(0, 0.3).transform(progress);
     return LayoutBuilder(
       builder: (context, constraints) {
         // While a card is open the content stays tall enough that the place
         // it was opened from cannot be scrolled away.
-        final content = stackHeight + LoopdSpace.lg + LoopdSize.button + LoopdSpace.sm;
+        // Room to scroll the last card clear of Add.
+        final content = stackHeight + LoopdSpace.lg + _addSize + _addMargin;
         final height = opened == null ? content : math.max(content, _openedAt + constraints.maxHeight);
         return Stack(
           children: [
@@ -213,21 +286,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                 child: SizedBox(
                   height: height,
                   child: Stack(
-                    children: [
-                      for (final (i, item) in items.indexed) _card(item, i, items.length, openIndex),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: stackHeight + LoopdSpace.lg,
-                        child: IgnorePointer(
-                          ignoring: opened != null,
-                          child: Opacity(
-                            opacity: addOpacity * const Interval(0.55, 1).transform(_deal.value),
-                            child: LoopdDashedButton(label: 'Add account or card', color: c.textSecondary, onTap: _add),
-                          ),
-                        ),
-                      ),
-                    ],
+                    children: [for (final (i, item) in items.indexed) _card(item, i, items.length, openIndex)],
                   ),
                 ),
               ),

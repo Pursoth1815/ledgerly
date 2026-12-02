@@ -42,10 +42,9 @@ class BankField extends StatelessWidget {
     final c = context.colors;
     final query = controller.text.trim();
     final lower = query.toLowerCase();
-    final options = banks.where((bank) => isCard || !bank.cardsOnly);
     final results = chosen != null || lower.isEmpty
-        ? options.toList()
-        : options.where((bank) => bank.name.toLowerCase().contains(lower)).toList();
+        ? banks
+        : banks.where((bank) => bank.name.toLowerCase().contains(lower)).toList();
     final exact = results.any((bank) => bank.name.toLowerCase() == lower);
     final offerTyped = query.isNotEmpty && chosen == null && !exact && results.length < 3;
     return AnimatedContainer(

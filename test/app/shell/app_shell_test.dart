@@ -111,10 +111,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tappableButton(), findsNothing, reason: 'Accounts and cards is a sheet');
 
-      for (final opener in ['+ Add account or card']) {
-        await tester.ensureVisible(find.text(opener));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(opener));
+      for (final opener in ['Add account or card']) {
+        await tester.tap(find.bySemanticsLabel(opener));
         await tester.pumpAndSettle();
         expect(tappableButton(), findsNothing, reason: opener);
         await tester.tap(find.bySemanticsLabel('Close').last);

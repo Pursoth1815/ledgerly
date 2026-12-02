@@ -107,6 +107,16 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/accounts_$name.png'));
     });
 
+    testWidgets('Accounts and cards, scrolled, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.drag(
+        find.descendant(of: find.byKey(AccountsSheet.stackKey), matching: find.byType(Scrollable)),
+        const Offset(0, -110),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/accounts_scrolled_$name.png'));
+    });
+
     testWidgets('A credit card opened, its details and bill due date, $name', (tester) async {
       await pump(tester, brightness);
       await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Kiwi, ₹'))) + const Offset(120, 24));
@@ -134,7 +144,7 @@ void main() {
 
     testWidgets('Add bank account, searching, $name', (tester) async {
       await pump(tester, brightness, withData: false);
-      await tester.tap(find.text('+ Add account or card'));
+      await tester.tap(find.bySemanticsLabel('Add account or card'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
       await tester.pumpAndSettle();
@@ -143,7 +153,7 @@ void main() {
 
     testWidgets('Add bank account, a bank not in the list, $name', (tester) async {
       await pump(tester, brightness, withData: false);
-      await tester.tap(find.text('+ Add account or card'));
+      await tester.tap(find.bySemanticsLabel('Add account or card'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'Zeta Bank');
       await tester.pumpAndSettle();
@@ -155,7 +165,7 @@ void main() {
 
     testWidgets('Add bank account, digits already saved, $name', (tester) async {
       await pump(tester, brightness);
-      await tester.tap(find.text('+ Add account or card'));
+      await tester.tap(find.bySemanticsLabel('Add account or card'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'hd');
       await tester.pumpAndSettle();
@@ -183,7 +193,7 @@ void main() {
       for (final MapEntry(key: state, value: example) in examples.entries) {
         await tester.pumpWidget(const SizedBox());
         await pump(tester, brightness, withData: false, example: example);
-        await tester.tap(find.text('+ Add account or card'));
+        await tester.tap(find.bySemanticsLabel('Add account or card'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'icici');
         await tester.pumpAndSettle();
@@ -203,7 +213,7 @@ void main() {
 
     testWidgets('Add credit card, filled in, $name', (tester) async {
       await pump(tester, brightness, withData: false);
-      await tester.tap(find.text('+ Add account or card'));
+      await tester.tap(find.bySemanticsLabel('Add account or card'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Credit card'));
       await tester.pumpAndSettle();

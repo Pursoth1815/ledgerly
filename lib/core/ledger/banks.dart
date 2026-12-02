@@ -8,21 +8,17 @@
 library;
 
 class Bank {
-  const Bank(this.name, this.code, this.colour, {this.cardsOnly = false});
+  const Bank(this.name, this.code, this.colour);
 
   final String name;
   final String code;
 
   /// The card colour, as 0xAARRGGBB. Fixed in both themes, like a real card.
   final int colour;
-
-  /// Listed only when adding a credit card, such as a bank's card division.
-  final bool cardsOnly;
 }
 
 const banks = <Bank>[
   Bank('HDFC Bank', 'HDFCBK', 0xFF1E3A8A),
-  Bank('HDFC Bank Credit Cards', 'HDFCBK', 0xFF1E3A8A, cardsOnly: true),
   Bank('ICICI Bank', 'ICICIT', 0xFF9A3412),
   Bank('State Bank of India (SBI)', 'SBIINB', 0xFF155E75),
   Bank('Federal Bank', 'FEDBNK', 0xFFA16207),
@@ -38,11 +34,17 @@ const banks = <Bank>[
   Bank('Punjab National Bank', 'PNBSMS', 0xFF9F1239),
 ];
 
+/// A name that used to be listed, and the bank it is. It had the same sender
+/// code, so it did nothing of its own (owner, 1 Dec 2026). A card saved with
+/// it keeps its name and its colour.
+const _oldNames = {'hdfc bank credit cards': 'hdfc bank'};
+
 /// The listed bank called [name], ignoring case; null for a bank typed by
 /// hand.
 Bank? bankNamed(String? name) {
   if (name == null) return null;
-  final wanted = name.trim().toLowerCase();
+  final typed = name.trim().toLowerCase();
+  final wanted = _oldNames[typed] ?? typed;
   for (final bank in banks) {
     if (bank.name.toLowerCase() == wanted) return bank;
   }
@@ -66,7 +68,7 @@ Bank? bankCalled(String name) {
 /// more than one. A UPI id, such as asha@sbi, names no bank.
 Bank? bankNamedIn(String text) {
   final found = <String, Bank>{};
-  for (final bank in banks.where((bank) => !bank.cardsOnly)) {
+  for (final bank in banks) {
     final short = RegExp(r'^(.+) \((.+)\)$').firstMatch(bank.name);
     for (final name in short == null ? [bank.name] : [short[1]!, short[2]!]) {
       // South Indian Bank is another bank.
@@ -88,15 +90,9 @@ const _senderAliases = {'SBICRD': 'SBIINB', 'ICICIB': 'ICICIT'};
 /// The code accounts are saved with for messages from [senderCode].
 String bankCodeOfSender(String senderCode) => _senderAliases[senderCode] ?? senderCode;
 
-/// The listed bank that sends from [code], preferring the bank itself over
-/// its card division; null for a code that is not listed.
+/// The listed bank that sends from [code]; null for a code that is not
+/// listed.
 Bank? bankOfCode(String code) {
   final wanted = bankCodeOfSender(code);
-  Bank? card;
-  for (final bank in banks) {
-    if (bank.code != wanted) continue;
-    if (!bank.cardsOnly) return bank;
-    card ??= bank;
-  }
-  return card;
+  return banks.where((bank) => bank.code == wanted).firstOrNull;
 }

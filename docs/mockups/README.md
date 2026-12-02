@@ -286,6 +286,15 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 18: Accounts and cards (1 Dec 2026)
+
+Asked for by the owner after using the app with many banks and cards. These are changes to the app only: the canvas still shows the old layout.
+
+- **Add account or card** (A1) is a round, floating + at the bottom right, the same size as the one on the tabs and with 30 px more space below it and 15 px more on its right, instead of a dashed button after the last card. It stays there while the cards scroll, and the last card can be scrolled clear of it.
+- **It doesn't disturb the opening motion.** It is not there at all until the cards have finished dealing in. Then it rises from below the screen, fast at first and slow at the end (520 ms). It goes when a card opens, and comes in the same way after Back. With animations turned off on the phone, it is simply there. (The owner tried a button fixed at the top, then one that slid in from the right, and chose this.)
+- **The top edge of the cards stays rounded while they scroll.** It used to be cut off flat.
+- **One HDFC Bank** (4c): "HDFC Bank Credit Cards" is removed from the list. It came from the first sample list and had the same SMS code as HDFC Bank, so it did nothing of its own. A card already saved with that name keeps its name and colour, and its SMS still match.
+
 ## Review round 17: Lending (1 Dec 2026)
 
 **Approved by the owner on 1 Dec 2026, with L4 redesigned the same day, and built in the same pull request (waiting for the owner's test).** The owner asked to keep the code simple: Loopd shows which bank money went from or came into, and never tracks or works out a bank balance. Everything here is made up.
@@ -536,8 +545,8 @@ Built from screens 10c and 10d (`CategorySheet.dc.html`, expense mode), with the
 - **One tall sheet** opened from the Expense categories row in More (the row no longer says "Phase 2"). The list, New category and Edit category are views of the same sheet, with a back arrow to the list, as in the mockup. The phone's back button also returns from the form to the list. **There is no close (X) button** (owner, 18 Nov 2026): swipe the sheet down, or press back on the list. Tapping a row opens it as **Edit category** (rename, recolour or change the icon), with "Save changes", faded until something changes.
 - **The icons are drawn from the mockup's own paths**, so they match it exactly.
 - **No two categories share a colour or an icon** (owner, 18 Nov 2026), and the categories table enforces it. The icons grow from twelve to **twenty-five** (phone, car, plane, film, book, graduation cap, paw, dumbbell, scissors, Wi-Fi, lightning, shirt and Misc's dots, drawn in the mockup's style), and the palette from eight to **twenty-five colours**, one for each icon. New category shows only the colours and icons no category has; Edit category also shows its own. So there are **at most twenty-five categories**; the limit is the number of icons. Four defaults that shared a colour moved to new ones: Fun, Rent, Subscriptions and Gifts.
-- **Misc** is a thirteenth default category (grey, three dots), last in the list on an existing install. It is where a deleted category's expenses go unless the owner picks another.
-- **Deleting categories** (owner, 18 Nov 2026): only categories the owner added can be deleted; the thirteen defaults always stay.
+- **Misc** is a default category (grey, three dots), last in the list on an existing install. It is where a deleted category's expenses go unless the owner picks another.
+- **Deleting categories** (owner, 18 Nov 2026): only categories the owner added can be deleted; the defaults always stay. **Gifts is no longer a default** (owner, 2 Dec 2026), so there are twelve. It is removed from an install where no expense uses it, and otherwise stays as the owner's own category.
   - Below the list, beside New category, a red round delete button starts choosing; so does a long press on a category you added, and Edit category of one you added has a red delete button in its header.
   - While choosing, the title is "Delete categories". The categories you added shake (tick circle and tile, about four degrees each way with a small hop; still when the phone asks for less motion) and show a red tick circle; the defaults are faded with "Default". The bottom button reads "Delete 2 categories".
   - A short sheet then asks "Delete 2 categories?" with one line, "3 expenses will move to Misc.", which follows the chip chosen under "Move to" (every remaining category; Misc first chosen), and "Keep" or "Delete". Without expenses the line is "No expenses to move."

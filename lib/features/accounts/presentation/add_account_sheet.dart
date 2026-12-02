@@ -94,11 +94,6 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
     _kind = kind;
     _makeDefault = false;
     _error = null;
-    // A card-only entry, such as a bank's card division, is not a bank account.
-    if (kind == AccountKind.bank && (_chosen?.cardsOnly ?? false)) {
-      _chosen = null;
-      _query.clear();
-    }
   });
 
   void _pick(Bank bank) {

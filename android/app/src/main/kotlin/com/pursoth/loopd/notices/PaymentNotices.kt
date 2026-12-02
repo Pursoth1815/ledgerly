@@ -137,11 +137,16 @@ class PaymentNotices(context: Context) {
         )
     }
 
-    /** The group over two or more (N4). It opens the Review Inbox, and has no buttons or sound. */
+    /**
+     * The group over two or more (N4). It opens the Review Inbox, and has no
+     * buttons or sound. See [NoticeContent.summaryChange] for why it stays
+     * while one is left.
+     */
     private fun updateSummary(tones: Map<String, NoticeTone>) {
-        if (tones.size < 2) {
-            manager.cancel(SUMMARY_TAG, SUMMARY_ID)
-            return
+        when (NoticeContent.summaryChange(tones.size)) {
+            NoticeContent.SummaryChange.REMOVE -> return manager.cancel(SUMMARY_TAG, SUMMARY_ID)
+            NoticeContent.SummaryChange.KEEP -> return
+            NoticeContent.SummaryChange.SHOW -> Unit
         }
         val (title, text) = NoticeContent.summary(tones.values)
         val channel = if (tones.values.any(NoticeContent::isSpending)) CHANNEL_PAYMENTS else CHANNEL_OTHER

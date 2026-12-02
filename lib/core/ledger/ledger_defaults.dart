@@ -1,4 +1,4 @@
-/// The thirteen categories every install starts with (proposal section 4,
+/// The twelve categories every install starts with (proposal section 4,
 /// mockup `CategorySheet.dc.html`): name, colour index (0–15) and icon key.
 /// No two share a colour or an icon (owner, 18 Nov 2026).
 const defaultCategories = <(String id, String name, int colour, String icon)>[
@@ -13,9 +13,12 @@ const defaultCategories = <(String id, String name, int colour, String icon)>[
   ('category-fun', 'Fun', 12, 'star'),
   ('category-rent', 'Rent', 10, 'home'),
   ('category-subscriptions', 'Subscriptions', 8, 'repeat'),
-  ('category-gifts', 'Gifts', 9, 'gift'),
   (miscCategoryId, 'Misc', 24, 'dots'),
 ];
+
+/// A category that is no longer a default: Gifts (owner, 2 Dec 2026). It can
+/// be added like any other.
+const formerDefaultCategoryIds = {'category-gifts'};
 
 /// Misc, the default home for the expenses of a deleted category.
 const miscCategoryId = 'category-misc';

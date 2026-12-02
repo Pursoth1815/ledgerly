@@ -131,7 +131,8 @@ void main() {
       for (var i = 1; i <= 25; i++)
         if (find.bySemanticsLabel('Colour $i').evaluate().isNotEmpty) i,
     ];
-    expect(colours, [12, for (var i = 14; i <= 24; i++) i], reason: 'the thirteen defaults use the rest');
+    // Labels count from 1, so Colour 10 is the one Gifts had.
+    expect(colours, [10, 12, for (var i = 14; i <= 24; i++) i], reason: 'the twelve defaults use the rest');
     expect(find.bySemanticsLabel('Dots icon'), findsNothing, reason: "Misc's");
     expect(find.bySemanticsLabel('Food icon'), findsNothing);
     expect(find.bySemanticsLabel('Cup icon'), findsNothing);
@@ -139,9 +140,9 @@ void main() {
       for (final (key, label) in LoopdGlyph.expenseIcons)
         if (find.bySemanticsLabel('$label icon').evaluate().isNotEmpty) key,
     ];
-    expect(icons, hasLength(12));
-    expect(icons.first, 'phone', reason: 'only the new twelve are free');
-    final selected = tester.getSemantics(find.bySemanticsLabel('Colour 12'));
+    expect(icons, hasLength(13));
+    expect(icons.first, 'gift', reason: 'the new twelve, and Gifts, which is no longer a default');
+    final selected = tester.getSemantics(find.bySemanticsLabel('Colour 10'));
     expect(selected.flagsCollection.isSelected, Tristate.isTrue, reason: 'starts on the first free colour');
   });
 
@@ -200,7 +201,7 @@ void main() {
     expect(find.text('Deleted 2 categories · expenses moved to Groceries'), findsOneWidget);
     expect(find.text('Expense categories'), findsOneWidget, reason: 'back on the list');
     final left = await read(tester, () => ledger.watchCategories().first);
-    expect(left, hasLength(13));
+    expect(left, hasLength(12));
     final spent = await read(tester, () => ledger.watchCategorySpending(now).first);
     expect(spent['category-groceries'], 4000);
   });
@@ -259,7 +260,7 @@ void main() {
     expect(find.text('No expenses to move.'), findsOneWidget);
     await tapText(tester, 'Delete');
     expect(find.text('Deleted Tea'), findsOneWidget);
-    expect(await read(tester, () => ledger.watchCategories().first), hasLength(13));
+    expect(await read(tester, () => ledger.watchCategories().first), hasLength(12));
   });
 
   testWidgets('there is no close button: back on the form returns to the list, back on the list closes', (
@@ -320,7 +321,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Back to categories'));
     await tester.pumpAndSettle();
     expect(find.text('Expense categories'), findsOneWidget);
-    expect(await read(tester, () => ledger.watchCategories().first), hasLength(13));
+    expect(await read(tester, () => ledger.watchCategories().first), hasLength(12));
   });
 
   /// The keyboard the open text field asked for, such as TextInputType.text.

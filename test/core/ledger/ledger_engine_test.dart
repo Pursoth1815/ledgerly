@@ -53,11 +53,13 @@ void main() {
     occurredAt: nov,
   );
 
+  List<String> names(List<LedgerCategory> all) => [for (final k in all) k.name];
+
   group('set-up', () {
-    test('every install has Cash in hand and the thirteen default categories, once', () async {
+    test('every install has Cash in hand and the twelve default categories, once', () async {
       await ledger.ensureDefaults();
       final categories = await db.select(db.categories).get();
-      expect(categories, hasLength(13));
+      expect(categories, hasLength(12));
       final names = await (db.select(db.accounts)..where((a) => a.kind.equals('category'))).map((a) => a.name).get();
       expect(
         names,
@@ -73,11 +75,45 @@ void main() {
           'Fun',
           'Rent',
           'Subscriptions',
-          'Gifts',
           'Misc',
         ]),
       );
       expect((await (db.select(db.accounts)..where((a) => a.id.equals(cash))).getSingle()).name, 'Cash in hand');
+    });
+
+    test('Gifts is not a default, and goes from an install that never used it', () async {
+      expect(names(await ledger.categories()), isNot(contains('Gifts')));
+      Future<String> oldGifts() async {
+        await db
+            .into(db.accounts)
+            .insert(AccountsCompanion.insert(id: 'category-gifts', kind: 'category', name: 'Gifts', createdAt: 1));
+        await db
+            .into(db.categories)
+            .insert(CategoriesCompanion.insert(accountId: 'category-gifts', colour: 9, icon: 'gift', sortOrder: 11));
+        return 'category-gifts';
+      }
+
+      await oldGifts();
+      await ledger.ensureDefaults();
+      expect(names(await ledger.categories()), isNot(contains('Gifts')));
+      // Its colour and icon are free again, for one the owner adds.
+      final mine = await ledger.addCategory(name: 'Gifts', colour: 9, icon: 'gift');
+      expect((await ledger.categories()).last.id, mine);
+    });
+
+    test('a Gifts that was used stays, as a category the owner can delete', () async {
+      await db
+          .into(db.accounts)
+          .insert(AccountsCompanion.insert(id: 'category-gifts', kind: 'category', name: 'Gifts', createdAt: 1));
+      await db
+          .into(db.categories)
+          .insert(CategoriesCompanion.insert(accountId: 'category-gifts', colour: 9, icon: 'gift', sortOrder: 11));
+      final bought = await spend(4500, category: 'category-gifts');
+      await ledger.ensureDefaults();
+      final gifts = (await ledger.categories()).singleWhere((k) => k.name == 'Gifts');
+      expect(gifts.builtIn, isFalse);
+      await ledger.deleteCategories([gifts.id]);
+      expect((await ledger.getExpense(bought))!.categoryId, miscCategoryId);
     });
 
     test('nothing is a default until chosen; one default per kind', () async {
@@ -343,7 +379,7 @@ void main() {
     test('categories come in their sheet order, and follow changes', () async {
       final first = await ledger.watchCategories().first;
       expect(first.map((k) => k.name).take(3), ['Food', 'Snacks', 'Groceries']);
-      expect(first, hasLength(13));
+      expect(first, hasLength(12));
       expect(first.first.colour, 0);
       final mine = await ledger.addCategory(name: 'Pets', colour: 11, icon: 'paw');
       final later = await ledger.watchCategories().first;
@@ -515,8 +551,8 @@ void main() {
 
     test('no two categories share a colour or an icon', () async {
       final defaults = await ledger.watchCategories().first;
-      expect(defaults.map((k) => k.colour).toSet(), hasLength(13), reason: 'the defaults all differ');
-      expect(defaults.map((k) => k.icon).toSet(), hasLength(13));
+      expect(defaults.map((k) => k.colour).toSet(), hasLength(12), reason: 'the defaults all differ');
+      expect(defaults.map((k) => k.icon).toSet(), hasLength(12));
       await expectLater(
         ledger.addCategory(name: 'Pets', colour: 0, icon: 'paw'),
         fails(LedgerFailure.categoryLookTaken),
@@ -557,7 +593,7 @@ void main() {
       await (db.delete(db.accounts)..where((a) => a.id.equals(miscCategoryId))).go();
       await ledger.ensureDefaults();
       final all = await ledger.watchCategories().first;
-      expect(all.map((k) => k.id).skip(12), [pets, miscCategoryId]);
+      expect(all.map((k) => k.id).skip(11), [pets, miscCategoryId]);
       expect(all.last.builtIn, isTrue);
       expect(all.firstWhere((k) => k.id == pets).builtIn, isFalse);
     });
@@ -594,7 +630,7 @@ void main() {
       expect(await ledger.countCategoryExpenses([tea, juice]), 2);
       await ledger.deleteCategories([tea, juice], moveTo: food);
       expect((await ledger.watchCategorySpending(nov).first)[food], 5000);
-      expect(await ledger.watchCategories().first, hasLength(13));
+      expect(await ledger.watchCategories().first, hasLength(12));
     });
 
     test('default categories cannot be deleted, nor can expenses move into one being deleted', () async {

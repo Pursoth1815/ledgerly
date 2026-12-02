@@ -75,6 +75,9 @@ class LedgerEngine {
 
   /// Creates Cash in hand, the bookkeeping accounts and the twelve default
   /// categories, if they are missing. Safe to run on every start.
+  ///
+  /// A former default that no expense or refund uses goes. One that is used
+  /// stays as the owner's own, which they can delete.
   Future<void> ensureDefaults() => _db.transaction(() async {
     final now = _now;
     Future<void> system(String id, AccountKind kind, String name) => _db
@@ -97,6 +100,12 @@ class LedgerEngine {
       await _db
           .into(_db.categories)
           .insert(CategoriesCompanion.insert(accountId: id, colour: colour, icon: icon, sortOrder: order));
+    }
+    for (final id in formerDefaultCategoryIds) {
+      final row = await _dao.getAccount(id);
+      if (row == null || row.removedAt != null || (await _dao.liveTransactionsOn({id})).isNotEmpty) continue;
+      await (_db.delete(_db.categories)..where((c) => c.accountId.equals(id))).go();
+      await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(AccountsCompanion(removedAt: Value(now)));
     }
   });
 

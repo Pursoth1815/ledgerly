@@ -30,7 +30,7 @@ Lending, ATM withdrawals, card bills, refunds and Cash in hand must never distor
 
 - Tables in `core/database/tables/ledger.dart` (schema version 4), STRICT, with CHECK constraints on kinds, methods and non-zero postings, and `UNIQUE (transaction_id, account_id)`. Loans came in Phase 4 and transaction sources in Phase 3.
 - `LedgerEngine` commands: expense, refund, income, transfer (including ATM withdrawals), card payment, Update cash (changed in part 2, below), opening balance, verified balance, edit, delete (with refunds only on request) and undo (only while the revision is unchanged).
-- Every install gets Cash in hand, Adjustments, Opening balances, Income and the twelve default categories at start-up (`ensureDefaults`, safe to repeat).
+- Every install gets Cash in hand, Adjustments, Opening balances, Income and the default categories at start-up (twelve since Gifts was dropped on 2 Dec 2026; one that was used stays as the owner's own) (`ensureDefaults`, safe to repeat).
 - An edit can never take a purchase below what was already refunded.
 - With an opening balance, the tracked balance counts what is dated after it, plus anything at the same moment created after it.
 

@@ -43,7 +43,7 @@ Future<void> openLending(BuildContext context, String itemId, {String? personId}
   itemId: itemId,
 );
 
-/// Adds a bank or card from the Review Inbox, when there is none to pick.
+/// Adds a bank or card from the expense form opened from the Review Inbox.
 Future<void> addAccountFromReview(BuildContext context, AccountKind kind) async {
   await showAddAccountSheet(context, kind: kind);
 }

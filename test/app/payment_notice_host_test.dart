@@ -98,7 +98,7 @@ void main() {
       },
     );
     await settle(tester);
-    expect(find.text('Which card did you pay?'), findsOneWidget);
+    expect(find.text('Yes, a card bill'), findsOneWidget);
     expect(find.byType(ExpenseSheet), findsNothing);
   });
 

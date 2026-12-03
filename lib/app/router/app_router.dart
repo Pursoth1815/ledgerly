@@ -43,7 +43,7 @@ GoRouter appRouter(Ref ref) {
                   builder: (context, state) => switch (tab) {
                     AppTab.today => TodayScreen(
                       onBackUp: (context) => showBackupSheet(context, startNow: true),
-                      review: const ReviewStack(onReview: openReviewItem, onAddAccount: addAccountFromReview),
+                      review: const ReviewStack(onReview: openReviewItem),
                       lending: LentCard(
                         onOpen: (context) {
                           ref.read(moneyShowsLendingProvider.notifier).set(lending: true);
@@ -79,7 +79,6 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) => ReviewInboxScreen(
           onReview: openReviewItem,
           onLend: openLending,
-          onAddAccount: addAccountFromReview,
           bankCode: state.uri.queryParameters['bank'],
         ),
       ),

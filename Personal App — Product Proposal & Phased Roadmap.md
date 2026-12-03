@@ -278,7 +278,7 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | The same message sent twice | The identity hash drops the copy |
 | Refund or reversal | Linked to the original expense and shown as refunded |
 | Transfer between your own accounts | The debit and credit show as one Self transfer card, from one bank to the other. It is not spending, so you dismiss it |
-| A transfer whose SMS names you but not the account | Some banks do this, and the other bank may send nothing. The name is compared with yours: one shared word is enough to show it as "Self transfer?". Someone else can have the same name, so it is never sure, and only you can confirm it. You pick which of your other saved banks got it, and the pick is not saved. If you lent the money instead, **I lent it** keeps it in the inbox as Lent, never as spending, until Lending (Phase 4) (owner, 30 November 2026) |
+| A transfer whose SMS names you but not the account | Some banks do this, and the other bank may send nothing. The name is compared with yours: one shared word is enough to show it as "Self transfer?". Someone else can have the same name, so it is never sure, and only you can confirm it. Yes needs no bank picked, because which bank got it is never saved (owner, 3 December 2026). If you lent the money instead, **I lent it** keeps it in the inbox as Lent, never as spending, until Lending (Phase 4) (owner, 30 November 2026) |
 | A card bill whose SMS does not say which card | When no card SMS matches it, you pick one of your saved cards before saying yes. It is not spending, and the pick is not saved (owner, 30 November 2026) |
 | Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS names the sender, it says "From" and that name. When it doesn't, it says "From Unknown", never a bank code, a branch or another word (30 November 2026) |
 | A card bill "paid via Kiwi" | Not spending, for any bank and whoever sends it. The bank, the card and Kiwi can each send a message about one bill. When they match one to one, they show as one card bill, and Dismiss and Undo cover all of them (30 November 2026) |
@@ -1057,11 +1057,11 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A replay over your own inbox, measured against the 95% target |
 | Needs an iPhone | Only the paste path exists on iOS. Not Yet Verified |
 
-### Phase 4: Lending and repayments (6 days), in progress
+### Phase 4: Lending and repayments (6 days), done
 
 | Item | Detail |
 | --- | --- |
-| Status | **Built on 1 December 2026, tested on your phone ("all good"), with fixes from that test merged in #59. It waits for your approval to close.** You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
+| Status | **Done and approved by you on 3 December 2026** (#58, with fixes from your phone test in #59 and #60). You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
 | Objective | Replace the mental list of who owes what |
 | Features | Everything in section 6: people, loans, repayments of any amount, balances with progress, the person page, history, statement, suggested repayment from a bank credit, and turning a UPI payment to a person into a loan |
 | Technical dependencies | The ledger engine from Phase 2 and the SMS pipeline from Phase 3 |
@@ -1269,7 +1269,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is built and tested, and waits for your approval.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, was finished on 3 December 2026.
 
 ## 19. Questions that still need your answer
 

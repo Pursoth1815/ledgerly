@@ -27,16 +27,13 @@ import 'review_parts.dart';
 /// owner, 29 Nov 2026): filter chips by bank, then one section per bank.
 /// Nothing in it is saved until Looks Good.
 class ReviewInboxScreen extends ConsumerStatefulWidget {
-  const ReviewInboxScreen({required this.onReview, required this.onLend, this.onAddAccount, this.bankCode, super.key});
+  const ReviewInboxScreen({required this.onReview, required this.onLend, this.bankCode, super.key});
 
   /// Opens an item's Transaction details.
   final OpenReviewItem onReview;
 
   /// Opens the lending sheet: Add to Lending, or Record as repayment.
   final OpenLending onLend;
-
-  /// Adds a bank or card when there is none to pick (S12 and S13).
-  final AddAccountAction? onAddAccount;
 
   /// The bank to show first, as tapped in the import summary; null for all.
   final String? bankCode;
@@ -150,7 +147,7 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     // only with all of them shown. Never in By shop.
     if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
       children
-        ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts, onAddAccount: widget.onAddAccount))
+        ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts))
         ..add(const SizedBox(height: 18));
     }
     if (items != null && items.isNotEmpty && _byShop) {

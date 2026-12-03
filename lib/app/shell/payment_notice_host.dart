@@ -135,7 +135,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
       return;
     }
     // Not awaited: it lasts as long as its sheet is open.
-    openInboxItem(context, target, onReview: openReviewItem, onAddAccount: addAccountFromReview).ignore();
+    openInboxItem(context, target, onReview: openReviewItem).ignore();
   }
 
   Future<T?> _quietly<T>(Future<T> Function() work) async {

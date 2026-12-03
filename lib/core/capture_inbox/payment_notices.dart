@@ -83,6 +83,10 @@ InboxNotice _ofPair(InboxPair pair, Map<String, LedgerAccount> accounts) {
       : (pair.isSure ? 'Self transfer' : 'Self transfer?');
   final from = _account(pair.out, accounts, short: into != null || !bill);
   final to = into != null ? _account(into, accounts, short: true) : (bill ? null : pair.out.payee);
+  // "Is this you?" can be answered Yes from the notification, with no bank
+  // picked: the pick is never saved (owner, 3 Dec 2026). An amount alone may
+  // be a real payment, so that one is answered in Loopd.
+  final yes = !bill && pair.evidence == PairEvidence.yourName;
   return _notice(
     [pair.out, ?into],
     !pair.isSure
@@ -98,6 +102,7 @@ InboxNotice _ofPair(InboxPair pair, Map<String, LedgerAccount> accounts) {
       PairEvidence.yourName => 'Is this you?',
       PairEvidence.sameAmount => bill ? 'A card bill, or a payment?' : 'A self transfer, or a payment?',
     },
+    answer: yes ? NoticeAction.selfTransfer : null,
   );
 }
 
@@ -113,13 +118,21 @@ String _account(InboxItem item, Map<String, LedgerAccount> accounts, {bool short
   return [name ?? 'Account', if (!short && last4 != null) '••$last4'].join(' ');
 }
 
-InboxNotice _notice(List<InboxItem> items, NoticeTone tone, String title, String text, String status) {
+InboxNotice _notice(
+  List<InboxItem> items,
+  NoticeTone tone,
+  String title,
+  String text,
+  String status, {
+  NoticeAction? answer,
+}) {
   final at = items.map((i) => i.receivedAt.millisecondsSinceEpoch).reduce((a, b) => a > b ? a : b);
   return InboxNotice(
     PaymentNotice(
       id: items.first.id,
       version: _version([
         tone.name,
+        ?answer?.name,
         title,
         text,
         status,
@@ -138,6 +151,7 @@ InboxNotice _notice(List<InboxItem> items, NoticeTone tone, String title, String
       text: text,
       status: status,
       at: at,
+      answer: answer,
     ),
     {for (final item in items) item.id},
   );

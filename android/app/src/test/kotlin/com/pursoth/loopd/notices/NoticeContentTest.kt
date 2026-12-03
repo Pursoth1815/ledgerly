@@ -23,6 +23,15 @@ class NoticeContentTest {
     }
 
     @Test
+    fun `a question shows the answer Dart offers, and nothing else does`() {
+        assertEquals(NoticeAction.SELF_TRANSFER, NoticeContent.firstAction(NoticeTone.REVIEW, NoticeAction.SELF_TRANSFER))
+        assertEquals(NoticeAction.LOOKS_GOOD, NoticeContent.firstAction(NoticeTone.READY, NoticeAction.SELF_TRANSFER))
+        assertEquals(NoticeAction.DISMISS, NoticeContent.firstAction(NoticeTone.TRANSFER, NoticeAction.SELF_TRANSFER))
+        assertEquals("Yes, self transfer", NoticeContent.label(NoticeAction.SELF_TRANSFER))
+        assertEquals("selfTransfer", NoticeContent.wireName(NoticeAction.SELF_TRANSFER))
+    }
+
+    @Test
     fun `the group's summary stays while one notification is left, so that one is not removed with it`() {
         assertEquals(NoticeContent.SummaryChange.REMOVE, NoticeContent.summaryChange(0))
         assertEquals(NoticeContent.SummaryChange.KEEP, NoticeContent.summaryChange(1))

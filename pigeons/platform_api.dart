@@ -307,7 +307,7 @@ enum NoticeTone {
   /// Ready, with its shop's category: Looks Good, Review, Delete.
   ready,
 
-  /// Needs the owner's answer: Review only.
+  /// Needs the owner's answer: Review, and [PaymentNotice.answer] if it has one.
   review,
 
   // Not spending: Dismiss, Review.
@@ -318,7 +318,14 @@ enum NoticeTone {
 }
 
 /// A button that works without opening Loopd. Review opens Loopd instead.
-enum NoticeAction { looksGood, delete, dismiss }
+enum NoticeAction {
+  looksGood,
+  delete,
+  dismiss,
+
+  /// "Yes, self transfer": nothing is saved, as in the app (owner, 3 Dec 2026).
+  selfTransfer,
+}
 
 /// One payment notification.
 class PaymentNotice {
@@ -330,6 +337,7 @@ class PaymentNotice {
     required this.text,
     required this.status,
     required this.at,
+    this.answer,
   });
 
   /// The inbox item's id; for a self transfer or card bill, the money-out one.
@@ -352,6 +360,11 @@ class PaymentNotice {
 
   /// When the message arrived, in milliseconds since 1970 (UTC).
   int at;
+
+  /// For a [NoticeTone.review] one: the answer it can give without opening
+  /// Loopd, shown before Review. Only "Is this you?" has one (owner, 3 Dec
+  /// 2026).
+  NoticeAction? answer;
 }
 
 /// What is still to be set up for payment notifications on this phone. Each

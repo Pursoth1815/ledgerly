@@ -165,6 +165,11 @@ The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.m
 - A NEFT between the owner's own banks: ICICI's `InfoBIL*NEFT` (and IMPS, RTGS or INFT) is money out, not a card bill, and "Acc" is read like "Acct". The two messages now show as one "Self transfer?" (ADR 0007). Self transfers are not recorded, and the owner dismisses or deletes a wrong one by hand (owner, 2 Dec 2026).
 - With two payment notifications, answering one no longer removes the other (ADR 0008).
 
+**Asked for after the test, built and tested on the phone (3 Dec 2026)**
+
+- "Is this you?" notifications have **Yes, self transfer** before Review. It does what the app's Yes does, without a bank pick and without opening Loopd. Other questions keep Review alone (round 19 in `docs/mockups/README.md`, ADR 0008).
+- **Next (owner, 3 Dec 2026):** in Loopd too, Yes on "Is this you?" and on an unclear card bill no longer waits for a bank or card to be picked, because the pick is never saved.
+
 **Open problems from the owner's test (not fixed)**
 
 - **Notifications missed while Loopd is closed.** The first SMS starts Loopd and is announced; the next ones were not. The likely cause is that HiOS freezes Loopd once it has started, and a frozen Loopd never receives the SMS (ADR 0007). It is not proven for these messages. **Fixed (owner said yes, 3 Dec 2026) and tested on the phone the same day:** Loopd closes its own process about 1 s after background work, but only when no Loopd screen was opened since it started (ADR 0013, idle exit). In the test, three SMS and one notification button started Loopd, and it closed itself each time, 2 to 4 s later. HiOS never froze it.

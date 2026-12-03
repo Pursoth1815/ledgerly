@@ -165,6 +165,12 @@ class PaymentNotifier {
         } else {
           await _inbox.dismissPair(pair);
         }
+      case NoticeAction.selfTransfer:
+        // Only where it was offered: "Yes, a self transfer" in the app.
+        if (now.notice.answer != NoticeAction.selfTransfer) return false;
+        final pair = (await _inbox.view()).pairs.where((pair) => pair.out.id == command.id).firstOrNull;
+        if (pair == null) return false;
+        await _inbox.dismissPair(pair);
     }
     return true;
   }

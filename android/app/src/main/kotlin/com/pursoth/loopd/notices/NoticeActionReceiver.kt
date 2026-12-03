@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.background.BackgroundRuntime
+import com.pursoth.loopd.background.IdleExit
 
 /**
  * A button on a payment notification. It takes the notification away and
@@ -13,6 +14,7 @@ import com.pursoth.loopd.background.BackgroundRuntime
  */
 class NoticeActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        IdleExit.poke(context)
         val action = intent.getStringExtra(PaymentNotices.EXTRA_ACTION)
         val id = intent.getStringExtra(PaymentNotices.EXTRA_ID)
         val payload = NoticeContent.payload(action, id, intent.getStringExtra(PaymentNotices.EXTRA_VERSION)) ?: return

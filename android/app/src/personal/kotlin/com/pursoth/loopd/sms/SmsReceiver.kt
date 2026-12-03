@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Telephony
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.background.BackgroundRuntime
+import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bridge.SmsApiImpl
 
 /**
@@ -15,6 +16,8 @@ import com.pursoth.loopd.bridge.SmsApiImpl
  */
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Any SMS may have started Loopd; it must not stay to be frozen.
+        IdleExit.poke(context)
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
         val first = Telephony.Sms.Intents.getMessagesFromIntent(intent)?.firstOrNull() ?: return
         if (!SmsApiImpl.isBusiness(first.originatingAddress)) return

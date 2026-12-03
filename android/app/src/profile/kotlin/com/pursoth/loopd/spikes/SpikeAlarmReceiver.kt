@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.SystemClock
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.background.BackgroundRuntime
+import com.pursoth.loopd.background.IdleExit
 
 /**
  * Phase 0B locked-phone test. An alarm that may fire while the phone sleeps
@@ -18,6 +19,7 @@ import com.pursoth.loopd.background.BackgroundRuntime
  */
 class SpikeAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        IdleExit.poke(context)
         val locked = context.getSystemService(KeyguardManager::class.java)?.isDeviceLocked ?: false
         val due = intent.getLongExtra(EXTRA_DUE_WALL_CLOCK, 0)
         val late = if (due > 0) " late_s=${(System.currentTimeMillis() - due) / 1000}" else ""

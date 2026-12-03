@@ -26,6 +26,8 @@ import java.util.concurrent.TimeUnit
  * because the app took the gate continues in the app's engine. A job that
  * Android stops (time limit, battery, restart) is retried, and the Dart job
  * continues from its last checkpoint.
+ *
+ * When the work ends, a Loopd started only for it closes ([IdleExit]).
  */
 class BackgroundJobWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -37,6 +39,7 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
         val notBefore = inputData.getLong(KEY_NOT_BEFORE, 0)
         val late = if (notBefore > 0) " late_s=${(System.currentTimeMillis() - notBefore) / 1000}" else ""
         runtime.log.add("start $tag locked=${isDeviceLocked()} screen_on=${isScreenOn()}$late")
+        IdleExit.poke(applicationContext)
 
         var engineName = "none"
         fun took() = "took_s=${(SystemClock.elapsedRealtime() - started) / 1000}"
@@ -83,6 +86,9 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
         } catch (e: CancellationException) {
             runtime.log.add("stopped_by_android $tag engine=$engineName reason=${stopReasonName(stopReason)} ${took()}")
             throw e
+        } finally {
+            // Close Loopd if it was started only for this work (IdleExit).
+            IdleExit.poke(applicationContext)
         }
     }
 

@@ -167,7 +167,7 @@ The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.m
 
 **Open problems from the owner's test (not fixed)**
 
-- **Notifications missed while Loopd is closed.** The first SMS starts Loopd and is announced; the next ones were not. The likely cause is that HiOS freezes Loopd once it has started, and a frozen Loopd never receives the SMS (ADR 0007). It is not proven for these messages. **Suggested, waiting for the owner's yes or no:** Loopd closes its own process after a background SMS check, but only when no Loopd screen was opened since it started.
+- **Notifications missed while Loopd is closed.** The first SMS starts Loopd and is announced; the next ones were not. The likely cause is that HiOS freezes Loopd once it has started, and a frozen Loopd never receives the SMS (ADR 0007). It is not proven for these messages. **Fixed (owner said yes, 3 Dec 2026) and tested on the phone the same day:** Loopd closes its own process about 1 s after background work, but only when no Loopd screen was opened since it started (ADR 0013, idle exit). In the test, three SMS and one notification button started Loopd, and it closed itself each time, 2 to 4 s later. HiOS never froze it.
 - **A debit SMS that names the owner's other saved account** is "Pick a category" until the credit SMS comes. The owner wants it shown as a self transfer straight away.
 - **Tapping a notification** opened the expense form, although Today then showed the right self transfer. Loopd most likely opens the item before it reads the new SMS. Not reproduced yet.
 

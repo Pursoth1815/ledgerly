@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.EngineConnection
+import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bridge.AppBackgroundHostApi
 import com.pursoth.loopd.bridge.BackgroundHostApi
 import com.pursoth.loopd.bridge.BackupApi
@@ -27,6 +28,8 @@ class MainActivity : FlutterActivity() {
     private var connection: EngineConnection? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Opened by the owner: this process is no longer only for background work.
+        IdleExit.markScreenOpened()
         // Started again by Android, not by a notification: it was dealt with.
         if (savedInstanceState == null) NoticeApiImpl.shared(applicationContext).onIntent(intent)
         super.onCreate(savedInstanceState)

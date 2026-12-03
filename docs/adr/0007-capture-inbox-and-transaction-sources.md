@@ -40,6 +40,7 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - Confirming from the app and from a notification at the same moment is safe.
 - Pending: the pairing window; whether the original SMS text is kept after confirming.
 - To try in Phase 3 (owner agreed, 17 Nov 2026): Loopd ends its own process a short while after it leaves the screen, so HiOS finds it not running rather than frozen, and new SMS are caught at once. This is tested on the phone for its effect on opening speed before it is kept. Only an idea, not a promise.
+- Built instead (owner, 3 Dec 2026): Loopd ends its process only when it was started for background work (an SMS or a notification button) and no Loopd screen was opened, about 1 s after that work ends (ADR 0013, idle exit). A Loopd the owner opened is not closed, so opening speed does not change. Tested on the owner's phone (3 Dec 2026): it closed itself 2 to 4 s after each of three SMS and a notification button, and HiOS never froze it.
 - The inbox catch-up keeps data safe: a money SMS still in the inbox always reaches the Review Inbox once Loopd runs. Only the timing depends on HiOS.
 
 ## Phase 3 build (29 Nov 2026)

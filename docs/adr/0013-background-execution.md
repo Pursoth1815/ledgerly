@@ -29,6 +29,12 @@ The SMS parser is Dart. The review-card notification, notification actions, the 
   - While the app waits for the gate, no new background work starts.
 - **Interruption:** long jobs save a checkpoint after each step. If Android stops the worker (time limit, battery, restart), Dart is asked to stop and given 3 s to save. WorkManager then retries the work (linear back-off, 30 s), and the job continues from its checkpoint.
 - **The headless engine never creates a database.** If the app has not been opened yet, it reports `database.missing`.
+- **Idle exit** (added 3 Dec 2026, `IdleExit`): HiOS freezes a Loopd that stays in memory, and a frozen Loopd misses new SMS (ADR 0007). So when a process was started only for background work, it ends itself once it is quiet:
+  - Every SMS, notification button and job start or end moves the check to 1 s later.
+  - It closes only when no Loopd screen was opened in that process, the writer gate is free, and no job is running, waiting for another, or due within 1 s. While work runs it checks again, up to 60 times, and then stays.
+  - Owner's phone test (3 Dec 2026, profile build): Loopd closed itself 3 s after the first SMS's work. After the second, HiOS froze it 1 s after the work ended, before the 3 s wait it had then, and ended it 30 s later. So the wait is now 1 s, and the profile build's SMS receiver no longer starts `self_test.quick` on each SMS, which kept Loopd busy for 3 s more.
+  - Second test (3 Dec 2026, with those changes): three SMS and one notification button each started Loopd, and it closed itself 2 to 4 s later. HiOS never froze it.
+  - Work due later starts Loopd again. The run log gets `idle_exit`.
 - **Run log:** each run's start, engine, outcome and Android's stop reason go to `noBackupFilesDir/background/runs.log` (the newest 300 lines). Safe fields only (ADR 0014).
 - **Keystore:** one `KeyStoreApiImpl` serves both engines, so Keystore calls never overlap.
 - **Library:** `androidx.work:work-runtime` 2.12.0, pinned after checking Google's Maven on 17 Nov 2026 (released 23 Sep 2026).

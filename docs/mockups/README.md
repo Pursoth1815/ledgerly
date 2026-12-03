@@ -95,7 +95,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S9 | Self transfer? Only the amount matches | 5 | Yes, a self transfer, or No, it’s a payment |
 | S10 | Not a payment: ignore messages like this | 5 | Cancel, or Ignore these |
 | S11 | Today: Self transfer? and the greeting | 3, 5 | Review opens S12 |
-| S12 | Self transfer? The SMS has your name | 5 | Pick the bank that got it, then Yes, a self transfer; or No, a payment; or No, I lent it |
+| S12 | Self transfer? The SMS has your name | 5 | Yes, a self transfer; or No, a payment; or No, I lent it. The bank pick was removed on 3 Dec 2026 (round 20) |
 | S13 | Card bill? The SMS does not say which card | 5 | Pick the card, then Yes, a card bill; or No, it’s a payment |
 | S15 | Paste a bank message (sheet) | 5 | Paste, edit or Clear; Tweaks has all five modes |
 | S16 | Paste a bank message: payment found | 5 | Add to Review Inbox; editing the text reads it again |
@@ -286,12 +286,20 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 20: no bank or card pick before Yes (3 Dec 2026)
+
+Asked for by the owner: the bank or card picked before Yes was never saved, so it is not asked for. It changes S12 and S13 in the app only: the canvas still shows the pick.
+
+- **Yes works at once** on "Self transfer?" when the SMS names only the owner (S12), and on "Card bill?" when the bank's SMS doesn't say which card (S13). Nothing is saved, as before, and Undo stays.
+- **Gone with it:** "Which of your banks got it?" or "Which card did you pay?", the list of banks or cards, the dashed "Which bank?" in the sheet, and the Add bank or Add card button. A bank or card is added from Accounts and cards instead.
+- **Kept:** the route (the person's name, or "Which card?" for a bill), what each SMS said, the note, **No, a payment** and **No, I lent it**.
+
 ## Review round 19: Yes, self transfer on the notification (3 Dec 2026)
 
 Asked for by the owner after their notification test. It changes N2 in the app only: the canvas still shows Review alone.
 
 - **"Is this you?"** (a payment sent to the owner's own name) has a **Yes, self transfer** button before **Review**. It does what **Yes, a self transfer** does in Loopd: nothing is saved and it leaves the Review Inbox. It runs in the background without opening Loopd, like Looks Good, and needs the phone to be unlocked. There is no message after and no Undo.
-- **No bank is picked.** In Loopd, Yes waits until the owner picks the bank that got the money (S12). That pick is never saved, so the notification skips it (owner, 3 Dec 2026).
+- **No bank is picked.** In Loopd, Yes then waited until the owner picked the bank that got the money (S12). That pick was never saved, so the notification skips it, and round 20 removed it from Loopd too (owner, 3 Dec 2026).
 - **Only "Is this you?"** (owner, 3 Dec 2026). "A self transfer, or a payment?" (only the amount matches), "Card bill?" and unclear payments keep Review alone: one of them may be a real payment, and the notification has no Undo.
 
 ## Review round 18: Accounts and cards (1 Dec 2026)
@@ -403,8 +411,8 @@ This replaces the "Between your accounts" section, its rows, and the words "pair
 - **Review Inbox (S7):** one simple **Self transfer** section above the banks, with the route from one bank to the other. When the SMS names only a person, that name takes the second bank's place, with "Part of your name" or "Matches your name". Card bills are in the same section, and its title says so.
 - **Actions:** sure has **Dismiss**. Found by name has the red bin and an orange **Review**. Only the amount matches has **Review** alone, because deleting it would take two messages, and one may be a real payment. There is no green tick, because green saves and a self transfer saves nothing.
 - **Review** asks one question: **Yes, a self transfer** (nothing is saved) or **No, it's a payment** (it goes back under its bank and is never asked about again). Both have Undo.
-- **S12 asks for the To bank (owner, 30 Nov 2026; in the app):** the SMS names no bank, so To starts as a dashed "?" and "Which bank?". The choices are the owner's other saved bank accounts, with the bank and last four digits, never the one it was sent from. **Another bank was removed** (owner, 30 Nov 2026). Nothing is picked for you, and **Yes, a self transfer** works only after one is picked. Nothing goes to the ledger. The pick answers for that one message only and is not saved (owner, 30 Nov 2026). With no other bank saved, one **Add bank** button opens the Add sheet, and the new bank can then be picked. A long bank name is shortened before the last four digits. The row in S7 and the card in S11 still show the name.
-- **S13 uses the same sheet for a card bill (owner, 30 Nov 2026; in the app):** when a bank's SMS says card bill but not which card, and no card SMS pairs with it, To is "Which card?" and the choices are the saved credit cards only. **Yes, a card bill** works only after one is picked. It is not spending, and nothing goes to the ledger. There is no I lent it here. With no card saved, one **Add card** button opens the Add sheet. If the new card pairs the bill with the card's own SMS, the sheet shows both, and Yes dismisses both.
+- **S12 asks for the To bank (owner, 30 Nov 2026; in the app):** the SMS names no bank, so To starts as a dashed "?" and "Which bank?". The choices are the owner's other saved bank accounts, with the bank and last four digits, never the one it was sent from. **Another bank was removed** (owner, 30 Nov 2026). Nothing is picked for you, and **Yes, a self transfer** works only after one is picked. Nothing goes to the ledger. The pick answers for that one message only and is not saved (owner, 30 Nov 2026). With no other bank saved, one **Add bank** button opens the Add sheet, and the new bank can then be picked. A long bank name is shortened before the last four digits. The row in S7 and the card in S11 still show the name. **Changed 3 Dec 2026 (round 20):** nothing is picked, and Yes works at once.
+- **S13 uses the same sheet for a card bill (owner, 30 Nov 2026; in the app):** when a bank's SMS says card bill but not which card, and no card SMS pairs with it, To is "Which card?" and the choices are the saved credit cards only. **Yes, a card bill** works only after one is picked. It is not spending, and nothing goes to the ledger. There is no I lent it here. With no card saved, one **Add card** button opens the Add sheet. If the new card pairs the bill with the card's own SMS, the sheet shows both, and Yes dismisses both. **Changed 3 Dec 2026 (round 20):** nothing is picked, and Yes works at once.
 - **Lent (S12 and S14; owner, 30 Nov 2026; in the app):** the "No" answer on S12 is split into **No, a payment** and **No, I lent it**. A lent payment stays in the Review Inbox in its own **Lent** section, last, and is never spending. It is not counted as New, is not on Today, and cannot be saved with Looks Good or from the form. Ignoring messages like it leaves it alone. **Not lent** asks about it again, and both have Undo. It is not a loan record: that is Lending (Phase 4), which takes these over. Only S12 offers it for now. Income, borrowing and repaying your own loan are not included.
 - **Money in with no name (owner, 30 Nov 2026; in the app):** rows and Today's card say "From" and the sender's name, or "From Unknown" when the SMS names nobody. A code, a branch or another word is never shown as the name. The notification shows no name and still says "Money received".
 - **Today's card (S11)** is the usual card, with the route in place of the bank strip, and no category or Looks Good.

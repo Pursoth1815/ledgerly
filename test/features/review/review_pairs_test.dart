@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/shell/open_review.dart';
@@ -11,7 +10,6 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
-import 'package:loopd/design_system/components/loopd_pressable.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/review.dart';
@@ -44,7 +42,6 @@ void main() {
     Widget? home,
     String? name,
     bool onlySender = false,
-    AddAccountAction? onAddAccount,
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
@@ -75,7 +72,6 @@ void main() {
               ReviewInboxScreen(
                 onReview: (context, id) => showExpenseSheet(context, reviewItemId: id),
                 onLend: openLending,
-                onAddAccount: onAddAccount,
               ),
         ),
       ),
@@ -154,24 +150,16 @@ void main() {
       expect((await inbox.view()).pairs, hasLength(1));
     });
 
-    testWidgets('Yes saves nothing, and has Undo', (tester) async {
+    testWidgets('Yes saves nothing at once, with no bank to pick, and has Undo', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha Kumar');
       expect(find.text('Matches your name'), findsOneWidget);
       await tester.tap(find.text('Review'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Someone else can have the same name'), findsOneWidget);
-      // The SMS names no bank, so it asks. Nothing is picked, Yes does
-      // nothing yet, and the bank it was sent from is not offered.
-      expect(find.text('Which bank?'), findsOneWidget);
-      expect(find.textContaining('••2210'), findsOneWidget);
-      expect(find.textContaining('••8124'), findsNothing);
-      expect(find.text('Another bank'), findsNothing);
-      await tester.tap(find.text('Yes, a self transfer'));
-      await tester.pumpAndSettle();
-      expect(await inbox.pending(), hasLength(1));
-      await tester.tap(find.textContaining('••2210'));
-      await tester.pumpAndSettle();
+      // The pick was never saved, so it is not asked for (owner, 3 Dec 2026).
       expect(find.text('Which bank?'), findsNothing);
+      expect(find.text('Which of your banks got it?'), findsNothing);
+      expect(find.textContaining('••2210'), findsNothing);
       await tester.tap(find.text('Yes, a self transfer'));
       await tester.pumpAndSettle();
       expect(find.text('Self transfer · not spending'), findsOneWidget);
@@ -179,6 +167,16 @@ void main() {
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect((await inbox.view()).pairs, hasLength(1));
+    });
+
+    testWidgets('with no other bank saved, Yes still works', (tester) async {
+      final inbox = await pump(tester, [toMe], name: 'Asha', onlySender: true);
+      await tester.tap(find.text('Review'));
+      await tester.pumpAndSettle();
+      expect(find.text('+ Add bank'), findsNothing);
+      await tester.tap(find.text('Yes, a self transfer'));
+      await tester.pumpAndSettle();
+      expect(await inbox.pending(), isEmpty);
     });
 
     testWidgets('I lent it keeps it in the inbox, never as spending, and Not lent asks again', (tester) async {
@@ -212,67 +210,6 @@ void main() {
       expect(view.items, hasLength(1));
     });
 
-    testWidgets('with no other bank saved, it offers to add one', (tester) async {
-      final asked = <AccountKind>[];
-      await pump(
-        tester,
-        [toMe],
-        name: 'Asha',
-        onlySender: true,
-        onAddAccount: (context, kind) async => asked.add(kind),
-      );
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('+ Add bank'));
-      await tester.pumpAndSettle();
-      expect(asked, [AccountKind.bank]);
-    });
-
-    testWidgets('a long bank name never hides the last four digits', (tester) async {
-      await pump(tester, [toMe], name: 'Asha', onlySender: true);
-      final ledger = ProviderScope.containerOf(
-        tester.element(find.byType(ReviewInboxScreen)),
-        listen: false,
-      ).read(ledgerEngineProvider);
-      await ledger.addAccount(
-        kind: AccountKind.bank,
-        name: 'Family',
-        bankName: 'The Very Long Cooperative Bank of Nowhere',
-        last4: '5530',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
-      final digits = tester.renderObject<RenderParagraph>(find.text('••5530'));
-      expect(digits.didExceedMaxLines, isFalse);
-      final tile = tester.getRect(find.ancestor(of: find.text('••5530'), matching: find.byType(LoopdPressable)).first);
-      expect(tester.getRect(find.text('••5530')).right, lessThanOrEqualTo(tile.right));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a bank added from the sheet can be picked at once', (tester) async {
-      final inbox = await pump(
-        tester,
-        [toMe],
-        name: 'Asha',
-        onlySender: true,
-        onAddAccount: (context, kind) async {
-          final ledger = ProviderScope.containerOf(context, listen: false).read(ledgerEngineProvider);
-          await ledger.addAccount(kind: kind, name: 'Salary', bankCode: 'ICICIB', last4: '5530');
-        },
-      );
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('+ Add bank'));
-      await tester.pumpAndSettle();
-      expect(find.text('Which bank?'), findsOneWidget, reason: 'nothing is picked for the owner');
-      await tester.tap(find.text('Salary'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Yes, a self transfer'));
-      await tester.pumpAndSettle();
-      expect(await inbox.pending(), isEmpty);
-    });
-
     testWidgets('the bin deletes it, and has Undo', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha');
       await tester.tap(find.byIcon(Icons.delete_outline_rounded));
@@ -284,22 +221,16 @@ void main() {
     });
   });
 
-  testWidgets('a card bill with only the bank SMS asks which card', (tester) async {
+  testWidgets('a card bill with only the bank SMS says Yes at once, with no card to pick', (tester) async {
     final inbox = await pump(tester, [bill.first]);
     expect(find.text('Card bill?'), findsOneWidget);
     expect(find.text('Which card?'), findsOneWidget);
     expect(find.text('The SMS doesn’t say which card'), findsOneWidget);
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
-    expect(find.text('Which card did you pay?'), findsOneWidget);
+    expect(find.text('Which card did you pay?'), findsNothing);
     expect(find.text('No, I lent it'), findsNothing);
-    // Cards only.
-    expect(find.textContaining('••8124'), findsNothing);
-    await tester.tap(find.text('Yes, a card bill'));
-    await tester.pumpAndSettle();
-    expect(await inbox.pending(), hasLength(1));
-    await tester.tap(find.textContaining('••4417'));
-    await tester.pumpAndSettle();
+    expect(find.textContaining('••4417'), findsNothing);
     await tester.tap(find.text('Yes, a card bill'));
     await tester.pumpAndSettle();
     expect(find.text('Card bill · not spending'), findsOneWidget);
@@ -307,33 +238,6 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect((await inbox.view()).pairs, hasLength(1));
-  });
-
-  testWidgets('a card added from the sheet can pair the bill, and Yes then takes both', (tester) async {
-    late final CaptureInboxEngine inbox;
-    inbox = await pump(
-      tester,
-      bill,
-      onlySender: true,
-      onAddAccount: (context, kind) async {
-        final ledger = ProviderScope.containerOf(context, listen: false).read(ledgerEngineProvider);
-        await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', bankCode: 'FEDBNK', last4: '2210');
-        await ledger.addAccount(kind: kind, name: 'Kiwi', bankCode: 'YESBNK', last4: '4417');
-        // As the app does when accounts change.
-        await inbox.rematch();
-      },
-    );
-    await tester.tap(find.text('Review').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('+ Add card'));
-    await tester.pumpAndSettle();
-    expect(find.text('Which card did you pay?'), findsNothing);
-    await tester.tap(find.text('Yes, a card bill'));
-    await tester.pumpAndSettle();
-    expect(await inbox.pending(), isEmpty);
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    expect(await inbox.pending(), hasLength(2));
   });
 
   testWidgets('Looks Good all, By shop and the bank filter leave them alone', (tester) async {

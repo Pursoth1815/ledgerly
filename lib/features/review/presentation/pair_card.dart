@@ -8,7 +8,6 @@ import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import '../../expenses/expenses.dart';
 import 'pair_parts.dart';
 import 'pair_route.dart';
 import 'review_look.dart';
@@ -17,16 +16,15 @@ import 'review_look.dart';
 /// 30 Nov 2026), with the route in place of the bank strip. It has no
 /// category and no Looks Good, so it can never be taken for a payment.
 class PairCard extends ConsumerWidget {
-  const PairCard({required this.pair, required this.accounts, this.onAddAccount, super.key});
+  const PairCard({required this.pair, required this.accounts, super.key});
 
   final InboxPair pair;
   final Map<String, LedgerAccount> accounts;
-  final AddAccountAction? onAddAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    void open() => openPair(context, pair, accounts, onAddAccount: onAddAccount);
+    void open() => openPair(context, pair, accounts);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

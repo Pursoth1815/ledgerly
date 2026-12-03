@@ -24,12 +24,9 @@ import 'review_parts.dart';
 /// others peeking out below it; they open the Review Inbox. Nothing shows
 /// when the inbox is empty.
 class ReviewStack extends ConsumerWidget {
-  const ReviewStack({required this.onReview, this.onAddAccount, super.key});
+  const ReviewStack({required this.onReview, super.key});
 
   final OpenReviewItem onReview;
-
-  /// Adds a bank or card when there is none to pick (S12 and S13).
-  final AddAccountAction? onAddAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,7 +73,7 @@ class ReviewStack extends ConsumerWidget {
           onOpen: openInbox,
           openLabel: 'Open Review Inbox, ${view.count - 1} more waiting',
           top: top == null
-              ? PairCard(pair: pair!, accounts: accounts, onAddAccount: onAddAccount)
+              ? PairCard(pair: pair!, accounts: accounts)
               : _TopCard(item: top, account: accounts[top.accountId], category: category, onReview: onReview),
         ),
       ],

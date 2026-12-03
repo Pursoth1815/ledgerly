@@ -16,31 +16,20 @@ import '../../accounts/accounts.dart';
 /// names only a person, that name stands where the second bank would. A card
 /// bill that names no card has a dashed "?" there.
 class PairRoute extends StatelessWidget {
-  const PairRoute({required this.pair, required this.accounts, super.key}) : asking = false, picked = null;
-
-  /// In the sheet that asks where the money went (S12 and S13): a dashed "?"
-  /// until the owner has [picked] an account or card.
-  const PairRoute.asking({required this.pair, required this.accounts, required this.picked, super.key}) : asking = true;
+  const PairRoute({required this.pair, required this.accounts, super.key});
 
   final InboxPair pair;
   final Map<String, LedgerAccount> accounts;
-  final bool asking;
-  final LedgerAccount? picked;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final into = pair.into;
     final from = _End.bank(pair.out, accounts, c);
-    final picked = this.picked;
     final to = into != null
         ? _End.bank(into, accounts, c)
-        : picked != null
-        ? _End.account(picked, c)
         : pair.kind == PairKind.cardBill
         ? const _End.unknown('Which card?')
-        : asking
-        ? const _End.unknown('Which bank?')
         : _End.person(pair.out.payee ?? 'You', pair.nameMatch);
     return _Route(from: from, to: to);
   }

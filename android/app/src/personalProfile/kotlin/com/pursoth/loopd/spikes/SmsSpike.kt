@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Telephony
-import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.background.BackgroundRuntime
 import java.io.File
 import java.text.SimpleDateFormat
@@ -104,8 +103,9 @@ class SmsSpike(private val context: Context) {
 }
 
 /**
- * Logs each new SMS (sender code, length, delay, locked) and starts the
- * expedited background job, as the real receiver will (ADR 0013).
+ * Logs each new SMS (sender code, length, delay, locked). It no longer
+ * starts a test job: the real `SmsReceiver` starts the SMS scan, and an
+ * extra job kept Loopd running until HiOS froze it (ADR 0013, idle exit).
  */
 class SmsSpikeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -121,7 +121,5 @@ class SmsSpikeReceiver : BroadcastReceiver() {
         runCatching {
             SmsSpike.logFile(context).apply { parentFile?.mkdirs() }.appendText(line + "\n")
         }
-        BackgroundRuntime.get(context).log.add("sms_received start_job=self_test.quick")
-        BackgroundJobWorker.enqueue(context, "self_test.quick", uniqueName = "sms_test", expedited = true)
     }
 }

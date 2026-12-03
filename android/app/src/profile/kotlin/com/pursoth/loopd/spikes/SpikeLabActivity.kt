@@ -22,6 +22,7 @@ import android.widget.TextView
 import androidx.work.WorkManager
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.background.BackgroundRuntime
+import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.security.KeystoreKeyWrapper
 import java.io.File
 import java.text.SimpleDateFormat
@@ -46,6 +47,7 @@ class SpikeLabActivity : Activity() {
     private val resultsFile by lazy { File(filesDir, "spikes/results.txt") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        IdleExit.markScreenOpened()
         super.onCreate(savedInstanceState)
         val pad = (16 * resources.displayMetrics.density).toInt()
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }

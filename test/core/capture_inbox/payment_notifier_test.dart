@@ -180,6 +180,20 @@ void main() {
       expect(only().title, '₹150 · Self transfer?');
       expect(only().text, 'Savings → ASHA KUMAR');
       expect(only().status, 'Is this you?');
+      // It can be answered from the notification (owner, 3 Dec 2026).
+      expect(only().answer, NoticeAction.selfTransfer);
+    });
+
+    test('only Is this you? has an answer on the notification', () async {
+      // A payment that needs a category.
+      await receive(() => [tea(180)]);
+      expect(only().answer, isNull);
+      await notifier.act(tap(NoticeAction.dismiss));
+      await inbox.deleteItem((await inbox.pending()).single.id);
+      // Only the amount matches: it may be a real payment.
+      await receive(() => [moneyOut(1), moneyIn(2)]);
+      expect(only().status, 'A self transfer, or a payment?');
+      expect(only().answer, isNull);
     });
   });
 
@@ -400,6 +414,56 @@ void main() {
       expect(await notifier.act(tap(NoticeAction.dismiss)), isTrue);
       expect(await inbox.pending(), isEmpty);
       expect(await live(), before);
+    });
+
+    group('Yes, self transfer (owner, 3 Dec 2026)', () {
+      Future<void> sentToMe() async {
+        await notifier.act(tap(NoticeAction.delete));
+        await ProfileNameStore(db).save('Asha');
+        await receive(
+          () => [
+            sms(
+              'AD-HDFCBK-S',
+              'Sent Rs.150.00 from A/c *8124 on 14-11-26 to ASHA KUMAR.RRN 633400000009.Avl Bal Rs.1.',
+            ),
+          ],
+        );
+      }
+
+      test('answers Is this you? as the app does, and saves nothing', () async {
+        await sentToMe();
+        final before = await live();
+        final command = tap(NoticeAction.selfTransfer);
+        expect(await notifier.act(command), isTrue);
+        expect(await inbox.pending(), isEmpty);
+        expect((await inbox.view()).pairs, isEmpty);
+        expect(await live(), before);
+        expect(api.showing, isEmpty);
+        // The job may run twice.
+        expect(await notifier.act(command), isFalse);
+      });
+
+      test('works on nothing else', () async {
+        // A payment.
+        expect(await notifier.act(tap(NoticeAction.selfTransfer)), isFalse);
+        expect(await inbox.pending(), hasLength(1));
+        await notifier.act(tap(NoticeAction.delete));
+        // Only the amount matches.
+        await receive(() => [moneyOut(1), moneyIn(2)]);
+        expect(await notifier.act(tap(NoticeAction.selfTransfer)), isFalse);
+        expect((await inbox.view()).pairs, hasLength(1));
+      });
+
+      test('an old one does nothing once the question changed', () async {
+        await sentToMe();
+        final old = only();
+        // The owner changed their name, so it no longer looks like them.
+        await ProfileNameStore(db).save('Ravi');
+        await inbox.rematch();
+        await notifier.refresh();
+        expect(await notifier.act(NoticeCommand(NoticeAction.selfTransfer, old.id, old.version)), isFalse);
+        expect(await inbox.pending(), hasLength(1));
+      });
     });
 
     test('a removed card shows it again as unclear, and saves nothing', () async {

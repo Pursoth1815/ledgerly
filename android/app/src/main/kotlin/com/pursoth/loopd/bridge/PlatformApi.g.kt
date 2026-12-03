@@ -253,7 +253,7 @@ enum class SmsAccess(val raw: Int) {
 enum class NoticeTone(val raw: Int) {
   /** Ready, with its shop's category: Looks Good, Review, Delete. */
   READY(0),
-  /** Needs the owner's answer: Review only. */
+  /** Needs the owner's answer: Review, and [PaymentNotice.answer] if it has one. */
   REVIEW(1),
   MONEY_IN(2),
   CASH(3),
@@ -273,7 +273,9 @@ enum class NoticeTone(val raw: Int) {
 enum class NoticeAction(val raw: Int) {
   LOOKS_GOOD(0),
   DELETE(1),
-  DISMISS(2);
+  DISMISS(2),
+  /** "Yes, self transfer": nothing is saved, as in the app (owner, 3 Dec 2026). */
+  SELF_TRANSFER(3);
 
   companion object {
     private val pigeonValues = values()
@@ -711,7 +713,13 @@ data class PaymentNotice (
   /** The category, the question, or "Not spending". */
   val status: String,
   /** When the message arrived, in milliseconds since 1970 (UTC). */
-  val at: Long
+  val at: Long,
+  /**
+   * For a [NoticeTone.review] one: the answer it can give without opening
+   * Loopd, shown before Review. Only "Is this you?" has one (owner, 3 Dec
+   * 2026).
+   */
+  val answer: NoticeAction? = null
 )
  {
   companion object {
@@ -723,7 +731,8 @@ data class PaymentNotice (
       val text = pigeonVar_list[4] as String
       val status = pigeonVar_list[5] as String
       val at = pigeonVar_list[6] as Long
-      return PaymentNotice(id, version, tone, title, text, status, at)
+      val answer = pigeonVar_list[7] as NoticeAction?
+      return PaymentNotice(id, version, tone, title, text, status, at, answer)
     }
   }
   fun toList(): List<Any?> {
@@ -735,6 +744,7 @@ data class PaymentNotice (
       text,
       status,
       at,
+      answer,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -745,7 +755,7 @@ data class PaymentNotice (
       return true
     }
     val other = other as PaymentNotice
-    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.version, other.version) && PlatformApiPigeonUtils.deepEquals(this.tone, other.tone) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.status, other.status) && PlatformApiPigeonUtils.deepEquals(this.at, other.at)
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.version, other.version) && PlatformApiPigeonUtils.deepEquals(this.tone, other.tone) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.status, other.status) && PlatformApiPigeonUtils.deepEquals(this.at, other.at) && PlatformApiPigeonUtils.deepEquals(this.answer, other.answer)
   }
 
   override fun hashCode(): Int {
@@ -757,10 +767,11 @@ data class PaymentNotice (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.status)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.at)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.answer)
     return result
   }
   override fun toString(): String {
-    return "PaymentNotice(id=$id, version=$version, tone=$tone, title=$title, text=$text, status=$status, at=$at)"
+    return "PaymentNotice(id=$id, version=$version, tone=$tone, title=$title, text=$text, status=$status, at=$at, answer=$answer)"
   }
 }
 

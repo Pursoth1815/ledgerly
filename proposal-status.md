@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-01. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is built and waiting for the owner's test**; see "Phase 4" at the end.
+As of 2026-12-03. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is built and tested on the owner's phone (#58, fixes in #59), and waits for their approval to close**; see "Phase 4" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -147,7 +147,7 @@ The owner approved closing Phase 3 on 1 Dec 2026.
 - The tab bar is 16 px too wide on a 320 px screen with 1.5x text, and the Add account card preview is 17 px too wide.
 - Why a refund was announced together with a later payment on 30 Nov 2026 is likely, but not proven (ADR 0007).
 
-## Phase 4: built (1 Dec 2026), waiting for the owner's test
+## Phase 4: built (1 Dec 2026), tested, waiting for approval to close
 
 The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.md`), with L4 redesigned. They asked for simple code, and for one final pull request with the Phase 3 closing documents, the design and all the code, instead of one for each part.
 
@@ -155,10 +155,31 @@ The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.m
 - **Built:** the loan rules and saved data (schema v14, ADR 0006); the Lending segment, a person's page, the lend and received sheet, write-off and the statement; the Review Inbox cards (ADR 0007); Today's card; and Lent on the + sheet.
 - **Contacts and sharing:** Android's contact picker gives only the name of the contact picked, with no contacts permission. The statement opens Android's share screen, has no bank details or notes, and Loopd sends nothing itself.
 
+**Tested by the owner** (2 Dec 2026): the phone steps for lending, including the contact picker, sharing a statement, a write-off and its Undo, on their own data upgraded to schema v14. They said "all good", without a result for each step.
+
+**Fixes after the test, merged in #59 (2 Dec 2026)**
+
+- Accounts and cards: Add account or card is a floating + at the bottom right. It rises from the bottom once the cards have dealt in, with 30 px of space below it and 15 px on its right. The top edge of the cards stays rounded while they scroll (round 18 in `docs/mockups/README.md`).
+- The bank list has HDFC Bank once. "HDFC Bank Credit Cards" had the same SMS code and did nothing of its own. A card saved with it keeps its name and colour.
+- Gifts is no longer a default category. It is removed on start if no expense or refund uses it, and otherwise stays as the owner's own (ADR 0006).
+- A NEFT between the owner's own banks: ICICI's `InfoBIL*NEFT` (and IMPS, RTGS or INFT) is money out, not a card bill, and "Acc" is read like "Acct". The two messages now show as one "Self transfer?" (ADR 0007). Self transfers are not recorded, and the owner dismisses or deletes a wrong one by hand (owner, 2 Dec 2026).
+- With two payment notifications, answering one no longer removes the other (ADR 0008).
+
+**Asked for after the test, built and tested on the phone (3 Dec 2026)**
+
+- "Is this you?" notifications have **Yes, self transfer** before Review. It does what the app's Yes does, without a bank pick and without opening Loopd. Other questions keep Review alone (round 19 in `docs/mockups/README.md`, ADR 0008).
+- **Next (owner, 3 Dec 2026):** in Loopd too, Yes on "Is this you?" and on an unclear card bill no longer waits for a bank or card to be picked, because the pick is never saved.
+
+**Open problems from the owner's test (not fixed)**
+
+- **Notifications missed while Loopd is closed.** The first SMS starts Loopd and is announced; the next ones were not. The likely cause is that HiOS freezes Loopd once it has started, and a frozen Loopd never receives the SMS (ADR 0007). It is not proven for these messages. **Fixed (owner said yes, 3 Dec 2026) and tested on the phone the same day:** Loopd closes its own process about 1 s after background work, but only when no Loopd screen was opened since it started (ADR 0013, idle exit). In the test, three SMS and one notification button started Loopd, and it closed itself each time, 2 to 4 s later. HiOS never froze it.
+- **A debit SMS that names the owner's other saved account** is "Pick a category" until the credit SMS comes. The owner wants it shown as a self transfer straight away.
+- **Tapping a notification** opened the expense form, although Today then showed the right self transfer. Loopd most likely opens the item before it reads the new SMS. Not reproduced yet.
+
 **Not Yet Verified**
 
-- Everything on the phone: the owner has not tested it yet. This includes the contact picker and the share screen on HiOS, and the upgrade of their own data to schema v14.
 - Money back? and Lent or expense? with real SMS, and Review from their notifications.
+- The #59 notification fix with real notifications, including how HiOS shows the last one left in a group, and a new NEFT read from real SMS.
 - Everything on iOS. The contact picker and sharing a statement are Coming Soon there.
 
 **Known problems**

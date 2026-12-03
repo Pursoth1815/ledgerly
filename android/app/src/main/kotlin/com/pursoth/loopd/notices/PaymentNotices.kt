@@ -85,7 +85,7 @@ class PaymentNotices(context: Context) {
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(lockScreen)
-        NoticeContent.firstAction(notice.tone)?.let { builder.addAction(button(it, notice)) }
+        NoticeContent.firstAction(notice.tone, notice.answer)?.let { builder.addAction(button(it, notice)) }
         builder.addAction(action("Review", review))
         NoticeContent.lastAction(notice.tone)?.let { builder.addAction(button(it, notice)) }
         builder.extras.putString(EXTRA_VERSION, notice.version)

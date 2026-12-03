@@ -9,10 +9,13 @@ import com.pursoth.loopd.bridge.NoticeTone
  * on the JVM (screens N1 to N5; owner, 30 Nov 2026).
  */
 object NoticeContent {
-    /** The buttons that work without opening Loopd, before Review. */
-    fun firstAction(tone: NoticeTone): NoticeAction? = when (tone) {
+    /**
+     * The button that works without opening Loopd, before Review. A question
+     * has one only when Dart offers an [answer] ("Is this you?").
+     */
+    fun firstAction(tone: NoticeTone, answer: NoticeAction? = null): NoticeAction? = when (tone) {
         NoticeTone.READY -> NoticeAction.LOOKS_GOOD
-        NoticeTone.REVIEW -> null
+        NoticeTone.REVIEW -> answer
         else -> NoticeAction.DISMISS
     }
 
@@ -23,6 +26,7 @@ object NoticeContent {
         NoticeAction.LOOKS_GOOD -> "Looks Good"
         NoticeAction.DELETE -> "Delete"
         NoticeAction.DISMISS -> "Dismiss"
+        NoticeAction.SELF_TRANSFER -> "Yes, self transfer"
     }
 
     /** The name Dart knows it by (`NoticeCommand.parse`). */
@@ -30,6 +34,7 @@ object NoticeContent {
         NoticeAction.LOOKS_GOOD -> "looksGood"
         NoticeAction.DELETE -> "delete"
         NoticeAction.DISMISS -> "dismiss"
+        NoticeAction.SELF_TRANSFER -> "selfTransfer"
     }
 
     /** What the job is told: the action, and random codes only. Null if anything is missing. */

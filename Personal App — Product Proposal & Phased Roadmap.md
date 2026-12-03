@@ -337,7 +337,7 @@ A ticket is typed in, detected from an SMS, or shared into the app as a file. Fi
 | --- | --- |
 | Filter | All, Train and Bus tabs |
 | Upcoming | Pass-style cards with a train or bus icon, the route, the departure time and how far away it is, the seat, and a status chip ("Chart prepared", "Booked") |
-| Planned trips | A dashed card with "no ticket yet" and a "Book by" date |
+| Planned trips | A dashed card with "no ticket yet" and a "Book by" date. One reminder on that date when booking opens: train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00; the time can be changed (owner, 3 Dec 2026) |
 | Earlier | Past trips in a compact list |
 | Ticket details | One screen for trains and one for buses (below), with Show ticket, Ticket PDF and the four reminder stages |
 
@@ -346,7 +346,7 @@ A ticket is typed in, detected from an SMS, or shared into the app as a file. Fi
 | Path | How it works | Where |
 | --- | --- | --- |
 | Manual entry | A form; only date, time, from and to are required | Android and iOS |
-| SMS detection | Booking messages from the railway and bus operators become a ticket draft with Review and Looks Good. Later messages for the same ticket, such as the bus number or crew contact, update it by ticket reference | Android personal build |
+| SMS detection | Booking messages from the railway and bus operators become a ticket draft with Review only, never Looks Good, since the SMS has no ticket PDF (owner, 3 Dec 2026). Later messages for the same ticket, such as the bus number or crew contact, update it by ticket reference | Android personal build |
 | Share to app | A PDF, image or text shared from any app creates a draft | Android; Coming Soon on iOS |
 
 No paid booking API is used and no PNR status is scraped. A waitlist or RAC change is updated by hand.

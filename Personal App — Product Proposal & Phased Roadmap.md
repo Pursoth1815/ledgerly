@@ -1061,7 +1061,7 @@ docs/architecture.md, docs/adr/
 
 | Item | Detail |
 | --- | --- |
-| Status | **Built on 1 December 2026, waiting for your test on the phone.** You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
+| Status | **Built on 1 December 2026, tested on your phone ("all good"), with fixes from that test merged in #59. It waits for your approval to close.** You approved the screens the same day (L1 to L7, 5 and Today), and asked for simple code and one final pull request. Details in `proposal-status.md` |
 | Objective | Replace the mental list of who owes what |
 | Features | Everything in section 6: people, loans, repayments of any amount, balances with progress, the person page, history, statement, suggested repayment from a bank credit, and turning a UPI payment to a person into a loan |
 | Technical dependencies | The ledger engine from Phase 2 and the SMS pipeline from Phase 3 |
@@ -1269,7 +1269,7 @@ The interface is colourful but calm: each module has its own accent, and numbers
 | Wellbeing | Teal | Bars for days, a ranked list of apps with their icons |
 | Assistant | Follows the type being added | One input with labelled chips. No sparkle icons and no gradient, because it is not AI |
 
-The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is built and waiting for your test.
+The mockups were reviewed in six rounds between 14 and 16 November 2026. Phases 0A, 0B and 1 were finished on 17 November 2026, Phase 2 on 28 November 2026, and Phase 3 on 1 December 2026. Phase 4, lending, is built and tested, and waits for your approval.
 
 ## 19. Questions that still need your answer
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Allow alarms, asked once</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{scrim}}; color: {{c.t1}}">
+<section aria-label="Ring on time" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 18px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 22px; background: {{c.travelT}}; color: {{c.travel}}; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"></circle><path d="M12 9.5V13l2.5 1.5M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"></path></svg>
+</span>
+<header style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Ring on time</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: {{c.t2}}">Your ticket comes to the lock screen 15 minutes before departure. Android asks you to allow alarms before an app can ring at an exact minute.</p>
+</header>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="2"><li style="display: flex; align-items: center; gap: 12px"><span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; background: {{c.travel}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{s.n}}</span><span style="font-size: 14px; line-height: 1.45">{{s.text}}</span></li></sc-for>
+</ol>
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.s2}}; font-size: 13px; line-height: 1.5; color: {{c.t2}}">Not now? The last reminder then comes 25 minutes before departure instead, so it is never late. You can allow it later in Android’s settings for Loopd.</p>
+<button style="height: 56px; flex-shrink: 0; border-radius: 28px; border: 0; background: {{c.travel}}; color: {{c.onAccent}}; font-family: inherit; font-size: 17px; font-weight: 800">Open Android settings</button>
+<button style="height: 52px; flex-shrink: 0; border-radius: 26px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">Not now</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',travel:'#4338CA',travelT:'#E8E9FD',onAccent:'#FFFFFF'};
+    return {s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',onAccent:'#0D0F14'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    // Asked once, right after the first ticket is saved.
+    const steps = [
+      { n: '1', text: 'Tap Open Android settings' },
+      { n: '2', text: 'Turn on “Allow setting alarms and reminders” for Loopd, then come back' }
+    ];
+    return { c, steps, scrim: this.props.theme === 'light' ? '#9CA3AF' : '#05060A' };
+  }
+}
+</script>
+</body>
+</html>

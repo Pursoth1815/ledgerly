@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Show ticket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<header style="padding: 20px 20px 0; display: flex; align-items: center; gap: 12px">
+<a href="Ticket.dc.html" aria-label="Close" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Train 12653 · MS → TPJ</span><span style="font-size: 12px; color: {{c.t2}}">Thu 19 Nov · 23:30</span></span>
+<span role="img" aria-label="Full brightness" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.travelT}}; color: {{c.travel}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</span>
+</header>
+
+<div role="radiogroup" aria-label="What to show" style="margin: 16px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 20px; background: {{c.s2}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="height: 40px; border-radius: 16px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 14px; font-weight: 800">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isPdf}}" hint-placeholder-val="{{ true }}">
+<div aria-label="Ticket PDF, page 1 of 1" role="img" style="margin: 16px 20px 0; height: 560px; box-sizing: border-box; padding: 22px 20px; border-radius: 12px; background: #FFFFFF; color: #1A1A1A; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.25)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 6px; flex: 1"><span style="height: 10px; width: 70%; border-radius: 3px; background: #2D2D2D"></span><span style="height: 8px; width: 45%; border-radius: 3px; background: #B9B9B9"></span></span>
+<svg aria-hidden="true" width="112" height="112" viewBox="0 0 21 21" shape-rendering="crispEdges" style="flex-shrink: 0"><sc-for list="{{qr}}" as="q" hint-placeholder-count="40"><rect x="{{q.x}}" y="{{q.y}}" width="1" height="1" fill="#111111"></rect></sc-for></svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 12px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #6B6B6B">{{r.k}}</span><span style="font-weight: 700; font-family: {{r.font}}">{{r.v}}</span></span></sc-for>
+</div>
+<span style="height: 1px; background: #DADADA"></span>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="8"><span style="height: 7px; width: {{l}}; border-radius: 3px; background: #CFCFCF"></span></sc-for>
+</div>
+</div>
+<p style="margin: 10px 20px 0; font-size: 12px; text-align: center; color: {{c.t3}}">Pinch to zoom · opened from this phone, with no internet</p>
+</sc-if>
+
+<sc-if value="{{isPass}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 16px 20px 0; padding: 24px 20px; border-radius: 26px; background: #FFFFFF; color: #11141B; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1">MS</span><span style="font-size: 13px; color: #434A58">Chennai Egmore</span></span>
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4338CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 20px"><path d="M4 12h15M14 7l5 5-5 5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px; align-items: flex-end"><span style="font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1">TPJ</span><span style="font-size: 13px; color: #434A58">Tiruchchirappalli</span></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 16px; border-radius: 18px; background: #E8E9FD">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #434A58">Coach</span><span style="font-size: 30px; font-weight: 800">S7</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #434A58">Berth</span><span style="font-size: 30px; font-weight: 800">80</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #434A58">Class</span><span style="font-size: 30px; font-weight: 800">SL</span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #434A58">PNR</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; letter-spacing: 2px">410 000 0001</span></div>
+<p style="margin: 0; font-size: 13px; text-align: center; color: #434A58">Passenger P1 · Chart prepared</p>
+</div>
+<p style="margin: 12px 20px 0; font-size: 12px; text-align: center; color: {{c.t3}}">Big and bright, for a quick check. With no PDF saved, only this shows.</p>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["pdf","pass"],"default":"pdf"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: (props && props.view) || 'pdf' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',travel:'#4338CA',travelT:'#E8E9FD',onAccent:'#FFFFFF'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',onAccent:'#0D0F14'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = (this.state || {}).view || 'pdf';
+    const tabs = [['pdf', 'Ticket PDF'], ['pass', 'Big pass']].map((t) => {
+      const on = view === t[0];
+      return { label: t[1], on: on ? 'true' : 'false', bg: on ? c.travel : 'transparent', fg: on ? c.onAccent : c.t2, pick: () => this.setState({ view: t[0] }) };
+    });
+    // A made-up pattern that only looks like a code: three corner squares
+    // and a fixed scatter. It encodes nothing.
+    const qr = [];
+    const corner = (ox, oy) => {
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+        const edge = i === 0 || j === 0 || i === 6 || j === 6;
+        const core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+        if (edge || core) qr.push({ x: ox + i, y: oy + j });
+      }
+    };
+    corner(0, 0); corner(14, 0); corner(0, 14);
+    for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) {
+      const inCorner = (i < 8 && j < 8) || (i > 12 && j < 8) || (i < 8 && j > 12);
+      if (!inCorner && ((i * 7 + j * 13 + i * j) % 5 === 0 || (i + j * 3) % 7 === 1)) qr.push({ x: i, y: j });
+    }
+    const mono = "'JetBrains Mono', monospace";
+    const rows = [
+      { k: 'PNR', v: '4100000001', font: mono }, { k: 'Train', v: '12653' },
+      { k: 'From', v: 'MS · 23:30' }, { k: 'To', v: 'TPJ' },
+      { k: 'Date', v: '19 Nov 2026' }, { k: 'Coach / berth', v: 'S7 / 80 · SL' }
+    ].map((r) => ({ font: 'inherit', ...r }));
+    const lines = ['92%', '84%', '96%', '70%', '88%', '60%', '90%', '76%', '82%', '54%'];
+    return { c, tabs, qr, rows, lines, isPdf: view === 'pdf', isPass: view === 'pass' };
+  }
+}
+</script>
+</body>
+</html>

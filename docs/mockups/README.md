@@ -23,7 +23,8 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
-| 11 · Travel | 6, 6b, 6c, 7 |
+| 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
+| 11b · Travel: check, show, alarms and reminders | T5 to T8 |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
@@ -67,6 +68,14 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 6b | Ticket details, train | 7 | |
 | 6c | Ticket details, bus | 7 | |
 | 7 | Lock screen, 15 minutes before departure | 7 | |
+| T1 | Add trip (sheet) | 7 | Train or Bus; only from, to, date and time are needed; attach the ticket PDF or photo |
+| T2 | Plan a trip, no ticket yet (the same sheet) | 7 | Travel date, Book by date and a reminder time; a train adds General or Tatkal, then AC or Non-AC (shown: Tatkal Non-AC) |
+| T3 | Planned trip details | 7 | I booked it · add the ticket; Delete |
+| T4 | Review Inbox: tickets from SMS | 5, 7 | Review only, never Looks Good; orange when something is missing |
+| T5 | Check a ticket from an SMS (the same sheet) | 7 | What the SMS doesn’t say is orange; Save ticket once it is filled in |
+| T6 | Show ticket, full brightness | 7 | Ticket PDF or Big pass |
+| T7 | Allow alarms, asked once | 7 | Open Android settings, or Not now |
+| T8 | Journey reminders 1 to 3 | 7 | One notification changed at each stage; a bus adds Call conductor |
 | 8 | Planner: Notes | 8 | Tap a note to press it in and show pin, edit and delete |
 | 8b | Add note sheet | 8 | Title, text, checklist, pin and note colour |
 | 9 | Planner: Tasks, Today | 8 | Today, Upcoming and Completed tabs; tick tasks off |
@@ -285,6 +294,19 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 21: Travel, Phase 5 (3 Dec 2026)
+
+Drawn before any Phase 5 code and approved by the owner on 3 Dec 2026. The Travel list (6), the two ticket pages (6b, 6c) and the lock screen (7) were approved in round 2 and are not changed. These follow proposal section 7. Everything shown is made up.
+
+- **One sheet with three modes (T1, T2, T5),** like the expense form: Add trip, Plan a trip and Check a ticket. Train or Bus at the top. Only from, to, date and departure time are needed; the details (train number, class, coach, berth and PNR, or operator, route, seat and ticket reference) are optional. Save is green.
+- **The ticket file (T1):** "Attach the ticket PDF or photo". It is kept encrypted on the phone and opened with no internet. A PDF or photo shared into Loopd from another app opens this sheet with the file attached, and its details are typed in.
+- **A planned trip (T2, T3)** has a travel date and a Book by date, and no departure time, so it has no journey reminders yet. One reminder comes on the Book by date at the time booking opens (owner, 3 Dec 2026): **8:00 am** for a train, **10:00 am** for a bus. A train asks **General or Tatkal**; Tatkal then asks **AC or Non-AC**, and the reminder comes at **10:00 am for AC and 11:00 am for Non-AC**, when Tatkal booking opens. The time can be changed with **Remind me at**, so this is the one travel reminder with a time setting. Tatkal moves the Book by date to the day before travel, since Tatkal opens only then (owner, 3 Dec 2026). T2 shows Tatkal Non-AC; the same sheet shows General and the bus. **I booked it · add the ticket** opens the sheet with the route and date filled in.
+- **Tickets from SMS (T4):** a booking SMS from the railway or the bus operator comes to the Review Inbox, in its own Tickets section, with the bin and **Review** only, never Looks Good (owner, 3 Dec 2026): the SMS has no ticket PDF, so it is always opened to check and attach the file. When something is missing, such as the departure time, the card and its Review button are orange, and that field is orange in T5. **Save ticket** works once it is filled in. Any notification for a ticket SMS has Review only.
+- **The travel-day bus SMS** (bus number, platform and the conductor's phone) is added to its saved ticket by the ticket reference, as section 7 says, without coming to the Review Inbox. It comes to the inbox only when no saved ticket matches. This is the one detected change that is not confirmed first, because it only adds to a ticket you already saved (owner, 3 Dec 2026).
+- **Show ticket (T6)** opens full screen at full brightness, with **Ticket PDF** or **Big pass** (the route, coach, berth, class and PNR in large type). With no file saved, only the pass shows.
+- **Allow alarms (T7)** is asked once, after the first ticket is saved. Android needs it for the 15-minute ticket. **Not now** moves that last reminder to 25 minutes before, so it is never late.
+- **Journey reminders (T8):** the round icon is white on the travel colour (owner, 3 Dec 2026). One notification for each trip, changed at stages 1 to 3 (24 hours, 12 hours and 3 hours before), with **Show ticket**. A bus adds **Call conductor** once its travel-day SMS has come. Stage 4 is the lock-screen ticket (7). A stage whose time has passed is skipped.
 
 ## Review round 20: no bank or card pick before Yes (3 Dec 2026)
 

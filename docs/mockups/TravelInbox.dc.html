@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Inbox: tickets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 900px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<main style="padding: 20px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px">Review Inbox</h1><p style="margin: 0; font-size: 14px; color: {{c.t2}}">Nothing is saved until you confirm it.</p></div>
+<section aria-label="Tickets" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{c.travel}}"></span>Tickets<span style="margin-left: auto; color: {{c.t3}}">2</span></h2>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="2">
+<article aria-label="{{i.a11y}}" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: {{i.border}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; background: {{c.travel}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{i.isTrain}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="14" rx="3"></rect><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"></path><circle cx="9.5" cy="13.5" r="0.8"></circle><circle cx="14.5" cy="13.5" r="0.8"></circle></svg></sc-if>
+<sc-if value="{{i.isBus}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"></rect><path d="M4 11h16M8 6h8M8 18v3M16 18v3"></path><circle cx="8" cy="14.5" r="0.8"></circle><circle cx="16" cy="14.5" r="0.8"></circle></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{i.route}}</span><span style="font-size: 12px; color: {{c.t3}}">{{i.label}}</span></span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: {{c.s2}}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: {{c.t3}}">Departs</span><span style="font-size: 15px; font-weight: 800; color: {{i.whenFg}}">{{i.when}}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px; align-items: flex-end; text-align: right"><span style="font-size: 12px; color: {{c.t3}}">{{i.seatLabel}}</span><span style="font-size: 15px; font-weight: 800">{{i.seat}}</span></span>
+</div>
+<sc-if value="{{i.isReady}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px"><button aria-label="Delete from the inbox" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button><a href="TripReview.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.travel}}; color: {{c.onAccent}}; font-weight: 800">Review</a></div>
+</sc-if>
+<sc-if value="{{i.isAsk}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px"><button aria-label="Delete from the inbox" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button><a href="TripReview.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.review}}; color: {{c.onAccent}}; font-weight: 800">Review</a></div>
+</sc-if>
+</article>
+</sc-for>
+</section>
+<p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.travelT}}; font-size: 13px; line-height: 1.5">On the travel day, the bus SMS with the bus number, platform and conductor’s phone is added to its saved ticket by the ticket reference. It comes here only when no saved ticket matches.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',travel:'#4338CA',travelT:'#E8E9FD',review:'#B03A0A',red:'#B91C1C',redT:'#FBE3E3',onAccent:'#FFFFFF'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',review:'#FF9F5A',red:'#FF7B7B',redT:'rgba(255,123,123,0.14)',onAccent:'#0D0F14'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    // Made up. A ticket from an SMS is always opened with Review, never saved
+    // with Looks Good: the SMS has no ticket PDF to attach. One that is missing
+    // the date or departure time is orange.
+    const items = [
+      { kind: 'train', route: 'MS → TPJ', label: 'Train 12653 · railway SMS · 14 Nov', when: 'Thu 19 Nov · 23:30', whenFg: c.t1, seatLabel: 'Coach and berth', seat: 'S7 / 80 · SL', isReady: true, border: '1px solid ' + c.line },
+      { kind: 'bus', route: 'Trichy → Chennai', label: 'Bus · TNSTC · SMS · 14 Nov', when: 'Sat 21 Nov · time?', whenFg: c.review, seatLabel: 'Seat', seat: '14', isAsk: true, border: '1.5px solid ' + c.review }
+    ].map((i) => ({ isReady: false, isAsk: false, ...i, isTrain: i.kind === 'train', isBus: i.kind === 'bus', a11y: i.label + ', ' + i.route + ', ' + i.when }));
+    return { c, items };
+  }
+}
+</script>
+</body>
+</html>

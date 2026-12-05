@@ -10,6 +10,7 @@ import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
 import '../../features/today/today.dart';
+import '../../features/travel/travel.dart';
 import '../shell/app_shell.dart';
 import '../shell/app_tab.dart';
 import '../shell/capture_button_visibility.dart';
@@ -58,6 +59,7 @@ GoRouter appRouter(Ref ref) {
                       lending: const LendingView(),
                       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                     ),
+                    AppTab.travel => const TravelScreen(),
                     AppTab.more => const MorePage(),
                     _ => PlaceholderPage(tab: tab),
                   },
@@ -66,6 +68,11 @@ GoRouter appRouter(Ref ref) {
                       GoRoute(
                         path: 'lending/:person',
                         builder: (context, state) => PersonPage(personId: state.pathParameters['person']!),
+                      ),
+                    if (tab == AppTab.travel)
+                      GoRoute(
+                        path: 'planned/:trip',
+                        builder: (context, state) => PlannedTripPage(tripId: state.pathParameters['trip']!),
                       ),
                   ],
                 ),

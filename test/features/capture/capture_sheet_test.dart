@@ -24,9 +24,9 @@ void main() {
 
   testWidgets('a shortcut says which phase builds its form', (tester) async {
     await openSheet(tester);
-    await tester.tap(find.bySemanticsLabel('New Trip'));
+    await tester.tap(find.bySemanticsLabel('New Note'));
     await tester.pump();
-    expect(find.text('Trip is built in Phase 5'), findsOneWidget);
+    expect(find.text('Note is built in Phase 6'), findsOneWidget);
   });
 
   testWidgets('Paste a bank message closes it and opens the paste sheet', (tester) async {

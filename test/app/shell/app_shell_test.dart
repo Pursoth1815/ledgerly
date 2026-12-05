@@ -5,6 +5,7 @@ import 'package:loopd/app/shell/app_shell.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/travel/travel.dart';
 
 import '../../support/pump_loopd_app.dart';
 
@@ -37,11 +38,25 @@ void main() {
 
   testWidgets('tabs not built yet say which phase builds them', (tester) async {
     await pumpLoopdApp(tester);
-    for (final (tab, phase) in [('Travel', 5), ('Planner', 6)]) {
-      await tester.tap(tabButton(tab));
-      await tester.pumpAndSettle();
-      expect(find.text('Built in Phase $phase'), findsOneWidget);
-    }
+    await tester.tap(tabButton('Planner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Built in Phase 6'), findsOneWidget);
+  });
+
+  testWidgets("the Travel tab lists trips, and the capture sheet's Trip opens the trip sheet (Phase 5)", (
+    tester,
+  ) async {
+    await pumpLoopdApp(tester);
+    await tester.tap(tabButton('Travel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TravelScreen), findsOneWidget);
+    expect(find.text('No upcoming trips'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Add anything'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('New Trip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Or start from'), findsNothing);
+    expect(find.byType(TripSheet), findsOneWidget);
   });
 
   testWidgets('the Money tab shows spending (Phase 2)', (tester) async {

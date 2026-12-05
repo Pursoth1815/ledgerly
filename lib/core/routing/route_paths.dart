@@ -10,6 +10,9 @@ abstract final class RoutePaths {
   /// One person's lending, inside the Money tab.
   static String lendingPerson(String personId) => '$money/lending/$personId';
 
+  /// A planned trip, inside the Travel tab.
+  static String plannedTrip(String tripId) => '$travel/planned/$tripId';
+
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
   /// opens it on one bank.
   static const review = '/review';

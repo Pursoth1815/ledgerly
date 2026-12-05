@@ -9,6 +9,7 @@ import '../../features/accounts/accounts.dart';
 import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
+import '../../features/travel/travel.dart';
 import 'capture_button_visibility.dart';
 import 'loopd_tab_bar.dart';
 import 'open_review.dart';
@@ -88,6 +89,7 @@ class CaptureButton extends StatelessWidget {
           CaptureShortcut.expense: () =>
               showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind)),
           CaptureShortcut.lent: () => showLendSheet(context),
+          CaptureShortcut.trip: () => showTripSheet(context),
         },
       ),
       label: 'Add anything',

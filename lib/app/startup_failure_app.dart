@@ -61,5 +61,7 @@ class StartupFailureApp extends StatelessWidget {
     LedgerException() => 'Your money records could not be set up.',
     // Backups never run at start-up; listed so the switch stays complete.
     BackupException() => 'A backup could not be read.',
+    // Trips are never saved at start-up; listed so the switch stays complete.
+    TravelException() => 'A trip could not be saved.',
   };
 }

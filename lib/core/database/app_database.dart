@@ -8,6 +8,7 @@ import 'tables/backup.dart';
 import 'tables/capture.dart';
 import 'tables/ledger.dart';
 import 'tables/settings.dart';
+import 'tables/travel.dart';
 
 part 'app_database.g.dart';
 
@@ -37,13 +38,14 @@ part 'app_database.g.dart';
     MerchantMemory,
     SplitPairs,
     IgnoredPatterns,
+    Trips,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -132,6 +134,10 @@ class AppDatabase extends _$AppDatabase {
       from13To14: (migrator, schema) async {
         await migrator.createTable(schema.people);
         await migrator.createTable(schema.loans);
+      },
+      // Phase 5: train and bus trips (proposal section 7).
+      from14To15: (migrator, schema) async {
+        await migrator.createTable(schema.trips);
       },
     ),
     beforeOpen: (details) async {

@@ -163,6 +163,35 @@ final class LedgerException extends AppException {
   String get code => 'ledger.${failure.code}';
 }
 
+/// Why a trip could not be saved (proposal section 7). Nothing is written
+/// when one of these is thrown.
+enum TravelFailure {
+  /// From or To is empty.
+  missingPlace('missing_place'),
+
+  /// A ticket has no departure time.
+  missingTime('missing_time'),
+
+  /// A planned trip's book-by day is after the travel day.
+  bookByAfterTravel('book_by_after_travel'),
+
+  /// The trip was deleted.
+  notFound('not_found');
+
+  const TravelFailure(this.code);
+
+  final String code;
+}
+
+final class TravelException extends AppException {
+  const TravelException(this.failure);
+
+  final TravelFailure failure;
+
+  @override
+  String get code => 'travel.${failure.code}';
+}
+
 /// Why a backup could not be made or opened (ADR 0011). The codes match the
 /// Pigeon contract in `pigeons/platform_api.dart`.
 enum BackupFailure {

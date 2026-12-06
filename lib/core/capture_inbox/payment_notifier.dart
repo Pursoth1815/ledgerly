@@ -155,8 +155,15 @@ class PaymentNotifier {
         if (tone != NoticeTone.ready) return false;
         await _inbox.confirm(command.id);
       case NoticeAction.delete:
-        if (tone != NoticeTone.ready) return false;
-        await _inbox.deleteItem(command.id);
+        // A payment, ready or to review (owner, 6 Dec 2026). "Self
+        // transfer?" goes with the message that matched it.
+        if (tone != NoticeTone.ready && tone != NoticeTone.review) return false;
+        final pair = (await _inbox.view()).pairs.where((pair) => pair.out.id == command.id).firstOrNull;
+        if (pair == null) {
+          await _inbox.deleteItem(command.id);
+        } else {
+          await _inbox.dismissPair(pair);
+        }
       case NoticeAction.dismiss:
         if (tone == NoticeTone.ready || tone == NoticeTone.review) return false;
         final pair = (await _inbox.view()).pairs.where((pair) => pair.out.id == command.id).firstOrNull;

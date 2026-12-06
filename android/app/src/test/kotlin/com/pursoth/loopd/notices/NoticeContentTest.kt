@@ -10,12 +10,12 @@ import org.junit.Test
 /** What each payment notification offers (screens N1 to N5). */
 class NoticeContentTest {
     @Test
-    fun `only a ready payment can be saved or deleted`() {
+    fun `only a ready payment can be saved, and any payment deleted`() {
         for (tone in NoticeTone.entries) {
             val actions = listOfNotNull(NoticeContent.firstAction(tone), NoticeContent.lastAction(tone))
             val expected = when (tone) {
                 NoticeTone.READY -> listOf(NoticeAction.LOOKS_GOOD, NoticeAction.DELETE)
-                NoticeTone.REVIEW -> emptyList()
+                NoticeTone.REVIEW -> listOf(NoticeAction.DELETE)
                 else -> listOf(NoticeAction.DISMISS)
             }
             assertEquals(tone.name, expected, actions)

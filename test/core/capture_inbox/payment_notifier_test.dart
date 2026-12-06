@@ -401,6 +401,28 @@ void main() {
       expect(await live(), before);
     });
 
+    test('Delete works on a payment to review too (owner, 6 Dec 2026)', () async {
+      await notifier.act(tap(NoticeAction.delete));
+      await receive(() => [tea(260, shop: 'LAKE FOODS')]);
+      expect(only().tone, NoticeTone.review, reason: 'a new shop needs a category');
+      final before = await live();
+      expect(await notifier.act(tap(NoticeAction.delete)), isTrue);
+      expect(await inbox.pending(), isEmpty);
+      expect(await live(), before);
+      expect(api.showing, isEmpty);
+    });
+
+    test('Delete on a Self transfer? takes both messages', () async {
+      await notifier.act(tap(NoticeAction.delete));
+      await receive(() => [moneyOut(1), moneyIn(2)]);
+      expect((only().tone, only().status), (NoticeTone.review, 'A self transfer, or a payment?'));
+      final before = await live();
+      expect(await notifier.act(tap(NoticeAction.delete)), isTrue);
+      expect(await inbox.pending(), isEmpty);
+      expect((await inbox.view()).pairs, isEmpty);
+      expect(await live(), before);
+    });
+
     test('Dismiss never works on a payment', () async {
       expect(await notifier.act(tap(NoticeAction.dismiss)), isFalse);
       expect(await inbox.pending(), hasLength(1));

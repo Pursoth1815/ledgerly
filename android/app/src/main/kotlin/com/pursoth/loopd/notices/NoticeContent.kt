@@ -19,8 +19,8 @@ object NoticeContent {
         else -> NoticeAction.DISMISS
     }
 
-    /** After Review. Only a ready payment can be deleted from here. */
-    fun lastAction(tone: NoticeTone): NoticeAction? = if (tone == NoticeTone.READY) NoticeAction.DELETE else null
+    /** After Review: a payment, ready or to review, can be deleted from here (owner, 6 Dec 2026). */
+    fun lastAction(tone: NoticeTone): NoticeAction? = if (isSpending(tone)) NoticeAction.DELETE else null
 
     fun label(action: NoticeAction): String = when (action) {
         NoticeAction.LOOKS_GOOD -> "Looks Good"

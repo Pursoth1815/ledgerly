@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/routing/route_paths.dart';
 import '../../design_system/components/loopd_pressable.dart';
 import '../../design_system/loopd_colors.dart';
 import '../../design_system/loopd_motion.dart';
@@ -19,7 +20,7 @@ import 'shared_text_host.dart';
 /// The five-tab shell (ADR 0003). Each tab keeps its own navigator and history.
 ///
 /// The capture button floats above the tab bar on every tab (proposal
-/// section 3) and opens the capture sheet. It steps aside while a sheet or
+/// section 3). It adds what the tab holds, or opens the capture sheet. It steps aside while a sheet or
 /// dialog is open ([captureButtonVisibleProvider]).
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
@@ -73,26 +74,87 @@ class _CaptureButtonSlot extends ConsumerWidget {
   }
 }
 
-/// The round capture button from the mockups: 60 px, the strongest neutral,
-/// with a plus.
-class CaptureButton extends StatelessWidget {
-  const CaptureButton({super.key});
+/// What the capture button does where it is (owner, 6 Dec 2026): on Money
+/// and Travel it adds what that tab holds; on Today, Planner and More it
+/// opens the capture sheet with every choice.
+sealed class CaptureTarget {
+  const CaptureTarget();
+
+  /// For the page at [path]. [lending] is Money showing Lending.
+  factory CaptureTarget.at(String path, {required bool lending}) {
+    bool under(String tab) => path == tab || path.startsWith('$tab/');
+    if (under(RoutePaths.money)) {
+      // A person's page lends to that person.
+      final person = RegExp('^${RegExp.escape(RoutePaths.money)}/lending/([^/]+)\$').firstMatch(path)?[1];
+      if (person != null) return CaptureLend(personId: person);
+      return lending ? const CaptureLend() : const CaptureExpense();
+    }
+    if (under(RoutePaths.travel)) return const CaptureTrip();
+    return const CaptureAnything();
+  }
+
+  /// What the button is read out as.
+  String get label;
+}
+
+final class CaptureAnything extends CaptureTarget {
+  const CaptureAnything();
 
   @override
-  Widget build(BuildContext context) {
+  String get label => 'Add anything';
+}
+
+final class CaptureExpense extends CaptureTarget {
+  const CaptureExpense();
+
+  @override
+  String get label => 'Add expense';
+}
+
+final class CaptureLend extends CaptureTarget {
+  const CaptureLend({this.personId});
+
+  final String? personId;
+
+  @override
+  String get label => 'Lend money';
+}
+
+final class CaptureTrip extends CaptureTarget {
+  const CaptureTrip();
+
+  @override
+  String get label => 'Add trip';
+}
+
+/// The round capture button from the mockups: 60 px, the strongest neutral,
+/// with a plus. What it opens depends on the tab ([CaptureTarget]).
+class CaptureButton extends ConsumerWidget {
+  const CaptureButton({super.key});
+
+  static void _addExpense(BuildContext context) =>
+      showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final target = CaptureTarget.at(ref.watch(shellLocationProvider), lending: ref.watch(moneyShowsLendingProvider));
     return LoopdPressable(
-      onTap: () => showCaptureSheet(
-        context,
-        onPaste: () => openPasteSheet(context),
-        shortcuts: {
-          CaptureShortcut.expense: () =>
-              showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind)),
-          CaptureShortcut.lent: () => showLendSheet(context),
-          CaptureShortcut.trip: () => showTripSheet(context),
-        },
-      ),
-      label: 'Add anything',
+      onTap: () => switch (target) {
+        CaptureExpense() => _addExpense(context),
+        CaptureLend(:final personId) => showLendSheet(context, personId: personId),
+        CaptureTrip() => showTripSheet(context),
+        CaptureAnything() => showCaptureSheet(
+          context,
+          onPaste: () => openPasteSheet(context),
+          shortcuts: {
+            CaptureShortcut.expense: () => _addExpense(context),
+            CaptureShortcut.lent: () => showLendSheet(context),
+            CaptureShortcut.trip: () => showTripSheet(context),
+          },
+        ),
+      },
+      label: target.label,
       pressedScale: 0.92,
       child: Container(
         width: 60,

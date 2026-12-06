@@ -5,6 +5,7 @@ import 'package:loopd/app/shell/app_shell.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/travel/travel.dart';
 
 import '../../support/pump_loopd_app.dart';
@@ -51,6 +52,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TravelScreen), findsOneWidget);
     expect(find.text('No upcoming trips'), findsOneWidget);
+    await tester.tap(tabButton('Today'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Add anything'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('New Trip'));
@@ -72,18 +75,64 @@ void main() {
     expect(find.text('Nothing spent in this period.'), findsOneWidget);
   });
 
-  testWidgets('the capture button is on every tab and opens the capture sheet', (tester) async {
+  testWidgets('the capture button opens the capture sheet on Today, Planner and More', (tester) async {
     await pumpLoopdApp(tester);
-    for (final tab in ['Today', 'Money', 'Travel', 'Planner', 'More']) {
+    for (final tab in ['Today', 'Planner', 'More']) {
       await tester.tap(tabButton(tab));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Add anything'));
+      await tester.tap(find.byType(CaptureButton));
       await tester.pumpAndSettle();
       expect(find.text('Or start from'), findsOneWidget, reason: tab);
       await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
       expect(find.text('Or start from'), findsNothing);
     }
+  });
+
+  testWidgets('on Money and Travel, the capture button adds what the tab holds', (tester) async {
+    await pumpLoopdApp(tester);
+    Future<void> press(String label) async {
+      expect(find.descendant(of: find.byType(CaptureButton), matching: find.bySemanticsLabel(label)), findsOneWidget);
+      await tester.tap(find.byType(CaptureButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Or start from'), findsNothing, reason: label);
+    }
+
+    Future<void> close() async {
+      await tester.state<NavigatorState>(find.byType(Navigator).first).maybePop();
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(tabButton('Money'));
+    await tester.pumpAndSettle();
+    await press('Add expense');
+    expect(find.byKey(ExpenseSheet.formKey), findsOneWidget);
+    await close();
+
+    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.pumpAndSettle();
+    await press('Lend money');
+    expect(find.byType(LendSheet), findsOneWidget);
+    await close();
+
+    await tester.tap(tabButton('Travel'));
+    await tester.pumpAndSettle();
+    await press('Add trip');
+    expect(find.byType(TripSheet), findsOneWidget);
+  });
+
+  test('which page gets which action', () {
+    CaptureTarget at(String path, {bool lending = false}) => CaptureTarget.at(path, lending: lending);
+    expect(at('/today'), isA<CaptureAnything>());
+    expect(at('/planner'), isA<CaptureAnything>());
+    expect(at('/more'), isA<CaptureAnything>());
+    expect(at('/review'), isA<CaptureAnything>());
+    expect(at('/money'), isA<CaptureExpense>());
+    expect(at('/money', lending: true), isA<CaptureLend>());
+    expect(at('/money/lending/p-1'), isA<CaptureLend>().having((t) => t.personId, 'person', 'p-1'));
+    expect(at('/travel'), isA<CaptureTrip>());
+    expect(at('/travel/planned/t-1'), isA<CaptureTrip>());
+    expect(at('/moneybox'), isA<CaptureAnything>());
   });
 
   testWidgets("the capture sheet's Expense shortcut opens the expense form in its place", (tester) async {

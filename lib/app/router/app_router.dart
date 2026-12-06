@@ -93,6 +93,13 @@ GoRouter appRouter(Ref ref) {
       if (!kReleaseMode) GoRoute(path: RoutePaths.gallery, builder: (context, state) => const ComponentGallery()),
     ],
   );
+  // Leaving Money puts it back on Expenses, so Lending shows only when it was
+  // just chosen there or from Today's card (owner, 6 Dec 2026). Its person
+  // pages are inside Money, so they keep it.
+  ref.listen(shellLocationProvider, (was, now) {
+    bool inMoney(String? path) => path != null && (path == RoutePaths.money || path.startsWith('${RoutePaths.money}/'));
+    if (inMoney(was) && !inMoney(now)) ref.read(moneyShowsLendingProvider.notifier).set(lending: false);
+  });
   final location = ref.read(shellLocationProvider.notifier);
   void track() => location.update(router.routerDelegate.currentConfiguration.uri.path);
   router.routerDelegate.addListener(track);

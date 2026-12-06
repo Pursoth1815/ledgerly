@@ -349,15 +349,17 @@ class _TripSheetState extends ConsumerState<TripSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                LoopdSegmented<TripKind>(
-                  segments: [
-                    LoopdSegment(value: TripKind.train, label: 'Train', color: c.travel),
-                    LoopdSegment(value: TripKind.bus, label: 'Bus', color: c.travel),
-                  ],
-                  selected: _kind,
-                  onChanged: (kind) => _rebook(() => _kind = kind),
-                ),
+                // A saved trip keeps its kind: no Train / Bus switch when
+                // editing it or adding its ticket (owner, 6 Dec 2026).
                 if (trip == null) ...[
+                  LoopdSegmented<TripKind>(
+                    segments: [
+                      LoopdSegment(value: TripKind.train, label: 'Train', color: c.travel),
+                      LoopdSegment(value: TripKind.bus, label: 'Bus', color: c.travel),
+                    ],
+                    selected: _kind,
+                    onChanged: (kind) => _rebook(() => _kind = kind),
+                  ),
                   const SizedBox(height: LoopdSpace.lg),
                   TripChoices<bool>(
                     choices: const [(false, 'I have a ticket'), (true, 'Planned, no ticket yet')],
@@ -367,8 +369,8 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                       _error = null;
                     }),
                   ),
+                  const SizedBox(height: LoopdSpace.lg),
                 ],
-                const SizedBox(height: LoopdSpace.lg),
                 Row(
                   children: [
                     Expanded(

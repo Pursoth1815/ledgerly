@@ -93,10 +93,49 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('with no trips, says so and offers Add trip', (tester) async {
+  // The + button opens it on this tab (app_shell_test.dart).
+  Future<void> openAddTrip(WidgetTester tester) async {
+    showTripSheet(tester.element(find.byType(TravelScreen)), clock: () => now).ignore();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('with no trips, says so, with no Add trip button of its own', (tester) async {
     await pumpTravel(tester);
     expect(find.text('No upcoming trips'), findsOneWidget);
     expect(find.text('Earlier'), findsNothing);
+    expect(find.text('+ Add trip'), findsNothing);
+  });
+
+  testWidgets('a trip that is over is not opened; swiped left, it shows Delete, with Undo', (tester) async {
+    final travel = await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 6)));
+    final row = find.text('MS → TPJ');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(TripSheet), findsNothing, reason: 'no edit for a finished trip');
+
+    final trip = (await tester.runAsync(() => travel.watchTrips().first))!.single;
+    final delete = find.byKey(ValueKey('earlier-delete-${trip.id}'));
+    expect(delete.hitTestable(), findsNothing, reason: 'hidden while shut');
+    final before = tester.getTopLeft(row).dx;
+    await tester.drag(row, const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(row).dx, before - 64, reason: 'the whole card moved a little');
+    final icon = tester.widget<ScaleTransition>(
+      find.descendant(of: delete, matching: find.byType(ScaleTransition)).last,
+    );
+    expect(icon.scale.value, 1, reason: 'the icon has popped up');
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted ticket'), findsOneWidget);
+    expect(find.text('Earlier'), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('MS → TPJ'), findsOneWidget);
+
+    // A short drag shuts again.
+    await tester.drag(find.text('MS → TPJ'), const Offset(-20, 0));
+    await tester.pumpAndSettle();
+    expect(delete.hitTestable(), findsNothing);
   });
 
   testWidgets('upcoming trips come soonest first, planned dashed; earlier ones below; filters', (tester) async {
@@ -129,8 +168,7 @@ void main() {
 
   testWidgets('a ticket needs its departure time, then shows in the list', (tester) async {
     await pumpTravel(tester);
-    await tester.tap(find.byKey(TravelScreen.addKey));
-    await tester.pumpAndSettle();
+    await openAddTrip(tester);
     expect(find.text('Add trip'), findsWidgets);
     await tester.enterText(find.byKey(TripSheet.fromKey), 'ms');
     await tester.enterText(find.byKey(TripSheet.toKey), 'tpj');
@@ -155,10 +193,20 @@ void main() {
     expect(find.text('TPJ → MS'), findsOneWidget, reason: 'it is under Earlier');
   });
 
+  testWidgets('editing a ticket has no Train / Bus switch', (tester) async {
+    await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
+    await tester.tap(find.text('MS → TPJ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit ticket'), findsOneWidget);
+    final sheet = find.byType(TripSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Train')), findsNothing);
+    expect(find.descendant(of: sheet, matching: find.text('Bus')), findsNothing);
+    expect(find.descendant(of: sheet, matching: find.text('I have a ticket')), findsNothing);
+  });
+
   testWidgets('a planned train reminds when booking opens; Tatkal the day before, by class', (tester) async {
     await pumpTravel(tester);
-    await tester.tap(find.byKey(TravelScreen.addKey));
-    await tester.pumpAndSettle();
+    await openAddTrip(tester);
     await tapText(tester, 'Planned, no ticket yet');
     expect(find.text('Plan a trip'), findsOneWidget);
     expect(find.byKey(TripSheet.timeKey), findsNothing, reason: 'a planned trip has no time');
@@ -216,6 +264,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add the ticket'), findsOneWidget);
     expect(find.text('MAS'), findsWidgets, reason: 'the route is filled in');
+    expect(
+      find.descendant(of: find.byType(TripSheet), matching: find.text('Bus')),
+      findsNothing,
+      reason: 'kind is kept',
+    );
     await tester.tap(find.byKey(TripSheet.timeKey));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));

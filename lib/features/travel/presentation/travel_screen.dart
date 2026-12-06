@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/route_paths.dart';
+import '../../../core/travel/travel_engine.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_swipe_action.dart';
+import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -19,13 +22,12 @@ enum _Filter { all, train, bus }
 
 /// The Travel tab (mockup `Travel.dc.html`, 6): upcoming trips as passes,
 /// soonest first, with planned trips dashed; then earlier trips in a short
-/// list. All, Train and Bus filter both.
+/// list. All, Train and Bus filter both. A trip that is over can't be
+/// changed; swipe it left to delete it.
 class TravelScreen extends ConsumerStatefulWidget {
   const TravelScreen({this.clock = DateTime.now, super.key});
 
   final DateTime Function() clock;
-
-  static const addKey = ValueKey('travel-add');
 
   @override
   ConsumerState<TravelScreen> createState() => _TravelScreenState();
@@ -40,6 +42,18 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
     } else {
       showTripSheet(context, trip: trip, clock: widget.clock);
     }
+  }
+
+  Future<void> _delete(Trip trip) async {
+    final travel = ref.read(travelEngineProvider);
+    final gone = await travel.delete(trip.id);
+    if (!mounted) return;
+    showLoopdToast(
+      context,
+      gone.planned ? 'Deleted planned trip' : 'Deleted ticket',
+      action: 'Undo',
+      onAction: () => travel.restore(gone),
+    );
   }
 
   @override
@@ -69,31 +83,12 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
           // Room at the bottom for the capture button.
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 116),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    container: true,
-                    header: true,
-                    child: Text('Travel', style: LoopdType.display.copyWith(color: c.textPrimary)),
-                  ),
-                ),
-                LoopdPressable(
-                  key: TravelScreen.addKey,
-                  onTap: () => showTripSheet(context, clock: widget.clock),
-                  label: 'Add trip',
-                  child: Container(
-                    height: LoopdSize.minTouch,
-                    padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: c.travel, borderRadius: BorderRadius.circular(LoopdRadius.pill)),
-                    child: Text(
-                      '+ Add trip',
-                      style: LoopdType.label.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-              ],
+            // No Add trip button: the + button adds a trip on this tab
+            // (owner, 6 Dec 2026).
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Travel', style: LoopdType.display.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 14),
             LoopdSegmented<_Filter>(
@@ -122,22 +117,12 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
                 const SizedBox(height: 18),
                 heading('Earlier'),
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.xs),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(LoopdRadius.card),
-                    border: Border.all(color: c.line),
-                  ),
-                  child: Column(
-                    children: [
-                      for (final (i, trip) in earlier.indexed) ...[
-                        if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
-                        _EarlierRow(trip: trip, now: now, onTap: () => _open(trip)),
-                      ],
-                    ],
-                  ),
-                ),
+                // Each trip is its own card, so a swipe moves the whole
+                // card (owner, 6 Dec 2026).
+                for (final (i, trip) in earlier.indexed) ...[
+                  if (i > 0) const SizedBox(height: LoopdSpace.sm),
+                  _EarlierRow(trip: trip, now: now, onDelete: () => _delete(trip)),
+                ],
               ],
             ],
           ],
@@ -170,7 +155,7 @@ class _Empty extends StatelessWidget {
           Text('No upcoming $what', style: LoopdType.heading.copyWith(color: c.textPrimary)),
           const SizedBox(height: LoopdSpace.xs),
           Text(
-            'Add a ticket, or plan a trip you still have to book.',
+            'Tap + to add a ticket, or plan a trip you still have to book.',
             style: LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
           ),
         ],
@@ -280,13 +265,17 @@ class _TripPass extends StatelessWidget {
   }
 }
 
-/// One trip that is over: the route, what it was, and the day.
+/// One trip that is over: the route, what it was, and the day. It can't be
+/// opened or changed; swiping the card left shows Delete (owner, 6 Dec
+/// 2026).
 class _EarlierRow extends StatelessWidget {
-  const _EarlierRow({required this.trip, required this.now, required this.onTap});
+  const _EarlierRow({required this.trip, required this.now, required this.onDelete});
 
   final Trip trip;
   final DateTime now;
-  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  static Key deleteKey(String tripId) => ValueKey('earlier-delete-$tripId');
 
   @override
   Widget build(BuildContext context) {
@@ -299,41 +288,64 @@ class _EarlierRow extends StatelessWidget {
             TripKind.bus => [?trip.operator, if (trip.number case final number?) 'Route $number'].join(' · '),
           };
     final day = shortTripDay(trip.date, now);
-    return LoopdPressable(
-      onTap: onTap,
-      label: [route, if (sub.isNotEmpty) sub, day].join(', '),
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
-          child: Row(
-            children: [
-              TripGlyph(
-                kind: trip.kind,
-                background: c.surfaceRaised,
-                foreground: c.textSecondary,
-                size: 32,
-                radius: 10,
+    return LoopdSwipeAction(
+      label: 'Delete',
+      actionKey: deleteKey(trip.id),
+      radius: LoopdRadius.card,
+      onAction: onDelete,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.xs),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(LoopdRadius.card),
+          border: Border.all(color: c.line),
+        ),
+        child: Semantics(
+          container: true,
+          label: [route, if (sub.isNotEmpty) sub, day].join(', '),
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 60),
+              child: Row(
+                children: [
+                  TripGlyph(
+                    kind: trip.kind,
+                    background: c.surfaceRaised,
+                    foreground: c.textSecondary,
+                    size: 32,
+                    radius: 10,
+                  ),
+                  const SizedBox(width: LoopdSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // One line each, so making room for Delete never
+                        // wraps them.
+                        Text(
+                          route,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
+                        ),
+                        if (sub.isNotEmpty)
+                          Text(
+                            sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    day,
+                    style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                  ),
+                ],
               ),
-              const SizedBox(width: LoopdSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(route, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                    if (sub.isNotEmpty)
-                      Text(
-                        sub,
-                        style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-                      ),
-                  ],
-                ),
-              ),
-              Text(
-                day,
-                style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
-              ),
-            ],
+            ),
           ),
         ),
       ),

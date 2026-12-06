@@ -324,6 +324,7 @@ Drawn before any Phase 5 code and approved by the owner on 3 Dec 2026. The Trave
 - **Show ticket (T6)** opens full screen at full brightness, with **Ticket PDF** or **Big pass** (the route, coach, berth, class and PNR in large type). With no file saved, only the pass shows.
 - **Allow alarms (T7)** is asked once, after the first ticket is saved. Android needs it for the 15-minute ticket. **Not now** moves that last reminder to 25 minutes before, so it is never late.
 - **Journey reminders (T8):** the round icon is white on the travel colour (owner, 3 Dec 2026). One notification for each trip, changed at stages 1 to 3 (24 hours, 12 hours and 3 hours before), with **Show ticket**. A bus adds **Call conductor** once its travel-day SMS has come. Stage 4 is the lock-screen ticket (7). A stage whose time has passed is skipped.
+- **Changed after the owner's test (6 Dec 2026):** the Travel list (6) has no **+ Add trip** button; the + button adds a trip on this tab. A saved trip keeps its kind, so editing it has no Train / Bus switch. A trip under **Earlier** can't be opened or changed. Each one is its own card; swiping it left slides the whole card a little (64 px, about 0.2 s), showing a red bin pill beside it with a small gap; once the card is past halfway the bin pops in from the pill's centre with a bounce (owner's pick, 6 Dec 2026). Tapping the bin deletes it, with Undo after.
 
 ## Review round 20: no bank or card pick before Yes (3 Dec 2026)
 

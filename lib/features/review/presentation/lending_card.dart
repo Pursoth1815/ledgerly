@@ -20,12 +20,13 @@ import 'review_look.dart';
 import 'review_parts.dart';
 
 /// Opens the lending sheet for a detected payment: Add to Lending, or with
-/// [personId] Record as repayment. `app/` passes it in, because the sheet
-/// belongs to Lending (architecture rule 3).
-typedef OpenLending = Future<void> Function(BuildContext context, String itemId, {String? personId});
+/// [personId] Record as repayment. With [received] and no [personId] it is
+/// money back from someone still to be picked. `app/` passes it in, because
+/// the sheet belongs to Lending (architecture rule 3).
+typedef OpenLending = Future<void> Function(BuildContext context, String itemId, {String? personId, bool received});
 
 /// The Review Inbox card for lending (mockup `LendReview.dc.html`, L4): one
-/// card for all three kinds. Only the heading, the colours and the buttons
+/// card for all four kinds. Only the heading, the colours and the buttons
 /// differ.
 class LendingCard extends ConsumerWidget {
   /// Money back?: from someone who owes money.
@@ -35,18 +36,29 @@ class LendingCard extends ConsumerWidget {
     required this.onLend,
     required this.onReview,
     super.key,
-  }) : item = match.item;
+  }) : item = match.item,
+       _asksLending = false;
+
+  /// Is this lending?: money in that no one who owes money matches, which may
+  /// still be money paid back (L4c, owner, 6 Dec 2026). Orange, like every
+  /// question.
+  const LendingCard.question({required this.item, required this.account, required this.onLend, super.key})
+    : match = null,
+      onReview = null,
+      _asksLending = true;
 
   /// Lent or expense?: money sent to a person, with one Review button. It is
   /// inside its bank's section, so it has only its own orange border.
   const LendingCard.ask({required this.item, required this.account, required this.onReview, super.key})
     : match = null,
-      onLend = null;
+      onLend = null,
+      _asksLending = false;
 
   /// Lent · not spending: waits to be added to Lending.
   const LendingCard.lent({required this.item, required this.account, required this.onLend, super.key})
     : match = null,
-      onReview = null;
+      onReview = null,
+      _asksLending = false;
 
   final InboxItem item;
   final LedgerAccount? account;
@@ -55,19 +67,24 @@ class LendingCard extends ConsumerWidget {
 
   /// Opens its details, or the Lent or expense? question.
   final OpenReviewItem? onReview;
+  final bool _asksLending;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final (match, onLend, onReview) = (this.match, this.onLend, this.onReview);
-    final isIn = match != null;
-    final asks = !isIn && !item.isLent;
-    final (heading, tone) = isIn
+    final isIn = match != null || _asksLending;
+    final asks = _asksLending || (!isIn && !item.isLent);
+    final (heading, tone) = _asksLending
+        ? ('Is this lending?', c.review)
+        : isIn
         ? ('Money back?', c.money)
         : item.isLent
         ? ('Lent · not spending', c.lending)
         : ('Lent or expense?', c.review);
-    final name = match?.person.name ?? itemTitle(item);
+    // The name as the SMS wrote it, as in the mockup: "DEEPA S", not "From
+    // DEEPA S".
+    final name = match?.person.name ?? (_asksLending ? item.payee : null) ?? itemTitle(item);
     final amount = formatRupees(item.amountPaise);
     final bin = LoopdRoundButton(
       icon: Icons.delete_outline_rounded,
@@ -79,8 +96,8 @@ class LendingCard extends ConsumerWidget {
     );
     Widget outlined(String label, VoidCallback onTap) =>
         LoopdButton(label: label, style: LoopdButtonStyle.outlined, onTap: onTap);
-    // The main button is the widest. With large text or a narrow screen it
-    // has its own row, so every label is whole.
+    // The main button is the widest. With large text, a narrow screen or
+    // three buttons it has its own row, so every label is whole.
     final (List<Widget> others, Widget main) = match != null
         ? (
             [outlined('Dismiss', () => dismissItem(context, ref, item))],
@@ -88,6 +105,15 @@ class LendingCard extends ConsumerWidget {
               label: 'Record as repayment',
               accent: c.lending,
               onTap: () => onLend!(context, item.id, personId: match.person.id),
+            ),
+          )
+        : _asksLending
+        ? (
+            [bin, outlined('Not lending', () => dismissItem(context, ref, item))],
+            LoopdButton(
+              label: 'Yes, money back',
+              accent: c.lending,
+              onTap: () => onLend!(context, item.id, received: true),
             ),
           )
         : item.isLent
@@ -172,6 +198,13 @@ class LendingCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
                 _strip(c, isIn: isIn),
+                if (_asksLending) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    'Money in from a person. If it pays back money you lent, pick who paid.',
+                    style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500, height: 1.5),
+                  ),
+                ],
                 if (match case RepaymentMatch(:final person, :final owedAfterPaise)) ...[
                   const SizedBox(height: 14),
                   Semantics(
@@ -202,12 +235,17 @@ class LendingCard extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 14),
-                if (MediaQuery.textScalerOf(context).scale(1) > 1.15 || MediaQuery.sizeOf(context).width < 360) ...[
+                if (_asksLending ||
+                    MediaQuery.textScalerOf(context).scale(1) > 1.15 ||
+                    MediaQuery.sizeOf(context).width < 360) ...[
                   main,
                   const SizedBox(height: LoopdSpace.sm),
                   Row(
                     children: [
-                      for (final (i, button) in others.indexed) ...[if (i > 0) gap, button],
+                      for (final (i, button) in others.indexed) ...[
+                        if (i > 0) gap,
+                        if (button is LoopdButton) Expanded(child: button) else button,
+                      ],
                     ],
                   ),
                 ] else

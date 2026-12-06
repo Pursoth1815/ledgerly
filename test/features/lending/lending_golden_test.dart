@@ -19,7 +19,7 @@ import 'package:loopd/features/review/review.dart';
 
 import '../../support/golden_fonts.dart';
 
-/// Visual tests for Lending (mockups L1 to L7, 5 and Today's card), in both
+/// Visual tests for Lending (mockups L1 to L8, 5 and Today's card), in both
 /// themes (Mac only), and on a small phone with large text. Everything is
 /// made up, as in the mockups.
 void main() {
@@ -97,6 +97,8 @@ void main() {
         occurredAt: DateTime(2026, 10, 15),
       );
       await detect(database, 'in', InboxKind.moneyIn, 80000, 'KARTHIK', savings, DateTime(2026, 11, 13, 17, 20));
+      final deepa = long ? 'DEEPALAKSHMI VENKATARAMANAN SUNDARAM' : 'DEEPA S';
+      await detect(database, 'ask', InboxKind.moneyIn, 125000, deepa, savings, DateTime(2026, 11, 14, 21, 10));
       final name = long ? 'VENKATANARASIMHARAJUVARIPETA SUBRAMANIAM' : 'MEENA R';
       await detect(database, 'out', InboxKind.spend, 150000 * times, name, primary, DateTime(2026, 11, 14, 18, 40));
       await detect(
@@ -218,6 +220,40 @@ void main() {
       await matches('lending_received');
     });
 
+    testWidgets('L2b, Edit loan, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness);
+      final arun = (await ledger.lending()).people.first;
+      await showSheet(
+        tester,
+        (context) => showLendSheet(
+          context,
+          entry: arun.entries.firstWhere((entry) => entry.kind == TransactionKind.loan),
+          clock: () => now,
+        ),
+      );
+      await matches('lending_edit');
+    });
+
+    testWidgets('L3b, money back from someone to pick, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness);
+      await showSheet(
+        tester,
+        (context) => showLendSheet(context, mode: LendMode.received, itemId: 'ask', clock: () => now),
+      );
+      await matches('lending_received_pick');
+      await tester.tap(find.byKey(LendSheet.personKey));
+      await tester.pumpAndSettle();
+      await matches('lending_picker');
+    });
+
+    testWidgets('L8b, Pick a person for a loan, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness);
+      await showSheet(tester, (context) => showLendSheet(context, itemId: 'out', clock: () => now));
+      await tester.tap(find.byKey(LendSheet.personKey));
+      await tester.pumpAndSettle();
+      await matches('lending_picker_lend');
+    });
+
     testWidgets('L4, the Review Inbox, $name', (tester) async {
       await pump(tester, inbox, brightness: brightness);
       await matches('lending_inbox');
@@ -293,12 +329,31 @@ void main() {
         (context) => showLendSheet(context, itemId: 'out', clock: () => now),
         (context) => showLendSheet(context, mode: LendMode.received, personId: people.first.id, clock: () => now),
         (context) => showLendSheet(context, entry: people.first.entries.first, clock: () => now),
+        (context) => showLendSheet(context, mode: LendMode.received, itemId: 'ask', clock: () => now),
         (context) => openReviewItem(context, 'out'),
         (context) => showWriteOffSheet(context, people.first),
       ]) {
         await showSheet(tester, open);
         expect(tester.takeException(), isNull);
         Navigator.of(page(tester), rootNavigator: true).pop();
+        await tester.pumpAndSettle();
+      }
+    });
+    testWidgets('Pick a person', (tester) async {
+      await pump(tester, blank, long: true);
+      for (final mode in LendMode.values) {
+        await showSheet(
+          tester,
+          (context) =>
+              showLendSheet(context, mode: mode, itemId: mode == LendMode.lend ? 'out' : 'ask', clock: () => now),
+        );
+        await tester.tap(find.byKey(LendSheet.personKey));
+        await tester.pumpAndSettle();
+        expect(find.byType(PersonPicker), findsOneWidget);
+        await scrollThrough(tester);
+        Navigator.of(page(tester), rootNavigator: true)
+          ..pop()
+          ..pop();
         await tester.pumpAndSettle();
       }
     });

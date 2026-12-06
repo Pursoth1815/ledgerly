@@ -9,8 +9,8 @@ import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/lending_types.dart';
 import '../../../core/ledger/rupees.dart';
-import '../../../core/platform/contact_picker.dart';
 import '../../../design_system/components/loopd_button.dart';
+import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_sheet.dart';
@@ -21,11 +21,12 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
 import 'lending_parts.dart';
+import 'person_picker.dart';
 
 /// Money lent, or money paid back.
 enum LendMode { lend, received }
 
-/// Opens the lending sheet (mockup `LendSheet.dc.html`, L2, L3 and L6): new,
+/// Opens the lending sheet (mockup `LendSheet.dc.html`, L2, L3, L3b and L6): new,
 /// with an [itemId] for a detected payment, or with an [entry] to edit or
 /// delete it. After a save or a delete, a toast offers Undo.
 Future<void> showLendSheet(
@@ -58,10 +59,9 @@ class LendSheet extends ConsumerStatefulWidget {
   final DateTime Function() clock;
 
   static const amountKey = ValueKey('lend-amount');
-  static const nameKey = ValueKey('lend-name');
+  static const personKey = ValueKey('lend-person');
   static const aboutKey = ValueKey('lend-about');
   static const noteKey = ValueKey('lend-note');
-  static const contactKey = ValueKey('lend-contact');
   static const loanKey = ValueKey('lend-loan');
 
   @override
@@ -70,7 +70,6 @@ class LendSheet extends ConsumerStatefulWidget {
 
 class _LendSheetState extends ConsumerState<LendSheet> {
   final _amount = TextEditingController();
-  final _name = TextEditingController();
   final _about = TextEditingController();
   final _note = TextEditingController();
   late DateTime _when = _minute(widget.clock());
@@ -78,6 +77,9 @@ class _LendSheetState extends ConsumerState<LendSheet> {
   LendingReport? _report;
   List<LedgerAccount> _banks = const [];
   InboxItem? _item;
+
+  /// Who was lent to: a name, new or someone in Lending.
+  String _name = '';
 
   /// Who paid back, or whose entry is being edited.
   String? _personId;
@@ -99,7 +101,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
   @override
   void initState() {
     super.initState();
-    for (final field in [_amount, _name, _about, _note]) {
+    for (final field in [_amount, _about, _note]) {
       field.addListener(() => setState(() => _error = null));
     }
     _load();
@@ -107,7 +109,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
 
   @override
   void dispose() {
-    for (final field in [_amount, _name, _about, _note]) {
+    for (final field in [_amount, _about, _note]) {
       field.dispose();
     }
     super.dispose();
@@ -130,7 +132,15 @@ class _LendSheetState extends ConsumerState<LendSheet> {
       _banks = banks;
       _item = item;
       _personId = personId;
-      if (_isLend) _name.text = report.person(personId)?.name ?? '';
+      _name = report.person(personId)?.name ?? '';
+      // The name in the SMS is filled in, as someone in Lending when the
+      // name is theirs (L6, owner, 6 Dec 2026). Money back is left to pick:
+      // a credit SMS can't say for sure who sent it (L3b).
+      if (_isLend && entry == null && personId == null) {
+        if (_offeredName(item?.payee) case final said?) {
+          _name = _known(report, said)?.name ?? said;
+        }
+      }
       if (entry != null) {
         _amount.text = amountFieldText(entry.amountPaise);
         _about.text = entry.about ?? '';
@@ -175,23 +185,31 @@ class _LendSheetState extends ConsumerState<LendSheet> {
 
   String _day(DateTime at) => whenText(at, now: widget.clock()).split(',').first;
 
-  void _pickPerson(String name, [String? id]) {
+  static LendingPerson? _known(LendingReport report, String name) => [
+    ...report.owing,
+    ...report.settled,
+  ].where((person) => person.name.toLowerCase() == name.toLowerCase()).firstOrNull;
+
+  Future<void> _pickPerson(LendingReport report) async {
     FocusScope.of(context).unfocus();
+    final picked = await showPersonPicker(
+      context,
+      lend: _isLend,
+      people: _isLend ? [...report.owing, ...report.settled] : report.owing,
+      chosen: _isLend ? _name : _person?.name,
+      offered: _isLend ? _offeredName(_item?.payee) : null,
+      said: _isLend ? null : _item?.payee,
+    );
+    if (picked == null || !mounted) return;
     setState(() {
       if (_isLend) {
-        _name.text = name;
+        _name = picked.name;
       } else {
-        _personId = id;
+        _personId = picked.id;
         _loanId = null;
       }
       _error = null;
     });
-  }
-
-  Future<void> _pickContact() async {
-    FocusScope.of(context).unfocus();
-    final name = await ref.read(contactPickerProvider).pickName();
-    if (name != null && mounted) _name.text = name;
   }
 
   Future<void> _pickWhen() async {
@@ -247,7 +265,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final ledger = ref.read(ledgerEngineProvider);
     final inbox = ref.read(captureInboxEngineProvider);
     final (entry, itemId, accountId) = (_entry, widget.itemId, _accountId!);
-    final (name, about, note) = (_name.text.trim(), _text(_about), _text(_note));
+    final (name, about, note) = (_name.trim(), _text(_about), _text(_note));
     final amount = formatRupees(paise);
     setState(() => _saving = true);
     try {
@@ -384,7 +402,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final over = !_isLend && person != null && valid && paise > _owed;
     final future = _when.isAfter(widget.clock());
     final message = future ? 'That time is still to come. Pick a time that has passed.' : _error;
-    final known = _isLend ? _name.text.trim().isNotEmpty : person != null;
+    final known = _isLend ? _name.trim().isNotEmpty : person != null;
     final canSave =
         valid && !over && !future && known && _accountId != null && !_saving && (widget.itemId == null || item != null);
     final title = switch ((_isLend, entry != null)) {
@@ -504,82 +522,42 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     return '${item.isPasted ? 'Message' : 'SMS'}: ${what.join(' ')}';
   }
 
+  /// One person, in one row: no heading and no chips (L2, L3, owner, 6 Dec
+  /// 2026). An entry stays with its person, so editing locks it: to move it,
+  /// delete it and add it again.
   List<Widget> _who(LendingReport report, LoopdColors c) {
-    final title = FormSectionTitle(_isLend ? 'Who did you lend it to?' : 'Who paid you back?');
-    // An entry stays with its person. To move it, delete it and add it again.
-    if (_entry != null) {
+    final edit = _entry != null;
+    final name = _isLend ? _name.trim() : _person?.name;
+    final pick = edit ? null : () => _pickPerson(report);
+    if (name == null || name.isEmpty) {
+      final payee = _item?.payee;
+      final tone = _isLend ? c.lending : c.review;
       return [
-        title,
-        const SizedBox(height: LoopdSpace.sm),
-        Text(_person?.name ?? '', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+        _PersonRow(
+          title: _isLend ? 'Pick who you lent to' : 'Pick who paid you',
+          subtitle: payee != null
+              ? 'The ${_item!.isPasted ? 'message' : 'SMS'} says $payee'
+              : _isLend
+              ? 'Type a name or pick a contact'
+              : 'Only people who owe you',
+          tone: tone,
+          onTap: pick,
+        ),
       ];
     }
-    final contacts = ref.read(contactPickerProvider);
-    final people = _isLend ? [...report.owing, ...report.settled] : report.owing;
-    // A name from the message is only offered, never filled in.
-    final said = _isLend ? _offeredName(_item?.payee) : null;
-    final isNew = said != null && people.every((person) => person.name.toLowerCase() != said.toLowerCase());
-    final chosen = _name.text.trim().toLowerCase();
-    return [
-      title,
-      const SizedBox(height: LoopdSpace.sm),
-      if (_isLend) ...[
-        Container(
-          padding: const EdgeInsets.only(left: LoopdSpace.lg, right: LoopdSpace.xs),
-          decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
-          child: Row(
-            children: [
-              Expanded(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Center(
-                    child: TextField(
-                      key: LendSheet.nameKey,
-                      controller: _name,
-                      textCapitalization: TextCapitalization.words,
-                      style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
-                      decoration: InputDecoration.collapsed(
-                        hintText: 'Type a name',
-                        hintStyle: LoopdType.body.copyWith(color: c.textMuted),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (contacts.isAvailable)
-                LoopdPressable(
-                  key: LendSheet.contactKey,
-                  onTap: _pickContact,
-                  label: 'Pick from contacts',
-                  child: SizedBox.square(
-                    dimension: LoopdSize.minTouch,
-                    child: Icon(Icons.person_outline_rounded, color: c.lending),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (people.isNotEmpty || isNew) const SizedBox(height: LoopdSpace.sm),
-      ],
-      if (people.isEmpty && !_isLend)
-        Text('Nobody owes you anything.', style: LoopdType.small.copyWith(color: c.textSecondary))
-      else
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              if (isNew)
-                _PersonChip(name: said, selected: chosen == said.toLowerCase(), onTap: () => _pickPerson(said)),
-              for (final person in people)
-                _PersonChip(
-                  name: person.name,
-                  selected: _isLend ? chosen == person.name.toLowerCase() : _personId == person.id,
-                  onTap: () => _pickPerson(person.name, person.id),
-                ),
-            ],
-          ),
-        ),
-    ];
+    final known = _isLend ? _known(report, name) : _person;
+    final owed = _isLend ? known?.owedPaise ?? 0 : _owed;
+    final fromSms = _isLend && _item != null && name == _offeredName(_item?.payee);
+    final subtitle = edit
+        ? (_isLend ? 'A loan stays with its person' : 'A repayment stays with its person')
+        : known != null && owed > 0
+        ? 'Owes you ${formatRupees(owed)} now'
+        : known != null
+        ? 'Nothing owed now'
+        : fromSms
+        ? 'From the ${_item!.isPasted ? 'message' : 'SMS'} · new in Lending'
+        : 'New in Lending';
+    return [_PersonRow(title: name, subtitle: subtitle, tone: c.lending, onTap: pick, locked: edit, filled: true)];
   }
 
   /// "MEENA R" as "Meena R". Null for something that is not a name.
@@ -637,34 +615,109 @@ class _LendSheetState extends ConsumerState<LendSheet> {
   }
 }
 
-class _PersonChip extends StatelessWidget {
-  const _PersonChip({required this.name, required this.selected, required this.onTap});
+/// The person row: their first letter, name, a line under it and Change,
+/// or a lock while editing. With nobody picked it is a dashed row in [tone].
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    required this.title,
+    required this.subtitle,
+    required this.tone,
+    required this.onTap,
+    this.locked = false,
+    this.filled = false,
+  });
 
-  final String name;
-  final bool selected;
-  final VoidCallback onTap;
+  final String title;
+  final String subtitle;
+  final Color tone;
+  final VoidCallback? onTap;
+  final bool locked;
+
+  /// Whether someone is picked.
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(right: LoopdSpace.sm),
-      child: LoopdPressable(
-        onTap: onTap,
-        selected: selected,
-        label: name,
-        child: Container(
-          height: LoopdSize.minTouch,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? c.lendingTint : null,
-            borderRadius: BorderRadius.circular(LoopdRadius.pill),
-            border: Border.all(color: selected ? c.lending : c.line, width: 1.5),
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+      decoration: filled
+          ? BoxDecoration(color: c.lendingTint, borderRadius: BorderRadius.circular(LoopdRadius.card))
+          : null,
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 44,
+            child: filled
+                ? DecoratedBox(
+                    decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                    child: Center(
+                      child: Text(
+                        title.characters.first.toUpperCase(),
+                        textScaler: TextScaler.noScaling,
+                        style: LoopdType.title.copyWith(color: c.onAccent, fontSize: 18),
+                      ),
+                    ),
+                  )
+                : CustomPaint(
+                    painter: LoopdDashedBorder(tone, null),
+                    child: Icon(Icons.add_rounded, size: 20, color: tone),
+                  ),
           ),
-          child: Text(name, style: LoopdType.small.copyWith(color: c.textPrimary)),
-        ),
+          const SizedBox(width: LoopdSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.heading.copyWith(color: filled ? c.textPrimary : tone, fontSize: filled ? 17 : 16),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: LoopdSpace.sm),
+          if (locked)
+            Padding(
+              padding: const EdgeInsets.only(right: LoopdSpace.xs),
+              child: Icon(Icons.lock_outline_rounded, size: 18, color: c.textMuted),
+            )
+          else if (filled)
+            Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(LoopdRadius.pill)),
+              child: Text(
+                'Change',
+                style: LoopdType.caption.copyWith(color: c.lending, fontWeight: FontWeight.w800),
+              ),
+            )
+          else
+            Icon(Icons.chevron_right_rounded, color: c.textMuted),
+        ],
       ),
+    );
+    return LoopdPressable(
+      key: LendSheet.personKey,
+      onTap: onTap,
+      pressedScale: locked ? 1 : 0.98,
+      label: locked
+          ? '$title, $subtitle'
+          : filled
+          ? '$title, $subtitle, change'
+          : '$title, $subtitle',
+      child: filled ? row : CustomPaint(painter: LoopdDashedBorder(tone, LoopdRadius.card), child: row),
     );
   }
 }

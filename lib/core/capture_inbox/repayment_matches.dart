@@ -38,3 +38,32 @@ LendingPerson? _whoPaid(String? payee, List<LendingPerson> owing) {
   }
   return null;
 }
+
+/// Money in that may be money paid back, so the Review Inbox asks "Is this
+/// lending?" (owner, 6 Dec 2026). The owner asked for every credit to ask,
+/// even when the message names no one, so this leaves out only what cannot
+/// be a loan coming back: a [repayments] card already asks about it, the name
+/// is the owner's own, or the message or name is plainly a refund, salary,
+/// interest or a company.
+List<InboxItem> matchLendingQuestions(List<InboxItem> items, List<RepaymentMatch> repayments, {String? ownName}) {
+  final matched = {for (final match in repayments) match.item.id};
+  return [
+    for (final item in items)
+      if (item.kind == InboxKind.moneyIn && !matched.contains(item.id) && mayBeLending(item, ownName: ownName)) item,
+  ];
+}
+
+/// Whether money in could be a person paying back. See [matchLendingQuestions].
+bool mayBeLending(InboxItem item, {String? ownName}) {
+  if (item.kind != InboxKind.moneyIn) return false;
+  final payee = item.payee;
+  if (payee != null && matchName(ownName, payee) == NameMatch.full) return false;
+  final words = '${payee ?? ''} ${item.body ?? ''}'.toLowerCase();
+  return !_notLending.hasMatch(words);
+}
+
+/// Words that say money in is not from a person.
+final _notLending = RegExp(
+  r'\b(refund(ed)?|revers(al|ed)|cash ?back|interest|salary|sal cr|dividend|reward|'
+  r'pvt|ltd|limited|llp|technologies|services|insurance|mutual fund)\b',
+);

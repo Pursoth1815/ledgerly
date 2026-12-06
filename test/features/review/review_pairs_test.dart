@@ -270,6 +270,14 @@ void main() {
       sms('AD-HDFCBK-S', 'Rs 500.00 credited to A/c XX8124 on 14-11-26 from VPA cousin@okaxis'),
     ]);
     expect(find.text('Self transfer'), findsNothing);
+    // Both credits ask Is this lending? first (owner, 6 Dec 2026).
+    expect(find.text('Is this lending?'), findsNWidgets(2));
+    await tester.scrollUntilVisible(
+      find.text('A payment, or a self transfer?'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('A payment, or a self transfer?'), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsNothing);

@@ -130,3 +130,47 @@ final class RepaymentMatchesProvider
 }
 
 String _$repaymentMatchesHash() => r'2eb29da74eb6f6e42f5fae7ebaacd9bee9b811b2';
+
+/// Money in that asks "Is this lending?", as it changes: what no Money back
+/// card already asks about (owner, 6 Dec 2026).
+
+@ProviderFor(lendingQuestions)
+final lendingQuestionsProvider = LendingQuestionsProvider._();
+
+/// Money in that asks "Is this lending?", as it changes: what no Money back
+/// card already asks about (owner, 6 Dec 2026).
+
+final class LendingQuestionsProvider extends $FunctionalProvider<List<InboxItem>, List<InboxItem>, List<InboxItem>>
+    with $Provider<List<InboxItem>> {
+  /// Money in that asks "Is this lending?", as it changes: what no Money back
+  /// card already asks about (owner, 6 Dec 2026).
+  LendingQuestionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lendingQuestionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lendingQuestionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<InboxItem>> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  List<InboxItem> create(Ref ref) {
+    return lendingQuestions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<InboxItem> value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<List<InboxItem>>(value));
+  }
+}
+
+String _$lendingQuestionsHash() => r'edaf94e721104f6ed9c6246e3096b220e4b7d7ea';

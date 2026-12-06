@@ -9,5 +9,6 @@ export 'presentation/lend_sheet.dart' show LendMode, LendSheet, showLendSheet;
 export 'presentation/lending_view.dart' show LendingView;
 export 'presentation/lent_card.dart' show LentCard;
 export 'presentation/person_page.dart' show PersonPage;
+export 'presentation/person_picker.dart' show PersonPicker;
 export 'presentation/statement.dart' show lendingStatement;
 export 'presentation/write_off_sheet.dart' show showWriteOffSheet;

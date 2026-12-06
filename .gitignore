@@ -49,3 +49,6 @@ app.*.map.json
 
 # Private Claude handoff notes (never commit)
 CLAUDE-HANDOFF.md
+
+# Golden test failure images (flutter test writes them next to the test).
+test/**/failures/

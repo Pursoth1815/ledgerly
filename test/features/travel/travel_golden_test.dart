@@ -141,6 +141,13 @@ void main() {
       await matches('travel');
     });
 
+    testWidgets('6, an earlier trip swiped open for Delete, $name', (tester) async {
+      await pump(tester, list, brightness: brightness);
+      await tester.drag(find.text('Chennai → Trichy'), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      await matches('travel_swiped');
+    });
+
     testWidgets('T1, Add trip, $name', (tester) async {
       await pump(tester, list, brightness: brightness);
       await showSheet(tester);

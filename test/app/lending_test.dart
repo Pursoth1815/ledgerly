@@ -164,6 +164,16 @@ void main() {
     expect(await ledger.healthCheck(), isEmpty);
   });
 
+  testWidgets('Money is back on Expenses after leaving the tab', (tester) async {
+    await start(tester);
+    await openLendingTab(tester);
+    expect(find.text('Nobody owes you'), findsOneWidget);
+    await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Today')));
+    await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Money')));
+    expect(find.text('Nobody owes you'), findsNothing, reason: 'Expenses again');
+    expect(tester.getSemantics(find.bySemanticsLabel('Expenses')).flagsCollection.isSelected.toBoolOrNull(), isTrue);
+  });
+
   testWidgets('Undo after lending removes it', (tester) async {
     await start(tester);
     await openLendingTab(tester);

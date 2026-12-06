@@ -569,7 +569,7 @@ Built from screen 10j, opened from Restore from a backup file on the Backup & re
 
 Built from screens 10f (Backup & restore) and 10i (Set up backup), with these changes:
 
-- **Backup & restore is a tall sheet, not a page** (owner, 19 Nov 2026; the mockup draws 10f as a page). More opens it, like Accounts and cards: it covers the whole app, tab bar included, and has no back or close button; swipe it down or press back. Set up backup opens on top of it.
+- **Backup & restore is a tall sheet, not a page** (owner, 19 Nov 2026; the mockup draws 10f as a page). More opens it, like Accounts and cards: it covers the whole app, tab bar included, and has no back or close button; swipe it down or press back. Set up backup opens on top of it. **Changed 6 Dec 2026 (owner):** it is only as tall as what it holds, like the other backup sheets, and scrolls when that is more than the screen.
 - **Before setup** the blue card says "Backups are off" with **Set up backup**; Save to, the weekly switch, the passphrase and what is inside appear once backup is set up.
 - **Back up now** steps through Copying your data, Encrypting it into the folder, Reading it back to check it and Keeping the last 3, then the card turns green: "Backed up just now". After seven days it is blue again with "A backup is due". A failure shows in the red error box, and a failed run leaves no files in the folder.
 - **What is inside** shows the last backup's size as "Money, notes and tasks" until the Vault and tickets arrive.

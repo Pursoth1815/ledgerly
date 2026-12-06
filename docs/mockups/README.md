@@ -19,7 +19,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
 | 7 · Money: Expenses | 5a, 5b, 5c, 10c, 10d |
-| 7b · Lending | L1, 5, L2 to L7 |
+| 7b · Lending | L1, 5, L2 to L7; second row L4c, L3b, L8, L8b, L2b |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
@@ -29,7 +29,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 
-Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
+Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
 ## Screens
 
@@ -61,6 +61,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | L5 | Lent or expense? (sheet) | 5, 6 | I lent it, or It’s an expense |
 | L6 | Add to Lending, from an SMS (the same sheet) | 5, 6 | Pick who it was, then Save |
 | L7 | Write off what is left (sheet) | 6 | Cancel, or Write off |
+| L2b | Edit loan (the same sheet) | 6 | The person stays: no Change |
+| L3b | Money back, pick who paid (the same sheet) | 5, 6 | Pick who paid, then Save |
+| L4c | Review Inbox: Is this lending? (money in from a person not matched) | 5, 6 | Yes, money back, Not lending, or the bin |
+| L8 | Pick a person: who paid you (sheet) | 6 | Tap a name |
+| L8b | Pick a person: a loan (sheet) | 6 | Tap a name, type a new one, or pick a contact |
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
 | 5c | Show all expenses (sheet) | 4 | The same sheet in its expenses view |
@@ -294,6 +299,18 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 9).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 22: money in from a person, and one person row (6 Dec 2026)
+
+Asked for by the owner after testing Lending on the phone. Drawn before any code, waiting for the owner's approval. Everything shown is made up.
+
+- **Money in from a person always asks (L4c, owner):** a credit that names a person, such as "credited ... by DEEPA S", comes to the Review Inbox as **Is this lending?** when Loopd can't match the name to someone who owes you. Until now it was shown only as money in, to dismiss. The card is orange, with the bin, **Not lending** (not spending: it leaves the inbox) and **Yes, money back**. A name that matches someone who owes you still shows **Money back?** with Record as repayment (L4), as before.
+- **Yes, money back (L3b)** opens Mark received with the amount, the bank and the date and time filled in from the SMS. Loopd can't be sure who sent it, so the person is left empty, in orange: "Pick who paid you", with what the SMS says under it. Save works once a person is picked.
+- **One person row, no heading and no chips (L2, L2b, L3, L3b, L6, owner):** a loan or repayment is for one person, so the sheet shows a single row with the person's first letter, name, what they owe now and **Change**. With nobody picked yet, it is a dashed row, "Pick who you lent to" or "Pick who paid you". The headings "Who did you lend it to?" and "Who paid you back?" are gone.
+- **Add to Lending from an SMS (L6, owner, 6 Dec 2026):** the name in the SMS is filled in the person row, "From the SMS · new in Lending" (or what they owe, when they are already in Lending), with **Change**. This replaces round 17's rule that a name from the SMS is only offered. Money back (L3b) still leaves the person to pick, because a credit SMS can't say for sure who sent it.
+- **Pick a person (L8, L8b)** is a sheet with a search box and a list, one row for each person with what they owe; tap a name to use it. For money back it lists only people who owe you. For a loan it lists everyone, offers **Add "Meena R"** for a name typed in, and keeps the contacts button.
+- **Editing (L2b):** the row shows the person with a lock and "A loan stays with its person", the rule from round 17: to move it, delete it and add it again.
+- **Open point:** if nobody owes you, L8 has no one to list, so money in that is not a repayment (borrowing, a gift) is answered with **Not lending**. Loopd doesn't record money you borrow (round 17).
 
 ## Review round 21: Travel, Phase 5 (3 Dec 2026)
 

@@ -29,6 +29,10 @@
 <span aria-hidden="true" style="position: relative; width: 46px; height: 30px; flex-shrink: 0; border-radius: 6px; background: {{i.bankColor}}"><span style="position: absolute; left: 6px; top: 6px; width: 9px; height: 7px; border-radius: 2px; background: #FCD34D"></span></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{i.bank}}</span><span style="font-size: 12px; color: {{c.t3}}">{{i.bankSub}}</span></span>
 </div>
+<sc-if value="{{i.isPick}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">Money in from a person. If it pays back money you lent, pick who paid.</p>
+<div style="display: flex; gap: 8px"><button aria-label="Delete from the inbox" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{c.redT}}; color: {{c.red}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button><button style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; padding: 0 16px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-weight: 700">Not lending</button><a href="LendSheetReceivedPick.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.lend}}; color: {{c.onAccent}}; font-weight: 800">Yes, money back</a></div>
+</sc-if>
 <sc-if value="{{i.isBack}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: {{c.t2}}"><span>Karthik owes you</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 700">₹2,100 <svg aria-label="becomes" role="img" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg> <span style="font-weight: 800; color: {{c.t1}}">₹1,300</span></span></div>
 <div style="display: flex; gap: 8px"><button style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; padding: 0 18px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-weight: 700">Dismiss</button><a href="LendSheetReceived.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; white-space: nowrap; text-decoration: none; flex: 1; background: {{c.lend}}; color: {{c.onAccent}}; font-weight: 800">Record as repayment</a></div>
@@ -61,7 +65,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["inbox","ask"],"default":"inbox"},"$preview":{"width":390,"height":1010}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["inbox","ask","moneyin"],"default":"inbox"},"$preview":{"width":390,"height":1010}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -84,9 +88,15 @@ class Component extends DCLogic {
         badge: c.btn, badgeFg: c.btnT, arrow: out, bank: 'From Primary', bankSub: 'Federal Bank ••2210', bankColor: '#A16207', isAsk: true },
       { group: 'Lent · not spending', name: 'ASHA KUMAR', when: '14 Nov, 6:30 pm', amount: '₹150', amountFg: c.t1, tone: c.lend, border: line,
         badge: c.btn, badgeFg: c.btnT, arrow: out, bank: 'From Savings', bankSub: 'HDFC Bank ••8124', bankColor: '#1E3A8A', isLent: true }
-    ].map((i) => ({ isBack: false, isAsk: false, isLent: false, ...i, initial: i.name[0] }));
+    ].map((i) => ({ isBack: false, isAsk: false, isLent: false, isPick: false, ...i, initial: i.name[0] }));
+    // Money in from someone Loopd could not match always asks (owner,
+    // 6 Dec 2026). Shown above a matched one, to compare.
+    const unmatched = { group: 'Is this lending?', name: 'DEEPA S', when: '5 Dec, 9:10 pm', amount: '₹1,250', amountFg: c.money, tone: c.review,
+      border: '1.5px solid ' + c.review, badge: c.money, badgeFg: c.onAccent, arrow: inn, bank: 'Into Savings', bankSub: 'HDFC Bank ••8124',
+      bankColor: '#1E3A8A', isBack: false, isAsk: false, isLent: false, isPick: true, initial: 'D' };
+    const shown = this.props.view === 'moneyin' ? [unmatched, items[0]] : items;
     return {
-      c, items, rootH: this.props.view === 'ask' ? '900px' : '1010px', isAsk: (this.state || {}).view === 'ask',
+      c, items: shown, rootH: this.props.view === 'inbox' || !this.props.view ? '1010px' : '900px', isAsk: (this.state || {}).view === 'ask',
       open: () => this.setState({ view: 'ask' }), close: () => this.setState({ view: 'inbox' })
     };
   }

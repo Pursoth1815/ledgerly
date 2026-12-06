@@ -35,13 +35,15 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
 }
 
 /// Opens the lending sheet for a detected payment: Add to Lending, or with
-/// [personId] Record as repayment.
-Future<void> openLending(BuildContext context, String itemId, {String? personId}) => showLendSheet(
-  context,
-  mode: personId == null ? LendMode.lend : LendMode.received,
-  personId: personId,
-  itemId: itemId,
-);
+/// [personId] Record as repayment. With [received] and no [personId], who
+/// paid is picked in the sheet (L3b).
+Future<void> openLending(BuildContext context, String itemId, {String? personId, bool received = false}) =>
+    showLendSheet(
+      context,
+      mode: received || personId != null ? LendMode.received : LendMode.lend,
+      personId: personId,
+      itemId: itemId,
+    );
 
 /// Adds a bank or card from the expense form opened from the Review Inbox.
 Future<void> addAccountFromReview(BuildContext context, AccountKind kind) async {

@@ -62,10 +62,12 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       for (final a in [...banks, ...cards]) a.id: a,
     };
     final view = viewAsync.value;
-    // Money from someone who owes money has its own card, so it is not in its
+    // Money from someone who owes money has its own card, and so does other
+    // money in that may be lending (owner, 6 Dec 2026), so it is not in its
     // bank's section too.
     final matches = view == null ? const <RepaymentMatch>[] : ref.watch(repaymentMatchesProvider);
-    final matched = {for (final match in matches) match.item.id};
+    final questions = view == null ? const <InboxItem>[] : ref.watch(lendingQuestionsProvider);
+    final matched = {for (final match in matches) match.item.id, for (final item in questions) item.id};
     final items = view?.items.where((item) => !matched.contains(item.id)).toList();
     final groups = items == null ? const <BankGroup>[] : groupByBank(items);
     // A bank emptied by Looks Good falls back to all.
@@ -126,9 +128,21 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
         )
         ..add(const SizedBox(height: 18));
     }
-    // Money back? is first (L4), and like self transfers only with every bank
-    // shown, and never in By shop.
-    if (matches.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
+    // Is this lending? (L4c) and Money back? (L4) are first, and like self
+    // transfers only with every bank shown, and never in By shop.
+    if (bank == null && (!_byShop || items!.isEmpty)) {
+      for (final item in questions) {
+        children
+          ..add(
+            LendingCard.question(
+              key: ValueKey(item.id),
+              item: item,
+              account: accounts[item.accountId],
+              onLend: widget.onLend,
+            ),
+          )
+          ..add(const SizedBox(height: 18));
+      }
       for (final match in matches) {
         children
           ..add(

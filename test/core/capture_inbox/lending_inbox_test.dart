@@ -192,6 +192,33 @@ void main() {
     });
   });
 
+  group('Is this lending?', () {
+    Future<List<String>> asked({String? ownName}) async {
+      final items = (await inbox.view()).items;
+      final repayments = matchRepayments(items, await ledger.lending());
+      return [for (final item in matchLendingQuestions(items, repayments, ownName: ownName)) item.payee ?? 'no name'];
+    }
+
+    test('asks about money in that no Money back card asks about, even with no name', () async {
+      await lend('Karthik', 210000);
+      await detect(InboxKind.moneyIn, payee: 'KARTHIK');
+      await detect(InboxKind.moneyIn, payee: 'DEEPA S');
+      await detect(InboxKind.moneyIn, payee: null);
+      await detect(InboxKind.spend, payee: 'MEENA R');
+      expect(await asked(), unorderedEquals(['DEEPA S', 'no name']));
+    });
+
+    test('never for the owner, a refund, salary, interest or a company', () async {
+      await detect(InboxKind.moneyIn, payee: 'ASHA KUMAR');
+      await detect(InboxKind.moneyIn, payee: 'Refund from Lake Foods');
+      await detect(InboxKind.moneyIn, payee: 'SALARY');
+      await detect(InboxKind.moneyIn, payee: 'Savings interest');
+      await detect(InboxKind.moneyIn, payee: 'River Stones Pvt Ltd');
+      await detect(InboxKind.moneyIn, payee: 'DEEPA S');
+      expect(await asked(ownName: 'Asha Kumar'), ['DEEPA S']);
+    });
+  });
+
   group('typed in by hand first', () {
     IncomingSms sms(String body) => IncomingSms(address: 'VM-FEDBNK-S', body: body, receivedAt: now);
 

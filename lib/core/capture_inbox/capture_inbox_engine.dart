@@ -974,3 +974,16 @@ List<RepaymentMatch> repaymentMatches(Ref ref) {
   final lending = ref.watch(lendingReportProvider).value;
   return view == null || lending == null ? const [] : matchRepayments(view.items, lending);
 }
+
+/// Money in that asks "Is this lending?", as it changes: what no Money back
+/// card already asks about (owner, 6 Dec 2026).
+@riverpod
+List<InboxItem> lendingQuestions(Ref ref) {
+  final view = ref.watch(inboxViewProvider).value;
+  if (view == null) return const [];
+  return matchLendingQuestions(
+    view.items,
+    ref.watch(repaymentMatchesProvider),
+    ownName: ref.watch(profileNameProvider),
+  );
+}

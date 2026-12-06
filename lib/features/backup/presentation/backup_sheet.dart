@@ -31,7 +31,6 @@ import 'restore_sheet.dart';
 Future<void> showBackupSheet(BuildContext context, {bool startNow = false, DateTime Function() clock = DateTime.now}) =>
     showLoopdSheet<void>(
       context: context,
-      tall: true,
       builder: (_) => BackupSheet(startNow: startNow, clock: clock),
     );
 
@@ -112,7 +111,10 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
         if (mounted) unawaited(status.isSetUp ? _backUp() : _setUp());
       });
     }
+    // As tall as what it holds, up to the sheet's limit, then it scrolls
+    // (owner, 6 Dec 2026).
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
@@ -126,8 +128,9 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),
-        Expanded(
+        Flexible(
           child: ListView(
+            shrinkWrap: true,
             padding: EdgeInsets.zero,
             children: [
               if (statusAsync.hasError)

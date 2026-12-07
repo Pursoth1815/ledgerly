@@ -67,6 +67,17 @@ class Trips extends Table {
   /// When the book-by reminder comes, in minutes after midnight.
   IntColumn get remindMinute => integer().nullable().check(remindMinute.isBetweenValues(0, 1439))();
 
+  /// What the railway's SMS adds to a train ticket: whether the chart is
+  /// prepared, and the station boarding is allowed from (Travel part 4).
+  BoolColumn get chartPrepared => boolean().nullable()();
+  TextColumn get boardingFrom => text().nullable()();
+
+  /// What the bus's journey-day SMS adds: its number plate, the
+  /// conductor's phone and the platform (Travel part 4).
+  TextColumn get vehicle => text().nullable()();
+  TextColumn get conductorPhone => text().nullable()();
+  TextColumn get platform => text().nullable()();
+
   /// The ticket PDF or photo, kept encrypted on the phone (ADR 0010, mockup
   /// T1): its file id, pdf or image, its pages, and the crypto format it was
   /// written in. All four, or none.

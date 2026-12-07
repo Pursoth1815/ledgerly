@@ -51,6 +51,7 @@ void main() {
             bankCode: bank,
             onReview: (context, id) async => opened.add(id),
             onLend: (context, id, {personId, received = false}) async {},
+            onReviewTicket: (context, ticket) async {},
           ),
         ),
       ),

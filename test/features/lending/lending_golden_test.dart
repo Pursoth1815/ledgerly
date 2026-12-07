@@ -144,7 +144,8 @@ void main() {
     lending: LendingView(clock: () => now),
     clock: () => now,
   );
-  Widget inbox() => const ReviewInboxScreen(onReview: openReviewItem, onLend: openLending);
+  Widget inbox() =>
+      const ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview);
   Widget card() => Scaffold(
     body: SafeArea(
       child: Padding(

@@ -139,6 +139,50 @@ class TripInput {
   final TicketFile? file;
 }
 
+/// What a ticket SMS adds to a ticket (Travel part 4): the railway's chart
+/// status and boarding station, or the bus's number plate, conductor's phone
+/// and platform. They are not typed in: only an SMS sets them.
+class TicketExtras {
+  const TicketExtras({this.chartPrepared, this.boardingFrom, this.vehicle, this.conductorPhone, this.platform});
+
+  /// True once the chart is prepared; null when no SMS has said.
+  final bool? chartPrepared;
+
+  /// The station boarding is allowed from, when it is not the start.
+  final String? boardingFrom;
+
+  /// A bus's number plate, such as TN00AA0000.
+  final String? vehicle;
+
+  /// The conductor's phone number, digits only.
+  final String? conductorPhone;
+  final String? platform;
+
+  bool get isEmpty =>
+      chartPrepared == null && boardingFrom == null && vehicle == null && conductorPhone == null && platform == null;
+
+  /// These, with what [newer] says in place of each.
+  TicketExtras updatedBy(TicketExtras newer) => TicketExtras(
+    chartPrepared: newer.chartPrepared ?? chartPrepared,
+    boardingFrom: newer.boardingFrom ?? boardingFrom,
+    vehicle: newer.vehicle ?? vehicle,
+    conductorPhone: newer.conductorPhone ?? conductorPhone,
+    platform: newer.platform ?? platform,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TicketExtras &&
+      other.chartPrepared == chartPrepared &&
+      other.boardingFrom == boardingFrom &&
+      other.vehicle == vehicle &&
+      other.conductorPhone == conductorPhone &&
+      other.platform == platform;
+
+  @override
+  int get hashCode => Object.hash(chartPrepared, boardingFrom, vehicle, conductorPhone, platform);
+}
+
 /// A saved trip.
 class Trip extends TripInput {
   const Trip({
@@ -162,9 +206,13 @@ class Trip extends TripInput {
     super.tatkalClass,
     super.remindMinute,
     super.file,
+    this.extras = const TicketExtras(),
   });
 
   final String id;
+
+  /// What ticket SMS added; a planned trip has none.
+  final TicketExtras extras;
 
   /// When a ticket leaves; null for a planned trip.
   DateTime? get departsAt => switch (departMinute) {

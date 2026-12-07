@@ -18,15 +18,18 @@ import '../../expenses/expenses.dart';
 import 'pair_card.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
+import 'ticket_cards.dart';
 
 /// Today's "Waiting for confirmation" (mockup `Main.dc.html`, review round
 /// 1): the newest detected payment as a full card, with the edges of the
 /// others peeking out below it; they open the Review Inbox. Nothing shows
-/// when the inbox is empty.
+/// when the inbox is empty. A ticket SMS is on top only when no payment
+/// waits.
 class ReviewStack extends ConsumerWidget {
-  const ReviewStack({required this.onReview, super.key});
+  const ReviewStack({required this.onReview, required this.onReviewTicket, super.key});
 
   final OpenReviewItem onReview;
+  final OpenTicketReview onReviewTicket;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,9 +75,17 @@ class ReviewStack extends ConsumerWidget {
           behind: view.count - 1,
           onOpen: openInbox,
           openLabel: 'Open Review Inbox, ${view.count - 1} more waiting',
-          top: top == null
-              ? PairCard(pair: pair!, accounts: accounts)
-              : _TopCard(item: top, account: accounts[top.accountId], category: category, onReview: onReview),
+          top: switch ((top, pair, view.tickets.firstOrNull)) {
+            (final item?, _, _) => _TopCard(
+              item: item,
+              account: accounts[item.accountId],
+              category: category,
+              onReview: onReview,
+            ),
+            (null, final pair?, _) => PairCard(pair: pair, accounts: accounts),
+            (null, null, final ticket?) => TicketCard(ticket: ticket, onReview: onReviewTicket),
+            _ => const SizedBox.shrink(),
+          },
         ),
       ],
     );

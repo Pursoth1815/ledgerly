@@ -155,3 +155,68 @@ class MerchantMemory extends Table {
   @override
   bool get isStrict => true;
 }
+
+/// A train or bus ticket read from an SMS (proposal section 7, mockups T4 and
+/// T5). It waits in the Review Inbox's Tickets section until it is saved as
+/// a ticket or deleted; nothing is saved to Travel before that. The message
+/// text is not kept: only what was read from it.
+///
+/// A bus's journey-day message whose reference matches a saved ticket is
+/// added to that ticket at once (owner, 3 Dec 2026); its row is kept as
+/// `added`, so the same message is never read twice.
+@DataClassName('TicketDraftRow')
+class TicketDrafts extends Table {
+  TextColumn get id => text()();
+
+  /// The SMS identity (sender code and text), as for payments.
+  TextColumn get identity => text().unique()();
+
+  /// sms or paste.
+  TextColumn get source => text().check(source.isIn(const ['sms', 'paste']))();
+  TextColumn get senderCode => text().nullable()();
+  IntColumn get receivedAt => integer()();
+
+  /// train, or bus for the bus operator's journey-day message.
+  TextColumn get kind => text().check(kind.isIn(const ['train', 'bus']))();
+
+  /// The PNR or the bus ticket's reference.
+  TextColumn get reference => text()();
+
+  /// The day it leaves, yyyy-mm-dd, and when, in minutes after midnight.
+  TextColumn get travelDate => text().nullable()();
+  IntColumn get departMinute => integer().nullable().check(departMinute.isBetweenValues(0, 1439))();
+  TextColumn get trainNumber => text().nullable()();
+  TextColumn get fromPlace => text().nullable()();
+  TextColumn get toPlace => text().nullable()();
+  TextColumn get travelClass => text().nullable()();
+
+  /// The first passenger's coach and berth, or their status, such as WL 9.
+  TextColumn get coach => text().nullable()();
+  TextColumn get berth => text().nullable()();
+  TextColumn get seatStatus => text().nullable()();
+  TextColumn get boardingFrom => text().nullable()();
+  BoolColumn get chartPrepared => boolean().nullable()();
+
+  /// A bus's number plate, the conductor's phone, its route and platform.
+  TextColumn get vehicle => text().nullable()();
+  TextColumn get conductorPhone => text().nullable()();
+  TextColumn get busRoute => text().nullable()();
+  TextColumn get platform => text().nullable()();
+
+  /// pending (in the Review Inbox), saved, deleted, or added (to a saved
+  /// ticket, without review).
+  TextColumn get status => text().check(status.isIn(const ['pending', 'saved', 'deleted', 'added']))();
+
+  /// The ticket it was saved as or added to; for a pending one, the saved
+  /// ticket with the same PNR, which Review changes instead of adding a new
+  /// one.
+  TextColumn get tripId => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}

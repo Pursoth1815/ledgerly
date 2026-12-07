@@ -39,13 +39,14 @@ part 'app_database.g.dart';
     SplitPairs,
     IgnoredPatterns,
     Trips,
+    TicketDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -153,6 +154,15 @@ class AppDatabase extends _$AppDatabase {
         // A train's seat column held its berth until Seat no. came apart.
         await migrator.addColumn(schema.trips, schema.trips.berth);
         await customStatement("UPDATE trips SET berth = seat, seat = NULL WHERE kind = 'train'");
+      },
+      // Phase 5: tickets read from SMS, and what they add to a ticket.
+      from18To19: (migrator, schema) async {
+        await migrator.createTable(schema.ticketDrafts);
+        await migrator.addColumn(schema.trips, schema.trips.chartPrepared);
+        await migrator.addColumn(schema.trips, schema.trips.boardingFrom);
+        await migrator.addColumn(schema.trips, schema.trips.vehicle);
+        await migrator.addColumn(schema.trips, schema.trips.conductorPhone);
+        await migrator.addColumn(schema.trips, schema.trips.platform);
       },
     ),
     beforeOpen: (details) async {

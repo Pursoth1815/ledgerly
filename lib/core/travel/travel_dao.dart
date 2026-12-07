@@ -38,5 +38,19 @@ class TravelDao extends DatabaseAccessor<AppDatabase> with _$TravelDaoMixin {
         ),
       );
 
+  /// The tickets (not planned trips) whose PNR or ticket reference is
+  /// [reference], ignoring case.
+  Future<List<TripRow>> ticketsWithReference(String reference) =>
+      (select(trips)..where(
+            (trip) =>
+                trip.planned.equals(false) &
+                trip.reference.isNotNull() &
+                trip.reference.upper().equals(reference.trim().toUpperCase()),
+          ))
+          .get();
+
+  Future<int> setExtras(String id, TripsCompanion extras) =>
+      (update(trips)..where((trip) => trip.id.equals(id))).write(extras);
+
   Future<int> remove(String id) => (delete(trips)..where((trip) => trip.id.equals(id))).go();
 }

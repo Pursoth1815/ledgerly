@@ -6474,6 +6474,52 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _chartPreparedMeta = const VerificationMeta('chartPrepared');
+  @override
+  late final GeneratedColumn<bool> chartPrepared = GeneratedColumn<bool>(
+    'chart_prepared',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("chart_prepared" IN (0, 1))'),
+  );
+  static const VerificationMeta _boardingFromMeta = const VerificationMeta('boardingFrom');
+  @override
+  late final GeneratedColumn<String> boardingFrom = GeneratedColumn<String>(
+    'boarding_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vehicleMeta = const VerificationMeta('vehicle');
+  @override
+  late final GeneratedColumn<String> vehicle = GeneratedColumn<String>(
+    'vehicle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conductorPhoneMeta = const VerificationMeta('conductorPhone');
+  @override
+  late final GeneratedColumn<String> conductorPhone = GeneratedColumn<String>(
+    'conductor_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _platformMeta = const VerificationMeta('platform');
+  @override
+  late final GeneratedColumn<String> platform = GeneratedColumn<String>(
+    'platform',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _fileIdMeta = const VerificationMeta('fileId');
   @override
   late final GeneratedColumn<String> fileId = GeneratedColumn<String>(
@@ -6551,6 +6597,11 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     quota,
     tatkalClass,
     remindMinute,
+    chartPrepared,
+    boardingFrom,
+    vehicle,
+    conductorPhone,
+    platform,
     fileId,
     fileKind,
     filePages,
@@ -6636,6 +6687,27 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     if (data.containsKey('remind_minute')) {
       context.handle(_remindMinuteMeta, remindMinute.isAcceptableOrUnknown(data['remind_minute']!, _remindMinuteMeta));
     }
+    if (data.containsKey('chart_prepared')) {
+      context.handle(
+        _chartPreparedMeta,
+        chartPrepared.isAcceptableOrUnknown(data['chart_prepared']!, _chartPreparedMeta),
+      );
+    }
+    if (data.containsKey('boarding_from')) {
+      context.handle(_boardingFromMeta, boardingFrom.isAcceptableOrUnknown(data['boarding_from']!, _boardingFromMeta));
+    }
+    if (data.containsKey('vehicle')) {
+      context.handle(_vehicleMeta, vehicle.isAcceptableOrUnknown(data['vehicle']!, _vehicleMeta));
+    }
+    if (data.containsKey('conductor_phone')) {
+      context.handle(
+        _conductorPhoneMeta,
+        conductorPhone.isAcceptableOrUnknown(data['conductor_phone']!, _conductorPhoneMeta),
+      );
+    }
+    if (data.containsKey('platform')) {
+      context.handle(_platformMeta, platform.isAcceptableOrUnknown(data['platform']!, _platformMeta));
+    }
     if (data.containsKey('file_id')) {
       context.handle(_fileIdMeta, fileId.isAcceptableOrUnknown(data['file_id']!, _fileIdMeta));
     }
@@ -6686,6 +6758,11 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
       quota: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quota']),
       tatkalClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tatkal_class']),
       remindMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}remind_minute']),
+      chartPrepared: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}chart_prepared']),
+      boardingFrom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}boarding_from']),
+      vehicle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}vehicle']),
+      conductorPhone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}conductor_phone']),
+      platform: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}platform']),
       fileId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_id']),
       fileKind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_kind']),
       filePages: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}file_pages']),
@@ -6761,6 +6838,17 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   /// When the book-by reminder comes, in minutes after midnight.
   final int? remindMinute;
 
+  /// What the railway's SMS adds to a train ticket: whether the chart is
+  /// prepared, and the station boarding is allowed from (Travel part 4).
+  final bool? chartPrepared;
+  final String? boardingFrom;
+
+  /// What the bus's journey-day SMS adds: its number plate, the
+  /// conductor's phone and the platform (Travel part 4).
+  final String? vehicle;
+  final String? conductorPhone;
+  final String? platform;
+
   /// The ticket PDF or photo, kept encrypted on the phone (ADR 0010, mockup
   /// T1): its file id, pdf or image, its pages, and the crypto format it was
   /// written in. All four, or none.
@@ -6792,6 +6880,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     this.quota,
     this.tatkalClass,
     this.remindMinute,
+    this.chartPrepared,
+    this.boardingFrom,
+    this.vehicle,
+    this.conductorPhone,
+    this.platform,
     this.fileId,
     this.fileKind,
     this.filePages,
@@ -6847,6 +6940,21 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     if (!nullToAbsent || remindMinute != null) {
       map['remind_minute'] = Variable<int>(remindMinute);
     }
+    if (!nullToAbsent || chartPrepared != null) {
+      map['chart_prepared'] = Variable<bool>(chartPrepared);
+    }
+    if (!nullToAbsent || boardingFrom != null) {
+      map['boarding_from'] = Variable<String>(boardingFrom);
+    }
+    if (!nullToAbsent || vehicle != null) {
+      map['vehicle'] = Variable<String>(vehicle);
+    }
+    if (!nullToAbsent || conductorPhone != null) {
+      map['conductor_phone'] = Variable<String>(conductorPhone);
+    }
+    if (!nullToAbsent || platform != null) {
+      map['platform'] = Variable<String>(platform);
+    }
     if (!nullToAbsent || fileId != null) {
       map['file_id'] = Variable<String>(fileId);
     }
@@ -6885,6 +6993,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       quota: quota == null && nullToAbsent ? const Value.absent() : Value(quota),
       tatkalClass: tatkalClass == null && nullToAbsent ? const Value.absent() : Value(tatkalClass),
       remindMinute: remindMinute == null && nullToAbsent ? const Value.absent() : Value(remindMinute),
+      chartPrepared: chartPrepared == null && nullToAbsent ? const Value.absent() : Value(chartPrepared),
+      boardingFrom: boardingFrom == null && nullToAbsent ? const Value.absent() : Value(boardingFrom),
+      vehicle: vehicle == null && nullToAbsent ? const Value.absent() : Value(vehicle),
+      conductorPhone: conductorPhone == null && nullToAbsent ? const Value.absent() : Value(conductorPhone),
+      platform: platform == null && nullToAbsent ? const Value.absent() : Value(platform),
       fileId: fileId == null && nullToAbsent ? const Value.absent() : Value(fileId),
       fileKind: fileKind == null && nullToAbsent ? const Value.absent() : Value(fileKind),
       filePages: filePages == null && nullToAbsent ? const Value.absent() : Value(filePages),
@@ -6916,6 +7029,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       quota: serializer.fromJson<String?>(json['quota']),
       tatkalClass: serializer.fromJson<String?>(json['tatkalClass']),
       remindMinute: serializer.fromJson<int?>(json['remindMinute']),
+      chartPrepared: serializer.fromJson<bool?>(json['chartPrepared']),
+      boardingFrom: serializer.fromJson<String?>(json['boardingFrom']),
+      vehicle: serializer.fromJson<String?>(json['vehicle']),
+      conductorPhone: serializer.fromJson<String?>(json['conductorPhone']),
+      platform: serializer.fromJson<String?>(json['platform']),
       fileId: serializer.fromJson<String?>(json['fileId']),
       fileKind: serializer.fromJson<String?>(json['fileKind']),
       filePages: serializer.fromJson<int?>(json['filePages']),
@@ -6947,6 +7065,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       'quota': serializer.toJson<String?>(quota),
       'tatkalClass': serializer.toJson<String?>(tatkalClass),
       'remindMinute': serializer.toJson<int?>(remindMinute),
+      'chartPrepared': serializer.toJson<bool?>(chartPrepared),
+      'boardingFrom': serializer.toJson<String?>(boardingFrom),
+      'vehicle': serializer.toJson<String?>(vehicle),
+      'conductorPhone': serializer.toJson<String?>(conductorPhone),
+      'platform': serializer.toJson<String?>(platform),
       'fileId': serializer.toJson<String?>(fileId),
       'fileKind': serializer.toJson<String?>(fileKind),
       'filePages': serializer.toJson<int?>(filePages),
@@ -6976,6 +7099,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     Value<String?> quota = const Value.absent(),
     Value<String?> tatkalClass = const Value.absent(),
     Value<int?> remindMinute = const Value.absent(),
+    Value<bool?> chartPrepared = const Value.absent(),
+    Value<String?> boardingFrom = const Value.absent(),
+    Value<String?> vehicle = const Value.absent(),
+    Value<String?> conductorPhone = const Value.absent(),
+    Value<String?> platform = const Value.absent(),
     Value<String?> fileId = const Value.absent(),
     Value<String?> fileKind = const Value.absent(),
     Value<int?> filePages = const Value.absent(),
@@ -7002,6 +7130,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     quota: quota.present ? quota.value : this.quota,
     tatkalClass: tatkalClass.present ? tatkalClass.value : this.tatkalClass,
     remindMinute: remindMinute.present ? remindMinute.value : this.remindMinute,
+    chartPrepared: chartPrepared.present ? chartPrepared.value : this.chartPrepared,
+    boardingFrom: boardingFrom.present ? boardingFrom.value : this.boardingFrom,
+    vehicle: vehicle.present ? vehicle.value : this.vehicle,
+    conductorPhone: conductorPhone.present ? conductorPhone.value : this.conductorPhone,
+    platform: platform.present ? platform.value : this.platform,
     fileId: fileId.present ? fileId.value : this.fileId,
     fileKind: fileKind.present ? fileKind.value : this.fileKind,
     filePages: filePages.present ? filePages.value : this.filePages,
@@ -7030,6 +7163,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       quota: data.quota.present ? data.quota.value : this.quota,
       tatkalClass: data.tatkalClass.present ? data.tatkalClass.value : this.tatkalClass,
       remindMinute: data.remindMinute.present ? data.remindMinute.value : this.remindMinute,
+      chartPrepared: data.chartPrepared.present ? data.chartPrepared.value : this.chartPrepared,
+      boardingFrom: data.boardingFrom.present ? data.boardingFrom.value : this.boardingFrom,
+      vehicle: data.vehicle.present ? data.vehicle.value : this.vehicle,
+      conductorPhone: data.conductorPhone.present ? data.conductorPhone.value : this.conductorPhone,
+      platform: data.platform.present ? data.platform.value : this.platform,
       fileId: data.fileId.present ? data.fileId.value : this.fileId,
       fileKind: data.fileKind.present ? data.fileKind.value : this.fileKind,
       filePages: data.filePages.present ? data.filePages.value : this.filePages,
@@ -7061,6 +7199,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ..write('quota: $quota, ')
           ..write('tatkalClass: $tatkalClass, ')
           ..write('remindMinute: $remindMinute, ')
+          ..write('chartPrepared: $chartPrepared, ')
+          ..write('boardingFrom: $boardingFrom, ')
+          ..write('vehicle: $vehicle, ')
+          ..write('conductorPhone: $conductorPhone, ')
+          ..write('platform: $platform, ')
           ..write('fileId: $fileId, ')
           ..write('fileKind: $fileKind, ')
           ..write('filePages: $filePages, ')
@@ -7092,6 +7235,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     quota,
     tatkalClass,
     remindMinute,
+    chartPrepared,
+    boardingFrom,
+    vehicle,
+    conductorPhone,
+    platform,
     fileId,
     fileKind,
     filePages,
@@ -7122,6 +7270,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           other.quota == this.quota &&
           other.tatkalClass == this.tatkalClass &&
           other.remindMinute == this.remindMinute &&
+          other.chartPrepared == this.chartPrepared &&
+          other.boardingFrom == this.boardingFrom &&
+          other.vehicle == this.vehicle &&
+          other.conductorPhone == this.conductorPhone &&
+          other.platform == this.platform &&
           other.fileId == this.fileId &&
           other.fileKind == this.fileKind &&
           other.filePages == this.filePages &&
@@ -7150,6 +7303,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
   final Value<String?> quota;
   final Value<String?> tatkalClass;
   final Value<int?> remindMinute;
+  final Value<bool?> chartPrepared;
+  final Value<String?> boardingFrom;
+  final Value<String?> vehicle;
+  final Value<String?> conductorPhone;
+  final Value<String?> platform;
   final Value<String?> fileId;
   final Value<String?> fileKind;
   final Value<int?> filePages;
@@ -7177,6 +7335,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.quota = const Value.absent(),
     this.tatkalClass = const Value.absent(),
     this.remindMinute = const Value.absent(),
+    this.chartPrepared = const Value.absent(),
+    this.boardingFrom = const Value.absent(),
+    this.vehicle = const Value.absent(),
+    this.conductorPhone = const Value.absent(),
+    this.platform = const Value.absent(),
     this.fileId = const Value.absent(),
     this.fileKind = const Value.absent(),
     this.filePages = const Value.absent(),
@@ -7205,6 +7368,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.quota = const Value.absent(),
     this.tatkalClass = const Value.absent(),
     this.remindMinute = const Value.absent(),
+    this.chartPrepared = const Value.absent(),
+    this.boardingFrom = const Value.absent(),
+    this.vehicle = const Value.absent(),
+    this.conductorPhone = const Value.absent(),
+    this.platform = const Value.absent(),
     this.fileId = const Value.absent(),
     this.fileKind = const Value.absent(),
     this.filePages = const Value.absent(),
@@ -7240,6 +7408,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Expression<String>? quota,
     Expression<String>? tatkalClass,
     Expression<int>? remindMinute,
+    Expression<bool>? chartPrepared,
+    Expression<String>? boardingFrom,
+    Expression<String>? vehicle,
+    Expression<String>? conductorPhone,
+    Expression<String>? platform,
     Expression<String>? fileId,
     Expression<String>? fileKind,
     Expression<int>? filePages,
@@ -7268,6 +7441,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       if (quota != null) 'quota': quota,
       if (tatkalClass != null) 'tatkal_class': tatkalClass,
       if (remindMinute != null) 'remind_minute': remindMinute,
+      if (chartPrepared != null) 'chart_prepared': chartPrepared,
+      if (boardingFrom != null) 'boarding_from': boardingFrom,
+      if (vehicle != null) 'vehicle': vehicle,
+      if (conductorPhone != null) 'conductor_phone': conductorPhone,
+      if (platform != null) 'platform': platform,
       if (fileId != null) 'file_id': fileId,
       if (fileKind != null) 'file_kind': fileKind,
       if (filePages != null) 'file_pages': filePages,
@@ -7298,6 +7476,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Value<String?>? quota,
     Value<String?>? tatkalClass,
     Value<int?>? remindMinute,
+    Value<bool?>? chartPrepared,
+    Value<String?>? boardingFrom,
+    Value<String?>? vehicle,
+    Value<String?>? conductorPhone,
+    Value<String?>? platform,
     Value<String?>? fileId,
     Value<String?>? fileKind,
     Value<int?>? filePages,
@@ -7326,6 +7509,11 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       quota: quota ?? this.quota,
       tatkalClass: tatkalClass ?? this.tatkalClass,
       remindMinute: remindMinute ?? this.remindMinute,
+      chartPrepared: chartPrepared ?? this.chartPrepared,
+      boardingFrom: boardingFrom ?? this.boardingFrom,
+      vehicle: vehicle ?? this.vehicle,
+      conductorPhone: conductorPhone ?? this.conductorPhone,
+      platform: platform ?? this.platform,
       fileId: fileId ?? this.fileId,
       fileKind: fileKind ?? this.fileKind,
       filePages: filePages ?? this.filePages,
@@ -7396,6 +7584,21 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     if (remindMinute.present) {
       map['remind_minute'] = Variable<int>(remindMinute.value);
     }
+    if (chartPrepared.present) {
+      map['chart_prepared'] = Variable<bool>(chartPrepared.value);
+    }
+    if (boardingFrom.present) {
+      map['boarding_from'] = Variable<String>(boardingFrom.value);
+    }
+    if (vehicle.present) {
+      map['vehicle'] = Variable<String>(vehicle.value);
+    }
+    if (conductorPhone.present) {
+      map['conductor_phone'] = Variable<String>(conductorPhone.value);
+    }
+    if (platform.present) {
+      map['platform'] = Variable<String>(platform.value);
+    }
     if (fileId.present) {
       map['file_id'] = Variable<String>(fileId.value);
     }
@@ -7442,10 +7645,1200 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
           ..write('quota: $quota, ')
           ..write('tatkalClass: $tatkalClass, ')
           ..write('remindMinute: $remindMinute, ')
+          ..write('chartPrepared: $chartPrepared, ')
+          ..write('boardingFrom: $boardingFrom, ')
+          ..write('vehicle: $vehicle, ')
+          ..write('conductorPhone: $conductorPhone, ')
+          ..write('platform: $platform, ')
           ..write('fileId: $fileId, ')
           ..write('fileKind: $fileKind, ')
           ..write('filePages: $filePages, ')
           ..write('cryptoFormat: $cryptoFormat, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TicketDraftsTable extends TicketDrafts with TableInfo<$TicketDraftsTable, TicketDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TicketDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _identityMeta = const VerificationMeta('identity');
+  @override
+  late final GeneratedColumn<String> identity = GeneratedColumn<String>(
+    'identity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () => source.isIn(const ['sms', 'paste']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _senderCodeMeta = const VerificationMeta('senderCode');
+  @override
+  late final GeneratedColumn<String> senderCode = GeneratedColumn<String>(
+    'sender_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta('receivedAt');
+  @override
+  late final GeneratedColumn<int> receivedAt = GeneratedColumn<int>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => kind.isIn(const ['train', 'bus']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _travelDateMeta = const VerificationMeta('travelDate');
+  @override
+  late final GeneratedColumn<String> travelDate = GeneratedColumn<String>(
+    'travel_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _departMinuteMeta = const VerificationMeta('departMinute');
+  @override
+  late final GeneratedColumn<int> departMinute = GeneratedColumn<int>(
+    'depart_minute',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(departMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trainNumberMeta = const VerificationMeta('trainNumber');
+  @override
+  late final GeneratedColumn<String> trainNumber = GeneratedColumn<String>(
+    'train_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fromPlaceMeta = const VerificationMeta('fromPlace');
+  @override
+  late final GeneratedColumn<String> fromPlace = GeneratedColumn<String>(
+    'from_place',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toPlaceMeta = const VerificationMeta('toPlace');
+  @override
+  late final GeneratedColumn<String> toPlace = GeneratedColumn<String>(
+    'to_place',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _travelClassMeta = const VerificationMeta('travelClass');
+  @override
+  late final GeneratedColumn<String> travelClass = GeneratedColumn<String>(
+    'travel_class',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coachMeta = const VerificationMeta('coach');
+  @override
+  late final GeneratedColumn<String> coach = GeneratedColumn<String>(
+    'coach',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _berthMeta = const VerificationMeta('berth');
+  @override
+  late final GeneratedColumn<String> berth = GeneratedColumn<String>(
+    'berth',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seatStatusMeta = const VerificationMeta('seatStatus');
+  @override
+  late final GeneratedColumn<String> seatStatus = GeneratedColumn<String>(
+    'seat_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _boardingFromMeta = const VerificationMeta('boardingFrom');
+  @override
+  late final GeneratedColumn<String> boardingFrom = GeneratedColumn<String>(
+    'boarding_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chartPreparedMeta = const VerificationMeta('chartPrepared');
+  @override
+  late final GeneratedColumn<bool> chartPrepared = GeneratedColumn<bool>(
+    'chart_prepared',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("chart_prepared" IN (0, 1))'),
+  );
+  static const VerificationMeta _vehicleMeta = const VerificationMeta('vehicle');
+  @override
+  late final GeneratedColumn<String> vehicle = GeneratedColumn<String>(
+    'vehicle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conductorPhoneMeta = const VerificationMeta('conductorPhone');
+  @override
+  late final GeneratedColumn<String> conductorPhone = GeneratedColumn<String>(
+    'conductor_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _busRouteMeta = const VerificationMeta('busRoute');
+  @override
+  late final GeneratedColumn<String> busRoute = GeneratedColumn<String>(
+    'bus_route',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _platformMeta = const VerificationMeta('platform');
+  @override
+  late final GeneratedColumn<String> platform = GeneratedColumn<String>(
+    'platform',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.isIn(const ['pending', 'saved', 'deleted', 'added']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<String> tripId = GeneratedColumn<String>(
+    'trip_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    identity,
+    source,
+    senderCode,
+    receivedAt,
+    kind,
+    reference,
+    travelDate,
+    departMinute,
+    trainNumber,
+    fromPlace,
+    toPlace,
+    travelClass,
+    coach,
+    berth,
+    seatStatus,
+    boardingFrom,
+    chartPrepared,
+    vehicle,
+    conductorPhone,
+    busRoute,
+    platform,
+    status,
+    tripId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ticket_drafts';
+  @override
+  VerificationContext validateIntegrity(Insertable<TicketDraftRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('identity')) {
+      context.handle(_identityMeta, identity.isAcceptableOrUnknown(data['identity']!, _identityMeta));
+    } else if (isInserting) {
+      context.missing(_identityMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('sender_code')) {
+      context.handle(_senderCodeMeta, senderCode.isAcceptableOrUnknown(data['sender_code']!, _senderCodeMeta));
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(_receivedAtMeta, receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta));
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
+    } else if (isInserting) {
+      context.missing(_referenceMeta);
+    }
+    if (data.containsKey('travel_date')) {
+      context.handle(_travelDateMeta, travelDate.isAcceptableOrUnknown(data['travel_date']!, _travelDateMeta));
+    }
+    if (data.containsKey('depart_minute')) {
+      context.handle(_departMinuteMeta, departMinute.isAcceptableOrUnknown(data['depart_minute']!, _departMinuteMeta));
+    }
+    if (data.containsKey('train_number')) {
+      context.handle(_trainNumberMeta, trainNumber.isAcceptableOrUnknown(data['train_number']!, _trainNumberMeta));
+    }
+    if (data.containsKey('from_place')) {
+      context.handle(_fromPlaceMeta, fromPlace.isAcceptableOrUnknown(data['from_place']!, _fromPlaceMeta));
+    }
+    if (data.containsKey('to_place')) {
+      context.handle(_toPlaceMeta, toPlace.isAcceptableOrUnknown(data['to_place']!, _toPlaceMeta));
+    }
+    if (data.containsKey('travel_class')) {
+      context.handle(_travelClassMeta, travelClass.isAcceptableOrUnknown(data['travel_class']!, _travelClassMeta));
+    }
+    if (data.containsKey('coach')) {
+      context.handle(_coachMeta, coach.isAcceptableOrUnknown(data['coach']!, _coachMeta));
+    }
+    if (data.containsKey('berth')) {
+      context.handle(_berthMeta, berth.isAcceptableOrUnknown(data['berth']!, _berthMeta));
+    }
+    if (data.containsKey('seat_status')) {
+      context.handle(_seatStatusMeta, seatStatus.isAcceptableOrUnknown(data['seat_status']!, _seatStatusMeta));
+    }
+    if (data.containsKey('boarding_from')) {
+      context.handle(_boardingFromMeta, boardingFrom.isAcceptableOrUnknown(data['boarding_from']!, _boardingFromMeta));
+    }
+    if (data.containsKey('chart_prepared')) {
+      context.handle(
+        _chartPreparedMeta,
+        chartPrepared.isAcceptableOrUnknown(data['chart_prepared']!, _chartPreparedMeta),
+      );
+    }
+    if (data.containsKey('vehicle')) {
+      context.handle(_vehicleMeta, vehicle.isAcceptableOrUnknown(data['vehicle']!, _vehicleMeta));
+    }
+    if (data.containsKey('conductor_phone')) {
+      context.handle(
+        _conductorPhoneMeta,
+        conductorPhone.isAcceptableOrUnknown(data['conductor_phone']!, _conductorPhoneMeta),
+      );
+    }
+    if (data.containsKey('bus_route')) {
+      context.handle(_busRouteMeta, busRoute.isAcceptableOrUnknown(data['bus_route']!, _busRouteMeta));
+    }
+    if (data.containsKey('platform')) {
+      context.handle(_platformMeta, platform.isAcceptableOrUnknown(data['platform']!, _platformMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('trip_id')) {
+      context.handle(_tripIdMeta, tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TicketDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TicketDraftRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      identity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}identity'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      senderCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sender_code']),
+      receivedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}received_at'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference'])!,
+      travelDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}travel_date']),
+      departMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}depart_minute']),
+      trainNumber: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}train_number']),
+      fromPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}from_place']),
+      toPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}to_place']),
+      travelClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}travel_class']),
+      coach: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}coach']),
+      berth: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}berth']),
+      seatStatus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seat_status']),
+      boardingFrom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}boarding_from']),
+      chartPrepared: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}chart_prepared']),
+      vehicle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}vehicle']),
+      conductorPhone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}conductor_phone']),
+      busRoute: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bus_route']),
+      platform: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}platform']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      tripId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}trip_id']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $TicketDraftsTable createAlias(String alias) {
+    return $TicketDraftsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
+  final String id;
+
+  /// The SMS identity (sender code and text), as for payments.
+  final String identity;
+
+  /// sms or paste.
+  final String source;
+  final String? senderCode;
+  final int receivedAt;
+
+  /// train, or bus for the bus operator's journey-day message.
+  final String kind;
+
+  /// The PNR or the bus ticket's reference.
+  final String reference;
+
+  /// The day it leaves, yyyy-mm-dd, and when, in minutes after midnight.
+  final String? travelDate;
+  final int? departMinute;
+  final String? trainNumber;
+  final String? fromPlace;
+  final String? toPlace;
+  final String? travelClass;
+
+  /// The first passenger's coach and berth, or their status, such as WL 9.
+  final String? coach;
+  final String? berth;
+  final String? seatStatus;
+  final String? boardingFrom;
+  final bool? chartPrepared;
+
+  /// A bus's number plate, the conductor's phone, its route and platform.
+  final String? vehicle;
+  final String? conductorPhone;
+  final String? busRoute;
+  final String? platform;
+
+  /// pending (in the Review Inbox), saved, deleted, or added (to a saved
+  /// ticket, without review).
+  final String status;
+
+  /// The ticket it was saved as or added to; for a pending one, the saved
+  /// ticket with the same PNR, which Review changes instead of adding a new
+  /// one.
+  final String? tripId;
+  final int createdAt;
+  final int updatedAt;
+  const TicketDraftRow({
+    required this.id,
+    required this.identity,
+    required this.source,
+    this.senderCode,
+    required this.receivedAt,
+    required this.kind,
+    required this.reference,
+    this.travelDate,
+    this.departMinute,
+    this.trainNumber,
+    this.fromPlace,
+    this.toPlace,
+    this.travelClass,
+    this.coach,
+    this.berth,
+    this.seatStatus,
+    this.boardingFrom,
+    this.chartPrepared,
+    this.vehicle,
+    this.conductorPhone,
+    this.busRoute,
+    this.platform,
+    required this.status,
+    this.tripId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['identity'] = Variable<String>(identity);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || senderCode != null) {
+      map['sender_code'] = Variable<String>(senderCode);
+    }
+    map['received_at'] = Variable<int>(receivedAt);
+    map['kind'] = Variable<String>(kind);
+    map['reference'] = Variable<String>(reference);
+    if (!nullToAbsent || travelDate != null) {
+      map['travel_date'] = Variable<String>(travelDate);
+    }
+    if (!nullToAbsent || departMinute != null) {
+      map['depart_minute'] = Variable<int>(departMinute);
+    }
+    if (!nullToAbsent || trainNumber != null) {
+      map['train_number'] = Variable<String>(trainNumber);
+    }
+    if (!nullToAbsent || fromPlace != null) {
+      map['from_place'] = Variable<String>(fromPlace);
+    }
+    if (!nullToAbsent || toPlace != null) {
+      map['to_place'] = Variable<String>(toPlace);
+    }
+    if (!nullToAbsent || travelClass != null) {
+      map['travel_class'] = Variable<String>(travelClass);
+    }
+    if (!nullToAbsent || coach != null) {
+      map['coach'] = Variable<String>(coach);
+    }
+    if (!nullToAbsent || berth != null) {
+      map['berth'] = Variable<String>(berth);
+    }
+    if (!nullToAbsent || seatStatus != null) {
+      map['seat_status'] = Variable<String>(seatStatus);
+    }
+    if (!nullToAbsent || boardingFrom != null) {
+      map['boarding_from'] = Variable<String>(boardingFrom);
+    }
+    if (!nullToAbsent || chartPrepared != null) {
+      map['chart_prepared'] = Variable<bool>(chartPrepared);
+    }
+    if (!nullToAbsent || vehicle != null) {
+      map['vehicle'] = Variable<String>(vehicle);
+    }
+    if (!nullToAbsent || conductorPhone != null) {
+      map['conductor_phone'] = Variable<String>(conductorPhone);
+    }
+    if (!nullToAbsent || busRoute != null) {
+      map['bus_route'] = Variable<String>(busRoute);
+    }
+    if (!nullToAbsent || platform != null) {
+      map['platform'] = Variable<String>(platform);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || tripId != null) {
+      map['trip_id'] = Variable<String>(tripId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  TicketDraftsCompanion toCompanion(bool nullToAbsent) {
+    return TicketDraftsCompanion(
+      id: Value(id),
+      identity: Value(identity),
+      source: Value(source),
+      senderCode: senderCode == null && nullToAbsent ? const Value.absent() : Value(senderCode),
+      receivedAt: Value(receivedAt),
+      kind: Value(kind),
+      reference: Value(reference),
+      travelDate: travelDate == null && nullToAbsent ? const Value.absent() : Value(travelDate),
+      departMinute: departMinute == null && nullToAbsent ? const Value.absent() : Value(departMinute),
+      trainNumber: trainNumber == null && nullToAbsent ? const Value.absent() : Value(trainNumber),
+      fromPlace: fromPlace == null && nullToAbsent ? const Value.absent() : Value(fromPlace),
+      toPlace: toPlace == null && nullToAbsent ? const Value.absent() : Value(toPlace),
+      travelClass: travelClass == null && nullToAbsent ? const Value.absent() : Value(travelClass),
+      coach: coach == null && nullToAbsent ? const Value.absent() : Value(coach),
+      berth: berth == null && nullToAbsent ? const Value.absent() : Value(berth),
+      seatStatus: seatStatus == null && nullToAbsent ? const Value.absent() : Value(seatStatus),
+      boardingFrom: boardingFrom == null && nullToAbsent ? const Value.absent() : Value(boardingFrom),
+      chartPrepared: chartPrepared == null && nullToAbsent ? const Value.absent() : Value(chartPrepared),
+      vehicle: vehicle == null && nullToAbsent ? const Value.absent() : Value(vehicle),
+      conductorPhone: conductorPhone == null && nullToAbsent ? const Value.absent() : Value(conductorPhone),
+      busRoute: busRoute == null && nullToAbsent ? const Value.absent() : Value(busRoute),
+      platform: platform == null && nullToAbsent ? const Value.absent() : Value(platform),
+      status: Value(status),
+      tripId: tripId == null && nullToAbsent ? const Value.absent() : Value(tripId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TicketDraftRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TicketDraftRow(
+      id: serializer.fromJson<String>(json['id']),
+      identity: serializer.fromJson<String>(json['identity']),
+      source: serializer.fromJson<String>(json['source']),
+      senderCode: serializer.fromJson<String?>(json['senderCode']),
+      receivedAt: serializer.fromJson<int>(json['receivedAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      reference: serializer.fromJson<String>(json['reference']),
+      travelDate: serializer.fromJson<String?>(json['travelDate']),
+      departMinute: serializer.fromJson<int?>(json['departMinute']),
+      trainNumber: serializer.fromJson<String?>(json['trainNumber']),
+      fromPlace: serializer.fromJson<String?>(json['fromPlace']),
+      toPlace: serializer.fromJson<String?>(json['toPlace']),
+      travelClass: serializer.fromJson<String?>(json['travelClass']),
+      coach: serializer.fromJson<String?>(json['coach']),
+      berth: serializer.fromJson<String?>(json['berth']),
+      seatStatus: serializer.fromJson<String?>(json['seatStatus']),
+      boardingFrom: serializer.fromJson<String?>(json['boardingFrom']),
+      chartPrepared: serializer.fromJson<bool?>(json['chartPrepared']),
+      vehicle: serializer.fromJson<String?>(json['vehicle']),
+      conductorPhone: serializer.fromJson<String?>(json['conductorPhone']),
+      busRoute: serializer.fromJson<String?>(json['busRoute']),
+      platform: serializer.fromJson<String?>(json['platform']),
+      status: serializer.fromJson<String>(json['status']),
+      tripId: serializer.fromJson<String?>(json['tripId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'identity': serializer.toJson<String>(identity),
+      'source': serializer.toJson<String>(source),
+      'senderCode': serializer.toJson<String?>(senderCode),
+      'receivedAt': serializer.toJson<int>(receivedAt),
+      'kind': serializer.toJson<String>(kind),
+      'reference': serializer.toJson<String>(reference),
+      'travelDate': serializer.toJson<String?>(travelDate),
+      'departMinute': serializer.toJson<int?>(departMinute),
+      'trainNumber': serializer.toJson<String?>(trainNumber),
+      'fromPlace': serializer.toJson<String?>(fromPlace),
+      'toPlace': serializer.toJson<String?>(toPlace),
+      'travelClass': serializer.toJson<String?>(travelClass),
+      'coach': serializer.toJson<String?>(coach),
+      'berth': serializer.toJson<String?>(berth),
+      'seatStatus': serializer.toJson<String?>(seatStatus),
+      'boardingFrom': serializer.toJson<String?>(boardingFrom),
+      'chartPrepared': serializer.toJson<bool?>(chartPrepared),
+      'vehicle': serializer.toJson<String?>(vehicle),
+      'conductorPhone': serializer.toJson<String?>(conductorPhone),
+      'busRoute': serializer.toJson<String?>(busRoute),
+      'platform': serializer.toJson<String?>(platform),
+      'status': serializer.toJson<String>(status),
+      'tripId': serializer.toJson<String?>(tripId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  TicketDraftRow copyWith({
+    String? id,
+    String? identity,
+    String? source,
+    Value<String?> senderCode = const Value.absent(),
+    int? receivedAt,
+    String? kind,
+    String? reference,
+    Value<String?> travelDate = const Value.absent(),
+    Value<int?> departMinute = const Value.absent(),
+    Value<String?> trainNumber = const Value.absent(),
+    Value<String?> fromPlace = const Value.absent(),
+    Value<String?> toPlace = const Value.absent(),
+    Value<String?> travelClass = const Value.absent(),
+    Value<String?> coach = const Value.absent(),
+    Value<String?> berth = const Value.absent(),
+    Value<String?> seatStatus = const Value.absent(),
+    Value<String?> boardingFrom = const Value.absent(),
+    Value<bool?> chartPrepared = const Value.absent(),
+    Value<String?> vehicle = const Value.absent(),
+    Value<String?> conductorPhone = const Value.absent(),
+    Value<String?> busRoute = const Value.absent(),
+    Value<String?> platform = const Value.absent(),
+    String? status,
+    Value<String?> tripId = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => TicketDraftRow(
+    id: id ?? this.id,
+    identity: identity ?? this.identity,
+    source: source ?? this.source,
+    senderCode: senderCode.present ? senderCode.value : this.senderCode,
+    receivedAt: receivedAt ?? this.receivedAt,
+    kind: kind ?? this.kind,
+    reference: reference ?? this.reference,
+    travelDate: travelDate.present ? travelDate.value : this.travelDate,
+    departMinute: departMinute.present ? departMinute.value : this.departMinute,
+    trainNumber: trainNumber.present ? trainNumber.value : this.trainNumber,
+    fromPlace: fromPlace.present ? fromPlace.value : this.fromPlace,
+    toPlace: toPlace.present ? toPlace.value : this.toPlace,
+    travelClass: travelClass.present ? travelClass.value : this.travelClass,
+    coach: coach.present ? coach.value : this.coach,
+    berth: berth.present ? berth.value : this.berth,
+    seatStatus: seatStatus.present ? seatStatus.value : this.seatStatus,
+    boardingFrom: boardingFrom.present ? boardingFrom.value : this.boardingFrom,
+    chartPrepared: chartPrepared.present ? chartPrepared.value : this.chartPrepared,
+    vehicle: vehicle.present ? vehicle.value : this.vehicle,
+    conductorPhone: conductorPhone.present ? conductorPhone.value : this.conductorPhone,
+    busRoute: busRoute.present ? busRoute.value : this.busRoute,
+    platform: platform.present ? platform.value : this.platform,
+    status: status ?? this.status,
+    tripId: tripId.present ? tripId.value : this.tripId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TicketDraftRow copyWithCompanion(TicketDraftsCompanion data) {
+    return TicketDraftRow(
+      id: data.id.present ? data.id.value : this.id,
+      identity: data.identity.present ? data.identity.value : this.identity,
+      source: data.source.present ? data.source.value : this.source,
+      senderCode: data.senderCode.present ? data.senderCode.value : this.senderCode,
+      receivedAt: data.receivedAt.present ? data.receivedAt.value : this.receivedAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      travelDate: data.travelDate.present ? data.travelDate.value : this.travelDate,
+      departMinute: data.departMinute.present ? data.departMinute.value : this.departMinute,
+      trainNumber: data.trainNumber.present ? data.trainNumber.value : this.trainNumber,
+      fromPlace: data.fromPlace.present ? data.fromPlace.value : this.fromPlace,
+      toPlace: data.toPlace.present ? data.toPlace.value : this.toPlace,
+      travelClass: data.travelClass.present ? data.travelClass.value : this.travelClass,
+      coach: data.coach.present ? data.coach.value : this.coach,
+      berth: data.berth.present ? data.berth.value : this.berth,
+      seatStatus: data.seatStatus.present ? data.seatStatus.value : this.seatStatus,
+      boardingFrom: data.boardingFrom.present ? data.boardingFrom.value : this.boardingFrom,
+      chartPrepared: data.chartPrepared.present ? data.chartPrepared.value : this.chartPrepared,
+      vehicle: data.vehicle.present ? data.vehicle.value : this.vehicle,
+      conductorPhone: data.conductorPhone.present ? data.conductorPhone.value : this.conductorPhone,
+      busRoute: data.busRoute.present ? data.busRoute.value : this.busRoute,
+      platform: data.platform.present ? data.platform.value : this.platform,
+      status: data.status.present ? data.status.value : this.status,
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TicketDraftRow(')
+          ..write('id: $id, ')
+          ..write('identity: $identity, ')
+          ..write('source: $source, ')
+          ..write('senderCode: $senderCode, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('kind: $kind, ')
+          ..write('reference: $reference, ')
+          ..write('travelDate: $travelDate, ')
+          ..write('departMinute: $departMinute, ')
+          ..write('trainNumber: $trainNumber, ')
+          ..write('fromPlace: $fromPlace, ')
+          ..write('toPlace: $toPlace, ')
+          ..write('travelClass: $travelClass, ')
+          ..write('coach: $coach, ')
+          ..write('berth: $berth, ')
+          ..write('seatStatus: $seatStatus, ')
+          ..write('boardingFrom: $boardingFrom, ')
+          ..write('chartPrepared: $chartPrepared, ')
+          ..write('vehicle: $vehicle, ')
+          ..write('conductorPhone: $conductorPhone, ')
+          ..write('busRoute: $busRoute, ')
+          ..write('platform: $platform, ')
+          ..write('status: $status, ')
+          ..write('tripId: $tripId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    identity,
+    source,
+    senderCode,
+    receivedAt,
+    kind,
+    reference,
+    travelDate,
+    departMinute,
+    trainNumber,
+    fromPlace,
+    toPlace,
+    travelClass,
+    coach,
+    berth,
+    seatStatus,
+    boardingFrom,
+    chartPrepared,
+    vehicle,
+    conductorPhone,
+    busRoute,
+    platform,
+    status,
+    tripId,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TicketDraftRow &&
+          other.id == this.id &&
+          other.identity == this.identity &&
+          other.source == this.source &&
+          other.senderCode == this.senderCode &&
+          other.receivedAt == this.receivedAt &&
+          other.kind == this.kind &&
+          other.reference == this.reference &&
+          other.travelDate == this.travelDate &&
+          other.departMinute == this.departMinute &&
+          other.trainNumber == this.trainNumber &&
+          other.fromPlace == this.fromPlace &&
+          other.toPlace == this.toPlace &&
+          other.travelClass == this.travelClass &&
+          other.coach == this.coach &&
+          other.berth == this.berth &&
+          other.seatStatus == this.seatStatus &&
+          other.boardingFrom == this.boardingFrom &&
+          other.chartPrepared == this.chartPrepared &&
+          other.vehicle == this.vehicle &&
+          other.conductorPhone == this.conductorPhone &&
+          other.busRoute == this.busRoute &&
+          other.platform == this.platform &&
+          other.status == this.status &&
+          other.tripId == this.tripId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
+  final Value<String> id;
+  final Value<String> identity;
+  final Value<String> source;
+  final Value<String?> senderCode;
+  final Value<int> receivedAt;
+  final Value<String> kind;
+  final Value<String> reference;
+  final Value<String?> travelDate;
+  final Value<int?> departMinute;
+  final Value<String?> trainNumber;
+  final Value<String?> fromPlace;
+  final Value<String?> toPlace;
+  final Value<String?> travelClass;
+  final Value<String?> coach;
+  final Value<String?> berth;
+  final Value<String?> seatStatus;
+  final Value<String?> boardingFrom;
+  final Value<bool?> chartPrepared;
+  final Value<String?> vehicle;
+  final Value<String?> conductorPhone;
+  final Value<String?> busRoute;
+  final Value<String?> platform;
+  final Value<String> status;
+  final Value<String?> tripId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const TicketDraftsCompanion({
+    this.id = const Value.absent(),
+    this.identity = const Value.absent(),
+    this.source = const Value.absent(),
+    this.senderCode = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.travelDate = const Value.absent(),
+    this.departMinute = const Value.absent(),
+    this.trainNumber = const Value.absent(),
+    this.fromPlace = const Value.absent(),
+    this.toPlace = const Value.absent(),
+    this.travelClass = const Value.absent(),
+    this.coach = const Value.absent(),
+    this.berth = const Value.absent(),
+    this.seatStatus = const Value.absent(),
+    this.boardingFrom = const Value.absent(),
+    this.chartPrepared = const Value.absent(),
+    this.vehicle = const Value.absent(),
+    this.conductorPhone = const Value.absent(),
+    this.busRoute = const Value.absent(),
+    this.platform = const Value.absent(),
+    this.status = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TicketDraftsCompanion.insert({
+    required String id,
+    required String identity,
+    required String source,
+    this.senderCode = const Value.absent(),
+    required int receivedAt,
+    required String kind,
+    required String reference,
+    this.travelDate = const Value.absent(),
+    this.departMinute = const Value.absent(),
+    this.trainNumber = const Value.absent(),
+    this.fromPlace = const Value.absent(),
+    this.toPlace = const Value.absent(),
+    this.travelClass = const Value.absent(),
+    this.coach = const Value.absent(),
+    this.berth = const Value.absent(),
+    this.seatStatus = const Value.absent(),
+    this.boardingFrom = const Value.absent(),
+    this.chartPrepared = const Value.absent(),
+    this.vehicle = const Value.absent(),
+    this.conductorPhone = const Value.absent(),
+    this.busRoute = const Value.absent(),
+    this.platform = const Value.absent(),
+    required String status,
+    this.tripId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       identity = Value(identity),
+       source = Value(source),
+       receivedAt = Value(receivedAt),
+       kind = Value(kind),
+       reference = Value(reference),
+       status = Value(status),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TicketDraftRow> custom({
+    Expression<String>? id,
+    Expression<String>? identity,
+    Expression<String>? source,
+    Expression<String>? senderCode,
+    Expression<int>? receivedAt,
+    Expression<String>? kind,
+    Expression<String>? reference,
+    Expression<String>? travelDate,
+    Expression<int>? departMinute,
+    Expression<String>? trainNumber,
+    Expression<String>? fromPlace,
+    Expression<String>? toPlace,
+    Expression<String>? travelClass,
+    Expression<String>? coach,
+    Expression<String>? berth,
+    Expression<String>? seatStatus,
+    Expression<String>? boardingFrom,
+    Expression<bool>? chartPrepared,
+    Expression<String>? vehicle,
+    Expression<String>? conductorPhone,
+    Expression<String>? busRoute,
+    Expression<String>? platform,
+    Expression<String>? status,
+    Expression<String>? tripId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (identity != null) 'identity': identity,
+      if (source != null) 'source': source,
+      if (senderCode != null) 'sender_code': senderCode,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (kind != null) 'kind': kind,
+      if (reference != null) 'reference': reference,
+      if (travelDate != null) 'travel_date': travelDate,
+      if (departMinute != null) 'depart_minute': departMinute,
+      if (trainNumber != null) 'train_number': trainNumber,
+      if (fromPlace != null) 'from_place': fromPlace,
+      if (toPlace != null) 'to_place': toPlace,
+      if (travelClass != null) 'travel_class': travelClass,
+      if (coach != null) 'coach': coach,
+      if (berth != null) 'berth': berth,
+      if (seatStatus != null) 'seat_status': seatStatus,
+      if (boardingFrom != null) 'boarding_from': boardingFrom,
+      if (chartPrepared != null) 'chart_prepared': chartPrepared,
+      if (vehicle != null) 'vehicle': vehicle,
+      if (conductorPhone != null) 'conductor_phone': conductorPhone,
+      if (busRoute != null) 'bus_route': busRoute,
+      if (platform != null) 'platform': platform,
+      if (status != null) 'status': status,
+      if (tripId != null) 'trip_id': tripId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TicketDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? identity,
+    Value<String>? source,
+    Value<String?>? senderCode,
+    Value<int>? receivedAt,
+    Value<String>? kind,
+    Value<String>? reference,
+    Value<String?>? travelDate,
+    Value<int?>? departMinute,
+    Value<String?>? trainNumber,
+    Value<String?>? fromPlace,
+    Value<String?>? toPlace,
+    Value<String?>? travelClass,
+    Value<String?>? coach,
+    Value<String?>? berth,
+    Value<String?>? seatStatus,
+    Value<String?>? boardingFrom,
+    Value<bool?>? chartPrepared,
+    Value<String?>? vehicle,
+    Value<String?>? conductorPhone,
+    Value<String?>? busRoute,
+    Value<String?>? platform,
+    Value<String>? status,
+    Value<String?>? tripId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TicketDraftsCompanion(
+      id: id ?? this.id,
+      identity: identity ?? this.identity,
+      source: source ?? this.source,
+      senderCode: senderCode ?? this.senderCode,
+      receivedAt: receivedAt ?? this.receivedAt,
+      kind: kind ?? this.kind,
+      reference: reference ?? this.reference,
+      travelDate: travelDate ?? this.travelDate,
+      departMinute: departMinute ?? this.departMinute,
+      trainNumber: trainNumber ?? this.trainNumber,
+      fromPlace: fromPlace ?? this.fromPlace,
+      toPlace: toPlace ?? this.toPlace,
+      travelClass: travelClass ?? this.travelClass,
+      coach: coach ?? this.coach,
+      berth: berth ?? this.berth,
+      seatStatus: seatStatus ?? this.seatStatus,
+      boardingFrom: boardingFrom ?? this.boardingFrom,
+      chartPrepared: chartPrepared ?? this.chartPrepared,
+      vehicle: vehicle ?? this.vehicle,
+      conductorPhone: conductorPhone ?? this.conductorPhone,
+      busRoute: busRoute ?? this.busRoute,
+      platform: platform ?? this.platform,
+      status: status ?? this.status,
+      tripId: tripId ?? this.tripId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (identity.present) {
+      map['identity'] = Variable<String>(identity.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (senderCode.present) {
+      map['sender_code'] = Variable<String>(senderCode.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<int>(receivedAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (travelDate.present) {
+      map['travel_date'] = Variable<String>(travelDate.value);
+    }
+    if (departMinute.present) {
+      map['depart_minute'] = Variable<int>(departMinute.value);
+    }
+    if (trainNumber.present) {
+      map['train_number'] = Variable<String>(trainNumber.value);
+    }
+    if (fromPlace.present) {
+      map['from_place'] = Variable<String>(fromPlace.value);
+    }
+    if (toPlace.present) {
+      map['to_place'] = Variable<String>(toPlace.value);
+    }
+    if (travelClass.present) {
+      map['travel_class'] = Variable<String>(travelClass.value);
+    }
+    if (coach.present) {
+      map['coach'] = Variable<String>(coach.value);
+    }
+    if (berth.present) {
+      map['berth'] = Variable<String>(berth.value);
+    }
+    if (seatStatus.present) {
+      map['seat_status'] = Variable<String>(seatStatus.value);
+    }
+    if (boardingFrom.present) {
+      map['boarding_from'] = Variable<String>(boardingFrom.value);
+    }
+    if (chartPrepared.present) {
+      map['chart_prepared'] = Variable<bool>(chartPrepared.value);
+    }
+    if (vehicle.present) {
+      map['vehicle'] = Variable<String>(vehicle.value);
+    }
+    if (conductorPhone.present) {
+      map['conductor_phone'] = Variable<String>(conductorPhone.value);
+    }
+    if (busRoute.present) {
+      map['bus_route'] = Variable<String>(busRoute.value);
+    }
+    if (platform.present) {
+      map['platform'] = Variable<String>(platform.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (tripId.present) {
+      map['trip_id'] = Variable<String>(tripId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TicketDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('identity: $identity, ')
+          ..write('source: $source, ')
+          ..write('senderCode: $senderCode, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('kind: $kind, ')
+          ..write('reference: $reference, ')
+          ..write('travelDate: $travelDate, ')
+          ..write('departMinute: $departMinute, ')
+          ..write('trainNumber: $trainNumber, ')
+          ..write('fromPlace: $fromPlace, ')
+          ..write('toPlace: $toPlace, ')
+          ..write('travelClass: $travelClass, ')
+          ..write('coach: $coach, ')
+          ..write('berth: $berth, ')
+          ..write('seatStatus: $seatStatus, ')
+          ..write('boardingFrom: $boardingFrom, ')
+          ..write('chartPrepared: $chartPrepared, ')
+          ..write('vehicle: $vehicle, ')
+          ..write('conductorPhone: $conductorPhone, ')
+          ..write('busRoute: $busRoute, ')
+          ..write('platform: $platform, ')
+          ..write('status: $status, ')
+          ..write('tripId: $tripId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -7475,6 +8868,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SplitPairsTable splitPairs = $SplitPairsTable(this);
   late final $IgnoredPatternsTable ignoredPatterns = $IgnoredPatternsTable(this);
   late final $TripsTable trips = $TripsTable(this);
+  late final $TicketDraftsTable ticketDrafts = $TicketDraftsTable(this);
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -7501,6 +8895,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     splitPairs,
     ignoredPatterns,
     trips,
+    ticketDrafts,
     transactionSourcesOneRole,
   ];
 }
@@ -12171,6 +13566,11 @@ typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
   Value<String?> quota,
   Value<String?> tatkalClass,
   Value<int?> remindMinute,
+  Value<bool?> chartPrepared,
+  Value<String?> boardingFrom,
+  Value<String?> vehicle,
+  Value<String?> conductorPhone,
+  Value<String?> platform,
   Value<String?> fileId,
   Value<String?> fileKind,
   Value<int?> filePages,
@@ -12199,6 +13599,11 @@ typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
   Value<String?> quota,
   Value<String?> tatkalClass,
   Value<int?> remindMinute,
+  Value<bool?> chartPrepared,
+  Value<String?> boardingFrom,
+  Value<String?> vehicle,
+  Value<String?> conductorPhone,
+  Value<String?> platform,
   Value<String?> fileId,
   Value<String?> fileKind,
   Value<int?> filePages,
@@ -12269,6 +13674,21 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
 
   ColumnFilters<int> get remindMinute =>
       $composableBuilder(column: $table.remindMinute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get vehicle =>
+      $composableBuilder(column: $table.vehicle, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get fileId =>
       $composableBuilder(column: $table.fileId, builder: (column) => ColumnFilters(column));
@@ -12353,6 +13773,21 @@ class $$TripsTableOrderingComposer extends Composer<_$AppDatabase, $TripsTable> 
   ColumnOrderings<int> get remindMinute =>
       $composableBuilder(column: $table.remindMinute, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get vehicle =>
+      $composableBuilder(column: $table.vehicle, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get fileId =>
       $composableBuilder(column: $table.fileId, builder: (column) => ColumnOrderings(column));
 
@@ -12420,6 +13855,19 @@ class $$TripsTableAnnotationComposer extends Composer<_$AppDatabase, $TripsTable
 
   GeneratedColumn<int> get remindMinute => $composableBuilder(column: $table.remindMinute, builder: (column) => column);
 
+  GeneratedColumn<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => column);
+
+  GeneratedColumn<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => column);
+
+  GeneratedColumn<String> get vehicle => $composableBuilder(column: $table.vehicle, builder: (column) => column);
+
+  GeneratedColumn<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => column);
+
+  GeneratedColumn<String> get platform => $composableBuilder(column: $table.platform, builder: (column) => column);
+
   GeneratedColumn<String> get fileId => $composableBuilder(column: $table.fileId, builder: (column) => column);
 
   GeneratedColumn<String> get fileKind => $composableBuilder(column: $table.fileKind, builder: (column) => column);
@@ -12477,6 +13925,11 @@ class $$TripsTableTableManager
                 Value<String?> quota = const Value.absent(),
                 Value<String?> tatkalClass = const Value.absent(),
                 Value<int?> remindMinute = const Value.absent(),
+                Value<bool?> chartPrepared = const Value.absent(),
+                Value<String?> boardingFrom = const Value.absent(),
+                Value<String?> vehicle = const Value.absent(),
+                Value<String?> conductorPhone = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
                 Value<String?> fileId = const Value.absent(),
                 Value<String?> fileKind = const Value.absent(),
                 Value<int?> filePages = const Value.absent(),
@@ -12504,6 +13957,11 @@ class $$TripsTableTableManager
                 quota: quota,
                 tatkalClass: tatkalClass,
                 remindMinute: remindMinute,
+                chartPrepared: chartPrepared,
+                boardingFrom: boardingFrom,
+                vehicle: vehicle,
+                conductorPhone: conductorPhone,
+                platform: platform,
                 fileId: fileId,
                 fileKind: fileKind,
                 filePages: filePages,
@@ -12533,6 +13991,11 @@ class $$TripsTableTableManager
                 Value<String?> quota = const Value.absent(),
                 Value<String?> tatkalClass = const Value.absent(),
                 Value<int?> remindMinute = const Value.absent(),
+                Value<bool?> chartPrepared = const Value.absent(),
+                Value<String?> boardingFrom = const Value.absent(),
+                Value<String?> vehicle = const Value.absent(),
+                Value<String?> conductorPhone = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
                 Value<String?> fileId = const Value.absent(),
                 Value<String?> fileKind = const Value.absent(),
                 Value<int?> filePages = const Value.absent(),
@@ -12560,6 +14023,11 @@ class $$TripsTableTableManager
                 quota: quota,
                 tatkalClass: tatkalClass,
                 remindMinute: remindMinute,
+                chartPrepared: chartPrepared,
+                boardingFrom: boardingFrom,
+                vehicle: vehicle,
+                conductorPhone: conductorPhone,
+                platform: platform,
                 fileId: fileId,
                 fileKind: fileKind,
                 filePages: filePages,
@@ -12595,6 +14063,468 @@ typedef $$TripsTableProcessedTableManager =
       TripRow,
       PrefetchHooks Function()
     >;
+typedef $$TicketDraftsTableCreateCompanionBuilder = TicketDraftsCompanion Function({
+  required String id,
+  required String identity,
+  required String source,
+  Value<String?> senderCode,
+  required int receivedAt,
+  required String kind,
+  required String reference,
+  Value<String?> travelDate,
+  Value<int?> departMinute,
+  Value<String?> trainNumber,
+  Value<String?> fromPlace,
+  Value<String?> toPlace,
+  Value<String?> travelClass,
+  Value<String?> coach,
+  Value<String?> berth,
+  Value<String?> seatStatus,
+  Value<String?> boardingFrom,
+  Value<bool?> chartPrepared,
+  Value<String?> vehicle,
+  Value<String?> conductorPhone,
+  Value<String?> busRoute,
+  Value<String?> platform,
+  required String status,
+  Value<String?> tripId,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$TicketDraftsTableUpdateCompanionBuilder = TicketDraftsCompanion Function({
+  Value<String> id,
+  Value<String> identity,
+  Value<String> source,
+  Value<String?> senderCode,
+  Value<int> receivedAt,
+  Value<String> kind,
+  Value<String> reference,
+  Value<String?> travelDate,
+  Value<int?> departMinute,
+  Value<String?> trainNumber,
+  Value<String?> fromPlace,
+  Value<String?> toPlace,
+  Value<String?> travelClass,
+  Value<String?> coach,
+  Value<String?> berth,
+  Value<String?> seatStatus,
+  Value<String?> boardingFrom,
+  Value<bool?> chartPrepared,
+  Value<String?> vehicle,
+  Value<String?> conductorPhone,
+  Value<String?> busRoute,
+  Value<String?> platform,
+  Value<String> status,
+  Value<String?> tripId,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$TicketDraftsTableFilterComposer extends Composer<_$AppDatabase, $TicketDraftsTable> {
+  $$TicketDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get identity =>
+      $composableBuilder(column: $table.identity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get senderCode =>
+      $composableBuilder(column: $table.senderCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get travelDate =>
+      $composableBuilder(column: $table.travelDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get departMinute =>
+      $composableBuilder(column: $table.departMinute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get trainNumber =>
+      $composableBuilder(column: $table.trainNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fromPlace =>
+      $composableBuilder(column: $table.fromPlace, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get toPlace =>
+      $composableBuilder(column: $table.toPlace, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get travelClass =>
+      $composableBuilder(column: $table.travelClass, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get coach =>
+      $composableBuilder(column: $table.coach, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get berth =>
+      $composableBuilder(column: $table.berth, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get seatStatus =>
+      $composableBuilder(column: $table.seatStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get vehicle =>
+      $composableBuilder(column: $table.vehicle, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get busRoute =>
+      $composableBuilder(column: $table.busRoute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$TicketDraftsTableOrderingComposer extends Composer<_$AppDatabase, $TicketDraftsTable> {
+  $$TicketDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get identity =>
+      $composableBuilder(column: $table.identity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get senderCode =>
+      $composableBuilder(column: $table.senderCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get travelDate =>
+      $composableBuilder(column: $table.travelDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get departMinute =>
+      $composableBuilder(column: $table.departMinute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get trainNumber =>
+      $composableBuilder(column: $table.trainNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fromPlace =>
+      $composableBuilder(column: $table.fromPlace, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get toPlace =>
+      $composableBuilder(column: $table.toPlace, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get travelClass =>
+      $composableBuilder(column: $table.travelClass, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get coach =>
+      $composableBuilder(column: $table.coach, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get berth =>
+      $composableBuilder(column: $table.berth, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get seatStatus =>
+      $composableBuilder(column: $table.seatStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get vehicle =>
+      $composableBuilder(column: $table.vehicle, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get busRoute =>
+      $composableBuilder(column: $table.busRoute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$TicketDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $TicketDraftsTable> {
+  $$TicketDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get senderCode => $composableBuilder(column: $table.senderCode, builder: (column) => column);
+
+  GeneratedColumn<int> get receivedAt => $composableBuilder(column: $table.receivedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get reference => $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get travelDate => $composableBuilder(column: $table.travelDate, builder: (column) => column);
+
+  GeneratedColumn<int> get departMinute => $composableBuilder(column: $table.departMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get trainNumber =>
+      $composableBuilder(column: $table.trainNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get fromPlace => $composableBuilder(column: $table.fromPlace, builder: (column) => column);
+
+  GeneratedColumn<String> get toPlace => $composableBuilder(column: $table.toPlace, builder: (column) => column);
+
+  GeneratedColumn<String> get travelClass =>
+      $composableBuilder(column: $table.travelClass, builder: (column) => column);
+
+  GeneratedColumn<String> get coach => $composableBuilder(column: $table.coach, builder: (column) => column);
+
+  GeneratedColumn<String> get berth => $composableBuilder(column: $table.berth, builder: (column) => column);
+
+  GeneratedColumn<String> get seatStatus => $composableBuilder(column: $table.seatStatus, builder: (column) => column);
+
+  GeneratedColumn<String> get boardingFrom =>
+      $composableBuilder(column: $table.boardingFrom, builder: (column) => column);
+
+  GeneratedColumn<bool> get chartPrepared =>
+      $composableBuilder(column: $table.chartPrepared, builder: (column) => column);
+
+  GeneratedColumn<String> get vehicle => $composableBuilder(column: $table.vehicle, builder: (column) => column);
+
+  GeneratedColumn<String> get conductorPhone =>
+      $composableBuilder(column: $table.conductorPhone, builder: (column) => column);
+
+  GeneratedColumn<String> get busRoute => $composableBuilder(column: $table.busRoute, builder: (column) => column);
+
+  GeneratedColumn<String> get platform => $composableBuilder(column: $table.platform, builder: (column) => column);
+
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get tripId => $composableBuilder(column: $table.tripId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TicketDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TicketDraftsTable,
+          TicketDraftRow,
+          $$TicketDraftsTableFilterComposer,
+          $$TicketDraftsTableOrderingComposer,
+          $$TicketDraftsTableAnnotationComposer,
+          $$TicketDraftsTableCreateCompanionBuilder,
+          $$TicketDraftsTableUpdateCompanionBuilder,
+          (TicketDraftRow, BaseReferences<_$AppDatabase, $TicketDraftsTable, TicketDraftRow>),
+          TicketDraftRow,
+          PrefetchHooks Function()
+        > {
+  $$TicketDraftsTableTableManager(_$AppDatabase db, $TicketDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$TicketDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$TicketDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$TicketDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> identity = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> senderCode = const Value.absent(),
+                Value<int> receivedAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> reference = const Value.absent(),
+                Value<String?> travelDate = const Value.absent(),
+                Value<int?> departMinute = const Value.absent(),
+                Value<String?> trainNumber = const Value.absent(),
+                Value<String?> fromPlace = const Value.absent(),
+                Value<String?> toPlace = const Value.absent(),
+                Value<String?> travelClass = const Value.absent(),
+                Value<String?> coach = const Value.absent(),
+                Value<String?> berth = const Value.absent(),
+                Value<String?> seatStatus = const Value.absent(),
+                Value<String?> boardingFrom = const Value.absent(),
+                Value<bool?> chartPrepared = const Value.absent(),
+                Value<String?> vehicle = const Value.absent(),
+                Value<String?> conductorPhone = const Value.absent(),
+                Value<String?> busRoute = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> tripId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TicketDraftsCompanion(
+                id: id,
+                identity: identity,
+                source: source,
+                senderCode: senderCode,
+                receivedAt: receivedAt,
+                kind: kind,
+                reference: reference,
+                travelDate: travelDate,
+                departMinute: departMinute,
+                trainNumber: trainNumber,
+                fromPlace: fromPlace,
+                toPlace: toPlace,
+                travelClass: travelClass,
+                coach: coach,
+                berth: berth,
+                seatStatus: seatStatus,
+                boardingFrom: boardingFrom,
+                chartPrepared: chartPrepared,
+                vehicle: vehicle,
+                conductorPhone: conductorPhone,
+                busRoute: busRoute,
+                platform: platform,
+                status: status,
+                tripId: tripId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String identity,
+                required String source,
+                Value<String?> senderCode = const Value.absent(),
+                required int receivedAt,
+                required String kind,
+                required String reference,
+                Value<String?> travelDate = const Value.absent(),
+                Value<int?> departMinute = const Value.absent(),
+                Value<String?> trainNumber = const Value.absent(),
+                Value<String?> fromPlace = const Value.absent(),
+                Value<String?> toPlace = const Value.absent(),
+                Value<String?> travelClass = const Value.absent(),
+                Value<String?> coach = const Value.absent(),
+                Value<String?> berth = const Value.absent(),
+                Value<String?> seatStatus = const Value.absent(),
+                Value<String?> boardingFrom = const Value.absent(),
+                Value<bool?> chartPrepared = const Value.absent(),
+                Value<String?> vehicle = const Value.absent(),
+                Value<String?> conductorPhone = const Value.absent(),
+                Value<String?> busRoute = const Value.absent(),
+                Value<String?> platform = const Value.absent(),
+                required String status,
+                Value<String?> tripId = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TicketDraftsCompanion.insert(
+                id: id,
+                identity: identity,
+                source: source,
+                senderCode: senderCode,
+                receivedAt: receivedAt,
+                kind: kind,
+                reference: reference,
+                travelDate: travelDate,
+                departMinute: departMinute,
+                trainNumber: trainNumber,
+                fromPlace: fromPlace,
+                toPlace: toPlace,
+                travelClass: travelClass,
+                coach: coach,
+                berth: berth,
+                seatStatus: seatStatus,
+                boardingFrom: boardingFrom,
+                chartPrepared: chartPrepared,
+                vehicle: vehicle,
+                conductorPhone: conductorPhone,
+                busRoute: busRoute,
+                platform: platform,
+                status: status,
+                tripId: tripId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TicketDraftsTable, TicketDraftRow>(table),
+                  BaseReferences<_$AppDatabase, $TicketDraftsTable, TicketDraftRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TicketDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TicketDraftsTable,
+      TicketDraftRow,
+      $$TicketDraftsTableFilterComposer,
+      $$TicketDraftsTableOrderingComposer,
+      $$TicketDraftsTableAnnotationComposer,
+      $$TicketDraftsTableCreateCompanionBuilder,
+      $$TicketDraftsTableUpdateCompanionBuilder,
+      (TicketDraftRow, BaseReferences<_$AppDatabase, $TicketDraftsTable, TicketDraftRow>),
+      TicketDraftRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12622,6 +14552,7 @@ class $AppDatabaseManager {
   $$IgnoredPatternsTableTableManager get ignoredPatterns =>
       $$IgnoredPatternsTableTableManager(_db, _db.ignoredPatterns);
   $$TripsTableTableManager get trips => $$TripsTableTableManager(_db, _db.trips);
+  $$TicketDraftsTableTableManager get ticketDrafts => $$TicketDraftsTableTableManager(_db, _db.ticketDrafts);
 }
 
 // **************************************************************************

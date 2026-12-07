@@ -72,6 +72,7 @@ void main() {
               ReviewInboxScreen(
                 onReview: (context, id) => showExpenseSheet(context, reviewItemId: id),
                 onLend: openLending,
+                onReviewTicket: openTicketReview,
               ),
         ),
       ),
@@ -321,7 +322,9 @@ void main() {
 
   group('on Today', () {
     final today = Scaffold(
-      body: SingleChildScrollView(child: ReviewStack(onReview: (context, id) async {})),
+      body: SingleChildScrollView(
+        child: ReviewStack(onReview: (context, id) async {}, onReviewTicket: (context, ticket) async {}),
+      ),
     );
     final transfer = [
       sms('AD-HDFCBK-S', 'Rs 150.00 debited from A/c XX8124 to ASHA K. UPI Ref No 633400000001', 15),

@@ -93,12 +93,49 @@ class TravelEngine {
     );
   }
 
+  /// The saved ticket whose PNR or ticket reference is [reference], the
+  /// newest when there are more; null when none is. A planned trip has none.
+  Future<Trip?> ticketWithReference(String reference) async {
+    final rows = await _dao.ticketsWithReference(reference);
+    if (rows.isEmpty) return null;
+    rows.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return _trip(rows.first);
+  }
+
+  /// Adds what a ticket SMS says to ticket [id]: each part it says replaces
+  /// the one kept, and the rest stays. [route] is a bus's route number, kept
+  /// only when the ticket has none.
+  Future<void> addExtras(String id, TicketExtras extras, {String? route}) async {
+    final existing = await trip(id);
+    if (existing == null) throw const TravelException(TravelFailure.notFound);
+    if (existing.planned) return;
+    final kept = existing.extras.updatedBy(extras);
+    await _dao.setExtras(
+      id,
+      _extrasRow(kept).copyWith(
+        number: existing.number == null && route != null ? Value(route) : const Value.absent(),
+        updatedAt: Value(_now),
+      ),
+    );
+  }
+
+  static TripsCompanion _extrasRow(TicketExtras extras) => TripsCompanion(
+    chartPrepared: Value(extras.chartPrepared),
+    boardingFrom: Value(extras.boardingFrom),
+    vehicle: Value(extras.vehicle),
+    conductorPhone: Value(extras.conductorPhone),
+    platform: Value(extras.platform),
+  );
+
   /// The ids of every ticket file the trips still use. Any other stored file
   /// is left over, and the start sweep deletes it.
   Future<Set<String>> fileIds() async => {for (final row in await _dao.all()) ?row.fileId};
 
   /// Puts back a trip that [delete] removed.
-  Future<void> restore(Trip trip) => _dao.insert(_row(trip, id: trip.id, createdAt: _now, updatedAt: _now));
+  Future<void> restore(Trip trip) async {
+    await _dao.insert(_row(trip, id: trip.id, createdAt: _now, updatedAt: _now));
+    if (!trip.extras.isEmpty) await _dao.setExtras(trip.id, _extrasRow(trip.extras));
+  }
 
   /// Tidies [input] and refuses what cannot be saved. Text is trimmed, and
   /// a train's station codes are capitals. A ticket drops the planned
@@ -216,6 +253,13 @@ class TravelEngine {
       ),
       _ => null,
     },
+    extras: TicketExtras(
+      chartPrepared: row.chartPrepared,
+      boardingFrom: row.boardingFrom,
+      vehicle: row.vehicle,
+      conductorPhone: row.conductorPhone,
+      platform: row.platform,
+    ),
   );
 }
 

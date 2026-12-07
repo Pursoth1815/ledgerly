@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../core/capture_inbox/capture_types.dart';
+import '../../core/capture_inbox/ticket_types.dart';
 import '../../core/ledger/ledger_engine.dart';
 import '../../core/ledger/ledger_types.dart';
 import '../../core/routing/route_paths.dart';
@@ -12,6 +13,7 @@ import '../../features/accounts/accounts.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
+import '../../features/travel/travel.dart';
 
 /// Opens a detected payment's Transaction details: the expense form in
 /// review mode. The form belongs to Expenses and the Review Inbox to Review,
@@ -33,6 +35,10 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
   }
   await showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview);
 }
+
+/// Opens a ticket SMS as "Check this ticket" (mockup T5): the trip sheet,
+/// which belongs to Travel, from the Review Inbox (architecture rule 3).
+Future<void> openTicketReview(BuildContext context, TicketDraft draft) => showTicketReview(context, draft);
 
 /// Opens the lending sheet for a detected payment: Add to Lending, or with
 /// [personId] Record as repayment. With [received] and no [personId], who

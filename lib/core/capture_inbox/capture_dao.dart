@@ -7,7 +7,7 @@ part 'capture_dao.g.dart';
 
 /// Reads and writes the capture inbox's tables. Used only inside
 /// `core/capture_inbox` (architecture rule 4).
-@DriftAccessor(tables: [CaptureDrafts, TransactionSources, MerchantMemory, SplitPairs, IgnoredPatterns])
+@DriftAccessor(tables: [CaptureDrafts, TransactionSources, MerchantMemory, SplitPairs, IgnoredPatterns, TicketDrafts])
 class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   CaptureDao(super.attachedDatabase);
 
@@ -127,8 +127,35 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   /// would only hear the ledger's changes.
   Stream<void> watchInboxChanges() => customSelect(
     "SELECT 'inbox'",
-    readsFrom: {captureDrafts, splitPairs, attachedDatabase.appSettings, attachedDatabase.accounts},
+    readsFrom: {captureDrafts, splitPairs, ticketDrafts, attachedDatabase.appSettings, attachedDatabase.accounts},
   ).watch().map((_) {});
+
+  // --- Ticket SMS ----------------------------------------------------------
+
+  /// Adds [ticket] unless a message with the same identity is kept. True
+  /// when it was added.
+  Future<bool> insertTicket(TicketDraftsCompanion ticket) async =>
+      await into(ticketDrafts).insert(ticket, mode: InsertMode.insertOrIgnore) > 0;
+
+  Future<bool> hasTicketIdentity(String identity) async =>
+      await (select(ticketDrafts)
+            ..where((row) => row.identity.equals(identity))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
+  Future<TicketDraftRow?> getTicket(String id) =>
+      (select(ticketDrafts)..where((row) => row.id.equals(id))).getSingleOrNull();
+
+  /// The tickets waiting in the Review Inbox, newest first.
+  Future<List<TicketDraftRow>> pendingTickets() =>
+      (select(ticketDrafts)
+            ..where((row) => row.status.equals('pending'))
+            ..orderBy([(row) => OrderingTerm.desc(row.receivedAt), (row) => OrderingTerm.desc(row.id)]))
+          .get();
+
+  Future<int> updateTicket(String id, TicketDraftsCompanion change) =>
+      (update(ticketDrafts)..where((row) => row.id.equals(id))).write(change);
 
   Future<Set<(String, String)>> allSplitPairs() async => {
     for (final row in await select(splitPairs).get()) (row.outId, row.intoId),

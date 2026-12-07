@@ -22,12 +22,20 @@ import 'lending_card.dart';
 import 'pair_parts.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
+import 'ticket_cards.dart';
 
 /// The Review Inbox, grouped by bank (mockup `ReviewImport.dc.html`, S5;
 /// owner, 29 Nov 2026): filter chips by bank, then one section per bank.
 /// Nothing in it is saved until Looks Good.
 class ReviewInboxScreen extends ConsumerStatefulWidget {
-  const ReviewInboxScreen({required this.onReview, required this.onLend, this.bankCode, super.key});
+  const ReviewInboxScreen({
+    required this.onReview,
+    required this.onLend,
+    required this.onReviewTicket,
+    this.bankCode,
+    this.clock = DateTime.now,
+    super.key,
+  });
 
   /// Opens an item's Transaction details.
   final OpenReviewItem onReview;
@@ -35,8 +43,14 @@ class ReviewInboxScreen extends ConsumerStatefulWidget {
   /// Opens the lending sheet: Add to Lending, or Record as repayment.
   final OpenLending onLend;
 
+  /// Opens a ticket SMS as "Check this ticket" (mockup T5).
+  final OpenTicketReview onReviewTicket;
+
   /// The bank to show first, as tapped in the import summary; null for all.
   final String? bankCode;
+
+  /// Today, for the tickets' days.
+  final DateTime Function() clock;
 
   /// Rows shown for each bank before "Show all".
   static const rowsPerBank = 3;
@@ -162,6 +176,12 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
       children
         ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts))
+        ..add(const SizedBox(height: 18));
+    }
+    // Tickets from SMS (T4), like self transfers only with every bank shown.
+    if (view != null && view.tickets.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
+      children
+        ..add(TicketSection(tickets: view.tickets, onReview: widget.onReviewTicket, clock: widget.clock))
         ..add(const SizedBox(height: 18));
     }
     if (items != null && items.isNotEmpty && _byShop) {

@@ -1,0 +1,68 @@
+import '../travel/travel_types.dart';
+
+/// A train or bus ticket read from an SMS, waiting in the Review Inbox's
+/// Tickets section (mockups T4 and T5). Only what the SMS said is set.
+class TicketDraft {
+  const TicketDraft({
+    required this.id,
+    required this.kind,
+    required this.reference,
+    required this.receivedAt,
+    this.senderCode,
+    this.date,
+    this.departMinute,
+    this.number,
+    this.operator,
+    this.from,
+    this.to,
+    this.travelClass,
+    this.coach,
+    this.berth,
+    this.seatStatus,
+    this.extras = const TicketExtras(),
+  });
+
+  final String id;
+  final TripKind kind;
+
+  /// The PNR, or the bus ticket's reference.
+  final String reference;
+  final DateTime receivedAt;
+  final String? senderCode;
+
+  /// The day it leaves, at local midnight.
+  final DateTime? date;
+
+  /// When it leaves, in minutes after midnight.
+  final int? departMinute;
+
+  /// The train number, or the bus route.
+  final String? number;
+
+  /// The bus operator.
+  final String? operator;
+  final String? from;
+  final String? to;
+  final String? travelClass;
+
+  /// The first passenger's coach and berth.
+  final String? coach;
+  final String? berth;
+
+  /// The first passenger's status until a berth is given, such as WL 9.
+  final String? seatStatus;
+
+  /// What it adds to the ticket: the chart, boarding, the bus's number,
+  /// conductor and platform.
+  final TicketExtras extras;
+
+  /// What a ticket needs and the SMS does not say: it is orange in the
+  /// Review Inbox and in the sheet (owner, 3 Dec 2026).
+  bool get isMissing => from == null || to == null || date == null || departMinute == null;
+
+  /// When it leaves, if the SMS says both the day and the time.
+  DateTime? get departsAt => switch ((date, departMinute)) {
+    (final day?, final minute?) => DateTime(day.year, day.month, day.day, minute ~/ 60, minute % 60),
+    _ => null,
+  };
+}

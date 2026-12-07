@@ -551,6 +551,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     } else {
       final list = _method == PaymentMethod.creditCard ? cardsAsync.requireValue : banksAsync.requireValue;
       final choices = _choices(list);
+      // Only an account that is gone from the list is tagged Removed.
+      final removedId = switch (_removedAccount) {
+        final removed? when !list.any((a) => a.id == removed.id) => removed.id,
+        _ => null,
+      };
       fundingId = _chosen(choices);
       final categories = categoriesAsync.requireValue;
       categoryName = categories.where((k) => k.id == _categoryId).firstOrNull?.name ?? '';
@@ -600,7 +605,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             _AccountList(
               accounts: choices,
               chosenId: fundingId,
-              removedId: _removedAccount?.id,
+              removedId: removedId,
               isCard: _method == PaymentMethod.creditCard,
               accent: accent,
               onPick: (id) => setState(() {

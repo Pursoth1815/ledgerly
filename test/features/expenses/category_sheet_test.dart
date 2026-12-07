@@ -103,6 +103,30 @@ void main() {
     expect(find.text('New category'), findsOneWidget);
   });
 
+  testWidgets('the most spent this month comes first; the rest keep their order', (tester) async {
+    await pumpSheet(
+      tester,
+      seed: (ledger) async {
+        final primary = await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', last4: '2210');
+        for (final (category, paise) in [('category-groceries', 4000), ('category-snacks', 9000)]) {
+          await ledger.recordExpense(
+            amountPaise: paise,
+            method: PaymentMethod.upi,
+            fundingAccountId: primary,
+            categoryId: category,
+            occurredAt: DateTime(2026, 11, 10, 13),
+          );
+        }
+      },
+    );
+    double top(String label) => tester.getTopLeft(find.bySemanticsLabel(label)).dy;
+    final snacks = top('Snacks, ₹90 this month');
+    final groceries = top('Groceries, ₹40 this month');
+    final food = top('Food, ₹0 this month');
+    expect(snacks, lessThan(groceries));
+    expect(groceries, lessThan(food));
+  });
+
   testWidgets('adds a category, which goes last in the list', (tester) async {
     final ledger = await pumpSheet(tester);
     await tapText(tester, 'New category');

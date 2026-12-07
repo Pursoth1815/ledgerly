@@ -107,10 +107,11 @@ void main() {
       await pump(tester, brightness, full: true);
       await tester.tap(find.text('Delete categories'));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -560));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Delete Extra 1'));
-      await tester.tap(find.bySemanticsLabel('Delete Extra 3'));
+      for (final label in ['Delete Extra 1', 'Delete Extra 3']) {
+        await tester.ensureVisible(find.bySemanticsLabel(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel(label));
+      }
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/category_delete_choose_$name.png'));
     });
@@ -119,10 +120,11 @@ void main() {
       await pump(tester, brightness, full: true);
       await tester.tap(find.text('Delete categories'));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -560));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Delete Extra 1'));
-      await tester.tap(find.bySemanticsLabel('Delete Extra 3'));
+      for (final label in ['Delete Extra 1', 'Delete Extra 3']) {
+        await tester.ensureVisible(find.bySemanticsLabel(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel(label));
+      }
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete 2 categories'));
       await tester.pumpAndSettle();

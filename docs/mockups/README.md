@@ -80,7 +80,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | T5 | Check a ticket from an SMS (the same sheet) | 7 | What the SMS doesn’t say is orange; Save ticket once it is filled in |
 | T6 | Show ticket, full brightness | 7 | The ticket PDF or photo; Big pass dropped 7 Dec 2026 |
 | T7 | Allow alarms, asked once | 7 | Open Android settings, or Not now |
-| T8 | Journey reminders 1 to 3 | 7 | One notification changed at each stage; a bus adds Call conductor |
+| T8 | Journey notifications: 2 hours and 15 minutes | 7 | A countdown that ticks; the reminder for a train and a bus (Call conductor), then the ticket that replaces it. Redrawn 7 Dec 2026 (round 23) |
 | 8 | Planner: Notes | 8 | Tap a note to press it in and show pin, edit and delete |
 | 8b | Add note sheet | 8 | Title, text, checklist, pin and note colour |
 | 9 | Planner: Tasks, Today | 8 | Today, Upcoming and Completed tabs; tick tasks off |
@@ -300,6 +300,16 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 23: two journey notifications (7 Dec 2026)
+
+Asked for by the owner on 7 Dec 2026, before the journey reminders are built (Travel part 3). Drawn before any code, waiting for the owner's approval. Everything shown is made up.
+
+- **Two notifications, not four stages (owner):** the reminders at 24, 12 and 3 hours are gone. A trip now has a **reminder 2 hours before** departure and the **ticket 15 minutes before**. Each sounds once.
+- **The reminder (T8)** has a live countdown to departure ("Leaves in 1:59:42"), on a coloured card: a train is deep indigo and violet with a rail pattern, a bus is deep blue and indigo with a road pattern. The round icon is white, as before, on a glass circle. It shows only the route, the stations and the departure time: no ticket details and no **Show ticket** (owner, 7 Dec 2026). A bus has **Call conductor** once its travel-day SMS has come.
+- **The ticket (T8 and 7)** replaces the reminder at 15 minutes: the reminder is removed and the ticket is posted in the same look, with the countdown, coach, berth and PNR, **Show ticket** and **Done**. It stays until Done, whether Loopd is open or closed. The lock screen (7) is redrawn in this look; the Reminders list on the ticket page (6b, 6c) has two rows.
+- **Android's limits:** Android draws the top row of a notification (Loopd, Travel, the time), so the card sits under it. The countdown is Android's own timer, so it keeps ticking while HiOS has Loopd frozen. Android 15 and 16 let any notification be swiped away while the phone is unlocked; the owner kept the 17 Nov choice that a swiped ticket stays gone (7 Dec 2026). Locked, it can't be swiped and survives Clear all.
+- **At departure (proposed):** the countdown stops and reads "Left at 23:30", from an alarm at departure; the ticket stays until Done.
+
 ## Review round 22: money in from a person, and one person row (6 Dec 2026)
 
 Asked for by the owner after testing Lending on the phone. Drawn before any code, waiting for the owner's approval. Everything shown is made up.
@@ -323,7 +333,7 @@ Drawn before any Phase 5 code and approved by the owner on 3 Dec 2026. The Trave
 - **The travel-day bus SMS** (bus number, platform and the conductor's phone) is added to its saved ticket by the ticket reference, as section 7 says, without coming to the Review Inbox. It comes to the inbox only when no saved ticket matches. This is the one detected change that is not confirmed first, because it only adds to a ticket you already saved (owner, 3 Dec 2026).
 - **Show ticket (T6)** opens full screen at full brightness, with **Ticket PDF** or **Big pass** (the route, coach, berth, class and PNR in large type). With no file saved, only the pass shows.
 - **Allow alarms (T7)** is asked once, after the first ticket is saved. Android needs it for the 15-minute ticket. **Not now** moves that last reminder to 25 minutes before, so it is never late.
-- **Journey reminders (T8):** the round icon is white on the travel colour (owner, 3 Dec 2026). One notification for each trip, changed at stages 1 to 3 (24 hours, 12 hours and 3 hours before), with **Show ticket**. A bus adds **Call conductor** once its travel-day SMS has come. Stage 4 is the lock-screen ticket (7). A stage whose time has passed is skipped.
+- **Journey reminders (T8):** the round icon is white on the travel colour (owner, 3 Dec 2026). One notification for each trip, changed at stages 1 to 3 (24 hours, 12 hours and 3 hours before), with **Show ticket**. A bus adds **Call conductor** once its travel-day SMS has come. Stage 4 is the lock-screen ticket (7). A stage whose time has passed is skipped. **Changed 7 Dec 2026 (round 23):** two notifications, 2 hours and 15 minutes before.
 - **Changed after the owner's test (6 Dec 2026):** the Travel list (6) has no **+ Add trip** button; the + button adds a trip on this tab. A saved trip keeps its kind, so editing it has no Train / Bus switch. A trip under **Earlier** can't be opened or changed. Each one is its own card; swiping it left slides the whole card a little (64 px, about 0.2 s), showing a red bin pill beside it with a small gap; once the card is past halfway the bin pops in from the pill's centre with a bounce (owner's pick, 6 Dec 2026). Tapping the bin deletes it, with Undo after.
 - **Built in steps (Travel part 2, 6 Dec 2026):** the ticket pages (6b, 6c) and Show ticket (T6) come first. Each part of the page arrives with what fills it: chart status, the boarding note, the bus number, platform and conductor with reading ticket SMS (until then the status chip says Booked, and the bus shows its route and seat); the Reminders list with the journey reminders; the Ticket PDF button and view with ticket files. Show ticket shows only the Big pass until a file is saved, as T6 says. **+ Arrival time** opens a time picker and is saved on the ticket.
 - **Ticket files (Travel part 2b, 6 Dec 2026):** the trip sheet attaches a PDF or a photo of the ticket (T1), and a PDF or photo shared from another app opens a new ticket with it attached. Each file is encrypted on the phone at once (ADR 0010), up to 20 MB. A removed file, or the file of a deleted ticket, is deleted at the next start, so Undo still works. Backups do not carry ticket files yet: after a restore a ticket says its file is not on this phone and can be attached again.

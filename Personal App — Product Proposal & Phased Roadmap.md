@@ -11,7 +11,7 @@ This is revision 3.3 of the proposal. It keeps revision 2's scope, folds in ever
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
 - **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent.
 - **Lending.** Money lent to friends, with no due dates or overdue state.
-- **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and four reminder stages counted from departure, ending with a lock-screen ticket 15 minutes before departure that stays until you press Done.
+- **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and two notifications counted from departure: a reminder with a live countdown 2 hours before, then a lock-screen ticket 15 minutes before departure that replaces it and stays until you press Done.
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
@@ -52,7 +52,7 @@ This is revision 3.3 of the proposal. It keeps revision 2's scope, folds in ever
 | Area | Revision 3 | Revision 3.1 |
 | --- | --- | --- |
 | Cash | Not recorded | A third method, **Cash**, spending from one **Cash in hand** balance. An ATM withdrawal moves money from a bank account to Cash in hand after you confirm it. "Update cash" corrects the balance |
-| Travel reminder times | Stages 1 and 2 at 19:00 the evening before and 07:00 | All four stages are counted from departure: 24 hours, 12 hours, 3 hours and 15 minutes before. No travel time setting |
+| Travel reminder times | Stages 1 and 2 at 19:00 the evening before and 07:00 | Two notifications, counted from departure: a reminder with a countdown 2 hours before and the ticket 15 minutes before (owner, 7 December 2026; until then four stages at 24 hours, 12 hours, 3 hours and 15 minutes). No travel time setting |
 | Task reminders | Morning summary at 08:00 | A daily summary of overdue and today's tasks at a time you choose. Quiet hours apply to tasks only |
 | Capture sheet | Open point | Stays on every tab, to be confirmed once the sheet is designed and tested |
 | On-device AI text features | Open point | Not built |
@@ -339,7 +339,7 @@ A ticket is typed in, detected from an SMS, or shared into the app as a file. Fi
 | Upcoming | Pass-style cards with a train or bus icon, the route, the departure time and how far away it is, the seat, and a status chip ("Chart prepared", "Booked") |
 | Planned trips | A dashed card with "no ticket yet" and a "Book by" date. One reminder on that date when booking opens: train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00; the time can be changed (owner, 3 Dec 2026) |
 | Earlier | Past trips in a compact list |
-| Ticket details | One screen for trains and one for buses (below), with Show ticket and the four reminder stages. Show ticket opens the attached ticket PDF or photo, full screen at full brightness, with a sun button to turn the brightness off and on; with no file attached the button attaches one. There is no separate Big pass (owner, 7 December 2026). The ticket form takes an optional arrival time, and a train's berth and seat number are separate fields (owner, 7 December 2026) |
+| Ticket details | One screen for trains and one for buses (below), with Show ticket and the two journey notifications. Show ticket opens the attached ticket PDF or photo, full screen at full brightness, with a sun button to turn the brightness off and on; with no file attached the button attaches one. There is no separate Big pass (owner, 7 December 2026). The ticket form takes an optional arrival time, and a train's berth and seat number are separate fields (owner, 7 December 2026) |
 
 ### Getting a ticket into the app
 
@@ -363,16 +363,18 @@ No paid booking API is used and no PNR status is scraped. A waitlist or RAC chan
 
 A trip can also be saved as **Planned** before a ticket exists, with a "book by" reminder. That covers the case of forgetting whether you booked at all. The ticket screen opens full-screen at full brightness for QR checks.
 
-### The four reminder stages
+### The two journey notifications
 
-| Stage | When | Purpose |
+Changed on 7 December 2026 (owner): each trip has two notifications, not four stages. The reminders at 24, 12 and 3 hours are gone.
+
+| # | When | What it is |
 | --- | --- | --- |
-| 1 | 24 hours before departure | Prepare for the journey |
-| 2 | 12 hours before departure | Check the journey details |
-| 3 | 3 hours before departure | Prepare for boarding |
-| 4 | 15 minutes before departure | The final ticket notification |
+| 1 | 2 hours before departure | The reminder. A coloured card for a train or a bus, with the round train or bus icon, the route, the departure time and a live countdown. No ticket details and no Show ticket (owner, 7 December 2026); a bus has Call conductor once its travel-day SMS has come. It sounds once |
+| 2 | 15 minutes before departure | The ticket notification. The reminder is removed and this takes its place, in the same look, with Show ticket and Done. It stays until Done |
 
-A trip can leave at any hour, so every stage is counted from the departure time. There are no fixed clock times and no travel time setting, and quiet hours do not apply to travel. A stage whose time has already passed when the ticket is added is skipped. Editing a ticket reschedules every stage and cancelling it removes them.
+A trip can leave at any hour, so both are counted from the departure time. There are no fixed clock times and no travel time setting, and quiet hours do not apply to travel. A notification whose time has already passed when the ticket is added is skipped. Editing a ticket reschedules both and cancelling it removes them.
+
+**The look (mockups T8 and 7):** Android draws the top row of every notification (the app icon, Loopd, Travel and the time), so the coloured card fills the space below it, not the whole notification. A train is deep indigo and violet with a rail pattern; a bus is deep blue and indigo with a road pattern. The countdown is Android's own timer (1:59:42, then 14:48), so it keeps ticking while HiOS has Loopd frozen. At departure the countdown stops and the card says "Left at 23:30", from an alarm at departure; the ticket notification still stays until Done.
 
 ### The final ticket notification
 
@@ -385,11 +387,11 @@ A trip can leave at any hour, so every stage is counted from the departure time.
 | Show Ticket | Opens the full ticket in the app after unlock. A filled indigo button | Opens the app |
 | Done | Clears the notification without opening the app. An outlined button | An action clears it |
 | After a restart | Posted again until you press Done | Not verified |
-| One notification across stages | Yes. The same notification is updated at each stage | Each stage is a separate scheduled notification in one group. Replacing the earlier one needs the app to be running |
+| One notification at a time | Yes. The ticket replaces the 2-hour reminder | Two separate scheduled notifications in one group. Removing the reminder needs the app to be running |
 
 The ticket stays in Travel after the notification is gone.
 
-One Android detail matters at a 15-minute lead. Exact alarms are off by default for new installs on Android 14 and later ([docs](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)). The app asks for that permission when you add your first ticket. If you refuse, stage 4 is scheduled ten minutes earlier so it cannot arrive late.
+One Android detail matters at a 15-minute lead. Exact alarms are off by default for new installs on Android 14 and later ([docs](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)). The app asks for that permission when you add your first ticket. If you refuse, both notifications are scheduled ten minutes earlier so they cannot arrive late: the ticket comes 25 minutes before.
 
 The earlier "Journey started" action is removed. Copy and share live on the ticket screen, and Android leaves one notification button free if you later want a Copy reference action.
 
@@ -606,6 +608,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | "Choose" pickers and a disabled Looks Good on unclear cards | Replaced by a single Review button |
 | On-device AI text features (ML Kit GenAI proofreading, rewriting, summarising) | Your decision on 16 November |
 | Fixed clock times for travel reminders | Every stage is counted from departure |
+| Travel reminders at 24, 12 and 3 hours before departure | Replaced by one reminder with a countdown 2 hours before (owner, 7 December 2026) |
 
 ### Postponed in TO-DO.md
 
@@ -1074,7 +1077,7 @@ docs/architecture.md, docs/adr/
 | Item | Detail |
 | --- | --- |
 | Objective | Tickets are stored, and the final ticket is on your lock screen 15 minutes before departure |
-| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the four stages, counted from departure; the final notification with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026) |
+| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the two journey notifications, counted from departure (a reminder with a countdown 2 hours before, then the ticket 15 minutes before); the final notification with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026) |
 | Technical dependencies | The notification spike; the SMS pipeline. The reminder engine and the encrypted file store are built here and reused by Planner and the Vault |
 | Risks and platform restrictions | Refusal of exact alarms. Manufacturer battery policies. Ticket SMS wording varies far more than bank SMS. What shows on the lock screen depends on your phone's settings |
 | Tested on Android | Stage timing with a fake clock in tests, then real trips on your phone and one other brand |

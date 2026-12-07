@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -68,7 +69,7 @@ String bookByReminderText(Trip trip) {
 /// known.
 String? seatText(Trip trip) {
   if (trip.kind == TripKind.bus) return trip.seat == null ? null : 'Seat ${trip.seat}';
-  final place = [?trip.coach, ?trip.seat].join(' / ');
+  final place = [?trip.coach, ?trip.berth, ?trip.seat].join(' / ');
   final parts = [?trip.travelClass, if (place.isNotEmpty) place];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -252,4 +253,57 @@ class TintButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "Ticket PDF · 2 pages", or "Ticket photo" (mockup T1).
+String ticketFileText(TicketFile file) => switch (file.kind) {
+  TicketFileKind.pdf => 'Ticket PDF · ${file.pages} ${file.pages == 1 ? 'page' : 'pages'}',
+  TicketFileKind.image => 'Ticket photo',
+};
+
+/// What to tell the owner when a ticket file cannot be kept or opened.
+String ticketFileFailureText(FileFailure failure) => switch (failure) {
+  FileFailure.unsupported => 'Pick a PDF or a photo of the ticket.',
+  FileFailure.tooBig => 'That file is over 20 MB. Pick a smaller one.',
+  FileFailure.unreadable => "That file can't be opened. If the PDF has a password, save a copy without one.",
+  FileFailure.missing => 'The ticket file is not on this phone. Attach it again from Edit.',
+  FileFailure.keystoreUnavailable => "The phone's key store did not answer. Try again.",
+};
+
+/// Shown while a picked ticket file is encrypted into Loopd (owner, 7 Dec
+/// 2026: a loader while it is added).
+class TicketFileLoading extends StatelessWidget {
+  const TicketFileLoading({super.key});
+
+  static const text = 'Adding the ticket, kept encrypted…';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      liveRegion: true,
+      label: text,
+      child: ExcludeSemantics(
+        child: Container(
+          height: LoopdSize.button,
+          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
+          decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: c.travel)),
+              const SizedBox(width: LoopdSpace.md),
+              Flexible(
+                child: Text(
+                  text,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.label.copyWith(color: c.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

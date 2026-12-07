@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/platform/ticket_files.dart';
 import '../../../core/travel/travel_engine.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_button.dart';
+import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -29,19 +31,21 @@ class _TripDone {
 
 /// Opens the trip sheet (mockups T1 and T2): a new ticket or planned trip,
 /// or [trip] to change or delete. With [addTicket], a planned trip gets its
-/// ticket and becomes one. A toast says what happened, with Undo after a
+/// ticket and becomes one. [file] is a ticket PDF or photo shared into
+/// Loopd, for a new ticket. A toast says what happened, with Undo after a
 /// delete.
 Future<void> showTripSheet(
   BuildContext context, {
   Trip? trip,
   bool addTicket = false,
+  TicketFile? file,
   DateTime Function() clock = DateTime.now,
 }) async {
   final travel = ProviderScope.containerOf(context, listen: false).read(travelEngineProvider);
   final done = await showLoopdSheet<_TripDone>(
     context: context,
     tall: true,
-    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, clock: clock),
+    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, file: file, clock: clock),
   );
   if (done == null || !context.mounted) return;
   final deleted = done.deleted;
@@ -56,10 +60,13 @@ Future<void> showTripSheet(
 /// the date and, for a ticket, the time are needed; the rest is optional.
 /// Nothing is saved until Save.
 class TripSheet extends ConsumerStatefulWidget {
-  const TripSheet({this.trip, this.addTicket = false, this.clock = DateTime.now, super.key});
+  const TripSheet({this.trip, this.addTicket = false, this.file, this.clock = DateTime.now, super.key});
 
   final Trip? trip;
   final bool addTicket;
+
+  /// A file shared into Loopd, already kept encrypted, for a new ticket.
+  final TicketFile? file;
   final DateTime Function() clock;
 
   static const fromKey = ValueKey('trip-from');
@@ -74,7 +81,11 @@ class TripSheet extends ConsumerStatefulWidget {
   static const classKey = ValueKey('trip-class');
   static const coachKey = ValueKey('trip-coach');
   static const seatKey = ValueKey('trip-seat');
+  static const berthKey = ValueKey('trip-berth');
+  static const arrivalKey = ValueKey('trip-arrival');
   static const referenceKey = ValueKey('trip-reference');
+  static const attachKey = ValueKey('trip-attach');
+  static const removeFileKey = ValueKey('trip-remove-file');
 
   @override
   ConsumerState<TripSheet> createState() => _TripSheetState();
@@ -88,14 +99,28 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   final _class = TextEditingController();
   final _coach = TextEditingController();
   final _seat = TextEditingController();
+  final _berth = TextEditingController();
   final _reference = TextEditingController();
 
-  List<TextEditingController> get _fields => [_from, _to, _number, _operator, _class, _coach, _seat, _reference];
+  List<TextEditingController> get _fields => [
+    _from,
+    _to,
+    _number,
+    _operator,
+    _class,
+    _coach,
+    _seat,
+    _berth,
+    _reference,
+  ];
 
   TripKind _kind = TripKind.train;
   bool _planned = false;
   late DateTime _date;
   int? _departMinute;
+
+  /// When a ticket arrives; optional, and it can be the next day.
+  int? _arriveMinute;
 
   /// The book-by day and reminder time the owner picked; null for the ones
   /// offered.
@@ -105,6 +130,11 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   TatkalClass _tatkalClass = TatkalClass.ac;
   bool _saving = false;
   String? _error;
+
+  /// The ticket PDF or photo, kept encrypted on the phone. Removing it here
+  /// only unlinks it; the file goes at the next start, so Undo still works.
+  TicketFile? _file;
+  bool _attaching = false;
 
   Trip? get _trip => widget.trip;
 
@@ -130,6 +160,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   void initState() {
     super.initState();
     _date = _today;
+    _file = widget.file;
     final trip = _trip;
     if (trip != null) {
       _kind = trip.kind;
@@ -144,11 +175,14 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         _class.text = trip.travelClass ?? '';
         _coach.text = trip.coach ?? '';
         _seat.text = trip.seat ?? '';
+        _berth.text = trip.berth ?? '';
+        _arriveMinute = trip.arriveMinute;
         _reference.text = trip.reference ?? '';
         _bookBy = trip.bookBy;
         _quota = trip.quota ?? TripQuota.general;
         _tatkalClass = trip.tatkalClass ?? TatkalClass.ac;
         _remindMinute = trip.remindMinute;
+        _file = trip.file;
       }
     }
     for (final field in _fields) {
@@ -197,19 +231,30 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   }
 
   Future<void> _pickTime() async {
+    final minute = await _askTime(_departMinute ?? 0);
+    if (minute == null || !mounted) return;
+    setState(() {
+      _departMinute = minute;
+      _error = null;
+    });
+  }
+
+  Future<void> _pickArrival() async {
+    final minute = await _askTime(_arriveMinute ?? _departMinute ?? 0);
+    if (minute == null || !mounted) return;
+    setState(() => _arriveMinute = minute);
+  }
+
+  /// The 24-hour time picker, starting at [minute].
+  Future<int?> _askTime(int minute) async {
     FocusScope.of(context).unfocus();
-    final minute = _departMinute ?? 0;
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
       builder: (context, child) =>
           MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
     );
-    if (time == null || !mounted) return;
-    setState(() {
-      _departMinute = time.hour * 60 + time.minute;
-      _error = null;
-    });
+    return time == null ? null : time.hour * 60 + time.minute;
   }
 
   Future<void> _pickBookBy() async {
@@ -248,17 +293,38 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     to: _to.text,
     date: _date,
     departMinute: _planned ? null : _departMinute,
+    arriveMinute: _planned ? null : _arriveMinute,
     number: _number.text,
     operator: _operator.text,
     travelClass: _class.text,
     coach: _coach.text,
     seat: _seat.text,
+    berth: _berth.text,
     reference: _reference.text,
     bookBy: _planned ? _bookByDay : null,
     quota: _planned && _kind == TripKind.train ? _quota : null,
     tatkalClass: _planned && _tatkal ? _tatkalClass : null,
     remindMinute: _planned ? _remindMinute ?? _opensMinute : null,
+    file: _planned ? null : _file,
   );
+
+  Future<void> _attach() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _attaching = true;
+      _error = null;
+    });
+    try {
+      final file = await ref.read(ticketFilesProvider).pick();
+      if (!mounted) return;
+      setState(() => _file = file ?? _file);
+    } on FileException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = ticketFileFailureText(error.failure));
+    } finally {
+      if (mounted) setState(() => _attaching = false);
+    }
+  }
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
@@ -440,6 +506,18 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                         },
                         muted: _departMinute == null,
                         onTap: _pickTime,
+                      ),
+                    if (!_planned)
+                      _PickRow(
+                        key: TripSheet.arrivalKey,
+                        label: 'Arrival time',
+                        sub: 'Optional',
+                        value: switch (_arriveMinute) {
+                          final minute? => departText(minute),
+                          null => 'Add',
+                        },
+                        muted: _arriveMinute == null,
+                        onTap: _pickArrival,
                       )
                     else ...[
                       _PickRow(
@@ -474,8 +552,13 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                       style: LoopdType.small.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500),
                     ),
                   )
-                else
+                else ...[
                   ..._details(c, train),
+                  if (ref.read(ticketFilesProvider).isAvailable || _file != null) ...[
+                    const SizedBox(height: LoopdSpace.md),
+                    _fileRow(c),
+                  ],
+                ],
                 if (_editing) ...[
                   const SizedBox(height: LoopdSpace.lg),
                   Semantics(
@@ -509,6 +592,75 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     );
   }
 
+  /// The attached ticket file (mockup T1), or the button to attach one.
+  Widget _fileRow(LoopdColors c) {
+    final file = _file;
+    if (_attaching) return const TicketFileLoading();
+    if (file == null) {
+      return LoopdPressable(
+        key: TripSheet.attachKey,
+        onTap: _attaching || _saving ? null : _attach,
+        label: 'Attach the ticket PDF or photo',
+        child: CustomPaint(
+          painter: LoopdDashedBorder(c.line, null),
+          child: SizedBox(
+            height: LoopdSize.button,
+            child: Center(
+              child: Text('+ Attach the ticket PDF or photo', style: LoopdType.label.copyWith(color: c.textPrimary)),
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(LoopdSpace.md, 10, LoopdSpace.xs, 10),
+      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 36,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: c.line),
+              ),
+              child: file.kind == TicketFileKind.pdf
+                  ? Text(
+                      'PDF',
+                      style: LoopdType.caption.copyWith(color: c.travel, fontSize: 10, fontWeight: FontWeight.w800),
+                    )
+                  : Icon(Icons.image_outlined, size: 18, color: c.travel),
+            ),
+          ),
+          const SizedBox(width: LoopdSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(ticketFileText(file), style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontSize: 14)),
+                const SizedBox(height: 2),
+                Text('Kept encrypted on this phone', style: LoopdType.caption.copyWith(color: c.textMuted)),
+              ],
+            ),
+          ),
+          LoopdRoundButton(
+            key: TripSheet.removeFileKey,
+            icon: Icons.close_rounded,
+            label: 'Remove the file',
+            background: Colors.transparent,
+            foreground: c.textSecondary,
+            size: 40,
+            iconSize: 18,
+            onTap: _saving ? null : () => setState(() => _file = null),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _details(LoopdColors c, bool train) {
     final small = LoopdType.caption.copyWith(color: c.textMuted);
     final cells = train
@@ -519,7 +671,8 @@ class _TripSheetState extends ConsumerState<TripSheet> {
               _DetailField(label: 'Coach', controller: _coach, fieldKey: TripSheet.coachKey, capitals: true),
             ],
             [
-              _DetailField(label: 'Berth', controller: _seat, fieldKey: TripSheet.seatKey),
+              _DetailField(label: 'Berth', controller: _berth, fieldKey: TripSheet.berthKey),
+              _DetailField(label: 'Seat no.', controller: _seat, fieldKey: TripSheet.seatKey),
               _DetailField(
                 label: 'PNR',
                 controller: _reference,

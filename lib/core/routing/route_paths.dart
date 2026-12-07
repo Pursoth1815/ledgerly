@@ -13,6 +13,13 @@ abstract final class RoutePaths {
   /// A planned trip, inside the Travel tab.
   static String plannedTrip(String tripId) => '$travel/planned/$tripId';
 
+  /// A ticket's details, inside the Travel tab (mockups 6b and 6c).
+  static String ticket(String tripId) => '$travel/ticket/$tripId';
+
+  /// Show ticket, full screen over the tabs (mockup T6): the ticket's PDF or
+  /// photo.
+  static String showTicket(String tripId) => '/ticket/$tripId';
+
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
   /// opens it on one bank.
   static const review = '/review';

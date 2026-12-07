@@ -38,8 +38,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Text shared from another app. It passes the text on and opens the
-             Loopd that is already there (ADR 0013). -->
+        <!-- Text, or a ticket PDF or photo, shared from another app. It passes
+             it on and opens the Loopd that is already there (ADR 0013). -->
         <activity
             android:name=".share.ShareActivity"
             android:exported="true"
@@ -51,6 +51,12 @@
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/plain"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="image/*"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

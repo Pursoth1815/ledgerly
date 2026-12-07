@@ -192,6 +192,42 @@ final class TravelException extends AppException {
   String get code => 'travel.${failure.code}';
 }
 
+/// Why a ticket file could not be kept or opened (ADR 0010). The codes match
+/// the Pigeon contract in `pigeons/platform_api.dart`.
+enum FileFailure {
+  /// Not a PDF or a photo.
+  unsupported('unsupported'),
+
+  /// Over the 20 MB limit.
+  tooBig('too_big'),
+
+  /// Damaged, empty, protected by a password, or could not be read.
+  unreadable('unreadable'),
+
+  /// The file is not on this phone, as after a restore from a backup.
+  missing('missing'),
+
+  /// The Keystore could not open the file key.
+  keystoreUnavailable('keystore_unavailable');
+
+  const FileFailure(this.code);
+
+  final String code;
+
+  /// Unknown codes are treated as an unreadable file.
+  static FileFailure fromCode(String code) =>
+      values.firstWhere((failure) => failure.code == code, orElse: () => unreadable);
+}
+
+final class FileException extends AppException {
+  const FileException(this.failure);
+
+  final FileFailure failure;
+
+  @override
+  String get code => 'file.${failure.code}';
+}
+
 /// Why a backup could not be made or opened (ADR 0011). The codes match the
 /// Pigeon contract in `pigeons/platform_api.dart`.
 enum BackupFailure {

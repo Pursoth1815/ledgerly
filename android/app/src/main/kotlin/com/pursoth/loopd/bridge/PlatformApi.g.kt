@@ -819,6 +819,110 @@ data class ShownNotice (
     return "ShownNotice(id=$id, version=$version)"
   }
 }
+
+/**
+ * A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class StoredFileInfo (
+  /** 32 hex characters; the encrypted file's name. */
+  val id: String,
+  /** pdf or image. */
+  val kind: String,
+  /** A PDF's pages; 1 for a photo. */
+  val pages: Long,
+  /** The original file's size. */
+  val bytes: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): StoredFileInfo {
+      val id = pigeonVar_list[0] as String
+      val kind = pigeonVar_list[1] as String
+      val pages = pigeonVar_list[2] as Long
+      val bytes = pigeonVar_list[3] as Long
+      return StoredFileInfo(id, kind, pages, bytes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      kind,
+      pages,
+      bytes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as StoredFileInfo
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.kind, other.kind) && PlatformApiPigeonUtils.deepEquals(this.pages, other.pages) && PlatformApiPigeonUtils.deepEquals(this.bytes, other.bytes)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.id)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.kind)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.pages)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.bytes)
+    return result
+  }
+  override fun toString(): String {
+    return "StoredFileInfo(id=$id, kind=$kind, pages=$pages, bytes=$bytes)"
+  }
+}
+
+/**
+ * What was shared into Loopd as a file: the file, or why it could not be
+ * kept.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class SharedFileInfo (
+  val file: StoredFileInfo? = null,
+  /** unsupported, too_big, unreadable or keystore_unavailable. */
+  val failure: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): SharedFileInfo {
+      val file = pigeonVar_list[0] as StoredFileInfo?
+      val failure = pigeonVar_list[1] as String?
+      return SharedFileInfo(file, failure)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      file,
+      failure,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as SharedFileInfo
+    return PlatformApiPigeonUtils.deepEquals(this.file, other.file) && PlatformApiPigeonUtils.deepEquals(this.failure, other.failure)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.file)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.failure)
+    return result
+  }
+  override fun toString(): String {
+    return "SharedFileInfo(file=$file, failure=$failure)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -892,6 +996,16 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
           ShownNotice.fromList(it)
         }
       }
+      143.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          StoredFileInfo.fromList(it)
+        }
+      }
+      144.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          SharedFileInfo.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -951,6 +1065,14 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       is ShownNotice -> {
         stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is StoredFileInfo -> {
+        stream.write(143)
+        writeValue(stream, value.toList())
+      }
+      is SharedFileInfo -> {
+        stream.write(144)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1528,6 +1650,11 @@ interface DeviceApi {
    * true (owner, 21 Nov 2026: only while App lock is on).
    */
   fun setPrivateWindow(private: Boolean)
+  /**
+   * Turns the screen to full brightness while [full] is true, for Show
+   * ticket (mockup T6); false gives the phone's own brightness back.
+   */
+  fun setFullBrightness(full: Boolean)
 
   companion object {
     /** The codec used by DeviceApi. */
@@ -1581,6 +1708,24 @@ interface DeviceApi {
             val privateArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setPrivateWindow(privateArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.DeviceApi.setFullBrightness$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val fullArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setFullBrightness(fullArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
@@ -1945,6 +2090,114 @@ interface ShareApi {
               PlatformApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Ticket PDFs and photos, encrypted with Tink streaming under a key the
+ * Keystore wraps (ADR 0009, 0010). Android only. Failures are FlutterErrors
+ * with the codes above, or missing.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface FileApi {
+  /**
+   * Android's file picker for a PDF or a photo; the file is encrypted into
+   * Loopd at once. Null when nothing was picked.
+   */
+  suspend fun pickTicketFile(): StoredFileInfo?
+  /** The file shared into Loopd last, once. Kept in memory only. */
+  fun takeSharedFile(): SharedFileInfo?
+  /**
+   * A file's pages as PNG images [widthPx] wide (a PDF, through Android's
+   * renderer and a temporary copy that is deleted at once), or a photo as
+   * it is.
+   */
+  suspend fun openFile(id: String, widthPx: Long): List<ByteArray>
+  /** Deletes every stored file but [ids], and any temporary copies. */
+  suspend fun keepOnly(ids: List<String>)
+
+  companion object {
+    /** The codec used by FileApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `FileApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: FileApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.pickTicketFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.pickTicketFile())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.takeSharedFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeSharedFile())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.openFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val widthPxArg = args[1] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.openFile(idArg, widthPxArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.keepOnly$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idsArg = args[0] as List<String>
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.keepOnly(idsArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

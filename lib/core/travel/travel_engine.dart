@@ -65,6 +65,35 @@ class TravelEngine {
     return _trip(row);
   }
 
+  /// Sets or clears a ticket's arrival time, in minutes after midnight. A
+  /// planned trip has none: saving it again drops it.
+  Future<void> setArrival(String id, int? minute) async {
+    final existing = await trip(id);
+    if (existing == null) throw const TravelException(TravelFailure.notFound);
+    await _dao.setArrival(id, minute, updatedAt: _now);
+  }
+
+  /// Attaches [file] to ticket [id], or takes it off with null. A planned
+  /// trip has none. The file a ticket had stays on the phone until the next
+  /// start.
+  Future<void> setFile(String id, TicketFile? file) async {
+    final existing = await trip(id);
+    if (existing == null) throw const TravelException(TravelFailure.notFound);
+    if (existing.planned && file != null) return;
+    await _dao.setFile(
+      id,
+      fileId: file?.id,
+      kind: file?.kind.db,
+      pages: file?.pages,
+      format: file?.format,
+      updatedAt: _now,
+    );
+  }
+
+  /// The ids of every ticket file the trips still use. Any other stored file
+  /// is left over, and the start sweep deletes it.
+  Future<Set<String>> fileIds() async => {for (final row in await _dao.all()) ?row.fileId};
+
   /// Puts back a trip that [delete] removed.
   Future<void> restore(Trip trip) => _dao.insert(_row(trip, id: trip.id, createdAt: _now, updatedAt: _now));
 
@@ -91,12 +120,15 @@ class TravelEngine {
         to: to,
         date: date,
         departMinute: input.departMinute,
+        arriveMinute: input.arriveMinute,
         number: clean(input.number),
         operator: train ? null : clean(input.operator),
         travelClass: train ? clean(input.travelClass)?.toUpperCase() : null,
         coach: train ? clean(input.coach)?.toUpperCase() : null,
         seat: clean(input.seat),
+        berth: train ? clean(input.berth) : null,
         reference: clean(input.reference),
+        file: input.file,
       );
     }
     final quota = train ? input.quota ?? TripQuota.general : null;
@@ -126,11 +158,13 @@ class TravelEngine {
         toPlace: trip.to,
         travelDate: dayKey(trip.date),
         departMinute: Value(trip.departMinute),
+        arriveMinute: Value(trip.arriveMinute),
         number: Value(trip.number),
         operator: Value(trip.operator),
         travelClass: Value(trip.travelClass),
         coach: Value(trip.coach),
         seat: Value(trip.seat),
+        berth: Value(trip.berth),
         reference: Value(trip.reference),
         bookBy: Value(switch (trip.bookBy) {
           final day? => dayKey(day),
@@ -139,6 +173,10 @@ class TravelEngine {
         quota: Value(trip.quota?.db),
         tatkalClass: Value(trip.tatkalClass?.db),
         remindMinute: Value(trip.remindMinute),
+        fileId: Value(trip.file?.id),
+        fileKind: Value(trip.file?.kind.db),
+        filePages: Value(trip.file?.pages),
+        cryptoFormat: Value(trip.file?.format),
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
@@ -151,11 +189,13 @@ class TravelEngine {
     to: row.toPlace,
     date: dayFromKey(row.travelDate),
     departMinute: row.departMinute,
+    arriveMinute: row.arriveMinute,
     number: row.number,
     operator: row.operator,
     travelClass: row.travelClass,
     coach: row.coach,
     seat: row.seat,
+    berth: row.berth,
     reference: row.reference,
     bookBy: switch (row.bookBy) {
       final key? => dayFromKey(key),
@@ -164,6 +204,15 @@ class TravelEngine {
     quota: TripQuota.fromDb(row.quota),
     tatkalClass: TatkalClass.fromDb(row.tatkalClass),
     remindMinute: row.remindMinute,
+    file: switch ((row.fileId, row.fileKind)) {
+      (final id?, final kind?) => TicketFile(
+        id: id,
+        kind: TicketFileKind.fromDb(kind),
+        pages: row.filePages ?? 1,
+        format: row.cryptoFormat ?? TicketFile.currentFormat,
+      ),
+      _ => null,
+    },
   );
 }
 

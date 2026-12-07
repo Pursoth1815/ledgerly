@@ -16,7 +16,6 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'providers/travel_providers.dart';
 import 'travel_parts.dart';
-import 'trip_sheet.dart';
 
 enum _Filter { all, train, bus }
 
@@ -37,11 +36,7 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
   _Filter _filter = _Filter.all;
 
   void _open(Trip trip) {
-    if (trip.planned) {
-      context.push(RoutePaths.plannedTrip(trip.id));
-    } else {
-      showTripSheet(context, trip: trip, clock: widget.clock);
-    }
+    context.push(trip.planned ? RoutePaths.plannedTrip(trip.id) : RoutePaths.ticket(trip.id));
   }
 
   Future<void> _delete(Trip trip) async {

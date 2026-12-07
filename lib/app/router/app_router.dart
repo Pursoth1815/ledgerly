@@ -74,6 +74,11 @@ GoRouter appRouter(Ref ref) {
                         path: 'planned/:trip',
                         builder: (context, state) => PlannedTripPage(tripId: state.pathParameters['trip']!),
                       ),
+                    if (tab == AppTab.travel)
+                      GoRoute(
+                        path: 'ticket/:trip',
+                        builder: (context, state) => TicketPage(tripId: state.pathParameters['trip']!),
+                      ),
                   ],
                 ),
               ],
@@ -88,6 +93,11 @@ GoRouter appRouter(Ref ref) {
           onLend: openLending,
           bankCode: state.uri.queryParameters['bank'],
         ),
+      ),
+      // Phase 5: Show ticket, full screen over the tabs (mockup T6).
+      GoRoute(
+        path: '/ticket/:trip',
+        builder: (context, state) => ShowTicketPage(tripId: state.pathParameters['trip']!),
       ),
       // Phase 1: every shared component on one page. Not in release builds.
       if (!kReleaseMode) GoRoute(path: RoutePaths.gallery, builder: (context, state) => const ComponentGallery()),

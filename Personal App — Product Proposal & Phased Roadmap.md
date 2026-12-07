@@ -339,7 +339,7 @@ A ticket is typed in, detected from an SMS, or shared into the app as a file. Fi
 | Upcoming | Pass-style cards with a train or bus icon, the route, the departure time and how far away it is, the seat, and a status chip ("Chart prepared", "Booked") |
 | Planned trips | A dashed card with "no ticket yet" and a "Book by" date. One reminder on that date when booking opens: train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00; the time can be changed (owner, 3 Dec 2026) |
 | Earlier | Past trips in a compact list |
-| Ticket details | One screen for trains and one for buses (below), with Show ticket, Ticket PDF and the four reminder stages |
+| Ticket details | One screen for trains and one for buses (below), with Show ticket and the four reminder stages. Show ticket opens the attached ticket PDF or photo, full screen at full brightness, with a sun button to turn the brightness off and on; with no file attached the button attaches one. There is no separate Big pass (owner, 7 December 2026). The ticket form takes an optional arrival time, and a train's berth and seat number are separate fields (owner, 7 December 2026) |
 
 ### Getting a ticket into the app
 

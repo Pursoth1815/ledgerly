@@ -1,20 +1,27 @@
 @Tags(['golden'])
 library;
 
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/platform/screen_brightness.dart';
+import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/travel/travel.dart';
 
+import '../../support/fake_ticket_files.dart';
 import '../../support/golden_fonts.dart';
+import 'ticket_page_test.dart' show FakeScreenBrightness;
 
-/// Visual tests for Travel (mockups 6, T1 to T3), in both themes (Mac only),
+/// Visual tests for Travel (mockups 6, 6b, 6c and T1 to T6), in both themes (Mac only),
 /// and on a small phone with large text. Everything is made up, as in the
 /// mockups.
 void main() {
@@ -24,17 +31,49 @@ void main() {
 
   late TravelEngine travel;
   late String plannedId;
+  late String trainId;
+  late String busId;
+  late FakeTicketFiles files;
+
+  /// A made-up ticket page: grey lines and a block that only looks like a
+  /// code. It says nothing.
+  Future<Uint8List> fakePage() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const size = Size(600, 800);
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFFFFFFF));
+    final dark = Paint()..color = const Color(0xFF2D2D2D);
+    final grey = Paint()..color = const Color(0xFFCFCFCF);
+    canvas.drawRect(const Rect.fromLTWH(40, 48, 300, 22), dark);
+    canvas.drawRect(const Rect.fromLTWH(40, 86, 200, 16), grey);
+    for (var i = 0; i < 7; i++) {
+      for (var j = 0; j < 7; j++) {
+        if ((i * 7 + j * 3 + i * j) % 3 == 0) {
+          canvas.drawRect(Rect.fromLTWH(400 + i * 22.0, 40 + j * 22.0, 22, 22), dark);
+        }
+      }
+    }
+    for (var line = 0; line < 12; line++) {
+      canvas.drawRect(Rect.fromLTWH(40, 6 * 40 + line * 40.0, line.isEven ? 13 * 40 : 9.5 * 40, 14), grey);
+    }
+    final image = await recorder.endRecording().toImage(size.width.round(), size.height.round());
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
 
   Future<void> pump(
     WidgetTester tester,
     Widget Function() home, {
     Brightness brightness = Brightness.dark,
     bool small = false,
+    bool trainFile = false,
   }) async {
+    files = FakeTicketFiles();
+    if (trainFile) files.pages = [(await tester.runAsync(fakePage))!];
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     travel = TravelEngine(database, clock: () => now);
-    await travel.add(
+    trainId = await travel.add(
       TripInput(
         kind: TripKind.train,
         planned: false,
@@ -45,11 +84,12 @@ void main() {
         number: '12653',
         travelClass: 'SL',
         coach: 'S7',
-        seat: '80',
+        berth: '80',
         reference: '4100000001',
+        file: trainFile ? const TicketFile(id: 'f1', kind: TicketFileKind.pdf) : null,
       ),
     );
-    await travel.add(
+    busId = await travel.add(
       TripInput(
         kind: TripKind.bus,
         planned: false,
@@ -111,7 +151,12 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database), travelEngineProvider.overrideWithValue(travel)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          travelEngineProvider.overrideWithValue(travel),
+          screenBrightnessProvider.overrideWithValue(FakeScreenBrightness()),
+          ticketFilesProvider.overrideWithValue(files),
+        ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: home()),
       ),
     );
@@ -124,6 +169,9 @@ void main() {
 
   Widget list() => TravelScreen(clock: () => now);
   Widget planned() => PlannedTripPage(tripId: plannedId, clock: () => now);
+  Widget train() => TicketPage(tripId: trainId, clock: () => now);
+  Widget bus() => TicketPage(tripId: busId, clock: () => now);
+  Widget show() => ShowTicketPage(tripId: trainId);
   BuildContext page(WidgetTester tester) => tester.element(find.byType(Scaffold).first);
 
   Future<void> showSheet(WidgetTester tester, {Trip? trip}) async {
@@ -168,6 +216,45 @@ void main() {
       await pump(tester, planned, brightness: brightness);
       await matches('planned_trip');
     });
+
+    testWidgets('6b, a train ticket, with its arrival time, $name', (tester) async {
+      await pump(tester, train, brightness: brightness);
+      await matches('ticket_train');
+      await tester.runAsync(() => travel.setArrival(trainId, 5 * 60 + 10));
+      await tester.pumpAndSettle();
+      await matches('ticket_train_arrival');
+    });
+
+    testWidgets('6c, a bus ticket, $name', (tester) async {
+      await pump(tester, bus, brightness: brightness);
+      await matches('ticket_bus');
+    });
+
+    testWidgets('T1, a ticket with its PDF attached, $name', (tester) async {
+      await pump(tester, list, brightness: brightness, trainFile: true);
+      await showSheet(tester, trip: await tester.runAsync<Trip?>(() => travel.trip(trainId)));
+      await tester.scrollUntilVisible(
+        find.text('Kept encrypted on this phone'),
+        200,
+        scrollable: find.descendant(of: find.byType(TripSheet), matching: find.byType(Scrollable)).first,
+      );
+      await tester.pumpAndSettle();
+      await matches('trip_sheet_file');
+    });
+
+    testWidgets('6b, a train ticket with its PDF, $name', (tester) async {
+      await pump(tester, train, brightness: brightness, trainFile: true);
+      await matches('ticket_train_file');
+    });
+
+    testWidgets('T6, Show ticket, the ticket PDF, $name', (tester) async {
+      await pump(tester, show, brightness: brightness, trainFile: true);
+      await tester.runAsync(
+        () => precacheImage(MemoryImage(files.pages.single), tester.element(find.byType(Scaffold))),
+      );
+      await tester.pumpAndSettle();
+      await matches('show_ticket');
+    });
   }
 
   testWidgets('6 and T2 on a small phone with large text', (tester) async {
@@ -175,5 +262,14 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/travel_small.png'));
     await showSheet(tester, trip: await tester.runAsync<Trip?>(() => travel.trip(plannedId)));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/trip_sheet_planned_small.png'));
+  });
+
+  testWidgets('6b and T6 on a small phone with large text', (tester) async {
+    await pump(tester, train, small: true);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ticket_train_small.png'));
+    await pump(tester, show, small: true, trainFile: true);
+    await tester.runAsync(() => precacheImage(MemoryImage(files.pages.single), tester.element(find.byType(Scaffold))));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/show_ticket_small.png'));
   });
 }

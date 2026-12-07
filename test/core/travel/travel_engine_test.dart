@@ -78,6 +78,16 @@ void main() {
     test('needs from and to', () async {
       await expectLater(travel.add(ticket(from: '  ')), fails(TravelFailure.missingPlace));
     });
+
+    test('takes an arrival time, which can be cleared', () async {
+      final id = await travel.add(ticket());
+      expect((await travel.trip(id))!.arriveMinute, isNull);
+      await travel.setArrival(id, 5 * 60 + 10);
+      expect((await travel.trip(id))!.arriveMinute, 5 * 60 + 10);
+      await travel.setArrival(id, null);
+      expect((await travel.trip(id))!.arriveMinute, isNull);
+      await expectLater(travel.setArrival('gone', 60), fails(TravelFailure.notFound));
+    });
   });
 
   group('a planned trip', () {
@@ -116,6 +126,30 @@ void main() {
       expect((trip.planned, trip.departMinute, trip.bookBy, trip.quota), (false, 23 * 60 + 30, null, null));
       expect(await travel.watchTrips().first, hasLength(1));
     });
+  });
+
+  test('a ticket keeps its file; a planned trip and a removed file drop it', () async {
+    const file = TicketFile(id: 'f1', kind: TicketFileKind.pdf, pages: 2);
+    final id = await travel.add(
+      TripInput(
+        kind: TripKind.train,
+        planned: false,
+        from: 'MS',
+        to: 'TPJ',
+        date: DateTime(2026, 11, 19),
+        departMinute: 600,
+        file: file,
+      ),
+    );
+    expect((await travel.trip(id))!.file, file);
+    final plannedId = await travel.add(
+      TripInput(kind: TripKind.train, planned: true, from: 'MAS', to: 'CBE', date: DateTime(2026, 11, 27), file: file),
+    );
+    expect((await travel.trip(plannedId))!.file, isNull);
+    expect(await travel.fileIds(), {'f1'});
+    await travel.edit(id, ticket());
+    expect((await travel.trip(id))!.file, isNull);
+    expect(await travel.fileIds(), isEmpty);
   });
 
   test('a deleted trip comes back with Undo', () async {

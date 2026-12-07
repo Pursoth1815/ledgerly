@@ -6362,6 +6362,16 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _arriveMinuteMeta = const VerificationMeta('arriveMinute');
+  @override
+  late final GeneratedColumn<int> arriveMinute = GeneratedColumn<int>(
+    'arrive_minute',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(arriveMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _numberMeta = const VerificationMeta('number');
   @override
   late final GeneratedColumn<String> number = GeneratedColumn<String>(
@@ -6402,6 +6412,15 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
   @override
   late final GeneratedColumn<String> seat = GeneratedColumn<String>(
     'seat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _berthMeta = const VerificationMeta('berth');
+  @override
+  late final GeneratedColumn<String> berth = GeneratedColumn<String>(
+    'berth',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -6455,6 +6474,44 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fileIdMeta = const VerificationMeta('fileId');
+  @override
+  late final GeneratedColumn<String> fileId = GeneratedColumn<String>(
+    'file_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileKindMeta = const VerificationMeta('fileKind');
+  @override
+  late final GeneratedColumn<String> fileKind = GeneratedColumn<String>(
+    'file_kind',
+    aliasedName,
+    true,
+    check: () => fileKind.isIn(const ['pdf', 'image']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _filePagesMeta = const VerificationMeta('filePages');
+  @override
+  late final GeneratedColumn<int> filePages = GeneratedColumn<int>(
+    'file_pages',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(filePages).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cryptoFormatMeta = const VerificationMeta('cryptoFormat');
+  @override
+  late final GeneratedColumn<int> cryptoFormat = GeneratedColumn<int>(
+    'crypto_format',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
@@ -6482,16 +6539,22 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     toPlace,
     travelDate,
     departMinute,
+    arriveMinute,
     number,
     operator,
     travelClass,
     coach,
     seat,
+    berth,
     reference,
     bookBy,
     quota,
     tatkalClass,
     remindMinute,
+    fileId,
+    fileKind,
+    filePages,
+    cryptoFormat,
     createdAt,
     updatedAt,
   ];
@@ -6537,6 +6600,9 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     if (data.containsKey('depart_minute')) {
       context.handle(_departMinuteMeta, departMinute.isAcceptableOrUnknown(data['depart_minute']!, _departMinuteMeta));
     }
+    if (data.containsKey('arrive_minute')) {
+      context.handle(_arriveMinuteMeta, arriveMinute.isAcceptableOrUnknown(data['arrive_minute']!, _arriveMinuteMeta));
+    }
     if (data.containsKey('number')) {
       context.handle(_numberMeta, number.isAcceptableOrUnknown(data['number']!, _numberMeta));
     }
@@ -6552,6 +6618,9 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     if (data.containsKey('seat')) {
       context.handle(_seatMeta, seat.isAcceptableOrUnknown(data['seat']!, _seatMeta));
     }
+    if (data.containsKey('berth')) {
+      context.handle(_berthMeta, berth.isAcceptableOrUnknown(data['berth']!, _berthMeta));
+    }
     if (data.containsKey('reference')) {
       context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
     }
@@ -6566,6 +6635,18 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     }
     if (data.containsKey('remind_minute')) {
       context.handle(_remindMinuteMeta, remindMinute.isAcceptableOrUnknown(data['remind_minute']!, _remindMinuteMeta));
+    }
+    if (data.containsKey('file_id')) {
+      context.handle(_fileIdMeta, fileId.isAcceptableOrUnknown(data['file_id']!, _fileIdMeta));
+    }
+    if (data.containsKey('file_kind')) {
+      context.handle(_fileKindMeta, fileKind.isAcceptableOrUnknown(data['file_kind']!, _fileKindMeta));
+    }
+    if (data.containsKey('file_pages')) {
+      context.handle(_filePagesMeta, filePages.isAcceptableOrUnknown(data['file_pages']!, _filePagesMeta));
+    }
+    if (data.containsKey('crypto_format')) {
+      context.handle(_cryptoFormatMeta, cryptoFormat.isAcceptableOrUnknown(data['crypto_format']!, _cryptoFormatMeta));
     }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -6593,16 +6674,22 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
       toPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}to_place'])!,
       travelDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}travel_date'])!,
       departMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}depart_minute']),
+      arriveMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}arrive_minute']),
       number: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}number']),
       operator: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}operator']),
       travelClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}travel_class']),
       coach: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}coach']),
       seat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seat']),
+      berth: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}berth']),
       reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
       bookBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}book_by']),
       quota: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quota']),
       tatkalClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tatkal_class']),
       remindMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}remind_minute']),
+      fileId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_id']),
+      fileKind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_kind']),
+      filePages: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}file_pages']),
+      cryptoFormat: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}crypto_format']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
     );
@@ -6637,6 +6724,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   /// planned trip never does.
   final int? departMinute;
 
+  /// When it arrives, in minutes after midnight; optional, as the railway
+  /// SMS does not carry it (mockup 6b, "+ Arrival time"). It can be the next
+  /// day.
+  final int? arriveMinute;
+
   /// The train number, or the bus route.
   final String? number;
 
@@ -6647,8 +6739,11 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   final String? travelClass;
   final String? coach;
 
-  /// The berth or the seat.
+  /// The seat number: a bus seat, or a train's seat (chair car).
   final String? seat;
+
+  /// A train's berth (owner, 7 Dec 2026: Berth and Seat no. apart).
+  final String? berth;
 
   /// The PNR, or the bus ticket reference.
   final String? reference;
@@ -6666,6 +6761,14 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   /// When the book-by reminder comes, in minutes after midnight.
   final int? remindMinute;
 
+  /// The ticket PDF or photo, kept encrypted on the phone (ADR 0010, mockup
+  /// T1): its file id, pdf or image, its pages, and the crypto format it was
+  /// written in. All four, or none.
+  final String? fileId;
+  final String? fileKind;
+  final int? filePages;
+  final int? cryptoFormat;
+
   /// UTC milliseconds.
   final int createdAt;
   final int updatedAt;
@@ -6677,16 +6780,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     required this.toPlace,
     required this.travelDate,
     this.departMinute,
+    this.arriveMinute,
     this.number,
     this.operator,
     this.travelClass,
     this.coach,
     this.seat,
+    this.berth,
     this.reference,
     this.bookBy,
     this.quota,
     this.tatkalClass,
     this.remindMinute,
+    this.fileId,
+    this.fileKind,
+    this.filePages,
+    this.cryptoFormat,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -6701,6 +6810,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     map['travel_date'] = Variable<String>(travelDate);
     if (!nullToAbsent || departMinute != null) {
       map['depart_minute'] = Variable<int>(departMinute);
+    }
+    if (!nullToAbsent || arriveMinute != null) {
+      map['arrive_minute'] = Variable<int>(arriveMinute);
     }
     if (!nullToAbsent || number != null) {
       map['number'] = Variable<String>(number);
@@ -6717,6 +6829,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     if (!nullToAbsent || seat != null) {
       map['seat'] = Variable<String>(seat);
     }
+    if (!nullToAbsent || berth != null) {
+      map['berth'] = Variable<String>(berth);
+    }
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
     }
@@ -6732,6 +6847,18 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     if (!nullToAbsent || remindMinute != null) {
       map['remind_minute'] = Variable<int>(remindMinute);
     }
+    if (!nullToAbsent || fileId != null) {
+      map['file_id'] = Variable<String>(fileId);
+    }
+    if (!nullToAbsent || fileKind != null) {
+      map['file_kind'] = Variable<String>(fileKind);
+    }
+    if (!nullToAbsent || filePages != null) {
+      map['file_pages'] = Variable<int>(filePages);
+    }
+    if (!nullToAbsent || cryptoFormat != null) {
+      map['crypto_format'] = Variable<int>(cryptoFormat);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -6746,16 +6873,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       toPlace: Value(toPlace),
       travelDate: Value(travelDate),
       departMinute: departMinute == null && nullToAbsent ? const Value.absent() : Value(departMinute),
+      arriveMinute: arriveMinute == null && nullToAbsent ? const Value.absent() : Value(arriveMinute),
       number: number == null && nullToAbsent ? const Value.absent() : Value(number),
       operator: operator == null && nullToAbsent ? const Value.absent() : Value(operator),
       travelClass: travelClass == null && nullToAbsent ? const Value.absent() : Value(travelClass),
       coach: coach == null && nullToAbsent ? const Value.absent() : Value(coach),
       seat: seat == null && nullToAbsent ? const Value.absent() : Value(seat),
+      berth: berth == null && nullToAbsent ? const Value.absent() : Value(berth),
       reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
       bookBy: bookBy == null && nullToAbsent ? const Value.absent() : Value(bookBy),
       quota: quota == null && nullToAbsent ? const Value.absent() : Value(quota),
       tatkalClass: tatkalClass == null && nullToAbsent ? const Value.absent() : Value(tatkalClass),
       remindMinute: remindMinute == null && nullToAbsent ? const Value.absent() : Value(remindMinute),
+      fileId: fileId == null && nullToAbsent ? const Value.absent() : Value(fileId),
+      fileKind: fileKind == null && nullToAbsent ? const Value.absent() : Value(fileKind),
+      filePages: filePages == null && nullToAbsent ? const Value.absent() : Value(filePages),
+      cryptoFormat: cryptoFormat == null && nullToAbsent ? const Value.absent() : Value(cryptoFormat),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -6771,16 +6904,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       toPlace: serializer.fromJson<String>(json['toPlace']),
       travelDate: serializer.fromJson<String>(json['travelDate']),
       departMinute: serializer.fromJson<int?>(json['departMinute']),
+      arriveMinute: serializer.fromJson<int?>(json['arriveMinute']),
       number: serializer.fromJson<String?>(json['number']),
       operator: serializer.fromJson<String?>(json['operator']),
       travelClass: serializer.fromJson<String?>(json['travelClass']),
       coach: serializer.fromJson<String?>(json['coach']),
       seat: serializer.fromJson<String?>(json['seat']),
+      berth: serializer.fromJson<String?>(json['berth']),
       reference: serializer.fromJson<String?>(json['reference']),
       bookBy: serializer.fromJson<String?>(json['bookBy']),
       quota: serializer.fromJson<String?>(json['quota']),
       tatkalClass: serializer.fromJson<String?>(json['tatkalClass']),
       remindMinute: serializer.fromJson<int?>(json['remindMinute']),
+      fileId: serializer.fromJson<String?>(json['fileId']),
+      fileKind: serializer.fromJson<String?>(json['fileKind']),
+      filePages: serializer.fromJson<int?>(json['filePages']),
+      cryptoFormat: serializer.fromJson<int?>(json['cryptoFormat']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -6796,16 +6935,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       'toPlace': serializer.toJson<String>(toPlace),
       'travelDate': serializer.toJson<String>(travelDate),
       'departMinute': serializer.toJson<int?>(departMinute),
+      'arriveMinute': serializer.toJson<int?>(arriveMinute),
       'number': serializer.toJson<String?>(number),
       'operator': serializer.toJson<String?>(operator),
       'travelClass': serializer.toJson<String?>(travelClass),
       'coach': serializer.toJson<String?>(coach),
       'seat': serializer.toJson<String?>(seat),
+      'berth': serializer.toJson<String?>(berth),
       'reference': serializer.toJson<String?>(reference),
       'bookBy': serializer.toJson<String?>(bookBy),
       'quota': serializer.toJson<String?>(quota),
       'tatkalClass': serializer.toJson<String?>(tatkalClass),
       'remindMinute': serializer.toJson<int?>(remindMinute),
+      'fileId': serializer.toJson<String?>(fileId),
+      'fileKind': serializer.toJson<String?>(fileKind),
+      'filePages': serializer.toJson<int?>(filePages),
+      'cryptoFormat': serializer.toJson<int?>(cryptoFormat),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -6819,16 +6964,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     String? toPlace,
     String? travelDate,
     Value<int?> departMinute = const Value.absent(),
+    Value<int?> arriveMinute = const Value.absent(),
     Value<String?> number = const Value.absent(),
     Value<String?> operator = const Value.absent(),
     Value<String?> travelClass = const Value.absent(),
     Value<String?> coach = const Value.absent(),
     Value<String?> seat = const Value.absent(),
+    Value<String?> berth = const Value.absent(),
     Value<String?> reference = const Value.absent(),
     Value<String?> bookBy = const Value.absent(),
     Value<String?> quota = const Value.absent(),
     Value<String?> tatkalClass = const Value.absent(),
     Value<int?> remindMinute = const Value.absent(),
+    Value<String?> fileId = const Value.absent(),
+    Value<String?> fileKind = const Value.absent(),
+    Value<int?> filePages = const Value.absent(),
+    Value<int?> cryptoFormat = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => TripRow(
@@ -6839,16 +6990,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     toPlace: toPlace ?? this.toPlace,
     travelDate: travelDate ?? this.travelDate,
     departMinute: departMinute.present ? departMinute.value : this.departMinute,
+    arriveMinute: arriveMinute.present ? arriveMinute.value : this.arriveMinute,
     number: number.present ? number.value : this.number,
     operator: operator.present ? operator.value : this.operator,
     travelClass: travelClass.present ? travelClass.value : this.travelClass,
     coach: coach.present ? coach.value : this.coach,
     seat: seat.present ? seat.value : this.seat,
+    berth: berth.present ? berth.value : this.berth,
     reference: reference.present ? reference.value : this.reference,
     bookBy: bookBy.present ? bookBy.value : this.bookBy,
     quota: quota.present ? quota.value : this.quota,
     tatkalClass: tatkalClass.present ? tatkalClass.value : this.tatkalClass,
     remindMinute: remindMinute.present ? remindMinute.value : this.remindMinute,
+    fileId: fileId.present ? fileId.value : this.fileId,
+    fileKind: fileKind.present ? fileKind.value : this.fileKind,
+    filePages: filePages.present ? filePages.value : this.filePages,
+    cryptoFormat: cryptoFormat.present ? cryptoFormat.value : this.cryptoFormat,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -6861,16 +7018,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       toPlace: data.toPlace.present ? data.toPlace.value : this.toPlace,
       travelDate: data.travelDate.present ? data.travelDate.value : this.travelDate,
       departMinute: data.departMinute.present ? data.departMinute.value : this.departMinute,
+      arriveMinute: data.arriveMinute.present ? data.arriveMinute.value : this.arriveMinute,
       number: data.number.present ? data.number.value : this.number,
       operator: data.operator.present ? data.operator.value : this.operator,
       travelClass: data.travelClass.present ? data.travelClass.value : this.travelClass,
       coach: data.coach.present ? data.coach.value : this.coach,
       seat: data.seat.present ? data.seat.value : this.seat,
+      berth: data.berth.present ? data.berth.value : this.berth,
       reference: data.reference.present ? data.reference.value : this.reference,
       bookBy: data.bookBy.present ? data.bookBy.value : this.bookBy,
       quota: data.quota.present ? data.quota.value : this.quota,
       tatkalClass: data.tatkalClass.present ? data.tatkalClass.value : this.tatkalClass,
       remindMinute: data.remindMinute.present ? data.remindMinute.value : this.remindMinute,
+      fileId: data.fileId.present ? data.fileId.value : this.fileId,
+      fileKind: data.fileKind.present ? data.fileKind.value : this.fileKind,
+      filePages: data.filePages.present ? data.filePages.value : this.filePages,
+      cryptoFormat: data.cryptoFormat.present ? data.cryptoFormat.value : this.cryptoFormat,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -6886,16 +7049,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ..write('toPlace: $toPlace, ')
           ..write('travelDate: $travelDate, ')
           ..write('departMinute: $departMinute, ')
+          ..write('arriveMinute: $arriveMinute, ')
           ..write('number: $number, ')
           ..write('operator: $operator, ')
           ..write('travelClass: $travelClass, ')
           ..write('coach: $coach, ')
           ..write('seat: $seat, ')
+          ..write('berth: $berth, ')
           ..write('reference: $reference, ')
           ..write('bookBy: $bookBy, ')
           ..write('quota: $quota, ')
           ..write('tatkalClass: $tatkalClass, ')
           ..write('remindMinute: $remindMinute, ')
+          ..write('fileId: $fileId, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('filePages: $filePages, ')
+          ..write('cryptoFormat: $cryptoFormat, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6903,7 +7072,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     kind,
     planned,
@@ -6911,19 +7080,25 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     toPlace,
     travelDate,
     departMinute,
+    arriveMinute,
     number,
     operator,
     travelClass,
     coach,
     seat,
+    berth,
     reference,
     bookBy,
     quota,
     tatkalClass,
     remindMinute,
+    fileId,
+    fileKind,
+    filePages,
+    cryptoFormat,
     createdAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6935,16 +7110,22 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           other.toPlace == this.toPlace &&
           other.travelDate == this.travelDate &&
           other.departMinute == this.departMinute &&
+          other.arriveMinute == this.arriveMinute &&
           other.number == this.number &&
           other.operator == this.operator &&
           other.travelClass == this.travelClass &&
           other.coach == this.coach &&
           other.seat == this.seat &&
+          other.berth == this.berth &&
           other.reference == this.reference &&
           other.bookBy == this.bookBy &&
           other.quota == this.quota &&
           other.tatkalClass == this.tatkalClass &&
           other.remindMinute == this.remindMinute &&
+          other.fileId == this.fileId &&
+          other.fileKind == this.fileKind &&
+          other.filePages == this.filePages &&
+          other.cryptoFormat == this.cryptoFormat &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -6957,16 +7138,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
   final Value<String> toPlace;
   final Value<String> travelDate;
   final Value<int?> departMinute;
+  final Value<int?> arriveMinute;
   final Value<String?> number;
   final Value<String?> operator;
   final Value<String?> travelClass;
   final Value<String?> coach;
   final Value<String?> seat;
+  final Value<String?> berth;
   final Value<String?> reference;
   final Value<String?> bookBy;
   final Value<String?> quota;
   final Value<String?> tatkalClass;
   final Value<int?> remindMinute;
+  final Value<String?> fileId;
+  final Value<String?> fileKind;
+  final Value<int?> filePages;
+  final Value<int?> cryptoFormat;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -6978,16 +7165,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.toPlace = const Value.absent(),
     this.travelDate = const Value.absent(),
     this.departMinute = const Value.absent(),
+    this.arriveMinute = const Value.absent(),
     this.number = const Value.absent(),
     this.operator = const Value.absent(),
     this.travelClass = const Value.absent(),
     this.coach = const Value.absent(),
     this.seat = const Value.absent(),
+    this.berth = const Value.absent(),
     this.reference = const Value.absent(),
     this.bookBy = const Value.absent(),
     this.quota = const Value.absent(),
     this.tatkalClass = const Value.absent(),
     this.remindMinute = const Value.absent(),
+    this.fileId = const Value.absent(),
+    this.fileKind = const Value.absent(),
+    this.filePages = const Value.absent(),
+    this.cryptoFormat = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -7000,16 +7193,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     required String toPlace,
     required String travelDate,
     this.departMinute = const Value.absent(),
+    this.arriveMinute = const Value.absent(),
     this.number = const Value.absent(),
     this.operator = const Value.absent(),
     this.travelClass = const Value.absent(),
     this.coach = const Value.absent(),
     this.seat = const Value.absent(),
+    this.berth = const Value.absent(),
     this.reference = const Value.absent(),
     this.bookBy = const Value.absent(),
     this.quota = const Value.absent(),
     this.tatkalClass = const Value.absent(),
     this.remindMinute = const Value.absent(),
+    this.fileId = const Value.absent(),
+    this.fileKind = const Value.absent(),
+    this.filePages = const Value.absent(),
+    this.cryptoFormat = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -7029,16 +7228,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Expression<String>? toPlace,
     Expression<String>? travelDate,
     Expression<int>? departMinute,
+    Expression<int>? arriveMinute,
     Expression<String>? number,
     Expression<String>? operator,
     Expression<String>? travelClass,
     Expression<String>? coach,
     Expression<String>? seat,
+    Expression<String>? berth,
     Expression<String>? reference,
     Expression<String>? bookBy,
     Expression<String>? quota,
     Expression<String>? tatkalClass,
     Expression<int>? remindMinute,
+    Expression<String>? fileId,
+    Expression<String>? fileKind,
+    Expression<int>? filePages,
+    Expression<int>? cryptoFormat,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -7051,16 +7256,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       if (toPlace != null) 'to_place': toPlace,
       if (travelDate != null) 'travel_date': travelDate,
       if (departMinute != null) 'depart_minute': departMinute,
+      if (arriveMinute != null) 'arrive_minute': arriveMinute,
       if (number != null) 'number': number,
       if (operator != null) 'operator': operator,
       if (travelClass != null) 'travel_class': travelClass,
       if (coach != null) 'coach': coach,
       if (seat != null) 'seat': seat,
+      if (berth != null) 'berth': berth,
       if (reference != null) 'reference': reference,
       if (bookBy != null) 'book_by': bookBy,
       if (quota != null) 'quota': quota,
       if (tatkalClass != null) 'tatkal_class': tatkalClass,
       if (remindMinute != null) 'remind_minute': remindMinute,
+      if (fileId != null) 'file_id': fileId,
+      if (fileKind != null) 'file_kind': fileKind,
+      if (filePages != null) 'file_pages': filePages,
+      if (cryptoFormat != null) 'crypto_format': cryptoFormat,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -7075,16 +7286,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Value<String>? toPlace,
     Value<String>? travelDate,
     Value<int?>? departMinute,
+    Value<int?>? arriveMinute,
     Value<String?>? number,
     Value<String?>? operator,
     Value<String?>? travelClass,
     Value<String?>? coach,
     Value<String?>? seat,
+    Value<String?>? berth,
     Value<String?>? reference,
     Value<String?>? bookBy,
     Value<String?>? quota,
     Value<String?>? tatkalClass,
     Value<int?>? remindMinute,
+    Value<String?>? fileId,
+    Value<String?>? fileKind,
+    Value<int?>? filePages,
+    Value<int?>? cryptoFormat,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -7097,16 +7314,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       toPlace: toPlace ?? this.toPlace,
       travelDate: travelDate ?? this.travelDate,
       departMinute: departMinute ?? this.departMinute,
+      arriveMinute: arriveMinute ?? this.arriveMinute,
       number: number ?? this.number,
       operator: operator ?? this.operator,
       travelClass: travelClass ?? this.travelClass,
       coach: coach ?? this.coach,
       seat: seat ?? this.seat,
+      berth: berth ?? this.berth,
       reference: reference ?? this.reference,
       bookBy: bookBy ?? this.bookBy,
       quota: quota ?? this.quota,
       tatkalClass: tatkalClass ?? this.tatkalClass,
       remindMinute: remindMinute ?? this.remindMinute,
+      fileId: fileId ?? this.fileId,
+      fileKind: fileKind ?? this.fileKind,
+      filePages: filePages ?? this.filePages,
+      cryptoFormat: cryptoFormat ?? this.cryptoFormat,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -7137,6 +7360,9 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     if (departMinute.present) {
       map['depart_minute'] = Variable<int>(departMinute.value);
     }
+    if (arriveMinute.present) {
+      map['arrive_minute'] = Variable<int>(arriveMinute.value);
+    }
     if (number.present) {
       map['number'] = Variable<String>(number.value);
     }
@@ -7152,6 +7378,9 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     if (seat.present) {
       map['seat'] = Variable<String>(seat.value);
     }
+    if (berth.present) {
+      map['berth'] = Variable<String>(berth.value);
+    }
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
     }
@@ -7166,6 +7395,18 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     }
     if (remindMinute.present) {
       map['remind_minute'] = Variable<int>(remindMinute.value);
+    }
+    if (fileId.present) {
+      map['file_id'] = Variable<String>(fileId.value);
+    }
+    if (fileKind.present) {
+      map['file_kind'] = Variable<String>(fileKind.value);
+    }
+    if (filePages.present) {
+      map['file_pages'] = Variable<int>(filePages.value);
+    }
+    if (cryptoFormat.present) {
+      map['crypto_format'] = Variable<int>(cryptoFormat.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -7189,16 +7430,22 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
           ..write('toPlace: $toPlace, ')
           ..write('travelDate: $travelDate, ')
           ..write('departMinute: $departMinute, ')
+          ..write('arriveMinute: $arriveMinute, ')
           ..write('number: $number, ')
           ..write('operator: $operator, ')
           ..write('travelClass: $travelClass, ')
           ..write('coach: $coach, ')
           ..write('seat: $seat, ')
+          ..write('berth: $berth, ')
           ..write('reference: $reference, ')
           ..write('bookBy: $bookBy, ')
           ..write('quota: $quota, ')
           ..write('tatkalClass: $tatkalClass, ')
           ..write('remindMinute: $remindMinute, ')
+          ..write('fileId: $fileId, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('filePages: $filePages, ')
+          ..write('cryptoFormat: $cryptoFormat, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -11912,16 +12159,22 @@ typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
   required String toPlace,
   required String travelDate,
   Value<int?> departMinute,
+  Value<int?> arriveMinute,
   Value<String?> number,
   Value<String?> operator,
   Value<String?> travelClass,
   Value<String?> coach,
   Value<String?> seat,
+  Value<String?> berth,
   Value<String?> reference,
   Value<String?> bookBy,
   Value<String?> quota,
   Value<String?> tatkalClass,
   Value<int?> remindMinute,
+  Value<String?> fileId,
+  Value<String?> fileKind,
+  Value<int?> filePages,
+  Value<int?> cryptoFormat,
   required int createdAt,
   required int updatedAt,
   Value<int> rowid,
@@ -11934,16 +12187,22 @@ typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
   Value<String> toPlace,
   Value<String> travelDate,
   Value<int?> departMinute,
+  Value<int?> arriveMinute,
   Value<String?> number,
   Value<String?> operator,
   Value<String?> travelClass,
   Value<String?> coach,
   Value<String?> seat,
+  Value<String?> berth,
   Value<String?> reference,
   Value<String?> bookBy,
   Value<String?> quota,
   Value<String?> tatkalClass,
   Value<int?> remindMinute,
+  Value<String?> fileId,
+  Value<String?> fileKind,
+  Value<int?> filePages,
+  Value<int?> cryptoFormat,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> rowid,
@@ -11976,6 +12235,9 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
   ColumnFilters<int> get departMinute =>
       $composableBuilder(column: $table.departMinute, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get arriveMinute =>
+      $composableBuilder(column: $table.arriveMinute, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get number =>
       $composableBuilder(column: $table.number, builder: (column) => ColumnFilters(column));
 
@@ -11989,6 +12251,9 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
       $composableBuilder(column: $table.coach, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get seat => $composableBuilder(column: $table.seat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get berth =>
+      $composableBuilder(column: $table.berth, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => ColumnFilters(column));
@@ -12004,6 +12269,18 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
 
   ColumnFilters<int> get remindMinute =>
       $composableBuilder(column: $table.remindMinute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fileId =>
+      $composableBuilder(column: $table.fileId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fileKind =>
+      $composableBuilder(column: $table.fileKind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get filePages =>
+      $composableBuilder(column: $table.filePages, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get cryptoFormat =>
+      $composableBuilder(column: $table.cryptoFormat, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -12040,6 +12317,9 @@ class $$TripsTableOrderingComposer extends Composer<_$AppDatabase, $TripsTable> 
   ColumnOrderings<int> get departMinute =>
       $composableBuilder(column: $table.departMinute, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get arriveMinute =>
+      $composableBuilder(column: $table.arriveMinute, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get number =>
       $composableBuilder(column: $table.number, builder: (column) => ColumnOrderings(column));
 
@@ -12055,6 +12335,9 @@ class $$TripsTableOrderingComposer extends Composer<_$AppDatabase, $TripsTable> 
   ColumnOrderings<String> get seat =>
       $composableBuilder(column: $table.seat, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get berth =>
+      $composableBuilder(column: $table.berth, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => ColumnOrderings(column));
 
@@ -12069,6 +12352,18 @@ class $$TripsTableOrderingComposer extends Composer<_$AppDatabase, $TripsTable> 
 
   ColumnOrderings<int> get remindMinute =>
       $composableBuilder(column: $table.remindMinute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fileId =>
+      $composableBuilder(column: $table.fileId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fileKind =>
+      $composableBuilder(column: $table.fileKind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get filePages =>
+      $composableBuilder(column: $table.filePages, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get cryptoFormat =>
+      $composableBuilder(column: $table.cryptoFormat, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
@@ -12099,6 +12394,8 @@ class $$TripsTableAnnotationComposer extends Composer<_$AppDatabase, $TripsTable
 
   GeneratedColumn<int> get departMinute => $composableBuilder(column: $table.departMinute, builder: (column) => column);
 
+  GeneratedColumn<int> get arriveMinute => $composableBuilder(column: $table.arriveMinute, builder: (column) => column);
+
   GeneratedColumn<String> get number => $composableBuilder(column: $table.number, builder: (column) => column);
 
   GeneratedColumn<String> get operator => $composableBuilder(column: $table.operator, builder: (column) => column);
@@ -12110,6 +12407,8 @@ class $$TripsTableAnnotationComposer extends Composer<_$AppDatabase, $TripsTable
 
   GeneratedColumn<String> get seat => $composableBuilder(column: $table.seat, builder: (column) => column);
 
+  GeneratedColumn<String> get berth => $composableBuilder(column: $table.berth, builder: (column) => column);
+
   GeneratedColumn<String> get reference => $composableBuilder(column: $table.reference, builder: (column) => column);
 
   GeneratedColumn<String> get bookBy => $composableBuilder(column: $table.bookBy, builder: (column) => column);
@@ -12120,6 +12419,14 @@ class $$TripsTableAnnotationComposer extends Composer<_$AppDatabase, $TripsTable
       $composableBuilder(column: $table.tatkalClass, builder: (column) => column);
 
   GeneratedColumn<int> get remindMinute => $composableBuilder(column: $table.remindMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get fileId => $composableBuilder(column: $table.fileId, builder: (column) => column);
+
+  GeneratedColumn<String> get fileKind => $composableBuilder(column: $table.fileKind, builder: (column) => column);
+
+  GeneratedColumn<int> get filePages => $composableBuilder(column: $table.filePages, builder: (column) => column);
+
+  GeneratedColumn<int> get cryptoFormat => $composableBuilder(column: $table.cryptoFormat, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -12158,16 +12465,22 @@ class $$TripsTableTableManager
                 Value<String> toPlace = const Value.absent(),
                 Value<String> travelDate = const Value.absent(),
                 Value<int?> departMinute = const Value.absent(),
+                Value<int?> arriveMinute = const Value.absent(),
                 Value<String?> number = const Value.absent(),
                 Value<String?> operator = const Value.absent(),
                 Value<String?> travelClass = const Value.absent(),
                 Value<String?> coach = const Value.absent(),
                 Value<String?> seat = const Value.absent(),
+                Value<String?> berth = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<String?> bookBy = const Value.absent(),
                 Value<String?> quota = const Value.absent(),
                 Value<String?> tatkalClass = const Value.absent(),
                 Value<int?> remindMinute = const Value.absent(),
+                Value<String?> fileId = const Value.absent(),
+                Value<String?> fileKind = const Value.absent(),
+                Value<int?> filePages = const Value.absent(),
+                Value<int?> cryptoFormat = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -12179,16 +12492,22 @@ class $$TripsTableTableManager
                 toPlace: toPlace,
                 travelDate: travelDate,
                 departMinute: departMinute,
+                arriveMinute: arriveMinute,
                 number: number,
                 operator: operator,
                 travelClass: travelClass,
                 coach: coach,
                 seat: seat,
+                berth: berth,
                 reference: reference,
                 bookBy: bookBy,
                 quota: quota,
                 tatkalClass: tatkalClass,
                 remindMinute: remindMinute,
+                fileId: fileId,
+                fileKind: fileKind,
+                filePages: filePages,
+                cryptoFormat: cryptoFormat,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -12202,16 +12521,22 @@ class $$TripsTableTableManager
                 required String toPlace,
                 required String travelDate,
                 Value<int?> departMinute = const Value.absent(),
+                Value<int?> arriveMinute = const Value.absent(),
                 Value<String?> number = const Value.absent(),
                 Value<String?> operator = const Value.absent(),
                 Value<String?> travelClass = const Value.absent(),
                 Value<String?> coach = const Value.absent(),
                 Value<String?> seat = const Value.absent(),
+                Value<String?> berth = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<String?> bookBy = const Value.absent(),
                 Value<String?> quota = const Value.absent(),
                 Value<String?> tatkalClass = const Value.absent(),
                 Value<int?> remindMinute = const Value.absent(),
+                Value<String?> fileId = const Value.absent(),
+                Value<String?> fileKind = const Value.absent(),
+                Value<int?> filePages = const Value.absent(),
+                Value<int?> cryptoFormat = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -12223,16 +12548,22 @@ class $$TripsTableTableManager
                 toPlace: toPlace,
                 travelDate: travelDate,
                 departMinute: departMinute,
+                arriveMinute: arriveMinute,
                 number: number,
                 operator: operator,
                 travelClass: travelClass,
                 coach: coach,
                 seat: seat,
+                berth: berth,
                 reference: reference,
                 bookBy: bookBy,
                 quota: quota,
                 tatkalClass: tatkalClass,
                 remindMinute: remindMinute,
+                fileId: fileId,
+                fileKind: fileKind,
+                filePages: filePages,
+                cryptoFormat: cryptoFormat,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

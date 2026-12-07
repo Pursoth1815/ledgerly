@@ -13,6 +13,8 @@ import com.pursoth.loopd.bridge.ContactApi
 import com.pursoth.loopd.bridge.ContactApiImpl
 import com.pursoth.loopd.bridge.DeviceApi
 import com.pursoth.loopd.bridge.DeviceApiImpl
+import com.pursoth.loopd.bridge.FileApi
+import com.pursoth.loopd.bridge.FileApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
 import com.pursoth.loopd.bridge.NoticeApi
@@ -56,6 +58,8 @@ class MainActivity : FlutterActivity() {
         ShareApi.setUp(messenger, ShareApiImpl(this))
         // Lending: the system contact picker needs this activity.
         ContactApi.setUp(messenger, ContactApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Ticket files: the system file picker needs this activity (ADR 0010).
+        FileApi.setUp(messenger, FileApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -72,6 +76,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (BackupApiImpl.shared(applicationContext).onActivityResult(requestCode, resultCode, data)) return
         if (ContactApiImpl.shared(applicationContext).onActivityResult(requestCode, resultCode, data)) return
+        if (FileApiImpl.shared(applicationContext).onActivityResult(requestCode, resultCode, data)) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -88,6 +93,7 @@ class MainActivity : FlutterActivity() {
         BackupApiImpl.shared(applicationContext).attach(null)
         DeviceApiImpl.shared(applicationContext).attach(null)
         ContactApiImpl.shared(applicationContext).attach(null)
+        FileApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

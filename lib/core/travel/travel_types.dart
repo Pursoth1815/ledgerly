@@ -36,6 +36,43 @@ enum TatkalClass {
   static TatkalClass? fromDb(String? value) => values.where((tatkal) => tatkal.db == value).firstOrNull;
 }
 
+/// A ticket PDF or a photo of the ticket.
+enum TicketFileKind {
+  pdf('pdf'),
+  image('image');
+
+  const TicketFileKind(this.db);
+
+  final String db;
+
+  static TicketFileKind fromDb(String value) => values.firstWhere((kind) => kind.db == value);
+}
+
+/// A ticket's PDF or photo, kept encrypted on this phone (ADR 0010). Only
+/// its id is in the database; the file itself is not in backups yet.
+class TicketFile {
+  const TicketFile({required this.id, required this.kind, this.pages = 1, this.format = currentFormat});
+
+  /// The crypto format files are written in now.
+  static const currentFormat = 1;
+
+  final String id;
+  final TicketFileKind kind;
+
+  /// A PDF's pages; a photo has one.
+  final int pages;
+
+  /// The crypto format it was written in.
+  final int format;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TicketFile && other.id == id && other.kind == kind && other.pages == pages && other.format == format;
+
+  @override
+  int get hashCode => Object.hash(id, kind, pages, format);
+}
+
 /// What a trip says, before it is saved or as it is changed. A ticket has
 /// a departure time; a planned trip has a book-by day and a reminder time
 /// instead.
@@ -47,16 +84,19 @@ class TripInput {
     required this.to,
     required this.date,
     this.departMinute,
+    this.arriveMinute,
     this.number,
     this.operator,
     this.travelClass,
     this.coach,
     this.seat,
+    this.berth,
     this.reference,
     this.bookBy,
     this.quota,
     this.tatkalClass,
     this.remindMinute,
+    this.file,
   });
 
   final TripKind kind;
@@ -70,14 +110,21 @@ class TripInput {
   /// Minutes after midnight.
   final int? departMinute;
 
+  /// When a ticket arrives, in minutes after midnight; it can be the next
+  /// day. Optional.
+  final int? arriveMinute;
+
   /// The train number, or the bus route.
   final String? number;
   final String? operator;
   final String? travelClass;
   final String? coach;
 
-  /// The berth or the seat.
+  /// The seat number, train or bus.
   final String? seat;
+
+  /// A train's berth.
+  final String? berth;
 
   /// The PNR, or the bus ticket reference.
   final String? reference;
@@ -87,6 +134,9 @@ class TripInput {
 
   /// Minutes after midnight.
   final int? remindMinute;
+
+  /// A ticket's PDF or photo; a planned trip has none.
+  final TicketFile? file;
 }
 
 /// A saved trip.
@@ -99,16 +149,19 @@ class Trip extends TripInput {
     required super.to,
     required super.date,
     super.departMinute,
+    super.arriveMinute,
     super.number,
     super.operator,
     super.travelClass,
     super.coach,
     super.seat,
+    super.berth,
     super.reference,
     super.bookBy,
     super.quota,
     super.tatkalClass,
     super.remindMinute,
+    super.file,
   });
 
   final String id;

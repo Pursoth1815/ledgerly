@@ -12,6 +12,8 @@ class TravelDao extends DatabaseAccessor<AppDatabase> with _$TravelDaoMixin {
 
   Stream<List<TripRow>> watchAll() => select(trips).watch();
 
+  Future<List<TripRow>> all() => select(trips).get();
+
   Future<TripRow?> byId(String id) => (select(trips)..where((trip) => trip.id.equals(id))).getSingleOrNull();
 
   Stream<TripRow?> watchById(String id) => (select(trips)..where((trip) => trip.id.equals(id))).watchSingleOrNull();
@@ -19,6 +21,22 @@ class TravelDao extends DatabaseAccessor<AppDatabase> with _$TravelDaoMixin {
   Future<void> insert(TripsCompanion row) => into(trips).insert(row);
 
   Future<int> change(String id, TripsCompanion row) => (update(trips)..where((trip) => trip.id.equals(id))).write(row);
+
+  Future<int> setArrival(String id, int? minute, {required int updatedAt}) =>
+      (update(trips)..where((trip) => trip.id.equals(id))).write(
+        TripsCompanion(arriveMinute: Value(minute), updatedAt: Value(updatedAt)),
+      );
+
+  Future<int> setFile(String id, {String? fileId, String? kind, int? pages, int? format, required int updatedAt}) =>
+      (update(trips)..where((trip) => trip.id.equals(id))).write(
+        TripsCompanion(
+          fileId: Value(fileId),
+          fileKind: Value(kind),
+          filePages: Value(pages),
+          cryptoFormat: Value(format),
+          updatedAt: Value(updatedAt),
+        ),
+      );
 
   Future<int> remove(String id) => (delete(trips)..where((trip) => trip.id.equals(id))).go();
 }

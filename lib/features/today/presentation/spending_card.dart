@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
-import '../../../design_system/loopd_colors.dart';
+import '../../../design_system/components/loopd_metal_card.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'today_date.dart';
 
-/// Today's Spending card (mockup `Main.dc.html`, screen 1): today and the
-/// month so far, split into UPI, Credit Card and Cash. A method with nothing
-/// spent is left out, as on the Money tab.
+/// Today's Spending card (mockup `Main.dc.html`, screen 1): the same metal
+/// card as the Money tab (owner, 7 Dec 2026), with the month so far, today,
+/// and UPI, Credit Card and Cash as pills. A method with nothing spent is
+/// left out, as on the Money tab.
 class SpendingCard extends StatelessWidget {
   const SpendingCard({required this.month, required this.now, super.key});
 
@@ -22,104 +23,65 @@ class SpendingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final today = localDay(now);
     final todayPaise = month.entries.where((e) => e.localDate == today).fold(0, (sum, e) => sum + e.countedPaise);
     final methods = month.byMethod;
     final monthLabel = '${monthName(now)} so far';
     Color colour(PaymentMethod m) => switch (m) {
-      PaymentMethod.creditCard => c.creditCard,
-      PaymentMethod.cash => c.cash,
-      _ => c.money,
+      PaymentMethod.creditCard => LoopdMetalCard.creditCard,
+      PaymentMethod.cash => LoopdMetalCard.cash,
+      _ => LoopdMetalCard.upi,
     };
     String name(PaymentMethod m) => switch (m) {
       PaymentMethod.creditCard => 'Credit Card',
       PaymentMethod.cash => 'Cash',
       _ => 'UPI',
     };
+    String short(PaymentMethod m) => m == PaymentMethod.creditCard ? 'Card' : name(m);
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              _Dot(c.money),
-              const SizedBox(width: LoopdSpace.sm),
-              Semantics(
+    return LoopdMetalCard(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
                 container: true,
                 header: true,
-                child: Text('Spending', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Figure(label: 'Today', paise: todayPaise),
-              ),
-              const SizedBox(width: LoopdSpace.md),
-              Expanded(
-                child: _Figure(label: monthLabel, paise: month.totalPaise),
-              ),
-            ],
-          ),
-          if (methods.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Semantics(
-              container: true,
-              label: methods.map((m) => '${name(m.$1)} ${formatRupees(m.$2)}').join(', '),
-              excludeSemantics: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      for (final (i, (method, paise)) in methods.indexed) ...[
-                        if (i > 0) const SizedBox(width: 2),
-                        Expanded(
-                          flex: paise,
-                          child: Container(
-                            height: 10,
-                            decoration: BoxDecoration(color: colour(method), borderRadius: BorderRadius.circular(5)),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 14,
-                    runSpacing: 6,
-                    children: [
-                      for (final (method, paise) in methods)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _Dot(colour(method)),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${name(method)} ${formatRupees(paise)}',
-                              style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
+                child: Text(
+                  'Spending',
+                  style: LoopdType.small.copyWith(color: LoopdMetalCard.caption, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
+            const SizedBox(width: LoopdSpace.sm),
+            const LoopdCardChip(),
           ],
-        ],
-      ),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: _Figure(label: monthLabel, paise: month.totalPaise),
+            ),
+            const SizedBox(width: LoopdSpace.md),
+            _TodayBadge(paise: todayPaise),
+          ],
+        ),
+        if (methods.isNotEmpty)
+          Semantics(
+            container: true,
+            label: methods.map((m) => '${name(m.$1)} ${formatRupees(m.$2)}').join(', '),
+            excludeSemantics: true,
+            child: Wrap(
+              spacing: LoopdSpace.sm,
+              runSpacing: LoopdSpace.sm,
+              children: [
+                for (final (method, paise) in methods)
+                  LoopdMetalPill(text: '${short(method)} ${formatRupees(paise)}', colour: colour(method)),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -132,17 +94,17 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Semantics(
       container: true,
       label: '$label, ${formatRupees(paise)}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
+            style: LoopdType.caption.copyWith(color: LoopdMetalCard.caption, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           FittedBox(
@@ -150,7 +112,7 @@ class _Figure extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               formatRupees(paise),
-              style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 24, fontWeight: FontWeight.w800),
+              style: LoopdType.amountLarge.copyWith(color: LoopdMetalCard.white, fontSize: 36, letterSpacing: -0.8),
             ),
           ),
         ],
@@ -159,15 +121,56 @@ class _Figure extends StatelessWidget {
   }
 }
 
-class _Dot extends StatelessWidget {
-  const _Dot(this.colour);
+/// Today's amount in a small frosted panel on the card, so it reads apart
+/// from the month (owner, 7 Dec 2026).
+class _TodayBadge extends StatelessWidget {
+  const _TodayBadge({required this.paise});
 
-  final Color colour;
+  final int paise;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 8,
-    height: 8,
-    decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'Today, ${formatRupees(paise)}',
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x24FFFFFF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // A small live dot: today is still going.
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(color: LoopdMetalCard.upi, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'TODAY',
+                style: LoopdType.micro.copyWith(
+                  color: LoopdMetalCard.caption,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            formatRupees(paise),
+            style: LoopdType.amount.copyWith(color: LoopdMetalCard.white, fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    ),
   );
 }

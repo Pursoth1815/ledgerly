@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ledger/ledger_types.dart';
-import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -68,9 +67,6 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     super.dispose();
   }
 
-  /// The account, card or Cash the tab is filtered to.
-  String? _sourceId;
-
   /// The last report shown. Each period is its own query, so switching
   /// Day, Week or Month briefly has nothing loaded; showing this meanwhile
   /// keeps the screen from blanking (owner, 18 Nov 2026).
@@ -78,8 +74,10 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
 
   void _edit(SpendingEntry e) => openSpendingEntry(context, e, onAddAccount: widget.onAddAccount, clock: widget.clock);
 
-  void _showAll(SpendingView view) =>
-      showSpendingSheet(context, view: view, period: _period, sourceId: _sourceId, onEdit: _edit, clock: widget.clock);
+  /// Show all, for everything or for one account, card or Cash: the tab
+  /// itself is never filtered (owner, 7 Dec 2026).
+  void _showAll(SpendingView view, {String? sourceId}) =>
+      showSpendingSheet(context, view: view, period: _period, sourceId: sourceId, onEdit: _edit, clock: widget.clock);
 
   @override
   Widget build(BuildContext context) {
@@ -104,53 +102,40 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     } else if (failed) {
       body.add(_padded(const LoopdErrorNote('Spending could not be loaded. Switch tabs and come back.')));
     } else if (ready) {
-      final all = _shown!;
-      final sources = SpendSource.all(banks: banksAsync.requireValue, cards: cardsAsync.requireValue, report: all);
-      final source = sources.where((s) => s.id == _sourceId).firstOrNull;
-      final report = source == null ? all : all.only(source.id);
+      final report = _shown!;
+      final sources = SpendSource.all(banks: banksAsync.requireValue, cards: cardsAsync.requireValue, report: report);
+      final spentFrom = SpendWallet.shown(sources, report.byAccount);
       final categories = categoriesAsync.requireValue;
       final byCategory = report.byCategory;
-      final suffix = source == null ? '' : ' · ${source.name}';
       body.addAll([
         _padded(
-          _TotalCard(label: _period.spentLabel(now) + (source == null ? '' : ' from ${source.name}'), report: report),
-        ),
-        const SizedBox(height: 22),
-        _padded(
-          _SectionTitle(
-            'Spent from',
-            trailing: source == null
-                ? null
-                : _SmallButton(label: 'Show all', onTap: () => setState(() => _sourceId = null)),
-          ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 96,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.gutter, vertical: 6),
-            children: [
-              for (final (i, s) in sources.indexed) ...[
-                if (i > 0) const SizedBox(width: 10),
-                SpendSourceChip(
-                  source: s,
-                  paise: all.byAccount[s.id] ?? 0,
-                  selected: s.id == _sourceId,
-                  dimmed: _sourceId != null && s.id != _sourceId,
-                  onTap: () => setState(() => _sourceId = s.id == _sourceId ? null : s.id),
-                ),
-              ],
-            ],
+          // The same metal card as Show all (owner, 7 Dec 2026).
+          SpendSourceCard(
+            source: null,
+            paise: report.totalPaise,
+            caption: _period.spentLabel(now),
+            methods: report.byMethod,
           ),
         ),
         const SizedBox(height: 22),
+        // Only the accounts that spent something (owner, 7 Dec 2026).
+        if (spentFrom.isNotEmpty) ...[
+          _padded(const _SectionTitle('Spent from')),
+          const SizedBox(height: 10),
+          _padded(
+            SpendWallet(
+              sources: spentFrom,
+              spent: report.byAccount,
+              onTap: (s) => _showAll(SpendingView.expenses, sourceId: s.id),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
         if (report.entries.isEmpty)
-          _padded(_Empty(text: source == null ? 'Nothing spent in this period.' : 'Nothing spent from ${source.name}.'))
+          _padded(const _Empty(text: 'Nothing spent in this period.'))
         else ...[
           if (byCategory.isNotEmpty) ...[
-            _padded(_SectionTitle('Categories$suffix')),
+            _padded(const _SectionTitle('Categories')),
             const SizedBox(height: 10),
             _padded(
               SpendingBox(
@@ -175,7 +160,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           ],
           _padded(
             _SectionTitle(
-              'Expenses$suffix',
+              'Expenses',
               trailing: Text(
                 report.entries.length == 1 ? '1 entry' : '${report.entries.length} entries',
                 style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
@@ -351,114 +336,6 @@ class _PeriodPicker extends StatelessWidget {
   };
 }
 
-/// The total, then the UPI, Credit Card and Cash bar with each amount. A
-/// method with nothing spent is left out of both (owner, 18 Nov 2026).
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.label, required this.report});
-
-  final String label;
-  final SpendingReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final methods = report.byMethod;
-    Color colour(PaymentMethod m) => switch (m) {
-      PaymentMethod.creditCard => c.creditCard,
-      PaymentMethod.cash => c.cash,
-      _ => c.money,
-    };
-    String name(PaymentMethod m) => switch (m) {
-      PaymentMethod.creditCard => 'Credit Card',
-      PaymentMethod.cash => 'Cash',
-      _ => 'UPI',
-    };
-    return Container(
-      padding: const EdgeInsets.all(LoopdSpace.xl),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(label, style: LoopdType.small.copyWith(color: c.money)),
-          const SizedBox(height: LoopdSpace.xxs),
-          Semantics(
-            container: true,
-            label: '$label, ${formatRupees(report.totalPaise)}',
-            excludeSemantics: true,
-            child: FittedBox(
-              alignment: Alignment.centerLeft,
-              fit: BoxFit.scaleDown,
-              child: Text(
-                formatRupees(report.totalPaise),
-                style: LoopdType.amountLarge.copyWith(color: c.textPrimary, fontSize: 44, letterSpacing: -1),
-              ),
-            ),
-          ),
-          if (methods.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Semantics(
-              container: true,
-              label: methods.map((m) => '${name(m.$1)} ${formatRupees(m.$2)}').join(', '),
-              excludeSemantics: true,
-              child: Row(
-                children: [
-                  for (final (i, (method, paise)) in methods.indexed) ...[
-                    if (i > 0) const SizedBox(width: 2),
-                    Expanded(
-                      flex: paise,
-                      child: Container(
-                        height: 10,
-                        decoration: BoxDecoration(color: colour(method), borderRadius: BorderRadius.circular(5)),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            ExcludeSemantics(
-              child: Wrap(
-                spacing: 28,
-                runSpacing: LoopdSpace.sm,
-                children: [
-                  for (final (method, paise) in methods)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(color: colour(method), shape: BoxShape.circle),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              name(method),
-                              style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: LoopdSpace.xxs),
-                        Text(formatRupees(paise), style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 16)),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text, {this.trailing});
 
@@ -478,37 +355,6 @@ class _SectionTitle extends StatelessWidget {
       ?trailing,
     ],
   );
-}
-
-class _SmallButton extends StatelessWidget {
-  const _SmallButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      container: true,
-      child: LoopdPressable(
-        onTap: onTap,
-        label: label,
-        child: SizedBox(
-          height: LoopdSize.minTouch,
-          child: Center(
-            child: Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.md),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(LoopdRadius.pill)),
-              child: Text(label, style: LoopdType.caption.copyWith(color: c.textPrimary)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _OutlineButton extends StatelessWidget {

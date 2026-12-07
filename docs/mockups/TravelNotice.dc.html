@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Journey reminders 1 to 3</title>
+<title>Journey notifications: 2 hours and 15 minutes</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,50 +11,94 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 390px; height: 1008px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.wall}}; color: {{c.t1}}">
-<main style="padding: 28px 14px 0; display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{notices}}" as="n" hint-placeholder-count="4">
-<h2 style="margin: 12px 4px 0; font-size: 13px; font-weight: 700; color: {{c.t2}}">{{n.label}}</h2>
-<article aria-label="Notification: {{n.title}}" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}">
-<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: {{c.t3}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 96 96" style="flex-shrink: 0"><rect width="96" height="96" rx="29" fill="#3B5BDB"></rect><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="75" cy="51" r="5.5" fill="#34D399"></circle></svg><span>Loopd · Travel · {{n.when}}</span></div>
-<div style="display: flex; align-items: center; gap: 14px">
-<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 16px; font-weight: 800">{{n.title}}</span>
-<span style="font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{n.text}}</span>
-<span style="font-size: 13px; font-weight: 700">{{n.status}}</span>
+<div style="width: 390px; height: 1060px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.wall}}; color: {{c.t1}}">
+<main style="padding: 24px 12px 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{notices}}" as="n" hint-placeholder-count="3">
+<h2 style="margin: 10px 6px 0; font-size: 13px; font-weight: 700; color: {{c.t2}}">{{n.label}}</h2>
+<article aria-label="Notification: {{n.a11y}}" style="border-radius: 26px; overflow: hidden; background: {{c.s1}}; border: 1px solid {{c.line}}">
+
+<div style="height: 40px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: {{c.t3}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 96 96" style="flex-shrink: 0"><rect width="96" height="96" rx="29" fill="#3B5BDB"></rect><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="75" cy="51" r="5.5" fill="#34D399"></circle></svg><span>Loopd · Travel · {{n.when}}</span>
+<sc-if value="{{n.pinned}}" hint-placeholder-val="{{ false }}"><svg aria-label="Stays until Done" role="img" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto"><path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v6"></path></svg></sc-if>
 </div>
-<span aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: {{c.circle}}; display: flex; align-items: center; justify-content: center">
-<sc-if value="{{n.isTrain}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{c.icon}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="14" rx="3"></rect><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"></path></svg></sc-if>
-<sc-if value="{{n.isBus}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{c.icon}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"></rect><path d="M4 11h16M8 18v3M16 18v3"></path></svg></sc-if>
+
+<div style="margin: 0 8px 8px; position: relative; overflow: hidden; border-radius: 20px; padding: 16px 16px 14px; background: {{n.bg}}; color: #FFFFFF; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18)">
+<sc-if value="{{n.isTrain}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="190" height="150" viewBox="0 0 190 150" style="position: absolute; right: -24px; top: -8px; opacity: 0.16" fill="none" stroke="#FFFFFF" stroke-linecap="round"><path d="M30 150C70 110 119 60 200 20" stroke-width="2.5"></path><path d="M70 150C105 115 150 75 210 48" stroke-width="2.5"></path><path d="M40 140l30 4M55 124l30 3M71 108l29 2M88 93l28 1M106 79l27 0M124 66l26-1M145 54l24-2M166 43l22-3" stroke-width="3"></path></svg></sc-if>
+<sc-if value="{{n.isBus}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="190" height="150" viewBox="0 0 190 150" style="position: absolute; right: -24px; top: -8px; opacity: 0.16" fill="none" stroke="#FFFFFF" stroke-linecap="round"><path d="M60 150L150 0" stroke-width="2.5"></path><path d="M150 150L190 20" stroke-width="2.5"></path><path d="M112 140l8-22M126 102l6-17M137 70l5-13M146 44l3-9M152 24l2-6" stroke-width="4"></path></svg></sc-if>
+
+<div style="position: relative; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{n.isTrain}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="14" rx="3"></rect><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"></path></svg></sc-if>
+<sc-if value="{{n.isBus}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"></rect><path d="M4 11h16M8 18v3M16 18v3"></path></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0">
+<span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: rgba(255,255,255,0.72)">{{n.kicker}}</span>
+<span aria-label="{{n.leftA11y}}" style="font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1.1">{{n.left}}</span>
 </span>
 </div>
-<div style="display: flex; gap: 4px; margin-left: -10px">
-<sc-for list="{{n.actions}}" as="a" hint-placeholder-count="2"><button style="height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: transparent; color: {{c.button}}; font-family: inherit; font-size: 14px; font-weight: 700">{{a.text}}</button></sc-for>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 800">{{n.route}}</span>
+<span style="font-size: 13px; color: rgba(255,255,255,0.78)">{{n.sub}}</span>
+</div>
+
+<sc-if value="{{n.hasCells}}" hint-placeholder-val="{{ true }}"><div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16)">
+<sc-for list="{{n.cells}}" as="k" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 11px; color: rgba(255,255,255,0.7)">{{k.k}}</span><span style="font-family: {{k.font}}; font-size: {{k.size}}; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.v}}</span></span></sc-for>
+</div></sc-if>
+
+<sc-if value="{{n.hasActions}}" hint-placeholder-val="{{ true }}"><div style="position: relative; display: grid; grid-template-columns: {{n.cols}}; gap: 8px">
+<sc-for list="{{n.actions}}" as="a" hint-placeholder-count="2"><button style="height: 44px; border-radius: 22px; border: {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font-family: inherit; font-size: 14px; font-weight: 800">{{a.text}}</button></sc-for>
+</div></sc-if>
 </div>
 </article>
 </sc-for>
-<p style="margin: 8px 4px 0; font-size: 12px; line-height: 1.5; color: {{c.t2}}">One notification for each trip, changed at each stage rather than added again. Stage 4, 15 minutes before, is the ticket on the lock screen (7). A stage whose time has passed when the ticket is added is skipped.</p>
+<p style="margin: 6px 6px 0; font-size: 12px; line-height: 1.5; color: {{c.t2}}">Two notifications for each trip. The reminder comes 2 hours before with only the route, the time and a countdown that runs by itself, even while the phone has Loopd paused. At 15 minutes the reminder is removed and the ticket takes its place, here and on the lock screen (7), until Done. Android draws the top row; the coloured card is Loopd’s.</p>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1008}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1060}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sec: 0 };
+    this.t = setInterval(() => this.setState({ sec: ((this.state && this.state.sec) || 0) + 1 }), 1e3);
+  }
   renderVals() {
     const light = this.props.theme === 'light';
     const c = light
-      ? {wall:'#E6EAF3',s1:'#FFFFFF',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',circle:'#4338CA',icon:'#FFFFFF',button:'#4338CA'}
-      : {wall:'#0D0F14',s1:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#A3A9B7',circle:'#8F98FF',icon:'#FFFFFF',button:'#8F98FF'};
-    // Made up. The same train at three stages, then a bus on its travel day
-    // once its bus SMS has come.
-    const train = (label, when, title, status) => ({ label, when, title, status, isTrain: true, isBus: false,
-      text: '12653 · MS → TPJ · 23:30 · S7 / 80', actions: [{ text: 'Show ticket' }] });
+      ? {wall:'#E6EAF3',s1:'#FFFFFF',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474'}
+      : {wall:'#0D0F14',s1:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#A3A9B7'};
+    // The same deep travel colours in both themes, like a ticket: a night
+    // train in indigo and violet, an evening bus in blue and indigo.
+    const trainBg = 'radial-gradient(130% 116% at 100% 0%, rgba(167,139,250,0.55) 0%, rgba(167,139,250,0) 55%), linear-gradient(145deg, #1E1B4B 0%, #312E81 48%, #4338CA 100%)';
+    const busBg = 'radial-gradient(130% 116% at 100% 0%, rgba(96,165,250,0.5) 0%, rgba(96,165,250,0) 55%), linear-gradient(145deg, #0F1E45 0%, #1E3A8A 50%, #3730A3 100%)';
+    const sec = (this.state && this.state.sec) || 0;
+    // The countdown as Android's own timer draws it: 1:59:42, then 14:48.
+    const clock = (start) => {
+      const s = Math.max(0, start - sec);
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      const two = (v) => String(v).padStart(2, '0');
+      return { left: h > 0 ? h + ':' + two(m) + ':' + two(r) : two(m) + ':' + two(r), leftA11y: (h > 0 ? h + ' hours ' : '') + m + ' minutes left' };
+    };
+    const solid = { bg: '#FFFFFF', fg: '#312E81', border: '0' };
+    const glass = { bg: 'rgba(255,255,255,0.14)', fg: '#FFFFFF', border: '1.5px solid rgba(255,255,255,0.4)' };
+    const mono = "'JetBrains Mono', monospace";
+    const cell = (k, v, font) => ({ k, v, font: font ? mono : 'inherit', size: font ? '13px' : '17px' });
+    // Made up: the train at 2 hours and at 15 minutes, and a bus at 2 hours
+    // after its travel-day SMS.
     const notices = [
-      train('1. 24 hours before', 'Wed 23:30', 'Train tomorrow at 23:30', 'Prepare for the journey'),
-      train('2. 12 hours before', 'Thu 11:30', 'Train tonight at 23:30', 'Check your journey details · chart prepared'),
-      train('3. 3 hours before', 'Thu 20:30', 'Train in 3 hours', 'Leave in time for MS Chennai Egmore'),
-      { label: 'A bus, 3 hours before, after its travel-day SMS', when: 'Sat 18:30', title: 'Bus in 3 hours', isTrain: false, isBus: true,
-        text: 'TNSTC 700A · Trichy → Chennai · 21:30 · seat 14', status: 'Platform 4 · bus TN 00 X 0000',
-        actions: [{ text: 'Show ticket' }, { text: 'Call conductor' }] }
+      { label: '1 · Reminder, 2 hours before', a11y: 'Train 12653 leaves in 2 hours', when: '21:30', pinned: false, isTrain: true, isBus: false, bg: trainBg,
+        kicker: 'TRAIN 12653 · LEAVES IN', ...clock(2 * 3600 - 18),
+        route: 'MS → TPJ · 23:30', sub: 'Chennai Egmore to Tiruchchirappalli',
+        hasCells: false, cells: [], hasActions: false, cols: '1fr', actions: [] },
+      { label: 'A bus, 2 hours before, after its travel-day SMS', a11y: 'Bus leaves in 2 hours', when: '19:30', pinned: false, isTrain: false, isBus: true, bg: busBg,
+        kicker: 'BUS · TNSTC 700A · LEAVES IN', ...clock(2 * 3600 - 41),
+        route: 'Trichy → Chennai · 21:30', sub: 'Central bus stand to Kilambakkam',
+        hasCells: false, cells: [], hasActions: true, cols: '1fr', actions: [{ text: 'Call conductor', ...glass }] },
+      { label: '2 · Ticket, 15 minutes before · replaces the reminder', a11y: 'Train 12653 leaves in 15 minutes', when: '23:15', pinned: true, isTrain: true, isBus: false, bg: trainBg,
+        kicker: 'TRAIN 12653 · LEAVES IN', ...clock(15 * 60 - 12),
+        route: 'MS → TPJ · 23:30', sub: 'Chennai Egmore to Tiruchchirappalli',
+        cells: [cell('Coach', 'S7'), cell('Berth', '80'), cell('PNR', '4100000001', true)],
+        hasCells: true, hasActions: true, cols: '1fr 1fr', actions: [{ text: 'Show ticket', ...solid }, { text: 'Done', ...glass }] }
     ];
     return { c, notices };
   }

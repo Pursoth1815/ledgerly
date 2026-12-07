@@ -86,7 +86,7 @@
 <section aria-label="Reminders" style="display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Reminders</h2>
 <ol style="margin: 0; padding: 6px 16px; list-style: none; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px">
-<sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="2">
 <li style="display: flex; align-items: center; gap: 14px; min-height: 62px; border-bottom: {{s.divider}}">
 <span style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: {{s.dotBg}}; color: {{s.dotFg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{s.n}}</span>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
@@ -133,13 +133,10 @@ class Component extends DCLogic {
           from: 'MS', fromSub: 'Chennai Egmore', dep: '23:30', to: 'TPJ', toSub: 'Tiruchchirappalli', codeSize: '40px',
           cells: [{ k: 'Coach', v: 'S7' }, { k: 'Berth', v: '80' }, { k: 'Class', v: 'SL' }, { k: 'Passenger', v: 'P1' }],
           pnr: '410 000 0001' };
-    const times = bus ? ['Fri 21:30', 'Sat 09:30', 'Sat 18:30', 'Sat 21:15'] : ['Wed 23:30', 'Thu 11:30', 'Thu 20:30', 'Thu 23:15'];
-    const base = { dotBg: c.travelT, dotFg: c.travel, timeColor: c.t2 };
+    const times = bus ? ['Sat 19:30', 'Sat 21:15'] : ['Thu 21:30', 'Thu 23:15'];
     const stages = [
-      { ...base, n: '1', title: 'Prepare for the journey', sub: '24 hours before departure', time: times[0] },
-      { ...base, n: '2', title: 'Check journey details', sub: '12 hours before', time: times[1] },
-      { ...base, n: '3', title: 'Prepare for boarding', sub: '3 hours before', time: times[2] },
-      { n: '4', title: 'Ticket on lock screen', sub: '15 minutes before · stays until Done', time: times[3], dotBg: c.travel, dotFg: c.onAccent, timeColor: c.travel }
+      { n: '1', title: 'Reminder with a countdown', sub: '2 hours before departure', time: times[0], dotBg: c.travelT, dotFg: c.travel, timeColor: c.t2 },
+      { n: '2', title: 'Ticket on lock screen', sub: '15 minutes before · stays until Done', time: times[1], dotBg: c.travel, dotFg: c.onAccent, timeColor: c.travel }
     ].map((s, i, all) => ({ ...s, divider: i < all.length - 1 ? '1px solid ' + c.line : '0' }));
     return { c, t, isTrain: !bus, isBus: bus, stages };
   }

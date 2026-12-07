@@ -25,7 +25,7 @@ This is the full plan. Status, above, says what is built.
 | --- | --- |
 | Today | Detected items waiting for confirmation, trips this week, tasks, money lent to friends, spending, screen time, backup nudge |
 | Money | Expenses (UPI, Credit Card or Cash), accounts and cards, lending |
-| Travel | Train and bus trips, ticket details, four reminders counted from departure, ending with the ticket on the lock screen 15 minutes before departure |
+| Travel | Train and bus trips, ticket details, a countdown reminder 2 hours before departure, then the ticket on the lock screen 15 minutes before |
 | Planner | Notes and tasks |
 | More | Document Vault, screen time, and settings |
 

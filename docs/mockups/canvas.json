@@ -1631,18 +1631,18 @@
       "y": 24522
     },
     "TravelNotice.dc.html": {
-      "h": 1008,
+      "h": 1060,
       "radius": 28,
       "w": 390,
-      "title": "T8 · Journey reminders 1 to 3",
+      "title": "T8 · Journey notifications: 2 hours and 15 minutes",
       "x": 1410,
       "y": 24522
     },
     "TravelNoticeLight.dc.html": {
-      "h": 1008,
+      "h": 1060,
       "radius": 28,
       "w": 390,
-      "title": "T8 · Journey reminders 1 to 3 (light)",
+      "title": "T8 · Journey notifications: 2 hours and 15 minutes (light)",
       "x": 5170,
       "y": 24522
     },

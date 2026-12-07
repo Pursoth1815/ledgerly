@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The road pattern in a bus card's corner (mockup T8). The layout shows
+     it faintly. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="190dp"
+    android:height="150dp"
+    android:viewportWidth="190"
+    android:viewportHeight="150">
+    <path
+        android:pathData="M60,150L150,0M150,150L190,20"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M112,140l8,-22M126,102l6,-17M137,70l5,-13M146,44l3,-9M152,24l2,-6"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

@@ -33,6 +33,9 @@ class TravelEngine {
   /// Every trip, as it changes.
   Stream<List<Trip>> watchTrips() => _dao.watchAll().map((rows) => [for (final row in rows) _trip(row)]);
 
+  /// Every trip, now.
+  Future<List<Trip>> trips() async => [for (final row in await _dao.all()) _trip(row)];
+
   /// One trip, as it changes; null once it is deleted.
   Stream<Trip?> watchTrip(String id) => _dao.watchById(id).map((row) => row == null ? null : _trip(row));
 

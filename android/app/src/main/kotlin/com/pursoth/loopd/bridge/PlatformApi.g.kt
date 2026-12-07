@@ -923,6 +923,147 @@ data class SharedFileInfo (
     return "SharedFileInfo(file=$file, failure=$failure)"
   }
 }
+
+/**
+ * One detail on the ticket notification, such as "Coach" and "S7".
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class JourneyCell (
+  val label: String,
+  val value: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): JourneyCell {
+      val label = pigeonVar_list[0] as String
+      val value = pigeonVar_list[1] as String
+      return JourneyCell(label, value)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      label,
+      value,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as JourneyCell
+    return PlatformApiPigeonUtils.deepEquals(this.label, other.label) && PlatformApiPigeonUtils.deepEquals(this.value, other.value)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.label)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.value)
+    return result
+  }
+  override fun toString(): String {
+    return "JourneyCell(label=$label, value=$value)"
+  }
+}
+
+/**
+ * A saved ticket, for its two journey notifications (proposal section 7,
+ * "The two journey notifications", mockup T8): the reminder 2 hours before
+ * departure and the ticket 15 minutes before. Dart says what they show;
+ * Kotlin works out when, in the phone's time zone.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class JourneyNotice (
+  val tripId: String,
+  /** A train, or a bus. */
+  val train: Boolean,
+  /** The day it leaves, yyyy-mm-dd, and when, in minutes after midnight. */
+  val date: String,
+  val departMinute: Long,
+  /** The departure time as tickets print it: "23:30". */
+  val departText: String,
+  /** "TRAIN 12653" or "BUS · TNSTC 700A". */
+  val kicker: String,
+  /** "MS → TPJ · 23:30". */
+  val route: String,
+  /** The line under the route, such as "Thu 10 Dec · SL". */
+  val detail: String,
+  /**
+   * Up to two details for the ticket, such as the coach and berth. The
+   * reminder shows none (owner, 7 Dec 2026).
+   */
+  val cells: List<JourneyCell>,
+  /** The PNR or the bus ticket's reference, in the ticket's third cell. */
+  val reference: JourneyCell? = null,
+  /** Changes whenever anything above changes. */
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): JourneyNotice {
+      val tripId = pigeonVar_list[0] as String
+      val train = pigeonVar_list[1] as Boolean
+      val date = pigeonVar_list[2] as String
+      val departMinute = pigeonVar_list[3] as Long
+      val departText = pigeonVar_list[4] as String
+      val kicker = pigeonVar_list[5] as String
+      val route = pigeonVar_list[6] as String
+      val detail = pigeonVar_list[7] as String
+      val cells = pigeonVar_list[8] as List<JourneyCell>
+      val reference = pigeonVar_list[9] as JourneyCell?
+      val version = pigeonVar_list[10] as String
+      return JourneyNotice(tripId, train, date, departMinute, departText, kicker, route, detail, cells, reference, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      tripId,
+      train,
+      date,
+      departMinute,
+      departText,
+      kicker,
+      route,
+      detail,
+      cells,
+      reference,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as JourneyNotice
+    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.departMinute, other.departMinute) && PlatformApiPigeonUtils.deepEquals(this.departText, other.departText) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.detail, other.detail) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.reference, other.reference) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.tripId)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.train)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.departMinute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.departText)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.kicker)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.route)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.detail)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.cells)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.reference)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "JourneyNotice(tripId=$tripId, train=$train, date=$date, departMinute=$departMinute, departText=$departText, kicker=$kicker, route=$route, detail=$detail, cells=$cells, reference=$reference, version=$version)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -1006,6 +1147,16 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
           SharedFileInfo.fromList(it)
         }
       }
+      145.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          JourneyCell.fromList(it)
+        }
+      }
+      146.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          JourneyNotice.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -1073,6 +1224,14 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       is SharedFileInfo -> {
         stream.write(144)
+        writeValue(stream, value.toList())
+      }
+      is JourneyCell -> {
+        stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is JourneyNotice -> {
+        stream.write(146)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1864,7 +2023,8 @@ interface SmsApi {
 }
 /**
  * Payment notifications (ADR 0008, proposal section 5). Only the personal
- * build has them, because only it reads SMS.
+ * build has them, because only it reads SMS. Android's question to allow
+ * notifications is asked here for the journey reminders too, in both builds.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
@@ -2236,6 +2396,142 @@ interface ContactApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
+ * the alarms, draws the notifications and puts them back after a restart,
+ * without Dart.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface JourneyApi {
+  /**
+   * Every saved ticket, in place of what was sent before. A ticket that is
+   * left out was deleted: its notifications and alarms are removed.
+   */
+  fun sync(journeys: List<JourneyNotice>)
+  /**
+   * Whether Android lets Loopd ring at an exact minute. Without it, both
+   * notifications come 10 minutes earlier.
+   */
+  fun exactAlarms(): Boolean
+  /** Whether Allow alarms (T7) was asked on this phone. It is asked once. */
+  fun alarmsAsked(): Boolean
+  fun markAlarmsAsked()
+  /** Opens Android's "Alarms & reminders" page for Loopd. */
+  fun openAlarmSettings()
+  /**
+   * What a journey notification opened Loopd for: `trip:<id>` for a tap,
+   * `show:<id>` for Show ticket. Null when none did, and once it is read.
+   */
+  fun takeOpened(): String?
+
+  companion object {
+    /** The codec used by JourneyApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `JourneyApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: JourneyApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.sync$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val journeysArg = args[0] as List<JourneyNotice>
+            val wrapped: List<Any?> = try {
+              api.sync(journeysArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.exactAlarms$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.exactAlarms())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.alarmsAsked$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.alarmsAsked())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.markAlarmsAsked$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.markAlarmsAsked()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.openAlarmSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openAlarmSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.takeOpened$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeOpened())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

@@ -4,10 +4,6 @@
          needs "Allow restricted settings" once before Android grants these. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
-    <!-- Payment notifications (ADR 0008). Asked once, after SMS detection is
-         turned on. Reminders (Phase 5) will move this to the main manifest. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-
     <application>
         <!-- The fast path: a new SMS starts a scan. Each time Loopd runs it
              also reads the inbox, because HiOS can freeze Loopd so this never

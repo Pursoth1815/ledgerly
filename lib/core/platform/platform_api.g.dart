@@ -798,6 +798,157 @@ class SharedFileInfo {
   }
 }
 
+/// One detail on the ticket notification, such as "Coach" and "S7".
+class JourneyCell {
+  JourneyCell({required this.label, required this.value});
+
+  String label;
+
+  String value;
+
+  List<Object?> _toList() {
+    return <Object?>[label, value];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static JourneyCell decode(Object result) {
+    result as List<Object?>;
+    return JourneyCell(label: result[0]! as String, value: result[1]! as String);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! JourneyCell || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(label, other.label) && _deepEquals(value, other.value);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'JourneyCell(label: $label, value: $value)';
+  }
+}
+
+/// A saved ticket, for its two journey notifications (proposal section 7,
+/// "The two journey notifications", mockup T8): the reminder 2 hours before
+/// departure and the ticket 15 minutes before. Dart says what they show;
+/// Kotlin works out when, in the phone's time zone.
+class JourneyNotice {
+  JourneyNotice({
+    required this.tripId,
+    required this.train,
+    required this.date,
+    required this.departMinute,
+    required this.departText,
+    required this.kicker,
+    required this.route,
+    required this.detail,
+    required this.cells,
+    this.reference,
+    required this.version,
+  });
+
+  String tripId;
+
+  /// A train, or a bus.
+  bool train;
+
+  /// The day it leaves, yyyy-mm-dd, and when, in minutes after midnight.
+  String date;
+
+  int departMinute;
+
+  /// The departure time as tickets print it: "23:30".
+  String departText;
+
+  /// "TRAIN 12653" or "BUS · TNSTC 700A".
+  String kicker;
+
+  /// "MS → TPJ · 23:30".
+  String route;
+
+  /// The line under the route, such as "Thu 10 Dec · SL".
+  String detail;
+
+  /// Up to two details for the ticket, such as the coach and berth. The
+  /// reminder shows none (owner, 7 Dec 2026).
+  List<JourneyCell> cells;
+
+  /// The PNR or the bus ticket's reference, in the ticket's third cell.
+  JourneyCell? reference;
+
+  /// Changes whenever anything above changes.
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[tripId, train, date, departMinute, departText, kicker, route, detail, cells, reference, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static JourneyNotice decode(Object result) {
+    result as List<Object?>;
+    return JourneyNotice(
+      tripId: result[0]! as String,
+      train: result[1]! as bool,
+      date: result[2]! as String,
+      departMinute: result[3]! as int,
+      departText: result[4]! as String,
+      kicker: result[5]! as String,
+      route: result[6]! as String,
+      detail: result[7]! as String,
+      cells: (result[8]! as List<Object?>).cast<JourneyCell>(),
+      reference: result[9] as JourneyCell?,
+      version: result[10]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! JourneyNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(tripId, other.tripId) &&
+        _deepEquals(train, other.train) &&
+        _deepEquals(date, other.date) &&
+        _deepEquals(departMinute, other.departMinute) &&
+        _deepEquals(departText, other.departText) &&
+        _deepEquals(kicker, other.kicker) &&
+        _deepEquals(route, other.route) &&
+        _deepEquals(detail, other.detail) &&
+        _deepEquals(cells, other.cells) &&
+        _deepEquals(reference, other.reference) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'JourneyNotice(tripId: $tripId, train: $train, date: $date, departMinute: $departMinute, departText: $departText, kicker: $kicker, route: $route, detail: $detail, cells: $cells, reference: $reference, version: $version)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -853,6 +1004,12 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is SharedFileInfo) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
+    } else if (value is JourneyCell) {
+      buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is JourneyNotice) {
+      buffer.putUint8(146);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -898,6 +1055,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return StoredFileInfo.decode(readValue(buffer)!);
       case 144:
         return SharedFileInfo.decode(readValue(buffer)!);
+      case 145:
+        return JourneyCell.decode(readValue(buffer)!);
+      case 146:
+        return JourneyNotice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1524,7 +1685,8 @@ class SmsApi {
 }
 
 /// Payment notifications (ADR 0008, proposal section 5). Only the personal
-/// build has them, because only it reads SMS.
+/// build has them, because only it reads SMS. Android's question to allow
+/// notifications is asked here for the journey reminders too, in both builds.
 class NoticeApi {
   /// Constructor for [NoticeApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -1813,6 +1975,119 @@ class ContactApi {
   /// The name picked; null when none was, or the phone has no contacts app.
   Future<String?> pickName() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ContactApi.pickName$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+}
+
+/// The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
+/// the alarms, draws the notifications and puts them back after a restart,
+/// without Dart.
+class JourneyApi {
+  /// Constructor for [JourneyApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  JourneyApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Every saved ticket, in place of what was sent before. A ticket that is
+  /// left out was deleted: its notifications and alarms are removed.
+  Future<void> sync(List<JourneyNotice> journeys) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.sync$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[journeys]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Whether Android lets Loopd ring at an exact minute. Without it, both
+  /// notifications come 10 minutes earlier.
+  Future<bool> exactAlarms() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.exactAlarms$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Whether Allow alarms (T7) was asked on this phone. It is asked once.
+  Future<bool> alarmsAsked() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.alarmsAsked$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  Future<void> markAlarmsAsked() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.markAlarmsAsked$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens Android's "Alarms & reminders" page for Loopd.
+  Future<void> openAlarmSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.loopd.JourneyApi.openAlarmSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
+  /// `show:<id>` for Show ticket. Null when none did, and once it is read.
+  Future<String?> takeOpened() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.takeOpened$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

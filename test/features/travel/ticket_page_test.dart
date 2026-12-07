@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
+import 'package:loopd/core/platform/journey_platform.dart';
 import 'package:loopd/core/platform/screen_brightness.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/routing/route_paths.dart';
@@ -16,6 +17,7 @@ import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/travel/travel.dart';
 
+import '../../support/fake_journey_platform.dart';
 import '../../support/fake_ticket_files.dart';
 
 /// Records the brightness asked for, instead of the phone's window.
@@ -53,7 +55,12 @@ void main() {
   );
 
   /// Opens the Travel tab with [kind]'s ticket saved, then its page.
-  Future<(TravelEngine, String)> pumpTicket(WidgetTester tester, TripKind kind, {TicketFile? file}) async {
+  Future<(TravelEngine, String)> pumpTicket(
+    WidgetTester tester,
+    TripKind kind, {
+    TicketFile? file,
+    FakeJourneyPlatform? journeys,
+  }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final travel = TravelEngine(database, clock: () => now);
@@ -90,6 +97,7 @@ void main() {
           travelEngineProvider.overrideWithValue(travel),
           screenBrightnessProvider.overrideWithValue(brightness),
           ticketFilesProvider.overrideWithValue(files),
+          journeyPlatformProvider.overrideWithValue(journeys ?? FakeJourneyPlatform()),
         ],
         child: MaterialApp.router(theme: loopdTheme(Brightness.dark), routerConfig: router),
       ),
@@ -128,6 +136,32 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect((await saved(tester, travel, id)).arriveMinute, 23 * 60 + 30);
+  });
+
+  testWidgets('the Reminders list shows the two journey notifications', (tester) async {
+    await pumpTicket(tester, TripKind.train);
+    await tester.scrollUntilVisible(find.text('Ticket on lock screen'), 200);
+    expect(find.text('Reminder with a countdown'), findsOneWidget);
+    expect(find.text('2 hours before departure'), findsOneWidget);
+    expect(find.text('Thu 21:30'), findsOneWidget);
+    expect(find.text('15 minutes before · stays until Done'), findsOneWidget);
+    expect(find.text('Thu 23:15'), findsOneWidget);
+  });
+
+  testWidgets('without exact alarms the Reminders list says both come 10 minutes earlier', (tester) async {
+    await pumpTicket(tester, TripKind.bus, journeys: FakeJourneyPlatform(exact: false));
+    await tester.scrollUntilVisible(find.text('Ticket on lock screen'), 200);
+    expect(find.text('2 hours 10 minutes before departure'), findsOneWidget);
+    expect(find.text('Thu 21:20'), findsOneWidget);
+    expect(find.text('25 minutes before · stays until Done'), findsOneWidget);
+    expect(find.text('Thu 23:05'), findsOneWidget);
+  });
+
+  testWidgets('with no journey notifications on this phone there is no Reminders list', (tester) async {
+    await pumpTicket(tester, TripKind.train, journeys: FakeJourneyPlatform()..isAvailable = false);
+    await tester.drag(find.byType(ListView), const Offset(0, -1600));
+    await tester.pumpAndSettle();
+    expect(find.text('Reminders'), findsNothing);
   });
 
   testWidgets('a bus ticket shows its operator, route and seat', (tester) async {

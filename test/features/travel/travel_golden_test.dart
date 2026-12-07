@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/platform/journey_platform.dart';
 import 'package:loopd/core/platform/screen_brightness.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
@@ -17,11 +18,12 @@ import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/travel/travel.dart';
 
+import '../../support/fake_journey_platform.dart';
 import '../../support/fake_ticket_files.dart';
 import '../../support/golden_fonts.dart';
 import 'ticket_page_test.dart' show FakeScreenBrightness;
 
-/// Visual tests for Travel (mockups 6, 6b, 6c and T1 to T6), in both themes (Mac only),
+/// Visual tests for Travel (mockups 6, 6b, 6c and T1 to T7), in both themes (Mac only),
 /// and on a small phone with large text. Everything is made up, as in the
 /// mockups.
 void main() {
@@ -156,6 +158,7 @@ void main() {
           travelEngineProvider.overrideWithValue(travel),
           screenBrightnessProvider.overrideWithValue(FakeScreenBrightness()),
           ticketFilesProvider.overrideWithValue(files),
+          journeyPlatformProvider.overrideWithValue(FakeJourneyPlatform()),
         ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: home()),
       ),
@@ -223,6 +226,23 @@ void main() {
       await tester.runAsync(() => travel.setArrival(trainId, 5 * 60 + 10));
       await tester.pumpAndSettle();
       await matches('ticket_train_arrival');
+    });
+
+    testWidgets('6b, the two reminders of a train ticket, $name', (tester) async {
+      await pump(tester, train, brightness: brightness);
+      await tester.scrollUntilVisible(
+        find.text('The final notice stays on the lock screen until you press Done.'),
+        200,
+      );
+      await tester.pumpAndSettle();
+      await matches('ticket_train_reminders');
+    });
+
+    testWidgets('T7, Allow alarms, $name', (tester) async {
+      await pump(tester, train, brightness: brightness);
+      showAllowAlarmsSheet(page(tester)).ignore();
+      await tester.pumpAndSettle();
+      await matches('alarm_sheet');
     });
 
     testWidgets('6c, a bus ticket, $name', (tester) async {

@@ -43,4 +43,4 @@ final class SmsScannerProvider extends $FunctionalProvider<SmsScanner, SmsScanne
   }
 }
 
-String _$smsScannerHash() => r'831eb43c818408199f01fe1e332ab67bcbeeea7b';
+String _$smsScannerHash() => r'b4e2df38fab7be8266bb0a9ee6865aef98c7d4c9';

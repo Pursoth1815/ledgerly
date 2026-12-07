@@ -17,6 +17,7 @@ import 'capture_dao.dart';
 import 'capture_types.dart';
 import 'pairing.dart';
 import 'repayment_matches.dart';
+import 'ticket_inbox.dart' show ticketDraftOf;
 
 part 'capture_inbox_engine.g.dart';
 
@@ -501,8 +502,8 @@ class CaptureInboxEngine {
 
   // --- The Review Inbox ---------------------------------------------------
 
-  /// What waits for the owner, as it changes: single items, and the pairs
-  /// shown as one card each.
+  /// What waits for the owner, as it changes: single items, the pairs
+  /// shown as one card each, and ticket SMS.
   Stream<InboxView> watchView() => _dao.watchInboxChanges().asyncMap((_) => view());
 
   /// The same, read once. A second message about one card bill is left out:
@@ -510,7 +511,7 @@ class CaptureInboxEngine {
   Future<InboxView> view() async {
     final waiting = await pending();
     final copies = await _billCopies(waiting);
-    return pairUp(
+    final view = pairUp(
       [
         for (final item in waiting)
           if (!copies.containsKey(item.id)) item,
@@ -518,6 +519,12 @@ class CaptureInboxEngine {
       ownName: await ProfileNameStore(_db).load(),
       dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
       split: await _dao.allSplitPairs(),
+    );
+    return InboxView(
+      items: view.items,
+      pairs: view.pairs,
+      lent: view.lent,
+      tickets: [for (final row in await _dao.pendingTickets()) ticketDraftOf(row)],
     );
   }
 

@@ -13,10 +13,12 @@ import '../ledger/banks.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../settings/sms_capture_setting.dart';
+import '../travel/travel_engine.dart';
 import 'account_example.dart';
 import 'capture_inbox_engine.dart';
 import 'capture_types.dart';
 import 'payment_notifier.dart';
+import 'ticket_inbox.dart';
 
 part 'sms_scanner.g.dart';
 
@@ -35,12 +37,15 @@ class SmsImport {
 /// message newer than the last one read, because HiOS can freeze Loopd so
 /// the receiver never fires. A message deleted before it is read is lost.
 class SmsScanner {
-  SmsScanner(this._api, this._inbox, this._settings, {DateTime Function()? clock, Random? random})
+  SmsScanner(this._api, this._inbox, this._settings, {this._tickets, DateTime Function()? clock, Random? random})
     : _clock = clock ?? DateTime.now,
       _random = random ?? Random.secure();
 
   final SmsApi _api;
   final CaptureInboxEngine _inbox;
+
+  /// Where ticket SMS go (Travel part 4); without it they are skipped.
+  final TicketInbox? _tickets;
   final SmsCaptureSettingStore _settings;
   final DateTime Function() _clock;
   final Random _random;
@@ -140,14 +145,21 @@ class SmsScanner {
     while (true) {
       final page = await _api.readInbox(checkpoint!.receivedAt, checkpoint.rowId, pageSize);
       if (page.isEmpty) break;
-      report += await _inbox.ingest([
+      final messages = [
         for (final sms in page)
           IncomingSms(
             address: sms.address,
             body: sms.body,
             receivedAt: DateTime.fromMillisecondsSinceEpoch(sms.receivedAt),
           ),
-      ], batch: batch);
+      ];
+      report += await _inbox.ingest(messages, batch: batch);
+      // A ticket that cannot be read never holds up the payments.
+      try {
+        await _tickets?.ingest(messages);
+      } on Object catch (error) {
+        _log.warning('tickets_failed type=${error.runtimeType}');
+      }
       final last = page.last;
       checkpoint = SmsCheckpoint(last.receivedAt, last.id);
       await _settings.saveCheckpoint(checkpoint);
@@ -195,11 +207,20 @@ class SmsScanJob implements BackgroundJob {
 /// one).
 SmsScanJob smsScanJob(AppDatabase database, PaymentNotifier notifier, {required bool Function() isOnScreen}) =>
     SmsScanJob(
-      SmsScanner(SmsApi(), CaptureInboxEngine(database, LedgerEngine(database)), SmsCaptureSettingStore(database)),
+      SmsScanner(
+        SmsApi(),
+        CaptureInboxEngine(database, LedgerEngine(database)),
+        SmsCaptureSettingStore(database),
+        tickets: TicketInbox(database, TravelEngine(database)),
+      ),
       notifier,
       isOnScreen: isOnScreen,
     );
 
 @Riverpod(keepAlive: true)
-SmsScanner smsScanner(Ref ref) =>
-    SmsScanner(SmsApi(), ref.watch(captureInboxEngineProvider), SmsCaptureSettingStore(ref.watch(appDatabaseProvider)));
+SmsScanner smsScanner(Ref ref) => SmsScanner(
+  SmsApi(),
+  ref.watch(captureInboxEngineProvider),
+  SmsCaptureSettingStore(ref.watch(appDatabaseProvider)),
+  tickets: ref.watch(ticketInboxProvider),
+);

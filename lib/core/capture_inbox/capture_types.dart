@@ -2,6 +2,7 @@ import 'package:sms_parser/sms_parser.dart' show SmsPatternPart;
 
 import '../ledger/ledger_types.dart';
 import 'own_name.dart';
+import 'ticket_types.dart';
 
 /// What a detected item is about (proposal section 5).
 enum InboxKind {
@@ -247,7 +248,7 @@ class InboxPair {
 /// one card each, and what the owner said they lent. A message is in one of
 /// them only.
 class InboxView {
-  const InboxView({this.items = const [], this.pairs = const [], this.lent = const []});
+  const InboxView({this.items = const [], this.pairs = const [], this.lent = const [], this.tickets = const []});
 
   /// Newest first.
   final List<InboxItem> items;
@@ -258,8 +259,11 @@ class InboxView {
   /// never on Today.
   final List<InboxItem> lent;
 
+  /// Ticket SMS, newest first: the Tickets section (mockup T4).
+  final List<TicketDraft> tickets;
+
   /// How many cards wait for an answer.
-  int get count => items.length + pairs.length;
+  int get count => items.length + pairs.length + tickets.length;
 
   bool get isEmpty => count == 0;
 }

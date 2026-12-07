@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/ticket_inbox.dart';
+import '../../../core/capture_inbox/ticket_types.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/platform/ticket_files.dart';
 import '../../../core/travel/travel_engine.dart';
@@ -56,14 +58,39 @@ Future<void> showTripSheet(
   }
 }
 
+/// Opens a ticket SMS as "Check this ticket" (mockup T5): the trip sheet
+/// filled in from the SMS, and from the saved ticket with the same PNR, which
+/// it changes instead of adding a second one. Nothing is saved until Save
+/// ticket.
+Future<void> showTicketReview(
+  BuildContext context,
+  TicketDraft draft, {
+  DateTime Function() clock = DateTime.now,
+}) async {
+  final saved = await ProviderScope.containerOf(context, listen: false).read(ticketInboxProvider).savedFor(draft);
+  if (!context.mounted) return;
+  final done = await showLoopdSheet<_TripDone>(
+    context: context,
+    tall: true,
+    builder: (_) => TripSheet(trip: saved, review: draft, clock: clock),
+  );
+  if (done == null || !context.mounted) return;
+  showLoopdToast(context, done.message);
+}
+
 /// One form for a ticket and a planned trip, train or bus. Only from, to,
 /// the date and, for a ticket, the time are needed; the rest is optional.
 /// Nothing is saved until Save.
 class TripSheet extends ConsumerStatefulWidget {
-  const TripSheet({this.trip, this.addTicket = false, this.file, this.clock = DateTime.now, super.key});
+  const TripSheet({this.trip, this.addTicket = false, this.file, this.review, this.clock = DateTime.now, super.key});
 
   final Trip? trip;
   final bool addTicket;
+
+  /// A ticket SMS to check (mockup T5): the sheet is filled in from it, and
+  /// Save ticket takes it out of the Review Inbox. [trip] is then the saved
+  /// ticket with its PNR, or null.
+  final TicketDraft? review;
 
   /// A file shared into Loopd, already kept encrypted, for a new ticket.
   final TicketFile? file;
@@ -138,8 +165,15 @@ class _TripSheetState extends ConsumerState<TripSheet> {
 
   Trip? get _trip => widget.trip;
 
+  /// Checking a ticket SMS (mockup T5).
+  bool get _reviewing => widget.review != null;
+
   /// Changing an existing ticket or planned trip, not adding its ticket.
-  bool get _editing => _trip != null && !widget.addTicket;
+  bool get _editing => _trip != null && !widget.addTicket && !_reviewing;
+
+  /// Whether the travel date came from the SMS or the saved ticket; when it
+  /// did not, it is orange until it is picked.
+  bool _dateKnown = true;
 
   DateTime get _today {
     final now = widget.clock();
@@ -185,6 +219,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         _file = trip.file;
       }
     }
+    if (widget.review case final draft?) _fill(trip, draft);
     for (final field in _fields) {
       field.addListener(() => setState(() => _error = null));
     }
@@ -196,6 +231,41 @@ class _TripSheetState extends ConsumerState<TripSheet> {
       field.dispose();
     }
     super.dispose();
+  }
+
+  /// Fills the sheet from a ticket SMS, over the saved ticket with its PNR:
+  /// what the SMS says replaces what is saved (mockup T5).
+  void _fill(Trip? saved, TicketDraft draft) {
+    void put(TextEditingController field, String? value) {
+      if (value != null) field.text = value;
+    }
+
+    if (saved != null) {
+      _kind = saved.kind;
+      _departMinute = saved.departMinute;
+      _arriveMinute = saved.arriveMinute;
+      put(_number, saved.number);
+      put(_operator, saved.operator);
+      put(_class, saved.travelClass);
+      put(_coach, saved.coach);
+      put(_seat, saved.seat);
+      put(_berth, saved.berth);
+      _file = saved.file;
+    } else {
+      _kind = draft.kind;
+    }
+    _planned = false;
+    put(_from, draft.from);
+    put(_to, draft.to);
+    put(_number, draft.number);
+    put(_operator, draft.operator);
+    put(_class, draft.travelClass);
+    put(_coach, draft.coach);
+    put(_berth, draft.berth);
+    _reference.text = draft.reference;
+    _departMinute = draft.departMinute ?? _departMinute;
+    _date = draft.date ?? saved?.date ?? _date;
+    _dateKnown = draft.date != null || saved != null;
   }
 
   /// A new kind or booking offers its own reminder time again.
@@ -224,6 +294,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     if (date == null || !mounted) return;
     setState(() {
       _date = date;
+      _dateKnown = true;
       // A book-by day after the new travel day is offered again.
       if (_bookBy?.isAfter(date) ?? false) _bookBy = null;
       _error = null;
@@ -332,7 +403,9 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     final trip = _trip;
     setState(() => _saving = true);
     try {
-      if (trip == null) {
+      if (widget.review case final draft?) {
+        await ref.read(ticketInboxProvider).save(draft.id, _input, tripId: trip?.id);
+      } else if (trip == null) {
         await travel.add(_input);
       } else {
         await travel.edit(trip.id, _input);
@@ -343,6 +416,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
       final route = '${place(_from)} → ${place(_to)}';
       Navigator.of(context).pop(
         _TripDone(switch ((trip != null, _planned)) {
+          (true, _) when _reviewing => 'Saved changes to $route',
           (_, _) when widget.addTicket => 'Added the ticket for $route',
           (true, _) => 'Saved changes',
           (false, true) => 'Planned $route',
@@ -374,7 +448,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         TravelFailure.missingPlace => 'Add where the trip starts and ends.',
         TravelFailure.missingTime => 'Add the departure time.',
         TravelFailure.bookByAfterTravel => 'Book by must be on or before the travel day.',
-        TravelFailure.notFound => 'This trip was deleted.',
+        TravelFailure.notFound => _reviewing ? 'This ticket was already dealt with.' : 'This trip was deleted.',
       };
     });
   }
@@ -389,10 +463,12 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         _from.text.trim().isNotEmpty &&
         _to.text.trim().isNotEmpty &&
         (_planned || _departMinute != null) &&
+        _dateKnown &&
         !bookByLate &&
         !_saving;
     final message = bookByLate ? 'Book by must be on or before the travel day.' : _error;
     final title = switch ((_editing, _planned)) {
+      _ when _reviewing => 'Check this ticket',
       _ when widget.addTicket => 'Add the ticket',
       (true, true) => 'Edit planned trip',
       (true, false) => 'Edit ticket',
@@ -409,6 +485,14 @@ class _TripSheetState extends ConsumerState<TripSheet> {
           header: true,
           child: Text(title, style: LoopdType.title.copyWith(color: c.textPrimary)),
         ),
+        if (widget.review case final draft?) ...[
+          const SizedBox(height: LoopdSpace.xs),
+          Text(
+            'From an SMS · ${shortTripDay(draft.receivedAt, now)}, ${reminderText(draft.receivedAt.hour * 60 + draft.receivedAt.minute)}'
+            ' · nothing is saved until you confirm',
+            style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
         const SizedBox(height: LoopdSpace.lg),
         Expanded(
           child: SingleChildScrollView(
@@ -417,7 +501,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
               children: [
                 // A saved trip keeps its kind: no Train / Bus switch when
                 // editing it or adding its ticket (owner, 6 Dec 2026).
-                if (trip == null) ...[
+                if (trip == null && !_reviewing) ...[
                   LoopdSegmented<TripKind>(
                     segments: [
                       LoopdSegment(value: TripKind.train, label: 'Train', color: c.travel),
@@ -446,6 +530,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                         controller: _from,
                         fieldKey: TripSheet.fromKey,
                         codes: train,
+                        ask: _reviewing,
                       ),
                     ),
                     const SizedBox(width: LoopdSpace.sm),
@@ -467,6 +552,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                         controller: _to,
                         fieldKey: TripSheet.toKey,
                         codes: train,
+                        ask: _reviewing,
                       ),
                     ),
                   ],
@@ -493,18 +579,22 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                     _PickRow(
                       key: TripSheet.dateKey,
                       label: _planned ? 'Travel date' : 'Date',
-                      value: tripDay(_date, now),
+                      sub: _dateKnown ? null : _notSaid,
+                      value: _dateKnown ? tripDay(_date, now) : 'Add',
+                      ask: !_dateKnown,
                       onTap: _pickDate,
                     ),
                     if (!_planned)
                       _PickRow(
                         key: TripSheet.timeKey,
                         label: 'Departure time',
+                        sub: _reviewing && _departMinute == null ? _notSaid : null,
                         value: switch (_departMinute) {
                           final minute? => departText(minute),
                           null => 'Add',
                         },
                         muted: _departMinute == null,
+                        ask: _reviewing && _departMinute == null,
                         onTap: _pickTime,
                       ),
                     if (!_planned)
@@ -580,7 +670,9 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         Semantics(
           container: true,
           child: LoopdButton(
-            label: _editing
+            label: _reviewing
+                ? 'Save ticket'
+                : _editing
                 ? 'Save changes'
                 : _planned
                 ? 'Save planned trip'
@@ -711,7 +803,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
               child: Text('Details', style: LoopdType.small.copyWith(color: c.textMuted)),
             ),
           ),
-          Text('Optional', style: small),
+          Text(_reviewing ? 'Filled in from the SMS' : 'Optional', style: small),
         ],
       ),
       const SizedBox(height: LoopdSpace.sm),
@@ -738,6 +830,7 @@ class _PlaceField extends StatelessWidget {
     required this.controller,
     required this.fieldKey,
     required this.codes,
+    this.ask = false,
   });
 
   final String label;
@@ -748,17 +841,33 @@ class _PlaceField extends StatelessWidget {
   /// Station codes, typed in capitals.
   final bool codes;
 
+  /// Orange while it is empty: the SMS did not say (mockup T5).
+  final bool ask;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    return ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final missing = ask && value.text.trim().isEmpty;
+        return _field(c, missing);
+      },
+    );
+  }
+
+  Widget _field(LoopdColors c, bool missing) {
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+        decoration: BoxDecoration(
+          color: missing ? c.reviewTint : c.surfaceRaised,
+          borderRadius: BorderRadius.circular(LoopdRadius.inner),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: LoopdType.caption.copyWith(color: c.textMuted)),
+            Text(label, style: LoopdType.caption.copyWith(color: missing ? c.review : c.textMuted)),
             TextField(
               key: fieldKey,
               controller: controller,
@@ -863,6 +972,7 @@ class _PickRow extends StatelessWidget {
     required this.onTap,
     this.sub,
     this.muted = false,
+    this.ask = false,
     super.key,
   });
 
@@ -874,10 +984,14 @@ class _PickRow extends StatelessWidget {
   /// Shows [value] as a prompt, such as "Add".
   final bool muted;
 
+  /// Orange: a ticket SMS did not say this (mockup T5).
+  final bool ask;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final row = ConstrainedBox(
+    final row = Container(
+      color: ask ? c.reviewTint : null,
       constraints: const BoxConstraints(minHeight: LoopdSize.button),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.sm),
@@ -890,19 +1004,31 @@ class _PickRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: LoopdType.label.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                    style: LoopdType.label.copyWith(
+                      color: ask ? c.textPrimary : c.textSecondary,
+                      fontWeight: ask ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                   if (sub case final sub?)
                     Text(
                       sub,
-                      style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                      style: LoopdType.caption.copyWith(
+                        color: ask ? c.review : c.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                 ],
               ),
             ),
             Text(
               onTap == null ? value : '$value ›',
-              style: LoopdType.bodyStrong.copyWith(color: muted ? c.travel : c.textPrimary),
+              style: LoopdType.bodyStrong.copyWith(
+                color: ask
+                    ? c.review
+                    : muted
+                    ? c.travel
+                    : c.textPrimary,
+              ),
             ),
           ],
         ),
@@ -916,3 +1042,6 @@ class _PickRow extends StatelessWidget {
     );
   }
 }
+
+/// What a ticket SMS did not say (mockup T5).
+const _notSaid = 'The SMS doesn’t say';

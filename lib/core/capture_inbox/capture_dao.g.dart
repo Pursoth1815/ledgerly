@@ -9,6 +9,7 @@ mixin _$CaptureDaoMixin on DatabaseAccessor<AppDatabase> {
   $MerchantMemoryTable get merchantMemory => attachedDatabase.merchantMemory;
   $SplitPairsTable get splitPairs => attachedDatabase.splitPairs;
   $IgnoredPatternsTable get ignoredPatterns => attachedDatabase.ignoredPatterns;
+  $TicketDraftsTable get ticketDrafts => attachedDatabase.ticketDrafts;
   CaptureDaoManager get managers => CaptureDaoManager(this);
 }
 
@@ -24,4 +25,6 @@ class CaptureDaoManager {
   $$SplitPairsTableTableManager get splitPairs => $$SplitPairsTableTableManager(_db.attachedDatabase, _db.splitPairs);
   $$IgnoredPatternsTableTableManager get ignoredPatterns =>
       $$IgnoredPatternsTableTableManager(_db.attachedDatabase, _db.ignoredPatterns);
+  $$TicketDraftsTableTableManager get ticketDrafts =>
+      $$TicketDraftsTableTableManager(_db.attachedDatabase, _db.ticketDrafts);
 }

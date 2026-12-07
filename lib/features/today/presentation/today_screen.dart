@@ -42,7 +42,7 @@ class TodayScreen extends ConsumerStatefulWidget {
   final Widget? review;
 
   /// Lent to friends (Phase 4). It belongs to Lending, so `app/` passes it
-  /// in; Today shows it while anyone owes money.
+  /// in; Today shows it last, while anyone owes money.
   final Widget? lending;
 
   /// The current time; replaced in tests.
@@ -159,11 +159,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             const SizedBox(height: LoopdSpace.sm),
             WeekStrip(today: now),
             const SizedBox(height: LoopdSpace.xl),
-            // In the order of proposal section 3.
+            // In the order of proposal section 3: Lent to friends is last
+            // (owner, 7 Dec 2026).
             if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
-            if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
-            if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
+            if (backupDue) ...[
+              BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
+              const SizedBox(height: LoopdSpace.lg),
+            ],
+            if (owed) lending,
             if (ready && !reviewing && !owed && !spending && !backupDue) const _AllClear(),
           ],
         ),

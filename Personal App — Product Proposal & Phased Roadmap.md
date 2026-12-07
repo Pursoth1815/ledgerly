@@ -142,10 +142,10 @@ Today is the home screen and shows only what needs your attention, in this order
 | Waiting for confirmation | The newest detected item in full, with the others stacked behind it. The badge reads "N New", or "New" for one. Tapping the stack opens the Review Inbox | Review Inbox |
 | Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
 | Tasks | Due today and overdue, ticked in place with a small circle that fills green | Tasks |
-| Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
 | Screen time | Today's total and the top three apps with their icons | Digital Wellbeing, Android only |
 | Backup | A nudge when the last backup is more than seven days old | Backup |
+| Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending. Last on Today (owner, 7 December 2026) |
 
 The header's large title is "Hi", a waving hand in the title's colour, and your name. Below it are a smaller "Today", the month, and this week from Monday to Sunday, with today in the logo's blue. No day can be tapped (owner, 30 November 2026). Two buttons are on the title line: an hourglass that opens Digital Wellbeing, and a sun or moon that switches between dark and light.
 

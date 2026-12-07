@@ -245,9 +245,27 @@ void main() {
       await matches('alarm_sheet');
     });
 
-    testWidgets('6c, a bus ticket, $name', (tester) async {
+    testWidgets('6c, a bus ticket, before and after its travel-day SMS, $name', (tester) async {
       await pump(tester, bus, brightness: brightness);
       await matches('ticket_bus');
+      // Made up: the bus number, platform and conductor's phone.
+      await tester.runAsync(
+        () => travel.addExtras(
+          busId,
+          const TicketExtras(vehicle: 'TN00N0000', conductorPhone: '9000000001', platform: '4'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await matches('ticket_bus_sms');
+    });
+
+    testWidgets('6b, a train ticket after its chart SMS, $name', (tester) async {
+      await pump(tester, train, brightness: brightness);
+      await tester.runAsync(
+        () => travel.addExtras(trainId, const TicketExtras(chartPrepared: true, boardingFrom: 'MSB')),
+      );
+      await tester.pumpAndSettle();
+      await matches('ticket_train_sms');
     });
 
     testWidgets('T1, a ticket with its PDF attached, $name', (tester) async {
@@ -282,6 +300,18 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/travel_small.png'));
     await showSheet(tester, trip: await tester.runAsync<Trip?>(() => travel.trip(plannedId)));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/trip_sheet_planned_small.png'));
+  });
+
+  testWidgets('6c after its travel-day SMS on a small phone with large text', (tester) async {
+    await pump(tester, bus, small: true);
+    await tester.runAsync(
+      () => travel.addExtras(
+        busId,
+        const TicketExtras(vehicle: 'TN00N0000', conductorPhone: '9000000001', platform: '4'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ticket_bus_sms_small.png'));
   });
 
   testWidgets('6b and T6 on a small phone with large text', (tester) async {

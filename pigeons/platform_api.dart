@@ -524,6 +524,7 @@ class JourneyNotice {
     required this.detail,
     required this.cells,
     this.reference,
+    this.conductor,
     required this.version,
   });
 
@@ -555,6 +556,55 @@ class JourneyNotice {
   /// The PNR or the bus ticket's reference, in the ticket's third cell.
   JourneyCell? reference;
 
+  /// A bus conductor's phone, digits only, from the travel-day SMS: the
+  /// reminder then has Call conductor (mockup T8).
+  String? conductor;
+
+  /// Changes whenever anything above changes.
+  String version;
+}
+
+/// A planned trip's Book by reminder (mockup T9): one notification on its
+/// Book by day, at the time booking opens or the time picked with Remind me
+/// at. Dart says what it shows; Kotlin works out when.
+class BookByNotice {
+  BookByNotice({
+    required this.tripId,
+    required this.train,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.kicker,
+    required this.headline,
+    required this.route,
+    required this.cells,
+    required this.version,
+  });
+
+  String tripId;
+
+  /// A train, or a bus.
+  bool train;
+
+  /// The Book by day, yyyy-mm-dd, and the time, in minutes after midnight.
+  String date;
+  int minute;
+
+  /// What TalkBack and a watch read: "Book your train to MDU today".
+  String title;
+
+  /// "PLANNED TRAIN · NO TICKET YET" or "TATKAL NON-AC · OPENS NOW".
+  String kicker;
+
+  /// "Book today" or "Book now", in large type.
+  String headline;
+
+  /// "MS → MDU".
+  String route;
+
+  /// The travel day, the booking and when it opens.
+  List<JourneyCell> cells;
+
   /// Changes whenever anything above changes.
   String version;
 }
@@ -568,6 +618,15 @@ abstract class JourneyApi {
   /// left out was deleted: its notifications and alarms are removed.
   void sync(List<JourneyNotice> journeys);
 
+  /// Every planned trip's Book by reminder, in place of what was sent
+  /// before. One left out was deleted or got its ticket: its notification
+  /// and alarm are removed.
+  void syncBookBy(List<BookByNotice> trips);
+
+  /// Opens the phone's dialer with [number] filled in, to call a bus
+  /// conductor. Nothing is called until the owner presses call.
+  void dial(String number);
+
   /// Whether Android lets Loopd ring at an exact minute. Without it, both
   /// notifications come 10 minutes earlier.
   bool exactAlarms();
@@ -580,6 +639,7 @@ abstract class JourneyApi {
   void openAlarmSettings();
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
-  /// `show:<id>` for Show ticket. Null when none did, and once it is read.
+  /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
+  /// booked it. Null when none did, and once it is read.
   String? takeOpened();
 }

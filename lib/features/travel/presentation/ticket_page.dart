@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/platform/journey_platform.dart';
 import '../../../core/platform/ticket_files.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/travel/travel_engine.dart';
@@ -22,11 +23,12 @@ import 'trip_sheet.dart';
 
 /// A ticket's details (mockup `Ticket.dc.html`, 6b for a train and 6c for a
 /// bus): the pass, the PNR and Show ticket, with Edit at the top. What only
-/// the booking SMS carries (chart status, the boarding note, the bus number
-/// and the conductor) comes with reading ticket SMS. Under it, the two journey
-/// reminders while the trip is to come. Show ticket opens the attached PDF or photo; with
-/// none attached, the button attaches one. Once the ticket is deleted the
-/// page closes.
+/// the ticket SMS carries is shown once it has come (Travel part 4c): the
+/// chart status and the boarding note for a train; the platform, the bus
+/// number and the conductor, with Call conductor, for a bus. Under it, the
+/// two journey reminders while the trip is to come. Show ticket opens the
+/// attached PDF or photo; with none attached, the button attaches one. Once
+/// the ticket is deleted the page closes.
 class TicketPage extends ConsumerStatefulWidget {
   const TicketPage({required this.tripId, this.clock = DateTime.now, super.key});
 
@@ -37,6 +39,7 @@ class TicketPage extends ConsumerStatefulWidget {
   static const arrivalKey = ValueKey('ticket-arrival');
   static const showKey = ValueKey('ticket-show');
   static const attachKey = ValueKey('ticket-attach');
+  static const callKey = ValueKey('ticket-call');
 
   @override
   ConsumerState<TicketPage> createState() => _TicketPageState();
@@ -131,8 +134,22 @@ class _TicketPageState extends ConsumerState<TicketPage> {
             if (tripAsync.hasError)
               const LoopdErrorNote('This ticket could not be loaded. Go back and open it again.')
             else if (trip != null && !trip.planned) ...[
-              TicketPass(trip: trip, onArrival: () => _pickArrival(trip)),
+              TicketPass(trip: trip, now: now, onArrival: () => _pickArrival(trip)),
               const SizedBox(height: LoopdSpace.xl),
+              if (trip.extras.boardingFrom case final from? when trip.kind == TripKind.train) ...[
+                _BoardingNote(from: from),
+                const SizedBox(height: LoopdSpace.xl),
+              ],
+              if (trip.kind == TripKind.bus &&
+                  (trip.extras.conductorPhone != null || (expectsBusSms(trip) && trip.isUpcoming(now)))) ...[
+                _Conductor(
+                  phone: trip.extras.conductorPhone,
+                  onCall: ref.read(journeyPlatformProvider).isAvailable
+                      ? (phone) => ref.read(journeyPlatformProvider).dial(phone)
+                      : null,
+                ),
+                const SizedBox(height: LoopdSpace.xl),
+              ],
               // Show ticket opens the ticket's own PDF or photo; the pass
               // above already says the rest (owner, 7 Dec 2026: no Big pass).
               if (_attaching)
@@ -177,23 +194,41 @@ String referenceText(String reference) => RegExp(r'^\d{10}$').hasMatch(reference
     ? '${reference.substring(0, 3)} ${reference.substring(3, 6)} ${reference.substring(6)}'
     : reference;
 
+/// Whether a travel-day SMS with the bus number, platform and conductor is
+/// to come: only TNSTC's is read so far.
+bool expectsBusSms(Trip trip) => trip.kind == TripKind.bus && trip.operator?.toUpperCase() == 'TNSTC';
+
 /// What a ticket's pass lists under the route: coach, berth, seat and class
-/// for a train; route and seat for a bus. Only what is known.
-List<(String, String)> ticketCells(Trip trip) => trip.kind == TripKind.train
+/// for a train; route, seat, platform and bus number for a bus (6c). Only
+/// what is known, except that a TNSTC bus still to come says its number
+/// comes "On the day".
+List<(String, String)> ticketCells(Trip trip, DateTime now) => trip.kind == TripKind.train
     ? [
         if (trip.coach case final coach?) ('Coach', coach),
         if (trip.berth case final berth?) ('Berth', berth),
         if (trip.seat case final seat?) ('Seat', seat),
         if (trip.travelClass case final travelClass?) ('Class', travelClass),
       ]
-    : [if (trip.number case final number?) ('Route', number), if (trip.seat case final seat?) ('Seat', seat)];
+    : [
+        if (trip.number case final number?) ('Route', number),
+        if (trip.seat case final seat?) ('Seat', seat),
+        if (trip.extras.platform case final platform?) ('Platform', platform),
+        if (trip.extras.vehicle case final vehicle?)
+          ('Bus no.', vehicle)
+        else if (expectsBusSms(trip) && trip.isUpcoming(now))
+          ('Bus no.', 'On the day'),
+      ];
+
+/// A conductor's phone as it is read out: "90000 00001".
+String phoneText(String phone) => phone.length == 10 ? '${phone.substring(0, 5)} ${phone.substring(5)}' : phone;
 
 /// The solid pass at the top of the ticket page: the route, the departure
 /// and arrival times, a torn line, what is known about the seat, and the PNR.
 class TicketPass extends StatelessWidget {
-  const TicketPass({required this.trip, required this.onArrival, super.key});
+  const TicketPass({required this.trip, required this.now, required this.onArrival, super.key});
 
   final Trip trip;
+  final DateTime now;
   final VoidCallback onArrival;
 
   @override
@@ -202,7 +237,9 @@ class TicketPass extends StatelessWidget {
     const white = Color(0xFFFFFFFF);
     final train = trip.kind == TripKind.train;
     final codeSize = train ? 40.0 : 30.0;
-    final cells = ticketCells(trip);
+    final cells = ticketCells(trip, now);
+    // The railway SMS says when the chart is prepared (6b).
+    final status = train && trip.extras.chartPrepared == true ? 'Chart prepared' : 'Booked';
     final reference = trip.reference;
     final depart = trip.departMinute;
     final arrive = trip.arriveMinute;
@@ -217,6 +254,7 @@ class TicketPass extends StatelessWidget {
     final time = LoopdType.heading.copyWith(color: white, fontSize: 20);
     final label = [
       '${train ? 'Train' : 'Bus'} ticket, ${trip.from} to ${trip.to}',
+      status.toLowerCase(),
       if (depart != null) 'leaves ${departText(depart)}',
       if (arrive != null) 'arrives ${departText(arrive)}',
       for (final (key, value) in cells) '$key $value',
@@ -253,7 +291,7 @@ class TicketPass extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(999)),
-                          child: Text('Booked', style: LoopdType.caption.copyWith(color: c.travelPass)),
+                          child: Text(status, style: LoopdType.caption.copyWith(color: c.travelPass)),
                         ),
                       ],
                     ),
@@ -329,26 +367,37 @@ class TicketPass extends StatelessWidget {
                           children: [
                             for (final (i, (key, value)) in cells.indexed) ...[
                               if (i > 0) const SizedBox(width: LoopdSpace.sm),
+                              // A bus number takes two columns' room.
                               Expanded(
+                                flex: value.length > 5 ? 2 : 1,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(key, style: LoopdType.micro.copyWith(color: white)),
-                                    Text(
-                                      value,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: LoopdType.heading.copyWith(color: white, fontSize: 16),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(key, maxLines: 1, style: LoopdType.micro.copyWith(color: white)),
+                                    ),
+                                    // Large text, or a bus number, shrinks to fit.
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        value,
+                                        maxLines: 1,
+                                        style: LoopdType.heading.copyWith(color: white, fontSize: 16),
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                             ],
                             // Room for four, as in the mockup.
-                            for (var i = cells.length; i < 4; i++) ...[
-                              const SizedBox(width: LoopdSpace.sm),
-                              const Spacer(),
-                            ],
+                            for (
+                              var i = cells.length + cells.where((cell) => cell.$2.length > 5).length;
+                              i < 4;
+                              i++
+                            ) ...[const SizedBox(width: LoopdSpace.sm), const Spacer()],
                           ],
                         ),
                       if (cells.isNotEmpty && reference != null) const SizedBox(height: LoopdSpace.lg),
@@ -389,6 +438,87 @@ class TicketPass extends StatelessWidget {
               const SizedBox(height: 2),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Where boarding is allowed from, when the railway SMS names another
+/// station than the start (6b).
+class _BoardingNote extends StatelessWidget {
+  const _BoardingNote({required this.from});
+
+  final String from;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.md),
+      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(16)),
+      child: Text(
+        'Boarding allowed from $from only · from the railway SMS',
+        style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+      ),
+    );
+  }
+}
+
+/// A bus's conductor (6c): the phone from the travel-day SMS, with Call
+/// conductor, which opens the dialer. Until the SMS comes, what it will
+/// bring.
+class _Conductor extends StatelessWidget {
+  const _Conductor({required this.phone, required this.onCall});
+
+  final String? phone;
+
+  /// Null where the dialer can't be opened.
+  final void Function(String phone)? onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final phone = this.phone;
+    final call = onCall;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 14, 14, 14),
+      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        children: [
+          Expanded(
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Conductor', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                  const SizedBox(height: 2),
+                  Text(
+                    phone == null ? 'Number and bus details arrive by SMS on travel day' : phoneText(phone),
+                    style: phone == null
+                        ? LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500)
+                        : LoopdType.bodyStrong.copyWith(
+                            color: c.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: LoopdSpace.md),
+          // Waits for the number: faded until the SMS comes.
+          Opacity(
+            opacity: phone == null || call == null ? 0.4 : 1,
+            child: LoopdRoundButton(
+              key: TicketPage.callKey,
+              icon: Icons.call_rounded,
+              label: 'Call conductor',
+              background: c.travel,
+              foreground: c.onAccent,
+              onTap: phone == null || call == null ? null : () => call(phone),
+            ),
+          ),
+        ],
       ),
     );
   }

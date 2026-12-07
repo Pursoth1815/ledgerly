@@ -206,6 +206,18 @@
                     android:textColor="#FFFFFFFF"
                     android:textSize="13sp"
                     android:textStyle="bold" />
+
+                <!-- A third plain detail, such as when booking opens (T9). -->
+                <TextView
+                    android:id="@+id/journey_cell3_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 
@@ -216,16 +228,23 @@
             android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
-            <TextView
+            <!-- The white button's words are a picture: HiOS's dark mode
+                 lightened them as text, even with force dark off, until
+                 they could not be seen on the white (owner, 8 Dec 2026). -->
+            <FrameLayout
                 android:id="@+id/journey_show"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
-                android:background="@drawable/journey_button_solid"
-                android:gravity="center"
-                android:textColor="#FF312E81"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:background="@drawable/journey_button_solid">
+
+                <ImageView
+                    android:id="@+id/journey_show_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/journey_done"

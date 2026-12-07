@@ -7,19 +7,21 @@ import android.content.Intent
 import com.pursoth.loopd.background.IdleExit
 
 /**
- * A journey alarm, Done, or a notification swiped away. Not exported: only
+ * A journey or Book by alarm, Done, or a notification swiped away. Not exported: only
  * Loopd's own alarms and buttons reach it. None of it needs Dart.
  */
 class JourneyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         IdleExit.poke(context)
         val tripId = intent.getStringExtra(Journeys.EXTRA_TRIP) ?: return
-        val keeper = Journeys.keeper(context)
         val action = intent.action ?: return
+        // Each action ends with "." and the trip, so one never starts another.
         when {
-            action.startsWith(ACTION_ALARM) -> keeper.refresh()
-            action.startsWith(ACTION_DONE) -> keeper.done(tripId)
-            action.startsWith(ACTION_SWIPED) -> keeper.swiped(tripId)
+            action.startsWith("$ACTION_ALARM.") -> Journeys.keeper(context).refresh()
+            action.startsWith("$ACTION_DONE.") -> Journeys.keeper(context).done(tripId)
+            action.startsWith("$ACTION_SWIPED.") -> Journeys.keeper(context).swiped(tripId)
+            action.startsWith("$ACTION_BOOK_ALARM.") -> Journeys.bookKeeper(context).refresh()
+            action.startsWith("$ACTION_BOOK_SWIPED.") -> Journeys.bookKeeper(context).swiped(tripId)
         }
     }
 
@@ -27,6 +29,8 @@ class JourneyReceiver : BroadcastReceiver() {
         const val ACTION_ALARM = "com.pursoth.loopd.journey.alarm"
         const val ACTION_DONE = "com.pursoth.loopd.journey.done"
         const val ACTION_SWIPED = "com.pursoth.loopd.journey.swiped"
+        const val ACTION_BOOK_ALARM = "com.pursoth.loopd.bookby.alarm"
+        const val ACTION_BOOK_SWIPED = "com.pursoth.loopd.bookby.swiped"
     }
 }
 
@@ -41,6 +45,7 @@ class JourneySystemReceiver : BroadcastReceiver() {
         if (intent.action !in ACTIONS) return
         IdleExit.poke(context)
         Journeys.keeper(context).refresh()
+        Journeys.bookKeeper(context).refresh()
     }
 
     companion object {

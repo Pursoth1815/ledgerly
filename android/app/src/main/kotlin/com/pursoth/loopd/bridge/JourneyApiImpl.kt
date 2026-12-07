@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.pursoth.loopd.journeys.BookByRecord
 import com.pursoth.loopd.journeys.Cell
 import com.pursoth.loopd.journeys.JourneyRecord
 import com.pursoth.loopd.journeys.Journeys
@@ -30,6 +31,18 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
     }
 
     override fun sync(journeys: List<JourneyNotice>) = Journeys.keeper(context).sync(journeys.map(::recordOf))
+
+    override fun syncBookBy(trips: List<BookByNotice>) = Journeys.bookKeeper(context).sync(trips.map(::bookByOf))
+
+    override fun dial(number: String) {
+        val intent = Journeys.dialIntent(number)
+        val host = activity
+        if (host != null) {
+            host.startActivity(intent)
+        } else {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
 
     override fun exactAlarms(): Boolean = context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
@@ -60,6 +73,20 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
         detail = notice.detail,
         cells = notice.cells.map { Cell(it.label, it.value) },
         reference = notice.reference?.let { Cell(it.label, it.value) },
+        version = notice.version,
+        conductor = notice.conductor,
+    )
+
+    private fun bookByOf(notice: BookByNotice) = BookByRecord(
+        tripId = notice.tripId,
+        train = notice.train,
+        date = notice.date,
+        minute = notice.minute.toInt(),
+        title = notice.title,
+        kicker = notice.kicker,
+        headline = notice.headline,
+        route = notice.route,
+        cells = notice.cells.map { Cell(it.label, it.value) },
         version = notice.version,
     )
 

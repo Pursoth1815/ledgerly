@@ -133,6 +133,60 @@ void main() {
     expect(find.byType(TicketPage), findsOneWidget);
   });
 
+  late String plannedId;
+
+  /// A planned train to book, with no ticket yet.
+  Future<void> aPlannedTrip(AppDatabase database) async {
+    plannedId = await TravelEngine(database)
+        .add(TripInput(kind: TripKind.train, planned: true, from: 'MS', to: 'MDU', date: DateTime(2030, 1, 9)));
+  }
+
+  testWidgets('every planned trip is sent to Kotlin for its Book by reminder', (tester) async {
+    final journeys = FakeJourneyPlatform();
+    await pumpLoopdApp(tester, journeys: journeys, seed: aPlannedTrip);
+    await settle(tester);
+    expect(journeys.bookBySynced.last.map((notice) => notice.tripId), [plannedId]);
+    expect(journeys.bookBySynced.last.single.headline, 'Book today');
+  });
+
+  testWidgets('with only a planned trip, notifications are asked too', (tester) async {
+    final journeys = FakeJourneyPlatform(needsPermission: true);
+    await pumpLoopdApp(tester, journeys: journeys, seed: aPlannedTrip);
+    await settle(tester);
+    expect(journeys.permissionAsks, 1);
+  });
+
+  testWidgets('a tap on the Book by reminder opens the planned trip', (tester) async {
+    final journeys = FakeJourneyPlatform();
+    await pumpLoopdApp(
+      tester,
+      journeys: journeys,
+      seed: (database) async {
+        await aPlannedTrip(database);
+        journeys.opened = 'trip:$plannedId';
+      },
+    );
+    await settle(tester);
+    expect(find.byType(PlannedTripPage), findsOneWidget);
+    expect(find.byType(TripSheet), findsNothing);
+  });
+
+  testWidgets('I booked it opens the sheet to add the ticket, over the planned trip', (tester) async {
+    final journeys = FakeJourneyPlatform();
+    await pumpLoopdApp(
+      tester,
+      journeys: journeys,
+      seed: (database) async {
+        await aPlannedTrip(database);
+        journeys.opened = 'book:$plannedId';
+      },
+    );
+    await settle(tester);
+    expect(find.byType(PlannedTripPage), findsOneWidget);
+    expect(find.byType(TripSheet), findsOneWidget);
+    expect(find.text('Save ticket'), findsOneWidget);
+  });
+
   testWidgets('a deleted ticket opens the Travel list', (tester) async {
     final journeys = FakeJourneyPlatform()..opened = 'show:gone';
     await pumpLoopdApp(tester, journeys: journeys);

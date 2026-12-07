@@ -28,6 +28,8 @@ data class JourneyRecord(
     val cells: List<Cell>,
     val reference: Cell?,
     val version: String,
+    /** A bus conductor's phone, for Call conductor on the reminder. */
+    val conductor: String? = null,
     val reminder: Stage = Stage.WAITING,
     val ticket: Stage = Stage.WAITING,
     /** The phone's boot count when its notification was last drawn. */
@@ -71,6 +73,7 @@ data class JourneyRecord(
         .put("ticket", ticket.name)
         .put("boot", shownBoot)
         .put("left", drawnLeft)
+        .apply { conductor?.let { put("conductor", it) } }
 
     companion object {
         fun fromJson(json: JSONObject) = JourneyRecord(
@@ -89,6 +92,7 @@ data class JourneyRecord(
             ticket = Stage.valueOf(json.getString("ticket")),
             shownBoot = json.getInt("boot"),
             drawnLeft = json.getBoolean("left"),
+            conductor = if (json.has("conductor")) json.getString("conductor") else null,
         )
 
         fun listToJson(records: List<JourneyRecord>): String =

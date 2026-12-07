@@ -116,6 +116,28 @@ void main() {
       expect(journeyNotices([train(planned: true), bus()]).map((notice) => notice.tripId), ['b1']);
     });
 
+    test('a bus has Call conductor once its travel-day SMS has come; a train never', () {
+      expect(journeyNotices([bus()]).single.conductor, isNull);
+      final before = journeyNotices([bus()]).single.version;
+      final withSms = Trip(
+        id: 'b1',
+        kind: TripKind.bus,
+        planned: false,
+        from: 'Trichy',
+        to: 'Chennai',
+        date: DateTime(2026, 11, 21),
+        departMinute: 21 * 60 + 30,
+        number: '700A',
+        operator: 'TNSTC',
+        seat: '14',
+        reference: 'T00000000',
+        extras: const TicketExtras(conductorPhone: '9000000001', vehicle: 'TN00N0000'),
+      );
+      final notice = journeyNotices([withSms]).single;
+      expect(notice.conductor, '9000000001');
+      expect(notice.version, isNot(before));
+    });
+
     test('the version changes with anything shown, and only then', () {
       String version(Trip trip) => journeyNotices([trip]).single.version;
       final base = train();
@@ -137,6 +159,78 @@ void main() {
         reference: '4100000001',
       );
       expect(version(otherCoach), isNot(version(base)));
+    });
+  });
+
+  group('bookByNotices', () {
+    Trip planned({
+      TripKind kind = TripKind.train,
+      TripQuota? quota = TripQuota.general,
+      TatkalClass? tatkalClass,
+      int? minute,
+    }) {
+      final opens = bookingOpensMinute(kind, quota: quota, tatkalClass: tatkalClass);
+      return Trip(
+        id: 'p1',
+        kind: kind,
+        planned: true,
+        from: kind == TripKind.train ? 'MS' : 'Chennai',
+        to: kind == TripKind.train ? 'MDU' : 'Coimbatore',
+        date: DateTime(2026, 11, 21),
+        bookBy: quota == TripQuota.tatkal ? DateTime(2026, 11, 20) : DateTime(2026, 11, 14),
+        quota: kind == TripKind.train ? quota : null,
+        tatkalClass: tatkalClass,
+        remindMinute: minute ?? opens,
+      );
+    }
+
+    String cells(BookByNotice notice) => [for (final cell in notice.cells) '${cell.label} ${cell.value}'].join(', ');
+
+    test('a train booked General: Book today, at 8:00 am on its Book by day', () {
+      final notice = bookByNotices([planned()]).single;
+      expect(notice.tripId, 'p1');
+      expect(notice.train, isTrue);
+      expect(notice.date, '2026-11-14');
+      expect(notice.minute, 8 * 60);
+      expect(notice.kicker, 'PLANNED TRAIN · NO TICKET YET');
+      expect(notice.headline, 'Book today');
+      expect(notice.title, 'Book your train to MDU today');
+      expect(notice.route, 'MS → MDU');
+      expect(cells(notice), 'Travel Sat 21 Nov, Booking General, Opens 8:00 am');
+    });
+
+    test('Tatkal Non-AC: Book now, at 11:00 am the day before travel', () {
+      final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.nonAc)]).single;
+      expect(notice.date, '2026-11-20');
+      expect(notice.minute, 11 * 60);
+      expect(notice.kicker, 'TATKAL NON-AC · OPENS NOW');
+      expect(notice.headline, 'Book now');
+      expect(cells(notice), 'Travel Sat 21 Nov, Booking Tatkal, Opens 11:00 am');
+    });
+
+    test('Tatkal at a time picked with Remind me at is not "now"', () {
+      final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.ac, minute: 9 * 60 + 45)])
+          .single;
+      expect(notice.minute, 9 * 60 + 45);
+      expect(notice.kicker, 'TATKAL AC · NO TICKET YET');
+      expect(notice.headline, 'Book today');
+      expect(cells(notice), 'Travel Sat 21 Nov, Booking Tatkal, Opens 10:00 am');
+    });
+
+    test('a bus: Book today at 10:00 am, with no booking', () {
+      final notice = bookByNotices([planned(kind: TripKind.bus, quota: null)]).single;
+      expect(notice.train, isFalse);
+      expect(notice.minute, 10 * 60);
+      expect(notice.kicker, 'PLANNED BUS · NO TICKET YET');
+      expect(notice.route, 'Chennai → Coimbatore');
+      expect(cells(notice), 'Travel Sat 21 Nov, Opens 10:00 am');
+    });
+
+    test('a ticket has none, and the version follows what is shown', () {
+      expect(bookByNotices([train(), bus()]), isEmpty);
+      final base = bookByNotices([planned()]).single.version;
+      expect(bookByNotices([planned()]).single.version, base);
+      expect(bookByNotices([planned(minute: 9 * 60)]).single.version, isNot(base));
     });
   });
 
@@ -187,6 +281,21 @@ void main() {
       await travel.delete(id);
       await settle();
       expect(platform.synced.last, isEmpty);
+    });
+
+    test("sends every planned trip's Book by reminder, and none once it has its ticket", () async {
+      final id = await travel.add(
+        TripInput(kind: TripKind.train, planned: true, from: 'MS', to: 'MDU', date: DateTime(2026, 11, 21)),
+      );
+      reminders.start();
+      await settle();
+      expect(platform.bookBySynced.last.map((notice) => notice.tripId), [id]);
+      expect(platform.synced.last, isEmpty);
+
+      await travel.edit(id, ticket());
+      await settle();
+      expect(platform.bookBySynced.last, isEmpty);
+      expect(ids(platform.synced.last), [id]);
     });
 
     test('sends nothing when nothing shown changed', () async {

@@ -72,7 +72,10 @@ GoRouter appRouter(Ref ref) {
                     if (tab == AppTab.travel)
                       GoRoute(
                         path: 'planned/:trip',
-                        builder: (context, state) => PlannedTripPage(tripId: state.pathParameters['trip']!),
+                        builder: (context, state) => PlannedTripPage(
+                          tripId: state.pathParameters['trip']!,
+                          addTicket: state.uri.queryParameters.containsKey(RoutePaths.addTicketQuery),
+                        ),
                       ),
                     if (tab == AppTab.travel)
                       GoRoute(

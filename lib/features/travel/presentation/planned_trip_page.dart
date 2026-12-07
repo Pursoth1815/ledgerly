@@ -19,9 +19,13 @@ import 'trip_sheet.dart';
 /// pass, when to book, and the way to add the ticket. Once it has its
 /// ticket, or is deleted, the page closes.
 class PlannedTripPage extends ConsumerStatefulWidget {
-  const PlannedTripPage({required this.tripId, this.clock = DateTime.now, super.key});
+  const PlannedTripPage({required this.tripId, this.addTicket = false, this.clock = DateTime.now, super.key});
 
   final String tripId;
+
+  /// Opens the sheet to add the ticket once the trip is loaded, as I booked
+  /// it on the Book by reminder does (T9).
+  final bool addTicket;
   final DateTime Function() clock;
 
   static const editKey = ValueKey('planned-edit');
@@ -34,6 +38,22 @@ class PlannedTripPage extends ConsumerStatefulWidget {
 
 class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
   bool _closing = false;
+  late bool _addTicket = widget.addTicket;
+
+  @override
+  void didUpdateWidget(PlannedTripPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // I booked it again, on the page already open.
+    if (widget.addTicket && !oldWidget.addTicket) _addTicket = true;
+  }
+
+  /// I booked it from the notification: the sheet, once.
+  void _openAddTicket(Trip trip) {
+    _addTicket = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showTripSheet(context, trip: trip, addTicket: true, clock: widget.clock);
+    });
+  }
 
   /// Leaves once the trip is no longer a planned trip.
   void _close() {
@@ -58,6 +78,7 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
     final tripAsync = ref.watch(tripProvider(widget.tripId));
     final trip = tripAsync.value;
     if (tripAsync.hasValue && (trip == null || !trip.planned)) _close();
+    if (_addTicket && trip != null && trip.planned) _openAddTicket(trip);
     return Scaffold(
       body: SafeArea(
         bottom: false,

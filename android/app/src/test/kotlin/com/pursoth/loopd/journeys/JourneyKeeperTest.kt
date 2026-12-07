@@ -195,8 +195,9 @@ class JourneyKeeperTest {
     fun `the schedule is read back the same`() {
         val record = journey().copy(reminder = Stage.GONE, ticket = Stage.SHOWN, shownBoot = 4, drawnLeft = true)
         val noReference = journey(id = "t2").copy(reference = null, cells = emptyList())
-        val text = JourneyRecord.listToJson(listOf(record, noReference))
-        assertEquals(listOf(record, noReference), JourneyRecord.listFromJson(text))
+        val bus = journey(id = "t3").copy(train = false, conductor = "9000000001")
+        val text = JourneyRecord.listToJson(listOf(record, noReference, bus))
+        assertEquals(listOf(record, noReference, bus), JourneyRecord.listFromJson(text))
         assertEquals(emptyList<JourneyRecord>(), JourneyRecord.listFromJson(null))
     }
 

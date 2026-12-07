@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import com.pursoth.loopd.MainActivity
 import java.time.ZoneId
@@ -18,7 +19,7 @@ import java.time.ZoneId
 object Journeys {
     fun keeper(context: Context): JourneyKeeper {
         val app = context.applicationContext
-        val alarms = JourneyAlarms(app)
+        val alarms = JourneyAlarms(app, JourneyReceiver.ACTION_ALARM)
         val notices = JourneyNotices(app)
         return JourneyKeeper(
             store = PrefsJourneyStore(app),
@@ -26,6 +27,27 @@ object Journeys {
                 override fun showing() = notices.showing()
                 override fun draw(record: JourneyRecord, departAt: Long, left: Boolean, alert: Boolean) =
                     notices.draw(record, departAt, left, alert)
+                override fun remove(tripId: String) = notices.remove(tripId)
+                override fun setAlarm(tripId: String, at: Long, exact: Boolean) = alarms.set(tripId, at, exact)
+                override fun cancelAlarm(tripId: String) = alarms.cancel(tripId)
+            },
+            now = System::currentTimeMillis,
+            zone = ZoneId::systemDefault,
+            exact = alarms::exactAllowed,
+            boot = { Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, 0) },
+        )
+    }
+
+    /** Makes a [BookByKeeper] on Android, the same way. */
+    fun bookKeeper(context: Context): BookByKeeper {
+        val app = context.applicationContext
+        val alarms = JourneyAlarms(app, JourneyReceiver.ACTION_BOOK_ALARM)
+        val notices = BookByNotices(app)
+        return BookByKeeper(
+            store = PrefsBookByStore(app),
+            output = object : BookByOutput {
+                override fun showing() = notices.showing()
+                override fun draw(record: BookByRecord, alert: Boolean) = notices.draw(record, alert)
                 override fun remove(tripId: String) = notices.remove(tripId)
                 override fun setAlarm(tripId: String, at: Long, exact: Boolean) = alarms.set(tripId, at, exact)
                 override fun cancelAlarm(tripId: String) = alarms.cancel(tripId)
@@ -47,14 +69,28 @@ object Journeys {
      * Loopd that is already there (CLEAR_TOP with SINGLE_TOP): a second one
      * would be a second database writer (ADR 0013).
      */
-    fun open(context: Context, tripId: String, show: Boolean): PendingIntent {
-        val target = (if (show) "show:" else "trip:") + tripId
+    fun open(context: Context, tripId: String, show: Boolean): PendingIntent =
+        open(context, (if (show) "show:" else "trip:") + tripId)
+
+    /** Opens Loopd for [target], such as `book:<id>` (see `JourneyApi.takeOpened`). */
+    fun open(context: Context, target: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .setAction("com.pursoth.loopd.journey.open.$target")
             .putExtra(EXTRA_OPEN, target)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
+
+    /** The phone's dialer with [number] filled in. Nothing is called until the owner presses call. */
+    fun dialIntent(number: String): Intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
+
+    /** Call conductor on a bus reminder. */
+    fun dial(context: Context, number: String): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        dialIntent(number).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     /** One of [JourneyReceiver]'s actions, for trip [tripId]. */
     fun broadcast(context: Context, action: String, tripId: String, create: Boolean = true): PendingIntent? {
@@ -65,6 +101,23 @@ object Journeys {
         val flags = PendingIntent.FLAG_IMMUTABLE or
             if (create) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE
         return PendingIntent.getBroadcast(context, 0, intent, flags)
+    }
+}
+
+private class PrefsBookByStore(context: Context) : BookByStore {
+    // Beside the journey schedule, for the same reasons.
+    private val prefs = context.getSharedPreferences("journeys", Context.MODE_PRIVATE)
+
+    override fun load(): List<BookByRecord> = runCatching {
+        BookByRecord.listFromJson(prefs.getString(KEY, null))
+    }.getOrDefault(emptyList())
+
+    override fun save(records: List<BookByRecord>) {
+        prefs.edit().putString(KEY, BookByRecord.listToJson(records)).commit()
+    }
+
+    companion object {
+        private const val KEY = "book_by"
     }
 }
 
@@ -92,13 +145,13 @@ private class PrefsJourneyStore(context: Context) : JourneyStore {
  * while Loopd was frozen. Without the exact-alarm permission an ordinary
  * alarm is set instead, and the keeper asks for it 10 minutes earlier.
  */
-private class JourneyAlarms(private val context: Context) {
+private class JourneyAlarms(private val context: Context, private val action: String) {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     fun exactAllowed(): Boolean = manager.canScheduleExactAlarms()
 
     fun set(tripId: String, at: Long, exact: Boolean) {
-        val fire = Journeys.broadcast(context, JourneyReceiver.ACTION_ALARM, tripId)!!
+        val fire = Journeys.broadcast(context, action, tripId)!!
         if (exact && exactAllowed()) {
             try {
                 manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, Journeys.open(context, tripId, show = false)), fire)
@@ -111,6 +164,6 @@ private class JourneyAlarms(private val context: Context) {
     }
 
     fun cancel(tripId: String) {
-        Journeys.broadcast(context, JourneyReceiver.ACTION_ALARM, tripId, create = false)?.let(manager::cancel)
+        Journeys.broadcast(context, action, tripId, create = false)?.let(manager::cancel)
     }
 }

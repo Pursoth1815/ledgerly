@@ -151,6 +151,37 @@ class _ChipPainter extends CustomPainter {
   bool shouldRepaint(_ChipPainter oldDelegate) => false;
 }
 
+/// The tap-to-pay waves of a payment card, in the card's grey.
+class LoopdContactless extends StatelessWidget {
+  const LoopdContactless({super.key});
+
+  static const size = Size(26, 26);
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: size, painter: _ContactlessPainter()),
+  );
+}
+
+class _ContactlessPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wave = Paint()
+      ..color = LoopdMetalCard.caption
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width / 12
+      ..strokeCap = StrokeCap.round;
+    // Three arcs opening to the right, each wider than the last.
+    final centre = Offset(size.width * 0.12, size.height / 2);
+    for (final radius in [0.3, 0.55, 0.8]) {
+      canvas.drawArc(Rect.fromCircle(center: centre, radius: size.width * radius), -0.75, 1.5, false, wave);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ContactlessPainter oldDelegate) => false;
+}
+
 /// One method's amount on the dark card, as a tinted pill.
 class LoopdMetalPill extends StatelessWidget {
   const LoopdMetalPill({required this.text, required this.colour, super.key});

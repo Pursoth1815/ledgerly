@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/design_system/components/loopd_metal_card.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/today/today.dart';
 
@@ -46,12 +47,15 @@ void main() {
   testWidgets('with nothing spent and no cash, Today is all clear', (tester) async {
     await pumpToday(tester);
     expect(find.text('All clear'), findsOneWidget);
-    expect(find.text('Spending'), findsNothing);
+    expect(find.bySemanticsLabel('Spending'), findsNothing);
   });
 
   testWidgets('today and the month so far, split by method; a method with nothing is left out', (tester) async {
     await pumpToday(tester, seed: seedNovember);
     expect(find.text('All clear'), findsNothing);
+    expect(find.bySemanticsLabel('Spending'), findsOneWidget, reason: 'a screen reader still hears its name');
+    expect(find.text('Spending'), findsNothing, reason: 'no words on top of the card (owner, 7 Dec 2026)');
+    expect(find.byType(LoopdContactless), findsOneWidget);
     expect(find.bySemanticsLabel('Today, ₹320'), findsOneWidget);
     expect(find.bySemanticsLabel('November so far, ₹9,140'), findsOneWidget);
     expect(find.bySemanticsLabel('UPI ₹2,140, Credit Card ₹7,000'), findsOneWidget, reason: 'no cash spent');
@@ -78,7 +82,7 @@ void main() {
 
   testWidgets('with nothing spent this month the card stays away, whatever cash was counted', (tester) async {
     await pumpToday(tester, seed: (ledger) => ledger.countCash(50000, at: DateTime(2026, 11, 1, 9)));
-    expect(find.text('Spending'), findsNothing);
+    expect(find.bySemanticsLabel('Spending'), findsNothing);
     expect(find.text('All clear'), findsOneWidget);
   });
 }

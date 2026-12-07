@@ -466,20 +466,11 @@ class SpendSourceCard extends StatelessWidget {
           for (final (method, p) in methods) '${_methodName(method)} ${formatRupees(p)}',
         ].join(', '),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LoopdType.small.copyWith(color: LoopdMetalCard.caption, fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: LoopdSpace.sm),
-              const LoopdCardChip(),
-            ],
-          ),
+          // No words on top, as on a real card and on Today: the chip on
+          // the left, the tap-to-pay waves on the right (owner, 7 Dec 2026).
+          // The period is above the card, and a screen reader still hears
+          // the caption.
+          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [LoopdCardChip(), LoopdContactless()]),
           amountText,
           Wrap(
             spacing: LoopdSpace.sm,

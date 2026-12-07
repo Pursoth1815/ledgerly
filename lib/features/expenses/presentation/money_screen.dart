@@ -58,6 +58,16 @@ enum _Segment { expenses, lending }
 class _MoneyScreenState extends ConsumerState<MoneyScreen> {
   late SpendingPeriod _period = SpendingPeriod.current(PeriodKind.month, widget.clock());
 
+  /// Each segment starts at its top. The list itself stays, so the switch
+  /// slides across like everywhere else (owner, 7 Dec 2026).
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   /// The account, card or Cash the tab is filtered to.
   String? _sourceId;
 
@@ -84,6 +94,9 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final ready = _shown != null && [categoriesAsync, banksAsync, cardsAsync].every((a) => a.hasValue);
 
     final showsLending = ref.watch(moneyShowsLendingProvider);
+    ref.listen(moneyShowsLendingProvider, (was, now) {
+      if (was != now && _scroll.hasClients) _scroll.jumpTo(0);
+    });
 
     final body = <Widget>[];
     if (showsLending) {
@@ -193,8 +206,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          // Each segment starts at its top.
-          key: ValueKey(showsLending),
+          controller: _scroll,
           // Room at the bottom for the capture button.
           padding: const EdgeInsets.fromLTRB(0, 28, 0, 120),
           children: [

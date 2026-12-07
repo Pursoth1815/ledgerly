@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/design_system/components/loopd_segmented.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 
@@ -170,6 +171,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lending here'), findsNothing);
     expect(find.text('Spent from'), findsOneWidget);
+  });
+
+  testWidgets('the switch slides across, and each segment starts at its top', (tester) async {
+    await pumpMoney(tester);
+    final slider = find.descendant(
+      of: find.byWidgetPredicate((widget) => widget is LoopdSegmented),
+      matching: find.byType(AnimatedAlign),
+    );
+    final before = tester.state(slider);
+    final list = find.byWidgetPredicate((widget) => widget is ListView && widget.scrollDirection == Axis.vertical);
+    await tester.drag(list, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListView>(list).controller!.offset, greaterThan(0));
+
+    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.pump(const Duration(milliseconds: 50));
+    // The same slider moves, rather than a new one drawn in place.
+    expect(tester.state(slider), same(before));
+    final x = tester.getCenter(find.descendant(of: slider, matching: find.byType(AnimatedContainer))).dx;
+    await tester.pumpAndSettle();
+    final end = tester.getCenter(find.descendant(of: slider, matching: find.byType(AnimatedContainer))).dx;
+    expect(x, lessThan(end), reason: 'still on its way');
+    expect(tester.widget<ListView>(list).controller!.offset, 0);
   });
 
   testWidgets('with nothing spent, it says so', (tester) async {

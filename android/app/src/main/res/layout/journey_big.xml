@@ -2,7 +2,11 @@
 <!-- A journey notification, opened (mockup T8). Android draws the top row
      (Loopd, Travel, the time); this card fills the space under it. Only
      views that notifications allow. -->
+<!-- The card keeps its own colours in dark mode: HiOS's dark mode lightened
+     the Show ticket text on its white button until it could not be seen
+     (owner, 7 Dec 2026). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:forceDarkAllowed="false"
     android:id="@+id/journey_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

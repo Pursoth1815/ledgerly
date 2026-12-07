@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Show all: the card on top, three options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1500px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: {{c.bg}}; color: {{c.t1}}; font-variant-numeric: tabular-nums">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">The card on top of Show all (5b, 5c). Each option shows all spending, then one account chosen (Kiwi). Made-up November.</p>
+
+<h2 style="margin: 6px 0 0; font-size: 15px; font-weight: 800">A · Glow</h2>
+<article aria-label="Option A, all spending" style="position: relative; overflow: hidden; border-radius: 24px; padding: 18px; background: {{a.bg}}; color: {{a.fg}}; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="position: absolute; right: -60px; top: -70px; width: 200px; height: 200px; border-radius: 100px; background: {{a.glow}}"></span>
+<span style="position: relative; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: {{a.soft}}"><span>NOVEMBER 2026</span><span>23 expenses</span></span>
+<span style="position: relative; font-size: 34px; font-weight: 800; letter-spacing: -0.8px">₹19,070</span>
+<span aria-hidden="true" style="position: relative; display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px"><span style="width: 22%; background: {{c.money}}"></span><span style="width: 75%; background: {{c.card}}"></span><span style="width: 3%; background: {{c.cash}}"></span></span>
+<span style="position: relative; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700"><span><span style="color: {{c.money}}">●</span> UPI ₹4,180</span><span><span style="color: {{c.card}}">●</span> Card ₹14,240</span><span><span style="color: {{c.cash}}">●</span> Cash ₹650</span></span>
+</article>
+<article aria-label="Option A, Kiwi chosen" style="position: relative; overflow: hidden; border-radius: 24px; padding: 18px; background: linear-gradient(135deg, #1D4ED8, #172554); color: #FFFFFF; display: flex; flex-direction: column; gap: 10px">
+<span aria-hidden="true" style="position: absolute; right: -60px; top: -70px; width: 200px; height: 200px; border-radius: 100px; background: rgba(255,255,255,0.12)"></span>
+<span style="position: relative; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: rgba(255,255,255,0.8)"><span>KIWI · YES BANK</span><span>6 expenses</span></span>
+<span style="position: relative; font-size: 34px; font-weight: 800; letter-spacing: -0.8px">₹9,860</span>
+<span style="position: relative; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.8)"><span style="font-family: 'JetBrains Mono', monospace">•••• 4417</span><span>spent in November</span></span>
+</article>
+
+<h2 style="margin: 10px 0 0; font-size: 15px; font-weight: 800">B · Metal card</h2>
+<article aria-label="Option B, all spending" style="position: relative; overflow: hidden; border-radius: 24px; padding: 18px; aspect-ratio: 1.75; box-sizing: border-box; background: linear-gradient(135deg, #2A2F3D 0%, #12151C 55%, #232836 100%); color: #F3F5F9; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12)">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.07) 45%, transparent 55%)"></span>
+<span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #B6BCC9">Spent in November</span><span aria-hidden="true" style="width: 34px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, #E9C46A, #B08930)"></span></span>
+<span style="position: relative; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">₹19,070</span>
+<span style="position: relative; display: flex; gap: 8px; font-size: 12px; font-weight: 700"><span style="padding: 5px 10px; border-radius: 12px; background: rgba(52,211,153,0.16); color: #34D399">UPI ₹4,180</span><span style="padding: 5px 10px; border-radius: 12px; background: rgba(196,165,255,0.16); color: #C4A5FF">Card ₹14,240</span><span style="padding: 5px 10px; border-radius: 12px; background: rgba(56,189,248,0.16); color: #38BDF8">Cash ₹650</span></span>
+</article>
+<article aria-label="Option B, Kiwi chosen" style="position: relative; overflow: hidden; border-radius: 24px; padding: 18px; aspect-ratio: 1.75; box-sizing: border-box; background: linear-gradient(135deg, #2563EB 0%, #1E3A8A 60%, #1D4ED8 100%); color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.1) 45%, transparent 55%)"></span>
+<span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 800">Kiwi</span><span style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.8)">YES BANK</span></span>
+<span style="position: relative; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">₹9,860</span>
+<span style="position: relative; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.8)"><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">•••• 4417</span><span>spent in November</span></span>
+</article>
+
+<h2 style="margin: 10px 0 0; font-size: 15px; font-weight: 800">C · Ring</h2>
+<article aria-label="Option C, all spending" style="border-radius: 24px; padding: 18px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; align-items: center; gap: 18px">
+<svg aria-hidden="true" width="104" height="104" viewBox="0 0 42 42" style="flex-shrink: 0; transform: rotate(-90deg)"><circle cx="21" cy="21" r="15.9" fill="none" stroke="{{c.s2}}" stroke-width="5"></circle><circle cx="21" cy="21" r="15.9" fill="none" stroke="{{c.money}}" stroke-width="5" stroke-dasharray="21 79" stroke-dashoffset="0"></circle><circle cx="21" cy="21" r="15.9" fill="none" stroke="{{c.card}}" stroke-width="5" stroke-dasharray="74 26" stroke-dashoffset="-22"></circle><circle cx="21" cy="21" r="15.9" fill="none" stroke="{{c.cash}}" stroke-width="5" stroke-dasharray="2 98" stroke-dashoffset="-97"></circle></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">Total spent · November</span><span style="font-size: 28px; font-weight: 800; letter-spacing: -0.6px">₹19,070</span><span style="display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 12px; font-weight: 600; color: {{c.t2}}"><span><span style="color: {{c.money}}">●</span> UPI ₹4,180 · 22%</span><span><span style="color: {{c.card}}">●</span> Card ₹14,240 · 75%</span><span><span style="color: {{c.cash}}">●</span> Cash ₹650 · 3%</span></span></span>
+</article>
+<article aria-label="Option C, Kiwi chosen" style="border-radius: 24px; padding: 18px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; align-items: center; gap: 18px">
+<span aria-hidden="true" style="width: 104px; height: 66px; flex-shrink: 0; border-radius: 12px; background: linear-gradient(135deg, #2563EB, #1E3A8A); display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 11px">•••• 4417</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">Kiwi · spent in November</span><span style="font-size: 28px; font-weight: 800; letter-spacing: -0.6px">₹9,860</span><span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">52% of all spending</span></span>
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',card:'#6D28D9',cash:'#0369A1'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',card:'#C4A5FF',cash:'#38BDF8'};
+  }
+  renderVals() {
+    const light = this.props.theme === 'light';
+    const c = this.pal(this.props.theme);
+    // Made up: the same November as the Money tab (5a).
+    const a = light
+      ? { bg: 'linear-gradient(135deg, #E1F4EA 0%, #FFFFFF 70%)', fg: '#11141B', soft: '#434A58', glow: 'rgba(4,120,87,0.12)' }
+      : { bg: 'linear-gradient(135deg, #10352A 0%, #161922 70%)', fg: '#F3F5F9', soft: '#B6BCC9', glow: 'rgba(52,211,153,0.18)' };
+    return { c, a };
+  }
+}
+</script>
+</body>
+</html>

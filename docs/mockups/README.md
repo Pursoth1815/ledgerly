@@ -300,6 +300,31 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 25: Spent from without sideways scrolling (7 Dec 2026)
+
+The owner now has four banks, four cards and Cash, and the row of cards under "Spent from" (5a) kept scrolling sideways. They asked for a different design. Made-up accounts; in every option a tap shows only that account's spending, as now.
+
+The first three (a grid of small cards, a ranked list, and pills grouped by method) were turned down, the pills most of all. Three new options are on the canvas (`SpentFromOptions.dc.html`). **The owner picked D, the wallet (7 Dec 2026)**, and 5a now shows it.
+
+- **D · Wallet (picked):** the cards stacked like a wallet, each in its bank's colour with its name, kind and amount; the last shows whole, with its digits.
+- **E · Switch and cards:** a switch for UPI, Card and Cash with their totals, and under it that group's cards two to a row, each with a small gold chip, amount and last digits.
+- **F · Share bar:** one bar split by every account, then a two-column key, biggest first, with each share and kind.
+
+Later the same day the owner asked for these changes, and they are built:
+
+- **The metal card on the Money tab and Today too.** 5a shows it in place of the plain total card. Today's Spending card (screen 1) is the same graphite card, with the month so far as the large figure, today beside it in a small frosted panel with a green dot and TODAY, and the methods as pills.
+- **A real chip.** The plain gold square on the card is now a chip with contact lines, on Today, the Money tab and Show all.
+- **Only accounts that spent.** The wallet leaves out an account with nothing spent in the period; with nothing spent at all, "Spent from" is not shown.
+- **A tap opens Show all.** Tapping a card in the wallet opens that account's expenses for the period (5c) instead of filtering the Money tab. The tab always shows everything, so its "Show all" button to clear a filter is gone.
+
+## Review round 24: the card on top of Show all (7 Dec 2026)
+
+The owner asked for a richer, premium card on top of Show all (5b, 5c), without the words "All accounts and cards". Three options are on the canvas (`SpendCardOptions.dc.html`), each with all spending and with one account chosen. **The owner picked B, the metal card (7 Dec 2026)**, and 5b and 5c now show it.
+
+- **A · Glow:** a soft gradient in the Money colour with a glow, the month and the number of expenses, the total, and a bar split into UPI, Credit Card and Cash with their amounts. A chosen account takes its bank's colour.
+- **B · Metal card (picked):** shaped like a payment card (1.75 to 1), graphite with a sheen and a small gold chip in both themes; "Spent in November", the total, and the methods with spending as coloured pills (UPI green, Card violet, Cash sky blue). A chosen account becomes that bank's card in its colour, with its nickname, bank, last digits and "spent in November"; Cash is sky blue with "Paid in cash".
+- **C · Ring:** a plain card with a ring split by method beside the total and a legend with shares. A chosen account shows a small card of its own and its share of all spending.
+
 ## Review round 23: two journey notifications (7 Dec 2026)
 
 Asked for by the owner on 7 Dec 2026, before the journey reminders are built (Travel part 3). Drawn before any code, waiting for the owner's approval. Everything shown is made up.
@@ -550,7 +575,7 @@ Designed for Phase 2, part 5 (screens 5a, 5b and 5c) and reviewed in two rounds.
 - **Spent from:** a row of mini cards in each bank's colour, one per account and card plus Cash, each with the period's total. Tapping one filters everything below it ("Spent in November from Kiwi", "Categories · Kiwi", "Expenses · Kiwi"); tapping it again or Show all clears it.
 - **Categories:** the top five with tile, amount, a bar and the share of the total; **Show all N** opens screen 5b.
 - **Expenses:** newest first, grouped by day with each day's total; each row has the category tile, the shop, a dot in the method colour with how it was paid ("UPI · Primary", "Kiwi · UPI QR", "Cash"), and the amount. Tapping one opens the expense sheet as **Edit expense**. The app loads more as you scroll; **Show all N** opens screen 5c.
-- **Show all (5b, 5c):** one tall sheet with two views, Categories and Expenses. The title, then "November 2026 · 6 categories", then the chosen account or card as a card (or "All accounts and cards"), then the full list. No close button, as on the category sheet: swipe it down or press back.
+- **Show all (5b, 5c):** one tall sheet with two views, Categories and Expenses. The title, then "November 2026 · 6 categories", then the chosen account or card as a card (or "All accounts and cards"; since round 24, the metal card with "Spent in November"), then the full list. No close button, as on the category sheet: swipe it down or press back.
 - No hint texts ("tap one to filter", "tap one to edit") on the screen.
 
 ## Phase 2, part 2: Accounts and cards (18 Nov 2026)

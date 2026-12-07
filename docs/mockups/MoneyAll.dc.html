@@ -27,16 +27,16 @@
 <span style="font-size: 13px; color: {{c.t2}}">{{subtitle}}</span>
 </div>
 
-<div aria-label="{{card.a11y}}" style="flex-shrink: 0; height: 104px; box-sizing: border-box; padding: 14px 18px; border-radius: 20px; background: {{card.bg}}; color: {{card.fg}}; display: flex; flex-direction: column; justify-content: space-between">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-size: 15px; font-weight: 800">{{card.nick}}</span>
-<span style="font-size: 11px; font-weight: 700; opacity: 0.85">{{card.kind}}</span>
+<div aria-label="{{card.a11y}}" style="position: relative; overflow: hidden; flex-shrink: 0; aspect-ratio: 1.75; box-sizing: border-box; padding: 18px; border-radius: 24px; background: {{card.bg}}; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12)">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.08) 45%, transparent 55%)"></span>
+<div style="position: relative; display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: {{card.topSize}}; font-weight: {{card.topWeight}}; color: {{card.topColor}}">{{card.top}}</span>
+<sc-if value="{{card.isAll}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="38" height="28" viewBox="0 0 38 28" style="flex-shrink: 0"><defs><linearGradient id="chipGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DE94"></stop><stop offset="0.4" stop-color="#D4AE52"></stop><stop offset="0.75" stop-color="#A67C2A"></stop><stop offset="1" stop-color="#E2C06A"></stop></linearGradient></defs><rect width="38" height="28" rx="6" fill="url(#chipGold)"></rect><g stroke="rgba(107,74,18,0.55)" stroke-width="1" fill="none"><path d="M13.7 0V28M24.3 0V28M0 9.3H13.7M0 18.7H13.7M24.3 9.3H38M24.3 18.7H38"></path><rect x="13.7" y="8.4" width="10.6" height="11.2" rx="3" fill="#D9B65E"></rect></g><rect x="0.5" y="0.5" width="37" height="27" rx="5.5" fill="none" stroke="rgba(255,243,196,0.4)"></rect></svg></sc-if>
+<sc-if value="{{card.isOne}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.8)">{{card.kind}}</span></sc-if>
 </div>
-<span style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px">{{card.spent}}</span>
-<div style="display: flex; align-items: baseline; justify-content: space-between">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; opacity: 0.85">{{card.tail}}</span>
-<span style="font-size: 11px; font-weight: 600; opacity: 0.85">{{card.when}}</span>
-</div>
+<span style="position: relative; font-size: 36px; font-weight: 800; letter-spacing: -0.8px">{{card.spent}}</span>
+<sc-if value="{{card.isAll}}" hint-placeholder-val="{{ false }}"><div style="position: relative; display: flex; gap: 8px; font-size: 12px; font-weight: 700"><sc-for list="{{card.pills}}" as="m" hint-placeholder-count="3"><span style="padding: 5px 10px; border-radius: 12px; background: {{m.tint}}; color: {{m.color}}">{{m.text}}</span></sc-for></div></sc-if>
+<sc-if value="{{card.isOne}}" hint-placeholder-val="{{ true }}"><div style="position: relative; display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.8)"><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">{{card.tail}}</span><span>{{card.when}}</span></div></sc-if>
 </div>
 
 <sc-if value="{{isCategories}}" hint-placeholder-val="{{ true }}">
@@ -151,10 +151,21 @@ class Component extends DCLogic {
     const spends = E.filter(mine);
     const total = spends.reduce((a, x) => a + x.amt, 0);
     const src = S[source];
+    // The card on top (owner's pick, round 24, option B): a metal card for all
+    // spending, with the methods as pills; one account becomes its bank's card.
+    const by = { upi: 0, card: 0, cash: 0 };
+    spends.forEach((x) => { by[S[x.src].method] += x.amt; });
+    const pill = (text, color) => ({ text, color, tint: color + '29' });
+    const deep = (hex) => 'linear-gradient(135deg, ' + hex + ' 0%, ' + hex + 'CC 60%, ' + hex + ' 100%)';
     const card = source === 'all'
-      ? { nick: 'All accounts and cards', kind: '', spent: this.rupees(total), tail: '', when: 'spent in November', bg: c.s2, fg: c.t1 }
-      : { nick: src.nick, kind: src.kind, spent: this.rupees(total), tail: src.tail, when: 'spent in November', bg: src.color || c.cashT, fg: src.color ? '#FFFFFF' : c.t1 };
-    card.a11y = card.nick + ', ' + card.spent + ' spent in November';
+      ? { isAll: true, isOne: false, top: 'Spent in November', topSize: '13px', topWeight: '700', topColor: '#B6BCC9', kind: '',
+          spent: this.rupees(total), tail: '', when: '', bg: 'linear-gradient(135deg, #2A2F3D 0%, #12151C 55%, #232836 100%)',
+          pills: [['UPI', by.upi, '#34D399'], ['Card', by.card, '#C4A5FF'], ['Cash', by.cash, '#38BDF8']]
+            .filter((m) => m[1] > 0).map((m) => pill(m[0] + ' ' + this.rupees(m[1]), m[2])),
+          a11y: this.rupees(total) + ' spent in November' }
+      : { isAll: false, isOne: true, top: src.nick, topSize: '15px', topWeight: '800', topColor: '#FFFFFF', kind: src.kind,
+          spent: this.rupees(total), tail: src.tail, when: 'spent in November', bg: deep(src.color || '#0369A1'), pills: [],
+          a11y: src.nick + ', ' + this.rupees(total) + ' spent in November' };
 
     const totals = {};
     spends.forEach((x) => { totals[x.cat] = (totals[x.cat] || 0) + x.amt; });

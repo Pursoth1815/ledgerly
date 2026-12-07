@@ -292,6 +292,16 @@ class _CategoryList extends StatelessWidget {
   /// Every colour and icon has its category.
   bool get full => categories.length >= LedgerEngine.categoryMax;
 
+  /// Most spent this month first (owner, 7 Dec 2026); the rest keep their
+  /// usual order.
+  List<LedgerCategory> get _bySpending {
+    final order = {for (final (i, category) in categories.indexed) category.id: i};
+    return [...categories]..sort((a, b) {
+      final spent = (spending[b.id] ?? 0).compareTo(spending[a.id] ?? 0);
+      return spent != 0 ? spent : order[a.id]!.compareTo(order[b.id]!);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -364,7 +374,7 @@ class _CategoryList extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (final (index, category) in categories.indexed) ...[
+                  for (final (index, category) in _bySpending.indexed) ...[
                     if (index > 0) Divider(height: 1, thickness: 1, color: c.line),
                     _CategoryRow(
                       category: category,

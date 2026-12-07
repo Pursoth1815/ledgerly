@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A journey notification, closed (mockup T8): the round icon, the route
      and the countdown in one short card. -->
+<!-- The card keeps its own colours in dark mode: HiOS's dark mode lightened
+     the Show ticket text on its white button until it could not be seen
+     (owner, 7 Dec 2026). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:forceDarkAllowed="false"
     android:id="@+id/journey_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

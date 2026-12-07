@@ -63,6 +63,7 @@ void main() {
     Brightness brightness = Brightness.dark,
     bool empty = false,
     bool long = false,
+    bool crowd = false,
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
@@ -111,6 +112,12 @@ void main() {
         DateTime(2026, 11, 14, 18, 30),
       );
       await inbox.markLent('lent');
+      // Made-up friends, so Today's card has more than it lists.
+      if (crowd) {
+        for (final (i, friend) in ['Bala', 'Ravi', 'Sita', 'Gopi'].indexed) {
+          await lend(friend, 50000 + i * 25000, primary, DateTime(2026, 11, 1 + i));
+        }
+      }
     }
     if (long) {
       tester.view.physicalSize = const Size(360, 780);
@@ -284,6 +291,19 @@ void main() {
     testWidgets('Today, Lent to friends, $name', (tester) async {
       await pump(tester, card, brightness: brightness);
       await matches('lending_today');
+    });
+
+    testWidgets('Today, Lent to friends, more friends than it lists, $name', (tester) async {
+      await pump(tester, card, brightness: brightness, crowd: true);
+      final people = (await ledger.lending()).owing.length;
+      final more = people - LentCard.listed;
+      expect(more, greaterThan(1));
+      expect(
+        find.bySemanticsLabel(RegExp('^$more more friends owe you ₹[\\d,]+\\. See all in Lending\$')),
+        findsOneWidget,
+      );
+      expect(find.text('$more more'), findsNothing, reason: 'owner, 7 Dec 2026');
+      await matches('lending_today_more');
     });
   }
 

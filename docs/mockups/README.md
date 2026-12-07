@@ -300,6 +300,11 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Changed 7 Dec 2026 (owner): Today's Lent to friends
+
+- More room under the card's first row, the title and the total out.
+- When more people owe than the card lists, a plain "5 more" was replaced by a strip: the faces of the next three overlapped, how many more friends and what they owe between them ("4 more friends", "₹2,950 out"), and See all, which opens Lending. Made-up names and amounts in screen 1.
+
 ## Review round 25: Spent from without sideways scrolling (7 Dec 2026)
 
 The owner now has four banks, four cards and Cash, and the row of cards under "Spent from" (5a) kept scrolling sideways. They asked for a different design. Made-up accounts; in every option a tap shows only that account's spending, as now.

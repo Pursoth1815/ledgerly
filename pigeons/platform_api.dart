@@ -244,6 +244,10 @@ abstract class DeviceApi {
   /// Hides Loopd in recent apps and blocks screenshots while [private] is
   /// true (owner, 21 Nov 2026: only while App lock is on).
   void setPrivateWindow(bool private);
+
+  /// Turns the screen to full brightness while [full] is true, for Show
+  /// ticket (mockup T6); false gives the phone's own brightness back.
+  void setFullBrightness(bool full);
 }
 
 /// Whether Loopd may read SMS (proposal section 5).
@@ -433,6 +437,58 @@ abstract class ShareApi {
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   void shareText(String text);
+}
+
+/// A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+class StoredFileInfo {
+  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes});
+
+  /// 32 hex characters; the encrypted file's name.
+  String id;
+
+  /// pdf or image.
+  String kind;
+
+  /// A PDF's pages; 1 for a photo.
+  int pages;
+
+  /// The original file's size.
+  int bytes;
+}
+
+/// What was shared into Loopd as a file: the file, or why it could not be
+/// kept.
+class SharedFileInfo {
+  SharedFileInfo({this.file, this.failure});
+
+  StoredFileInfo? file;
+
+  /// unsupported, too_big, unreadable or keystore_unavailable.
+  String? failure;
+}
+
+/// Ticket PDFs and photos, encrypted with Tink streaming under a key the
+/// Keystore wraps (ADR 0009, 0010). Android only. Failures are FlutterErrors
+/// with the codes above, or missing.
+@HostApi()
+abstract class FileApi {
+  /// Android's file picker for a PDF or a photo; the file is encrypted into
+  /// Loopd at once. Null when nothing was picked.
+  @async
+  StoredFileInfo? pickTicketFile();
+
+  /// The file shared into Loopd last, once. Kept in memory only.
+  SharedFileInfo? takeSharedFile();
+
+  /// A file's pages as PNG images [widthPx] wide (a PDF, through Android's
+  /// renderer and a temporary copy that is deleted at once), or a photo as
+  /// it is.
+  @async
+  List<Uint8List> openFile(String id, int widthPx);
+
+  /// Deletes every stored file but [ids], and any temporary copies.
+  @async
+  void keepOnly(List<String> ids);
 }
 
 /// Picks a person from the phone's contacts, with no contacts permission.

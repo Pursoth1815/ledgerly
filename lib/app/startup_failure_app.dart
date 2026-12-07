@@ -63,5 +63,7 @@ class StartupFailureApp extends StatelessWidget {
     BackupException() => 'A backup could not be read.',
     // Trips are never saved at start-up; listed so the switch stays complete.
     TravelException() => 'A trip could not be saved.',
+    // Ticket files are never opened at start-up; listed so the switch stays complete.
+    FileException() => 'A ticket file could not be opened.',
   };
 }

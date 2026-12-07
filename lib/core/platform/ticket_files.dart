@@ -1,0 +1,84 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../errors/app_exception.dart';
+import '../security/device_auth.dart';
+import '../travel/travel_types.dart';
+import 'platform_api.g.dart';
+
+part 'ticket_files.g.dart';
+
+/// What was shared into Loopd: a ticket file, or why it could not be kept.
+typedef SharedTicketFile = ({TicketFile? file, FileFailure? failure});
+
+/// Ticket PDFs and photos, encrypted on this phone (ADR 0010, mockups T1 and
+/// T6). The bytes stay on the Kotlin side until a page is shown. Android
+/// only; Coming Soon on iOS.
+abstract interface class TicketFiles {
+  bool get isAvailable;
+
+  /// Android's file picker; null when nothing was picked. Throws
+  /// [FileException].
+  Future<TicketFile?> pick();
+
+  /// The file shared into Loopd last, once.
+  Future<SharedTicketFile?> takeShared();
+
+  /// A PDF's pages, or the photo, as images about [widthPx] wide. Throws
+  /// [FileException].
+  Future<List<Uint8List>> open(TicketFile file, int widthPx);
+
+  /// Deletes every stored file but [ids].
+  Future<void> keepOnly(Set<String> ids);
+}
+
+class PigeonTicketFiles implements TicketFiles {
+  PigeonTicketFiles([FileApi? api]) : _api = api ?? FileApi();
+
+  final FileApi _api;
+
+  @override
+  bool get isAvailable => defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  Future<TicketFile?> pick() => OutsideActivity.during(() async {
+    try {
+      return _file(await _api.pickTicketFile());
+    } on PlatformException catch (error) {
+      throw FileException(FileFailure.fromCode(error.code));
+    }
+  });
+
+  @override
+  Future<SharedTicketFile?> takeShared() async {
+    final shared = await _api.takeSharedFile();
+    if (shared == null) return null;
+    return (file: _file(shared.file), failure: shared.failure == null ? null : FileFailure.fromCode(shared.failure!));
+  }
+
+  @override
+  Future<List<Uint8List>> open(TicketFile file, int widthPx) async {
+    try {
+      return await _api.openFile(file.id, widthPx);
+    } on PlatformException catch (error) {
+      throw FileException(FileFailure.fromCode(error.code));
+    }
+  }
+
+  @override
+  Future<void> keepOnly(Set<String> ids) => _api.keepOnly(ids.toList());
+
+  static TicketFile? _file(StoredFileInfo? info) => switch (info) {
+    final info? => TicketFile(
+      id: info.id,
+      kind: info.kind == 'pdf' ? TicketFileKind.pdf : TicketFileKind.image,
+      pages: info.pages < 1 ? 1 : info.pages,
+    ),
+    null => null,
+  };
+}
+
+/// The ticket file store; replaced in tests.
+@Riverpod(keepAlive: true)
+TicketFiles ticketFiles(Ref ref) => PigeonTicketFiles();

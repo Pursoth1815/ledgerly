@@ -36,6 +36,10 @@ void main() {
               path: 'planned/:trip',
               builder: (context, state) => PlannedTripPage(tripId: state.pathParameters['trip']!, clock: () => now),
             ),
+            GoRoute(
+              path: 'ticket/:trip',
+              builder: (context, state) => TicketPage(tripId: state.pathParameters['trip']!, clock: () => now),
+            ),
           ],
         ),
       ],
@@ -197,6 +201,9 @@ void main() {
     await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
     await tester.tap(find.text('MS → TPJ'));
     await tester.pumpAndSettle();
+    // The ticket's page opens; Edit is at its top.
+    await tester.tap(find.byKey(TicketPage.editKey));
+    await tester.pumpAndSettle();
     expect(find.text('Edit ticket'), findsOneWidget);
     final sheet = find.byType(TripSheet);
     expect(find.descendant(of: sheet, matching: find.text('Train')), findsNothing);
@@ -278,5 +285,13 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^Train, Booked, MAS → CBE, Fri 27 Nov · 00:00')), findsOneWidget);
     final trips = (await tester.runAsync(() => travel.watchTrips().first))!;
     expect((trips.single.planned, trips.single.bookBy), (false, null));
+  });
+
+  testWidgets('an upcoming ticket opens its page', (tester) async {
+    await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
+    await tester.tap(find.text('MS → TPJ'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TicketPage), findsOneWidget);
+    expect(find.text('TRAIN · 12653'), findsOneWidget);
   });
 }

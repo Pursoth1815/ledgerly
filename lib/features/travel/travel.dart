@@ -1,11 +1,14 @@
 /// Travel: train and bus tickets and planned trips (proposal section 7,
-/// mockups 6 and T1 to T3). Public file of the feature.
+/// mockups 6, 6b, 6c and T1 to T6). Public file of the feature.
 ///
-/// `app/` puts the Travel screen in its tab, the planned trip page on its
-/// route, and the trip sheet behind the + sheet's Trip shortcut
-/// (architecture rule 3).
+/// `app/` puts the Travel screen in its tab, the planned trip and ticket
+/// pages and Show ticket on their routes, and the trip sheet behind the + sheet's Trip shortcut
+/// and a shared ticket file (architecture rule 3).
 library;
 
 export 'presentation/planned_trip_page.dart' show PlannedTripPage;
+export 'presentation/show_ticket_page.dart' show ShowTicketPage;
+export 'presentation/ticket_page.dart' show TicketPage;
+export 'presentation/travel_parts.dart' show TicketFileLoading, ticketFileFailureText;
 export 'presentation/travel_screen.dart' show TravelScreen;
 export 'presentation/trip_sheet.dart' show TripSheet, showTripSheet;

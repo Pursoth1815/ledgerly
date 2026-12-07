@@ -694,6 +694,110 @@ class ShownNotice {
   }
 }
 
+/// A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+class StoredFileInfo {
+  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes});
+
+  /// 32 hex characters; the encrypted file's name.
+  String id;
+
+  /// pdf or image.
+  String kind;
+
+  /// A PDF's pages; 1 for a photo.
+  int pages;
+
+  /// The original file's size.
+  int bytes;
+
+  List<Object?> _toList() {
+    return <Object?>[id, kind, pages, bytes];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static StoredFileInfo decode(Object result) {
+    result as List<Object?>;
+    return StoredFileInfo(
+      id: result[0]! as String,
+      kind: result[1]! as String,
+      pages: result[2]! as int,
+      bytes: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! StoredFileInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(kind, other.kind) &&
+        _deepEquals(pages, other.pages) &&
+        _deepEquals(bytes, other.bytes);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'StoredFileInfo(id: $id, kind: $kind, pages: $pages, bytes: $bytes)';
+  }
+}
+
+/// What was shared into Loopd as a file: the file, or why it could not be
+/// kept.
+class SharedFileInfo {
+  SharedFileInfo({this.file, this.failure});
+
+  StoredFileInfo? file;
+
+  /// unsupported, too_big, unreadable or keystore_unavailable.
+  String? failure;
+
+  List<Object?> _toList() {
+    return <Object?>[file, failure];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static SharedFileInfo decode(Object result) {
+    result as List<Object?>;
+    return SharedFileInfo(file: result[0] as StoredFileInfo?, failure: result[1] as String?);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! SharedFileInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(file, other.file) && _deepEquals(failure, other.failure);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'SharedFileInfo(file: $file, failure: $failure)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -743,6 +847,12 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ShownNotice) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
+    } else if (value is StoredFileInfo) {
+      buffer.putUint8(143);
+      writeValue(buffer, value.encode());
+    } else if (value is SharedFileInfo) {
+      buffer.putUint8(144);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -784,6 +894,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return PaymentNotice.decode(readValue(buffer)!);
       case 142:
         return ShownNotice.decode(readValue(buffer)!);
+      case 143:
+        return StoredFileInfo.decode(readValue(buffer)!);
+      case 144:
+        return SharedFileInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1290,6 +1404,20 @@ class DeviceApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
+
+  /// Turns the screen to full brightness while [full] is true, for Show
+  /// ticket (mockup T6); false gives the phone's own brightness back.
+  Future<void> setFullBrightness(bool full) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.DeviceApi.setFullBrightness$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[full]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
 }
 
 /// Reading bank SMS on this phone (proposal section 5, ADR 0007). Only the
@@ -1576,6 +1704,93 @@ class ShareApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[text]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Ticket PDFs and photos, encrypted with Tink streaming under a key the
+/// Keystore wraps (ADR 0009, 0010). Android only. Failures are FlutterErrors
+/// with the codes above, or missing.
+class FileApi {
+  /// Constructor for [FileApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  FileApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Android's file picker for a PDF or a photo; the file is encrypted into
+  /// Loopd at once. Null when nothing was picked.
+  Future<StoredFileInfo?> pickTicketFile() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.pickTicketFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as StoredFileInfo?;
+  }
+
+  /// The file shared into Loopd last, once. Kept in memory only.
+  Future<SharedFileInfo?> takeSharedFile() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.takeSharedFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as SharedFileInfo?;
+  }
+
+  /// A file's pages as PNG images [widthPx] wide (a PDF, through Android's
+  /// renderer and a temporary copy that is deleted at once), or a photo as
+  /// it is.
+  Future<List<Uint8List>> openFile(String id, int widthPx) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.openFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, widthPx]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<Uint8List>();
+  }
+
+  /// Deletes every stored file but [ids], and any temporary copies.
+  Future<void> keepOnly(List<String> ids) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.keepOnly$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ids]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

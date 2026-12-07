@@ -45,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -138,6 +138,21 @@ class AppDatabase extends _$AppDatabase {
       // Phase 5: train and bus trips (proposal section 7).
       from14To15: (migrator, schema) async {
         await migrator.createTable(schema.trips);
+      },
+      // Phase 5: a ticket's arrival time (mockup 6b).
+      from15To16: (migrator, schema) async {
+        await migrator.addColumn(schema.trips, schema.trips.arriveMinute);
+      },
+      from16To17: (migrator, schema) async {
+        await migrator.addColumn(schema.trips, schema.trips.fileId);
+        await migrator.addColumn(schema.trips, schema.trips.fileKind);
+        await migrator.addColumn(schema.trips, schema.trips.filePages);
+        await migrator.addColumn(schema.trips, schema.trips.cryptoFormat);
+      },
+      from17To18: (migrator, schema) async {
+        // A train's seat column held its berth until Seat no. came apart.
+        await migrator.addColumn(schema.trips, schema.trips.berth);
+        await customStatement("UPDATE trips SET berth = seat, seat = NULL WHERE kind = 'train'");
       },
     ),
     beforeOpen: (details) async {

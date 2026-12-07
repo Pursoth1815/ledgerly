@@ -30,6 +30,11 @@ class Trips extends Table {
   /// planned trip never does.
   IntColumn get departMinute => integer().nullable().check(departMinute.isBetweenValues(0, 1439))();
 
+  /// When it arrives, in minutes after midnight; optional, as the railway
+  /// SMS does not carry it (mockup 6b, "+ Arrival time"). It can be the next
+  /// day.
+  IntColumn get arriveMinute => integer().nullable().check(arriveMinute.isBetweenValues(0, 1439))();
+
   /// The train number, or the bus route.
   TextColumn get number => text().nullable()();
 
@@ -40,8 +45,11 @@ class Trips extends Table {
   TextColumn get travelClass => text().nullable()();
   TextColumn get coach => text().nullable()();
 
-  /// The berth or the seat.
+  /// The seat number: a bus seat, or a train's seat (chair car).
   TextColumn get seat => text().nullable()();
+
+  /// A train's berth (owner, 7 Dec 2026: Berth and Seat no. apart).
+  TextColumn get berth => text().nullable()();
 
   /// The PNR, or the bus ticket reference.
   TextColumn get reference => text().nullable()();
@@ -58,6 +66,14 @@ class Trips extends Table {
 
   /// When the book-by reminder comes, in minutes after midnight.
   IntColumn get remindMinute => integer().nullable().check(remindMinute.isBetweenValues(0, 1439))();
+
+  /// The ticket PDF or photo, kept encrypted on the phone (ADR 0010, mockup
+  /// T1): its file id, pdf or image, its pages, and the crypto format it was
+  /// written in. All four, or none.
+  TextColumn get fileId => text().nullable()();
+  TextColumn get fileKind => text().nullable().check(fileKind.isIn(const ['pdf', 'image']))();
+  IntColumn get filePages => integer().nullable().check(filePages.isBiggerOrEqualValue(1))();
+  IntColumn get cryptoFormat => integer().nullable()();
 
   /// UTC milliseconds.
   IntColumn get createdAt => integer()();

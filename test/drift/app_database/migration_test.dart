@@ -113,4 +113,72 @@ void main() {
       expect(looks['mine-pets'], (13, 'car'));
     },
   );
+
+  test('15 to 16 keeps every trip and gives none an arrival time', () async {
+    final schema = await verifier.schemaAt(15);
+    schema.rawDatabase.execute(
+      'INSERT INTO trips (id, kind, planned, from_place, to_place, travel_date, depart_minute, reference, created_at, updated_at) '
+      "VALUES ('trip-1', 'train', 0, 'MS', 'TPJ', '2026-11-19', 1410, '4100000001', 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 16);
+    final row = await db
+        .customSelect(
+          'SELECT from_place, depart_minute, reference, arrive_minute FROM trips',
+        )
+        .getSingle();
+    expect(row.data, {
+      'from_place': 'MS',
+      'depart_minute': 1410,
+      'reference': '4100000001',
+      'arrive_minute': null,
+    });
+    await db.close();
+  });
+
+  test('16 to 17 keeps every trip and gives none a ticket file', () async {
+    final schema = await verifier.schemaAt(16);
+    schema.rawDatabase.execute(
+      'INSERT INTO trips (id, kind, planned, from_place, to_place, travel_date, depart_minute, arrive_minute, created_at, updated_at) '
+      "VALUES ('trip-1', 'train', 0, 'MS', 'TPJ', '2026-11-19', 1410, 300, 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 17);
+    final row = await db
+        .customSelect(
+          'SELECT from_place, arrive_minute, file_id, file_kind, file_pages, crypto_format FROM trips',
+        )
+        .getSingle();
+    expect(row.data, {
+      'from_place': 'MS',
+      'arrive_minute': 300,
+      'file_id': null,
+      'file_kind': null,
+      'file_pages': null,
+      'crypto_format': null,
+    });
+    await db.close();
+  });
+
+  test("17 to 18 moves a train's berth out of its seat, and leaves a bus seat alone", () async {
+    final schema = await verifier.schemaAt(17);
+    schema.rawDatabase.execute(
+      'INSERT INTO trips (id, kind, planned, from_place, to_place, travel_date, depart_minute, seat, created_at, updated_at) '
+      "VALUES ('train-1', 'train', 0, 'MS', 'TPJ', '2026-11-19', 1410, '80', 0, 0), "
+      "('bus-1', 'bus', 0, 'Trichy', 'Chennai', '2026-11-21', 1290, '14', 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 18);
+    final rows = await db
+        .customSelect('SELECT id, seat, berth FROM trips ORDER BY id')
+        .get();
+    expect(
+      [for (final row in rows) row.data],
+      [
+        {'id': 'bus-1', 'seat': '14', 'berth': null},
+        {'id': 'train-1', 'seat': null, 'berth': '80'},
+      ],
+    );
+    await db.close();
+  });
 }

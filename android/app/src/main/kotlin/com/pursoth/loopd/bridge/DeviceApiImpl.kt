@@ -18,10 +18,14 @@ import kotlin.coroutines.resume
 class DeviceApiImpl private constructor(private val context: Context) : DeviceApi {
     private var activity: Activity? = null
     private var private = false
+    private var bright = false
 
     fun attach(activity: Activity?) {
         this.activity = activity
-        activity?.let { applyPrivate(it) }
+        activity?.let {
+            applyPrivate(it)
+            applyBrightness(it)
+        }
     }
 
     override fun canCheckOwner(): Boolean =
@@ -39,6 +43,20 @@ class DeviceApiImpl private constructor(private val context: Context) : DeviceAp
         this.private = private
         activity?.let { applyPrivate(it) }
         Log.i(TAG, "private_window on=$private")
+    }
+
+    override fun setFullBrightness(full: Boolean) {
+        bright = full
+        activity?.let { applyBrightness(it) }
+    }
+
+    /** Full brightness for this window only; the phone's setting is untouched. */
+    private fun applyBrightness(host: Activity) {
+        val attributes = host.window.attributes
+        attributes.screenBrightness =
+            if (bright) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+            else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        host.window.attributes = attributes
     }
 
     private fun applyPrivate(host: Activity) {

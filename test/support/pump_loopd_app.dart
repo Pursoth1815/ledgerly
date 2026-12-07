@@ -10,6 +10,7 @@ import 'package:loopd/core/capture_inbox/payment_notifier.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/platform/shared_text.dart';
+import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/core/settings/notice_setting.dart';
@@ -20,6 +21,7 @@ import 'package:loopd/features/app_lock/app_lock.dart';
 import 'fake_device_auth.dart';
 import 'fake_notice_api.dart';
 import 'fake_share_api.dart';
+import 'fake_ticket_files.dart';
 
 /// Pumps the whole app on an in-memory database. Returns the database so a
 /// test can check what was saved.
@@ -33,6 +35,7 @@ Future<AppDatabase> pumpLoopdApp(
   String? name = 'Asha Kumar',
   FakeNoticeApi? notices,
   FakeShareApi? share,
+  FakeTicketFiles? files,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -51,6 +54,7 @@ Future<AppDatabase> pumpLoopdApp(
         initialProfileNameProvider.overrideWithValue(name),
         deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
         shareApiProvider.overrideWithValue(share ?? FakeShareApi()),
+        ticketFilesProvider.overrideWithValue(files ?? FakeTicketFiles()),
         if (lockClock != null) appLockClockProvider.overrideWithValue(lockClock),
         if (notices != null)
           paymentNoticesProvider.overrideWith(

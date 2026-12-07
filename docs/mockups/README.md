@@ -493,6 +493,7 @@ Designed for Phase 2, part 8 (screens A1 to A12). This replaces the Accounts and
 
 - **Spend only** (owner): Loopd records spending. It keeps no bank balances and no Cash in hand, and has no income, transfer, card bill or Update cash screens, because a bank balance typed by hand would not stay in step with the real bank.
 - **Wallet (A1):** credit cards, bank accounts and Cash in one stack, each showing what it spent this month. The cards deal in one by one when the sheet opens.
+- **Cards and accounts apart (owner, 7 Dec 2026):** the wallet shows three stacks, **Cards** (credit cards), **Accounts** (bank accounts) and **Cash**, each under its own small title, with space between and 16 px above the first title. The titles step aside with the other cards when one is opened.
 - **Banner:** the T1 design in soft periwinkle (`#E3E6FF`), with "Accounts & cards", the month's total and three pastel cards that fan open.
 - **Card looks:** a credit card has a gold chip, tap-to-pay waves and soft circles. A bank account has a bank icon and a fading dot grid. Cash is sky blue with a dashed border.
 - **Opening a card (A2 to A4):** the card moves to the top while the others slide down and fade away, leaving none below it. Then the spending tile with its ring, the bill due tile and the actions rise in. Back plays this in reverse: the content fades, the card comes down, and the others return to their places.

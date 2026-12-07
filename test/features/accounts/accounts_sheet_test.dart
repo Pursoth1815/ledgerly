@@ -74,6 +74,27 @@ void main() {
     expect(find.bySemanticsLabel('Add account or card'), findsOneWidget);
   });
 
+  testWidgets('cards, accounts and Cash are three stacks, each under its title', (tester) async {
+    await pumpAccounts(
+      tester,
+      seed: (ledger) async {
+        await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', bankName: 'Federal Bank', last4: '2210');
+        await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', bankName: 'YES BANK', last4: '4417');
+      },
+    );
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    final cards = top(find.text('Cards'));
+    final kiwi = top(find.bySemanticsLabel(RegExp('^Kiwi')));
+    final accounts = top(find.text('Accounts'));
+    final primary = top(find.bySemanticsLabel(RegExp('^Primary')));
+    expect([cards, kiwi, accounts, primary], orderedEquals([cards, kiwi, accounts, primary]..sort()));
+    expect(accounts - kiwi, greaterThan(150), reason: 'the card stack ends before Accounts');
+    final cash = top(find.bySemanticsLabel(RegExp(r'^Cash, ')));
+    final cashTitle = top(find.text('Cash').first);
+    expect([primary, cashTitle, cash], orderedEquals([primary, cashTitle, cash]..sort()));
+    expect(cashTitle - primary, greaterThan(150), reason: 'the account stack ends before Cash');
+  });
+
   testWidgets('adds a bank account picked from the searchable list', (tester) async {
     await pumpAccounts(tester);
     await tapAdd(tester);

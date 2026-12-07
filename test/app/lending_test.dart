@@ -164,6 +164,29 @@ void main() {
     expect(await ledger.healthCheck(), isEmpty);
   });
 
+  testWidgets('Lent to friends is last on Today, below Spending', (tester) async {
+    await start(
+      tester,
+      seed: (_) async {
+        await lend('Arun', 500000);
+        await ledger.recordExpense(
+          amountPaise: 6200,
+          method: PaymentMethod.upi,
+          fundingAccountId: primary,
+          categoryId: 'category-food',
+          occurredAt: DateTime.now(),
+        );
+      },
+    );
+    expect(find.text('Spending'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Lent to friends'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Lent to friends')).dy,
+      greaterThan(tester.getTopLeft(find.text('Spending')).dy),
+    );
+  });
+
   testWidgets('Money is back on Expenses after leaving the tab', (tester) async {
     await start(tester);
     await openLendingTab(tester);

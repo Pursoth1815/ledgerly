@@ -1,0 +1,56 @@
+import 'package:loopd/core/platform/journey_platform.dart';
+import 'package:loopd/core/platform/platform_api.g.dart';
+
+/// The journey notifications' Kotlin half, in memory.
+class FakeJourneyPlatform implements JourneyPlatform {
+  FakeJourneyPlatform({this.exact = true, this.asked = false, this.needsPermission = false});
+
+  /// Whether exact alarms are allowed, and whether Allow alarms was asked.
+  bool exact;
+  bool asked;
+
+  /// Whether Android's notification question is still to be asked.
+  bool needsPermission;
+
+  /// What a notification opened Loopd for, taken once.
+  String? opened;
+
+  /// Every list sent, in order.
+  final synced = <List<JourneyNotice>>[];
+  int permissionAsks = 0;
+  int settingsOpened = 0;
+
+  @override
+  bool isAvailable = true;
+
+  @override
+  Future<void> sync(List<JourneyNotice> journeys) async => synced.add(journeys);
+
+  @override
+  Future<bool> exactAlarms() async => exact;
+
+  @override
+  Future<bool> alarmsAsked() async => asked;
+
+  @override
+  Future<void> markAlarmsAsked() async => asked = true;
+
+  @override
+  Future<void> openAlarmSettings() async => settingsOpened++;
+
+  @override
+  Future<bool> needsNotificationPermission() async => needsPermission;
+
+  @override
+  Future<void> askNotificationPermission() async {
+    permissionAsks++;
+    needsPermission = false;
+  }
+
+  @override
+  Future<String?> takeOpened() async {
+    final target = opened;
+    opened = null;
+    return target;
+  }
+}

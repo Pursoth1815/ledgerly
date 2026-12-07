@@ -10,6 +10,16 @@
     <!-- Fingerprint, face or PIN before a forgotten backup passphrase is reset
          (ADR 0011). A normal permission: no prompt, no network. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Notifications (ADR 0008): payments in the personal build, and the
+         journey reminders in both. Asked once: after SMS detection is turned
+         on, or once a ticket is saved. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The journey reminders ring at an exact minute with alarm clocks
+         (ADR 0008). Android 14 and later leave it off until the owner allows
+         it (Allow alarms, T7); without it they come 10 minutes earlier. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Sets the journey alarms again, and puts the ticket back, after a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="Loopd"
         android:name="${applicationName}"
@@ -59,6 +69,25 @@
                 <data android:mimeType="image/*"/>
             </intent-filter>
         </activity>
+        <!-- The journey alarms and the ticket's Done (ADR 0008). Only Loopd's own
+             alarms and buttons reach it. -->
+        <receiver
+            android:name=".journeys.JourneyReceiver"
+            android:exported="false" />
+        <!-- A restart, an update of Loopd, a new time or time zone, or the
+             exact-alarm switch: the journey alarms are set again. Android
+             sends these only from the system. -->
+        <receiver
+            android:name=".journeys.JourneySystemReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

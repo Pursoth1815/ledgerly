@@ -1,0 +1,77 @@
+import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../security/device_auth.dart';
+import 'platform_api.g.dart';
+
+part 'journey_platform.g.dart';
+
+/// The Kotlin half of the journey notifications (ADR 0008): it keeps the
+/// schedule, sets the alarms and draws the notifications. Android only;
+/// Coming Soon on iOS.
+abstract interface class JourneyPlatform {
+  bool get isAvailable;
+
+  /// Every saved ticket, in place of what was sent before.
+  Future<void> sync(List<JourneyNotice> journeys);
+
+  /// Whether Android lets Loopd ring at an exact minute.
+  Future<bool> exactAlarms();
+
+  /// Allow alarms (T7) is asked once on each phone.
+  Future<bool> alarmsAsked();
+  Future<void> markAlarmsAsked();
+  Future<void> openAlarmSettings();
+
+  /// Whether Android's question to allow notifications is still to be asked
+  /// on this phone. It is asked once.
+  Future<bool> needsNotificationPermission();
+
+  /// Asks it, and returns once it is answered.
+  Future<void> askNotificationPermission();
+
+  /// What a journey notification opened Loopd for, once: `trip:<id>` or
+  /// `show:<id>`.
+  Future<String?> takeOpened();
+}
+
+class PigeonJourneyPlatform implements JourneyPlatform {
+  PigeonJourneyPlatform([JourneyApi? api, NoticeApi? notices])
+    : _api = api ?? JourneyApi(),
+      _notices = notices ?? NoticeApi();
+
+  final JourneyApi _api;
+  final NoticeApi _notices;
+
+  @override
+  bool get isAvailable => defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  Future<void> sync(List<JourneyNotice> journeys) => _api.sync(journeys);
+
+  @override
+  Future<bool> exactAlarms() => _api.exactAlarms();
+
+  @override
+  Future<bool> alarmsAsked() => _api.alarmsAsked();
+
+  @override
+  Future<void> markAlarmsAsked() => _api.markAlarmsAsked();
+
+  // Like the notification settings: App lock still counts this as leaving.
+  @override
+  Future<void> openAlarmSettings() => _api.openAlarmSettings();
+
+  @override
+  Future<bool> needsNotificationPermission() async => await _notices.nextSetup() == NoticeSetup.permission;
+
+  @override
+  Future<void> askNotificationPermission() => OutsideActivity.during(_notices.askPermission);
+
+  @override
+  Future<String?> takeOpened() => _api.takeOpened();
+}
+
+/// The journey notifications' platform; replaced in tests.
+@Riverpod(keepAlive: true)
+JourneyPlatform journeyPlatform(Ref ref) => PigeonJourneyPlatform();

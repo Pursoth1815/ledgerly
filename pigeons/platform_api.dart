@@ -396,7 +396,8 @@ class ShownNotice {
 }
 
 /// Payment notifications (ADR 0008, proposal section 5). Only the personal
-/// build has them, because only it reads SMS.
+/// build has them, because only it reads SMS. Android's question to allow
+/// notifications is asked here for the journey reminders too, in both builds.
 @HostApi()
 abstract class NoticeApi {
   /// What to ask next, if anything.
@@ -497,4 +498,88 @@ abstract class ContactApi {
   /// The name picked; null when none was, or the phone has no contacts app.
   @async
   String? pickName();
+}
+
+/// One detail on the ticket notification, such as "Coach" and "S7".
+class JourneyCell {
+  JourneyCell({required this.label, required this.value});
+
+  String label;
+  String value;
+}
+
+/// A saved ticket, for its two journey notifications (proposal section 7,
+/// "The two journey notifications", mockup T8): the reminder 2 hours before
+/// departure and the ticket 15 minutes before. Dart says what they show;
+/// Kotlin works out when, in the phone's time zone.
+class JourneyNotice {
+  JourneyNotice({
+    required this.tripId,
+    required this.train,
+    required this.date,
+    required this.departMinute,
+    required this.departText,
+    required this.kicker,
+    required this.route,
+    required this.detail,
+    required this.cells,
+    this.reference,
+    required this.version,
+  });
+
+  String tripId;
+
+  /// A train, or a bus.
+  bool train;
+
+  /// The day it leaves, yyyy-mm-dd, and when, in minutes after midnight.
+  String date;
+  int departMinute;
+
+  /// The departure time as tickets print it: "23:30".
+  String departText;
+
+  /// "TRAIN 12653" or "BUS · TNSTC 700A".
+  String kicker;
+
+  /// "MS → TPJ · 23:30".
+  String route;
+
+  /// The line under the route, such as "Thu 10 Dec · SL".
+  String detail;
+
+  /// Up to two details for the ticket, such as the coach and berth. The
+  /// reminder shows none (owner, 7 Dec 2026).
+  List<JourneyCell> cells;
+
+  /// The PNR or the bus ticket's reference, in the ticket's third cell.
+  JourneyCell? reference;
+
+  /// Changes whenever anything above changes.
+  String version;
+}
+
+/// The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
+/// the alarms, draws the notifications and puts them back after a restart,
+/// without Dart.
+@HostApi()
+abstract class JourneyApi {
+  /// Every saved ticket, in place of what was sent before. A ticket that is
+  /// left out was deleted: its notifications and alarms are removed.
+  void sync(List<JourneyNotice> journeys);
+
+  /// Whether Android lets Loopd ring at an exact minute. Without it, both
+  /// notifications come 10 minutes earlier.
+  bool exactAlarms();
+
+  /// Whether Allow alarms (T7) was asked on this phone. It is asked once.
+  bool alarmsAsked();
+  void markAlarmsAsked();
+
+  /// Opens Android's "Alarms & reminders" page for Loopd.
+  void openAlarmSettings();
+
+  /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
+  /// `show:<id>` for Show ticket. Null when none did, and once it is read.
+  String? takeOpened();
 }

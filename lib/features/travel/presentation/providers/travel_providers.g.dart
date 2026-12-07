@@ -115,3 +115,45 @@ final class TripFamily extends $Family with $FunctionalFamilyOverride<Stream<Tri
   @override
   String toString() => r'tripProvider';
 }
+
+/// Whether Android lets Loopd ring at an exact minute, for the ticket's
+/// Reminders list. Null where there are no journey notifications (iOS:
+/// Coming Soon).
+
+@ProviderFor(exactAlarms)
+final exactAlarmsProvider = ExactAlarmsProvider._();
+
+/// Whether Android lets Loopd ring at an exact minute, for the ticket's
+/// Reminders list. Null where there are no journey notifications (iOS:
+/// Coming Soon).
+
+final class ExactAlarmsProvider extends $FunctionalProvider<AsyncValue<bool?>, bool?, FutureOr<bool?>>
+    with $FutureModifier<bool?>, $FutureProvider<bool?> {
+  /// Whether Android lets Loopd ring at an exact minute, for the ticket's
+  /// Reminders list. Null where there are no journey notifications (iOS:
+  /// Coming Soon).
+  ExactAlarmsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'exactAlarmsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$exactAlarmsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool?> $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool?> create(Ref ref) {
+    return exactAlarms(ref);
+  }
+}
+
+String _$exactAlarmsHash() => r'fdd9e52603fb0fd847fba9e119df04ce5a265adc';

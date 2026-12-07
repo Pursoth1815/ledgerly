@@ -15,6 +15,8 @@ import com.pursoth.loopd.bridge.DeviceApi
 import com.pursoth.loopd.bridge.DeviceApiImpl
 import com.pursoth.loopd.bridge.FileApi
 import com.pursoth.loopd.bridge.FileApiImpl
+import com.pursoth.loopd.bridge.JourneyApi
+import com.pursoth.loopd.bridge.JourneyApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
 import com.pursoth.loopd.bridge.NoticeApi
@@ -33,13 +35,17 @@ class MainActivity : FlutterActivity() {
         // Opened by the owner: this process is no longer only for background work.
         IdleExit.markScreenOpened()
         // Started again by Android, not by a notification: it was dealt with.
-        if (savedInstanceState == null) NoticeApiImpl.shared(applicationContext).onIntent(intent)
+        if (savedInstanceState == null) {
+            NoticeApiImpl.shared(applicationContext).onIntent(intent)
+            JourneyApiImpl.shared(applicationContext).onIntent(intent)
+        }
         super.onCreate(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         NoticeApiImpl.shared(applicationContext).onIntent(intent)
+        JourneyApiImpl.shared(applicationContext).onIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -60,6 +66,8 @@ class MainActivity : FlutterActivity() {
         ContactApi.setUp(messenger, ContactApiImpl.shared(applicationContext).also { it.attach(this) })
         // Ticket files: the system file picker needs this activity (ADR 0010).
         FileApi.setUp(messenger, FileApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Journey notifications: Allow alarms opens Android's settings from here (ADR 0008).
+        JourneyApi.setUp(messenger, JourneyApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -94,6 +102,7 @@ class MainActivity : FlutterActivity() {
         DeviceApiImpl.shared(applicationContext).attach(null)
         ContactApiImpl.shared(applicationContext).attach(null)
         FileApiImpl.shared(applicationContext).attach(null)
+        JourneyApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

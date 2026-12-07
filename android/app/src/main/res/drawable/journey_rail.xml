@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rail pattern in a train card's corner (mockup T8). The layout
+     shows it faintly. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="190dp"
+    android:height="150dp"
+    android:viewportWidth="190"
+    android:viewportHeight="150">
+    <path
+        android:pathData="M30,150C70,110 119,60 200,20M70,150C105,115 150,75 210,48"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M40,140l30,4M55,124l30,3M71,108l29,2M88,93l28,1M106,79l27,0M124,66l26,-1M145,54l24,-2M166,43l22,-3"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An evening bus (mockup T8): deep blue to indigo, with a blue glow in the
+     top corner. The same in both themes. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="315"
+                android:centerColor="#FF1E3A8A"
+                android:endColor="#FF3730A3"
+                android:startColor="#FF0F1E45"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:centerX="1"
+                android:centerY="0"
+                android:endColor="#0060A5FA"
+                android:gradientRadius="230dp"
+                android:startColor="#8060A5FA"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

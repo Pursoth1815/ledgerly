@@ -1,0 +1,156 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:logging/logging.dart';
+
+import '../../core/platform/journey_platform.dart';
+import '../../core/reminders/journey_reminders.dart';
+import '../../core/routing/route_paths.dart';
+import '../../core/travel/travel_engine.dart';
+import '../../features/app_lock/app_lock.dart';
+import '../../features/travel/travel.dart';
+import 'capture_button_visibility.dart';
+
+final _log = Logger('app.journeys');
+
+/// The app's side of the two journey notifications (ADR 0008, mockups T7
+/// and T8), in both builds:
+/// - keeps Kotlin's schedule the same as the saved tickets, from the start;
+/// - opens what a notification was tapped for, once Loopd is unlocked: the
+///   ticket's page, or with Show ticket, its PDF or photo over that page;
+/// - once a ticket is saved, asks Android to allow notifications, then
+///   explains Allow alarms (T7), each once on each phone.
+///
+/// It sits inside the shell, so it has a page to open sheets over.
+class JourneyHost extends ConsumerStatefulWidget {
+  const JourneyHost({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  ConsumerState<JourneyHost> createState() => _JourneyHostState();
+}
+
+class _JourneyHostState extends ConsumerState<JourneyHost> {
+  late final AppLifecycleListener _lifecycle;
+  bool _busy = false;
+  bool _again = false;
+
+  // Once each while Loopd runs, whatever comes back: an interrupted question
+  // is not an answer, and must not be asked in a loop.
+  bool _askedNotifications = false;
+  bool _askedAlarms = false;
+
+  JourneyPlatform get _platform => ref.read(journeyPlatformProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(journeyRemindersProvider).start();
+    _lifecycle = AppLifecycleListener(onResume: _onFront);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Loopd is on the screen. While it is locked, this runs again once it is
+  /// unlocked.
+  Future<void> _onFront() async {
+    // After the lock has had its turn to come back.
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted || !_platform.isAvailable || ref.read(appLockProvider).locked) return;
+    if (_busy) {
+      _again = true;
+      return;
+    }
+    _busy = true;
+    try {
+      final target = await _quietly(_platform.takeOpened);
+      if (target != null && mounted) {
+        // What the owner came for comes first; setup waits for it.
+        await _open(target);
+      } else {
+        await _setUp();
+      }
+    } finally {
+      _busy = false;
+    }
+    if (_again) {
+      _again = false;
+      await _onFront();
+    }
+  }
+
+  Future<void> _open(String target) async {
+    final (kind, id) = switch (target.split(':')) {
+      [final kind, final id] => (kind, id),
+      _ => ('', ''),
+    };
+    final trip = await _quietly(() => ref.read(travelEngineProvider).trip(id));
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    // Deleted since, or never a ticket: the Travel list instead.
+    if (trip == null || trip.planned) {
+      router.go(RoutePaths.travel);
+      return;
+    }
+    router.go(RoutePaths.ticket(trip.id));
+    if (kind == 'show' && trip.file != null) await router.push(RoutePaths.showTicket(trip.id));
+  }
+
+  /// Asks for what the journey notifications still need, never over another
+  /// sheet, and only once a ticket is to come.
+  Future<void> _setUp() async {
+    if (_askedNotifications && _askedAlarms) return;
+    if (!_canSetUp) return;
+    final now = DateTime.now();
+    final trips = await _quietly(ref.read(travelEngineProvider).trips) ?? const [];
+    if (!trips.any((trip) => !trip.planned && trip.isUpcoming(now))) return;
+    if (!_askedNotifications && mounted && _canSetUp) {
+      if (await _quietly(_platform.needsNotificationPermission) ?? false) {
+        _askedNotifications = true;
+        await _quietly(_platform.askNotificationPermission);
+      } else {
+        _askedNotifications = true;
+      }
+    }
+    if (_askedAlarms || !mounted || !_canSetUp) return;
+    final exact = await _quietly(_platform.exactAlarms) ?? true;
+    final asked = await _quietly(_platform.alarmsAsked) ?? true;
+    _askedAlarms = true;
+    if (exact || asked || !mounted || !_canSetUp) return;
+    await _quietly(_platform.markAlarmsAsked);
+    if (!mounted) return;
+    final open = await showAllowAlarmsSheet(context);
+    if (open) await _quietly(_platform.openAlarmSettings);
+  }
+
+  bool get _canSetUp => !ref.read(appLockProvider).locked && ref.read(openOverlaysProvider) == 0;
+
+  Future<T?> _quietly<T>(Future<T> Function() work) async {
+    try {
+      return await work();
+    } on Object catch (error) {
+      _log.warning('journeys_failed type=${error.runtimeType}');
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref
+      ..listen(appLockProvider.select((lock) => lock.locked), (_, locked) {
+        if (!locked) _onFront();
+      })
+      // The last sheet closed, such as the trip sheet after a ticket was
+      // saved: setup can go on.
+      ..listen(openOverlaysProvider, (_, open) {
+        if (open == 0) _onFront();
+      });
+    return widget.child;
+  }
+}

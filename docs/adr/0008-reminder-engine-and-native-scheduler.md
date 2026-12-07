@@ -61,3 +61,21 @@ The first real notifications. They use no schedule: the SMS scan job shows them,
 - **What was wrong:** with two payment notifications, Looks Good on one also took the other away. Loopd removed the group's summary as soon as fewer than two were left, and Android removes every notification in a group when the app removes the group's summary. The owner saw it on the phone.
 - **Now** the summary is shown for two or more, left alone while one is left, and removed only when none are left (`NoticeContent.summaryChange`, tested on the JVM). Android shows a group with one notification as that notification on its own.
 - **Not Yet Verified:** how HiOS shows a summary with one notification left. Loopd Spikes' made-up notifications can't show this, because tapping one makes Loopd remove them all.
+
+## The two journey notifications (Travel part 3, 7 Dec 2026)
+
+The first scheduled notifications, built to round 23 (mockups T7 and T8, proposal section 7).
+
+- **Dart** (`core/reminders`) sends every saved ticket to Kotlin whenever the trips change, with what the notifications show. It never sends times: Kotlin works them out from the ticket's day and minute in the phone's time zone, so a new time zone needs no Dart.
+- **Kotlin** (`journeys/`): `JourneyKeeper` holds the rules and has no Android calls, so it is tested on the JVM with a fake clock. It keeps the schedule in Loopd's own preferences, one alarm-clock alarm for each ticket (the next thing due), and one notification for each ticket, which the ticket replaces in place.
+  - The reminder comes 2 hours before, the ticket 15 minutes before. Without exact alarms an ordinary alarm is set, and both come 10 minutes earlier.
+  - One whose time has passed when the ticket is added, or when its departure time is changed, is skipped.
+  - At departure an alarm draws the ticket again, quietly: "Left at 23:30" in place of the countdown. It stays until Done.
+  - Done is handled by Kotlin alone (`JourneyReceiver`), so it works while HiOS has Loopd frozen.
+  - **Swiped away:** Android tells Loopd through the delete intent when it can. Otherwise, the next time Kotlin looks (an alarm, or Loopd opening), a notification missing in the same boot counts as swiped and stays gone. One missing after a restart (the boot count moved on) is put back quietly.
+  - **After a restart, an update, a new time or time zone, or the exact-alarm switch,** `JourneySystemReceiver` sets the alarms again and puts back what was showing. The schedule is in normal storage, so this happens once the phone is first unlocked. HiOS may hold these broadcasts back; opening Loopd does the same work.
+- **The look:** a custom layout under Android's top row (`DecoratedCustomViewStyle`), closed and open. The countdown is Android's `Chronometer`, so it ticks while Loopd is frozen. Notifications can't use Loopd's own fonts, so the card uses the phone's. A lock screen that hides sensitive content shows the card without the ticket's details or buttons. Quiet redraws use a group that alerts only through a summary it never has (AndroidX's `setSilent` does the same).
+- **Permissions:** `POST_NOTIFICATIONS` is now in both builds, `SCHEDULE_EXACT_ALARM` and `RECEIVE_BOOT_COMPLETED` too. Once a ticket is to come, Loopd asks Android's notification question (once on each phone, shared with the payment notifications), then shows Allow alarms (T7) once. The pending choice of `USE_EXACT_ALARM` for the personal build (proposal section 19) stays open; this uses the prompt.
+- **Opening Loopd:** a tap opens the ticket's page; Show ticket opens its PDF or photo over the page, or the page when none is attached. Like the payment notifications, it is an extra, not a data URI, and Dart takes it once Loopd is unlocked (`JourneyHost`).
+- **Not built yet:** Call conductor on a bus reminder (it needs the travel-day SMS, Travel part 4) and a planned trip's Book by reminder (its own part).
+- **Not Yet Verified:** everything on the phone: the look, the sound, the countdown while frozen, the lock screen, Done while locked, coming back after a restart on HiOS, and the 10-minutes-earlier fallback. iOS has none (Coming Soon).

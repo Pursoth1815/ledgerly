@@ -34,6 +34,9 @@ String awayText(DateTime day, DateTime now) {
 String departText(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 
+/// When a journey notification comes: "Thu 21:30".
+String weekdayTime(DateTime at) => '${_weekdays[at.weekday - 1]} ${departText(at.hour * 60 + at.minute)}';
+
 /// A reminder time: "8:00 am".
 String reminderText(int minute) {
   final hour = minute ~/ 60;

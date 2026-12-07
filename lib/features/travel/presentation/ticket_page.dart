@@ -16,14 +16,15 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'providers/travel_providers.dart';
+import 'ticket_reminders.dart';
 import 'travel_parts.dart';
 import 'trip_sheet.dart';
 
 /// A ticket's details (mockup `Ticket.dc.html`, 6b for a train and 6c for a
 /// bus): the pass, the PNR and Show ticket, with Edit at the top. What only
 /// the booking SMS carries (chart status, the boarding note, the bus number
-/// and the conductor) comes with reading ticket SMS; the reminders come with
-/// the journey reminders. Show ticket opens the attached PDF or photo; with
+/// and the conductor) comes with reading ticket SMS. Under it, the two journey
+/// reminders while the trip is to come. Show ticket opens the attached PDF or photo; with
 /// none attached, the button attaches one. Once the ticket is deleted the
 /// page closes.
 class TicketPage extends ConsumerStatefulWidget {
@@ -151,6 +152,10 @@ class _TicketPageState extends ConsumerState<TicketPage> {
                   onTap: () => _attach(trip),
                 ),
               if (_fileError case final error?) ...[const SizedBox(height: LoopdSpace.md), LoopdErrorNote(error)],
+              if (ref.watch(exactAlarmsProvider).value case final exact? when trip.isUpcoming(now)) ...[
+                const SizedBox(height: LoopdSpace.xxl),
+                TicketReminders(trip: trip, exact: exact),
+              ],
             ],
           ],
         ),

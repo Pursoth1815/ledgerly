@@ -191,7 +191,7 @@ class PaymentNotices(context: Context) {
         private const val CHANNEL_PAYMENTS = "payments"
         private const val CHANNEL_OTHER = "not_spending"
 
-        /** Only the personal build asks for notifications; the store build has no SMS to announce. */
+        /** Whether this build asks for notifications. Both do since the journey reminders (Phase 5). */
         fun isDeclared(context: Context): Boolean = runCatching {
             context.packageManager
                 .getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong()))

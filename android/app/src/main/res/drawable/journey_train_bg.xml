@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A night train (mockup T8): deep indigo to violet, with a violet glow in
+     the top corner. The same in both themes, like a printed ticket. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="315"
+                android:centerColor="#FF312E81"
+                android:endColor="#FF4338CA"
+                android:startColor="#FF1E1B4B"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:centerX="1"
+                android:centerY="0"
+                android:endColor="#00A78BFA"
+                android:gradientRadius="230dp"
+                android:startColor="#8CA78BFA"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

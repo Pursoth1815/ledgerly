@@ -282,6 +282,12 @@ void main() {
       expect((await ledger.getExpense(id))!.amountPaise, 25000);
     });
 
+    testWidgets('an account that still exists is not marked Removed', (tester) async {
+      await pumpForm(tester, seed: seedOne, expenseId: () => id);
+      expect(find.text('Primary'), findsOneWidget);
+      expect(find.text('Removed'), findsNothing);
+    });
+
     testWidgets('an account removed since still shows, marked Removed', (tester) async {
       await pumpForm(
         tester,

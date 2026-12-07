@@ -541,7 +541,7 @@
       "y": 10202
     },
     "Money.dc.html": {
-      "h": 2300,
+      "h": 2750,
       "is_interactive": true,
       "radius": 28,
       "title": "5a · Money tab: Expenses",
@@ -550,7 +550,7 @@
       "y": 11782
     },
     "MoneyLight.dc.html": {
-      "h": 2300,
+      "h": 2750,
       "is_interactive": true,
       "radius": 28,
       "title": "5a · Money tab: Expenses (light)",
@@ -1735,6 +1735,42 @@
       "title": "L2b · Edit loan: the person stays (light)",
       "x": 5640,
       "y": 15892
+    },
+    "SpendCardOptions.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5b · The card on top of Show all: three options",
+      "w": 390,
+      "x": 2350,
+      "y": 11782
+    },
+    "SpendCardOptionsLight.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5b · The card on top of Show all: three options (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 11782
+    },
+    "SpentFromOptions.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5a · Spent from: three more options",
+      "w": 390,
+      "x": 2820,
+      "y": 11782
+    },
+    "SpentFromOptionsLight.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5a · Spent from: three more options (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 11782
     }
   },
   "createdOnFiles": {
@@ -2091,7 +2127,11 @@
     "MoneyAll.dc.html",
     "MoneyAllLight.dc.html",
     "MoneyAllExpenses.dc.html",
+    "SpendCardOptions.dc.html",
+    "SpentFromOptions.dc.html",
     "MoneyAllExpensesLight.dc.html",
+    "SpendCardOptionsLight.dc.html",
+    "SpentFromOptionsLight.dc.html",
     "CategorySheet.dc.html",
     "CategorySheetLight.dc.html",
     "ExpenseCategoryNew.dc.html",

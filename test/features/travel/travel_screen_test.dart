@@ -287,6 +287,27 @@ void main() {
     expect((trips.single.planned, trips.single.bookBy), (false, null));
   });
 
+  testWidgets('an upcoming ticket swiped left shows Delete, with Undo; a tap still opens it', (tester) async {
+    final travel = await pumpTravel(
+      tester,
+      seed: (travel) => travel.add(ticket(TripKind.bus, day: 21, from: 'Trichy', to: 'Chennai')),
+    );
+    final trip = (await tester.runAsync(() => travel.watchTrips().first))!.single;
+    final delete = find.byKey(ValueKey('upcoming-delete-${trip.id}'));
+    expect(delete.hitTestable(), findsNothing, reason: 'hidden while shut');
+    await tester.drag(find.text('Trichy → Chennai'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted ticket'), findsOneWidget);
+    expect(find.text('Trichy → Chennai'), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trichy → Chennai'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TicketPage), findsOneWidget);
+  });
+
   testWidgets('an upcoming ticket opens its page', (tester) async {
     await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
     await tester.tap(find.text('MS → TPJ'));

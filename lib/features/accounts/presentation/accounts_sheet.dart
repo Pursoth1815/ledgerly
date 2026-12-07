@@ -61,6 +61,14 @@ class AccountsSheet extends ConsumerStatefulWidget {
 
 class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProviderStateMixin {
   static const _step = 76.0;
+
+  /// A section's title over its stack, and the space after a stack (owner,
+  /// 7 Dec 2026: cards and accounts apart).
+  static const _titleHeight = 34.0;
+  static const _sectionGap = 22.0;
+
+  /// Space above the first title, below the banner (owner, 7 Dec 2026).
+  static const _topGap = 16.0;
   static const _bannerHeight = 124.0;
   static const _barHeight = 44.0;
   static const _openTime = Duration(milliseconds: 1040);
@@ -266,10 +274,44 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     if (mounted && _deal.isCompleted && _open.isDismissed) _add.forward();
   }
 
+  /// Where each card rests, and each section title: Cards, Accounts (bank
+  /// accounts), then Cash, each its own stack (owner, 7 Dec 2026). A section
+  /// with nothing in it is left out.
+  static ({List<double> tops, List<bool> first, List<(String, double)> titles, double height}) _layout(
+    List<WalletItem> items,
+  ) {
+    final tops = <double>[];
+    final first = <bool>[];
+    final titles = <(String, double)>[];
+    var y = _topGap;
+    for (final (title, inSection) in [
+      ('Cards', (WalletItem i) => i.isCard),
+      ('Accounts', (WalletItem i) => i.isBank),
+      ('Cash', (WalletItem i) => i.isCash),
+    ]) {
+      final section = items.where(inSection).toList();
+      if (section.isEmpty) continue;
+      if (titles.isNotEmpty) y += _sectionGap;
+      titles.add((title, y));
+      y += _titleHeight;
+      for (final (k, _) in section.indexed) {
+        tops.add(y + k * _step);
+        first.add(k == 0);
+      }
+      y += (section.length - 1) * _step + WalletCard.height;
+    }
+    return (tops: tops, first: first, titles: titles, height: y);
+  }
+
   Widget _stage(List<WalletItem> items, WalletItem? opened, DateTime now) {
     final progress = _open.value;
     final openIndex = opened == null ? -1 : items.indexOf(opened);
-    final stackHeight = (items.length - 1) * _step + WalletCard.height;
+    final layout = _layout(items);
+    final stackHeight = layout.height;
+    // Titles step aside with the other cards while one is open.
+    final titleOpacity =
+        (1 - const Interval(0, 0.5, curve: _easeOut).transform(progress)) *
+        const Interval(0, 0.58, curve: _easeOut).transform(_deal.value);
     return LayoutBuilder(
       builder: (context, constraints) {
         // While a card is open the content stays tall enough that the place
@@ -286,7 +328,31 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                 child: SizedBox(
                   height: height,
                   child: Stack(
-                    children: [for (final (i, item) in items.indexed) _card(item, i, items.length, openIndex)],
+                    children: [
+                      if (titleOpacity > 0)
+                        for (final (title, top) in layout.titles)
+                          Positioned(
+                            left: LoopdSpace.xs,
+                            right: 0,
+                            top: top,
+                            height: _titleHeight,
+                            child: Opacity(
+                              opacity: titleOpacity,
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  title,
+                                  style: LoopdType.small.copyWith(
+                                    color: context.colors.textMuted,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      for (final (i, item) in items.indexed)
+                        _card(item, i, items.length, openIndex, rest: layout.tops[i], first: layout.first[i]),
+                    ],
                   ),
                 ),
               ),
@@ -317,9 +383,8 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
 
   /// One card's place in the motion. The cards keep their stack order, so
   /// each one settles back over the one above it.
-  Widget _card(WalletItem item, int index, int count, int openIndex) {
+  Widget _card(WalletItem item, int index, int count, int openIndex, {required double rest, required bool first}) {
     final progress = _open.value;
-    final rest = index * _step;
     var top = rest;
     var opacity = 1.0;
     var scale = 1.0;
@@ -354,7 +419,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                 alignment: Alignment.topCenter,
                 child: WalletCard(
                   item: item,
-                  overlaps: index > 0 && openIndex != index,
+                  overlaps: !first && openIndex != index,
                   onTap: openIndex >= 0 ? null : () => _openCard(item),
                 ),
               ),

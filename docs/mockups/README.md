@@ -300,6 +300,12 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Review round 26: the top of Today's Spending card (7 Dec 2026)
+
+The owner asked for a different top to the Spending card on Today, without the word "Spending". Three options are on the canvas (`TodayCardOptions.dc.html`): A, the chip and tap-to-pay waves; B, the month in spaced capitals; C, the app's name where a bank's logo goes. **The owner picked A (7 Dec 2026)**, and screen 1 now shows it: the chip on the left and the waves on the right, with no words. A screen reader still hears "Spending".
+
+The owner then asked for the same on the Money tab's card (5a, and Show all, 5b, which shares it): no "Spent in November" on top, the chip on the left and the tap-to-pay waves on the right, as on Today. The period is above the card, and a screen reader still hears it.
+
 ## Changed 7 Dec 2026 (owner): Today's Lent to friends
 
 - More room under the card's first row, the title and the total out.

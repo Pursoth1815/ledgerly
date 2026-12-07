@@ -155,7 +155,7 @@ void main() {
     await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Today')));
     expect(find.text('Lent to friends'), findsOneWidget);
     expect(find.text('All clear'), findsNothing);
-    expect(find.text('Spending'), findsNothing, reason: 'lending is never spending');
+    expect(find.bySemanticsLabel('Spending'), findsNothing, reason: 'lending is never spending');
     await tap(
       tester,
       find.descendant(of: find.byType(LentCard), matching: find.bySemanticsLabel(RegExp('^Arun owes you ₹3,600'))),
@@ -178,12 +178,12 @@ void main() {
         );
       },
     );
-    expect(find.text('Spending'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spending'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Lent to friends'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(find.text('Lent to friends')).dy,
-      greaterThan(tester.getTopLeft(find.text('Spending')).dy),
+      greaterThan(tester.getTopLeft(find.bySemanticsLabel('Spending')).dy),
     );
   });
 

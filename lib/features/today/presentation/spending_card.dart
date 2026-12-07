@@ -41,20 +41,14 @@ class SpendingCard extends StatelessWidget {
 
     return LoopdMetalCard(
       children: [
+        // No words on top, as on a real card: the chip and the tap-to-pay
+        // waves (owner's pick A, 7 Dec 2026). A screen reader still hears
+        // the card's name.
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Semantics(
-                container: true,
-                header: true,
-                child: Text(
-                  'Spending',
-                  style: LoopdType.small.copyWith(color: LoopdMetalCard.caption, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-            const SizedBox(width: LoopdSpace.sm),
-            const LoopdCardChip(),
+            Semantics(container: true, header: true, label: 'Spending', child: const LoopdCardChip()),
+            const LoopdContactless(),
           ],
         ),
         Row(

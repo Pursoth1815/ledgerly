@@ -1771,6 +1771,24 @@
       "w": 390,
       "x": 6580,
       "y": 11782
+    },
+    "TodayCardOptions.dc.html": {
+      "h": 1020,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "1 · Today: the Spending card’s top, three options",
+      "w": 390,
+      "x": 1410,
+      "y": 1444
+    },
+    "TodayCardOptionsLight.dc.html": {
+      "h": 1020,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "1 · Today: the Spending card’s top, three options (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 1444
     }
   },
   "createdOnFiles": {
@@ -2071,7 +2089,9 @@
     "ReviewPairToday.dc.html",
     "ReviewPairTodayLight.dc.html",
     "Capture.dc.html",
+    "TodayCardOptions.dc.html",
     "CaptureLight.dc.html",
+    "TodayCardOptionsLight.dc.html",
     "SmsSetup.dc.html",
     "SmsSetupLight.dc.html",
     "SmsSetupBlocked.dc.html",

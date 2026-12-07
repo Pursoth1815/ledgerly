@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/design_system/components/loopd_metal_card.dart';
 import 'package:loopd/design_system/components/loopd_segmented.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
@@ -54,7 +55,9 @@ void main() {
 
   testWidgets("the month's total, split by method; a method with nothing is left out", (tester) async {
     await pumpMoney(tester);
-    expect(find.text('Spent in November'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent in November, ₹')), findsOneWidget);
+    expect(find.text('Spent in November'), findsNothing, reason: 'no words on top of the card (owner, 7 Dec 2026)');
+    expect(find.byType(LoopdContactless), findsOneWidget);
     expect(find.text('November 2026'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Spent in November, ₹9,140, UPI ₹2,140, Card ₹7,000'),
@@ -114,15 +117,15 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Earlier'));
     await tester.pumpAndSettle();
-    expect(find.text('Spent yesterday'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent yesterday, ₹')), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Later'));
     await tester.pumpAndSettle();
-    expect(find.text('Spent today'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent today, ₹')), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Week'));
     await tester.pumpAndSettle();
     expect(find.text('9 – 15 November'), findsOneWidget);
-    expect(find.text('Spent this week'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent this week, ₹')), findsOneWidget);
   });
 
   testWidgets('switching the period never blanks the screen while the new one loads', (tester) async {
@@ -132,14 +135,14 @@ void main() {
       // The very next frame, before the new period has loaded.
       await tester.pump();
       expect(
-        find.textContaining(RegExp(r'^Spent (today|this week|in November)$')),
+        find.bySemanticsLabel(RegExp(r'^Spent (today|this week|in November), ₹')),
         findsOneWidget,
         reason: '$kind: the total stays on screen',
       );
       expect(find.text('Spent from'), findsOneWidget, reason: kind);
       await tester.pumpAndSettle();
     }
-    expect(find.text('Spent in November'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent in November, ₹')), findsOneWidget);
   });
 
   testWidgets('the top five categories, and Show all opens every one in a sheet', (tester) async {

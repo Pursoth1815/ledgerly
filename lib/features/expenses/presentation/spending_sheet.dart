@@ -118,7 +118,12 @@ class SpendingSheet extends ConsumerWidget {
       body = ListView(
         padding: EdgeInsets.zero,
         children: [
-          SpendSourceCard(source: source, paise: report.totalPaise, caption: period.spentLabel(now)),
+          SpendSourceCard(
+            source: source,
+            paise: report.totalPaise,
+            caption: period.spentLabel(now),
+            methods: report.byMethod,
+          ),
           const SizedBox(height: LoopdSpace.lg),
           if (view == SpendingView.categories)
             SpendingBox(

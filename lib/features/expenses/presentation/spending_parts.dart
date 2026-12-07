@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../design_system/components/loopd_metal_card.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
-import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
@@ -406,10 +406,20 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
-/// The big card of one account, card or Cash, or of them all, on top
-/// of the Show all sheet.
+/// The card on top of the Money tab and the Show all sheet (mockups
+/// `Money.dc.html` and `MoneyAll.dc.html`; owner's pick, round 24, option
+/// B): shaped like a payment card. For all spending it is graphite with a
+/// sheen and a gold chip, with the methods as pills; one account, card or
+/// Cash becomes that card, in its colour, with its last digits. It is the
+/// same in both themes.
 class SpendSourceCard extends StatelessWidget {
-  const SpendSourceCard({required this.source, required this.paise, required this.caption, super.key});
+  const SpendSourceCard({
+    required this.source,
+    required this.paise,
+    required this.caption,
+    this.methods = const [],
+    super.key,
+  });
 
   /// Null for all accounts and cards.
   final SpendSource? source;
@@ -418,133 +428,296 @@ class SpendSourceCard extends StatelessWidget {
   /// "Spent in November" and so on.
   final String caption;
 
+  /// What each method spent, for all spending: UPI, Credit Card and Cash,
+  /// leaving out a method with nothing.
+  final List<(PaymentMethod, int)> methods;
+
+  /// The methods' own colours, as they read on the dark card.
+  static Color methodColour(PaymentMethod method) => switch (method) {
+    PaymentMethod.creditCard => LoopdMetalCard.creditCard,
+    PaymentMethod.cash => LoopdMetalCard.cash,
+    _ => LoopdMetalCard.upi,
+  };
+
+  /// "spent in November": only the first letter changes.
+  static String _lowerFirst(String text) => text.isEmpty ? text : text[0].toLowerCase() + text.substring(1);
+
+  static String _methodName(PaymentMethod method) => switch (method) {
+    PaymentMethod.creditCard => 'Card',
+    PaymentMethod.cash => 'Cash',
+    _ => 'UPI',
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final s = source;
-    final bg = s == null ? c.surfaceRaised : s.background(c);
-    final fg = s == null ? c.textPrimary : s.foreground(c);
-    final soft = fg.withValues(alpha: 0.85);
-    final name = s?.name ?? 'All accounts and cards';
-    return Semantics(
-      container: true,
-      label: '$name, ${formatRupees(paise)}, ${caption.toLowerCase()}',
-      excludeSemantics: true,
-      child: Container(
-        height: 104,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(LoopdRadius.card)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final amount = formatRupees(paise);
+    const soft = LoopdMetalCard.soft;
+    final amountText = Text(
+      amount,
+      style: LoopdType.amountLarge.copyWith(color: LoopdMetalCard.white, fontSize: 36, letterSpacing: -0.8),
+    );
+    if (s == null) {
+      return LoopdMetalCard(
+        label: [
+          caption,
+          amount,
+          for (final (method, p) in methods) '${_methodName(method)} ${formatRupees(p)}',
+        ].join(', '),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.small.copyWith(color: LoopdMetalCard.caption, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: LoopdSpace.sm),
+              const LoopdCardChip(),
+            ],
+          ),
+          amountText,
+          Wrap(
+            spacing: LoopdSpace.sm,
+            runSpacing: LoopdSpace.sm,
+            children: [
+              for (final (method, p) in methods)
+                LoopdMetalPill(text: '${_methodName(method)} ${formatRupees(p)}', colour: methodColour(method)),
+            ],
+          ),
+        ],
+      );
+    }
+    final base = s.kind == AccountKind.cash ? const Color(0xFF0369A1) : bankColour(s.bankName, c);
+    return LoopdMetalCard(
+      colours: LoopdMetalCard.tinted(base),
+      label: '${s.name}, $amount, ${_lowerFirst(caption)}',
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LoopdType.bodyStrong.copyWith(color: fg, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                if (s != null)
-                  Text(
-                    s.bankName ?? s.kindLabel,
-                    style: LoopdType.micro.copyWith(color: soft, fontWeight: FontWeight.w700),
-                  ),
-              ],
+            Expanded(
+              child: Text(
+                s.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LoopdType.bodyStrong.copyWith(color: LoopdMetalCard.white, fontWeight: FontWeight.w800),
+              ),
             ),
-            Text(formatRupees(paise), style: LoopdType.amountLarge.copyWith(color: fg, fontSize: 26)),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(s?.tail ?? '', style: LoopdType.code.copyWith(color: soft, fontSize: 12)),
-                ),
-                Text(caption, style: LoopdType.micro.copyWith(color: soft)),
-              ],
+            const SizedBox(width: LoopdSpace.sm),
+            Text(
+              (s.bankName ?? s.kindLabel).toUpperCase(),
+              style: LoopdType.micro.copyWith(color: soft, fontWeight: FontWeight.w700),
             ),
           ],
         ),
+        amountText,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                s.tail,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: s.kind == AccountKind.cash
+                    ? LoopdType.caption.copyWith(color: soft)
+                    : LoopdType.code.copyWith(color: soft, fontSize: 14),
+              ),
+            ),
+            Text(_lowerFirst(caption), style: LoopdType.caption.copyWith(color: soft)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// "Spent from" as a wallet (owner's pick D, round 25, 7 Dec 2026): the
+/// cards that spent something in the period, stacked, each showing its name,
+/// kind and total on the strip left in view; the last shows whole, with its
+/// digits. Nothing scrolls sideways. A tap opens that card's own Show all
+/// sheet; the Money tab itself is never filtered (owner, 7 Dec 2026).
+class SpendWallet extends StatelessWidget {
+  const SpendWallet({required this.sources, required this.spent, required this.onTap, super.key});
+
+  /// Every account; one with nothing spent is left out.
+  final List<SpendSource> sources;
+
+  /// The period's total for each account, in paise.
+  final Map<String, int> spent;
+  final ValueChanged<SpendSource> onTap;
+
+  /// How much of each card shows above the next one.
+  static const double strip = 52;
+  static const double _overlap = 14;
+  static const double _lastHeight = 92;
+
+  /// The accounts the wallet shows: those that spent something.
+  static List<SpendSource> shown(List<SpendSource> sources, Map<String, int> spent) => [
+    for (final s in sources)
+      if ((spent[s.id] ?? 0) != 0) s,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = shown(sources, spent);
+    final n = cards.length;
+    if (n == 0) return const SizedBox.shrink();
+    // Larger text needs a taller strip.
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
+    final step = strip * scale;
+    final last = _lastHeight * scale;
+    return SizedBox(
+      height: (n - 1) * step + last,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final (i, s) in cards.indexed)
+            Positioned(
+              top: i * step,
+              left: 0,
+              right: 0,
+              height: i == n - 1 ? last : step + _overlap,
+              child: _WalletCard(
+                source: s,
+                paise: spent[s.id] ?? 0,
+                whole: i == n - 1,
+                first: i == 0,
+                onTap: () => onTap(s),
+              ),
+            ),
+        ],
       ),
     );
   }
 }
 
-/// A small card in the "Spent from" row: the account's colour, its name,
-/// the period's total and its last digits. Choosing one filters the tab.
-class SpendSourceChip extends StatelessWidget {
-  const SpendSourceChip({
+class _WalletCard extends StatelessWidget {
+  const _WalletCard({
     required this.source,
     required this.paise,
-    required this.selected,
-    required this.dimmed,
+    required this.whole,
+    required this.first,
     required this.onTap,
-    super.key,
   });
 
   final SpendSource source;
   final int paise;
-  final bool selected;
 
-  /// Another one is chosen.
-  final bool dimmed;
+  /// The last card, shown whole with its digits.
+  final bool whole;
+  final bool first;
   final VoidCallback onTap;
+
+  static const _white = Color(0xFFFFFFFF);
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final motion = LoopdMotion.of(context);
-    final fg = source.foreground(c);
-    final soft = fg.withValues(alpha: 0.85);
+    final base = source.kind == AccountKind.cash ? const Color(0xFF0369A1) : bankColour(source.bankName, c);
+    final deep = Color.lerp(base, const Color(0xFF000000), 0.4)!;
+    const soft = Color(0xC7FFFFFF);
+    const text = _white;
     return LoopdPressable(
       onTap: onTap,
-      selected: selected,
       label: '${source.name}, ${formatRupees(paise)}',
-      child: AnimatedOpacity(
-        duration: motion.quick,
-        opacity: dimmed ? 0.5 : 1,
-        child: AnimatedContainer(
-          duration: motion.quick,
-          width: 128,
-          height: 84,
-          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.md, vertical: 10),
-          decoration: BoxDecoration(
-            color: source.background(c),
-            borderRadius: BorderRadius.circular(LoopdRadius.inner),
-            boxShadow: selected
-                ? [BoxShadow(color: c.textPrimary, spreadRadius: 4), BoxShadow(color: c.background, spreadRadius: 2)]
-                : const [],
+      pressedScale: 0.99,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [base, deep, base],
+            stops: const [0, 0.6, 1],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+          // Each card lifts off the one under it; the first has none under it.
+          boxShadow: first
+              ? const []
+              : const [BoxShadow(color: Color(0x38000000), offset: Offset(0, -4), blurRadius: 10)],
+        ),
+        child: Stack(
+          children: [
+            // The light on the card's top edge.
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ColoredBox(color: Color(0x29FFFFFF), child: SizedBox(height: 1)),
+            ),
+            // The sheen across the card, as on the metal card.
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment(-1, -0.6),
+                    end: Alignment(1, 0.6),
+                    colors: [Color(0x00FFFFFF), Color(0x17FFFFFF), Color(0x00FFFFFF)],
+                    stops: [0.35, 0.45, 0.55],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      source.name,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                source.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: LoopdType.body.copyWith(color: text, fontSize: 15, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              source.kindLabel,
+                              style: LoopdType.micro.copyWith(
+                                color: soft,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(formatRupees(paise), style: LoopdType.amount.copyWith(color: text, fontSize: 17)),
+                    ],
+                  ),
+                  if (whole) ...[
+                    const Spacer(),
+                    Text(
+                      source.tail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: LoopdType.small.copyWith(color: fg, fontWeight: FontWeight.w800),
+                      style: source.kind == AccountKind.cash
+                          ? LoopdType.caption.copyWith(color: soft)
+                          : LoopdType.code.copyWith(color: soft, fontSize: 12),
                     ),
-                  ),
-                  Text(
-                    source.kindLabel,
-                    style: LoopdType.micro.copyWith(color: soft, fontSize: 10, fontWeight: FontWeight.w700),
-                  ),
+                  ],
                 ],
               ),
-              Text(formatRupees(paise), style: LoopdType.amount.copyWith(color: fg, fontSize: 17)),
-              Text(
-                source.tail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: LoopdType.code.copyWith(color: soft, fontSize: 11, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

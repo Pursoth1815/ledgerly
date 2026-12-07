@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/design_system/components/loopd_segmented.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/expenses/presentation/spending_parts.dart';
 
 import 'money_seed.dart';
 
@@ -54,30 +56,50 @@ void main() {
     await pumpMoney(tester);
     expect(find.text('Spent in November'), findsOneWidget);
     expect(find.text('November 2026'), findsOneWidget);
-    expect(find.bySemanticsLabel('Spent in November, ₹9,140'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('UPI ₹2,140, Credit Card ₹7,000'),
+      find.bySemanticsLabel('Spent in November, ₹9,140, UPI ₹2,140, Card ₹7,000'),
       findsOneWidget,
       reason: 'no cash spent, so no Cash',
     );
   });
 
-  testWidgets('a card in "Spent from" filters everything below it; Show all clears it', (tester) async {
+  testWidgets('"Spent from" is a wallet of the accounts that spent; nothing scrolls sideways', (tester) async {
     await pumpMoney(tester);
+    final wallet = find.byType(SpendWallet);
+    await reveal(tester, wallet);
+    final scrollsSideways = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right);
+    expect(scrollsSideways, findsNothing, reason: 'owner, 7 Dec 2026');
+    expect(find.bySemanticsLabel(RegExp(r'^Cash, ₹')), findsNothing, reason: 'no cash spent, so no Cash card');
+    final names = ['Primary', 'Savings', 'Kiwi'];
+    final tops = [for (final name in names) tester.getTopLeft(find.bySemanticsLabel(RegExp('^$name, ₹'))).dy];
+    for (var i = 1; i < tops.length; i++) {
+      expect(tops[i] - tops[i - 1], closeTo(SpendWallet.strip, 0.5), reason: 'each card shows one strip');
+    }
+  });
+
+  testWidgets('a card in "Spent from" opens its own expenses; the tab is not filtered', (tester) async {
+    await pumpMoney(tester);
+    await reveal(tester, find.bySemanticsLabel('Kiwi, ₹7,000'));
     await tester.tap(find.bySemanticsLabel('Kiwi, ₹7,000'));
     await tester.pumpAndSettle();
-    expect(find.text('Spent in November from Kiwi'), findsOneWidget);
-    expect(find.bySemanticsLabel('Credit Card ₹7,000'), findsOneWidget);
-    await reveal(tester, find.text('Categories · Kiwi'));
-    expect(find.text('Categories · Kiwi'), findsOneWidget);
+    final sheet = tester.widget<SpendingSheet>(find.byType(SpendingSheet));
+    expect(sheet.view, SpendingView.expenses);
+    expect(sheet.sourceId, isNotNull);
+    expect(
+      find.bySemanticsLabel('Kiwi, ₹7,000, spent in November'),
+      findsOneWidget,
+      reason: "the sheet's card is Kiwi",
+    );
 
-    await tester.dragUntilVisible(find.text('Spent from'), scrollable(), const Offset(0, 250));
+    Navigator.of(tester.element(find.byType(SpendingSheet))).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Show all'));
-    await tester.pumpAndSettle();
-    expect(find.text('Show all'), findsNothing, reason: 'nothing chosen');
-    expect(find.bySemanticsLabel('Kiwi, ₹7,000'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Kiwi, .*filter')), findsNothing);
+    expect(find.byType(SpendingSheet), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Kiwi, ₹7,000, spent')),
+      findsNothing,
+      reason: 'the Money tab shows everything',
+    );
+    expect(find.text('Categories · Kiwi'), findsNothing);
   });
 
   testWidgets('Day and Week, stepping back; Later is off on the current period', (tester) async {
@@ -85,7 +107,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Day'));
     await tester.pumpAndSettle();
     expect(find.text('Sunday, 15 November'), findsOneWidget);
-    expect(find.bySemanticsLabel('Spent today, ₹320'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Spent today, ₹320,')), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Later'));
     await tester.pumpAndSettle();
     expect(find.text('Sunday, 15 November'), findsOneWidget, reason: 'nothing after today');
@@ -129,7 +151,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SpendingSheet), findsOneWidget);
     expect(find.text('November 2026 · 6 categories'), findsOneWidget);
-    expect(find.bySemanticsLabel('All accounts and cards, ₹9,140, spent in november'), findsOneWidget);
+    // The metal card: the total, then each method's (round 24, option B).
+    expect(find.bySemanticsLabel(RegExp(r'^Spent in November, ₹9,140, UPI ₹[\d,]+, Card ₹')), findsOneWidget);
+    expect(find.text('All accounts and cards'), findsNothing);
   });
 
   testWidgets('expenses by day, newest first; a refund of an October purchase counts in October', (tester) async {
@@ -139,7 +163,7 @@ void main() {
     await reveal(tester, find.textContaining('Refund · Shoes'));
     expect(find.text('+₹2,499'), findsOneWidget);
     expect(find.text('Counts in Oct'), findsOneWidget);
-    expect(find.bySemanticsLabel('Spent in November, ₹9,140'), findsNothing, reason: 'scrolled away');
+    expect(find.bySemanticsLabel(RegExp(r'^Spent in November, ₹9,140,')), findsNothing, reason: 'scrolled away');
   });
 
   testWidgets('tapping an expense opens Edit expense', (tester) async {
@@ -172,10 +196,34 @@ void main() {
     expect(find.text('Spent from'), findsOneWidget);
   });
 
+  testWidgets('the switch slides across, and each segment starts at its top', (tester) async {
+    await pumpMoney(tester);
+    final slider = find.descendant(
+      of: find.byWidgetPredicate((widget) => widget is LoopdSegmented),
+      matching: find.byType(AnimatedAlign),
+    );
+    final before = tester.state(slider);
+    final list = find.byWidgetPredicate((widget) => widget is ListView && widget.scrollDirection == Axis.vertical);
+    await tester.drag(list, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListView>(list).controller!.offset, greaterThan(0));
+
+    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.pump(const Duration(milliseconds: 50));
+    // The same slider moves, rather than a new one drawn in place.
+    expect(tester.state(slider), same(before));
+    final x = tester.getCenter(find.descendant(of: slider, matching: find.byType(AnimatedContainer))).dx;
+    await tester.pumpAndSettle();
+    final end = tester.getCenter(find.descendant(of: slider, matching: find.byType(AnimatedContainer))).dx;
+    expect(x, lessThan(end), reason: 'still on its way');
+    expect(tester.widget<ListView>(list).controller!.offset, 0);
+  });
+
   testWidgets('with nothing spent, it says so', (tester) async {
     await pumpMoney(tester, seed: false);
     await reveal(tester, find.text('Nothing spent in this period.'));
     expect(find.text('Nothing spent in this period.'), findsOneWidget);
-    expect(find.bySemanticsLabel('Cash, ₹0'), findsOneWidget, reason: 'Cash in hand is always there');
+    expect(find.text('Spent from'), findsNothing, reason: 'no account spent anything');
+    expect(find.byType(SpendWallet), findsNothing);
   });
 }

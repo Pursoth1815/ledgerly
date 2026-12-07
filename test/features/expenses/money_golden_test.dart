@@ -64,13 +64,6 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_lists_$name.png'));
     });
 
-    testWidgets('Money tab, Kiwi chosen, $name', (tester) async {
-      await pump(tester, brightness);
-      await tester.tap(find.bySemanticsLabel('Kiwi, ₹7,000'));
-      await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_kiwi_$name.png'));
-    });
-
     testWidgets('Show all categories, $name', (tester) async {
       await pump(tester, brightness);
       await tester.dragUntilVisible(find.text('Show all 6'), find.byType(Scrollable).first, const Offset(0, -250));
@@ -97,4 +90,65 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_all_expenses_$name.png'));
     });
   }
+
+  testWidgets('Spent from on a small phone with large text', (tester) async {
+    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    addTearDown(database.close);
+    final ledger = LedgerEngine(database, clock: () => now);
+    await ledger.ensureDefaults();
+    await seedNovember(ledger);
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database), ledgerEngineProvider.overrideWithValue(ledger)],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: loopdTheme(Brightness.dark),
+          home: MoneyScreen(onOpenAccounts: (_) async {}, lending: const SizedBox.shrink(), clock: () => now),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_wallet_small.png'));
+  });
+
+  testWidgets('Show all on a small phone with large text', (tester) async {
+    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    addTearDown(database.close);
+    final ledger = LedgerEngine(database, clock: () => now);
+    await ledger.ensureDefaults();
+    await seedNovember(ledger);
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database), ledgerEngineProvider.overrideWithValue(ledger)],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: loopdTheme(Brightness.dark),
+          home: const Scaffold(body: SizedBox.expand()),
+        ),
+      ),
+    );
+    unawaited(
+      showSpendingSheet(
+        tester.element(find.byType(Scaffold)),
+        view: SpendingView.categories,
+        period: SpendingPeriod.current(PeriodKind.month, now),
+        onEdit: (_) {},
+        clock: () => now,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_all_small.png'));
+  });
 }

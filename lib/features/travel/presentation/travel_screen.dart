@@ -106,7 +106,7 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
               else
                 for (final (i, trip) in upcoming.indexed) ...[
                   if (i > 0) const SizedBox(height: 10),
-                  _TripPass(trip: trip, now: now, onTap: () => _open(trip)),
+                  _TripPass(trip: trip, now: now, onTap: () => _open(trip), onDelete: () => _delete(trip)),
                 ],
               if (earlier.isNotEmpty) ...[
                 const SizedBox(height: 18),
@@ -160,13 +160,17 @@ class _Empty extends StatelessWidget {
 }
 
 /// One upcoming trip as a pass: tinted for a ticket, dashed for a planned
-/// trip.
+/// trip. Swiping it left shows Delete, as for an earlier trip (owner, 7 Dec
+/// 2026).
 class _TripPass extends StatelessWidget {
-  const _TripPass({required this.trip, required this.now, required this.onTap});
+  const _TripPass({required this.trip, required this.now, required this.onTap, required this.onDelete});
 
   final Trip trip;
   final DateTime now;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  static Key deleteKey(String tripId) => ValueKey('upcoming-delete-$tripId');
 
   @override
   Widget build(BuildContext context) {
@@ -248,13 +252,19 @@ class _TripPass extends StatelessWidget {
         ],
       ),
     );
-    return LoopdPressable(
-      onTap: onTap,
-      label: [label, status, route, when, awayText(trip.date, now), ?seat].join(', '),
-      child: ExcludeSemantics(
-        child: planned
-            ? CustomPaint(foregroundPainter: LoopdDashedBorder(c.line, LoopdRadius.cardLarge), child: card)
-            : card,
+    return LoopdSwipeAction(
+      label: 'Delete',
+      actionKey: deleteKey(trip.id),
+      radius: LoopdRadius.cardLarge,
+      onAction: onDelete,
+      child: LoopdPressable(
+        onTap: onTap,
+        label: [label, status, route, when, awayText(trip.date, now), ?seat].join(', '),
+        child: ExcludeSemantics(
+          child: planned
+              ? CustomPaint(foregroundPainter: LoopdDashedBorder(c.line, LoopdRadius.cardLarge), child: card)
+              : card,
+        ),
       ),
     );
   }

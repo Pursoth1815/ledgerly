@@ -3,10 +3,15 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/backup/backup_engine.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
+import 'package:loopd/features/today/presentation/backup_card.dart';
+import 'package:loopd/features/today/presentation/providers/today_providers.dart';
 import 'package:loopd/features/today/presentation/today_date.dart';
 import 'package:loopd/features/today/presentation/today_screen.dart';
 import 'package:loopd/features/today/presentation/week_strip.dart';
@@ -122,6 +127,39 @@ void main() {
     await pumpLoopdApp(tester);
     expect(find.text('Today'), findsWidgets);
     expect(find.text('All clear'), findsOneWidget);
+  });
+
+  testWidgets('the Backup nudge is the last card, after Lent to friends', (tester) async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    addTearDown(database.close);
+    // Made up: money lent, and a backup set up but never made.
+    final ledger = LedgerEngine(database);
+    await ledger.ensureDefaults();
+    final primary = await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', last4: '2210');
+    await ledger.recordLoan(person: 'Arun', amountPaise: 50000, fromAccountId: primary, occurredAt: DateTime.now());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          initialThemeModeProvider.overrideWithValue(ThemeMode.dark),
+          initialProfileNameProvider.overrideWithValue('Asha Kumar'),
+          todayBackupStatusProvider.overrideWith((ref) => Stream.value(const BackupStatus(isSetUp: true))),
+        ],
+        child: MaterialApp(
+          theme: loopdTheme(Brightness.dark),
+          home: TodayScreen(onBackUp: (_) async {}, lending: const Text('Lent card')),
+        ),
+      ),
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(BackupCard), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(BackupCard)).dy, greaterThan(tester.getBottomLeft(find.text('Lent card')).dy));
   });
 
   testWidgets('the sun button switches to light, the moon back to dark, and it is remembered', (tester) async {

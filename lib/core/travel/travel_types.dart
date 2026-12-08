@@ -246,6 +246,17 @@ class Trip extends TripInput {
   return (upcoming: upcoming, earlier: earlier);
 }
 
+/// Today's "Trips this week" (proposal section 3): every ticket still to
+/// come in the next seven days, today included, soonest first. A planned
+/// trip has no ticket yet, so it is not one of them.
+List<Trip> tripsThisWeek(List<Trip> trips, DateTime now) {
+  final end = DateTime(now.year, now.month, now.day + 7);
+  return [
+    for (final trip in trips)
+      if (!trip.planned && trip.isUpcoming(now) && trip.date.isBefore(end)) trip,
+  ]..sort((a, b) => a.sortTime.compareTo(b.sortTime));
+}
+
 /// When booking opens, in minutes after midnight (owner, 3 Dec 2026): the
 /// book-by reminder's default time. A train opens at 8:00 and a bus at
 /// 10:00; Tatkal opens at 10:00 for AC and 11:00 for Non-AC.

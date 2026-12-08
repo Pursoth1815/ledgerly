@@ -12,6 +12,8 @@ import 'package:loopd/core/database/encrypted_executor.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/travel/travel_engine.dart';
+import 'package:loopd/core/travel/travel_types.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -134,6 +136,20 @@ void main() {
     expect(platform.deleted.last.first, contains('20261111'), reason: 'the next oldest after the 5th');
   });
 
+  test('ticket files go in the backup, by id, sorted', () async {
+    // Made up: two tickets with files and one without.
+    final travel = TravelEngine(db);
+    for (final (from, file) in [('MS', 'file-b'), ('TPJ', 'file-a'), ('MDU', null)]) {
+      final id = await travel.add(
+        TripInput(kind: TripKind.train, planned: false, from: from, to: 'CBE', date: now, departMinute: 600),
+      );
+      if (file != null) await travel.setFile(id, TicketFile(id: file, kind: TicketFileKind.pdf));
+    }
+    await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
+    await engine.backUpNow();
+    expect(platform.writtenFileIds, ['file-a', 'file-b']);
+  });
+
   test('a second Back up now while one runs is refused', () async {
     await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
     platform.holdWrite = Completer<void>();
@@ -190,7 +206,7 @@ void main() {
       );
 
       expect(steps, RestoreStep.values);
-      expect(platform.calls, containsAllInOrder(['open', 'check', 'extract']));
+      expect(platform.calls, containsAllInOrder(['open', 'check', 'extract', 'restore_files']));
       final ready = File(p.join(dataDir.path, restoreFileName));
       expect(ready.existsSync(), isTrue);
       expect(Directory(p.join(dataDir.path, 'restore')).existsSync(), isFalse, reason: 'staging is cleaned up');
@@ -237,6 +253,7 @@ void main() {
         otherPhone().restore(folderUri: folder.uri, indexName: 'loopd-x.lpdb', passphrase: 'a long made up phrase'),
         fails(BackupFailure.verifyFailed),
       );
+      expect(platform.calls, isNot(contains('restore_files')), reason: 'no ticket file is put back');
       expect(dataDir.listSync(), isEmpty);
     });
 

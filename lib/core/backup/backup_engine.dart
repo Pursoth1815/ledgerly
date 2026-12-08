@@ -15,6 +15,7 @@ import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
+import '../travel/travel_engine.dart';
 import 'backup_dao.dart';
 import 'backup_platform.dart';
 
@@ -48,7 +49,9 @@ enum RestoreStep { unlocking, checkingParts, restoring, checkingData, switching 
 ///
 /// The database goes into a backup as a `sqlcipher_export` copy under a fresh
 /// random key, so no unencrypted copy is ever written; that key travels only
-/// inside the backup's encrypted manifest.
+/// inside the backup's encrypted manifest. The ticket files the trips refer to
+/// go in too, decrypted and sealed straight into the backup by Kotlin (ADR
+/// 0010), and come back with a restore.
 class BackupEngine {
   BackupEngine(
     this._db,
@@ -146,6 +149,7 @@ class BackupEngine {
           databaseKeyHex: key,
           createdAt: started,
           schemaVersion: _db.schemaVersion,
+          fileIds: (await TravelEngine(_db).fileIds()).toList()..sort(),
         );
         await _dao.markWritten(runId, written.files, written.totalBytes);
 
@@ -214,6 +218,10 @@ class BackupEngine {
       await _prepareRestored(incoming, key);
 
       onStep?.call(RestoreStep.switching);
+      // Only once the database has passed its checks: re-encrypted with
+      // this phone's key. Any the restored trips don't use are swept away
+      // at the next start.
+      await _platform.restoreOpenedFiles();
       final ready = File(p.join(dir.path, restoreFileName));
       if (ready.existsSync()) ready.deleteSync();
       incoming.renameSync(ready.path);

@@ -12,6 +12,7 @@ Backups go to a folder chosen in the system picker, possibly a cloud provider. A
   - an index file `loopd-<run>.lpdb`: a header ("LPDB", version, Argon2id settings, salt, backup key id, backup key wrapped by the passphrase), then a Tink stream with the header as associated data, holding the manifest (versions, parts and their SHA-256, entries)
   - part files `loopd-<run>-pNNNN.lpdp`: Tink streams with associated data of run id and part number, each holding a tar of whole entries; large files are split across numbered members
 - The database entry is a `sqlcipher_export` copy under a fresh random key. Vault files are decrypted and sealed straight into the stream, so no unencrypted copy is ever written.
+- **Ticket files (8 Dec 2026):** each saved ticket's PDF or photo is an entry `file-<id>`, read through the file store and sealed straight into the part, as Vault files will be. A file missing or unreadable on the phone is left out, and the backup still counts. On restore, after the database passes its checks and before the swap, each one is encrypted again under the new phone's key (ADR 0010). Backups made before this have none: those tickets say their file is not on this phone.
 - **Lifecycle:**
   1. Setup creates a random backup key, wrapped by the Keystore and by the passphrase (Argon2id).
   2. Weekly runs use normal WorkManager jobs, with no foreground service and so no Android 15 foreground-service limit.

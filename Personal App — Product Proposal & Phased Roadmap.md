@@ -144,8 +144,8 @@ Today is the home screen and shows only what needs your attention, in this order
 | Tasks | Due today and overdue, ticked in place with a small circle that fills green | Tasks |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
 | Screen time | Today's total and the top three apps with their icons | Digital Wellbeing, Android only |
-| Backup | A nudge when the last backup is more than seven days old | Backup |
-| Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending. Last on Today (owner, 7 December 2026) |
+| Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending. After Spending and Screen time (owner, 7 December 2026) |
+| Backup | A nudge when the last backup is more than seven days old | Backup. Last on Today (owner, 8 December 2026) |
 
 The header's large title is "Hi", a waving hand in the title's colour, and your name. Below it are a smaller "Today", the month, and this week from Monday to Sunday, with today in the logo's blue. No day can be tapped (owner, 30 November 2026). Two buttons are on the title line: an hourglass that opens Digital Wellbeing, and a sun or moon that switches between dark and light.
 

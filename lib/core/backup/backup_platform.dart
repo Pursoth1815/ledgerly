@@ -34,6 +34,7 @@ abstract interface class BackupPlatform {
     required String databaseKeyHex,
     required DateTime createdAt,
     required int schemaVersion,
+    List<String> fileIds = const [],
   });
   Future<void> verify({required String folderUri, required String indexName});
   Future<void> delete({required String folderUri, required List<String> names});
@@ -49,6 +50,10 @@ abstract interface class BackupPlatform {
 
   /// Writes the opened backup's database copy to [targetPath]; returns its key (hex).
   Future<String> extractOpenedDatabase(String targetPath);
+
+  /// Puts the opened backup's ticket files into this phone's file store,
+  /// once its database has passed its checks; returns how many.
+  Future<int> restoreOpenedFiles();
 
   /// Starts Loopd again.
   Future<void> restartApp();
@@ -101,6 +106,7 @@ class PigeonBackupPlatform implements BackupPlatform {
     required String databaseKeyHex,
     required DateTime createdAt,
     required int schemaVersion,
+    List<String> fileIds = const [],
   }) => _call(() async {
     final written = await _api.writeBackup(
       BackupRequest(
@@ -112,6 +118,7 @@ class PigeonBackupPlatform implements BackupPlatform {
         // Filled in by Android from the installed package.
         appVersion: '',
         schemaVersion: schemaVersion,
+        fileIds: fileIds,
       ),
     );
     return (indexName: written.indexName, files: written.files, totalBytes: written.totalBytes);
@@ -146,6 +153,9 @@ class PigeonBackupPlatform implements BackupPlatform {
 
   @override
   Future<void> verifyOpenedBackup() => _call(_api.verifyOpenedBackup);
+
+  @override
+  Future<int> restoreOpenedFiles() => _call(_api.restoreOpenedFiles);
 
   @override
   Future<String> extractOpenedDatabase(String targetPath) => _call(() => _api.extractOpenedDatabase(targetPath));

@@ -50,8 +50,10 @@ class FakeBackupPlatform implements BackupPlatform {
     required String databaseKeyHex,
     required DateTime createdAt,
     required int schemaVersion,
+    List<String> fileIds = const [],
   }) async {
     calls.add('write');
+    writtenFileIds = fileIds;
     onWrite?.call(databasePath, databaseKeyHex);
     lastCopy = (File(databasePath).readAsBytesSync(), databaseKeyHex);
     await holdWrite?.future;
@@ -96,6 +98,15 @@ class FakeBackupPlatform implements BackupPlatform {
 
   @override
   Future<void> verifyOpenedBackup() async => calls.add('check');
+
+  /// The ticket files the last run was asked to seal in.
+  List<String> writtenFileIds = const [];
+
+  @override
+  Future<int> restoreOpenedFiles() async {
+    calls.add('restore_files');
+    return writtenFileIds.length;
+  }
 
   @override
   Future<String> extractOpenedDatabase(String targetPath) async {

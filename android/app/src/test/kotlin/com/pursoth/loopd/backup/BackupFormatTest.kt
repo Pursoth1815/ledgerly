@@ -81,6 +81,32 @@ class BackupFormatTest {
     }
 
     @Test
+    fun anEntryReadFromAStreamGoesInWholeAndOneThatGrowsFails() {
+        keys.setUp(passphrase)
+        val bytes = Random(12).nextBytes(90_000)
+        val written = write(
+            listOf(
+                SourceEntry("database", source("loopd.db", 10_000), emptyMap()),
+                SourceEntry("file-ab", bytes.size.toLong(), mapOf("kind" to "ticket_file", "id" to "ab")) { bytes.inputStream() },
+            ),
+        )
+        val manifest = BackupReader(folder).verify(written.indexName, keys.streamingAead())
+        val entry = manifest.entries.single { it.name == "file-ab" }
+        assertEquals("ticket_file", entry.meta["kind"])
+        val out = ByteArrayOutputStream()
+        BackupReader(folder).extract(manifest, entry, keys.streamingAead(), out)
+        assertArrayEquals(bytes, out.toByteArray())
+
+        // Longer than it said: the run fails and leaves nothing.
+        try {
+            write(listOf(SourceEntry("file-cd", 100, emptyMap()) { ByteArray(200).inputStream() }), run = "grew")
+            fail("expected a failure")
+        } catch (e: java.io.IOException) {
+            assertTrue(folderDir.listFiles()!!.none { it.name.contains("grew") })
+        }
+    }
+
+    @Test
     fun aLargeEntryIsSplitAcrossParts() {
         keys.setUp(passphrase)
         val big = source("big.bin", 700_000, seed = 2)

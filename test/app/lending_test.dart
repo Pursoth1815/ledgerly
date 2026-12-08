@@ -164,7 +164,7 @@ void main() {
     expect(await ledger.healthCheck(), isEmpty);
   });
 
-  testWidgets('Lent to friends is last on Today, below Spending', (tester) async {
+  testWidgets('Lent to friends is below Spending on Today', (tester) async {
     await start(
       tester,
       seed: (_) async {

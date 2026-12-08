@@ -262,6 +262,7 @@ class BackupRequest {
     required this.createdAt,
     required this.appVersion,
     required this.schemaVersion,
+    required this.fileIds,
   });
 
   String runId;
@@ -280,8 +281,13 @@ class BackupRequest {
 
   int schemaVersion;
 
+  /// The ticket files the database refers to (ADR 0010). Each is decrypted
+  /// and sealed straight into the backup; one missing or unreadable on the
+  /// phone is left out.
+  List<String> fileIds;
+
   List<Object?> _toList() {
-    return <Object?>[runId, folderUri, databasePath, databaseKeyHex, createdAt, appVersion, schemaVersion];
+    return <Object?>[runId, folderUri, databasePath, databaseKeyHex, createdAt, appVersion, schemaVersion, fileIds];
   }
 
   Object encode() {
@@ -298,6 +304,7 @@ class BackupRequest {
       createdAt: result[4]! as int,
       appVersion: result[5]! as String,
       schemaVersion: result[6]! as int,
+      fileIds: (result[7]! as List<Object?>).cast<String>(),
     );
   }
 
@@ -316,7 +323,8 @@ class BackupRequest {
         _deepEquals(databaseKeyHex, other.databaseKeyHex) &&
         _deepEquals(createdAt, other.createdAt) &&
         _deepEquals(appVersion, other.appVersion) &&
-        _deepEquals(schemaVersion, other.schemaVersion);
+        _deepEquals(schemaVersion, other.schemaVersion) &&
+        _deepEquals(fileIds, other.fileIds);
   }
 
   @override
@@ -325,7 +333,7 @@ class BackupRequest {
 
   @override
   String toString() {
-    return 'BackupRequest(runId: $runId, folderUri: $folderUri, databasePath: $databasePath, databaseKeyHex: $databaseKeyHex, createdAt: $createdAt, appVersion: $appVersion, schemaVersion: $schemaVersion)';
+    return 'BackupRequest(runId: $runId, folderUri: $folderUri, databasePath: $databasePath, databaseKeyHex: $databaseKeyHex, createdAt: $createdAt, appVersion: $appVersion, schemaVersion: $schemaVersion, fileIds: $fileIds)';
   }
 }
 
@@ -1545,7 +1553,7 @@ class BackupApi {
   }
 
   /// Writes the opened backup's database copy to [targetPath] and returns
-  /// that copy's key (hex). Forgets the unlocked backup afterwards.
+  /// that copy's key (hex).
   Future<String> extractOpenedDatabase(String targetPath) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.loopd.BackupApi.extractOpenedDatabase$pigeonVar_messageChannelSuffix';
@@ -1562,6 +1570,28 @@ class BackupApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as String;
+  }
+
+  /// Puts the opened backup's ticket files into this phone's file store,
+  /// encrypted with this phone's key, once its database has passed its
+  /// checks. Returns how many. Forgets the unlocked backup afterwards. A
+  /// backup made before ticket files were backed up has none.
+  Future<int> restoreOpenedFiles() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.loopd.BackupApi.restoreOpenedFiles$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
   }
 
   /// Starts Loopd again, so a restored database is switched in at start-up.

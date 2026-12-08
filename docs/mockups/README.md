@@ -14,7 +14,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | --- | --- |
 | 1 · Start and lock | Logo, 10o, 10m, 10n-b, 10n (not chosen) |
 | 2 · Today and capture | 1, S11, 12 |
-| 3 · SMS and bank email setup | S1, S2, S3, S4b, S4a (not chosen); second row E1 to E5 |
+| 3 · SMS and bank email setup | S1, S2, S3, S4b, S4a (not chosen); second row E7 to E11 |
 | 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
@@ -102,11 +102,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S3 | SMS setup: bring in recent payments | 5 | Pick a range; Bring them in reads with a progress bar |
 | S4a | SMS setup: payments found, tiles (not chosen) | 5 | Open (the Review Inbox) |
 | S4b | SMS setup: payments found, by bank (chosen) | 5 | Tap a bank, or Open |
-| E1 | Bank emails: allow (sheet from More › Bank emails) | 5, Phase 6 | Allow notification access |
-| E2 | Bank emails: restricted settings | 5, Phase 6 | Try again or Open app info |
-| E3 | Bank emails: Gmail notifications | 5, Phase 6 | Open Gmail, or Done |
-| E4 | Bank emails are on | 5, Phase 6 | Gmail steps, or Done; the last row opens Accounts and cards |
-| E5 | Bank emails are paused | 5, Phase 6 | Paste an email, or Open settings |
+| E7 | Bank emails: connect Gmail (sheet from More › Bank emails; round 30) | 5, Phase 6 | Connect on each alert email; the last row opens Accounts and cards |
+| E8 | Connect a mailbox with an app password (round 30) | 5, Phase 6 | Show or hide the code; Open Google Account, or Connect |
+| E9 | Connect: password not accepted (round 30) | 5, Phase 6 | Tweak: wrong password, app passwords not allowed, no internet |
+| E10 | Bank emails are on (round 30) | 5, Phase 6 | Check now, Reconnect, or Done; a connected mailbox opens E11 |
+| E11 | One mailbox (round 30) | 5, Phase 6 | New app password, or Disconnect |
 | E6 | Alert email (sheet from an account or card) | 4, Phase 6 | Pick a saved address or None, or type another; a wrong address is refused; Tweaks has bank or card |
 | B1 | Card bill due tomorrow, on Today | 4, Phase 6 | View expenses |
 | B2 | Card bill due today | 4, Phase 6 | View expenses |
@@ -321,6 +321,19 @@ Built from the mockups, with these additions for a phase where no features exist
 - The shield and the chart are new icons drawn in the same style. There are now twenty-seven icons for twenty-five colours, so a category always has a choice of icon. There are still at most twenty-five categories.
 - The canvas mockup (`CategorySheet.dc.html`) still shows the first twelve icons; only its list line was changed. This note is the reference.
 
+## Review round 30: bank emails fetched from Gmail, Phase 6 (8 Dec 2026)
+
+Drawn before the code. **Approved by the owner on 8 Dec 2026.** They follow the owner's change of 8 Dec 2026 (ADR 0019): reading Gmail's notifications was not reliable on the owner's phone, so the personal build fetches bank emails from Gmail itself, read-only, with an app password, each time Loopd opens and on Check now, and only emails that arrive after a mailbox is connected. **E1 to E5 (round 28) are removed**, with More's Bank emails switch. Made-up names, addresses and digits only. In the personal build only; the store build has none of these screens or rows.
+
+- **More (10):** Bank emails becomes a row instead of a switch: "Checks Gmail for bank alerts when you open Loopd", with On when a mailbox is connected. It opens E10, or E7 before any mailbox is connected.
+- **Start (E7):** what Loopd does (read-only, only the banks' alerts, new emails only, never in the background), then each saved alert email with Connect, and how many accounts and cards have none.
+- **Connect (E8):** three steps to make a Gmail app password, a field for the 16-letter code (hidden, with Show), and where it is kept. Open Google Account opens App passwords in the browser. Connect is faded until the code has 16 letters; Loopd then signs in once to check it.
+- **Not accepted (E9):** the field turns red with the reason. The tweak shows the other two: the account can't use app passwords, and no internet. Connect stays faded until the code is changed.
+- **On (E10):** each mailbox with when it was last checked and who uses it. A mailbox whose app password stopped working is orange, with Reconnect (E8). Check now checks every mailbox at once. A connected mailbox opens E11.
+- **One mailbox (E11):** who uses it, when it was last checked and what is read; New app password (E8) and Disconnect, which forgets the app password on the phone.
+- **Alert email (E6):** its tip now says "Connect this address in More › Bank emails, and Loopd fetches its bank emails from Gmail."
+- **Not drawn:** the Review Inbox card for an email looks the same as one from an SMS and says "Detected from email". Checking shows nowhere else; a failed check is shown only on More and E10.
+
 ## Review round 29: card bills on Today (8 Dec 2026)
 
 Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, because it reads the same card payment SMS and emails). Drawn before the code, for the owner's approval. Made-up cards and amounts. **Approved by the owner on 8 Dec 2026: A1 and A8 first, then B1 to B6.** B1 to B5 were redrawn the same day: the owner asked for the wallet's own card, with states that work on every card colour. Then they were changed again: the badge says when the bill is due, the sleeve stays hidden until the card is tapped, and B4 and B5 got new sleeves.
@@ -334,7 +347,7 @@ Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, be
 
 ## Review round 28: bank emails, Phase 6 (8 Dec 2026)
 
-Drawn before the code. **Approved by the owner on 8 Dec 2026 (#91).** They follow the spike's result (ADR 0018): bank emails become cards when Loopd opens, with no live notification for an email. Made-up names and addresses only. In the personal build only; the store build has none of these screens or rows.
+**E1 to E5 and More's switch were removed on 8 Dec 2026 (round 30, ADR 0019); E6 stays.** Drawn before the code. **Approved by the owner on 8 Dec 2026 (#91).** They follow the spike's result (ADR 0018): bank emails become cards when Loopd opens, with no live notification for an email. Made-up names and addresses only. In the personal build only; the store build has none of these screens or rows.
 
 - **More (10):** a new **Bank emails** switch under SMS detection, "Reads bank alerts from Gmail's notifications". Its name opens E4, or E1 when access isn't allowed yet. When the reader is paused, the hint says so and opens E5.
 - **Setup (E1 to E3):** one sheet with a mode, the same widget as SMS setup (S1 to S4). E1 says what is read and that cards come when Loopd opens. E2 is the restricted-settings guide, shown only if Android blocks access. E3 asks to set Gmail notifications to All for each saved alert email, because the spike showed no notification without it.

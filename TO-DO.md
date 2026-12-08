@@ -61,7 +61,7 @@ These are out of scope and must not come back under another name:
 - Paid booking APIs
 - Custom keyboard
 - Interest calculations
-- Unsupported SMS access techniques (notification scraping, accessibility reading). One exception, approved by the owner on 8 Dec 2026: bank alert emails are read from the mail app's notification (Phase 6). SMS are never read that way
+- Unsupported SMS access techniques (notification scraping, accessibility reading). Reading Gmail's notifications for bank emails was allowed on 8 Dec 2026, then removed the same day because it was not reliable (ADR 0019). Bank emails are fetched from Gmail instead (Phase 6)
 - Paid AI integrations and any cloud AI dependency (including a proxy, API keys, usage metering)
 - Global Search
 - Parser Health and Reminder Health screens

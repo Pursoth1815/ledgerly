@@ -83,7 +83,11 @@ String itemTitle(InboxItem item) => switch (item.kind) {
 };
 
 /// Where an item's details came from, as its card says.
-String foundIn(InboxItem item) => item.isPasted ? 'From your message' : 'Detected from SMS';
+String foundIn(InboxItem item) => item.isPasted
+    ? 'From your message'
+    : item.isEmail
+    ? 'Detected from email'
+    : 'Detected from SMS';
 
 /// "14 Nov", as rows show the day.
 String shortDay(DateTime at) => '${at.day} ${_months[at.month - 1]}';

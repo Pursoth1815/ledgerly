@@ -3,12 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/more_page.dart';
+import 'package:loopd/core/platform/platform_api.g.dart';
+import 'package:loopd/core/settings/bank_email_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/features/accounts/accounts.dart';
 import 'package:loopd/features/backup/backup.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/review/review.dart';
 
+import '../../support/fake_mail_api.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
@@ -41,6 +45,80 @@ void main() {
     await pumpLoopdApp(tester, distribution: Distribution.store);
     await openMore(tester);
     expect(find.text('SMS detection'), findsNothing);
+  });
+
+  group('Bank emails (Phase 6, ADR 0018)', () {
+    // A phone's screen, so the Money group is in view.
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 2.75;
+      addTearDown(view.reset);
+    });
+
+    LoopdSwitch emailSwitch(WidgetTester tester) => tester.widget<LoopdSwitch>(
+      find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == 'Bank emails'),
+    );
+
+    testWidgets('only where the reader exists: none without it, and none in the store build', (tester) async {
+      await pumpLoopdApp(tester);
+      await openMore(tester);
+      expect(find.text('Bank emails'), findsNothing);
+    });
+
+    testWidgets('the switch starts off, under SMS detection', (tester) async {
+      await pumpLoopdApp(tester, mail: FakeMailApi());
+      await openMore(tester);
+      expect(find.text('Bank emails'), findsOneWidget);
+      expect(find.text('Reads bank alerts from Gmail’s notifications'), findsOneWidget);
+      expect(emailSwitch(tester).value, isFalse);
+      expect(
+        tester.getTopLeft(find.text('Bank emails')).dy,
+        greaterThan(tester.getTopLeft(find.text('SMS detection')).dy),
+      );
+    });
+
+    testWidgets('turned on without notification access, the setup opens at E1', (tester) async {
+      await pumpLoopdApp(tester, mail: FakeMailApi()..access = MailAccess.denied);
+      await openMore(tester);
+      await tester.tap(find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == 'Bank emails'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BankEmailSetupSheet), findsOneWidget);
+      expect(find.text('Read bank emails'), findsOneWidget);
+    });
+
+    testWidgets('with access already on, the switch turns them on at once and off again', (tester) async {
+      final database = await pumpLoopdApp(tester, mail: FakeMailApi());
+      await openMore(tester);
+      await tester.tap(find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == 'Bank emails'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pumpAndSettle();
+      expect(find.text('Bank emails are on'), findsOneWidget);
+      expect(emailSwitch(tester).value, isTrue);
+      expect(await tester.runAsync(() => BankEmailSettingStore(database).isEnabled()), isTrue);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.tap(find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == 'Bank emails'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pumpAndSettle();
+      expect(emailSwitch(tester).value, isFalse);
+    });
+
+    testWidgets('paused: the hint says so and the name opens E5', (tester) async {
+      final mail = FakeMailApi()
+        ..connected = false
+        ..connectAfter = null;
+      await pumpLoopdApp(
+        tester,
+        mail: mail,
+        seed: (database) => BankEmailSettingStore(database).setEnabled(enabled: true),
+      );
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await openMore(tester);
+      expect(find.text('Paused · new bank emails wait in Gmail'), findsOneWidget);
+      await tester.tap(find.text('Bank emails'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bank emails are paused'), findsOneWidget);
+    });
   });
 
   testWidgets('switches for features not built yet cannot be turned on', (tester) async {

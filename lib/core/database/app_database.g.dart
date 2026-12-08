@@ -4309,7 +4309,7 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     'source',
     aliasedName,
     false,
-    check: () => source.isIn(const ['sms', 'paste']),
+    check: () => source.isIn(const ['sms', 'paste', 'email']),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -4692,7 +4692,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
   /// the receiver and a scan or after a reinstall, is kept once.
   final String identity;
 
-  /// sms or paste (Phase 3, round 15).
+  /// sms or paste (Phase 3, round 15), or email: a bank email read from the
+  /// mail app's notification (Phase 6).
   final String source;
 
   /// The six-letter sender code, such as FEDBNK.

@@ -19,12 +19,16 @@ import com.pursoth.loopd.bridge.JourneyApi
 import com.pursoth.loopd.bridge.JourneyApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
+import com.pursoth.loopd.bridge.MailApi
+import com.pursoth.loopd.bridge.MailApiImpl
+import com.pursoth.loopd.bridge.MailEvents
 import com.pursoth.loopd.bridge.NoticeApi
 import com.pursoth.loopd.bridge.NoticeApiImpl
 import com.pursoth.loopd.bridge.ShareApi
 import com.pursoth.loopd.bridge.ShareApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
+import com.pursoth.loopd.mail.MailReader
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -40,6 +44,20 @@ class MainActivity : FlutterActivity() {
             JourneyApiImpl.shared(applicationContext).onIntent(intent)
         }
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Bank emails: Dart connects the reader again when it is on (ADR 0018).
+        MailReader.onScreen = true
+    }
+
+    override fun onStop() {
+        // Let go of the bank email reader, so HiOS can close Loopd and SMS
+        // still arrive (ADR 0007, ADR 0018).
+        MailReader.onScreen = false
+        MailReader.release()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -58,6 +76,8 @@ class MainActivity : FlutterActivity() {
         DeviceApi.setUp(messenger, DeviceApiImpl.shared(applicationContext).also { it.attach(this) })
         // SMS capture: the permission prompt needs this activity (ADR 0007).
         SmsApi.setUp(messenger, SmsApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Bank emails from mail notifications (ADR 0018); a reader in the personal build only.
+        MailApi.setUp(messenger, MailApiImpl.shared(applicationContext).also { it.attach(this, MailEvents(messenger)) })
         // Payment notifications: so does theirs (ADR 0008).
         NoticeApi.setUp(messenger, NoticeApiImpl.shared(applicationContext).also { it.attach(this) })
         // Text shared from another app, and from Loopd.
@@ -97,6 +117,7 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         SmsApiImpl.shared(applicationContext).attach(null)
+        MailApiImpl.shared(applicationContext).attach(null, null)
         NoticeApiImpl.shared(applicationContext).attach(null)
         BackupApiImpl.shared(applicationContext).attach(null)
         DeviceApiImpl.shared(applicationContext).attach(null)

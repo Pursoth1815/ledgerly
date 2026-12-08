@@ -227,7 +227,7 @@ class _AlertEmailSheetState extends ConsumerState<AlertEmailSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Set Gmail notifications to All for this address, or its bank emails won’t show.',
+                    'Set Gmail notifications to All for this address, or its bank emails won’t show (More › Bank emails).',
                     style: LoopdType.caption.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.45),
                   ),
                 ),

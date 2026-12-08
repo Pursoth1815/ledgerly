@@ -13,17 +13,5 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
             </intent-filter>
         </receiver>
-        <!-- Phase 6 spike: reads mail apps' notifications to see whether bank
-             emails can be caught (proposal Phase 6, step 1). The owner turns
-             on notification access for it in Settings. -->
-        <service
-            android:name="com.pursoth.loopd.spikes.MailNoticeSpikeService"
-            android:exported="true"
-            android:label="Loopd Spikes: bank emails"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService"/>
-            </intent-filter>
-        </service>
     </application>
 </manifest>

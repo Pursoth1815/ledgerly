@@ -216,24 +216,6 @@ class _AlertEmailSheetState extends ConsumerState<AlertEmailSheet> {
             const SizedBox(height: LoopdSpace.md),
             const LoopdErrorNote('That isn’t an email address. It needs an @ and a domain, like name@example.com.'),
           ],
-          const SizedBox(height: LoopdSpace.md),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: c.vaultTint, borderRadius: BorderRadius.circular(16)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: c.vault),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Set Gmail notifications to All for this address, or its bank emails won’t show (More › Bank emails).',
-                    style: LoopdType.caption.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.45),
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: LoopdSpace.lg),
           Semantics(
             container: true,

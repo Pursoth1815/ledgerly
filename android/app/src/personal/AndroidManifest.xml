@@ -4,10 +4,6 @@
          needs "Allow restricted settings" once before Android grants these. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
-    <!-- "Open Gmail" on the bank email setup (E3). -->
-    <queries>
-        <package android:name="com.google.android.gm"/>
-    </queries>
     <application>
         <!-- The fast path: a new SMS starts a scan. Each time Loopd runs it
              also reads the inbox, because HiOS can freeze Loopd so this never
@@ -20,20 +16,6 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
             </intent-filter>
         </receiver>
-
-        <!-- Bank emails (Phase 6, ADR 0018): reads the mail app's notifications
-             while Loopd is on screen, and lets go when it leaves. Android
-             asks the owner to turn on notification access for it; a build
-             installed from a file may need "Allow restricted settings"
-             first. -->
-        <service
-            android:name="com.pursoth.loopd.mail.BankMailReader"
-            android:exported="true"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService"/>
-            </intent-filter>
-        </service>
 
         <!-- The buttons on a payment notification. Only Loopd can reach it. -->
         <receiver

@@ -123,21 +123,6 @@ enum SmsAccess {
   unavailable,
 }
 
-/// Whether Loopd may read mail notifications for bank emails (Phase 6,
-/// ADR 0018).
-enum MailAccess {
-  /// Notification access is on for Loopd.
-  granted,
-
-  /// Not on yet. A build installed from a file may need "Allow restricted
-  /// settings" first.
-  denied,
-
-  /// This build never reads them: the store build has no reader (ADR 0017),
-  /// and iOS cannot read another app's notifications.
-  unavailable,
-}
-
 /// What a payment notification is about (screens N1 to N5): its circle,
 /// colour and buttons.
 enum NoticeTone {
@@ -580,74 +565,6 @@ class InboxSms {
   @override
   String toString() {
     return 'InboxSms(id: $id, address: $address, body: $body, receivedAt: $receivedAt)';
-  }
-}
-
-/// A mail app's notification about a bank email that may be a payment,
-/// sent to one of the saved alert emails. Every other notification stays in
-/// Kotlin and is never stored or logged.
-class MailNotice {
-  MailNotice({required this.key, required this.postedAt, required this.address, this.sender, required this.text});
-
-  /// A hash of Android's notification key; the key itself can hold the
-  /// address.
-  String key;
-
-  /// When the mail app posted it, in milliseconds since 1970 (UTC).
-  int postedAt;
-
-  /// The saved alert email it was sent to, in lower case.
-  String address;
-
-  /// The sender's name as the mail app shows it, such as "YES BANK Alerts".
-  String? sender;
-
-  /// The email's text as the notification holds it: Gmail's expanded text
-  /// is the whole email.
-  String text;
-
-  List<Object?> _toList() {
-    return <Object?>[key, postedAt, address, sender, text];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static MailNotice decode(Object result) {
-    result as List<Object?>;
-    return MailNotice(
-      key: result[0]! as String,
-      postedAt: result[1]! as int,
-      address: result[2]! as String,
-      sender: result[3] as String?,
-      text: result[4]! as String,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! MailNotice || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(key, other.key) &&
-        _deepEquals(postedAt, other.postedAt) &&
-        _deepEquals(address, other.address) &&
-        _deepEquals(sender, other.sender) &&
-        _deepEquals(text, other.text);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'MailNotice(key: $key, postedAt: $postedAt, address: $address, sender: $sender, text: $text)';
   }
 }
 
@@ -1173,62 +1090,56 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is SmsAccess) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is MailAccess) {
+    } else if (value is NoticeTone) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is NoticeTone) {
+    } else if (value is NoticeAction) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is NoticeAction) {
+    } else if (value is NoticeSetup) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is NoticeSetup) {
-      buffer.putUint8(134);
-      writeValue(buffer, value.index);
     } else if (value is JobResult) {
-      buffer.putUint8(135);
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else if (value is BackupFolderInfo) {
-      buffer.putUint8(136);
+      buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else if (value is BackupRequest) {
-      buffer.putUint8(137);
+      buffer.putUint8(136);
       writeValue(buffer, value.encode());
     } else if (value is BackupWritten) {
-      buffer.putUint8(138);
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else if (value is FoundBackupInfo) {
-      buffer.putUint8(139);
+      buffer.putUint8(138);
       writeValue(buffer, value.encode());
     } else if (value is OpenedBackupInfo) {
-      buffer.putUint8(140);
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else if (value is InboxSms) {
-      buffer.putUint8(141);
-      writeValue(buffer, value.encode());
-    } else if (value is MailNotice) {
-      buffer.putUint8(142);
+      buffer.putUint8(140);
       writeValue(buffer, value.encode());
     } else if (value is PaymentNotice) {
-      buffer.putUint8(143);
+      buffer.putUint8(141);
       writeValue(buffer, value.encode());
     } else if (value is ShownNotice) {
-      buffer.putUint8(144);
+      buffer.putUint8(142);
       writeValue(buffer, value.encode());
     } else if (value is StoredFileInfo) {
-      buffer.putUint8(145);
+      buffer.putUint8(143);
       writeValue(buffer, value.encode());
     } else if (value is SharedFileInfo) {
-      buffer.putUint8(146);
+      buffer.putUint8(144);
       writeValue(buffer, value.encode());
     } else if (value is JourneyCell) {
-      buffer.putUint8(147);
+      buffer.putUint8(145);
       writeValue(buffer, value.encode());
     } else if (value is JourneyNotice) {
-      buffer.putUint8(148);
+      buffer.putUint8(146);
       writeValue(buffer, value.encode());
     } else if (value is BookByNotice) {
-      buffer.putUint8(149);
+      buffer.putUint8(147);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1246,45 +1157,40 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : SmsAccess.values[value];
       case 131:
         final value = readValue(buffer) as int?;
-        return value == null ? null : MailAccess.values[value];
+        return value == null ? null : NoticeTone.values[value];
       case 132:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NoticeTone.values[value];
+        return value == null ? null : NoticeAction.values[value];
       case 133:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NoticeAction.values[value];
-      case 134:
-        final value = readValue(buffer) as int?;
         return value == null ? null : NoticeSetup.values[value];
-      case 135:
+      case 134:
         return JobResult.decode(readValue(buffer)!);
-      case 136:
+      case 135:
         return BackupFolderInfo.decode(readValue(buffer)!);
-      case 137:
+      case 136:
         return BackupRequest.decode(readValue(buffer)!);
-      case 138:
+      case 137:
         return BackupWritten.decode(readValue(buffer)!);
-      case 139:
+      case 138:
         return FoundBackupInfo.decode(readValue(buffer)!);
-      case 140:
+      case 139:
         return OpenedBackupInfo.decode(readValue(buffer)!);
-      case 141:
+      case 140:
         return InboxSms.decode(readValue(buffer)!);
-      case 142:
-        return MailNotice.decode(readValue(buffer)!);
-      case 143:
+      case 141:
         return PaymentNotice.decode(readValue(buffer)!);
-      case 144:
+      case 142:
         return ShownNotice.decode(readValue(buffer)!);
-      case 145:
+      case 143:
         return StoredFileInfo.decode(readValue(buffer)!);
-      case 146:
+      case 144:
         return SharedFileInfo.decode(readValue(buffer)!);
-      case 147:
+      case 145:
         return JourneyCell.decode(readValue(buffer)!);
-      case 148:
+      case 146:
         return JourneyNotice.decode(readValue(buffer)!);
-      case 149:
+      case 147:
         return BookByNotice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1930,186 +1836,6 @@ class SmsApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<InboxSms>();
-  }
-}
-
-/// Reading bank emails from the mail app's notifications (Phase 6,
-/// ADR 0018). The reader is let go when Loopd leaves the screen, so HiOS can
-/// close Loopd and SMS still arrive (ADR 0007), and connected again when it
-/// opens.
-class MailApi {
-  /// Constructor for [MailApi]. The [binaryMessenger] named argument is
-  /// available for dependency injection. If it is left null, the default
-  /// BinaryMessenger will be used which routes to the host platform.
-  MailApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-    : pigeonVar_binaryMessenger = binaryMessenger,
-      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
-
-  final BinaryMessenger? pigeonVar_binaryMessenger;
-  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
-
-  final String pigeonVar_messageChannelSuffix;
-
-  Future<MailAccess> mailAccess() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.mailAccess$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return pigeonVar_replyValue! as MailAccess;
-  }
-
-  /// Opens Android's Notification access page for Loopd.
-  Future<void> openMailAccessSettings() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.loopd.MailApi.openMailAccessSettings$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
-  }
-
-  /// Opens Loopd's page in the phone's Settings, where "Allow restricted
-  /// settings" is.
-  Future<void> openAppInfo() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.openAppInfo$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
-  }
-
-  /// Opens Gmail, for its notification settings. False when it is not
-  /// installed.
-  Future<bool> openMailApp() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.openMailApp$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return pigeonVar_replyValue! as bool;
-  }
-
-  /// Whether Android has the reader connected now.
-  Future<bool> isReaderConnected() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.isReaderConnected$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return pigeonVar_replyValue! as bool;
-  }
-
-  /// Asks Android to connect the reader again.
-  Future<void> reconnectReader() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.reconnectReader$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
-  }
-
-  /// Lets go of the reader until Loopd opens again.
-  Future<void> releaseReader() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.releaseReader$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
-  }
-
-  /// The bank email notifications in the tray sent to one of [addresses]
-  /// (lower case). Empty when the reader is not connected.
-  Future<List<MailNotice>> readMailTray(List<String> addresses) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.readMailTray$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[addresses]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return (pigeonVar_replyValue! as List<Object?>).cast<MailNotice>();
-  }
-}
-
-/// From Kotlin while Loopd is on screen: a mail notification came or the
-/// reader connected, so the tray is worth reading again.
-abstract class MailEvents {
-  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
-
-  void mailChanged();
-
-  static void setUp(MailEvents? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
-    {
-      final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.loopd.MailEvents.mailChanged$messageChannelSuffix',
-        pigeonChannelCodec,
-        binaryMessenger: binaryMessenger,
-      );
-      if (api == null) {
-        pigeonVar_channel.setMessageHandler(null);
-      } else {
-        pigeonVar_channel.setMessageHandler((Object? message) async {
-          try {
-            api.mailChanged();
-            return wrapResponse(empty: true);
-          } on PlatformException catch (e) {
-            return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-              error: PlatformException(code: 'error', message: e.toString()),
-            );
-          }
-        });
-      }
-    }
   }
 }
 

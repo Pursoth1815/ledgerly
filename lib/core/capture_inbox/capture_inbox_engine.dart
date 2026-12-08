@@ -101,11 +101,11 @@ class CaptureInboxEngine {
 
   // --- Bank emails ---------------------------------------------------------
 
-  /// The longest email text read. A bank's alert email was 760 to 890
-  /// characters in the spike (ADR 0018).
+  /// The longest email text read. The owner's banks' alert emails are
+  /// under two thousand characters.
   static const emailMax = 4000;
 
-  /// Adds bank emails to the Review Inbox (Phase 6, ADR 0018). Each one is
+  /// Adds bank emails to the Review Inbox (Phase 6). Each one is
   /// read by the same rules as a pasted message, as an email has no SMS
   /// sender. Only one sent to a saved alert email is read. Its bank is the
   /// bank of the accounts and cards that use that address, and among them the

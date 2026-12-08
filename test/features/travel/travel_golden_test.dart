@@ -69,6 +69,7 @@ void main() {
     Brightness brightness = Brightness.dark,
     bool small = false,
     bool trainFile = false,
+    bool sms = false,
   }) async {
     files = FakeTicketFiles();
     if (trainFile) files.pages = [(await tester.runAsync(fakePage))!];
@@ -104,6 +105,14 @@ void main() {
         seat: '14',
       ),
     );
+    if (sms) {
+      // Made up: the chart SMS for the train and the travel-day SMS for the bus.
+      await travel.addExtras(trainId, const TicketExtras(chartPrepared: true, boardingFrom: 'MSB'));
+      await travel.addExtras(
+        busId,
+        const TicketExtras(vehicle: 'TN00N0000', conductorPhone: '9000000001', platform: '4'),
+      );
+    }
     plannedId = await travel.add(
       TripInput(
         kind: TripKind.train,
@@ -175,6 +184,13 @@ void main() {
   Widget train() => TicketPage(tripId: trainId, clock: () => now);
   Widget bus() => TicketPage(tripId: busId, clock: () => now);
   Widget show() => ShowTicketPage(tripId: trainId);
+  Widget week() => Scaffold(
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [TripsWeekCard(clock: () => now)],
+    ),
+  );
+
   BuildContext page(WidgetTester tester) => tester.element(find.byType(Scaffold).first);
 
   Future<void> showSheet(WidgetTester tester, {Trip? trip}) async {
@@ -186,6 +202,16 @@ void main() {
     final name = brightness.name;
     Future<void> matches(String screen) =>
         expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${screen}_$name.png'));
+
+    testWidgets('1, Trips this week, $name', (tester) async {
+      await pump(tester, week, brightness: brightness);
+      await matches('trips_week');
+    });
+
+    testWidgets('1, Trips this week after the SMS, $name', (tester) async {
+      await pump(tester, week, brightness: brightness, sms: true);
+      await matches('trips_week_sms');
+    });
 
     testWidgets('6, Travel, $name', (tester) async {
       await pump(tester, list, brightness: brightness);
@@ -312,6 +338,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ticket_bus_sms_small.png'));
+  });
+
+  testWidgets('1, Trips this week on a small phone with large text', (tester) async {
+    await pump(tester, week, small: true, sms: true);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/trips_week_small.png'));
   });
 
   testWidgets('6b and T6 on a small phone with large text', (tester) async {

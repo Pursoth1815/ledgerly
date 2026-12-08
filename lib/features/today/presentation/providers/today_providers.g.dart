@@ -86,6 +86,42 @@ final class TodayMonthSpendingFamily extends $Family with $FunctionalFamilyOverr
   String toString() => r'todayMonthSpendingProvider';
 }
 
+/// Every trip, so Today knows whether Trips this week has anything to show.
+
+@ProviderFor(todayTrips)
+final todayTripsProvider = TodayTripsProvider._();
+
+/// Every trip, so Today knows whether Trips this week has anything to show.
+
+final class TodayTripsProvider extends $FunctionalProvider<AsyncValue<List<Trip>>, List<Trip>, Stream<List<Trip>>>
+    with $FutureModifier<List<Trip>>, $StreamProvider<List<Trip>> {
+  /// Every trip, so Today knows whether Trips this week has anything to show.
+  TodayTripsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'todayTripsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$todayTripsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Trip>> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Trip>> create(Ref ref) {
+    return todayTrips(ref);
+  }
+}
+
+String _$todayTripsHash() => r'9a8d323dfbb3b0e6f8dc80f06bc463e6b479f3e3';
+
 /// Where backup stands, for the Backup card.
 
 @ProviderFor(todayBackupStatus)

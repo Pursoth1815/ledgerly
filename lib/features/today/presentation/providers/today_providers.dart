@@ -3,6 +3,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/backup/backup_engine.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/travel/travel_engine.dart';
+import '../../../../core/travel/travel_types.dart';
 
 part 'today_providers.g.dart';
 
@@ -15,6 +17,10 @@ part 'today_providers.g.dart';
 Stream<SpendingReport> todayMonthSpending(Ref ref, DateTime month) => ref
     .watch(ledgerEngineProvider)
     .watchSpending(DateTime(month.year, month.month), DateTime(month.year, month.month + 1));
+
+/// Every trip, so Today knows whether Trips this week has anything to show.
+@riverpod
+Stream<List<Trip>> todayTrips(Ref ref) => ref.watch(travelEngineProvider).watchTrips();
 
 /// Where backup stands, for the Backup card.
 @riverpod

@@ -181,4 +181,26 @@ void main() {
     );
     await db.close();
   });
+
+  test('19 to 20 keeps every account and card, with no alert email', () async {
+    final schema = await verifier.schemaAt(19);
+    schema.rawDatabase.execute(
+      'INSERT INTO accounts (id, kind, name, bank_name, bank_code, last4, is_default, created_at) '
+      "VALUES ('bank-1', 'bank', 'Primary', 'Federal Bank', 'FEDBNK', '2210', 1, 0), "
+      "('card-1', 'credit_card', 'Kiwi', 'YES BANK', 'YESBNK', '4417', 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 20);
+    final rows = await db
+        .customSelect('SELECT id, last4, alert_email FROM accounts ORDER BY id')
+        .get();
+    expect(
+      [for (final row in rows) row.data],
+      [
+        {'id': 'bank-1', 'last4': '2210', 'alert_email': null},
+        {'id': 'card-1', 'last4': '4417', 'alert_email': null},
+      ],
+    );
+    await db.close();
+  });
 }

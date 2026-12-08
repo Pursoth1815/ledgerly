@@ -47,6 +47,11 @@ class Accounts extends Table {
   /// The day of the month a credit card's bill is due, 1 to 31; a shorter
   /// month uses its last day (owner, 23 Nov 2026). Null when not set.
   IntColumn get billDueDay => integer().nullable().check(billDueDay.isBetweenValues(1, 31))();
+
+  /// The address the bank sends its alert emails to, in lower case (banks
+  /// and cards; Phase 6, owner, 8 Dec 2026). Optional. Only bank emails sent
+  /// to a saved address are read.
+  TextColumn get alertEmail => text().nullable()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
 

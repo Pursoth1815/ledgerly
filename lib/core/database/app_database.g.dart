@@ -571,6 +571,15 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _alertEmailMeta = const VerificationMeta('alertEmail');
+  @override
+  late final GeneratedColumn<String> alertEmail = GeneratedColumn<String>(
+    'alert_email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isDefaultMeta = const VerificationMeta('isDefault');
   @override
   late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
@@ -609,6 +618,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     bankCode,
     last4,
     billDueDay,
+    alertEmail,
     isDefault,
     createdAt,
     removedAt,
@@ -649,6 +659,9 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     if (data.containsKey('bill_due_day')) {
       context.handle(_billDueDayMeta, billDueDay.isAcceptableOrUnknown(data['bill_due_day']!, _billDueDayMeta));
     }
+    if (data.containsKey('alert_email')) {
+      context.handle(_alertEmailMeta, alertEmail.isAcceptableOrUnknown(data['alert_email']!, _alertEmailMeta));
+    }
     if (data.containsKey('is_default')) {
       context.handle(_isDefaultMeta, isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
     }
@@ -676,6 +689,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
       bankCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bank_code']),
       last4: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last4']),
       billDueDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}bill_due_day']),
+      alertEmail: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}alert_email']),
       isDefault: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       removedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}removed_at']),
@@ -717,6 +731,11 @@ class Account extends DataClass implements Insertable<Account> {
   /// The day of the month a credit card's bill is due, 1 to 31; a shorter
   /// month uses its last day (owner, 23 Nov 2026). Null when not set.
   final int? billDueDay;
+
+  /// The address the bank sends its alert emails to, in lower case (banks
+  /// and cards; Phase 6, owner, 8 Dec 2026). Optional. Only bank emails sent
+  /// to a saved address are read.
+  final String? alertEmail;
   final bool isDefault;
   final int createdAt;
 
@@ -730,6 +749,7 @@ class Account extends DataClass implements Insertable<Account> {
     this.bankCode,
     this.last4,
     this.billDueDay,
+    this.alertEmail,
     required this.isDefault,
     required this.createdAt,
     this.removedAt,
@@ -752,6 +772,9 @@ class Account extends DataClass implements Insertable<Account> {
     if (!nullToAbsent || billDueDay != null) {
       map['bill_due_day'] = Variable<int>(billDueDay);
     }
+    if (!nullToAbsent || alertEmail != null) {
+      map['alert_email'] = Variable<String>(alertEmail);
+    }
     map['is_default'] = Variable<bool>(isDefault);
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || removedAt != null) {
@@ -769,6 +792,7 @@ class Account extends DataClass implements Insertable<Account> {
       bankCode: bankCode == null && nullToAbsent ? const Value.absent() : Value(bankCode),
       last4: last4 == null && nullToAbsent ? const Value.absent() : Value(last4),
       billDueDay: billDueDay == null && nullToAbsent ? const Value.absent() : Value(billDueDay),
+      alertEmail: alertEmail == null && nullToAbsent ? const Value.absent() : Value(alertEmail),
       isDefault: Value(isDefault),
       createdAt: Value(createdAt),
       removedAt: removedAt == null && nullToAbsent ? const Value.absent() : Value(removedAt),
@@ -785,6 +809,7 @@ class Account extends DataClass implements Insertable<Account> {
       bankCode: serializer.fromJson<String?>(json['bankCode']),
       last4: serializer.fromJson<String?>(json['last4']),
       billDueDay: serializer.fromJson<int?>(json['billDueDay']),
+      alertEmail: serializer.fromJson<String?>(json['alertEmail']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       removedAt: serializer.fromJson<int?>(json['removedAt']),
@@ -801,6 +826,7 @@ class Account extends DataClass implements Insertable<Account> {
       'bankCode': serializer.toJson<String?>(bankCode),
       'last4': serializer.toJson<String?>(last4),
       'billDueDay': serializer.toJson<int?>(billDueDay),
+      'alertEmail': serializer.toJson<String?>(alertEmail),
       'isDefault': serializer.toJson<bool>(isDefault),
       'createdAt': serializer.toJson<int>(createdAt),
       'removedAt': serializer.toJson<int?>(removedAt),
@@ -815,6 +841,7 @@ class Account extends DataClass implements Insertable<Account> {
     Value<String?> bankCode = const Value.absent(),
     Value<String?> last4 = const Value.absent(),
     Value<int?> billDueDay = const Value.absent(),
+    Value<String?> alertEmail = const Value.absent(),
     bool? isDefault,
     int? createdAt,
     Value<int?> removedAt = const Value.absent(),
@@ -826,6 +853,7 @@ class Account extends DataClass implements Insertable<Account> {
     bankCode: bankCode.present ? bankCode.value : this.bankCode,
     last4: last4.present ? last4.value : this.last4,
     billDueDay: billDueDay.present ? billDueDay.value : this.billDueDay,
+    alertEmail: alertEmail.present ? alertEmail.value : this.alertEmail,
     isDefault: isDefault ?? this.isDefault,
     createdAt: createdAt ?? this.createdAt,
     removedAt: removedAt.present ? removedAt.value : this.removedAt,
@@ -839,6 +867,7 @@ class Account extends DataClass implements Insertable<Account> {
       bankCode: data.bankCode.present ? data.bankCode.value : this.bankCode,
       last4: data.last4.present ? data.last4.value : this.last4,
       billDueDay: data.billDueDay.present ? data.billDueDay.value : this.billDueDay,
+      alertEmail: data.alertEmail.present ? data.alertEmail.value : this.alertEmail,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       removedAt: data.removedAt.present ? data.removedAt.value : this.removedAt,
@@ -855,6 +884,7 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('bankCode: $bankCode, ')
           ..write('last4: $last4, ')
           ..write('billDueDay: $billDueDay, ')
+          ..write('alertEmail: $alertEmail, ')
           ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('removedAt: $removedAt')
@@ -864,7 +894,7 @@ class Account extends DataClass implements Insertable<Account> {
 
   @override
   int get hashCode =>
-      Object.hash(id, kind, name, bankName, bankCode, last4, billDueDay, isDefault, createdAt, removedAt);
+      Object.hash(id, kind, name, bankName, bankCode, last4, billDueDay, alertEmail, isDefault, createdAt, removedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -876,6 +906,7 @@ class Account extends DataClass implements Insertable<Account> {
           other.bankCode == this.bankCode &&
           other.last4 == this.last4 &&
           other.billDueDay == this.billDueDay &&
+          other.alertEmail == this.alertEmail &&
           other.isDefault == this.isDefault &&
           other.createdAt == this.createdAt &&
           other.removedAt == this.removedAt);
@@ -889,6 +920,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<String?> bankCode;
   final Value<String?> last4;
   final Value<int?> billDueDay;
+  final Value<String?> alertEmail;
   final Value<bool> isDefault;
   final Value<int> createdAt;
   final Value<int?> removedAt;
@@ -901,6 +933,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.bankCode = const Value.absent(),
     this.last4 = const Value.absent(),
     this.billDueDay = const Value.absent(),
+    this.alertEmail = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.removedAt = const Value.absent(),
@@ -914,6 +947,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.bankCode = const Value.absent(),
     this.last4 = const Value.absent(),
     this.billDueDay = const Value.absent(),
+    this.alertEmail = const Value.absent(),
     this.isDefault = const Value.absent(),
     required int createdAt,
     this.removedAt = const Value.absent(),
@@ -930,6 +964,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<String>? bankCode,
     Expression<String>? last4,
     Expression<int>? billDueDay,
+    Expression<String>? alertEmail,
     Expression<bool>? isDefault,
     Expression<int>? createdAt,
     Expression<int>? removedAt,
@@ -943,6 +978,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (bankCode != null) 'bank_code': bankCode,
       if (last4 != null) 'last4': last4,
       if (billDueDay != null) 'bill_due_day': billDueDay,
+      if (alertEmail != null) 'alert_email': alertEmail,
       if (isDefault != null) 'is_default': isDefault,
       if (createdAt != null) 'created_at': createdAt,
       if (removedAt != null) 'removed_at': removedAt,
@@ -958,6 +994,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<String?>? bankCode,
     Value<String?>? last4,
     Value<int?>? billDueDay,
+    Value<String?>? alertEmail,
     Value<bool>? isDefault,
     Value<int>? createdAt,
     Value<int?>? removedAt,
@@ -971,6 +1008,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       bankCode: bankCode ?? this.bankCode,
       last4: last4 ?? this.last4,
       billDueDay: billDueDay ?? this.billDueDay,
+      alertEmail: alertEmail ?? this.alertEmail,
       isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt ?? this.createdAt,
       removedAt: removedAt ?? this.removedAt,
@@ -1002,6 +1040,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     if (billDueDay.present) {
       map['bill_due_day'] = Variable<int>(billDueDay.value);
     }
+    if (alertEmail.present) {
+      map['alert_email'] = Variable<String>(alertEmail.value);
+    }
     if (isDefault.present) {
       map['is_default'] = Variable<bool>(isDefault.value);
     }
@@ -1027,6 +1068,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('bankCode: $bankCode, ')
           ..write('last4: $last4, ')
           ..write('billDueDay: $billDueDay, ')
+          ..write('alertEmail: $alertEmail, ')
           ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('removedAt: $removedAt, ')
@@ -9176,6 +9218,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<String?> bankCode,
   Value<String?> last4,
   Value<int?> billDueDay,
+  Value<String?> alertEmail,
   Value<bool> isDefault,
   required int createdAt,
   Value<int?> removedAt,
@@ -9189,6 +9232,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<String?> bankCode,
   Value<String?> last4,
   Value<int?> billDueDay,
+  Value<String?> alertEmail,
   Value<bool> isDefault,
   Value<int> createdAt,
   Value<int?> removedAt,
@@ -9277,6 +9321,9 @@ class $$AccountsTableFilterComposer extends Composer<_$AppDatabase, $AccountsTab
 
   ColumnFilters<int> get billDueDay =>
       $composableBuilder(column: $table.billDueDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get alertEmail =>
+      $composableBuilder(column: $table.alertEmail, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => ColumnFilters(column));
@@ -9388,6 +9435,9 @@ class $$AccountsTableOrderingComposer extends Composer<_$AppDatabase, $AccountsT
   ColumnOrderings<int> get billDueDay =>
       $composableBuilder(column: $table.billDueDay, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get alertEmail =>
+      $composableBuilder(column: $table.alertEmail, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => ColumnOrderings(column));
 
@@ -9419,6 +9469,8 @@ class $$AccountsTableAnnotationComposer extends Composer<_$AppDatabase, $Account
   GeneratedColumn<String> get last4 => $composableBuilder(column: $table.last4, builder: (column) => column);
 
   GeneratedColumn<int> get billDueDay => $composableBuilder(column: $table.billDueDay, builder: (column) => column);
+
+  GeneratedColumn<String> get alertEmail => $composableBuilder(column: $table.alertEmail, builder: (column) => column);
 
   GeneratedColumn<bool> get isDefault => $composableBuilder(column: $table.isDefault, builder: (column) => column);
 
@@ -9533,6 +9585,7 @@ class $$AccountsTableTableManager
                 Value<String?> bankCode = const Value.absent(),
                 Value<String?> last4 = const Value.absent(),
                 Value<int?> billDueDay = const Value.absent(),
+                Value<String?> alertEmail = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int?> removedAt = const Value.absent(),
@@ -9545,6 +9598,7 @@ class $$AccountsTableTableManager
                 bankCode: bankCode,
                 last4: last4,
                 billDueDay: billDueDay,
+                alertEmail: alertEmail,
                 isDefault: isDefault,
                 createdAt: createdAt,
                 removedAt: removedAt,
@@ -9559,6 +9613,7 @@ class $$AccountsTableTableManager
                 Value<String?> bankCode = const Value.absent(),
                 Value<String?> last4 = const Value.absent(),
                 Value<int?> billDueDay = const Value.absent(),
+                Value<String?> alertEmail = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 required int createdAt,
                 Value<int?> removedAt = const Value.absent(),
@@ -9571,6 +9626,7 @@ class $$AccountsTableTableManager
                 bankCode: bankCode,
                 last4: last4,
                 billDueDay: billDueDay,
+                alertEmail: alertEmail,
                 isDefault: isDefault,
                 createdAt: createdAt,
                 removedAt: removedAt,

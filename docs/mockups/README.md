@@ -325,7 +325,7 @@ Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, be
 
 ## Review round 28: bank emails, Phase 6 (8 Dec 2026)
 
-Drawn before the code, for the owner's approval. They follow the spike's result (ADR 0018): bank emails become cards when Loopd opens, with no live notification for an email. Made-up names and addresses only. In the personal build only; the store build has none of these screens or rows.
+Drawn before the code. **Approved by the owner on 8 Dec 2026 (#91).** They follow the spike's result (ADR 0018): bank emails become cards when Loopd opens, with no live notification for an email. Made-up names and addresses only. In the personal build only; the store build has none of these screens or rows.
 
 - **More (10):** a new **Bank emails** switch under SMS detection, "Reads bank alerts from Gmail's notifications". Its name opens E4, or E1 when access isn't allowed yet. When the reader is paused, the hint says so and opens E5.
 - **Setup (E1 to E3):** one sheet with a mode, the same widget as SMS setup (S1 to S4). E1 says what is read and that cards come when Loopd opens. E2 is the restricted-settings guide, shown only if Android blocks access. E3 asks to set Gmail notifications to All for each saved alert email, because the spike showed no notification without it.
@@ -333,6 +333,7 @@ Drawn before the code, for the owner's approval. They follow the spike's result 
 - **Paused (E5):** when the reader stays disconnected after Loopd opens: turn Loopd off and on in Notification access, or restart the phone. **Paste an email** opens the paste sheet (S15), which takes an email's text as well as an SMS. The fix is Not Yet Verified (ADR 0018).
 - **Alert email (E6):** an optional row on Add bank account, Add credit card (4b, 4c) and their details (A5, A6), after the digits. It opens a sheet with every address already saved on another account or card, None, and Another address. Save is faded until a typed address looks like one.
 - **Not drawn:** the Review Inbox card for an email looks the same as one from an SMS.
+- **Built, part 1 (alert email, 8 Dec 2026):** E6 and the Alert email row on 4b, 4c, A5 and A6, in the personal build only. Built differently from the mockup: Save is faded only while Another address is picked and empty; an address that doesn't look like one is refused when Save is tapped, and the red note goes as soon as you type. An address is saved in lower case, as Gmail shows it. The row uses the same spacing as Bill due date. The tip under the list doesn't point to More › Bank emails yet; that comes with part 2.
 
 ## Review round 26: the top of Today's Spending card (7 Dec 2026)
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/bank_emails.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/account_digits.dart';
 import '../../../core/ledger/banks.dart';
@@ -19,6 +20,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'account_example_box.dart';
 import 'account_look.dart';
+import 'alert_email_sheet.dart';
 import 'bank_field.dart';
 import 'bill_due_sheet.dart';
 import 'digits_text.dart';
@@ -64,6 +66,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
   bool _open = false;
   bool _makeDefault = false;
   int? _dueDay;
+  String? _alertEmail;
   bool _saving = false;
   String? _error;
 
@@ -123,6 +126,12 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
     if (picked != null && mounted) setState(() => _dueDay = picked.day);
   }
 
+  Future<void> _pickAlertEmail() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showAlertEmailSheet(context, kind: _kind, bankName: _bankName, current: _alertEmail);
+    if (picked != null && mounted) setState(() => _alertEmail = picked.address);
+  }
+
   /// The arrow opens or closes the list, and always puts the keyboard away.
   void _toggleList() {
     _bankFocus.unfocus();
@@ -144,6 +153,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
             bankCode: _chosen?.code,
             last4: last4,
             billDueDay: _isCard ? _dueDay : null,
+            alertEmail: _alertEmail,
             makeDefault: _makeDefault,
           );
       if (mounted) Navigator.of(context).pop(nickname);
@@ -255,6 +265,9 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
             accent: accent,
             onDefault: (value) => setState(() => _makeDefault = value),
             dueRow: _isCard ? BillDueRow(day: _dueDay, onTap: _pickDueDay, bordered: false) : null,
+            emailRow: ref.watch(bankEmailsAvailableProvider)
+                ? AlertEmailRow(address: _alertEmail, onTap: _pickAlertEmail)
+                : null,
           ),
           if (!_isCard && !_open && digits.length < 3) ...[
             const SizedBox(height: LoopdSpace.sm),
@@ -417,7 +430,8 @@ class _SenderNote extends StatelessWidget {
   }
 }
 
-/// Nickname, last digits and the default switch, on one outlined card.
+/// Nickname, last digits, the alert email, a card's due date and the
+/// default switch, on one outlined card.
 class _Fields extends StatelessWidget {
   const _Fields({
     required this.nickname,
@@ -429,10 +443,14 @@ class _Fields extends StatelessWidget {
     required this.accent,
     required this.onDefault,
     this.dueRow,
+    this.emailRow,
   });
 
   /// Bill due date, on a credit card only.
   final Widget? dueRow;
+
+  /// Alert email, in the personal build only (Phase 6).
+  final Widget? emailRow;
 
   final TextEditingController nickname;
   final TextEditingController digits;
@@ -516,6 +534,7 @@ class _Fields extends StatelessWidget {
             ),
           ),
           Divider(height: 1, thickness: 1, color: c.line),
+          if (emailRow != null) ...[emailRow!, Divider(height: 1, thickness: 1, color: c.line)],
           if (dueRow != null) ...[dueRow!, Divider(height: 1, thickness: 1, color: c.line)],
           row(
             Row(

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/account_example.dart';
+import 'package:loopd/core/capture_inbox/bank_emails.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/sms_scanner.dart';
 import 'package:loopd/core/database/app_database.dart';
@@ -76,13 +77,33 @@ void main() {
     return [primary, savings, salary, kiwi];
   }
 
-  Future<void> pump(WidgetTester tester, Brightness brightness, {bool withData = true, AccountExample? example}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Brightness brightness, {
+    bool withData = true,
+    AccountExample? example,
+    bool bankEmails = false,
+  }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final ledger = LedgerEngine(database, clock: () => DateTime(2026, 11, 1, 9));
     await ledger.ensureDefaults();
     final ids = withData ? await seed(ledger) : const <String>[];
     if (withData) await ledger.saveAccountDetails(ids[3], nickname: 'Kiwi', isDefault: true, billDueDay: 5);
+    if (bankEmails) {
+      // Made-up addresses (Phase 6): Primary and Kiwi share one.
+      Future<void> email(String id, String name, String address, {bool isDefault = false, int? due}) =>
+          ledger.saveAccountDetails(
+            id,
+            nickname: name,
+            isDefault: isDefault,
+            billDueDay: due,
+            alertEmail: (address: address),
+          );
+      await email(ids[0], 'Primary', 'asha.k@example.com', isDefault: true);
+      await email(ids[2], 'Salary', 'asha.work@example.com');
+      await email(ids[3], 'Kiwi', 'asha.k@example.com', isDefault: true, due: 5);
+    }
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -90,6 +111,7 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          bankEmailsAvailableProvider.overrideWithValue(bankEmails),
           if (example != null) smsScannerProvider.overrideWithValue(_Scanner(database, ledger, example)),
         ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: const Scaffold()),
@@ -128,6 +150,18 @@ void main() {
       await tester.tap(find.text('5th of every month ›'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/bill_due_$name.png'));
+    });
+
+    testWidgets('Card details with an alert email, and the Alert email sheet, $name', (tester) async {
+      await pump(tester, brightness, bankEmails: true);
+      await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Kiwi, ₹'))) + const Offset(120, 24));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Card details'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/card_details_email_$name.png'));
+      await tester.tap(find.text('asha.k@example.com ›'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/alert_email_$name.png'));
     });
 
     testWidgets('A bank account opened, $name', (tester) async {

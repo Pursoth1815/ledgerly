@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/capture_inbox/bank_emails.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
@@ -14,6 +15,7 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/accounts/accounts.dart';
 import 'package:loopd/features/accounts/presentation/account_details_sheet.dart';
 import 'package:loopd/features/accounts/presentation/add_account_sheet.dart';
+import 'package:loopd/features/accounts/presentation/alert_email_sheet.dart';
 
 /// The Accounts and cards sheet on a phone-sized screen, over an in-memory database.
 /// Names and digits are made up.
@@ -24,6 +26,7 @@ void main() {
     WidgetTester tester, {
     Future<void> Function(LedgerEngine ledger)? seed,
     ViewAccountExpenses? onViewExpenses,
+    bool bankEmails = false,
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
@@ -35,7 +38,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          bankEmailsAvailableProvider.overrideWithValue(bankEmails),
+        ],
         child: MaterialApp(theme: loopdTheme(Brightness.dark), home: const Scaffold()),
       ),
     );
@@ -605,5 +611,98 @@ void main() {
     await tapText(tester, 'Add card');
     final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
     expect(saved.billDueDay, 5);
+  });
+
+  group('Alert email (Phase 6, mockup E6)', () {
+    Future<void> openAlertEmail(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(AlertEmailRow.rowKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AlertEmailRow.rowKey));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is not offered in the store build', (tester) async {
+      await pumpAccounts(tester, seed: seedWallet);
+      await openCard(tester, 'Kiwi');
+      await tester.tap(find.text('Card details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alert email'), findsNothing);
+    });
+
+    testWidgets('a new card gets a typed address, and one that is not an address is refused', (tester) async {
+      final ledger = await pumpAccounts(tester, bankEmails: true);
+      await tapAdd(tester);
+      await tester.tap(find.text('Credit card'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'YES');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('YES BANK').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(AddAccountSheet.last4FieldKey), '4417');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Alert email, optional. Add one'), findsOneWidget);
+
+      await openAlertEmail(tester);
+      expect(find.textContaining('Where YES BANK sends its alert emails.'), findsOneWidget);
+      expect(button(tester, 'Save').onTap, isNotNull, reason: 'None is picked');
+      await tester.tap(find.byKey(AlertEmailSheet.otherFieldKey));
+      await tester.pumpAndSettle();
+      expect(button(tester, 'Save').onTap, isNull, reason: 'Another address is picked and empty');
+      await tester.enterText(find.byKey(AlertEmailSheet.otherFieldKey), 'asha.k@example');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+      expect(find.textContaining('That isn’t an email address.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(AlertEmailSheet.otherFieldKey), ' Asha.K@Example.com');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('That isn’t an email address.'), findsNothing, reason: 'typing clears it');
+      await tapText(tester, 'Save');
+      expect(find.text('asha.k@example.com ›'), findsOneWidget);
+      await tapText(tester, 'Add card');
+
+      final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
+      expect(saved.alertEmail, 'asha.k@example.com');
+    });
+
+    testWidgets('Details offer the addresses already saved, and None clears it', (tester) async {
+      final ledger = await pumpAccounts(
+        tester,
+        bankEmails: true,
+        seed: (ledger) async {
+          await seedWallet(ledger);
+          final kiwi = (await ledger.accounts(AccountKind.creditCard)).single;
+          await ledger.saveAccountDetails(
+            kiwi.id,
+            nickname: kiwi.nickname,
+            isDefault: kiwi.isDefault,
+            billDueDay: kiwi.billDueDay,
+            alertEmail: (address: 'asha.k@example.com'),
+          );
+        },
+      );
+      Future<LedgerAccount> primary() async =>
+          (await tester.runAsync(() => ledger.watchAccounts(AccountKind.bank).first))!.single;
+
+      await openCard(tester, 'Primary');
+      await tester.tap(find.text('Account details'));
+      await tester.pumpAndSettle();
+      await openAlertEmail(tester);
+      expect(find.text('On Kiwi ••4417'), findsOneWidget);
+      await tapText(tester, 'asha.k@example.com');
+      await tapText(tester, 'Save');
+      expect(button(tester, 'Save changes').onTap, isNotNull);
+      await tapText(tester, 'Save changes');
+      expect((await primary()).alertEmail, 'asha.k@example.com');
+
+      await tester.tap(find.text('Account details'));
+      await tester.pumpAndSettle();
+      await openAlertEmail(tester);
+      expect(find.text('Also on Kiwi ••4417'), findsOneWidget);
+      await tapText(tester, 'None');
+      await tapText(tester, 'Save');
+      await tapText(tester, 'Save changes');
+      expect((await primary()).alertEmail, isNull);
+    });
   });
 }

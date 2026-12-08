@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -163,6 +163,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(schema.trips, schema.trips.vehicle);
         await migrator.addColumn(schema.trips, schema.trips.conductorPhone);
         await migrator.addColumn(schema.trips, schema.trips.platform);
+      },
+      // Phase 6: the alert email of each bank account and card.
+      from19To20: (migrator, schema) async {
+        await migrator.addColumn(schema.accounts, schema.accounts.alertEmail);
       },
     ),
     beforeOpen: (details) async {

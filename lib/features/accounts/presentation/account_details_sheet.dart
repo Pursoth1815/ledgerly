@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/bank_emails.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/account_digits.dart';
 import '../../../core/ledger/banks.dart';
@@ -16,6 +17,7 @@ import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'alert_email_sheet.dart';
 import 'bank_field.dart';
 import 'bill_due_sheet.dart';
 import 'digits_text.dart';
@@ -35,8 +37,8 @@ Future<void> showAccountDetailsSheet(
   if (message != null && context.mounted) showLoopdToast(context, message);
 }
 
-/// The nickname, bank, last digits, a card's bill due date, the default
-/// and Remove. Past expenses stay on this account and show the new details.
+/// The nickname, bank, last digits, the alert email (personal build), a
+/// card's bill due date, the default and Remove. Past expenses stay on this account and show the new details.
 /// Digits already used by another account of this kind, or the same ending
 /// at the same bank, cannot be saved, because they link each SMS. Removing asks once more.
 class AccountDetailsSheet extends ConsumerStatefulWidget {
@@ -64,6 +66,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
   bool _bankOpen = false;
   late bool _isDefault = widget.account.isDefault;
   late int? _dueDay = widget.account.billDueDay;
+  late String? _alertEmail = widget.account.alertEmail;
   bool _confirmRemove = false;
   bool _saving = false;
   String? _error;
@@ -78,6 +81,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
       _nickname.text.trim() != _account.nickname ||
       _isDefault != _account.isDefault ||
       _dueDay != _account.billDueDay ||
+      _alertEmail != _account.alertEmail ||
       _bankChanged ||
       _digitsChanged;
 
@@ -132,6 +136,18 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
     if (picked != null && mounted) setState(() => _dueDay = picked.day);
   }
 
+  Future<void> _pickAlertEmail() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showAlertEmailSheet(
+      context,
+      kind: _account.kind,
+      bankName: _bankName,
+      current: _alertEmail,
+      accountId: _account.id,
+    );
+    if (picked != null && mounted) setState(() => _alertEmail = picked.address);
+  }
+
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
@@ -145,6 +161,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
             billDueDay: _dueDay,
             bank: _bankChanged && _bankName != null ? (name: _bankName!, code: _bankCode) : null,
             last4: _digitsChanged ? _last4.text : null,
+            alertEmail: _alertEmail != _account.alertEmail ? (address: _alertEmail) : null,
           );
       if (mounted) Navigator.of(context).pop('Saved changes');
     } on LedgerException catch (error) {
@@ -341,6 +358,10 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
                         ),
                       ),
                       divider,
+                      if (ref.watch(bankEmailsAvailableProvider)) ...[
+                        AlertEmailRow(address: _alertEmail, onTap: _pickAlertEmail),
+                        divider,
+                      ],
                       if (_isCard) ...[BillDueRow(day: _dueDay, onTap: _pickDueDay, bordered: false), divider],
                       row(
                         Row(

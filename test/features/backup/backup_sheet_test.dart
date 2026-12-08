@@ -108,7 +108,7 @@ void main() {
     expect(find.textContaining('can’t reach the backup folder'), findsOneWidget);
   });
 
-  testWidgets('weekly is off until Phase 7; Change passphrase and Restore open their sheets', (tester) async {
+  testWidgets('weekly is off until Phase 8; Change passphrase and Restore open their sheets', (tester) async {
     final (engine, _) = await pumpPage(tester);
     await tester.runAsync(
       () => engine.setUp(

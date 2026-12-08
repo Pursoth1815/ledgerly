@@ -75,7 +75,7 @@ void main() {
     await openMore(tester);
     await tester.tap(find.descendant(of: find.byType(MorePage), matching: find.text('Vault')));
     await tester.pump();
-    expect(find.text('The Vault is built in Phase 7'), findsOneWidget);
+    expect(find.text('The Vault is built in Phase 8'), findsOneWidget);
   });
 
   testWidgets('Backup & restore opens as a sheet over the tab bar', (tester) async {

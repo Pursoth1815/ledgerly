@@ -6,7 +6,7 @@ enum AppTab {
   today('Today', RoutePaths.today, 1),
   money('Money', RoutePaths.money, 2),
   travel('Travel', RoutePaths.travel, 5),
-  planner('Planner', RoutePaths.planner, 6),
+  planner('Planner', RoutePaths.planner, 7),
   more('More', RoutePaths.more, 1);
 
   const AppTab(this.label, this.path, this.builtInPhase);

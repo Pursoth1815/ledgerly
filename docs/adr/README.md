@@ -19,3 +19,4 @@ One record per decision, in the order of the Phase 0A discussion. Each has conte
 - [0015 Naming, formatting and lints](0015-code-standards.md) · Accepted
 - [0016 Testing strategy and CI](0016-testing-and-ci.md) · Accepted
 - [0017 Build flavours and permission checks](0017-flavours-and-permission-checks.md) · Accepted
+- [0018 Bank emails from mail notifications](0018-bank-emails-from-mail-notifications.md) · Accepted; spike tested on the owner's phone (8 Dec 2026)

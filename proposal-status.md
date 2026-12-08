@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-03. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end.
+As of 2026-12-08. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. The card bill reminder is on hold.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -186,3 +186,42 @@ The owner approved the screens on 1 Dec 2026 (round 17 in `docs/mockups/README.m
 
 - With 1.3x text, the Expenses tab's Spent from cards are 8 px too short. This was there before Lending and is not changed.
 - A person can't be renamed, and a loan or repayment can't move to another person: delete it and add it again.
+
+## Phase 5: done (approved by the owner on 8 Dec 2026)
+
+The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by) later. The code was built in small parts, each on its own branch and pull request.
+
+**Merged**
+
+| PR | What |
+| --- | --- |
+| #62 | The Travel screens (docs) |
+| #63, #70 | Trips, the Travel list with All, Train and Bus, and planned trips |
+| #74 | Ticket pages, Show ticket, ticket files (encrypted, ADR 0010) and sharing a ticket into Loopd |
+| #75 | The design of the two journey notifications (docs) |
+| #77 | Reading IRCTC and TNSTC ticket SMS |
+| #78 | The two journey notifications: a reminder with a countdown 2 hours before, then the ticket 15 minutes before, with Show ticket and Done; put back after a restart; the exact-alarm ask (T7) |
+| #81 | Show ticket readable in HiOS dark mode |
+| #82 | Swipe to delete upcoming tickets |
+| #84 | Ticket SMS checked in the Review Inbox before saving (T4, T5); the TNSTC travel-day SMS updates the saved ticket |
+| #86 | A planned trip's Book by reminder (T9); chart status, boarding station, bus number, platform and Call conductor on the ticket page and the bus reminder; button words drawn so HiOS can't hide them |
+| #87 | Today's Trips this week card, with the Backup nudge now last on Today; ticket files in backups |
+
+**Tested by the owner on their phone** (8 Dec 2026, "all phone tests passed"): the reminders came on time while HiOS froze Loopd; the ticket came back after a restart; Call conductor with a real TNSTC travel-day SMS; a backup and restore kept the ticket PDF; and Trips this week on Today.
+
+**On hold or later**
+
+- **The card bill reminder** (9:00 am on each card's due day, proposal Phase 5) is on hold until the owner says (owner, 8 Dec 2026). The due day is saved; no reminder is built.
+- Pasted ticket SMS, and notifications for ticket SMS, come later (`docs/mockups/README.md`, Travel part 4b).
+
+**Not Yet Verified**
+
+- The journey notifications on one other phone brand (proposal Phase 5 test plan).
+- Ticket SMS from other wording: only two real ticket SMS were seen (one IRCTC, one TNSTC), and no TNSTC booking SMS, so a bus ticket from SMS has its from, to and time to fill in.
+- A backup made before 8 Dec 2026 has no ticket files: after restoring it, a ticket says its file is not on this phone.
+- Everything on iOS. Reminders are Not Yet Verified there, and sharing into Loopd is Coming Soon.
+
+**Still open**
+
+- Exact alarms in the personal build (open point above): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
+- The two notification problems from Phase 4's test (see "Phase 4").

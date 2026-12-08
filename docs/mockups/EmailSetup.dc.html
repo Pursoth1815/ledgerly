@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bank email setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<div aria-hidden="true" style="padding: 28px 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 34px; font-weight: 800">More</span>
+<span style="height: 64px; border-radius: 20px; background: {{c.s1}}"></span>
+<span style="height: 64px; border-radius: 20px; background: {{c.s1}}"></span>
+<span style="height: 64px; border-radius: 20px; background: {{c.s1}}"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+
+<section aria-label="{{title}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 72px); box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 32px; display: flex; flex-direction: column; gap: 18px">
+<span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.handle}}"></span>
+
+<div style="display: flex; flex-shrink: 0; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 17px; background: {{hero.bg}}; color: {{hero.fg}}; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{hero.icon}}"></path></svg>
+</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">{{title}}</h1>
+<span style="font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{subtitle}}</span>
+</div>
+</div>
+
+<sc-if value="{{isAllow}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
+<sc-for list="{{points}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; border-bottom: {{p.divider}}">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{p.bg}}; color: {{p.fg}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">{{p.title}}</span>
+<span style="font-size: 12px; line-height: 1.4; color: {{c.t3}}">{{p.sub}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{c.t3}}">Android will say Loopd could read every notification. Loopd looks only at mail apps, and stops reading when you leave it.</p>
+<button onClick="{{allow}}" style="height: 56px; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 17px; font-weight: 800">Allow notification access</button>
+</sc-if>
+
+<sc-if value="{{hasSteps}}" hint-placeholder-val="{{ false }}">
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
+<li style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 18px; background: {{c.s2}}">
+<span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; background: {{c.blue}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{st.n}}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding-top: 4px">
+<span style="font-size: 14px; font-weight: 700; line-height: 1.35">{{st.title}}</span>
+<span style="font-size: 12px; line-height: 1.4; color: {{c.t3}}">{{st.sub}}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+<sc-if value="{{isGmail}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">Your alert emails</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{addresses}}" as="a" hint-placeholder-count="2">
+<span style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; background: {{c.s2}}; font-size: 13px; font-weight: 600">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{mailIcon}}"></path></svg>{{a.address}}</span>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{note.bg}}; font-size: 12px; line-height: 1.45; color: {{note.fg}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{note.icon}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="{{note.path}}"></path></svg>
+<span>{{note.text}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isOn}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">Alert emails</span>
+<div style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
+<sc-for list="{{saved}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border-bottom: 1px solid {{c.line}}">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{mailIcon}}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.address}}</span>
+<span style="font-size: 12px; color: {{c.t3}}">{{a.uses}}</span>
+</span>
+</div>
+</sc-for>
+<a href="Wallet.dc.html" aria-label="{{missingA11y}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{c.s2}}; color: {{c.t2}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600">+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">{{missingTitle}}</span>
+<span style="font-size: 12px; color: {{c.t3}}">{{missingSub}}</span>
+</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasPair}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; flex-shrink: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{left.go}}" style="height: 52px; border-radius: 26px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">{{left.label}}</button>
+<button onClick="{{right.go}}" style="height: 52px; border-radius: 26px; border: 0; background: {{right.bg}}; color: {{right.fg}}; font-family: inherit; font-size: 15px; font-weight: 800">{{right.label}}</button>
+</div>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"step":{"editor":"enum","options":["allow","blocked","gmail","on","paused"],"default":"allow"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: (props && props.step) || 'allow' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',blue:'#3B5BDB',blueT:'#E7ECFD',blueText:'#2F4AC0',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',handle:'#C3C8D2',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',blue:'#3B5BDB',blueT:'rgba(99,128,255,0.16)',blueText:'#8EA5FF',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',handle:'#4A5163',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = this.state || {};
+    const step = s.step;
+    const go = (to) => () => this.setState({ step: to });
+    const mail = 'M3 6h18v12H3zM3 7l9 6 9-6';
+    const lock = 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3';
+    const tick = 'M5 12l4 4 10-10';
+    const clock = 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z';
+    const bell = 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4';
+    const pause = 'M9 6v12M15 6v12';
+    const info = 'M12 11v5M12 7.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z';
+    const heroes = {
+      allow: { bg: c.moneyT, fg: c.money, icon: mail },
+      blocked: { bg: c.blueT, fg: c.blueText, icon: lock },
+      gmail: { bg: c.blueT, fg: c.blueText, icon: bell },
+      on: { bg: c.moneyT, fg: c.money, icon: tick },
+      paused: { bg: c.reviewT, fg: c.review, icon: pause }
+    };
+    const titles = {
+      allow: ['Read bank emails', 'Banks are stopping SMS for small payments. Loopd can read their alert emails from your mail app’s notifications.'],
+      blocked: ['One more step', 'Android blocked notification access. Allow it once in Loopd’s app info, then come back.'],
+      gmail: ['Turn on Gmail notifications', 'Loopd can only read an email that Gmail shows as a notification.'],
+      on: ['Bank emails are on', 'Each payment email becomes a card in the Review Inbox when you open Loopd.'],
+      paused: ['Bank emails are paused', 'Android hasn’t connected Loopd to your notifications since you opened it. New bank emails wait in Gmail.']
+    };
+    const pts = [
+      ['Read on this phone only', 'Loopd never opens your mailbox and has no internet. It reads the notification Gmail shows.', lock, c.blueT, c.blueText],
+      ['Only bank alerts are read', 'Other apps, chats, OTPs and other mail are ignored at once and never kept.', tick, c.moneyT, c.money],
+      ['Cards when you open Loopd', 'Your phone pauses Loopd in the background, so emails wait until you open it. ₹500 and more still come live by SMS.', clock, c.s2, c.t2]
+    ];
+    const points = pts.map((p, i) => ({ title: p[0], sub: p[1], icon: p[2], bg: p[3], fg: p[4], divider: i < pts.length - 1 ? '1px solid ' + c.line : '0' }));
+    const allSteps = {
+      blocked: [
+        { n: '1', title: 'Tap Open app info', sub: 'It opens Loopd’s page in your phone’s Settings.' },
+        { n: '2', title: 'Tap ⋮ at the top right, then Allow restricted settings', sub: 'Confirm with your PIN or fingerprint.' },
+        { n: '3', title: 'Come back and tap Try again', sub: 'Then turn on Loopd in Notification access.' }
+      ],
+      gmail: [
+        { n: '1', title: 'Open Gmail, tap ☰, then Settings', sub: 'Gmail’s own settings, not the phone’s.' },
+        { n: '2', title: 'Tap an address below', sub: 'Do this for each address your banks write to.' },
+        { n: '3', title: 'Set Notifications to All', sub: 'With the default, Gmail showed no notification for a bank email in the test on your phone.' }
+      ],
+      paused: [
+        { n: '1', title: 'Tap Open settings, turn Loopd off, then on again', sub: 'In Notification access.' },
+        { n: '2', title: 'Still paused? Restart the phone', sub: 'After an update in the test, only a restart fixed it.' }
+      ]
+    };
+    const notes = {
+      blocked: { bg: c.blueT, fg: c.t1, icon: c.blueText, path: info, text: 'If you already allowed restricted settings for SMS, Android usually doesn’t ask again and this step is skipped.' },
+      on: { bg: c.s2, fg: c.t2, icon: c.t2, path: clock, text: 'If you open or clear a bank email’s notification in Gmail before you open Loopd, Loopd can’t see it. Copy the email’s text and paste it into Loopd instead.' },
+      paused: { bg: c.s2, fg: c.t2, icon: c.t2, path: info, text: 'A bank email you open or clear in Gmail before this is fixed won’t be read. Copy its text and paste it into Loopd.' }
+    };
+    // Made-up addresses only (CLAUDE.md, privacy of test data).
+    const addresses = [{ address: 'asha.k@example.com' }, { address: 'asha.work@example.com' }];
+    const saved = [
+      { address: 'asha.k@example.com', uses: 'Kiwi card ••4417 · Primary ••2210' },
+      { address: 'asha.work@example.com', uses: 'Salary ••5520' }
+    ];
+    const pairs = {
+      blocked: [{ label: 'Try again', go: go('gmail') }, { label: 'Open app info', go: go('gmail'), bg: c.blue, fg: '#FFFFFF' }],
+      gmail: [{ label: 'Open Gmail', go: go('gmail') }, { label: 'Done', go: go('on'), bg: c.money, fg: c.onAccent }],
+      on: [{ label: 'Gmail steps', go: go('gmail') }, { label: 'Done', go: go('allow'), bg: c.money, fg: c.onAccent }],
+      paused: [{ label: 'Paste an email', go: go('paused') }, { label: 'Open settings', go: go('on'), bg: c.blue, fg: '#FFFFFF' }]
+    };
+    const pair = pairs[step];
+    return {
+      c,
+      mailIcon: mail,
+      hero: heroes[step],
+      title: titles[step][0],
+      subtitle: titles[step][1],
+      isAllow: step === 'allow', isGmail: step === 'gmail', isOn: step === 'on',
+      hasSteps: !!allSteps[step], steps: allSteps[step] || [],
+      hasNote: !!notes[step], note: notes[step] || notes.on,
+      points, addresses, saved,
+      missingTitle: '2 have no alert email',
+      missingSub: 'Savings ••8124 · Swiggy card ••2290',
+      missingA11y: 'Savings and Swiggy card have no alert email. Open Accounts and cards',
+      hasPair: !!pair, left: pair ? pair[0] : {}, right: pair ? pair[1] : {},
+      allow: go('blocked')
+    };
+  }
+}
+</script>
+</body>
+</html>

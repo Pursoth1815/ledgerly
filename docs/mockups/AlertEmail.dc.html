@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.scrim}}; color: {{c.t1}}">
+<section aria-label="Alert email" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Alert email</h1>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{intro}}</p>
+</header>
+
+<div role="radiogroup" aria-label="Alert email" style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" role="radio" aria-checked="{{o.checked}}" style="display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 16px; border: 0; border-bottom: 1px solid {{c.line}}; background: {{o.bg}}; color: {{c.t1}}; font-family: inherit; text-align: left">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 11px; border: {{o.ring}}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{o.dot}}"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.title}}</span>
+<span style="font-size: 12px; color: {{c.t3}}">{{o.sub}}</span>
+</span>
+</button>
+</sc-for>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 16px; background: {{newBg}}">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 11px; border: {{newRing}}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{newDot}}"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: {{c.t3}}">Another address</span>
+<input value="{{typed}}" onChange="{{type}}" onFocus="{{pickNew}}" type="email" inputmode="email" autocomplete="off" placeholder="name@example.com" aria-label="Another address" style="border: 0; outline: none; padding: 0; background: transparent; color: {{c.t1}}; caret-color: {{accent}}; font-family: inherit; font-size: 15px; font-weight: 700">
+</span>
+</label>
+</div>
+
+<sc-if value="{{bad}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid {{c.red}}; background: {{c.redSoft}}; font-size: 13px; font-weight: 600; line-height: 1.4">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.red}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+<span>That isn’t an email address. It needs an @ and a domain, like name@example.com.</span>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{c.blueT}}; font-size: 12px; line-height: 1.45">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.blueText}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.01"></path></svg>
+<span>{{tip}}</span>
+</div>
+
+<button onClick="{{save}}" aria-disabled="{{saveOff}}" style="height: 56px; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{saveOp}}; font-family: inherit; font-size: 17px; font-weight: 800">Save</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["card","bank"],"default":"card"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pick: 'asha.k@example.com', typed: '' };
+  }
+  pal(t) {
+    if (t === 'light') return {s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',blueT:'#E7ECFD',blueText:'#2F4AC0',red:'#B91C1C',redSoft:'#FEF2F2',onAccent:'#FFFFFF',scrim:'#9CA3AF'};
+    return {s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',card:'#C4A5FF',blueT:'rgba(99,128,255,0.16)',blueText:'#8EA5FF',red:'#FF7B7B',redSoft:'#2A1518',onAccent:'#0D0F14',scrim:'#05060A'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = this.state || {};
+    const isCard = this.props.mode !== 'bank';
+    const accent = isCard ? c.card : c.money;
+    const bank = isCard ? 'YES BANK' : 'Federal Bank';
+    // Made-up addresses only (CLAUDE.md, privacy of test data). Every address
+    // saved on another account or card is offered again.
+    const O = [
+      ['asha.k@example.com', isCard ? 'Also on Primary ••2210' : 'Also on Kiwi card ••4417'],
+      ['asha.work@example.com', 'On Salary ••5520'],
+      ['', isCard ? 'This card’s emails are not read' : 'This account’s emails are not read']
+    ];
+    const ring = (on) => on ? '2px solid ' + accent : '2px solid ' + c.t3;
+    const options = O.map((o) => {
+      const on = s.pick === o[0];
+      return {
+        title: o[0] || 'None', sub: o[1], checked: on ? 'true' : 'false',
+        ring: ring(on), dot: on ? accent : 'transparent', bg: on ? c.s2 : 'transparent',
+        pick: () => this.setState({ pick: o[0] })
+      };
+    });
+    const isNew = s.pick === 'new';
+    const typed = (s.typed || '').trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(typed);
+    const bad = isNew && typed.length > 0 && !valid && !!s.tried;
+    const off = isNew && !valid;
+    return {
+      c, accent, options,
+      intro: 'Where ' + bank + ' sends its alert emails. Loopd reads only bank emails sent to an address saved here, and it tells two ' + bank + (isCard ? ' cards' : ' accounts') + ' apart when the digits don’t.',
+      tip: 'Set Gmail notifications to All for this address, or its bank emails won’t show (More › Bank emails).',
+      typed: s.typed,
+      type: (e) => this.setState({ typed: e.target.value, pick: 'new', tried: false }),
+      pickNew: () => this.setState({ pick: 'new' }),
+      newRing: ring(isNew), newDot: isNew ? accent : 'transparent', newBg: isNew ? c.s2 : 'transparent',
+      bad,
+      saveOff: off ? 'true' : 'false',
+      saveOp: off ? '0.5' : '1',
+      save: () => { if (off) this.setState({ tried: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

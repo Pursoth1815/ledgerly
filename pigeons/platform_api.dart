@@ -105,6 +105,7 @@ class BackupRequest {
     required this.createdAt,
     required this.appVersion,
     required this.schemaVersion,
+    required this.fileIds,
   });
 
   String runId;
@@ -118,6 +119,11 @@ class BackupRequest {
   int createdAt;
   String appVersion;
   int schemaVersion;
+
+  /// The ticket files the database refers to (ADR 0010). Each is decrypted
+  /// and sealed straight into the backup; one missing or unreadable on the
+  /// phone is left out.
+  List<String> fileIds;
 }
 
 /// What a run wrote.
@@ -206,9 +212,16 @@ abstract class BackupApi {
   void verifyOpenedBackup();
 
   /// Writes the opened backup's database copy to [targetPath] and returns
-  /// that copy's key (hex). Forgets the unlocked backup afterwards.
+  /// that copy's key (hex).
   @async
   String extractOpenedDatabase(String targetPath);
+
+  /// Puts the opened backup's ticket files into this phone's file store,
+  /// encrypted with this phone's key, once its database has passed its
+  /// checks. Returns how many. Forgets the unlocked backup afterwards. A
+  /// backup made before ticket files were backed up has none.
+  @async
+  int restoreOpenedFiles();
 
   /// Starts Loopd again, so a restored database is switched in at start-up.
   void restartApp();

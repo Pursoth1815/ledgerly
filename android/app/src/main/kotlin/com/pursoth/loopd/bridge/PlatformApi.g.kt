@@ -419,7 +419,13 @@ data class BackupRequest (
   val databaseKeyHex: String,
   val createdAt: Long,
   val appVersion: String,
-  val schemaVersion: Long
+  val schemaVersion: Long,
+  /**
+   * The ticket files the database refers to (ADR 0010). Each is decrypted
+   * and sealed straight into the backup; one missing or unreadable on the
+   * phone is left out.
+   */
+  val fileIds: List<String>
 )
  {
   companion object {
@@ -431,7 +437,8 @@ data class BackupRequest (
       val createdAt = pigeonVar_list[4] as Long
       val appVersion = pigeonVar_list[5] as String
       val schemaVersion = pigeonVar_list[6] as Long
-      return BackupRequest(runId, folderUri, databasePath, databaseKeyHex, createdAt, appVersion, schemaVersion)
+      val fileIds = pigeonVar_list[7] as List<String>
+      return BackupRequest(runId, folderUri, databasePath, databaseKeyHex, createdAt, appVersion, schemaVersion, fileIds)
     }
   }
   fun toList(): List<Any?> {
@@ -443,6 +450,7 @@ data class BackupRequest (
       createdAt,
       appVersion,
       schemaVersion,
+      fileIds,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -453,7 +461,7 @@ data class BackupRequest (
       return true
     }
     val other = other as BackupRequest
-    return PlatformApiPigeonUtils.deepEquals(this.runId, other.runId) && PlatformApiPigeonUtils.deepEquals(this.folderUri, other.folderUri) && PlatformApiPigeonUtils.deepEquals(this.databasePath, other.databasePath) && PlatformApiPigeonUtils.deepEquals(this.databaseKeyHex, other.databaseKeyHex) && PlatformApiPigeonUtils.deepEquals(this.createdAt, other.createdAt) && PlatformApiPigeonUtils.deepEquals(this.appVersion, other.appVersion) && PlatformApiPigeonUtils.deepEquals(this.schemaVersion, other.schemaVersion)
+    return PlatformApiPigeonUtils.deepEquals(this.runId, other.runId) && PlatformApiPigeonUtils.deepEquals(this.folderUri, other.folderUri) && PlatformApiPigeonUtils.deepEquals(this.databasePath, other.databasePath) && PlatformApiPigeonUtils.deepEquals(this.databaseKeyHex, other.databaseKeyHex) && PlatformApiPigeonUtils.deepEquals(this.createdAt, other.createdAt) && PlatformApiPigeonUtils.deepEquals(this.appVersion, other.appVersion) && PlatformApiPigeonUtils.deepEquals(this.schemaVersion, other.schemaVersion) && PlatformApiPigeonUtils.deepEquals(this.fileIds, other.fileIds)
   }
 
   override fun hashCode(): Int {
@@ -465,10 +473,11 @@ data class BackupRequest (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.createdAt)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.appVersion)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.schemaVersion)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.fileIds)
     return result
   }
   override fun toString(): String {
-    return "BackupRequest(runId=$runId, folderUri=$folderUri, databasePath=$databasePath, databaseKeyHex=$databaseKeyHex, createdAt=$createdAt, appVersion=$appVersion, schemaVersion=$schemaVersion)"
+    return "BackupRequest(runId=$runId, folderUri=$folderUri, databasePath=$databasePath, databaseKeyHex=$databaseKeyHex, createdAt=$createdAt, appVersion=$appVersion, schemaVersion=$schemaVersion, fileIds=$fileIds)"
   }
 }
 
@@ -1577,9 +1586,16 @@ interface BackupApi {
   suspend fun verifyOpenedBackup()
   /**
    * Writes the opened backup's database copy to [targetPath] and returns
-   * that copy's key (hex). Forgets the unlocked backup afterwards.
+   * that copy's key (hex).
    */
   suspend fun extractOpenedDatabase(targetPath: String): String
+  /**
+   * Puts the opened backup's ticket files into this phone's file store,
+   * encrypted with this phone's key, once its database has passed its
+   * checks. Returns how many. Forgets the unlocked backup afterwards. A
+   * backup made before ticket files were backed up has none.
+   */
+  suspend fun restoreOpenedFiles(): Long
   /** Starts Loopd again, so a restored database is switched in at start-up. */
   fun restartApp()
   /**
@@ -1804,6 +1820,23 @@ interface BackupApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.extractOpenedDatabase(targetPathArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.restoreOpenedFiles$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.restoreOpenedFiles())
               } catch (exception: Throwable) {
                 PlatformApiPigeonUtils.wrapError(exception)
               }

@@ -112,6 +112,30 @@ class FileStoreTest {
     }
 
     @Test
+    fun aBackupReadsAFilePlainAndAnotherPhoneKeepsItUnderItsOwnKey() {
+        val stored = store().store(ByteArrayInputStream(photo), FileStore.IMAGE)
+        assertTrue(store().has(stored.id))
+        assertFalse(store().has("0".repeat(32)))
+        assertFalse(store().has("../keys/files"))
+        assertEquals(photo.size.toLong(), store().plainSize(stored.id))
+        val plain = store().openPlain(stored.id).use { it.readBytes() }
+        assertArrayEquals(photo, plain)
+        assertTrue(temp.listFiles().isNullOrEmpty())
+
+        // Another phone: its own folder and its own key.
+        val other = FileStore(File(dir.root, "other/files"), File(dir.root, "other/tmp"), FileKeys(FakeKeyWrapper(), File(dir.root, "other/keys/files.keyset")))
+        other.restore(stored.id, ByteArrayInputStream(plain))
+        assertArrayEquals(photo, other.open(stored.id, WIDTH).single())
+        assertFalse(File(dir.root, "other/files/${stored.id}.part").exists())
+        // Its copy is not the first phone's bytes: a key of its own.
+        assertFalse(File(dir.root, "other/files/${stored.id}.bin").readBytes().contentEquals(File(folder, "${stored.id}.bin").readBytes()))
+        // Restored again, it is replaced, not doubled.
+        other.restore(stored.id, ByteArrayInputStream(plain))
+        assertEquals(1, File(dir.root, "other/files").listFiles()!!.size)
+        expectFailure(FileFailure.MISSING) { store().openPlain("0".repeat(32)) }
+    }
+
+    @Test
     fun aKeyThatCannotBeOpenedIsNeverReplaced() {
         store().store(ByteArrayInputStream(photo), FileStore.IMAGE)
         val saved = keyset.readBytes()

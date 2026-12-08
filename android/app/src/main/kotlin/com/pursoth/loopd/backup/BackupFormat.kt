@@ -146,8 +146,15 @@ fun findBackups(folder: BackupFolder): List<FoundBackup> {
         .sortedByDescending { it.runId }
 }
 
-/** A file to back up, under [name], with what is needed to open it. */
-data class SourceEntry(val name: String, val file: File, val meta: Map<String, String>)
+/**
+ * Something to back up, under [name], with what is needed to open it: [size]
+ * plain bytes, read from [open]. A ticket file is decrypted as it is read, so
+ * no plain copy is ever written (ADR 0010).
+ */
+class SourceEntry(val name: String, val size: Long, val meta: Map<String, String>, val open: () -> InputStream) {
+    /** A file on disk, such as the database copy. */
+    constructor(name: String, file: File, meta: Map<String, String>) : this(name, file.length(), meta, { FileInputStream(file) })
+}
 
 data class RunInfo(val runId: String, val createdAt: Long, val appVersion: String, val schemaVersion: Int)
 
@@ -191,9 +198,9 @@ class BackupWriter(
         fun part(): OpenPart = open ?: OpenPart(run.runId, parts.size + 1).also { open = it }
 
         for (entry in entries) {
-            val total = entry.file.length()
+            val total = entry.size
             val members = mutableListOf<MemberRef>()
-            FileInputStream(entry.file).use { source ->
+            entry.open().use { source ->
                 var left = total
                 var piece = 0
                 do {
@@ -210,6 +217,8 @@ class BackupWriter(
                     members += MemberRef(current.number, member, size)
                     left -= size
                 } while (left > 0)
+                // More than it said: the entry changed while it was read.
+                if (source.read() >= 0) throw IOException("${entry.name} is longer than $total bytes")
             }
             infos += EntryInfo(entry.name, total, members, entry.meta)
         }

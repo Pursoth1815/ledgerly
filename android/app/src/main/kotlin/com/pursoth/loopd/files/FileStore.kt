@@ -87,6 +87,63 @@ class FileStore(
         }
     }
 
+    /** Whether [id] is stored on this phone. */
+    fun has(id: String): Boolean = runCatching { fileOf(id).exists() }.getOrDefault(false)
+
+    /**
+     * How many plain bytes [id] holds, read through once: a backup needs the
+     * size before it seals the file in (ADR 0011).
+     */
+    fun plainSize(id: String): Long = openPlain(id).use { input ->
+        var total = 0L
+        val buffer = ByteArray(BUFFER)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+        }
+        total
+    }
+
+    /**
+     * [id] decrypted as it is read, for a backup, which seals it straight
+     * into its own encryption: no plain copy is written. A damaged file fails
+     * as it is read, with an IOException.
+     */
+    fun openPlain(id: String): InputStream {
+        val source = fileOf(id)
+        if (!source.exists()) throw FileException(FileFailure.MISSING, "The file is not on this phone")
+        return try {
+            keys.streamingAead().newDecryptingStream(FileInputStream(source), associatedData(id))
+        } catch (e: GeneralSecurityException) {
+            throw FileException(FileFailure.UNREADABLE, "The file cannot be decrypted", e)
+        }
+    }
+
+    /**
+     * A file from a backup, read from [input] as plain bytes and encrypted
+     * with this phone's key under the same [id], so the restored tickets find
+     * it. Replaces a file of that id. No plain copy is written.
+     */
+    fun restore(id: String, input: InputStream) {
+        val target = fileOf(id)
+        if (!folder.exists() && !folder.mkdirs()) throw FileException(FileFailure.UNREADABLE, "No room for the file")
+        val part = File(folder, "$id.part")
+        try {
+            keys.streamingAead().newEncryptingStream(FileOutputStream(part), associatedData(id)).use { out ->
+                input.copyTo(out, BUFFER)
+            }
+            // A rename replaces the old file in one step.
+            if (!part.renameTo(target)) throw IOException("Cannot move the file into place")
+        } catch (e: GeneralSecurityException) {
+            part.delete()
+            throw FileException(FileFailure.KEYSTORE_UNAVAILABLE, "The file cannot be encrypted", e)
+        } catch (e: IOException) {
+            part.delete()
+            throw FileException(FileFailure.UNREADABLE, "The file cannot be restored", e)
+        }
+    }
+
     /**
      * Deletes every stored file but [ids], and every temporary copy. A file
      * written since Loopd started is kept: it may be attached to a sheet that

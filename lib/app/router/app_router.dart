@@ -51,6 +51,7 @@ GoRouter appRouter(Ref ref) {
                           context.go(RoutePaths.money);
                         },
                       ),
+                      trips: const TripsWeekCard(),
                     ),
                     // The Accounts and Add account sheets write, so they
                     // are passed in here (architecture rule 3).

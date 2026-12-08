@@ -1,7 +1,7 @@
 /// Travel: train and bus tickets and planned trips (proposal section 7,
 /// mockups 6, 6b, 6c and T1 to T7). Public file of the feature.
 ///
-/// `app/` puts the Travel screen in its tab, the planned trip and ticket
+/// `app/` puts the Travel screen in its tab, Trips this week on Today, the planned trip and ticket
 /// pages and Show ticket on their routes, the trip sheet behind the + sheet's
 /// Trip shortcut and a shared ticket file, and "Check this ticket" behind the
 /// Review Inbox's ticket cards; it asks Allow alarms (T7) once a ticket is
@@ -16,3 +16,4 @@ export 'presentation/travel_parts.dart'
     show TicketFileLoading, TripIcon, departText, reminderText, shortTripDay, ticketFileFailureText, tripDay;
 export 'presentation/travel_screen.dart' show TravelScreen;
 export 'presentation/trip_sheet.dart' show TripSheet, showTicketReview, showTripSheet;
+export 'presentation/trips_week_card.dart' show TripsWeekCard;

@@ -940,7 +940,7 @@
       "h": 420,
       "is_interactive": true,
       "radius": 28,
-      "title": "A8 · Card bill reminder (Phase 5)",
+      "title": "A8 · Card bill reminder (notification, 9:00 am on the due day)",
       "w": 390,
       "x": 2350,
       "y": 21906
@@ -949,7 +949,7 @@
       "h": 420,
       "is_interactive": true,
       "radius": 28,
-      "title": "A8 · Card bill reminder (Phase 5) (light)",
+      "title": "A8 · Card bill reminder (notification, 9:00 am on the due day) (light)",
       "w": 390,
       "x": 6110,
       "y": 21906
@@ -1915,6 +1915,114 @@
       "title": "E6 · Alert email (sheet from the account or card) (light)",
       "x": 3760,
       "y": 23006
+    },
+    "CardBill.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B1 · Card bill due tomorrow, on Today",
+      "x": 470,
+      "y": 23006
+    },
+    "CardBillLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B1 · Card bill due tomorrow, on Today (light)",
+      "x": 4230,
+      "y": 23006
+    },
+    "CardBillDueToday.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B2 · Card bill due today",
+      "x": 940,
+      "y": 23006
+    },
+    "CardBillDueTodayLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B2 · Card bill due today (light)",
+      "x": 4700,
+      "y": 23006
+    },
+    "CardBillOverdue.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B3 · Card bill overdue",
+      "x": 1410,
+      "y": 23006
+    },
+    "CardBillOverdueLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B3 · Card bill overdue (light)",
+      "x": 5170,
+      "y": 23006
+    },
+    "CardBillPending.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B4 · Card bill part paid",
+      "x": 1880,
+      "y": 23006
+    },
+    "CardBillPendingLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B4 · Card bill part paid (light)",
+      "x": 5640,
+      "y": 23006
+    },
+    "CardBillAdjust.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B5 · Paid more: card bill adjustment to confirm",
+      "x": 2350,
+      "y": 23006
+    },
+    "CardBillAdjustLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B5 · Paid more: card bill adjustment to confirm (light)",
+      "x": 6110,
+      "y": 23006
+    },
+    "CardBillPaidMore.dc.html": {
+      "h": 420,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B6 · Notification: bill paid, more than your expenses",
+      "x": 2820,
+      "y": 23006
+    },
+    "CardBillPaidMoreLight.dc.html": {
+      "h": 420,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "B6 · Notification: bill paid, more than your expenses (light)",
+      "x": 6580,
+      "y": 23006
     }
   },
   "createdOnFiles": {
@@ -2334,6 +2442,18 @@
     "AddAccountPasteLight.dc.html",
     "AlertEmail.dc.html",
     "AlertEmailLight.dc.html",
+    "CardBill.dc.html",
+    "CardBillLight.dc.html",
+    "CardBillDueToday.dc.html",
+    "CardBillDueTodayLight.dc.html",
+    "CardBillOverdue.dc.html",
+    "CardBillOverdueLight.dc.html",
+    "CardBillPending.dc.html",
+    "CardBillPendingLight.dc.html",
+    "CardBillAdjust.dc.html",
+    "CardBillAdjustLight.dc.html",
+    "CardBillPaidMore.dc.html",
+    "CardBillPaidMoreLight.dc.html",
     "Travel.dc.html",
     "TravelLight.dc.html",
     "Ticket.dc.html",

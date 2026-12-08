@@ -56,10 +56,10 @@ void main() {
   List<String> names(List<LedgerCategory> all) => [for (final k in all) k.name];
 
   group('set-up', () {
-    test('every install has Cash in hand and the twelve default categories, once', () async {
+    test('every install has Cash in hand and the fourteen default categories, once', () async {
       await ledger.ensureDefaults();
       final categories = await db.select(db.categories).get();
-      expect(categories, hasLength(12));
+      expect(categories, hasLength(14));
       final names = await (db.select(db.accounts)..where((a) => a.kind.equals('category'))).map((a) => a.name).get();
       expect(
         names,
@@ -72,9 +72,11 @@ void main() {
           'Bills',
           'Health',
           'Fuel',
-          'Fun',
+          'Movies',
           'Rent',
           'Subscriptions',
+          'Insurance',
+          'Investments',
           'Misc',
         ]),
       );
@@ -98,7 +100,7 @@ void main() {
       expect(names(await ledger.categories()), isNot(contains('Gifts')));
       // Its colour and icon are free again, for one the owner adds.
       final mine = await ledger.addCategory(name: 'Gifts', colour: 9, icon: 'gift');
-      expect((await ledger.categories()).last.id, mine);
+      expect((await ledger.categories()).reversed.skip(1).first.id, mine);
     });
 
     test('a Gifts that was used stays, as a category the owner can delete', () async {
@@ -379,11 +381,11 @@ void main() {
     test('categories come in their sheet order, and follow changes', () async {
       final first = await ledger.watchCategories().first;
       expect(first.map((k) => k.name).take(3), ['Food', 'Snacks', 'Groceries']);
-      expect(first, hasLength(12));
+      expect(first, hasLength(14));
       expect(first.first.colour, 0);
       final mine = await ledger.addCategory(name: 'Pets', colour: 11, icon: 'paw');
       final later = await ledger.watchCategories().first;
-      expect(later.last.id, mine, reason: 'a new category goes last');
+      expect(later.map((k) => k.id).skip(later.length - 2), [mine, miscCategoryId], reason: 'last, before Misc');
     });
 
     test('an expense loads back as it was saved, with its revision', () async {
@@ -526,11 +528,13 @@ void main() {
   });
 
   group('categories', () {
-    test('a new category goes last, with its colour and icon', () async {
+    test('a new category goes last, just before Misc, with its colour and icon', () async {
       final id = await ledger.addCategory(name: '  Coffee   beans ', colour: 11, icon: 'phone');
       final all = await ledger.watchCategories().first;
-      expect(all.last.id, id);
-      expect((all.last.name, all.last.colour, all.last.icon), ('Coffee beans', 11, 'phone'));
+      expect(all.last.id, miscCategoryId, reason: 'Misc always last');
+      final coffee = all[all.length - 2];
+      expect(coffee.id, id);
+      expect((coffee.name, coffee.colour, coffee.icon), ('Coffee beans', 11, 'phone'));
     });
 
     test('names are needed, short and unique, ignoring case', () async {
@@ -551,8 +555,8 @@ void main() {
 
     test('no two categories share a colour or an icon', () async {
       final defaults = await ledger.watchCategories().first;
-      expect(defaults.map((k) => k.colour).toSet(), hasLength(12), reason: 'the defaults all differ');
-      expect(defaults.map((k) => k.icon).toSet(), hasLength(12));
+      expect(defaults.map((k) => k.colour).toSet(), hasLength(14), reason: 'the defaults all differ');
+      expect(defaults.map((k) => k.icon).toSet(), hasLength(14));
       await expectLater(
         ledger.addCategory(name: 'Pets', colour: 0, icon: 'paw'),
         fails(LedgerFailure.categoryLookTaken),
@@ -593,7 +597,7 @@ void main() {
       await (db.delete(db.accounts)..where((a) => a.id.equals(miscCategoryId))).go();
       await ledger.ensureDefaults();
       final all = await ledger.watchCategories().first;
-      expect(all.map((k) => k.id).skip(11), [pets, miscCategoryId]);
+      expect(all.map((k) => k.id).skip(13), [pets, miscCategoryId]);
       expect(all.last.builtIn, isTrue);
       expect(all.firstWhere((k) => k.id == pets).builtIn, isFalse);
     });
@@ -630,7 +634,7 @@ void main() {
       expect(await ledger.countCategoryExpenses([tea, juice]), 2);
       await ledger.deleteCategories([tea, juice], moveTo: food);
       expect((await ledger.watchCategorySpending(nov).first)[food], 5000);
-      expect(await ledger.watchCategories().first, hasLength(12));
+      expect(await ledger.watchCategories().first, hasLength(14));
     });
 
     test('default categories cannot be deleted, nor can expenses move into one being deleted', () async {
@@ -642,13 +646,110 @@ void main() {
     });
 
     test('renaming keeps its expenses, and may keep its own name', () async {
-      await spend(6200);
-      await ledger.updateCategory(food, name: 'Meals', colour: 11);
-      await ledger.updateCategory(food, name: 'MEALS', icon: 'phone');
+      final tea = await ledger.addCategory(name: 'Tea', colour: 13, icon: 'car');
+      await spend(6200, category: tea);
+      await ledger.updateCategory(tea, name: 'Chai', colour: 11);
+      await ledger.updateCategory(tea, name: 'CHAI', icon: 'phone');
+      final chai = (await ledger.watchCategories().first).firstWhere((k) => k.id == tea);
+      expect((chai.name, chai.colour, chai.icon), ('CHAI', 11, 'phone'));
+      expect((await ledger.watchCategorySpending(nov).first)[tea], 6200);
+      await expectLater(ledger.updateCategory(tea, name: 'Snacks'), fails(LedgerFailure.duplicateCategory));
+    });
+
+    test('a default keeps its name; only its colour and icon change', () async {
+      await expectLater(ledger.updateCategory(food, name: 'Meals'), fails(LedgerFailure.builtInCategory));
+      await ledger.updateCategory(food, name: ' Food ', colour: 11, icon: 'phone');
       final meals = (await ledger.watchCategories().first).firstWhere((k) => k.id == food);
-      expect((meals.name, meals.colour, meals.icon), ('MEALS', 11, 'phone'));
-      expect((await ledger.watchCategorySpending(nov).first)[food], 6200);
-      await expectLater(ledger.updateCategory(food, name: 'Snacks'), fails(LedgerFailure.duplicateCategory));
+      expect((meals.name, meals.colour, meals.icon), ('Food', 11, 'phone'));
+    });
+
+    group('an install from before Movies, Insurance and Investments', () {
+      /// As the install was on 7 Dec 2026: Fun with the star, no Insurance
+      /// or Investments.
+      Future<void> asBefore({String funName = 'Fun'}) async {
+        for (final id in ['category-insurance', 'category-investments']) {
+          await (db.delete(db.categories)..where((c) => c.accountId.equals(id))).go();
+          await (db.delete(db.accounts)..where((a) => a.id.equals(id))).go();
+        }
+        await (db.update(
+          db.accounts,
+        )..where((a) => a.id.equals('category-fun'))).write(AccountsCompanion(name: Value(funName)));
+        await (db.update(
+          db.categories,
+        )..where((c) => c.accountId.equals('category-fun'))).write(const CategoriesCompanion(icon: Value('star')));
+      }
+
+      Future<LedgerCategory?> category(String id) async =>
+          (await ledger.watchCategories().first).where((k) => k.id == id).firstOrNull;
+
+      test('Fun becomes Movies with the film icon, and the two new ones join after the rest', () async {
+        await asBefore();
+        final pets = await ledger.addCategory(name: 'Pets', colour: 21, icon: 'paw');
+        await ledger.ensureDefaults();
+        final movies = (await category('category-fun'))!;
+        expect((movies.name, movies.icon, movies.colour, movies.builtIn), ('Movies', 'film', 12, true));
+        final all = await ledger.watchCategories().first;
+        expect(all.map((k) => k.id).skip(11), [
+          pets,
+          'category-insurance',
+          'category-investments',
+          miscCategoryId,
+        ], reason: 'after the rest, and Misc moves back to the end');
+        final insurance = (await category('category-insurance'))!;
+        expect((insurance.icon, insurance.builtIn), ('shield', true));
+        expect(insurance.colour, 9, reason: 'its own colour was taken by Pets, so the first free one');
+        expect((await category('category-investments'))!.colour, 17);
+        await ledger.ensureDefaults();
+        expect(await ledger.watchCategories().first, hasLength(all.length), reason: 'once');
+      });
+
+      test('a default renamed before gets its name back', () async {
+        await asBefore(funName: 'Outings');
+        await (db.update(
+          db.accounts,
+        )..where((a) => a.id.equals(food))).write(const AccountsCompanion(name: Value('Meals')));
+        await ledger.ensureDefaults();
+        expect((await category('category-fun'))!.name, 'Movies');
+        expect((await category(food))!.name, 'Food');
+      });
+
+      test("a name or an icon the owner's own category has is left alone", () async {
+        await asBefore();
+        await ledger.addCategory(name: 'movies', colour: 9, icon: 'film');
+        await ledger.addCategory(name: 'Insurance', colour: 11, icon: 'phone');
+        await ledger.ensureDefaults();
+        final fun = (await category('category-fun'))!;
+        expect((fun.name, fun.icon), ('Fun', 'star'));
+        expect(await category('category-insurance'), isNull, reason: 'they have one of that name');
+        expect(await category('category-investments'), isNotNull);
+      });
+
+      test('with no colour left, a new default waits', () async {
+        await asBefore();
+        const colours = [9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+        const icons = [
+          'gift',
+          'phone',
+          'car',
+          'plane',
+          'book',
+          'cap',
+          'paw',
+          'dumbbell',
+          'scissors',
+          'wifi',
+          'bolt',
+          'shirt',
+          'film',
+        ];
+        for (var i = 0; i < colours.length; i++) {
+          await ledger.addCategory(name: 'Extra $i', colour: colours[i], icon: icons[i]);
+        }
+        await ledger.ensureDefaults();
+        expect(await category('category-insurance'), isNull);
+        expect(await category('category-investments'), isNull);
+        expect((await category('category-fun'))!.icon, 'star', reason: 'film is taken');
+      });
     });
 
     test("each category's spending this month counts refunds and leaves deleted ones out", () async {

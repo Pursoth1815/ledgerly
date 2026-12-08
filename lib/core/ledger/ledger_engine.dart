@@ -74,8 +74,15 @@ class LedgerEngine {
 
   // --- Set-up -------------------------------------------------------------
 
-  /// Creates Cash in hand, the bookkeeping accounts and the twelve default
+  /// Creates Cash in hand, the bookkeeping accounts and the default
   /// categories, if they are missing. Safe to run on every start.
+  ///
+  /// A default added in a later version takes its own colour and icon when
+  /// free, otherwise the first free colour; it is not added while the owner
+  /// has a category of that name, or has no colour left. A default keeps
+  /// its fixed name (owner, 8 Dec 2026): one renamed before then, or Fun,
+  /// now Movies, gets it back unless another category has it. Fun's star
+  /// becomes the film icon when that is free.
   ///
   /// A former default that no expense or refund uses goes. One that is used
   /// stays as the owner's own, which they can delete.
@@ -92,16 +99,39 @@ class LedgerEngine {
     await system(SystemAccounts.opening, AccountKind.opening, 'Opening balances');
     await system(SystemAccounts.income, AccountKind.income, 'Income');
     await system(SystemAccounts.writeOff, AccountKind.writeOff, 'Written off');
-    // A default added in a later version (Misc) joins an existing install
-    // after the categories already there.
+    // A default added in a later version (Misc, Insurance, Investments)
+    // joins an existing install after the categories already there, and
+    // Misc then moves back to the end.
     for (final (id, name, colour, icon) in defaultCategories) {
-      if (await _dao.getAccount(id) != null) continue;
+      final others = (await _dao.activeAccounts(AccountKind.category)).where((a) => a.id != id);
+      final nameTaken = others.any((a) => a.name.toLowerCase() == name.toLowerCase());
+      final looks = (await _db.select(_db.categories).get()).where((k) => k.accountId != id);
+      bool colourFree(int i) => looks.every((k) => k.colour != i);
+      bool iconFree(String key) => looks.every((k) => k.icon != key);
+      final row = await _dao.getAccount(id);
+      if (row != null) {
+        if (row.name != name && !nameTaken) {
+          await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(AccountsCompanion(name: Value(name)));
+        }
+        final former = formerDefaultIcons[id];
+        if (former != null && iconFree(icon)) {
+          await (_db.update(_db.categories)..where((c) => c.accountId.equals(id) & c.icon.equals(former))).write(
+            CategoriesCompanion(icon: Value(icon)),
+          );
+        }
+        continue;
+      }
+      final freeColour = colourFree(colour)
+          ? colour
+          : List.generate(categoryColours, (i) => i).where(colourFree).firstOrNull;
+      if (nameTaken || freeColour == null || !iconFree(icon)) continue;
       await system(id, AccountKind.category, name);
       final order = await _dao.lastCategoryOrder() + 1;
       await _db
           .into(_db.categories)
-          .insert(CategoriesCompanion.insert(accountId: id, colour: colour, icon: icon, sortOrder: order));
+          .insert(CategoriesCompanion.insert(accountId: id, colour: freeColour, icon: icon, sortOrder: order));
     }
+    await _keepMiscLast();
     for (final id in formerDefaultCategoryIds) {
       final row = await _dao.getAccount(id);
       if (row == null || row.removedAt != null || (await _dao.liveTransactionsOn({id})).isNotEmpty) continue;
@@ -278,7 +308,7 @@ class LedgerEngine {
   static const categoryMax = categoryColours;
 
   /// Adds a category with a name, a colour (0 to 24) and an icon. It goes
-  /// last in the list. Names are unique, ignoring case and spaces, and no
+  /// last in the list, just before Misc. Names are unique, ignoring case and spaces, and no
   /// two categories share a colour or an icon (owner, 18 Nov 2026), so there
   /// are at most [categoryMax].
   Future<String> addCategory({required String name, required int colour, required String icon}) =>
@@ -294,14 +324,34 @@ class LedgerEngine {
         await _db
             .into(_db.categories)
             .insert(CategoriesCompanion.insert(accountId: id, colour: colour, icon: icon, sortOrder: last + 1));
+        await _keepMiscLast();
         return id;
       });
 
+  /// Misc always comes last (owner, 8 Dec 2026): after a default added in a
+  /// later version, and after a category the owner adds.
+  Future<void> _keepMiscLast() async {
+    final looks = await _db.select(_db.categories).get();
+    final misc = looks.where((k) => k.accountId == miscCategoryId).firstOrNull;
+    if (misc == null || looks.every((k) => k.accountId == miscCategoryId || k.sortOrder < misc.sortOrder)) return;
+    final last = looks.map((k) => k.sortOrder).reduce(max);
+    await (_db.update(
+      _db.categories,
+    )..where((c) => c.accountId.equals(miscCategoryId))).write(CategoriesCompanion(sortOrder: Value(last + 1)));
+  }
+
   /// Renames, recolours or changes the icon of a category. Its past
   /// expenses move with it, because they point at the category, not its name.
+  /// A default category keeps its name: only its colour and icon change
+  /// (owner, 8 Dec 2026).
   Future<void> updateCategory(String accountId, {String? name, int? colour, String? icon}) => _db.transaction(() async {
     final row = await _dao.getAccount(accountId);
     if (row == null || row.kind != AccountKind.category.db) throw const LedgerException(LedgerFailure.notFound);
+    if (name != null &&
+        defaultCategoryIds.contains(accountId) &&
+        name.trim().replaceAll(RegExp(r'\s+'), ' ') != row.name) {
+      throw const LedgerException(LedgerFailure.builtInCategory);
+    }
     final current = await (_db.select(_db.categories)..where((c) => c.accountId.equals(accountId))).getSingle();
     final clean = await _checkCategory(
       name ?? row.name,

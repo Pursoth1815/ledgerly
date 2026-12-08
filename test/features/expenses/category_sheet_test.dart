@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_defaults.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
@@ -97,7 +98,7 @@ void main() {
       },
     );
     expect(find.text('Expense categories'), findsOneWidget);
-    expect(find.text('Tap one to rename it or change its colour and icon.'), findsOneWidget);
+    expect(find.text('Tap one to change its colour or icon. You can rename the ones you added.'), findsOneWidget);
     expect(find.bySemanticsLabel('Food, ₹3,240 this month'), findsOneWidget);
     expect(find.bySemanticsLabel('Snacks, ₹0 this month'), findsOneWidget);
     expect(find.text('New category'), findsOneWidget);
@@ -127,7 +128,25 @@ void main() {
     expect(groceries, lessThan(food));
   });
 
-  testWidgets('adds a category, which goes last in the list', (tester) async {
+  testWidgets('Misc stays last, even with the most spent', (tester) async {
+    await pumpSheet(
+      tester,
+      seed: (ledger) async {
+        final primary = await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', last4: '2210');
+        await ledger.recordExpense(
+          amountPaise: 20000,
+          method: PaymentMethod.upi,
+          fundingAccountId: primary,
+          categoryId: miscCategoryId,
+          occurredAt: DateTime(2026, 11, 10, 13),
+        );
+      },
+    );
+    double top(String label) => tester.getTopLeft(find.bySemanticsLabel(label)).dy;
+    expect(top('Misc, ₹200 this month'), greaterThan(top('Investments, ₹0 this month')));
+  });
+
+  testWidgets('adds a category, which goes last in the list, before Misc', (tester) async {
     final ledger = await pumpSheet(tester);
     await tapText(tester, 'New category');
     expect(find.text('New category'), findsOneWidget, reason: 'the title of the form');
@@ -144,7 +163,9 @@ void main() {
 
     expect(find.text('Added Coffee'), findsOneWidget);
     expect(find.text('Expense categories'), findsOneWidget, reason: 'back on the list');
-    final coffee = (await read(tester, () => ledger.watchCategories().first)).last;
+    final all = await read(tester, () => ledger.watchCategories().first);
+    expect(all.last.id, miscCategoryId);
+    final coffee = all[all.length - 2];
     expect((coffee.name, coffee.colour, coffee.icon), ('Coffee', 14, 'paw'));
   });
 
@@ -156,7 +177,7 @@ void main() {
         if (find.bySemanticsLabel('Colour $i').evaluate().isNotEmpty) i,
     ];
     // Labels count from 1, so Colour 10 is the one Gifts had.
-    expect(colours, [10, 12, for (var i = 14; i <= 24; i++) i], reason: 'the twelve defaults use the rest');
+    expect(colours, [10, 12, 14, 15, 16, 17, 19, 20, 21, 23, 24], reason: 'the fourteen defaults use the rest');
     expect(find.bySemanticsLabel('Dots icon'), findsNothing, reason: "Misc's");
     expect(find.bySemanticsLabel('Food icon'), findsNothing);
     expect(find.bySemanticsLabel('Cup icon'), findsNothing);
@@ -165,7 +186,10 @@ void main() {
         if (find.bySemanticsLabel('$label icon').evaluate().isNotEmpty) key,
     ];
     expect(icons, hasLength(13));
-    expect(icons.first, 'gift', reason: 'the new twelve, and Gifts, which is no longer a default');
+    expect(icons.take(2), ['star', 'gift'], reason: "Fun's old star, and Gifts', neither a default now");
+    expect(find.bySemanticsLabel('Film icon'), findsNothing, reason: "Movies'");
+    expect(find.bySemanticsLabel('Shield icon'), findsNothing, reason: "Insurance's");
+    expect(find.bySemanticsLabel('Rising chart icon'), findsNothing, reason: "Investments'");
     final selected = tester.getSemantics(find.bySemanticsLabel('Colour 10'));
     expect(selected.flagsCollection.isSelected, Tristate.isTrue, reason: 'starts on the first free colour');
   });
@@ -177,7 +201,7 @@ void main() {
     expect(find.bySemanticsLabel('Colour 2'), findsOneWidget, reason: 'its own');
     expect(find.bySemanticsLabel('Colour 1'), findsNothing, reason: "Food's");
     expect(find.bySemanticsLabel('Cup icon'), findsOneWidget, reason: 'its own');
-    expect(find.bySemanticsLabel('Star icon'), findsNothing, reason: "Fun's");
+    expect(find.bySemanticsLabel('Film icon'), findsNothing, reason: "Movies'");
   });
 
   testWidgets('at the limit, the note shows and the button deletes instead of adding', (tester) async {
@@ -225,7 +249,7 @@ void main() {
     expect(find.text('Deleted 2 categories · expenses moved to Groceries'), findsOneWidget);
     expect(find.text('Expense categories'), findsOneWidget, reason: 'back on the list');
     final left = await read(tester, () => ledger.watchCategories().first);
-    expect(left, hasLength(12));
+    expect(left, hasLength(14));
     final spent = await read(tester, () => ledger.watchCategorySpending(now).first);
     expect(spent['category-groceries'], 4000);
   });
@@ -284,7 +308,7 @@ void main() {
     expect(find.text('No expenses to move.'), findsOneWidget);
     await tapText(tester, 'Delete');
     expect(find.text('Deleted Tea'), findsOneWidget);
-    expect(await read(tester, () => ledger.watchCategories().first), hasLength(12));
+    expect(await read(tester, () => ledger.watchCategories().first), hasLength(14));
   });
 
   testWidgets('there is no close button: back on the form returns to the list, back on the list closes', (
@@ -306,8 +330,12 @@ void main() {
 
   test('the palette and the icons match the ledger limits', () {
     expect(LoopdCategoryColours.expense, hasLength(LedgerEngine.categoryColours));
-    expect(LoopdGlyph.expenseIcons.map((i) => i.$1).toSet(), hasLength(LedgerEngine.categoryMax));
-    expect(LedgerEngine.categoryMax, LedgerEngine.categoryColours, reason: 'one colour for each icon');
+    expect(
+      LoopdGlyph.expenseIcons.map((i) => i.$1).toSet(),
+      hasLength(LedgerEngine.categoryMax + 2),
+      reason: 'two spare, so a category always has a choice of icon',
+    );
+    expect(LedgerEngine.categoryMax, LedgerEngine.categoryColours, reason: 'one colour for each category');
   });
 
   testWidgets('a name already used is flagged as you type', (tester) async {
@@ -319,11 +347,16 @@ void main() {
     expect(button(tester, 'Add category').onTap, isNull);
   });
 
-  testWidgets('edits a category: rename and recolour, with Save only after a change', (tester) async {
-    final ledger = await pumpSheet(tester);
-    await tester.tap(find.bySemanticsLabel('Snacks, ₹0 this month'));
+  testWidgets('edits a category you added: rename and recolour, with Save only after a change', (tester) async {
+    late String tea;
+    final ledger = await pumpSheet(
+      tester,
+      seed: (ledger) async => tea = await ledger.addCategory(name: 'Tea', colour: 11, icon: 'phone'),
+    );
+    await tapLabel(tester, 'Tea, ₹0 this month');
     await tester.pumpAndSettle();
     expect(find.text('Edit category'), findsOneWidget);
+    expect(find.byKey(CategorySheet.fixedNameKey), findsNothing);
     expect(button(tester, 'Save changes').onTap, isNull, reason: 'nothing changed yet');
 
     await tester.enterText(find.byKey(CategorySheet.nameFieldKey), 'Tea and snacks');
@@ -331,11 +364,28 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Save changes');
     expect(find.text('Saved Tea and snacks'), findsOneWidget);
+    final saved = (await read(tester, () => ledger.watchCategories().first)).firstWhere((k) => k.id == tea);
+    expect((saved.name, saved.colour), ('Tea and snacks', 15));
+  });
+
+  testWidgets('a default category keeps its name: only its colour and icon change', (tester) async {
+    final ledger = await pumpSheet(tester);
+    await tester.tap(find.bySemanticsLabel('Snacks, ₹0 this month'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(CategorySheet.fixedNameKey), findsOneWidget);
+    final field = tester.widget<TextField>(find.byKey(CategorySheet.nameFieldKey));
+    expect(field.readOnly, isTrue);
+
+    await tester.tap(find.bySemanticsLabel('Colour 16'));
+    await tester.tap(find.bySemanticsLabel('Phone icon'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Save changes');
+    expect(find.text('Saved Snacks'), findsOneWidget);
     final snacks = (await read(
       tester,
       () => ledger.watchCategories().first,
     )).firstWhere((k) => k.id == 'category-snacks');
-    expect((snacks.name, snacks.colour), ('Tea and snacks', 15));
+    expect((snacks.name, snacks.colour, snacks.icon), ('Snacks', 15, 'phone'));
   });
 
   testWidgets('the back arrow returns to the list without saving', (tester) async {
@@ -345,7 +395,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Back to categories'));
     await tester.pumpAndSettle();
     expect(find.text('Expense categories'), findsOneWidget);
-    expect(await read(tester, () => ledger.watchCategories().first), hasLength(12));
+    expect(await read(tester, () => ledger.watchCategories().first), hasLength(14));
   });
 
   /// The keyboard the open text field asked for, such as TextInputType.text.
@@ -401,7 +451,8 @@ void main() {
     expect(find.text('Add expense'), findsOneWidget, reason: 'back on the form');
     await tapText(tester, 'Save ₹90');
     final spent = await read(tester, () => ledger.watchCategorySpending(now).first);
-    final coffee = (await read(tester, () => ledger.watchCategories().first)).last;
+    final all = await read(tester, () => ledger.watchCategories().first);
+    final coffee = all[all.length - 2];
     expect(spent[coffee.id], 9000, reason: 'the new category was chosen');
   });
 }

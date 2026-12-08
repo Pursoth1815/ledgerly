@@ -133,8 +133,8 @@ enum LedgerFailure {
   /// colour and icon.
   categoryLimit('category_limit'),
 
-  /// The default categories cannot be deleted, and a deleted category's
-  /// expenses must move to one that stays.
+  /// The default categories cannot be deleted or renamed, and a deleted
+  /// category's expenses must move to one that stays.
   builtInCategory('built_in_category'),
 
   /// Lending needs a person's name.

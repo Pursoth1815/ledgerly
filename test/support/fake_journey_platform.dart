@@ -17,6 +17,10 @@ class FakeJourneyPlatform implements JourneyPlatform {
 
   /// Every list sent, in order.
   final synced = <List<JourneyNotice>>[];
+  final bookBySynced = <List<BookByNotice>>[];
+
+  /// Every number Call conductor opened the dialer with.
+  final dialled = <String>[];
   int permissionAsks = 0;
   int settingsOpened = 0;
 
@@ -25,6 +29,12 @@ class FakeJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> sync(List<JourneyNotice> journeys) async => synced.add(journeys);
+
+  @override
+  Future<void> syncBookBy(List<BookByNotice> trips) async => bookBySynced.add(trips);
+
+  @override
+  Future<void> dial(String number) async => dialled.add(number);
 
   @override
   Future<bool> exactAlarms() async => exact;

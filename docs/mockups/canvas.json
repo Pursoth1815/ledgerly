@@ -1789,6 +1789,24 @@
       "w": 390,
       "x": 5170,
       "y": 1444
+    },
+    "BookByNotice.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T9 · The Book by reminder",
+      "w": 390,
+      "x": 1880,
+      "y": 24522
+    },
+    "BookByNoticeLight.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T9 · The Book by reminder (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 24522
     }
   },
   "createdOnFiles": {
@@ -2219,7 +2237,9 @@
     "AlarmSheet.dc.html",
     "AlarmSheetLight.dc.html",
     "TravelNotice.dc.html",
+    "BookByNotice.dc.html",
     "TravelNoticeLight.dc.html",
+    "BookByNoticeLight.dc.html",
     "Notes.dc.html",
     "NotesLight.dc.html",
     "AddNote.dc.html",

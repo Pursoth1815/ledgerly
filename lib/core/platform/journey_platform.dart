@@ -15,6 +15,13 @@ abstract interface class JourneyPlatform {
   /// Every saved ticket, in place of what was sent before.
   Future<void> sync(List<JourneyNotice> journeys);
 
+  /// Every planned trip's Book by reminder (T9), in place of what was sent
+  /// before.
+  Future<void> syncBookBy(List<BookByNotice> trips);
+
+  /// Opens the phone's dialer with [number] filled in (Call conductor).
+  Future<void> dial(String number);
+
   /// Whether Android lets Loopd ring at an exact minute.
   Future<bool> exactAlarms();
 
@@ -30,8 +37,8 @@ abstract interface class JourneyPlatform {
   /// Asks it, and returns once it is answered.
   Future<void> askNotificationPermission();
 
-  /// What a journey notification opened Loopd for, once: `trip:<id>` or
-  /// `show:<id>`.
+  /// What a journey notification opened Loopd for, once: `trip:<id>`,
+  /// `show:<id>`, or `book:<id>` for the Book by reminder's I booked it.
   Future<String?> takeOpened();
 }
 
@@ -48,6 +55,13 @@ class PigeonJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> sync(List<JourneyNotice> journeys) => _api.sync(journeys);
+
+  @override
+  Future<void> syncBookBy(List<BookByNotice> trips) => _api.syncBookBy(trips);
+
+  // The dialer is another app: App lock counts it as leaving, like settings.
+  @override
+  Future<void> dial(String number) => _api.dial(number);
 
   @override
   Future<bool> exactAlarms() => _api.exactAlarms();

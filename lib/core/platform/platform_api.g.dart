@@ -857,6 +857,7 @@ class JourneyNotice {
     required this.detail,
     required this.cells,
     this.reference,
+    this.conductor,
     required this.version,
   });
 
@@ -889,11 +890,28 @@ class JourneyNotice {
   /// The PNR or the bus ticket's reference, in the ticket's third cell.
   JourneyCell? reference;
 
+  /// A bus conductor's phone, digits only, from the travel-day SMS: the
+  /// reminder then has Call conductor (mockup T8).
+  String? conductor;
+
   /// Changes whenever anything above changes.
   String version;
 
   List<Object?> _toList() {
-    return <Object?>[tripId, train, date, departMinute, departText, kicker, route, detail, cells, reference, version];
+    return <Object?>[
+      tripId,
+      train,
+      date,
+      departMinute,
+      departText,
+      kicker,
+      route,
+      detail,
+      cells,
+      reference,
+      conductor,
+      version,
+    ];
   }
 
   Object encode() {
@@ -913,7 +931,8 @@ class JourneyNotice {
       detail: result[7]! as String,
       cells: (result[8]! as List<Object?>).cast<JourneyCell>(),
       reference: result[9] as JourneyCell?,
-      version: result[10]! as String,
+      conductor: result[10] as String?,
+      version: result[11]! as String,
     );
   }
 
@@ -936,6 +955,7 @@ class JourneyNotice {
         _deepEquals(detail, other.detail) &&
         _deepEquals(cells, other.cells) &&
         _deepEquals(reference, other.reference) &&
+        _deepEquals(conductor, other.conductor) &&
         _deepEquals(version, other.version);
   }
 
@@ -945,7 +965,107 @@ class JourneyNotice {
 
   @override
   String toString() {
-    return 'JourneyNotice(tripId: $tripId, train: $train, date: $date, departMinute: $departMinute, departText: $departText, kicker: $kicker, route: $route, detail: $detail, cells: $cells, reference: $reference, version: $version)';
+    return 'JourneyNotice(tripId: $tripId, train: $train, date: $date, departMinute: $departMinute, departText: $departText, kicker: $kicker, route: $route, detail: $detail, cells: $cells, reference: $reference, conductor: $conductor, version: $version)';
+  }
+}
+
+/// A planned trip's Book by reminder (mockup T9): one notification on its
+/// Book by day, at the time booking opens or the time picked with Remind me
+/// at. Dart says what it shows; Kotlin works out when.
+class BookByNotice {
+  BookByNotice({
+    required this.tripId,
+    required this.train,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.kicker,
+    required this.headline,
+    required this.route,
+    required this.cells,
+    required this.version,
+  });
+
+  String tripId;
+
+  /// A train, or a bus.
+  bool train;
+
+  /// The Book by day, yyyy-mm-dd, and the time, in minutes after midnight.
+  String date;
+
+  int minute;
+
+  /// What TalkBack and a watch read: "Book your train to MDU today".
+  String title;
+
+  /// "PLANNED TRAIN · NO TICKET YET" or "TATKAL NON-AC · OPENS NOW".
+  String kicker;
+
+  /// "Book today" or "Book now", in large type.
+  String headline;
+
+  /// "MS → MDU".
+  String route;
+
+  /// The travel day, the booking and when it opens.
+  List<JourneyCell> cells;
+
+  /// Changes whenever anything above changes.
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[tripId, train, date, minute, title, kicker, headline, route, cells, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BookByNotice decode(Object result) {
+    result as List<Object?>;
+    return BookByNotice(
+      tripId: result[0]! as String,
+      train: result[1]! as bool,
+      date: result[2]! as String,
+      minute: result[3]! as int,
+      title: result[4]! as String,
+      kicker: result[5]! as String,
+      headline: result[6]! as String,
+      route: result[7]! as String,
+      cells: (result[8]! as List<Object?>).cast<JourneyCell>(),
+      version: result[9]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BookByNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(tripId, other.tripId) &&
+        _deepEquals(train, other.train) &&
+        _deepEquals(date, other.date) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(kicker, other.kicker) &&
+        _deepEquals(headline, other.headline) &&
+        _deepEquals(route, other.route) &&
+        _deepEquals(cells, other.cells) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'BookByNotice(tripId: $tripId, train: $train, date: $date, minute: $minute, title: $title, kicker: $kicker, headline: $headline, route: $route, cells: $cells, version: $version)';
   }
 }
 
@@ -1010,6 +1130,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is JourneyNotice) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
+    } else if (value is BookByNotice) {
+      buffer.putUint8(147);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -1059,6 +1182,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return JourneyCell.decode(readValue(buffer)!);
       case 146:
         return JourneyNotice.decode(readValue(buffer)!);
+      case 147:
+        return BookByNotice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2021,6 +2146,35 @@ class JourneyApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// Every planned trip's Book by reminder, in place of what was sent
+  /// before. One left out was deleted or got its ticket: its notification
+  /// and alarm are removed.
+  Future<void> syncBookBy(List<BookByNotice> trips) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.syncBookBy$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[trips]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens the phone's dialer with [number] filled in, to call a bus
+  /// conductor. Nothing is called until the owner presses call.
+  Future<void> dial(String number) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.dial$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[number]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   /// Whether Android lets Loopd ring at an exact minute. Without it, both
   /// notifications come 10 minutes earlier.
   Future<bool> exactAlarms() async {
@@ -2085,7 +2239,8 @@ class JourneyApi {
   }
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
-  /// `show:<id>` for Show ticket. Null when none did, and once it is read.
+  /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
+  /// booked it. Null when none did, and once it is read.
   Future<String?> takeOpened() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.takeOpened$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

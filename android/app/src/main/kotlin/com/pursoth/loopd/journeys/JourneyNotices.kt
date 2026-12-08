@@ -3,11 +3,17 @@ package com.pursoth.loopd.journeys
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.content.Context
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.pursoth.loopd.R
+import kotlin.math.ceil
 
 /**
  * Draws the two journey notifications (mockup T8, lock screen 7): a
@@ -16,10 +22,11 @@ import com.pursoth.loopd.R
  * logged.
  *
  * - The reminder shows the route and the countdown only (owner, 7 Dec 2026).
+ *   A bus adds Call conductor once its travel-day SMS has come.
  * - The ticket adds the coach, berth and PNR, Show ticket and Done. It is
  *   ongoing, so it can't be swiped away while the phone is locked.
  * - A lock screen that hides sensitive content shows the card without the
- *   ticket's details or buttons.
+ *   ticket's details or any button.
  */
 class JourneyNotices(context: Context) {
     private val context = context.applicationContext
@@ -41,10 +48,10 @@ class JourneyNotices(context: Context) {
             ?.notification?.`when`
             ?.takeUnless { alert }
             ?: System.currentTimeMillis()
-        val builder = base(record, departAt, left, full = ticket)
+        val builder = base(record, departAt, left, full = ticket, buttons = true)
             .setWhen(postedAt)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(base(record, departAt, left, full = false).setWhen(postedAt).build())
+            .setPublicVersion(base(record, departAt, left, full = false, buttons = false).setWhen(postedAt).build())
             .setContentIntent(Journeys.open(context, record.tripId, show = false))
             .setDeleteIntent(Journeys.broadcast(context, JourneyReceiver.ACTION_SWIPED, record.tripId))
             .setCategory(if (ticket) Notification.CATEGORY_EVENT else Notification.CATEGORY_REMINDER)
@@ -59,8 +66,11 @@ class JourneyNotices(context: Context) {
         manager.notify(tag, NOTICE_ID, builder.build())
     }
 
-    /** The parts both versions share. [full] adds the ticket's details and buttons. */
-    private fun base(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean) =
+    /**
+     * The parts both versions share. [full] adds the ticket's details;
+     * [buttons] its buttons, or the reminder's Call conductor.
+     */
+    private fun base(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean, buttons: Boolean) =
         Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notice)
             .setColor(ACCENT)
@@ -70,7 +80,7 @@ class JourneyNotices(context: Context) {
             .setContentText(record.route)
             .setStyle(Notification.DecoratedCustomViewStyle())
             .setCustomContentView(small(record, departAt, left))
-            .setCustomBigContentView(big(record, departAt, left, full))
+            .setCustomBigContentView(big(record, departAt, left, full, buttons))
 
     /** What TalkBack and a watch read: "Train 12653 leaves at 23:30". */
     private fun title(record: JourneyRecord, left: Boolean): String {
@@ -80,44 +90,41 @@ class JourneyNotices(context: Context) {
 
     private fun small(record: JourneyRecord, departAt: Long, left: Boolean) =
         RemoteViews(context.packageName, R.layout.journey_small).apply {
-            paint(this, record)
+            paintCard(this, record.train)
             setTextViewText(R.id.journey_route, record.route)
             countdown(this, departAt, left, format = "Leaves in %s", leftText = "Left at ${record.departText}")
         }
 
-    private fun big(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean) =
+    private fun big(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean, buttons: Boolean) =
         RemoteViews(context.packageName, R.layout.journey_big).apply {
-            paint(this, record)
+            paintCard(this, record.train)
             setImageViewResource(R.id.journey_pattern, if (record.train) R.drawable.journey_rail else R.drawable.journey_road)
             setTextViewText(R.id.journey_kicker, "${record.kicker} · ${if (left) "LEFT AT" else "LEAVES IN"}")
             countdown(this, departAt, left, format = null, leftText = record.departText)
             setTextViewText(R.id.journey_route, record.route)
             setTextViewText(R.id.journey_detail, record.detail)
             cells(this, if (full) record else null)
-            if (full) {
+            val call = record.conductor?.takeIf { !record.train && !full && buttons }
+            if (full && buttons) {
                 setViewVisibility(R.id.journey_actions, View.VISIBLE)
-                setTextViewText(R.id.journey_show, "Show ticket")
-                setTextColor(R.id.journey_show, if (record.train) TRAIN_INK else BUS_INK)
+                solidButton(context, this, "Show ticket", if (record.train) TRAIN_INK else BUS_INK)
                 setTextViewText(R.id.journey_done, "Done")
                 setOnClickPendingIntent(R.id.journey_show, Journeys.open(context, record.tripId, show = true))
                 setOnClickPendingIntent(
                     R.id.journey_done,
                     Journeys.broadcast(context, JourneyReceiver.ACTION_DONE, record.tripId),
                 )
+            } else if (call != null) {
+                // One glass button across the card (T8).
+                setViewVisibility(R.id.journey_actions, View.VISIBLE)
+                setViewVisibility(R.id.journey_show, View.GONE)
+                setViewLayoutMargin(R.id.journey_done, RemoteViews.MARGIN_START, 0f, TypedValue.COMPLEX_UNIT_DIP)
+                setTextViewText(R.id.journey_done, "Call conductor")
+                setOnClickPendingIntent(R.id.journey_done, Journeys.dial(context, call))
             } else {
                 setViewVisibility(R.id.journey_actions, View.GONE)
             }
         }
-
-    /** A train in indigo and violet, a bus in blue and indigo. */
-    private fun paint(views: RemoteViews, record: JourneyRecord) {
-        views.setInt(
-            R.id.journey_card,
-            "setBackgroundResource",
-            if (record.train) R.drawable.journey_train_bg else R.drawable.journey_bus_bg,
-        )
-        views.setImageViewResource(R.id.journey_icon, if (record.train) R.drawable.journey_train else R.drawable.journey_bus)
-    }
 
     /**
      * Android's own countdown timer, so it ticks with Loopd frozen. Once it
@@ -137,7 +144,7 @@ class JourneyNotices(context: Context) {
         views.setChronometerCountDown(R.id.journey_countdown, true)
     }
 
-    /** The coach, berth and PNR; none on the reminder. */
+    /** The coach, berth and PNR; none on the reminder. The third is in monospace. */
     private fun cells(views: RemoteViews, record: JourneyRecord?) {
         val slots = listOf(
             Triple(R.id.journey_cell1, R.id.journey_cell1_label, R.id.journey_cell1_value),
@@ -176,9 +183,35 @@ class JourneyNotices(context: Context) {
         private const val TAG = "journey:"
         private const val NOTICE_ID = 3
         private const val CHANNEL = "journeys"
-        private const val GROUP = "loopd.journeys"
-        private const val ACCENT = 0xFF4338CA.toInt()
-        private const val TRAIN_INK = 0xFF312E81.toInt()
-        private const val BUS_INK = 0xFF1E3A8A.toInt()
+        internal const val GROUP = "loopd.journeys"
+        internal const val ACCENT = 0xFF4338CA.toInt()
+        internal const val TRAIN_INK = 0xFF312E81.toInt()
+        internal const val BUS_INK = 0xFF1E3A8A.toInt()
     }
+}
+
+/**
+ * The white button's words, drawn as a picture in [ink] (see journey_big):
+ * 14 sp bold, so they follow the phone's text size like the other buttons.
+ */
+internal fun solidButton(context: Context, views: RemoteViews, text: String, ink: Int) {
+    val metrics = context.resources.displayMetrics
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ink
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, metrics)
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    }
+    val font = paint.fontMetrics
+    val width = ceil(paint.measureText(text)).toInt().coerceAtLeast(1)
+    val height = ceil(font.descent - font.ascent).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    Canvas(bitmap).drawText(text, 0f, -font.ascent, paint)
+    views.setImageViewBitmap(R.id.journey_show_label, bitmap)
+    views.setContentDescription(R.id.journey_show, text)
+}
+
+/** A train in indigo and violet, a bus in blue and indigo. */
+internal fun paintCard(views: RemoteViews, train: Boolean) {
+    views.setInt(R.id.journey_card, "setBackgroundResource", if (train) R.drawable.journey_train_bg else R.drawable.journey_bus_bg)
+    views.setImageViewResource(R.id.journey_icon, if (train) R.drawable.journey_train else R.drawable.journey_bus)
 }

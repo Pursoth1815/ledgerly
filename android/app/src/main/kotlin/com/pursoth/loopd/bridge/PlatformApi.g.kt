@@ -999,6 +999,11 @@ data class JourneyNotice (
   val cells: List<JourneyCell>,
   /** The PNR or the bus ticket's reference, in the ticket's third cell. */
   val reference: JourneyCell? = null,
+  /**
+   * A bus conductor's phone, digits only, from the travel-day SMS: the
+   * reminder then has Call conductor (mockup T8).
+   */
+  val conductor: String? = null,
   /** Changes whenever anything above changes. */
   val version: String
 )
@@ -1015,8 +1020,9 @@ data class JourneyNotice (
       val detail = pigeonVar_list[7] as String
       val cells = pigeonVar_list[8] as List<JourneyCell>
       val reference = pigeonVar_list[9] as JourneyCell?
-      val version = pigeonVar_list[10] as String
-      return JourneyNotice(tripId, train, date, departMinute, departText, kicker, route, detail, cells, reference, version)
+      val conductor = pigeonVar_list[10] as String?
+      val version = pigeonVar_list[11] as String
+      return JourneyNotice(tripId, train, date, departMinute, departText, kicker, route, detail, cells, reference, conductor, version)
     }
   }
   fun toList(): List<Any?> {
@@ -1031,6 +1037,7 @@ data class JourneyNotice (
       detail,
       cells,
       reference,
+      conductor,
       version,
     )
   }
@@ -1042,7 +1049,7 @@ data class JourneyNotice (
       return true
     }
     val other = other as JourneyNotice
-    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.departMinute, other.departMinute) && PlatformApiPigeonUtils.deepEquals(this.departText, other.departText) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.detail, other.detail) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.reference, other.reference) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.departMinute, other.departMinute) && PlatformApiPigeonUtils.deepEquals(this.departText, other.departText) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.detail, other.detail) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.reference, other.reference) && PlatformApiPigeonUtils.deepEquals(this.conductor, other.conductor) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
   }
 
   override fun hashCode(): Int {
@@ -1057,11 +1064,99 @@ data class JourneyNotice (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.detail)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.cells)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.reference)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.conductor)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
     return result
   }
   override fun toString(): String {
-    return "JourneyNotice(tripId=$tripId, train=$train, date=$date, departMinute=$departMinute, departText=$departText, kicker=$kicker, route=$route, detail=$detail, cells=$cells, reference=$reference, version=$version)"
+    return "JourneyNotice(tripId=$tripId, train=$train, date=$date, departMinute=$departMinute, departText=$departText, kicker=$kicker, route=$route, detail=$detail, cells=$cells, reference=$reference, conductor=$conductor, version=$version)"
+  }
+}
+
+/**
+ * A planned trip's Book by reminder (mockup T9): one notification on its
+ * Book by day, at the time booking opens or the time picked with Remind me
+ * at. Dart says what it shows; Kotlin works out when.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class BookByNotice (
+  val tripId: String,
+  /** A train, or a bus. */
+  val train: Boolean,
+  /** The Book by day, yyyy-mm-dd, and the time, in minutes after midnight. */
+  val date: String,
+  val minute: Long,
+  /** What TalkBack and a watch read: "Book your train to MDU today". */
+  val title: String,
+  /** "PLANNED TRAIN · NO TICKET YET" or "TATKAL NON-AC · OPENS NOW". */
+  val kicker: String,
+  /** "Book today" or "Book now", in large type. */
+  val headline: String,
+  /** "MS → MDU". */
+  val route: String,
+  /** The travel day, the booking and when it opens. */
+  val cells: List<JourneyCell>,
+  /** Changes whenever anything above changes. */
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): BookByNotice {
+      val tripId = pigeonVar_list[0] as String
+      val train = pigeonVar_list[1] as Boolean
+      val date = pigeonVar_list[2] as String
+      val minute = pigeonVar_list[3] as Long
+      val title = pigeonVar_list[4] as String
+      val kicker = pigeonVar_list[5] as String
+      val headline = pigeonVar_list[6] as String
+      val route = pigeonVar_list[7] as String
+      val cells = pigeonVar_list[8] as List<JourneyCell>
+      val version = pigeonVar_list[9] as String
+      return BookByNotice(tripId, train, date, minute, title, kicker, headline, route, cells, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      tripId,
+      train,
+      date,
+      minute,
+      title,
+      kicker,
+      headline,
+      route,
+      cells,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as BookByNotice
+    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.headline, other.headline) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.tripId)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.train)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.minute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.kicker)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.headline)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.route)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.cells)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "BookByNotice(tripId=$tripId, train=$train, date=$date, minute=$minute, title=$title, kicker=$kicker, headline=$headline, route=$route, cells=$cells, version=$version)"
   }
 }
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
@@ -1157,6 +1252,11 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
           JourneyNotice.fromList(it)
         }
       }
+      147.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          BookByNotice.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -1232,6 +1332,10 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       is JourneyNotice -> {
         stream.write(146)
+        writeValue(stream, value.toList())
+      }
+      is BookByNotice -> {
+        stream.write(147)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2418,6 +2522,17 @@ interface JourneyApi {
    */
   fun sync(journeys: List<JourneyNotice>)
   /**
+   * Every planned trip's Book by reminder, in place of what was sent
+   * before. One left out was deleted or got its ticket: its notification
+   * and alarm are removed.
+   */
+  fun syncBookBy(trips: List<BookByNotice>)
+  /**
+   * Opens the phone's dialer with [number] filled in, to call a bus
+   * conductor. Nothing is called until the owner presses call.
+   */
+  fun dial(number: String)
+  /**
    * Whether Android lets Loopd ring at an exact minute. Without it, both
    * notifications come 10 minutes earlier.
    */
@@ -2429,7 +2544,8 @@ interface JourneyApi {
   fun openAlarmSettings()
   /**
    * What a journey notification opened Loopd for: `trip:<id>` for a tap,
-   * `show:<id>` for Show ticket. Null when none did, and once it is read.
+   * `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
+   * booked it. Null when none did, and once it is read.
    */
   fun takeOpened(): String?
 
@@ -2450,6 +2566,42 @@ interface JourneyApi {
             val journeysArg = args[0] as List<JourneyNotice>
             val wrapped: List<Any?> = try {
               api.sync(journeysArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.syncBookBy$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val tripsArg = args[0] as List<BookByNotice>
+            val wrapped: List<Any?> = try {
+              api.syncBookBy(tripsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.dial$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val numberArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.dial(numberArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

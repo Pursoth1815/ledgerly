@@ -16,10 +16,12 @@ final _log = Logger('app.journeys');
 /// The app's side of the two journey notifications (ADR 0008, mockups T7
 /// and T8), in both builds:
 /// - keeps Kotlin's schedule the same as the saved tickets, from the start;
+/// - keeps the Book by reminders (T9) the same as the planned trips;
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
-///   ticket's page, or with Show ticket, its PDF or photo over that page;
-/// - once a ticket is saved, asks Android to allow notifications, then
-///   explains Allow alarms (T7), each once on each phone.
+///   ticket's page, or with Show ticket, its PDF or photo over that page; a
+///   planned trip's page, or with I booked it, the sheet to add its ticket;
+/// - once a ticket or planned trip is saved, asks Android to allow
+///   notifications, then explains Allow alarms (T7), each once on each phone.
 ///
 /// It sits inside the shell, so it has a page to open sheets over.
 class JourneyHost extends ConsumerStatefulWidget {
@@ -93,23 +95,28 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     final trip = await _quietly(() => ref.read(travelEngineProvider).trip(id));
     if (!mounted) return;
     final router = GoRouter.of(context);
-    // Deleted since, or never a ticket: the Travel list instead.
-    if (trip == null || trip.planned) {
+    // Deleted since: the Travel list instead.
+    if (trip == null) {
       router.go(RoutePaths.travel);
       return;
     }
+    if (trip.planned) {
+      router.go(RoutePaths.plannedTrip(trip.id, addTicket: kind == 'book'));
+      return;
+    }
+    // Its ticket already added, I booked it opens the ticket.
     router.go(RoutePaths.ticket(trip.id));
     if (kind == 'show' && trip.file != null) await router.push(RoutePaths.showTicket(trip.id));
   }
 
-  /// Asks for what the journey notifications still need, never over another
-  /// sheet, and only once a ticket is to come.
+  /// Asks for what the journey and Book by notifications still need, never
+  /// over another sheet, and only once a ticket or planned trip is to come.
   Future<void> _setUp() async {
     if (_askedNotifications && _askedAlarms) return;
     if (!_canSetUp) return;
     final now = DateTime.now();
     final trips = await _quietly(ref.read(travelEngineProvider).trips) ?? const [];
-    if (!trips.any((trip) => !trip.planned && trip.isUpcoming(now))) return;
+    if (!trips.any((trip) => trip.isUpcoming(now))) return;
     if (!_askedNotifications && mounted && _canSetUp) {
       if (await _quietly(_platform.needsNotificationPermission) ?? false) {
         _askedNotifications = true;

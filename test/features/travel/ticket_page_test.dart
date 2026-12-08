@@ -15,6 +15,7 @@ import 'package:loopd/core/routing/route_paths.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
+import 'package:loopd/features/travel/presentation/ticket_page.dart' show expectsBusSms, ticketCells;
 import 'package:loopd/features/travel/travel.dart';
 
 import '../../support/fake_journey_platform.dart';
@@ -171,6 +172,62 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Coach'), findsNothing);
+  });
+
+  testWidgets('a TNSTC bus waits for its travel-day SMS, then Call conductor opens the dialer', (tester) async {
+    final journeys = FakeJourneyPlatform();
+    final (travel, id) = await pumpTicket(tester, TripKind.bus, journeys: journeys);
+    expect(find.text('Bus no.'), findsOneWidget);
+    expect(find.text('On the day'), findsOneWidget);
+    expect(find.text('Number and bus details arrive by SMS on travel day'), findsOneWidget);
+    await tester.tap(find.byKey(TicketPage.callKey));
+    await tester.pumpAndSettle();
+    expect(journeys.dialled, isEmpty);
+
+    // Made up: the travel-day SMS.
+    await tester.runAsync(
+      () => travel.addExtras(id, const TicketExtras(vehicle: 'TN00N0000', conductorPhone: '9000000001', platform: '4')),
+    );
+    await tester.pumpAndSettle();
+    for (final text in ['TN00N0000', 'Platform', '4', '90000 00001']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('On the day'), findsNothing);
+    await tester.tap(find.byKey(TicketPage.callKey));
+    await tester.pumpAndSettle();
+    expect(journeys.dialled, ['9000000001']);
+  });
+
+  testWidgets('a train shows Chart prepared and where boarding is allowed from, once the SMS says', (tester) async {
+    final (travel, id) = await pumpTicket(tester, TripKind.train);
+    expect(find.text('Booked'), findsOneWidget);
+    expect(find.textContaining('Boarding allowed'), findsNothing);
+    expect(find.text('Conductor'), findsNothing);
+
+    await tester.runAsync(() => travel.addExtras(id, const TicketExtras(chartPrepared: true, boardingFrom: 'MSB')));
+    await tester.pumpAndSettle();
+    expect(find.text('Chart prepared'), findsOneWidget);
+    expect(find.text('Booked'), findsNothing);
+    expect(find.text('Boarding allowed from MSB only · from the railway SMS'), findsOneWidget);
+  });
+
+  test('only a TNSTC bus waits for a travel-day SMS', () {
+    Trip bus(String operator) => Trip(
+      id: 'x',
+      kind: TripKind.bus,
+      planned: false,
+      from: 'Trichy',
+      to: 'Chennai',
+      date: DateTime(2026, 11, 19),
+      departMinute: 21 * 60,
+      operator: operator,
+    );
+    expect(expectsBusSms(bus('tnstc')), isTrue);
+    expect(expectsBusSms(bus('Other Travels')), isFalse);
+    expect(ticketCells(bus('Other Travels'), now).map((cell) => cell.$1), isNot(contains('Bus no.')));
+    expect(ticketCells(bus('TNSTC'), now).map((cell) => cell.$1), contains('Bus no.'));
+    // Over, it no longer waits.
+    expect(ticketCells(bus('TNSTC'), DateTime(2026, 11, 20)).map((cell) => cell.$1), isNot(contains('Bus no.')));
   });
 
   testWidgets('Show ticket opens the file at full brightness; the sun turns it off and on', (tester) async {

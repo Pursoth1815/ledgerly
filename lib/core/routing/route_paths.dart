@@ -10,8 +10,11 @@ abstract final class RoutePaths {
   /// One person's lending, inside the Money tab.
   static String lendingPerson(String personId) => '$money/lending/$personId';
 
-  /// A planned trip, inside the Travel tab.
-  static String plannedTrip(String tripId) => '$travel/planned/$tripId';
+  /// A planned trip, inside the Travel tab. With [addTicket], the sheet to
+  /// add its ticket opens over it (the Book by reminder's I booked it, T9).
+  static String plannedTrip(String tripId, {bool addTicket = false}) =>
+      '$travel/planned/$tripId${addTicket ? '?$addTicketQuery=1' : ''}';
+  static const addTicketQuery = 'add';
 
   /// A ticket's details, inside the Travel tab (mockups 6b and 6c).
   static String ticket(String tripId) => '$travel/ticket/$tripId';

@@ -24,7 +24,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 11, 15, 10);
 
-  Future<void> pump(WidgetTester tester, Brightness brightness, {bool full = false}) async {
+  Future<void> pump(WidgetTester tester, Brightness brightness, {bool full = false, bool tea = false}) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final ledger = LedgerEngine(database, clock: () => now);
@@ -39,6 +39,7 @@ void main() {
         occurredAt: DateTime(2026, 11, 10, 13),
       );
     }
+    if (tea) await ledger.addCategory(name: 'Tea', colour: 11, icon: 'phone');
     if (full) {
       final added = await fillCategories(ledger);
       await ledger.recordExpense(
@@ -81,21 +82,32 @@ void main() {
       await pump(tester, brightness);
       await tester.tap(find.text('New category'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(CategorySheet.nameFieldKey), 'Movies');
-      await tester.tap(find.bySemanticsLabel('Film icon'));
+      await tester.enterText(find.byKey(CategorySheet.nameFieldKey), 'Pets');
+      await tester.tap(find.bySemanticsLabel('Paw icon'));
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/category_new_$name.png'));
     });
 
     testWidgets('Edit category, a name already used, $name', (tester) async {
-      await pump(tester, brightness);
-      await tester.tap(find.bySemanticsLabel('Snacks, ₹860 this month'));
+      await pump(tester, brightness, tea: true);
+      await tester.ensureVisible(find.bySemanticsLabel('Tea, ₹0 this month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Tea, ₹0 this month'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(CategorySheet.nameFieldKey), 'Food');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/category_edit_taken_$name.png'));
+    });
+
+    testWidgets('Edit category, a default keeps its name, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.tap(find.bySemanticsLabel('Snacks, ₹860 this month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Colour 16'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/category_edit_default_$name.png'));
     });
 
     testWidgets('Expense categories at the limit, $name', (tester) async {

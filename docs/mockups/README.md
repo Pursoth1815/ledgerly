@@ -312,6 +312,15 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
 
+## Changed 8 Dec 2026 (owner): default categories
+
+- **Fun is now Movies**, with the film icon. On a phone that already has Fun, it is renamed on the next start and its star becomes the film, unless the owner's own category already has the film or the name Movies.
+- **Two new defaults: Insurance** (a shield with a tick, soft blue) **and Investments** (a rising chart, mint green), placed after Subscriptions and before Misc. So there are fourteen defaults. On a phone that already has categories they join after the rest. One whose colour the owner already uses takes the first free colour. Neither is added while the owner has a category of the same name, or when all twenty-five colours are in use.
+- **A default category keeps its name.** Edit category shows the name greyed out and read-only, with the note "A default category keeps its name. You can change its colour and icon." Only categories the owner added can be renamed. A default renamed before this change gets its own name back on the next start. The list's line now reads "Tap one to change its colour or icon. You can rename the ones you added."
+- **Misc is always last** (owner, 8 Dec 2026): in the list, in the expense form and in Move to. A category the owner adds goes just before it, and the list's most-spent-first order never moves Misc up.
+- The shield and the chart are new icons drawn in the same style. There are now twenty-seven icons for twenty-five colours, so a category always has a choice of icon. There are still at most twenty-five categories.
+- The canvas mockup (`CategorySheet.dc.html`) still shows the first twelve icons; only its list line was changed. This note is the reference.
+
 ## Review round 29: card bills on Today (8 Dec 2026)
 
 Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, because it reads the same card payment SMS and emails). Drawn before the code, for the owner's approval. Made-up cards and amounts. **Approved by the owner on 8 Dec 2026: A1 and A8 first, then B1 to B6.** B1 to B5 were redrawn the same day: the owner asked for the wallet's own card, with states that work on every card colour. Then they were changed again: the badge says when the bill is due, the sleeve stays hidden until the card is tapped, and B4 and B5 got new sleeves.
@@ -695,7 +704,7 @@ Built from screens 10f (Backup & restore) and 10i (Set up backup), with these ch
 
 Built from screens 10c and 10d (`CategorySheet.dc.html`, expense mode), with these additions:
 
-- **One tall sheet** opened from the Expense categories row in More (the row no longer says "Phase 2"). The list, New category and Edit category are views of the same sheet, with a back arrow to the list, as in the mockup. The phone's back button also returns from the form to the list. **There is no close (X) button** (owner, 18 Nov 2026): swipe the sheet down, or press back on the list. Tapping a row opens it as **Edit category** (rename, recolour or change the icon), with "Save changes", faded until something changes.
+- **One tall sheet** opened from the Expense categories row in More (the row no longer says "Phase 2"). The list, New category and Edit category are views of the same sheet, with a back arrow to the list, as in the mockup. The phone's back button also returns from the form to the list. **There is no close (X) button** (owner, 18 Nov 2026): swipe the sheet down, or press back on the list. Tapping a row opens it as **Edit category** (rename, recolour or change the icon; from 8 Dec 2026 a default category cannot be renamed), with "Save changes", faded until something changes.
 - **Most spent first (owner, 7 Dec 2026):** the list is ordered by this month's spending, highest first. Categories with nothing spent keep their usual order after them, so a new one still goes last.
 - **The icons are drawn from the mockup's own paths**, so they match it exactly.
 - **No two categories share a colour or an icon** (owner, 18 Nov 2026), and the categories table enforces it. The icons grow from twelve to **twenty-five** (phone, car, plane, film, book, graduation cap, paw, dumbbell, scissors, Wi-Fi, lightning, shirt and Misc's dots, drawn in the mockup's style), and the palette from eight to **twenty-five colours**, one for each icon. New category shows only the colours and icons no category has; Edit category also shows its own. So there are **at most twenty-five categories**; the limit is the number of icons. Four defaults that shared a colour moved to new ones: Fun, Rent, Subscriptions and Gifts.

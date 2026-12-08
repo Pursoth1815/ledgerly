@@ -1,6 +1,8 @@
-/// The twelve categories every install starts with (proposal section 4,
-/// mockup `CategorySheet.dc.html`): name, colour index (0–15) and icon key.
-/// No two share a colour or an icon (owner, 18 Nov 2026).
+/// The fourteen categories every install starts with (proposal section 4,
+/// mockup `CategorySheet.dc.html`): name, colour index (0–24) and icon key.
+/// No two share a colour or an icon (owner, 18 Nov 2026). Their names are
+/// fixed; only their colour and icon can change (owner, 8 Dec 2026). Fun
+/// became Movies, and Insurance and Investments joined, the same day.
 const defaultCategories = <(String id, String name, int colour, String icon)>[
   ('category-food', 'Food', 0, 'food'),
   ('category-snacks', 'Snacks', 1, 'snack'),
@@ -10,15 +12,22 @@ const defaultCategories = <(String id, String name, int colour, String icon)>[
   ('category-bills', 'Bills', 5, 'bill'),
   ('category-health', 'Health', 6, 'health'),
   ('category-fuel', 'Fuel', 7, 'fuel'),
-  ('category-fun', 'Fun', 12, 'star'),
+  ('category-fun', 'Movies', 12, 'film'),
   ('category-rent', 'Rent', 10, 'home'),
   ('category-subscriptions', 'Subscriptions', 8, 'repeat'),
+  ('category-insurance', 'Insurance', 21, 'shield'),
+  ('category-investments', 'Investments', 17, 'trend'),
   (miscCategoryId, 'Misc', 24, 'dots'),
 ];
 
 /// A category that is no longer a default: Gifts (owner, 2 Dec 2026). It can
 /// be added like any other.
 const formerDefaultCategoryIds = {'category-gifts'};
+
+/// Defaults whose icon changed, and the icon they had: Fun's star, now
+/// Movies' film (owner, 8 Dec 2026). The old icon moves to the new one when
+/// that is free.
+const formerDefaultIcons = {'category-fun': 'star'};
 
 /// Misc, the default home for the expenses of a deleted category.
 const miscCategoryId = 'category-misc';

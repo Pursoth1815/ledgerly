@@ -31,6 +31,7 @@ As of 2026-12-08. Stage reached: revision 3.4 of the proposal (bank email alerts
 - Travel: a trip list with All, Train and Bus tabs; train and bus ticket details match the IRCTC and TNSTC SMS.
 - Notes: colour cards, no folders, tap for Pin, Edit and Delete. Tasks: Today shows only overdue and today. Add sheets for both.
 - Settings screens: Backup & restore, Task reminders (snooze, morning summary, quiet hours), Export logs. About screen postponed.
+- Default categories (owner, 8 Dec 2026): Fun is now Movies (film icon), and Insurance and Investments are new defaults, fourteen in all. A default category's name cannot be changed, only its colour and icon; only categories the owner added can be renamed. Misc is always last. Tested on the owner's phone and approved on 8 Dec 2026 (`feat/default-categories`).
 
 ## Answers from the owner (2026-11-16)
 

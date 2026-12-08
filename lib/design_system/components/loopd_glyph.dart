@@ -17,7 +17,8 @@ class LoopdGlyph extends StatelessWidget {
   /// The expense category icons, in the order the category sheet shows them:
   /// key and spoken label. The first twelve are the mockup's
   /// (`CategorySheet.dc.html`); the rest are drawn the same way. Each
-  /// belongs to one category at most, so there are as many as colours.
+  /// belongs to one category at most. There are two more icons than
+  /// colours, so a category always has a choice of icon.
   static const expenseIcons = <(String, String)>[
     ('food', 'Food'),
     ('snack', 'Cup'),
@@ -46,6 +47,9 @@ class LoopdGlyph extends StatelessWidget {
     ('shirt', 'Shirt'),
     // Misc's (version 7).
     ('dots', 'Dots'),
+    // Insurance's and Investments' (owner, 8 Dec 2026).
+    ('shield', 'Shield'),
+    ('trend', 'Rising chart'),
   ];
 
   @override
@@ -121,6 +125,11 @@ class LoopdGlyph extends StatelessWidget {
     'bolt': [parseSvgPath('M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z')],
     'dots': [_circle(5, 12, 1.4), _circle(12, 12, 1.4), _circle(19, 12, 1.4)],
     'shirt': [parseSvgPath('M8.5 3.5L3 6.5l2 4 2-1V21h10V9.5l2 1 2-4-5.5-3a3.5 3.5 0 0 1-7 0z')],
+    'shield': [
+      parseSvgPath('M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z'),
+      parseSvgPath('M9 12l2.2 2.2L15.5 10'),
+    ],
+    'trend': [parseSvgPath('M3.5 17l5.5-5.5 4 4 7.5-7.5'), parseSvgPath('M15 8h5.5v5.5')],
   };
 
   static Path _circle(double x, double y, double radius) =>

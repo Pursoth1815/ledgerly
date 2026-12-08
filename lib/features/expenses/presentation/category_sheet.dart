@@ -53,6 +53,9 @@ class CategorySheet extends ConsumerStatefulWidget {
   final DateTime Function() clock;
 
   static const nameFieldKey = ValueKey('category-name');
+
+  /// The note under a default category's name, which cannot change.
+  static const fixedNameKey = ValueKey('category-fixed-name');
   static const listKey = ValueKey('category-list');
 
   /// Said when every colour and icon is taken, here and in the expense form.
@@ -293,10 +296,12 @@ class _CategoryList extends StatelessWidget {
   bool get full => categories.length >= LedgerEngine.categoryMax;
 
   /// Most spent this month first (owner, 7 Dec 2026); the rest keep their
-  /// usual order.
+  /// usual order. Misc is always last (owner, 8 Dec 2026).
   List<LedgerCategory> get _bySpending {
     final order = {for (final (i, category) in categories.indexed) category.id: i};
     return [...categories]..sort((a, b) {
+      final misc = (a.id == miscCategoryId ? 1 : 0).compareTo(b.id == miscCategoryId ? 1 : 0);
+      if (misc != 0) return misc;
       final spent = (spending[b.id] ?? 0).compareTo(spending[a.id] ?? 0);
       return spent != 0 ? spent : order[a.id]!.compareTo(order[b.id]!);
     });
@@ -360,7 +365,7 @@ class _CategoryList extends StatelessWidget {
         Text(
           selecting
               ? 'Tick the ones you added. The default ones always stay.'
-              : 'Tap one to rename it or change its colour and icon.',
+              : 'Tap one to change its colour or icon. You can rename the ones you added.',
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.md),
@@ -738,7 +743,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
         id = await ledger.addCategory(name: name, colour: _colour, icon: _icon);
       } else {
         id = editing.id;
-        await ledger.updateCategory(id, name: name, colour: _colour, icon: _icon);
+        await ledger.updateCategory(id, name: editing.builtIn ? null : name, colour: _colour, icon: _icon);
       }
       if (mounted) widget.onDone(id, name);
     } on LedgerException catch (error) {
@@ -763,6 +768,9 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     final error = same != null ? 'You already have a category called ${same.name}.' : _error;
     final ready = _clean.isNotEmpty && same == null && _changed && !_saving;
     final editing = widget.editing;
+    // A default category keeps its name (owner, 8 Dec 2026).
+    final fixedName = editing?.builtIn ?? false;
+    final nameBorder = BorderSide(color: fixedName ? c.line : colour, width: fixedName ? 1 : 1.5);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -783,10 +791,15 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 key: CategorySheet.nameFieldKey,
                 controller: _name,
                 focusNode: _nameFocus,
+                readOnly: fixedName,
+                enableInteractiveSelection: !fixedName,
                 textCapitalization: TextCapitalization.words,
                 inputFormatters: [LengthLimitingTextInputFormatter(LedgerEngine.categoryNameMax)],
                 cursorColor: colour,
-                style: LoopdType.heading.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
+                style: LoopdType.heading.copyWith(
+                  color: fixedName ? c.textSecondary : c.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
                 decoration: InputDecoration(
                   hintText: 'e.g. Coffee',
                   hintStyle: LoopdType.heading.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
@@ -795,14 +808,22 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LoopdRadius.inner),
-                    borderSide: BorderSide(color: colour, width: 1.5),
+                    borderSide: nameBorder,
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LoopdRadius.inner),
-                    borderSide: BorderSide(color: colour, width: 1.5),
+                    borderSide: nameBorder,
                   ),
                 ),
               ),
+              if (fixedName) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'A default category keeps its name. You can change its colour and icon.',
+                  key: CategorySheet.fixedNameKey,
+                  style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
+                ),
+              ],
               const SizedBox(height: LoopdSpace.lg),
               _Label('Colour'),
               const SizedBox(height: LoopdSpace.sm),

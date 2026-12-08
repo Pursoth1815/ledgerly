@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/app.dart';
 import 'package:loopd/app/config/app_config.dart';
+import 'package:loopd/core/capture_inbox/bank_emails.dart';
+import 'package:loopd/core/capture_inbox/bank_mailboxes.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/payment_notifier.dart';
 import 'package:loopd/core/database/app_database.dart';
@@ -14,6 +16,7 @@ import 'package:loopd/core/platform/shared_text.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
+import 'package:loopd/core/settings/bank_mailbox_setting.dart';
 import 'package:loopd/core/settings/notice_setting.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
@@ -21,6 +24,7 @@ import 'package:loopd/features/app_lock/app_lock.dart';
 
 import 'fake_device_auth.dart';
 import 'fake_journey_platform.dart';
+import 'fake_mail_api.dart';
 import 'fake_notice_api.dart';
 import 'fake_share_api.dart';
 import 'fake_ticket_files.dart';
@@ -39,6 +43,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeShareApi? share,
   FakeTicketFiles? files,
   FakeJourneyPlatform? journeys,
+  FakeMailApi? mail,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -60,6 +65,18 @@ Future<AppDatabase> pumpLoopdApp(
         ticketFilesProvider.overrideWithValue(files ?? FakeTicketFiles()),
         journeyPlatformProvider.overrideWithValue(journeys ?? FakeJourneyPlatform()),
         if (lockClock != null) appLockClockProvider.overrideWithValue(lockClock),
+        // Bank emails from Gmail, as on Android's personal build (ADR 0019).
+        if (mail != null) ...[
+          bankEmailsAvailableProvider.overrideWithValue(true),
+          bankMailboxesProvider.overrideWith(
+            (ref) => BankMailboxes(
+              mail,
+              BankMailboxStore(database),
+              ref.watch(captureInboxEngineProvider),
+              ref.watch(ledgerEngineProvider),
+            ),
+          ),
+        ],
         if (notices != null)
           paymentNoticesProvider.overrideWith(
             (ref) => PaymentNotifier(

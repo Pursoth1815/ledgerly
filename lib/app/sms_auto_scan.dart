@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../core/capture_inbox/bank_emails.dart';
+import '../core/capture_inbox/bank_mailboxes.dart';
 import '../core/capture_inbox/capture_inbox_engine.dart';
 import '../core/capture_inbox/payment_notifier.dart';
 import '../core/capture_inbox/sms_scanner.dart';
@@ -18,6 +20,10 @@ final _log = Logger('app.sms');
 /// the receiver cannot be relied on; this makes sure nothing is missed. It
 /// does nothing until SMS capture is turned on, and never in the store
 /// build.
+///
+/// Then it fetches new bank emails from each connected Gmail mailbox
+/// (Phase 6, ADR 0019), after the SMS so a payment told by both waits once,
+/// as the SMS's card.
 ///
 /// It also matches the waiting payments again whenever an account or card is
 /// added, changed or removed (owner, 29 Nov 2026), so a payment read before
@@ -60,6 +66,16 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
       }
     }
     if (mounted) await _rematch();
+    if (mounted) await _checkMail();
+  }
+
+  Future<void> _checkMail() async {
+    if (!ref.read(bankEmailsAvailableProvider)) return;
+    try {
+      await ref.read(mailboxViewsProvider.notifier).check(onOpen: true);
+    } on Exception catch (error) {
+      _log.warning('mail_check_failed ${error.runtimeType}');
+    }
   }
 
   Future<void> _rematch() async {

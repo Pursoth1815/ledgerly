@@ -163,6 +163,34 @@ enum NoticeSetup {
   lockScreen,
 }
 
+/// Why a mailbox could not be reached (Phase 6, ADR 0019, screens E9 and
+/// E10).
+enum MailProblem {
+  /// Reached: nothing went wrong.
+  none,
+
+  /// Gmail refused the app password: mistyped, or removed in the Google
+  /// Account since.
+  wrongPassword,
+
+  /// Gmail wants an app password the account can't make: no 2-Step
+  /// Verification, Advanced Protection, or a work account's rules.
+  notAllowed,
+
+  /// No internet, or Gmail didn't answer in time.
+  offline,
+
+  /// No app password is kept on this phone for the address, as after a
+  /// restore.
+  noPassword,
+
+  /// Anything else, such as an answer Loopd can't read.
+  failed,
+
+  /// This build never reads mail: the store build and iOS have no internet.
+  unavailable,
+}
+
 /// The result of one job run. [detail] holds safe fields only, such as
 /// `step=412/900`, never personal data.
 class JobResult {
@@ -1077,6 +1105,175 @@ class BookByNotice {
   }
 }
 
+/// The answer to connecting a mailbox.
+class MailConnectResult {
+  MailConnectResult({required this.problem, this.uidValidity, this.uidNext});
+
+  MailProblem problem;
+
+  /// All Mail's UIDVALIDITY and UIDNEXT when it was connected: only emails
+  /// from UIDNEXT on are read (owner, 8 Dec 2026).
+  int? uidValidity;
+
+  int? uidNext;
+
+  List<Object?> _toList() {
+    return <Object?>[problem, uidValidity, uidNext];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MailConnectResult decode(Object result) {
+    result as List<Object?>;
+    return MailConnectResult(
+      problem: result[0]! as MailProblem,
+      uidValidity: result[1] as int?,
+      uidNext: result[2] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MailConnectResult || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(problem, other.problem) &&
+        _deepEquals(uidValidity, other.uidValidity) &&
+        _deepEquals(uidNext, other.uidNext);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MailConnectResult(problem: $problem, uidValidity: $uidValidity, uidNext: $uidNext)';
+  }
+}
+
+/// One bank alert email, as plain text.
+class MailMessage {
+  MailMessage({required this.uid, required this.sender, required this.text, required this.receivedAt});
+
+  int uid;
+
+  /// The From header's name, such as "YES BANK Alerts", or its address.
+  String sender;
+
+  /// The email's text part, or its HTML part turned into text.
+  String text;
+
+  /// When Gmail received it, in milliseconds since 1970 (UTC).
+  int receivedAt;
+
+  List<Object?> _toList() {
+    return <Object?>[uid, sender, text, receivedAt];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MailMessage decode(Object result) {
+    result as List<Object?>;
+    return MailMessage(
+      uid: result[0]! as int,
+      sender: result[1]! as String,
+      text: result[2]! as String,
+      receivedAt: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MailMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(uid, other.uid) &&
+        _deepEquals(sender, other.sender) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(receivedAt, other.receivedAt);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MailMessage(uid: $uid, sender: $sender, text: $text, receivedAt: $receivedAt)';
+  }
+}
+
+/// What one check of a mailbox found.
+class MailFetchResult {
+  MailFetchResult({required this.problem, required this.uidValidity, required this.lastUid, required this.messages});
+
+  MailProblem problem;
+
+  /// Where the next check starts. When All Mail's UIDVALIDITY changed, it is
+  /// the newest email now, and nothing older is read.
+  int uidValidity;
+
+  int lastUid;
+
+  /// New emails from the banks' alert addresses, oldest first.
+  List<MailMessage> messages;
+
+  List<Object?> _toList() {
+    return <Object?>[problem, uidValidity, lastUid, messages];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MailFetchResult decode(Object result) {
+    result as List<Object?>;
+    return MailFetchResult(
+      problem: result[0]! as MailProblem,
+      uidValidity: result[1]! as int,
+      lastUid: result[2]! as int,
+      messages: (result[3]! as List<Object?>).cast<MailMessage>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MailFetchResult || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(problem, other.problem) &&
+        _deepEquals(uidValidity, other.uidValidity) &&
+        _deepEquals(lastUid, other.lastUid) &&
+        _deepEquals(messages, other.messages);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MailFetchResult(problem: $problem, uidValidity: $uidValidity, lastUid: $lastUid, messages: $messages)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -1099,47 +1296,59 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NoticeSetup) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is JobResult) {
+    } else if (value is MailProblem) {
       buffer.putUint8(134);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupFolderInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is JobResult) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is BackupRequest) {
+    } else if (value is BackupFolderInfo) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is BackupWritten) {
+    } else if (value is BackupRequest) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is FoundBackupInfo) {
+    } else if (value is BackupWritten) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is OpenedBackupInfo) {
+    } else if (value is FoundBackupInfo) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is InboxSms) {
+    } else if (value is OpenedBackupInfo) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is PaymentNotice) {
+    } else if (value is InboxSms) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ShownNotice) {
+    } else if (value is PaymentNotice) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is StoredFileInfo) {
+    } else if (value is ShownNotice) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is SharedFileInfo) {
+    } else if (value is StoredFileInfo) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyCell) {
+    } else if (value is SharedFileInfo) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyNotice) {
+    } else if (value is JourneyCell) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is BookByNotice) {
+    } else if (value is JourneyNotice) {
       buffer.putUint8(147);
+      writeValue(buffer, value.encode());
+    } else if (value is BookByNotice) {
+      buffer.putUint8(148);
+      writeValue(buffer, value.encode());
+    } else if (value is MailConnectResult) {
+      buffer.putUint8(149);
+      writeValue(buffer, value.encode());
+    } else if (value is MailMessage) {
+      buffer.putUint8(150);
+      writeValue(buffer, value.encode());
+    } else if (value is MailFetchResult) {
+      buffer.putUint8(151);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1165,33 +1374,42 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : NoticeSetup.values[value];
       case 134:
-        return JobResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : MailProblem.values[value];
       case 135:
-        return BackupFolderInfo.decode(readValue(buffer)!);
+        return JobResult.decode(readValue(buffer)!);
       case 136:
-        return BackupRequest.decode(readValue(buffer)!);
+        return BackupFolderInfo.decode(readValue(buffer)!);
       case 137:
-        return BackupWritten.decode(readValue(buffer)!);
+        return BackupRequest.decode(readValue(buffer)!);
       case 138:
-        return FoundBackupInfo.decode(readValue(buffer)!);
+        return BackupWritten.decode(readValue(buffer)!);
       case 139:
-        return OpenedBackupInfo.decode(readValue(buffer)!);
+        return FoundBackupInfo.decode(readValue(buffer)!);
       case 140:
-        return InboxSms.decode(readValue(buffer)!);
+        return OpenedBackupInfo.decode(readValue(buffer)!);
       case 141:
-        return PaymentNotice.decode(readValue(buffer)!);
+        return InboxSms.decode(readValue(buffer)!);
       case 142:
-        return ShownNotice.decode(readValue(buffer)!);
+        return PaymentNotice.decode(readValue(buffer)!);
       case 143:
-        return StoredFileInfo.decode(readValue(buffer)!);
+        return ShownNotice.decode(readValue(buffer)!);
       case 144:
-        return SharedFileInfo.decode(readValue(buffer)!);
+        return StoredFileInfo.decode(readValue(buffer)!);
       case 145:
-        return JourneyCell.decode(readValue(buffer)!);
+        return SharedFileInfo.decode(readValue(buffer)!);
       case 146:
-        return JourneyNotice.decode(readValue(buffer)!);
+        return JourneyCell.decode(readValue(buffer)!);
       case 147:
+        return JourneyNotice.decode(readValue(buffer)!);
+      case 148:
         return BookByNotice.decode(readValue(buffer)!);
+      case 149:
+        return MailConnectResult.decode(readValue(buffer)!);
+      case 150:
+        return MailMessage.decode(readValue(buffer)!);
+      case 151:
+        return MailFetchResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2286,5 +2504,104 @@ class JourneyApi {
       isNullValid: true,
     );
     return pigeonVar_replyValue as String?;
+  }
+}
+
+/// Fetching bank alert emails from Gmail over IMAP, read-only (Phase 6, ADR
+/// 0019). The personal build only; the store build answers `unavailable`.
+/// The app password never comes back to Dart: Kotlin keeps it encrypted
+/// with a Keystore key.
+class MailApi {
+  /// Constructor for [MailApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  MailApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Signs in to [address] with [appPassword] once to check it. When Gmail
+  /// accepts it, the password is kept and All Mail's position is returned.
+  Future<MailConnectResult> connect(String address, String appPassword) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.connect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[address, appPassword]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as MailConnectResult;
+  }
+
+  /// Reads the bank alert emails that came to [address] after [lastUid].
+  Future<MailFetchResult> fetch(String address, int uidValidity, int lastUid) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.fetch$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[address, uidValidity, lastUid]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as MailFetchResult;
+  }
+
+  /// Whether an app password is kept for [address].
+  Future<bool> hasPassword(String address) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.hasPassword$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[address]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Forgets the app password kept for [address].
+  Future<void> forget(String address) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.forget$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[address]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens App passwords in the Google Account, in the browser.
+  Future<void> openAppPasswords() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.openAppPasswords$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }

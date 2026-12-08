@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capture_inbox/bank_emails.dart';
+import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/theme_setting.dart';
@@ -34,6 +36,11 @@ class MorePage extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final personal = ref.watch(appConfigProvider).distribution == Distribution.personal;
     void soon(String what, String when) => showLoopdToast(context, '$what is built $when');
+    final mailboxes = ref.watch(bankEmailsAvailableProvider)
+        ? ref.watch(mailboxViewsProvider).value ?? const <MailboxView>[]
+        : const <MailboxView>[];
+    final on = mailboxes.any((view) => view.connected);
+    final trouble = mailboxes.any((view) => view.needsPassword);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -127,6 +134,18 @@ class MorePage extends ConsumerWidget {
                       }
                       if (context.mounted) await openSmsSetup(context);
                     },
+                  ),
+                // Gmail over IMAP, personal build on Android only (ADR 0019).
+                if (ref.watch(bankEmailsAvailableProvider))
+                  _LinkRow(
+                    label: 'Bank emails',
+                    value: on ? 'On' : null,
+                    hint: trouble
+                        ? 'A mailbox needs your attention'
+                        : 'Checks Gmail for bank alerts when you open Loopd',
+                    dot: c.money,
+                    tint: c.moneyTint,
+                    onTap: () => openBankEmails(context),
                   ),
               ],
             ),

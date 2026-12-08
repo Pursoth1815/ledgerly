@@ -18,6 +18,7 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import 'providers/review_providers.dart';
 import 'review_look.dart';
+import 'setup_parts.dart';
 
 /// Where to go once setup is done: the Review Inbox, filtered to one bank
 /// or showing all.
@@ -214,23 +215,23 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
   }
 
   List<Widget> _allowStep(LoopdColors c) => [
-    _Bordered(
+    SetupBordered(
       children: [
-        _Point(
+        SetupPoint(
           icon: Icons.lock_outline_rounded,
           colour: c.vault,
           tint: c.vaultTint,
           title: 'Read on this phone only',
           line: 'Loopd has no internet. Messages never leave the phone.',
         ),
-        _Point(
+        SetupPoint(
           icon: Icons.check_rounded,
           colour: c.money,
           tint: c.moneyTint,
           title: 'Nothing is saved on its own',
           line: 'Every payment waits as a card until you press Looks Good.',
         ),
-        _Point(
+        SetupPoint(
           icon: Icons.sms_outlined,
           colour: c.textSecondary,
           tint: c.surfaceRaised,
@@ -248,7 +249,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
       ('1', 'Tap Open app info', 'It opens Loopd’s page in your phone’s Settings.'),
       ('2', 'Tap ⋮ at the top right, then Allow restricted settings', 'Confirm with your PIN or fingerprint.'),
       ('3', 'Come back and tap Try again', 'Then allow SMS when Android asks.'),
-    ]) ...[_NumberedStep(number: n, title: title, line: line), const SizedBox(height: 10)],
+    ]) ...[SetupStep(number: n, title: title, line: line), const SizedBox(height: 10)],
     Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: LoopdSpace.md),
       decoration: BoxDecoration(color: c.vaultTint, borderRadius: BorderRadius.circular(16)),
@@ -304,7 +305,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
       Semantics(
         container: true,
         label: 'Which messages to bring in',
-        child: _Bordered(
+        child: SetupBordered(
           children: [
             for (final (range, title, line) in choices)
               _RangeRow(
@@ -347,7 +348,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
         // and the buttons always show (owner, 29 Nov 2026).
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42),
-          child: _Bordered(
+          child: SetupBordered(
             scrolls: true,
             children: [
               for (final group in groups)
@@ -413,129 +414,6 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
         if (accounts[item.accountId] case final a?) '${a.nickname}${a.last4 == null ? '' : ' ••${a.last4}'}',
     };
     return names.isEmpty ? 'Not saved in Loopd yet' : names.join(' · ');
-  }
-}
-
-/// Rows in one rounded box with hairlines between them.
-class _Bordered extends StatelessWidget {
-  const _Bordered({required this.children, this.scrolls = false});
-
-  final List<Widget> children;
-  final bool scrolls;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final rows = [
-      for (var i = 0; i < children.length; i++) ...[
-        if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
-        children[i],
-      ],
-    ];
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
-        border: Border.all(color: c.line),
-      ),
-      child: scrolls
-          ? ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: rows)
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
-    );
-  }
-}
-
-class _Point extends StatelessWidget {
-  const _Point({required this.icon, required this.colour, required this.tint, required this.title, required this.line});
-
-  final IconData icon;
-  final Color colour;
-  final Color tint;
-  final String title;
-  final String line;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(11)),
-              child: Icon(icon, size: 19, color: colour),
-            ),
-            const SizedBox(width: LoopdSpace.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: LoopdType.label.copyWith(color: c.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text(
-                    line,
-                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, height: 1.4),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NumberedStep extends StatelessWidget {
-  const _NumberedStep({required this.number, required this.title, required this.line});
-
-  final String number;
-  final String title;
-  final String line;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(18)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.vault, shape: BoxShape.circle),
-            child: Text(
-              number,
-              style: LoopdType.small.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(width: LoopdSpace.md),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: LoopdType.label.copyWith(color: c.textPrimary, height: 1.35)),
-                  const SizedBox(height: 3),
-                  Text(
-                    line,
-                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, height: 1.4),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

@@ -656,3 +656,101 @@ abstract class JourneyApi {
   /// booked it. Null when none did, and once it is read.
   String? takeOpened();
 }
+
+/// Why a mailbox could not be reached (Phase 6, ADR 0019, screens E9 and
+/// E10).
+enum MailProblem {
+  /// Reached: nothing went wrong.
+  none,
+
+  /// Gmail refused the app password: mistyped, or removed in the Google
+  /// Account since.
+  wrongPassword,
+
+  /// Gmail wants an app password the account can't make: no 2-Step
+  /// Verification, Advanced Protection, or a work account's rules.
+  notAllowed,
+
+  /// No internet, or Gmail didn't answer in time.
+  offline,
+
+  /// No app password is kept on this phone for the address, as after a
+  /// restore.
+  noPassword,
+
+  /// Anything else, such as an answer Loopd can't read.
+  failed,
+
+  /// This build never reads mail: the store build and iOS have no internet.
+  unavailable,
+}
+
+/// The answer to connecting a mailbox.
+class MailConnectResult {
+  MailConnectResult({required this.problem, this.uidValidity, this.uidNext});
+
+  MailProblem problem;
+
+  /// All Mail's UIDVALIDITY and UIDNEXT when it was connected: only emails
+  /// from UIDNEXT on are read (owner, 8 Dec 2026).
+  int? uidValidity;
+  int? uidNext;
+}
+
+/// One bank alert email, as plain text.
+class MailMessage {
+  MailMessage({required this.uid, required this.sender, required this.text, required this.receivedAt});
+
+  int uid;
+
+  /// The From header's name, such as "YES BANK Alerts", or its address.
+  String sender;
+
+  /// The email's text part, or its HTML part turned into text.
+  String text;
+
+  /// When Gmail received it, in milliseconds since 1970 (UTC).
+  int receivedAt;
+}
+
+/// What one check of a mailbox found.
+class MailFetchResult {
+  MailFetchResult({required this.problem, required this.uidValidity, required this.lastUid, required this.messages});
+
+  MailProblem problem;
+
+  /// Where the next check starts. When All Mail's UIDVALIDITY changed, it is
+  /// the newest email now, and nothing older is read.
+  int uidValidity;
+  int lastUid;
+
+  /// New emails from the banks' alert addresses, oldest first.
+  List<MailMessage> messages;
+}
+
+/// Fetching bank alert emails from Gmail over IMAP, read-only (Phase 6, ADR
+/// 0019). The personal build only; the store build answers `unavailable`.
+/// The app password never comes back to Dart: Kotlin keeps it encrypted
+/// with a Keystore key.
+@HostApi()
+abstract class MailApi {
+  /// Signs in to [address] with [appPassword] once to check it. When Gmail
+  /// accepts it, the password is kept and All Mail's position is returned.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  MailConnectResult connect(String address, String appPassword);
+
+  /// Reads the bank alert emails that came to [address] after [lastUid].
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  MailFetchResult fetch(String address, int uidValidity, int lastUid);
+
+  /// Whether an app password is kept for [address].
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  bool hasPassword(String address);
+
+  /// Forgets the app password kept for [address].
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  void forget(String address);
+
+  /// Opens App passwords in the Google Account, in the browser.
+  void openAppPasswords();
+}

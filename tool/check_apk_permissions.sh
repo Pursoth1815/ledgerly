@@ -3,8 +3,9 @@
 #
 #   tool/check_apk_permissions.sh <apk> <permission>...
 #
-# CI runs it on both release builds: no build may request the internet, and
-# the store build may never request SMS.
+# CI runs it on the store release build: it may never request the internet
+# or SMS. The personal build asks for the internet only to fetch bank emails
+# from Gmail (ADR 0019).
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then

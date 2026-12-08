@@ -20,4 +20,14 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
   );
 
   Future<void> remove(String key) => (delete(appSettings)..where((row) => row.key.equals(key))).go();
+
+  /// Every setting whose key starts with [prefix], by key. There are only a
+  /// few settings, so they are filtered here.
+  Future<Map<String, String>> readAll(String prefix) async {
+    final rows = await select(appSettings).get();
+    return {
+      for (final row in rows)
+        if (row.key.startsWith(prefix)) row.key: row.value,
+    };
+  }
 }

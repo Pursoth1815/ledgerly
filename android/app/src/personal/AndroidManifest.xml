@@ -4,6 +4,10 @@
          needs "Allow restricted settings" once before Android grants these. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
+    <!-- Bank alert emails, fetched from the owner's Gmail over IMAP, read-only,
+         when Loopd opens (Phase 6, ADR 0019). Only to imap.gmail.com. The
+         store build never has the internet (ADR 0017). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application>
         <!-- The fast path: a new SMS starts a scan. Each time Loopd runs it
              also reads the inbox, because HiOS can freeze Loopd so this never

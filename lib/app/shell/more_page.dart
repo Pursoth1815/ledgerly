@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capture_inbox/bank_emails.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/theme_setting.dart';
@@ -128,6 +129,8 @@ class MorePage extends ConsumerWidget {
                       if (context.mounted) await openSmsSetup(context);
                     },
                   ),
+                // Bank emails (Phase 6, ADR 0018): Android's personal build only.
+                if (personal && ref.watch(bankEmailsAvailableProvider)) _bankEmailsRow(context, ref, c),
               ],
             ),
             _Group(
@@ -317,6 +320,45 @@ class _Group extends StatelessWidget {
 }
 
 /// The coloured dot and the label, shared by both kinds of row.
+/// The Bank emails switch (mockup `More.dc.html`). Its name opens E4, E5
+/// when the reader is paused, or E1 before it was set up.
+Widget _bankEmailsRow(BuildContext context, WidgetRef ref, LoopdColors c) {
+  final on = ref.watch(bankEmailsOnProvider).value ?? false;
+  final paused = on && ref.watch(bankEmailStatusProvider) == MailReadStatus.paused;
+  return _SwitchRow(
+    label: 'Bank emails',
+    hint: paused ? 'Paused · new bank emails wait in Gmail' : 'Reads bank alerts from Gmail’s notifications',
+    dot: c.money,
+    tint: c.moneyTint,
+    value: on,
+    activeColor: c.money,
+    onLabelTap: () => openBankEmailSetup(
+      context,
+      start: !on
+          ? BankEmailStep.allow
+          : paused
+          ? BankEmailStep.paused
+          : BankEmailStep.on,
+    ),
+    onChanged: (turnOn) async {
+      final emails = ref.read(bankEmailsOnProvider.notifier);
+      if (!turnOn) {
+        await emails.turnOff();
+        if (context.mounted) showLoopdToast(context, 'Bank emails are off');
+        return;
+      }
+      if (await emails.turnOnAgain()) {
+        if (!context.mounted) return;
+        showLoopdToast(context, 'Bank emails are on');
+        final status = ref.read(bankEmailStatusProvider.notifier);
+        status.set((await ref.read(bankEmailReaderProvider).read()).status);
+        return;
+      }
+      if (context.mounted) await openBankEmailSetup(context);
+    },
+  );
+}
+
 class _RowStart extends StatelessWidget {
   const _RowStart({required this.label, required this.dot, required this.tint, this.hint});
 
@@ -418,6 +460,7 @@ class _SwitchRow extends StatelessWidget {
     required this.activeColor,
     required this.onChanged,
     this.hint,
+    this.onLabelTap,
   });
 
   final String label;
@@ -427,6 +470,9 @@ class _SwitchRow extends StatelessWidget {
   final bool value;
   final Color activeColor;
 
+  /// Opens the switch's own settings, when it has some.
+  final VoidCallback? onLabelTap;
+
   /// Null until the feature behind the switch is built: the switch is faded.
   final ValueChanged<bool>? onChanged;
 
@@ -435,7 +481,19 @@ class _SwitchRow extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 58),
     child: Row(
       children: [
-        _RowStart(label: label, hint: hint, dot: dot, tint: tint),
+        if (onLabelTap case final open?)
+          Expanded(
+            child: LoopdPressable(
+              onTap: open,
+              label: '$label settings',
+              pressedScale: 0.99,
+              child: Row(
+                children: [_RowStart(label: label, hint: hint, dot: dot, tint: tint)],
+              ),
+            ),
+          )
+        else
+          _RowStart(label: label, hint: hint, dot: dot, tint: tint),
         Opacity(
           opacity: onChanged == null ? 0.4 : 1,
           child: LoopdSwitch(label: label, value: value, activeColor: activeColor, onChanged: onChanged),

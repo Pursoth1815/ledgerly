@@ -10,7 +10,12 @@ import 'capture_types.dart';
 String lookQuestion(InboxItem item, LookReason reason) => switch (reason) {
   LookReason.maybeTransfer => 'A payment, or a self transfer?',
   LookReason.toPerson => 'Sent to a person · loan or expense?',
-  LookReason.unknownMethod => 'UPI or card? The ${item.isPasted ? 'message' : 'SMS'} doesn’t say',
+  LookReason.unknownMethod =>
+    'UPI or card? The ${item.isPasted
+        ? 'message'
+        : item.isEmail
+        ? 'email'
+        : 'SMS'} doesn’t say',
   // It may be saved: the message does not say enough to match it.
   LookReason.unknownAccount
       when item.maybeSaved || (item.isPasted && (item.senderCode == null || item.last4?.length != 4)) =>

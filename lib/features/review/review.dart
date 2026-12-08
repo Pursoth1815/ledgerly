@@ -8,6 +8,8 @@
 /// (architecture rule 3).
 library;
 
+export 'presentation/bank_email_setup_sheet.dart'
+    show BankEmailSetupResult, BankEmailSetupSheet, BankEmailStep, showBankEmailSetupSheet;
 export 'presentation/lending_card.dart' show LendingCard, OpenLending;
 export 'presentation/lent_or_expense_sheet.dart' show PersonPayment, showLentOrExpenseSheet;
 export 'presentation/lock_screen_sheet.dart' show LockScreenSheet, showLockScreenSheet;

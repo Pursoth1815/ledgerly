@@ -253,9 +253,20 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 | Part | What | State |
 | --- | --- | --- |
-| 1 · `feat/alert-email` | The optional alert email on each bank account and card (schema 20), the E6 picker, the row on Add and Details, in the personal build only | Approved by the owner on 8 Dec 2026; pull request open |
-| 2 | The reader: notification access setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens and letting go when it leaves | Not started |
+| 1 · `feat/alert-email` | The optional alert email on each bank account and card (schema 20), the E6 picker, the row on Add and Details, in the personal build only | Done (#93) |
+| 2 · `feat/bank-email-reader` | The reader: notification access setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens and letting go when it leaves | Approved by the owner on 8 Dec 2026 so the next part can start. **The owner's phone test of the bank email steps is still pending**; a bug found later is fixed on a new `fix/` branch |
 | 3 | Templates for each bank's alert email, and one card when the SMS and the email describe the same payment | Needs the owner's bank emails |
 | 4 | Paste or share an email's text, as the fallback | Not started |
 | 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29 | Screens approved on 8 Dec 2026; not started |
+
+**Part 2, as built (8 Dec 2026):**
+
+- Android: `BankMailReader`, a notification listener in the personal build only. It reads nothing by itself: while Loopd is on screen a mail notification only tells Loopd to read the tray. When Loopd leaves the screen it lets go of the reader (`requestUnbind`), and when Android connects it with no Loopd screen open (after a restart) it lets go at once, so HiOS can close Loopd and SMS still arrive (ADR 0007). The store build has a stand-in that reads nothing, and no reader in its manifest.
+- Only a mail app's notification, not Gmail's summary copy, sent to a saved alert email (Gmail's sub-text), with an amount in it, reaches Dart. Others are dropped at once; no email text is logged.
+- When Loopd opens or comes back, and when a mail notification arrives while it is open, Loopd connects the reader if needed (waiting up to 12 s), reads the tray and adds each email to the Review Inbox by the same rules as a pasted message. Its bank is the bank of the accounts and cards that use that address, and the address picks the account when the digits fit two at one bank. Read twice, it is kept once. Emails are never announced as payment notifications.
+- Schema 21: a waiting payment's source can be `email`. An email's card says "Detected from email", and its original message says "email".
+- More › Bank emails, a switch under SMS detection. Its name opens E1 before setup, E4 when on, or E5 when the reader did not connect.
+- Until part 3, an email is read only by the general rules, so a bank's email may come as an unclear card, and a payment of ₹500 or more can come twice, once by SMS and once by email.
+
+**Not Yet Verified (part 2):** on the phone: that a payment SMS still arrives live while bank emails are on (ADR 0007); that the reader lets go when Loopd leaves the screen and connects again within 12 s when it opens; E2 on this phone (Android may skip it if restricted settings were allowed for SMS); Open Gmail; E5's fix. iOS: not possible, never built.
 

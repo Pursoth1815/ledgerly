@@ -632,7 +632,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             if (_reviewItem!.body != null) ...[
               const SizedBox(height: 22),
               FormSectionTitle(
-                'Original message · ${_reviewItem!.isPasted ? 'pasted' : _reviewItem!.senderCode ?? 'SMS'}',
+                'Original message · ${_reviewItem!.isPasted
+                    ? 'pasted'
+                    : _reviewItem!.isEmail
+                    ? 'email'
+                    : _reviewItem!.senderCode ?? 'SMS'}',
               ),
               const SizedBox(height: 10),
               _OriginalMessage(_reviewItem!.body!),

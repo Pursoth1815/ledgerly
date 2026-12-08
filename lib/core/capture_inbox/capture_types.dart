@@ -80,6 +80,7 @@ class InboxItem {
     this.isDismissed = false,
     this.isLent = false,
     this.isPasted = false,
+    this.isEmail = false,
   });
 
   final String id;
@@ -142,6 +143,9 @@ class InboxItem {
   /// The owner pasted or shared it; it did not come from the SMS inbox.
   final bool isPasted;
 
+  /// A bank email, read from the mail app's notification (Phase 6).
+  final bool isEmail;
+
   InboxItem asMaybeTransfer() => InboxItem(
     id: id,
     kind: kind,
@@ -166,6 +170,7 @@ class InboxItem {
     isDismissed: isDismissed,
     isLent: isLent,
     isPasted: isPasted,
+    isEmail: isEmail,
   );
 
   /// Why it needs a look, most important first; empty when it is ready.
@@ -322,6 +327,24 @@ class IncomingSms {
   final String address;
   final String body;
   final DateTime receivedAt;
+}
+
+/// A bank email read from the mail app's notification (Phase 6, ADR 0018):
+/// sent to [address], a saved alert email.
+class IncomingEmail {
+  const IncomingEmail({required this.address, required this.text, required this.postedAt, this.sender});
+
+  /// The alert email it was sent to, in lower case.
+  final String address;
+
+  /// The email, as the notification holds it.
+  final String text;
+
+  /// When the mail app showed it.
+  final DateTime postedAt;
+
+  /// The sender's name, such as "YES BANK Alerts".
+  final String? sender;
 }
 
 /// What a pasted message holds. Reading it saves nothing.

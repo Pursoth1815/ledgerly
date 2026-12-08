@@ -99,6 +99,67 @@ class CaptureInboxEngine {
     };
   }
 
+  // --- Bank emails ---------------------------------------------------------
+
+  /// The longest email text read. A bank's alert email was 760 to 890
+  /// characters in the spike (ADR 0018).
+  static const emailMax = 4000;
+
+  /// Adds bank emails to the Review Inbox (Phase 6, ADR 0018). Each one is
+  /// read by the same rules as a pasted message, as an email has no SMS
+  /// sender. Only one sent to a saved alert email is read. Its bank is the
+  /// bank of the accounts and cards that use that address, and among them the
+  /// address picks the account when the digits fit more than one. Read twice,
+  /// it is kept once.
+  Future<IngestReport> ingestEmails(Iterable<IncomingEmail> emails) async {
+    var report = const IngestReport();
+    final accounts = await _accounts();
+    for (final email in emails) {
+      report += await _ingestEmail(email, accounts);
+    }
+    if (report.added > 0 || report.matched > 0) {
+      _log.info('emails read=${report.read} added=${report.added} matched=${report.matched}');
+    }
+    return report;
+  }
+
+  Future<IngestReport> _ingestEmail(IncomingEmail email, List<LedgerAccount> accounts) async {
+    const skipped = IngestReport(read: 1, skipped: 1);
+    final body = email.text.trim();
+    if (body.isEmpty || body.length > emailMax) return skipped;
+    final users = [
+      for (final account in accounts)
+        if (account.alertEmail == email.address) account,
+    ];
+    if (users.isEmpty) return skipped;
+    final parsed = parsePasted(body: body, now: email.postedAt);
+    if (parsed == null) return skipped;
+    final banks = {for (final account in users) ?account.bankCode};
+    final sender =
+        _cardBankCode(parsed) ??
+        (banks.length == 1 ? banks.single : null) ??
+        bankNamedIn([?email.sender, body].join('\n'))?.code;
+    final identity = smsIdentity(sender ?? '', body);
+    if (await _dao.hasIdentity({identity, _pastedIdentity(body)})) return skipped;
+    if (sender != null && await _dao.isIgnored(smsPatternIdentity(sender, body))) return skipped;
+    final chosen = _match(sender, parsed.digits, parsed.method, users, isPasted: false);
+    final found = await _detailsOf(
+      parsed,
+      sender: sender,
+      identity: identity,
+      body: body,
+      receivedAt: email.postedAt,
+      accounts: chosen == null ? accounts : [chosen],
+      isEmail: true,
+    );
+    if (await _hasReference(found)) return skipped;
+    return switch ((await _keep(found)).outcome) {
+      PasteOutcome.added => const IngestReport(read: 1, added: 1),
+      PasteOutcome.matched => const IngestReport(read: 1, matched: 1),
+      PasteOutcome.already || PasteOutcome.none => skipped,
+    };
+  }
+
   static String? _cardBankCode(ParsedSms parsed) {
     final bank = parsed.cardBank;
     return bank == null ? null : bankCalled(bank)?.code;
@@ -194,6 +255,7 @@ class CaptureInboxEngine {
     required DateTime receivedAt,
     required List<LedgerAccount> accounts,
     bool isPasted = false,
+    bool isEmail = false,
   }) async {
     final account = _match(sender, parsed.digits, parsed.method, accounts, isPasted: isPasted);
     final merchantKey = _merchantKey(parsed.payee);
@@ -207,6 +269,7 @@ class CaptureInboxEngine {
       method: _methodOf(parsed, account),
       categoryId: merchantKey == null ? null : await _dao.rememberedCategory(merchantKey),
       isPasted: isPasted,
+      isEmail: isEmail,
     );
   }
 
@@ -257,7 +320,11 @@ class CaptureInboxEngine {
         CaptureDraftsCompanion.insert(
           id: id,
           identity: found.identity,
-          source: found.isPasted ? 'paste' : 'sms',
+          source: found.isPasted
+              ? 'paste'
+              : found.isEmail
+              ? 'email'
+              : 'sms',
           senderCode: Value(found.sender),
           // Evidence needs only the details, not the text.
           body: Value(status == 'pending' ? found.body : null),
@@ -925,6 +992,7 @@ class CaptureInboxEngine {
     isDismissed: row.status == 'dismissed',
     isLent: row.lentAt != null,
     isPasted: row.source == 'paste',
+    isEmail: row.source == 'email',
   );
 }
 
@@ -940,6 +1008,7 @@ class _Found {
     required this.method,
     required this.categoryId,
     required this.isPasted,
+    this.isEmail = false,
   });
 
   final ParsedSms parsed;
@@ -953,6 +1022,7 @@ class _Found {
   final PaymentMethod? method;
   final String? categoryId;
   final bool isPasted;
+  final bool isEmail;
 
   String? get channel => parsed.method == SmsMethod.card ? parsed.channel : null;
 

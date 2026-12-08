@@ -14,7 +14,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | --- | --- |
 | 1 · Start and lock | Logo, 10o, 10m, 10n-b, 10n (not chosen) |
 | 2 · Today and capture | 1, S11, 12 |
-| 3 · SMS setup | S1, S2, S3, S4b, S4a (not chosen) |
+| 3 · SMS and bank email setup | S1, S2, S3, S4b, S4a (not chosen); second row E1 to E5 |
 | 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
 | 6 · Payment notifications | N1 to N6 |
@@ -22,7 +22,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 7b · Lending | L1, 5, L2 to L7; second row L4c, L3b, L8, L8b, L2b |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
-| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14 |
+| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6 |
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
 | 11b · Travel: check, show, alarms and reminders | T5 to T8 |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
@@ -42,10 +42,10 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 3b | Add expense, Credit Card | 4 | Same form with Credit Card chosen |
 | 3c | Add expense, Cash | 4 | Same form with Cash chosen (no Cash in hand since round 10) |
 | 4b | Add bank account (sheet, searching "hd") | 4 | Type to search banks, pick one, nickname, last 3 or 4 digits, default; live preview |
-| 4c | Add credit card (sheet, bank chosen) | 4 | Same sheet for a card, with Bill due date |
+| 4c | Add credit card (sheet, bank chosen) | 4 | Same sheet for a card, with Bill due date and Alert email (round 28) |
 | A1 | Accounts and cards (wallet) | 4 | Tap a card; back returns it to the stack |
 | A2 to A4 | A credit card, bank account or Cash opened | 4 | Spending, bill due, View expenses, Details |
-| A5, A6 | Account and card details | 4 | Nickname, bank, last digits (3 or 4 for an account, 4 for a card), due date, default, Remove; type taken digits (8124 or 124 for an account, 7781 for a card) to see the error |
+| A5, A6 | Account and card details | 4 | Nickname, bank, last digits (3 or 4 for an account, 4 for a card), Alert email (round 28), due date, default, Remove; type taken digits (8124 or 124 for an account, 7781 for a card) to see the error |
 | A7 | Bill due date (sheet) | 4 | Pick a day from 1 to 31 |
 | A8 | Card bill reminder (notification, Phase 5) | 4 | |
 | A9 | Edit expense | 4 | Add refund and Delete expense |
@@ -102,6 +102,12 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S3 | SMS setup: bring in recent payments | 5 | Pick a range; Bring them in reads with a progress bar |
 | S4a | SMS setup: payments found, tiles (not chosen) | 5 | Open (the Review Inbox) |
 | S4b | SMS setup: payments found, by bank (chosen) | 5 | Tap a bank, or Open |
+| E1 | Bank emails: allow (sheet from More › Bank emails) | 5, Phase 6 | Allow notification access |
+| E2 | Bank emails: restricted settings | 5, Phase 6 | Try again or Open app info |
+| E3 | Bank emails: Gmail notifications | 5, Phase 6 | Open Gmail, or Done |
+| E4 | Bank emails are on | 5, Phase 6 | Gmail steps, or Done; the last row opens Accounts and cards |
+| E5 | Bank emails are paused | 5, Phase 6 | Paste an email, or Open settings |
+| E6 | Alert email (sheet from an account or card) | 4, Phase 6 | Pick a saved address or None, or type another; a wrong address is refused; Tweaks has bank or card |
 | S6 | Review Inbox, by shop | 5 | Pick category for all, then one category saves them all, with Undo |
 | S5 | Review Inbox after an import, by bank | 5 | Bank filter chips, Looks Good tick, Review, Dismiss, Show all, Undo at the top |
 | S7 | Review Inbox, Self transfer above the banks | 5 | Review, delete or Dismiss; Undo |
@@ -299,6 +305,17 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 10).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 28: bank emails, Phase 6 (8 Dec 2026)
+
+Drawn before the code, for the owner's approval. They follow the spike's result (ADR 0018): bank emails become cards when Loopd opens, with no live notification for an email. Made-up names and addresses only. In the personal build only; the store build has none of these screens or rows.
+
+- **More (10):** a new **Bank emails** switch under SMS detection, "Reads bank alerts from Gmail's notifications". Its name opens E4, or E1 when access isn't allowed yet. When the reader is paused, the hint says so and opens E5.
+- **Setup (E1 to E3):** one sheet with a mode, the same widget as SMS setup (S1 to S4). E1 says what is read and that cards come when Loopd opens. E2 is the restricted-settings guide, shown only if Android blocks access. E3 asks to set Gmail notifications to All for each saved alert email, because the spike showed no notification without it.
+- **On (E4):** the saved alert emails and which accounts and cards use them, and how many have none (opens Accounts and cards). A note says that a Gmail notification opened or cleared first can't be read, and to paste the email instead.
+- **Paused (E5):** when the reader stays disconnected after Loopd opens: turn Loopd off and on in Notification access, or restart the phone. **Paste an email** opens the paste sheet (S15), which takes an email's text as well as an SMS. The fix is Not Yet Verified (ADR 0018).
+- **Alert email (E6):** an optional row on Add bank account, Add credit card (4b, 4c) and their details (A5, A6), after the digits. It opens a sheet with every address already saved on another account or card, None, and Another address. Save is faded until a typed address looks like one.
+- **Not drawn:** the Review Inbox card for an email looks the same as one from an SMS.
 
 ## Review round 26: the top of Today's Spending card (7 Dec 2026)
 

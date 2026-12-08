@@ -88,7 +88,7 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { sms: true, tasks: true, dark: !(props && props.theme === 'light') };
+    this.state = { sms: true, mail: true, tasks: true, dark: !(props && props.theme === 'light') };
   }
   pal(t) {
     if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',vault:'#3B5BDB',vaultT:'#E3E9FC',review:'#B03A0A',reviewT:'#FDEADB',card:'#6D28D9',cardT:'#EFE7FD',off:'#C3C8D2'};
@@ -113,7 +113,8 @@ class Component extends DCLogic {
       mk('Money', [
         link('Accounts and cards', '', c.money, c.moneyT, 'Wallet.dc.html'),
         link('Expense categories', '12', c.money, c.moneyT, 'CategorySheet.dc.html', 'Food, Travel, Shopping and your own'),
-        sw('SMS detection', 'sms', c.review, c.reviewT, 'Turns bank messages into cards to confirm')
+        sw('SMS detection', 'sms', c.review, c.reviewT, 'Turns bank messages into cards to confirm'),
+        sw('Bank emails', 'mail', c.money, c.moneyT, 'Reads bank alerts from Gmail’s notifications', null, 'EmailSetupOn.dc.html')
       ]),
       mk('Reminders', [
         sw('Task reminders', 'tasks', c.notes, c.notesT, '10 min before · summary at 08:00', null, 'TaskReminders.dc.html')

@@ -34,6 +34,10 @@
 <span style="font-size: 14px; color: {{c.t2}}">{{digitsLabel}}</span>
 <input value="{{last4}}" onChange="{{setLast4}}" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="{{digitsLabel}}" style="width: 96px; border: 0; outline: none; background: transparent; color: {{c.t1}}; caret-color: {{accent}}; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: right">
 </label>
+<a href="AlertEmail.dc.html" aria-label="Alert email, asha.k@example.com. Change" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
+<span style="flex-shrink: 0; font-size: 14px; color: {{c.t2}}">Alert email</span>
+<span style="min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">asha.k@example.com ›</span>
+</a>
 <sc-if value="{{isCard}}" hint-placeholder-val="{{ false }}">
 <a href="BillDueDay.dc.html" aria-label="Bill due date, 5th of every month" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
 <span style="font-size: 14px; color: {{c.t2}}">Bill due date</span>

@@ -87,6 +87,10 @@ Use “{{query}}” as a new bank
 <span style="font-size: 14px; color: {{c.t2}}">{{digitsLabel}}</span>
 <input aria-label="{{digitsLabel}}" value="{{last4}}" onChange="{{setLast4}}" inputmode="numeric" maxlength="4" placeholder="0000" style="width: 96px; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; letter-spacing: 4px; text-align: right; padding: 0">
 </label>
+<a href="AlertEmail.dc.html" aria-label="{{emailA11y}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 14px; border-bottom: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
+<span style="flex-shrink: 0; font-size: 14px; color: {{c.t2}}">Alert email</span>
+<span style="min-width: 0; font-size: 15px; font-weight: {{emailWeight}}; color: {{emailColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{emailText}} ›</span>
+</a>
 <sc-if value="{{isCard}}" hint-placeholder-val="{{ false }}">
 <a href="BillDueDay.dc.html" aria-label="Bill due date, 5th of every month" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 14px; border-bottom: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
 <span style="font-size: 14px; color: {{c.t2}}">Bill due date</span>
@@ -282,6 +286,11 @@ class Component extends DCLogic {
       toggleDefault: () => this.setState({ def: !s.def }),
       switchBg: s.def ? accent : c.off,
       switchAlign: s.def ? 'flex-end' : 'flex-start',
+      // Optional, in the personal build only (Phase 6). Made-up address.
+      emailText: isCard ? 'asha.k@example.com' : 'Optional',
+      emailWeight: isCard ? '700' : '600',
+      emailColor: isCard ? c.t1 : c.t3,
+      emailA11y: isCard ? 'Alert email, asha.k@example.com. Change' : 'Alert email, optional. Add one',
       saveText: isCard ? 'Add card' : 'Add account'
     };
   }

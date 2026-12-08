@@ -4748,6 +4748,8 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
   /// For money that arrived: the money-out item it was dismissed with. It is
   /// used for one transfer or card bill only, never for a later payment of
   /// the same amount. For a second message about one card bill: the first.
+  /// For the SMS and the email of one payment: the one that came first
+  /// (Phase 6).
   final String? settledWith;
 
   /// When the owner said "I lent it"; null when they have not. A lent item

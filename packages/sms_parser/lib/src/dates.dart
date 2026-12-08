@@ -51,12 +51,18 @@ const _months = {
 final _isoDate = RegExp(r'\b(20\d{2})-(\d{1,2})-(\d{1,2})\b');
 // 13-11-2026, 13/11/26, 13.11.2026
 final _numericDate = RegExp(r'\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b');
-// 13Nov26, 03-Nov-26, 3 Nov 2026, 05-NOV-2026
+// 13Nov26, 03-Nov-26, 3 Nov 2026, 05-NOV-2026, and HDFC's emails: 28 Nov, 2026
 final _namedDate = RegExp(
-  r'\b(\d{1,2})[- ]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[- ,]?(\d{4}|\d{2})?\b',
+  r'\b(\d{1,2})[- ]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:[- ]|, ?)?(\d{4}|\d{2})?\b',
   caseSensitive: false,
 );
-final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|hrs)?', caseSensitive: false);
+// ICICI's emails: Dec 01, 2026
+final _monthFirstDate = RegExp(
+  r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2}),? (\d{4})\b',
+  caseSensitive: false,
+);
+// 10:39:21 am, 20:15, and ICICI's emails: 09:13 p.m.
+final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|hrs)?', caseSensitive: false);
 
 /// The first date in [text] and where it ends.
 (DateTime, int)? _readDate(String text) {
@@ -82,6 +88,9 @@ final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|hrs)?', caseSensi
     final year = y == null ? 0 : (y.length == 2 ? 2000 + int.parse(y) : int.parse(y));
     add(m, year == 0 ? 1 : year, month, int.parse(m[1]!));
   }
+  for (final m in _monthFirstDate.allMatches(text)) {
+    add(m, int.parse(m[3]!), _months[m[1]!.toLowerCase()]!, int.parse(m[2]!));
+  }
   if (found.isEmpty) return null;
   found.sort((a, b) => a.$1.compareTo(b.$1));
   final first = found.first;
@@ -99,7 +108,7 @@ final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|hrs)?', caseSensi
   var hour = int.parse(m[1]!);
   final minute = int.parse(m[2]!);
   final second = m[3] == null ? 0 : int.parse(m[3]!);
-  final half = m[4]?.toLowerCase();
+  final half = m[4]?.toLowerCase().replaceAll('.', '');
   if (half == 'pm' && hour < 12) hour += 12;
   if (half == 'am' && hour == 12) hour = 0;
   if (hour > 23 || minute > 59 || second > 59) return null;

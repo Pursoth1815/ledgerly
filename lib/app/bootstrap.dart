@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/background/job_runner.dart';
+import '../core/capture_inbox/bank_emails.dart';
 import '../core/database/app_database.dart';
 import '../core/database/database_opener.dart';
 import '../core/errors/app_exception.dart';
@@ -75,6 +76,9 @@ Future<void> bootstrap() async {
     ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(config),
+        bankEmailsAvailableProvider.overrideWithValue(
+          config.distribution == Distribution.personal && defaultTargetPlatform == TargetPlatform.android,
+        ),
         appDatabaseProvider.overrideWithValue(database),
         initialThemeModeProvider.overrideWithValue(themeMode),
         initialAppLockProvider.overrideWithValue(appLock),

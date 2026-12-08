@@ -389,5 +389,49 @@ void main() {
         fails(LedgerFailure.invalidAccount),
       );
     });
+
+    test('An alert email is optional, saved in lower case, shared, changed and cleared (Phase 6)', () async {
+      final card = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Kiwi',
+        last4: '4417',
+        alertEmail: '  Asha.K@Example.com ',
+      );
+      final primary = await bank('Primary', '2210');
+      expect((await ledger.getAccount(card))!.alertEmail, 'asha.k@example.com');
+      expect((await ledger.getAccount(primary))!.alertEmail, isNull);
+
+      await ledger.saveAccountDetails(
+        primary,
+        nickname: 'Primary',
+        isDefault: false,
+        alertEmail: (address: 'asha.k@example.com'),
+      );
+      expect(
+        (await ledger.getAccount(primary))!.alertEmail,
+        'asha.k@example.com',
+        reason: 'two accounts may share one',
+      );
+
+      await ledger.saveAccountDetails(primary, nickname: 'Main', isDefault: false);
+      expect((await ledger.getAccount(primary))!.alertEmail, 'asha.k@example.com', reason: 'left out, it stays');
+
+      await ledger.saveAccountDetails(primary, nickname: 'Main', isDefault: false, alertEmail: (address: null));
+      expect((await ledger.getAccount(primary))!.alertEmail, isNull);
+      expect((await ledger.accounts(AccountKind.creditCard)).single.alertEmail, 'asha.k@example.com');
+
+      for (final wrong in ['asha', 'asha@', '@example.com', 'asha@example', 'a b@example.com', 'asha@@example.com']) {
+        await expectLater(
+          ledger.addAccount(kind: AccountKind.bank, name: 'Salary', alertEmail: wrong),
+          fails(LedgerFailure.invalidAccount),
+          reason: wrong,
+        );
+        await expectLater(
+          ledger.saveAccountDetails(primary, nickname: 'Main', isDefault: false, alertEmail: (address: wrong)),
+          fails(LedgerFailure.invalidAccount),
+          reason: wrong,
+        );
+      }
+    });
   });
 }

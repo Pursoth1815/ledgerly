@@ -226,7 +226,7 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - Exact alarms in the personal build (open point above): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
 - The two notification problems from Phase 4's test (see "Phase 4").
 
-## Phase 6: bank email alerts (added by the owner on 8 Dec 2026, not started)
+## Phase 6: bank email alerts (added by the owner on 8 Dec 2026, in progress)
 
 **Why.** Banks are stopping SMS for small payments. The owner reported an RBI change: no SMS below ₹500, already at some banks and at others from January 2027. This was not checked against the RBI's own text. The banks still send an email for each payment.
 
@@ -247,5 +247,15 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 **Still needed from the owner:** alert emails from their other banks (the email text and a screenshot of the expanded notification), kept only in `private-sms/`.
 
-**Open, to be designed on the canvas:** the alert email on the account and card forms, the notification access setup step, and where the switch for bank emails sits in More.
+**Designed (round 28, approved by the owner on 8 Dec 2026, #91):** the bank email setup sheet (E1 to E5), the alert email picker (E6), a Bank emails switch on More, and an Alert email row on the account and card sheets.
+
+**The build, in five parts, each its own pull request (8 Dec 2026; part 5 added the same day):**
+
+| Part | What | State |
+| --- | --- | --- |
+| 1 · `feat/alert-email` | The optional alert email on each bank account and card (schema 20), the E6 picker, the row on Add and Details, in the personal build only | Approved by the owner on 8 Dec 2026; pull request open |
+| 2 | The reader: notification access setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens and letting go when it leaves | Not started |
+| 3 | Templates for each bank's alert email, and one card when the SMS and the email describe the same payment | Needs the owner's bank emails |
+| 4 | Paste or share an email's text, as the fallback | Not started |
+| 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29 | Screens approved on 8 Dec 2026; not started |
 

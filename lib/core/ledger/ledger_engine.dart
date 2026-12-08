@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../database/app_database.dart';
 import '../errors/app_exception.dart';
 import 'account_digits.dart';
+import 'alert_email.dart';
 import 'ledger_dao.dart';
 import 'ledger_defaults.dart';
 import 'ledger_rules.dart';
@@ -119,6 +120,10 @@ class LedgerEngine {
   /// saved twice among bank accounts, or twice among cards, whatever the
   /// bank (owner, 18 Nov 2026), and one bank cannot have the same ending
   /// twice ([digitsTakenBy]). A bank account and a card may share them.
+  ///
+  /// [alertEmail], when given, must look like an email address
+  /// ([normaliseAlertEmail]); it is saved in lower case. Several accounts may
+  /// share one.
   Future<String> addAccount({
     required AccountKind kind,
     required String name,
@@ -126,12 +131,14 @@ class LedgerEngine {
     String? bankCode,
     String? last4,
     int? billDueDay,
+    String? alertEmail,
     bool makeDefault = false,
   }) async {
     if (kind != AccountKind.bank && kind != AccountKind.creditCard) {
       throw const LedgerException(LedgerFailure.invalidAccount);
     }
     _checkBillDueDay(kind, billDueDay);
+    final email = _checkAlertEmail(alertEmail);
     final nickname = name.trim();
     final bank = bankName?.trim();
     if (nickname.isEmpty || (bank != null && bank.isEmpty)) throw const LedgerException(LedgerFailure.invalidAccount);
@@ -155,6 +162,7 @@ class LedgerEngine {
               bankCode: Value(bankCode),
               last4: Value(last4),
               billDueDay: Value(billDueDay),
+              alertEmail: Value(email),
               isDefault: Value(makeDefault),
               createdAt: _now,
             ),
@@ -168,7 +176,9 @@ class LedgerEngine {
   /// bank and the last digits. Past expenses stay on this account, so they
   /// show the new name and digits. The digits follow the same rules as in
   /// [addAccount], because they link each SMS. A new bank is checked too: its
-  /// other accounts may have the same ending.
+  /// other accounts may have the same ending. [alertEmail], when given, sets
+  /// the alert email, or clears it when its address is null; left out, the
+  /// alert email stays as it is.
   Future<void> saveAccountDetails(
     String accountId, {
     required String nickname,
@@ -176,6 +186,7 @@ class LedgerEngine {
     int? billDueDay,
     ({String name, String? code})? bank,
     String? last4,
+    ({String? address})? alertEmail,
   }) => _db.transaction(() async {
     final account = await _dao.getAccount(accountId);
     if (account == null || account.removedAt != null) throw const LedgerException(LedgerFailure.notFound);
@@ -186,6 +197,7 @@ class LedgerEngine {
     final name = nickname.trim();
     if (name.isEmpty) throw const LedgerException(LedgerFailure.invalidAccount);
     _checkBillDueDay(kind, billDueDay);
+    final email = alertEmail == null ? null : _checkAlertEmail(alertEmail.address);
     final bankName = bank?.name.trim();
     if (bankName != null && bankName.isEmpty) throw const LedgerException(LedgerFailure.invalidAccount);
     if (last4 != null && !digitsComplete(kind, last4)) throw const LedgerException(LedgerFailure.invalidAccount);
@@ -208,9 +220,17 @@ class LedgerEngine {
         bankName: bank == null ? const Value.absent() : Value(bankName),
         bankCode: bank == null ? const Value.absent() : Value(bank.code),
         last4: last4 == null ? const Value.absent() : Value(last4),
+        alertEmail: alertEmail == null ? const Value.absent() : Value(email),
       ),
     );
   });
+
+  /// An alert email in lower case, or null when none is given. One that
+  /// does not look like an address is refused.
+  static String? _checkAlertEmail(String? address) {
+    if (address == null) return null;
+    return normaliseAlertEmail(address) ?? (throw const LedgerException(LedgerFailure.invalidAccount));
+  }
 
   /// Only a credit card has a due day, from 1 to 31.
   static void _checkBillDueDay(AccountKind kind, int? day) {
@@ -764,6 +784,7 @@ class LedgerEngine {
         bankCode: row.bankCode,
         last4: row.last4,
         billDueDay: row.billDueDay,
+        alertEmail: row.alertEmail,
         isDefault: row.isDefault,
       ),
   ];
@@ -865,6 +886,7 @@ class LedgerEngine {
       bankCode: row.bankCode,
       last4: row.last4,
       billDueDay: row.billDueDay,
+      alertEmail: row.alertEmail,
       isDefault: row.isDefault,
     );
   }

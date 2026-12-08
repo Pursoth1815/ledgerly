@@ -108,6 +108,7 @@ class LedgerAccount {
     this.bankCode,
     this.last4,
     this.billDueDay,
+    this.alertEmail,
   });
 
   final String id;
@@ -125,6 +126,10 @@ class LedgerAccount {
 
   /// A credit card's bill due day, 1 to 31; null when not set.
   final int? billDueDay;
+
+  /// The address the bank sends this account's alert emails to, in lower
+  /// case; null when not set (Phase 6).
+  final String? alertEmail;
 
   /// The next day this card's bill is due, today included; null when no due
   /// day is set. A month too short for the day uses its last day.

@@ -98,8 +98,7 @@ jobs:
           flutter build apk --release --flavor store
       - name: Release permissions
         run: |
-          tool/check_apk_permissions.sh build/app/outputs/flutter-apk/app-personal-release.apk \
-            android.permission.INTERNET
+          # The personal build may use the internet, for bank emails from Gmail only (ADR 0019).
           tool/check_apk_permissions.sh build/app/outputs/flutter-apk/app-store-release.apk \
             android.permission.INTERNET android.permission.RECEIVE_SMS android.permission.READ_SMS
 

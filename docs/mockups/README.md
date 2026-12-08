@@ -323,7 +323,7 @@ Built from the mockups, with these additions for a phase where no features exist
 
 ## Review round 30: bank emails fetched from Gmail, Phase 6 (8 Dec 2026)
 
-Drawn before the code. **Approved by the owner on 8 Dec 2026.** They follow the owner's change of 8 Dec 2026 (ADR 0019): reading Gmail's notifications was not reliable on the owner's phone, so the personal build fetches bank emails from Gmail itself, read-only, with an app password, each time Loopd opens and on Check now, and only emails that arrive after a mailbox is connected. **E1 to E5 (round 28) are removed**, with More's Bank emails switch. Made-up names, addresses and digits only. In the personal build only; the store build has none of these screens or rows.
+Drawn before the code. **Approved by the owner on 8 Dec 2026. Built in Phase 6, part 6 (9 Dec 2026).** They follow the owner's change of 8 Dec 2026 (ADR 0019): reading Gmail's notifications was not reliable on the owner's phone, so the personal build fetches bank emails from Gmail itself, read-only, with an app password, each time Loopd opens and on Check now, and only emails that arrive after a mailbox is connected. **E1 to E5 (round 28) are removed**, with More's Bank emails switch. Made-up names, addresses and digits only. In the personal build only; the store build has none of these screens or rows.
 
 - **More (10):** Bank emails becomes a row instead of a switch: "Checks Gmail for bank alerts when you open Loopd", with On when a mailbox is connected. It opens E10, or E7 before any mailbox is connected.
 - **Start (E7):** what Loopd does (read-only, only the banks' alerts, new emails only, never in the background), then each saved alert email with Connect, and how many accounts and cards have none.
@@ -332,6 +332,7 @@ Drawn before the code. **Approved by the owner on 8 Dec 2026.** They follow the 
 - **On (E10):** each mailbox with when it was last checked and who uses it. A mailbox whose app password stopped working is orange, with Reconnect (E8). Check now checks every mailbox at once. A connected mailbox opens E11.
 - **One mailbox (E11):** who uses it, when it was last checked and what is read; New app password (E8) and Disconnect, which forgets the app password on the phone.
 - **Alert email (E6):** its tip now says "Connect this address in More › Bank emails, and Loopd fetches its bank emails from Gmail."
+- **As built (9 Dec 2026):** Android's back on E8 or E11 returns to the list (the mockup has no back arrow). Check now shows a short toast with what it found. A side-by-side button whose label is a little too long, such as "Open Google Account", shrinks its label slightly instead of cutting it.
 - **Not drawn:** the Review Inbox card for an email looks the same as one from an SMS and says "Detected from email". Checking shows nowhere else; a failed check is shown only on More and E10.
 
 ## Review round 29: card bills on Today (8 Dec 2026)

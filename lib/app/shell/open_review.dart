@@ -14,6 +14,7 @@ import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
 import '../../features/travel/travel.dart';
+import 'open_accounts.dart';
 
 /// Opens a detected payment's Transaction details: the expense form in
 /// review mode. The form belongs to Expenses and the Review Inbox to Review,
@@ -85,4 +86,12 @@ Future<void> openSmsSetup(BuildContext context) async {
   if (result == null || !context.mounted) return;
   final bank = result.bankCode;
   await context.push(bank == null ? RoutePaths.review : '${RoutePaths.review}?bank=$bank');
+}
+
+/// Opens the Bank emails sheet (E7 to E11), then Accounts and cards if asked
+/// to add an alert email: Accounts belongs to another feature, so `app/`
+/// joins the two (architecture rule 3).
+Future<void> openBankEmails(BuildContext context) async {
+  final result = await showBankEmailSheet(context);
+  if (result == BankEmailResult.openAccounts && context.mounted) await openAccountsSheet(context);
 }

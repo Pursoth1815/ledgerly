@@ -3,12 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/more_page.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/features/accounts/accounts.dart';
 import 'package:loopd/features/backup/backup.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/review/review.dart';
 
+import '../../support/fake_mail_api.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
@@ -41,6 +45,54 @@ void main() {
     await pumpLoopdApp(tester, distribution: Distribution.store);
     await openMore(tester);
     expect(find.text('SMS detection'), findsNothing);
+  });
+
+  testWidgets('no Bank emails row where Gmail cannot be read', (tester) async {
+    await pumpLoopdApp(tester);
+    await openMore(tester);
+    expect(find.text('Bank emails'), findsNothing);
+  });
+
+  testWidgets('Bank emails opens its sheet, and says On once connected', (tester) async {
+    final mail = FakeMailApi();
+    await pumpLoopdApp(
+      tester,
+      mail: mail,
+      seed: (database) async {
+        final ledger = LedgerEngine(database);
+        await ledger.ensureDefaults();
+        await ledger.addAccount(
+          kind: AccountKind.creditCard,
+          name: 'Kiwi',
+          bankCode: 'YESBNK',
+          last4: '4417',
+          alertEmail: 'asha.k@example.com',
+        );
+      },
+    );
+    await openMore(tester);
+    final row = find.descendant(of: find.byType(MorePage), matching: find.text('Bank emails'));
+    expect(row, findsOneWidget);
+    expect(find.text('Checks Gmail for bank alerts when you open Loopd'), findsOneWidget);
+    expect(find.descendant(of: find.byType(MorePage), matching: find.text('On')), findsNothing);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(BankEmailSheet), findsOneWidget);
+    await tester.tap(find.byKey(BankEmailSheet.connectKey('asha.k@example.com')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(BankEmailSheet.codeKey), 'abcdefghijklmnop');
+    await tester.ensureVisible(find.byKey(BankEmailSheet.connectButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(BankEmailSheet.connectButtonKey));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(BankEmailSheet.doneKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(BankEmailSheet.doneKey));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(MorePage), matching: find.text('On')), findsOneWidget);
   });
 
   testWidgets('switches for features not built yet cannot be turned on', (tester) async {

@@ -19,6 +19,8 @@ import com.pursoth.loopd.bridge.JourneyApi
 import com.pursoth.loopd.bridge.JourneyApiImpl
 import com.pursoth.loopd.bridge.KeyStoreApi
 import com.pursoth.loopd.bridge.KeyStoreApiImpl
+import com.pursoth.loopd.bridge.MailApi
+import com.pursoth.loopd.bridge.MailApiImpl
 import com.pursoth.loopd.bridge.NoticeApi
 import com.pursoth.loopd.bridge.NoticeApiImpl
 import com.pursoth.loopd.bridge.ShareApi
@@ -68,6 +70,8 @@ class MainActivity : FlutterActivity() {
         FileApi.setUp(messenger, FileApiImpl.shared(applicationContext).also { it.attach(this) })
         // Journey notifications: Allow alarms opens Android's settings from here (ADR 0008).
         JourneyApi.setUp(messenger, JourneyApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Bank emails from Gmail, personal build only (ADR 0019).
+        MailApi.setUp(messenger, MailApiImpl.shared(applicationContext))
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).

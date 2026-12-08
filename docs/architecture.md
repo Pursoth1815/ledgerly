@@ -41,10 +41,10 @@ Code depends downward only, and there are no cycles. `app/` is the only place th
 | `lib/core/errors/` | The sealed `AppException` family | Feature-specific error text | [0A] |
 | `lib/core/routing/` | Route path constants | Screens | [0A] |
 | `lib/core/background/` | The job runner, the `BackgroundJob` interface and job checkpoints (ADR 0013) | Feature rules | [0B] |
-| `lib/core/settings/` | App settings in the `app_settings` table, starting with the theme; later lock timeout and switches | | [1] |
+| `lib/core/settings/` | App settings in the `app_settings` table, starting with the theme; later lock timeout and switches; each Gmail mailbox's position (`mail.box.<address>`, never its app password) | | [1] |
 | `lib/core/ledger/` | Accounts, cards, Cash, categories, transactions, postings, money rules: `LedgerEngine` (the only writer of money), `ledger_lending.dart` (its lending part), `ledger_rules.dart` (posting shapes), `LedgerDao` (used only here) | Screens | [2] |
 | `lib/core/backup/` | `BackupEngine`: setup, Back up now (an encrypted `sqlcipher_export` copy of the database), the read-back check, keeping the last three; restore from Phase 2, part 6b. `BackupPlatform` is the bridge to the Kotlin half (`android/.../backup/`: the backup key, Argon2id, the format and the folder); `BackupDao` (used only here) | Crypto internals | Phase 2, completed in 7 |
-| `lib/core/capture_inbox/` | `CaptureInboxEngine`: detected items (drafts), the SMS identity, transaction sources, merchant memory and ignored message patterns; `PaymentNotifier` announces what was found, keeps notifications the same as the inbox, and acts on their buttons; `pairUp()` shows the two messages of a card bill or self transfer as one, and `matchOwnName()` spots a payment to the owner's own name; confirming writes the expense through the ledger engine in the same transaction. `readPasted()` and `addPasted()` do the same for a pasted or shared message. `TicketInbox` keeps ticket SMS (Phase 5) in the `ticket_drafts` table until they are saved through the travel engine or deleted; a bus's journey-day SMS whose reference matches a saved ticket is added to it at once (owner, 3 Dec 2026). `bankEmailsAvailable` says whether this build can read bank emails (Android's personal build only; Phase 6). `ingestEmails()` adds bank alert emails like a pasted message, as source `email`, only when sent to a saved alert email; they are never announced as payment notifications. (Reading them from Gmail's notifications was removed on 8 Dec 2026; how they are fetched is being redesigned.) `SmsScanner` reads the SMS inbox from its checkpoint, page by page (its `findExample()` only looks for an example SMS for a new account and saves nothing), and `SmsScanJob` runs it in the background. `CaptureDao` (used only here) | Saving anything without the owner's confirmation | [3] |
+| `lib/core/capture_inbox/` | `CaptureInboxEngine`: detected items (drafts), the SMS identity, transaction sources, merchant memory and ignored message patterns; `PaymentNotifier` announces what was found, keeps notifications the same as the inbox, and acts on their buttons; `pairUp()` shows the two messages of a card bill or self transfer as one, and `matchOwnName()` spots a payment to the owner's own name; confirming writes the expense through the ledger engine in the same transaction. `readPasted()` and `addPasted()` do the same for a pasted or shared message. `TicketInbox` keeps ticket SMS (Phase 5) in the `ticket_drafts` table until they are saved through the travel engine or deleted; a bus's journey-day SMS whose reference matches a saved ticket is added to it at once (owner, 3 Dec 2026). `bankEmailsAvailable` says whether this build can read bank emails (Android's personal build only; Phase 6). `ingestEmails()` adds bank alert emails like a pasted message, as source `email`, only when sent to a saved alert email; they are never announced as payment notifications. `BankMailboxes` fetches them from the owner's Gmail over IMAP (ADR 0019): each alert email is a mailbox connected once with an app password, checked when Loopd opens or comes back (not within 30 s of the last check) and on Check now, from the last UID read; Kotlin does the network work, and Dart only gets the email text. (Reading Gmail's notifications was removed on 8 Dec 2026.) `SmsScanner` reads the SMS inbox from its checkpoint, page by page (its `findExample()` only looks for an example SMS for a new account and saves nothing), and `SmsScanJob` runs it in the background. `CaptureDao` (used only here) | Saving anything without the owner's confirmation | [3] |
 | `lib/core/travel/` | `TravelEngine`: train and bus trips, a ticket or a planned trip with a book-by day; the booking-open times; `TravelDao` (used only here). Ticket SMS are saved through it (`ticketWithReference()`, `addExtras()`) | Screens, reminders | Phase 5 |
 | `lib/core/reminders/` | The schedule worked out from records: `journey_reminders.dart` says what each ticket's two journey notifications show and when they come, and `JourneyReminders` sends every saved ticket to Kotlin whenever the trips change (ADR 0008) | Drawing notifications, alarms | Phase 5 |
 | `lib/core/file_store/` | Encrypted vault and ticket files | | Phase 5 |
@@ -58,8 +58,10 @@ Code depends downward only, and there are no cycles. `app/` is the only place th
 | `drift_schemas/` | Committed schema snapshots, one per version | Hand edits | [0A] |
 | `android/app/src/main/kotlin/…/` | `bridge/` (Pigeon host code), `security/` (Keystore), `background/` (WorkManager worker, headless engine, single-writer gate); `notices/` (payment notifications); `share/` (text shared from another app; Loopd's own share sheet and the contact picker are in `bridge/`); later `alarms/`, `usage/` | Business rules | [0A], `background/` [0B] |
 | `android/app/src/profile/` | The Phase 0B spike lab ("Loopd Spikes"), in profile builds only | Anything the release app needs | [0B] |
-| `android/app/src/personal/` | Personal-only code and manifest entries: the SMS permissions and `sms/SmsReceiver` | Anything the store build needs | [3] |
+| `android/app/src/personal/` | Personal-only code and manifest entries: the SMS permissions and `sms/SmsReceiver`; the INTERNET permission and `mail/`, the read-only Gmail IMAP reader (TLS to `imap.gmail.com` only, EXAMINE and BODY.PEEK, bank senders only, app passwords sealed with a Keystore key in `noBackupFilesDir`; ADR 0019) | Anything the store build needs; any other host | [3], `mail/` [6] |
+| `android/app/src/store/` | The store build's stand-ins: `mail/MailFlavor` has no reader, so every mail call answers "unavailable" | Network code | [6] |
 | `android/app/src/test/` | Kotlin JVM tests | | [0A] |
+| `android/app/src/testPersonal/` | Kotlin JVM tests of personal-only code, such as the IMAP reader against a fake server | | [6] |
 | `test/` | Tests mirroring `lib/`, plus `tool/`; later `support/` for shared fakes | Production code | [0A] |
 | `integration_test/` | On-device tests | | [0A] |
 
@@ -71,7 +73,7 @@ Code depends downward only, and there are no cycles. `app/` is the only place th
 4. A `*_dao.dart` file is imported only inside the folder of the module that owns it. For example, only `core/ledger` may use the ledger DAO.
 5. `packages/` never import the app.
 6. Kotlin never uses Tink APIs that can store keys unencrypted (`AndroidKeysetManager`, `CleartextKeysetHandle`, unencrypted keyset serialisation, `InsecureSecretKeyAccess`).
-7. `pubspec.yaml` has no networking, analytics or font-download packages.
+7. `pubspec.yaml` has no networking, analytics or font-download packages. The one network use, Gmail over IMAP in the personal build (ADR 0019), is Kotlin in `android/app/src/personal/`; Dart never opens a connection.
 
 How features talk to each other:
 
@@ -127,7 +129,7 @@ dart run tool/check_architecture.dart
 flutter test --exclude-tags golden                 # what CI runs
 flutter test --tags golden                         # visual tests, on the Mac before handing over
 flutter test --tags golden --update-goldens        # after an intended visual change; look at the pictures
-(cd android && ./gradlew :app:testPersonalDebugUnitTest)
+(cd android && ./gradlew :app:testPersonalDebugUnitTest :app:testStoreDebugUnitTest)
 flutter run --flavor personal                       # Android needs a flavour
 flutter build apk --release --flavor personal       # or --flavor store
 tool/check_apk_permissions.sh build/app/outputs/flutter-apk/app-store-release.apk \

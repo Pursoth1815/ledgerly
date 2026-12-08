@@ -1,9 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!--
-      No internet permission: the app works fully offline and the CI release
-      check fails if any build gains it (ADR 0017). Android's own backup and
-      transfer are off (ADR 0011).
+      No internet permission here: the store build works fully offline, and
+      the CI release check fails if it gains it (ADR 0017). Only the personal
+      build adds it, to fetch bank emails from Gmail (ADR 0019). Android's own
+      backup and transfer are off (ADR 0011).
     -->
     <!-- WorkManager asks for this for network constraints, which Loopd never uses. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />

@@ -28,6 +28,7 @@ class LoopdButton extends StatelessWidget {
     this.accent,
     this.icon,
     this.trailingIcon,
+    this.tight = false,
     super.key,
   });
 
@@ -42,6 +43,11 @@ class LoopdButton extends StatelessWidget {
   /// Shown before the label, such as a cloud on "Back up now".
   final IconData? icon;
   final IconData? trailingIcon;
+
+  /// Less padding at the sides, and a label that shrinks a little to fit
+  /// instead of being cut: for a long label in one of two buttons side by
+  /// side, such as "Open Google Account".
+  final bool tight;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +71,7 @@ class LoopdButton extends StatelessWidget {
         opacity: opacity,
         child: Container(
           height: LoopdSize.button,
-          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.xl),
+          padding: EdgeInsets.symmetric(horizontal: tight ? LoopdSpace.sm : LoopdSpace.xl),
           decoration: BoxDecoration(
             color: fill,
             border: border,
@@ -77,12 +83,18 @@ class LoopdButton extends StatelessWidget {
             children: [
               if (icon != null) ...[Icon(icon, size: 18, color: foreground), const SizedBox(width: LoopdSpace.sm)],
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LoopdType.label.copyWith(color: foreground),
-                ),
+                child: tight
+                    // A label a little too long shrinks to fit rather than being cut.
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: LoopdType.label.copyWith(color: foreground)),
+                      )
+                    : Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LoopdType.label.copyWith(color: foreground),
+                      ),
               ),
               if (trailingIcon != null) ...[const SizedBox(width: 6), Icon(trailingIcon, size: 18, color: foreground)],
             ],

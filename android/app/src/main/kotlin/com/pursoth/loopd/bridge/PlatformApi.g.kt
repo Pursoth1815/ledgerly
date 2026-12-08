@@ -313,6 +313,44 @@ enum class NoticeSetup(val raw: Int) {
 }
 
 /**
+ * Why a mailbox could not be reached (Phase 6, ADR 0019, screens E9 and
+ * E10).
+ */
+enum class MailProblem(val raw: Int) {
+  /** Reached: nothing went wrong. */
+  NONE(0),
+  /**
+   * Gmail refused the app password: mistyped, or removed in the Google
+   * Account since.
+   */
+  WRONG_PASSWORD(1),
+  /**
+   * Gmail wants an app password the account can't make: no 2-Step
+   * Verification, Advanced Protection, or a work account's rules.
+   */
+  NOT_ALLOWED(2),
+  /** No internet, or Gmail didn't answer in time. */
+  OFFLINE(3),
+  /**
+   * No app password is kept on this phone for the address, as after a
+   * restore.
+   */
+  NO_PASSWORD(4),
+  /** Anything else, such as an answer Loopd can't read. */
+  FAILED(5),
+  /** This build never reads mail: the store build and iOS have no internet. */
+  UNAVAILABLE(6);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): MailProblem? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/**
  * The result of one job run. [detail] holds safe fields only, such as
  * `step=412/900`, never personal data.
  *
@@ -1168,6 +1206,173 @@ data class BookByNotice (
     return "BookByNotice(tripId=$tripId, train=$train, date=$date, minute=$minute, title=$title, kicker=$kicker, headline=$headline, route=$route, cells=$cells, version=$version)"
   }
 }
+
+/**
+ * The answer to connecting a mailbox.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class MailConnectResult (
+  val problem: MailProblem,
+  /**
+   * All Mail's UIDVALIDITY and UIDNEXT when it was connected: only emails
+   * from UIDNEXT on are read (owner, 8 Dec 2026).
+   */
+  val uidValidity: Long? = null,
+  val uidNext: Long? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): MailConnectResult {
+      val problem = pigeonVar_list[0] as MailProblem
+      val uidValidity = pigeonVar_list[1] as Long?
+      val uidNext = pigeonVar_list[2] as Long?
+      return MailConnectResult(problem, uidValidity, uidNext)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      problem,
+      uidValidity,
+      uidNext,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as MailConnectResult
+    return PlatformApiPigeonUtils.deepEquals(this.problem, other.problem) && PlatformApiPigeonUtils.deepEquals(this.uidValidity, other.uidValidity) && PlatformApiPigeonUtils.deepEquals(this.uidNext, other.uidNext)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.problem)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.uidValidity)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.uidNext)
+    return result
+  }
+  override fun toString(): String {
+    return "MailConnectResult(problem=$problem, uidValidity=$uidValidity, uidNext=$uidNext)"
+  }
+}
+
+/**
+ * One bank alert email, as plain text.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class MailMessage (
+  val uid: Long,
+  /** The From header's name, such as "YES BANK Alerts", or its address. */
+  val sender: String,
+  /** The email's text part, or its HTML part turned into text. */
+  val text: String,
+  /** When Gmail received it, in milliseconds since 1970 (UTC). */
+  val receivedAt: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): MailMessage {
+      val uid = pigeonVar_list[0] as Long
+      val sender = pigeonVar_list[1] as String
+      val text = pigeonVar_list[2] as String
+      val receivedAt = pigeonVar_list[3] as Long
+      return MailMessage(uid, sender, text, receivedAt)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      uid,
+      sender,
+      text,
+      receivedAt,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as MailMessage
+    return PlatformApiPigeonUtils.deepEquals(this.uid, other.uid) && PlatformApiPigeonUtils.deepEquals(this.sender, other.sender) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.receivedAt, other.receivedAt)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.uid)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.sender)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.receivedAt)
+    return result
+  }
+  override fun toString(): String {
+    return "MailMessage(uid=$uid, sender=$sender, text=$text, receivedAt=$receivedAt)"
+  }
+}
+
+/**
+ * What one check of a mailbox found.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class MailFetchResult (
+  val problem: MailProblem,
+  /**
+   * Where the next check starts. When All Mail's UIDVALIDITY changed, it is
+   * the newest email now, and nothing older is read.
+   */
+  val uidValidity: Long,
+  val lastUid: Long,
+  /** New emails from the banks' alert addresses, oldest first. */
+  val messages: List<MailMessage>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): MailFetchResult {
+      val problem = pigeonVar_list[0] as MailProblem
+      val uidValidity = pigeonVar_list[1] as Long
+      val lastUid = pigeonVar_list[2] as Long
+      val messages = pigeonVar_list[3] as List<MailMessage>
+      return MailFetchResult(problem, uidValidity, lastUid, messages)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      problem,
+      uidValidity,
+      lastUid,
+      messages,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as MailFetchResult
+    return PlatformApiPigeonUtils.deepEquals(this.problem, other.problem) && PlatformApiPigeonUtils.deepEquals(this.uidValidity, other.uidValidity) && PlatformApiPigeonUtils.deepEquals(this.lastUid, other.lastUid) && PlatformApiPigeonUtils.deepEquals(this.messages, other.messages)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.problem)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.uidValidity)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.lastUid)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.messages)
+    return result
+  }
+  override fun toString(): String {
+    return "MailFetchResult(problem=$problem, uidValidity=$uidValidity, lastUid=$lastUid, messages=$messages)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -1197,73 +1402,93 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       134.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          JobResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          MailProblem.ofRaw(it.toInt())
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupFolderInfo.fromList(it)
+          JobResult.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupRequest.fromList(it)
+          BackupFolderInfo.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupWritten.fromList(it)
+          BackupRequest.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FoundBackupInfo.fromList(it)
+          BackupWritten.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          OpenedBackupInfo.fromList(it)
+          FoundBackupInfo.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          InboxSms.fromList(it)
+          OpenedBackupInfo.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PaymentNotice.fromList(it)
+          InboxSms.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ShownNotice.fromList(it)
+          PaymentNotice.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StoredFileInfo.fromList(it)
+          ShownNotice.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          SharedFileInfo.fromList(it)
+          StoredFileInfo.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyCell.fromList(it)
+          SharedFileInfo.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyNotice.fromList(it)
+          JourneyCell.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          JourneyNotice.fromList(it)
+        }
+      }
+      148.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           BookByNotice.fromList(it)
+        }
+      }
+      149.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailConnectResult.fromList(it)
+        }
+      }
+      150.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailMessage.fromList(it)
+        }
+      }
+      151.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailFetchResult.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1291,60 +1516,76 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(133)
         writeValue(stream, value.raw.toLong())
       }
-      is JobResult -> {
+      is MailProblem -> {
         stream.write(134)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupFolderInfo -> {
+      is JobResult -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is BackupRequest -> {
+      is BackupFolderInfo -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is BackupWritten -> {
+      is BackupRequest -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is FoundBackupInfo -> {
+      is BackupWritten -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is OpenedBackupInfo -> {
+      is FoundBackupInfo -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is InboxSms -> {
+      is OpenedBackupInfo -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is PaymentNotice -> {
+      is InboxSms -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is ShownNotice -> {
+      is PaymentNotice -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is StoredFileInfo -> {
+      is ShownNotice -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is SharedFileInfo -> {
+      is StoredFileInfo -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is JourneyCell -> {
+      is SharedFileInfo -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is JourneyNotice -> {
+      is JourneyCell -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is BookByNotice -> {
+      is JourneyNotice -> {
         stream.write(147)
+        writeValue(stream, value.toList())
+      }
+      is BookByNotice -> {
+        stream.write(148)
+        writeValue(stream, value.toList())
+      }
+      is MailConnectResult -> {
+        stream.write(149)
+        writeValue(stream, value.toList())
+      }
+      is MailMessage -> {
+        stream.write(150)
+        writeValue(stream, value.toList())
+      }
+      is MailFetchResult -> {
+        stream.write(151)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2713,6 +2954,130 @@ interface JourneyApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.takeOpened())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Fetching bank alert emails from Gmail over IMAP, read-only (Phase 6, ADR
+ * 0019). The personal build only; the store build answers `unavailable`.
+ * The app password never comes back to Dart: Kotlin keeps it encrypted
+ * with a Keystore key.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface MailApi {
+  /**
+   * Signs in to [address] with [appPassword] once to check it. When Gmail
+   * accepts it, the password is kept and All Mail's position is returned.
+   */
+  fun connect(address: String, appPassword: String): MailConnectResult
+  /** Reads the bank alert emails that came to [address] after [lastUid]. */
+  fun fetch(address: String, uidValidity: Long, lastUid: Long): MailFetchResult
+  /** Whether an app password is kept for [address]. */
+  fun hasPassword(address: String): Boolean
+  /** Forgets the app password kept for [address]. */
+  fun forget(address: String)
+  /** Opens App passwords in the Google Account, in the browser. */
+  fun openAppPasswords()
+
+  companion object {
+    /** The codec used by MailApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `MailApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: MailApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      val taskQueue = binaryMessenger.makeBackgroundTaskQueue()
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.connect$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val addressArg = args[0] as String
+            val appPasswordArg = args[1] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.connect(addressArg, appPasswordArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.fetch$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val addressArg = args[0] as String
+            val uidValidityArg = args[1] as Long
+            val lastUidArg = args[2] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.fetch(addressArg, uidValidityArg, lastUidArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.hasPassword$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val addressArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.hasPassword(addressArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.forget$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val addressArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.forget(addressArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.openAppPasswords$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openAppPasswords()
+              listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

@@ -1,4 +1,5 @@
 import 'dates.dart';
+import 'email.dart';
 import 'model.dart';
 import 'sender.dart';
 
@@ -20,6 +21,11 @@ ParsedSms? parseSms({required String address, required String body, required Dat
 /// Reads a message the owner pasted or shared, by the same rules. Its sender
 /// is not known, so who sent it is not checked. [now] is when it was pasted.
 ParsedSms? parsePasted({required String body, required DateTime now}) => _parse(null, body, now);
+
+/// Reads a bank alert email (Phase 6) by the same rules: only the part about
+/// the payment ([emailCore]), as the rest is advice. Its sender is not
+/// known here. [now] is when it arrived, or was pasted.
+ParsedSms? parseEmail({required String body, required DateTime now}) => _parse(null, emailCore(body), now);
 
 ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -112,7 +118,9 @@ final _ignore = RegExp(
 final _debitVerb = RegExp(
   r'\b(debited|spent|paid|sent|withdrawn|withdrawal|deducted|purchase[d]?|charged|used (for|at)|txn of|transaction of'
   // ICICI: a standing instruction that was paid.
-  r'|(?<!\bnot )successfully processed (?:(?:a|the|your) )?payment of)\b',
+  r'|(?<!\bnot )successfully processed (?:(?:a|the|your) )?payment of'
+  // ICICI's emails: "You have made an online NEFT payment of Rs. 1,900.00".
+  r'|have made an? (?:online )?(?:(?:neft|imps|rtgs|upi) )?payment of)\b',
   caseSensitive: false,
 );
 final _creditVerb = RegExp(r'\b(credited|received|deposited|refunded|reversed)\b', caseSensitive: false);
@@ -301,6 +309,17 @@ final _payeePatterns = [
     '$_stop',
     caseSensitive: false,
   ),
+  // HDFC's emails: "towards VPA ****1234@ybl (ASHA K)": the name the bank
+  // shows for that UPI id.
+  RegExp(r'\btowards vpa \S+ \(([A-Za-z][A-Za-z0-9 &.\x27_-]{1,40}?)\)', caseSensitive: false),
+  // "towards RSP*LAKE FOODS on 28 Nov", "payment of Rs. 1,900.00 towards
+  // Asha K on Dec 01": who was paid. Never a card or account of the owner's.
+  RegExp(
+    r'\btowards\s+(?!(?:your|the|my|mandate|upi|auto-?pay|e-?mandate|vpa)\b)'
+    r'((?:[a-z]{2,12}\*)?[A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)'
+    '$_stop',
+    caseSensitive: false,
+  ),
   // "At RSP*LAKE FOODS": a payment company's code can come first.
   RegExp(r'\b(?:at|@)\s+((?:[a-z]{2,12}\*)?[A-Za-z0-9][A-Za-z0-9 &.\x27_/-]{1,40}?)' + _stop, caseSensitive: false),
   RegExp(
@@ -388,6 +407,8 @@ String? _clean(String raw) {
   name = name.replaceFirst(RegExp(r'^vpa\s+', caseSensitive: false), '');
   // A dispute message: "at UPI_STATE TRANSPORT merchant".
   name = name.replaceFirstMapped(RegExp(r'^UPI (.+) merchant$'), (m) => m[1]!);
+  // YES Bank's emails: "at UPI_LAKE MESS", the UPI shop's name.
+  if (raw.startsWith('UPI_')) name = name.replaceFirst(RegExp(r'^UPI '), '');
   name = name.replaceFirst(RegExp(r'[\s.-]+$'), '');
   if (name.length < 2 || _notPayee.hasMatch(name)) return null;
   // A number alone is a phone number or an account, not a name.
@@ -396,7 +417,12 @@ String? _clean(String raw) {
   return name;
 }
 
-final _personVerb = RegExp(r'\b(sent to|transferred to|trf to|imps to|neft to|paid to)\b', caseSensitive: false);
+final _personVerb = RegExp(
+  r'\b(sent to|transferred to|trf to|imps to|neft to|paid to)\b'
+  // ICICI's emails: "made an online NEFT payment of Rs. 1,900.00 towards".
+  r'|\b(?:neft|imps|rtgs) payment of\b',
+  caseSensitive: false,
+);
 
 bool _toPerson(String text, String? payee) {
   if (payee != null) {
@@ -406,13 +432,16 @@ bool _toPerson(String text, String? payee) {
   }
   if (!_personVerb.hasMatch(text)) return false;
   // A shop name is usually in capitals; a person's is written as a name.
-  return payee != null && RegExp(r'^[A-Z][a-z]+( [A-Z][a-z]+){0,3}$').hasMatch(payee);
+  // An initial counts: "Asha K".
+  return payee != null && RegExp(r'^[A-Z][a-z]+( [A-Z][a-z]*){0,3}$').hasMatch(payee);
 }
 
 // --- The reference --------------------------------------------------------
 
 final _referencePattern = RegExp(
-  r'\b(?:upi\s*)?(?:ref(?:erence)?|refno|rrn|utr|txn\s*id|transaction\s*id)(?:\s*(?:no\.?|number|#))?\s*[:.\-]?\s*([A-Za-z0-9]{6,})\b',
+  r'\b(?:upi\s*)?(?:ref(?:erence)?|refno|rrn|utr|txn\s*id|transaction\s*id)(?:\s*(?:no\.?|number|#))?\s*[:.\-]?\s*'
+  // ICICI's emails: "The Transaction ID is IN12...".
+  r'(?:is\s+)?([A-Za-z0-9]{6,})\b',
   caseSensitive: false,
 );
 

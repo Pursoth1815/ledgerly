@@ -357,6 +357,7 @@ Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, be
 - **Not drawn:** the Review Inbox card for an email looks the same as one from an SMS.
 - **Built, part 1 (alert email, 8 Dec 2026):** E6 and the Alert email row on 4b, 4c, A5 and A6, in the personal build only. Built differently from the mockup: Save is faded only while Another address is picked and empty; an address that doesn't look like one is refused when Save is tapped, and the red note goes as soon as you type. An address is saved in lower case, as Gmail shows it. The row uses the same spacing as Bill due date. The tip under the list points to More › Bank emails since part 2.
 - **Built, part 2 (the reader, 8 Dec 2026):** More's Bank emails switch and E1 to E5, in the personal build only. Built differently from the mockup: the sheet scrolls on a small phone or with large text; E1 skips to E3 when notification access is on already; E3's address chips are hidden when no alert email is saved; Open Gmail says so when Gmail isn't on the phone. A card from an email says "Detected from email" instead of "Detected from SMS"; otherwise it looks the same.
+- **Built, parts 3 and 4 (8 Dec 2026):** no screen changes. A payment told by SMS and by email shows as one card, from whichever came first. Paste an email works in the paste sheet (S15).
 
 ## Review round 26: the top of Today's Spending card (7 Dec 2026)
 

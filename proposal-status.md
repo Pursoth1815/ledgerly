@@ -264,9 +264,9 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 | Part | What | State |
 | --- | --- | --- |
 | 1 · `feat/alert-email` | The optional alert email on each bank account and card (schema 20), the E6 picker, the row on Add and Details, in the personal build only | Done (#93) |
-| 2 · `feat/bank-email-reader` | The notification reader: setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens | Merged (#94), then removed on 8 Dec 2026 (`chore/remove-mail-notifications`): not reliable in the owner's phone test (ADR 0019) |
-| 3 | Templates for each bank's alert email, and one card when the SMS and the email describe the same payment | Needs the owner's bank emails |
-| 4 | Paste or share an email's text, as the fallback | Not started |
+| 2 · `feat/bank-email-reader` | The notification reader: setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens | Merged (#94), then removed on 8 Dec 2026 (`chore/remove-mail-notifications`, #96): not reliable in the owner's phone test (ADR 0019) |
+| 3 · `feat/bank-email-templates` | Reading each bank's alert email, and one card when the SMS and the email describe the same payment | Built with part 4, approved by the owner on 8 Dec 2026 |
+| 4 · `feat/bank-email-templates` | Paste or share an email's text, as the fallback | Built with part 3 (same branch: it is the same reader), approved by the owner on 8 Dec 2026 |
 | 6 · `feat/bank-email-imap` | Fetching bank emails from Gmail (ADR 0019): the Bank emails row on More, the mailboxes sheet, connecting with an app password and its errors (round 30), the fetch when Loopd opens and on Check now, and the internet permission in the personal build only | Screens approved by the owner on 8 Dec 2026 (round 30, E7 to E11); not started. Comes before part 5 |
 | 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29 | Screens approved on 8 Dec 2026; not started |
 
@@ -280,4 +280,14 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - Until part 3, an email is read only by the general rules, so a bank's email may come as an unclear card, and a payment of ₹500 or more can come twice, once by SMS and once by email.
 
 **Not Yet Verified (part 2, no longer needed since it was removed):** on the phone: that a payment SMS still arrives live while bank emails are on (ADR 0007); that the reader lets go when Loopd leaves the screen and connects again within 12 s when it opens; E2 on this phone (Android may skip it if restricted settings were allowed for SMS); Open Gmail; E5's fix. iOS: not possible, never built.
+
+**Parts 3 and 4, as built (8 Dec 2026):**
+
+- The owner's alert emails from ICICI Bank (NEFT, IMPS and credit card), HDFC Bank (UPI and credit card), SBI Card, RBL Bank and YES Bank were read, scrambled and added as tests (`packages/sms_parser/test/email_fixtures.dart`). Indian Bank and Federal Bank send no alert emails yet; they are added when they start.
+- An email is read by the SMS rules, but only the part about the payment (`parseEmail`): the greeting ("Dear Customer", "Greetings from …") is dropped and everything from the first piece of advice ("If you have not …", "Never share your OTP …", "In case of suspicious …", ICICI's credit limits) is cut off. Read whole, the advice made four of the eight unreadable (it names an OTP) and gave wrong shop names.
+- New wording read, for emails and SMS alike: ICICI's "made an online NEFT/IMPS payment of … towards NAME" (a payment to a person), its "The Transaction ID is …", and dates written "Dec 01, 2026 at 09:13 p.m."; HDFC's "towards VPA ****@ybl (NAME)" (the name shown), "towards SHOP on" and "27 Nov, 2026"; YES Bank's "at UPI_SHOP" (the shop without UPI_).
+- **One payment, one card:** an SMS and an email (or something pasted) with the same kind and amount, on the same saved account or card (or, before one is saved, the same bank and four digits), within 30 minutes, are one payment. The second is kept closed as a copy of the first (`settledWith`), keeps no text and is never announced; whichever came first waits. When two could be its twin, nothing is joined and both wait, as for card bills. A card bill has its own copies, as before. A bank reference that matches still keeps it once, as before.
+- **Paste an email (part 4):** the paste sheet reads a bank email's text (up to 4,000 characters) the same way. The sheet's wording already covers both. It is the fallback when Gmail can't be reached (part 6).
+
+**Not Yet Verified (parts 3 and 4):** the email text exactly as Gmail gives it to Loopd (part 6 fetches it; an HTML email must become plain text first); an SMS and its email kept once on the phone; Indian Bank and Federal Bank emails (none yet). iOS: not possible.
 

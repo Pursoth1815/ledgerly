@@ -111,6 +111,36 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
     captureDrafts,
   )..where((row) => _isCardBill(row) & row.status.isIn(const ['dismissed', 'confirmed']))).get();
 
+  /// Items of [kind] and [amountPaise] from [sources] that happened between
+  /// [from] and [to] (UTC milliseconds), and are not a copy of another: the
+  /// ones an SMS or an email of the same payment may repeat.
+  Future<List<CaptureDraft>> sameAmountAround({
+    required String kind,
+    required int amountPaise,
+    required Set<String> sources,
+    required int from,
+    required int to,
+  }) =>
+      (select(captureDrafts)..where(
+            (row) =>
+                row.kind.equals(kind) &
+                row.amountPaise.equals(amountPaise) &
+                row.source.isIn(sources) &
+                row.occurredAt.isBetweenValues(from, to) &
+                row.settledWith.isNull(),
+          ))
+          .get();
+
+  /// Whether [id] has a copy of its own [kind] already: the SMS or email of
+  /// the same payment. (Money that arrived points at a payment of another
+  /// kind when it is the other half of a pair.)
+  Future<bool> hasCopy(String id, String kind) async =>
+      await (select(captureDrafts)
+            ..where((row) => row.settledWith.equals(id) & row.kind.equals(kind))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
   /// What was answered together with card bill [id], as its copy.
   Future<List<CaptureDraft>> copiesOf(String id) =>
       (select(captureDrafts)..where((row) => _isCardBill(row) & row.settledWith.equals(id))).get();

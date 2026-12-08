@@ -105,9 +105,11 @@ class CaptureInboxEngine {
   /// under two thousand characters.
   static const emailMax = 4000;
 
-  /// Adds bank emails to the Review Inbox (Phase 6). Each one is
-  /// read by the same rules as a pasted message, as an email has no SMS
-  /// sender. Only one sent to a saved alert email is read. Its bank is the
+  /// Adds bank emails to the Review Inbox (Phase 6, ADR 0019). Each one is
+  /// read by the SMS rules, without its greeting and advice ([parseEmail]),
+  /// as an email has no SMS sender. One that tells of a payment its SMS told
+  /// already is kept once ([_twinOf]). Only one sent to a saved alert email
+  /// is read. Its bank is the
   /// bank of the accounts and cards that use that address, and among them the
   /// address picks the account when the digits fit more than one. Read twice,
   /// it is kept once.
@@ -132,7 +134,7 @@ class CaptureInboxEngine {
         if (account.alertEmail == email.address) account,
     ];
     if (users.isEmpty) return skipped;
-    final parsed = parsePasted(body: body, now: email.postedAt);
+    final parsed = parseEmail(body: body, now: email.postedAt);
     if (parsed == null) return skipped;
     final banks = {for (final account in users) ?account.bankCode};
     final sender =
@@ -167,7 +169,8 @@ class CaptureInboxEngine {
 
   // --- Pasted messages -----------------------------------------------------
 
-  /// The longest text read as one message. A bank's are far shorter.
+  /// The longest text read as one message. A bank's are far shorter. An
+  /// email may be as long as [emailMax].
   static const pasteMax = 1600;
 
   /// What [text] holds, for the paste sheet. Nothing is saved, and the text
@@ -195,9 +198,12 @@ class CaptureInboxEngine {
 
   Future<(PasteStatus, _Found?)> _readPasted(String text) async {
     final body = text.trim();
-    if (body.isEmpty || body.length > pasteMax) return (PasteStatus.none, null);
+    // A pasted or shared bank email is read without its greeting and advice
+    // (Phase 6, part 4).
+    final email = looksLikeEmail(body);
+    if (body.isEmpty || body.length > (email ? emailMax : pasteMax)) return (PasteStatus.none, null);
     final now = _clock();
-    final parsed = parsePasted(body: body, now: now);
+    final parsed = email ? parseEmail(body: body, now: now) : parsePasted(body: body, now: now);
     if (parsed == null) return (PasteStatus.none, null);
     final identity = _pastedIdentity(body);
     final senders = {...knownSenderCodes, ...await _dao.senderCodes()};
@@ -316,17 +322,17 @@ class CaptureInboxEngine {
           }
         }
       }
+      // The SMS and the email of one payment: the second is kept closed, as
+      // a copy of the first, so the payment waits once (Phase 6, part 3).
+      final twin = evidenceFor == null ? await _twinOf(found) : null;
+      if (twin != null) status = 'dismissed';
       final added = await _dao.insertDraft(
         CaptureDraftsCompanion.insert(
           id: id,
           identity: found.identity,
-          source: found.isPasted
-              ? 'paste'
-              : found.isEmail
-              ? 'email'
-              : 'sms',
+          source: found.source,
           senderCode: Value(found.sender),
-          // Evidence needs only the details, not the text.
+          // Evidence and a copy need only the details, not the text.
           body: Value(status == 'pending' ? found.body : null),
           receivedAt: found.receivedAt.toUtc().millisecondsSinceEpoch,
           occurredAt: parsed.occurredAt.toUtc().millisecondsSinceEpoch,
@@ -343,11 +349,16 @@ class CaptureInboxEngine {
           status: status,
           transactionId: evidenceFor ?? _newId(),
           batch: Value(batch),
+          settledWith: Value(twin),
           createdAt: now,
           updatedAt: now,
         ),
       );
       if (!added) return (outcome: PasteOutcome.already, itemId: null);
+      if (twin != null) {
+        _log.info('kept once source=${found.source}');
+        return (outcome: PasteOutcome.already, itemId: null);
+      }
       if (evidenceFor != null) {
         await _dao.addSource(id, evidenceFor, 'evidence', now);
         return (outcome: PasteOutcome.matched, itemId: null);
@@ -358,6 +369,47 @@ class CaptureInboxEngine {
       }
       return (outcome: PasteOutcome.added, itemId: id);
     });
+  }
+
+  /// How far apart an SMS and an email of one payment can be.
+  static const twinWindow = Duration(minutes: 30);
+
+  /// The item that told of [found]'s payment already, from another source:
+  /// its SMS for a bank email, its email for an SMS, either for something
+  /// pasted. The same kind and amount, the same saved account or card (or,
+  /// before one is saved, the same bank and four digits), and within
+  /// [twinWindow]. An item has one copy at most, and when more than one could
+  /// be the one, none is chosen: both stay for the owner, as for card bills.
+  /// A card bill has its own copies ([billCopies]).
+  Future<String?> _twinOf(_Found found) async {
+    if (found.kind == InboxKind.cardPayment) return null;
+    final at = found.parsed.occurredAt.toUtc().millisecondsSinceEpoch;
+    final window = twinWindow.inMilliseconds;
+    final candidates = <CaptureDraft>[];
+    for (final row in await _dao.sameAmountAround(
+      kind: found.kind.db,
+      amountPaise: found.parsed.amountPaise,
+      sources: {'sms', 'email', 'paste'}.difference({found.source}),
+      from: at - window,
+      to: at + window,
+    )) {
+      if (!_sameAccount(found, row) || await _dao.hasCopy(row.id, row.kind)) continue;
+      candidates.add(row);
+    }
+    return candidates.length == 1 ? candidates.single.id : null;
+  }
+
+  static bool _sameAccount(_Found found, CaptureDraft row) {
+    final account = found.account?.id;
+    if (account != null || row.accountId != null) return account == row.accountId;
+    final digits = found.parsed.digits;
+    final sender = found.sender;
+    final other = row.senderCode;
+    return digits?.length == 4 &&
+        digits == row.last4 &&
+        sender != null &&
+        other != null &&
+        bankCodeOfSender(sender) == bankCodeOfSender(other);
   }
 
   /// The saved account or card the message is about: the same bank by its
@@ -1025,6 +1077,13 @@ class _Found {
   final bool isEmail;
 
   String? get channel => parsed.method == SmsMethod.card ? parsed.channel : null;
+
+  /// Where it came from, as the inbox stores it.
+  String get source => isPasted
+      ? 'paste'
+      : isEmail
+      ? 'email'
+      : 'sms';
 
   InboxKind get kind => switch (parsed.kind) {
     SmsKind.spend => InboxKind.spend,

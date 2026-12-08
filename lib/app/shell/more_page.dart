@@ -55,22 +55,22 @@ class MorePage extends ConsumerWidget {
                 Expanded(
                   child: _Tile(
                     title: 'Vault',
-                    subtitle: 'Phase 7',
+                    subtitle: 'Phase 8',
                     icon: Icons.folder_special_outlined,
                     backdrop: Icons.shield_outlined,
                     color: c.vaultSolid,
-                    onTap: () => soon('The Vault', 'in Phase 7'),
+                    onTap: () => soon('The Vault', 'in Phase 8'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _Tile(
                     title: 'Screen time',
-                    subtitle: 'Phase 8',
+                    subtitle: 'Phase 9',
                     icon: Icons.hourglass_empty_rounded,
                     backdrop: Icons.timer_outlined,
                     color: const Color(0xFF0F766E),
-                    onTap: () => soon('Screen time', 'in Phase 8'),
+                    onTap: () => soon('Screen time', 'in Phase 9'),
                   ),
                 ),
               ],
@@ -135,7 +135,7 @@ class MorePage extends ConsumerWidget {
               rows: [
                 _SwitchRow(
                   label: 'Task reminders',
-                  hint: 'Phase 6',
+                  hint: 'Phase 7',
                   dot: c.notes,
                   tint: c.notesTint,
                   value: false,
@@ -162,10 +162,10 @@ class MorePage extends ConsumerWidget {
                 ),
                 _LinkRow(
                   label: 'Export logs',
-                  value: 'Phase 11',
+                  value: 'Phase 12',
                   dot: c.textMuted,
                   tint: c.surfaceRaised,
-                  onTap: () => soon('Export logs', 'in Phase 11'),
+                  onTap: () => soon('Export logs', 'in Phase 12'),
                 ),
               ],
             ),

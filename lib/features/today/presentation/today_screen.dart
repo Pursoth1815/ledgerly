@@ -148,7 +148,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   label: 'Digital Wellbeing',
                   background: colors.wellbeingTint,
                   foreground: colors.wellbeing,
-                  onTap: () => showLoopdToast(context, 'Digital Wellbeing is built in Phase 8'),
+                  onTap: () => showLoopdToast(context, 'Digital Wellbeing is built in Phase 9'),
                 ),
                 const SizedBox(width: LoopdSpace.sm),
                 LoopdRoundButton(

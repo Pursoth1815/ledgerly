@@ -37,7 +37,7 @@ Future<void> showBackupSheet(BuildContext context, {bool startNow = false, DateT
 /// The status card with Back up now, where backups go, the passphrase, what
 /// is inside, and Restore. Before setup, the card offers Set up backup.
 ///
-/// Built in Phase 2, part 6. The weekly backup (Phase 7) says when it comes.
+/// Built in Phase 2, part 6. The weekly backup (Phase 8) says when it comes.
 class BackupSheet extends ConsumerStatefulWidget {
   const BackupSheet({this.startNow = false, this.clock = DateTime.now, super.key});
 
@@ -414,7 +414,7 @@ class _Settings extends StatelessWidget {
           Divider(height: 1, thickness: 1, color: c.line),
           row(
             title: 'Weekly automatic backup',
-            sub: 'Comes in Phase 7',
+            sub: 'Comes in Phase 8',
             trailing: LoopdSwitch(
               value: false,
               onChanged: null,

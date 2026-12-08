@@ -180,6 +180,6 @@ void main() {
     await pumpLoopdApp(tester);
     await tester.tap(find.bySemanticsLabel('Digital Wellbeing'));
     await tester.pump();
-    expect(find.text('Digital Wellbeing is built in Phase 8'), findsOneWidget);
+    expect(find.text('Digital Wellbeing is built in Phase 9'), findsOneWidget);
   });
 }

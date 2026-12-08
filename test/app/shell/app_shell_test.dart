@@ -41,7 +41,7 @@ void main() {
     await pumpLoopdApp(tester);
     await tester.tap(tabButton('Planner'));
     await tester.pumpAndSettle();
-    expect(find.text('Built in Phase 6'), findsOneWidget);
+    expect(find.text('Built in Phase 7'), findsOneWidget);
   });
 
   testWidgets("the Travel tab lists trips, and the capture sheet's Trip opens the trip sheet (Phase 5)", (

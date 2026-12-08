@@ -13,7 +13,7 @@ import '../../../design_system/loopd_typography.dart';
 /// Phase 1 builds its shell, drawn to the mockup (`Capture.dc.html`): one
 /// input, five shortcuts and three ready questions. Understanding what is
 /// typed (the offline assistant's rules, never called AI) arrives in
-/// Phase 9; the shortcuts open their forms as those are built.
+/// Phase 10; the shortcuts open their forms as those are built.
 ///
 /// [shortcuts] says what each built shortcut opens. `app/` passes them in,
 /// because the forms belong to other features (architecture rule 3). A
@@ -80,7 +80,7 @@ class _CaptureSheetState extends State<_CaptureSheet> {
           _CommandBox(controller: _input),
           const SizedBox(height: LoopdSpace.md),
           // The save button from the mockup. It works once typed text is
-          // understood (Phase 9); until then it is shown faded.
+          // understood (Phase 10); until then it is shown faded.
           const LoopdButton(label: 'Save', icon: Icons.check_rounded, onTap: null),
           const SizedBox(height: 18),
           Text('Or start from', style: LoopdType.caption.copyWith(color: c.textMuted)),
@@ -91,8 +91,8 @@ class _CaptureSheetState extends State<_CaptureSheet> {
                 (CaptureShortcut.expense, 'Expense', c.money, Icons.currency_rupee_rounded, 2),
                 (CaptureShortcut.lent, 'Lent', c.lending, Icons.handshake_outlined, 4),
                 (CaptureShortcut.trip, 'Trip', c.travel, Icons.confirmation_number_outlined, 5),
-                (CaptureShortcut.note, 'Note', c.notes, Icons.sticky_note_2_outlined, 6),
-                (CaptureShortcut.task, 'Task', c.task, Icons.check_circle_outline_rounded, 6),
+                (CaptureShortcut.note, 'Note', c.notes, Icons.sticky_note_2_outlined, 7),
+                (CaptureShortcut.task, 'Task', c.task, Icons.check_circle_outline_rounded, 7),
               ])
                 Expanded(
                   child: _Shortcut(
@@ -147,7 +147,7 @@ class _CaptureSheetState extends State<_CaptureSheet> {
                       height: 8,
                       decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
                     ),
-                    onTap: () => soon('Answers', 9),
+                    onTap: () => soon('Answers', 10),
                   ),
                 ],
               ],
@@ -160,7 +160,7 @@ class _CaptureSheetState extends State<_CaptureSheet> {
 }
 
 /// The one input, on a raised surface with a hairline border that will take
-/// the colour of what was understood (Phase 9).
+/// the colour of what was understood (Phase 10).
 class _CommandBox extends StatelessWidget {
   const _CommandBox({required this.controller});
 
@@ -175,7 +175,7 @@ class _CommandBox extends StatelessWidget {
         color: c.surfaceRaised,
         borderRadius: BorderRadius.circular(LoopdRadius.section),
         // Green as in the mockup, which shows an expense being typed. From
-        // Phase 9 it takes the colour of what was understood.
+        // Phase 10 it takes the colour of what was understood.
         border: Border.all(color: c.money, width: 1.5),
       ),
       child: Column(

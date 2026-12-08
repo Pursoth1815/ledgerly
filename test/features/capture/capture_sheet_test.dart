@@ -26,7 +26,7 @@ void main() {
     await openSheet(tester);
     await tester.tap(find.bySemanticsLabel('New Note'));
     await tester.pump();
-    expect(find.text('Note is built in Phase 6'), findsOneWidget);
+    expect(find.text('Note is built in Phase 7'), findsOneWidget);
   });
 
   testWidgets('Paste a bank message closes it and opens the paste sheet', (tester) async {
@@ -38,7 +38,7 @@ void main() {
     expect(find.text('Paste one whole message here'), findsOneWidget);
   });
 
-  testWidgets('typing works, though nothing is understood until Phase 9', (tester) async {
+  testWidgets('typing works, though nothing is understood until Phase 10', (tester) async {
     await openSheet(tester);
     await tester.enterText(find.byType(TextField), 'spent 250 on lunch');
     expect(find.text('spent 250 on lunch'), findsOneWidget);

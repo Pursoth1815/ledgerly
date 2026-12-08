@@ -14,7 +14,6 @@ import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
 import '../../features/travel/travel.dart';
-import 'open_accounts.dart';
 
 /// Opens a detected payment's Transaction details: the expense form in
 /// review mode. The form belongs to Expenses and the Review Inbox to Review,
@@ -77,19 +76,6 @@ Future<void> openPasteSheet(BuildContext context, {String text = ''}) async {
       showLoopdToast(context, 'You already added this payment');
     case PasteResult.addExpense:
       await showExpenseSheet(context, onAddAccount: addAccountFromReview);
-  }
-}
-
-/// Opens the bank email sheet (E1 to E5) at [start], then Accounts and cards
-/// or the paste sheet if asked to.
-Future<void> openBankEmailSetup(BuildContext context, {BankEmailStep start = BankEmailStep.allow}) async {
-  final result = await showBankEmailSetupSheet(context, start: start);
-  if (result == null || !context.mounted) return;
-  switch (result) {
-    case BankEmailSetupResult.openAccounts:
-      await openAccountsSheet(context);
-    case BankEmailSetupResult.paste:
-      await openPasteSheet(context);
   }
 }
 

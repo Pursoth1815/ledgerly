@@ -94,7 +94,7 @@ class Component extends DCLogic {
     return {
       c, accent, options,
       intro: 'Where ' + bank + ' sends its alert emails. Loopd reads only bank emails sent to an address saved here, and it tells two ' + bank + (isCard ? ' cards' : ' accounts') + ' apart when the digits don’t.',
-      tip: 'Set Gmail notifications to All for this address, or its bank emails won’t show (More › Bank emails).',
+      tip: 'Connect this address in More › Bank emails, and Loopd fetches its bank emails from Gmail.',
       typed: s.typed,
       type: (e) => this.setState({ typed: e.target.value, pick: 'new', tried: false }),
       pickNew: () => this.setState({ pick: 'new' }),

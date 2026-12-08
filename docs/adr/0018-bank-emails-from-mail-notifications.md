@@ -1,6 +1,6 @@
 # 0018 Bank emails from mail notifications
 
-Status: Accepted (8 Dec 2026). The spike was tested on the owner's phone on 8 Dec 2026; the owner chose "cards when Loopd opens" the same day.
+Status: Superseded by ADR 0019 (8 Dec 2026). The spike was tested on the owner's phone on 8 Dec 2026, and the owner chose "cards when Loopd opens" the same day. Built as Phase 6, part 2 (#94), it was not reliable in the owner's phone tests, because Gmail often showed no notification (ADR 0019), so it was removed.
 
 ## Context
 

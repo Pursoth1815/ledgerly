@@ -18,7 +18,6 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import 'providers/review_providers.dart';
 import 'review_look.dart';
-import 'setup_parts.dart';
 
 /// Where to go once setup is done: the Review Inbox, filtered to one bank
 /// or showing all.
@@ -158,7 +157,37 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SetupHeader(icon: icon, colour: iconColour, tint: iconTint, title: title, subtitle: subtitle),
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: iconTint, borderRadius: BorderRadius.circular(17)),
+                child: Icon(icon, size: 26, color: iconColour),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: LoopdType.title.copyWith(color: c.textPrimary)),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      style: LoopdType.small.copyWith(
+                        color: c.textSecondary,
+                        fontWeight: FontWeight.w500,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 18),
           ...switch (_step) {
             _Step.allow => _allowStep(c),
@@ -185,23 +214,23 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
   }
 
   List<Widget> _allowStep(LoopdColors c) => [
-    SetupBordered(
+    _Bordered(
       children: [
-        SetupPoint(
+        _Point(
           icon: Icons.lock_outline_rounded,
           colour: c.vault,
           tint: c.vaultTint,
           title: 'Read on this phone only',
           line: 'Loopd has no internet. Messages never leave the phone.',
         ),
-        SetupPoint(
+        _Point(
           icon: Icons.check_rounded,
           colour: c.money,
           tint: c.moneyTint,
           title: 'Nothing is saved on its own',
           line: 'Every payment waits as a card until you press Looks Good.',
         ),
-        SetupPoint(
+        _Point(
           icon: Icons.sms_outlined,
           colour: c.textSecondary,
           tint: c.surfaceRaised,
@@ -219,14 +248,24 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
       ('1', 'Tap Open app info', 'It opens Loopd’s page in your phone’s Settings.'),
       ('2', 'Tap ⋮ at the top right, then Allow restricted settings', 'Confirm with your PIN or fingerprint.'),
       ('3', 'Come back and tap Try again', 'Then allow SMS when Android asks.'),
-    ]) ...[SetupStep(number: n, title: title, line: line), const SizedBox(height: 10)],
-    SetupNote(
-      icon: Icons.info_outline_rounded,
-      colour: c.vault,
-      tint: c.vaultTint,
-      text:
-          'Android asks this once for apps installed from a file, not from Play. “Allow restricted settings” only '
-          'shows after this first refusal.',
+    ]) ...[_NumberedStep(number: n, title: title, line: line), const SizedBox(height: 10)],
+    Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: LoopdSpace.md),
+      decoration: BoxDecoration(color: c.vaultTint, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: c.vault),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Android asks this once for apps installed from a file, not from Play. “Allow restricted settings” only '
+              'shows after this first refusal.',
+              style: LoopdType.caption.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.45),
+            ),
+          ),
+        ],
+      ),
     ),
     const SizedBox(height: 18),
     Row(
@@ -265,7 +304,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
       Semantics(
         container: true,
         label: 'Which messages to bring in',
-        child: SetupBordered(
+        child: _Bordered(
           children: [
             for (final (range, title, line) in choices)
               _RangeRow(
@@ -308,7 +347,7 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
         // and the buttons always show (owner, 29 Nov 2026).
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42),
-          child: SetupBordered(
+          child: _Bordered(
             scrolls: true,
             children: [
               for (final group in groups)
@@ -378,6 +417,128 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
 }
 
 /// Rows in one rounded box with hairlines between them.
+class _Bordered extends StatelessWidget {
+  const _Bordered({required this.children, this.scrolls = false});
+
+  final List<Widget> children;
+  final bool scrolls;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final rows = [
+      for (var i = 0; i < children.length; i++) ...[
+        if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
+        children[i],
+      ],
+    ];
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
+        border: Border.all(color: c.line),
+      ),
+      child: scrolls
+          ? ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: rows)
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+    );
+  }
+}
+
+class _Point extends StatelessWidget {
+  const _Point({required this.icon, required this.colour, required this.tint, required this.title, required this.line});
+
+  final IconData icon;
+  final Color colour;
+  final Color tint;
+  final String title;
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(11)),
+              child: Icon(icon, size: 19, color: colour),
+            ),
+            const SizedBox(width: LoopdSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: LoopdType.label.copyWith(color: c.textPrimary)),
+                  const SizedBox(height: 2),
+                  Text(
+                    line,
+                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NumberedStep extends StatelessWidget {
+  const _NumberedStep({required this.number, required this.title, required this.line});
+
+  final String number;
+  final String title;
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(18)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.vault, shape: BoxShape.circle),
+            child: Text(
+              number,
+              style: LoopdType.small.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(width: LoopdSpace.md),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: LoopdType.label.copyWith(color: c.textPrimary, height: 1.35)),
+                  const SizedBox(height: 3),
+                  Text(
+                    line,
+                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _RangeRow extends StatelessWidget {
   const _RangeRow({required this.title, required this.line, required this.selected, required this.onTap});
 

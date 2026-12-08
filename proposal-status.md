@@ -238,7 +238,14 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - This is Phase 6, the phase after Travel. Planner and every later phase moved up by one.
 - **A proof of concept in Loopd Spikes comes first.** The rest of the phase is built only if it passes; if it fails, the choice returns to the owner.
 
-**Needed from the owner before the spike can pass:** a few real bank alert emails from the banks they use (the email text and a screenshot of the expanded notification), kept only in `private-sms/`.
+**Spike (8 Dec 2026, on the owner's phone; ADR 0018):** branch `spike/mail-notifications`, buttons 19 to 24 in Loopd Spikes.
+
+- Passed: Gmail's notification holds the whole YES Bank alert email (amount, card ending, shop, time), for a forwarded alert and one sent by the bank; the address it went to is in the notification; 15 at once were each read; the reader reconnects after a restart, and when Loopd opens it reconnects and reads the emails still in the tray.
+- Failed: catching an email while Loopd is in the background. HiOS freezes Loopd about 5 s after it leaves the screen, even with battery Unrestricted or Loopd locked in Recent apps. The emails were held and arrived when Loopd opened (up to 197 s late).
+- Found: a connected reader keeps Loopd running, and a frozen Loopd misses SMS (ADR 0007). The spike's reader was turned off after the test so live SMS work as before.
+- **Owner's decision (8 Dec 2026): cards when Loopd opens.** No live notification for an email; payments of ₹500 and more still get one from their SMS. Rejected: an alarm every 30 minutes (a ⏰ icon all the time) and battery Unrestricted (it doesn't stop the freeze).
+
+**Still needed from the owner:** alert emails from their other banks (the email text and a screenshot of the expanded notification), kept only in `private-sms/`.
 
 **Open, to be designed on the canvas:** the alert email on the account and card forms, the notification access setup step, and where the switch for bank emails sits in More.
 

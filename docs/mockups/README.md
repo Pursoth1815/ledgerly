@@ -22,7 +22,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 7b · Lending | L1, 5, L2 to L7; second row L4c, L3b, L8, L8b, L2b |
 | 8 · Add and edit expenses | 3, 3b, 3c, A9 to A12 |
 | 9 · Accounts and cards: the wallet | A1 to A4 |
-| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6 |
+| 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6, B1 to B6 |
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
 | 11b · Travel: check, show, alarms and reminders | T5 to T8 |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
@@ -47,7 +47,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | A2 to A4 | A credit card, bank account or Cash opened | 4 | Spending, bill due, View expenses, Details |
 | A5, A6 | Account and card details | 4 | Nickname, bank, last digits (3 or 4 for an account, 4 for a card), Alert email (round 28), due date, default, Remove; type taken digits (8124 or 124 for an account, 7781 for a card) to see the error |
 | A7 | Bill due date (sheet) | 4 | Pick a day from 1 to 31 |
-| A8 | Card bill reminder (notification, Phase 5) | 4 | |
+| A8 | Card bill reminder (notification, 9:00 am on the due day; round 29) | 4 | Tweaks: due, or paid more (B6) |
 | A9 | Edit expense | 4 | Add refund and Delete expense |
 | A10, A11 | Add and edit a refund | 4 | Warns above the amount left |
 | A12 | Delete an expense with refunds | 4 | Keep or Delete all |
@@ -108,6 +108,12 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | E4 | Bank emails are on | 5, Phase 6 | Gmail steps, or Done; the last row opens Accounts and cards |
 | E5 | Bank emails are paused | 5, Phase 6 | Paste an email, or Open settings |
 | E6 | Alert email (sheet from an account or card) | 4, Phase 6 | Pick a saved address or None, or type another; a wrong address is refused; Tweaks has bank or card |
+| B1 | Card bill due tomorrow, on Today | 4, Phase 6 | View expenses |
+| B2 | Card bill due today | 4, Phase 6 | View expenses |
+| B3 | Card bill overdue | 4, Phase 6 | View expenses |
+| B4 | Card bill part paid | 4, Phase 6 | View expenses |
+| B5 | Paid more: card bill adjustment to confirm, on Today | 4, Phase 6 | Review or Looks Good |
+| B6 | Notification: bill paid, more than your expenses | 4, Phase 6 | Review or Dismiss |
 | S6 | Review Inbox, by shop | 5 | Pick category for all, then one category saves them all, with Undo |
 | S5 | Review Inbox after an import, by bank | 5 | Bank filter chips, Looks Good tick, Review, Dismiss, Show all, Undo at the top |
 | S7 | Review Inbox, Self transfer above the banks | 5 | Review, delete or Dismiss; Undo |
@@ -305,6 +311,17 @@ Built from the mockups, with these additions for a phase where no features exist
 - **Capture sheet:** the input, the five shortcuts and the three questions are in place. Shortcuts and questions say which phase builds them. Typed text is not understood until the offline assistant (Phase 10).
 - **Icons:** Material icons stand in for the mockups' line icons, except the tab bar, which is drawn from the mockup paths.
 
+
+## Review round 29: card bills on Today (8 Dec 2026)
+
+Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, because it reads the same card payment SMS and emails). Drawn before the code, for the owner's approval. Made-up cards and amounts. **Approved by the owner on 8 Dec 2026: A1 and A8 first, then B1 to B6.** B1 to B5 were redrawn the same day: the owner asked for the wallet's own card, with states that work on every card colour. Then they were changed again: the badge says when the bill is due, the sleeve stays hidden until the card is tapped, and B4 and B5 got new sleeves.
+
+- **The wallet (A1):** the due date is no longer text after the bank's name. It is a small badge under the card's amount, "Due 5 Dec" with a calendar icon, on every card colour. Only this changes on Accounts and cards; their spending works as before.
+- **The bill (owner):** with the due date on the 18th, a bill is that card's expenses from 18 Nov to 17 Dec, refunds taken off. The due day starts the next bill. This total is worked out for Today only.
+- **Paid (owner):** a card's own "payment received" SMS or email names the card's ending, so the bill clears by itself. Every payment since the last due date adds up. No Paid button.
+- **Today's card (B1 to B4):** from 1 day before the due date, the card as the wallet draws it (A1), with the bill's total and a badge. The badge reads "Due tomorrow" (B1), "Due today" in white (B2), the date once it has passed, such as "Due 18 Dec" (B3), what is left to pay (B4), or "Check bill" with an orange dot (B5). The **sleeve** under the card shows the state. It is hidden at first: tapping the card slides it down from under the card, slowly, as it fades in (about 0.6 s, eased), and tapping again folds it away. A small "Tap the card for details" line under the card does the same. Once the sleeve is mostly down, its content comes in (owner, 8 Dec 2026): on B1 to B3 the words slide in from the left and View expenses from the right; on B4 and B5 the whole content pops in from the centre and bounces, like the Delete icon on a swiped ticket. Folding it away is quick, with no bounce. With reduced motion on, the app skips these. The sleeve is outside the card, so its colour reads the same on every card colour: plain for due tomorrow (B1), violet for due today (B2), and for overdue a deep wine panel with a red edge and red icon, light pink in the light theme (B3, until a payment comes; owner asked for a colour other than plain red, 8 Dec 2026). Overdue also puts a white OVERDUE stamp on the card itself; white reads on every card colour. B3 shows it on a reddish card on purpose. Paid less shows two tiles side by side (B4): Paid, with the date, and Left to pay, in violet, with the due date. Paid in full: the card goes.
+- **Paid more (B5, B6):** a notification asks to check the bill (B6). On Today the card's sleeve turns orange, the needs-review colour, with the sum written out (Paid − Expenses = Extra, the extra in orange), the spend that would be saved as a dashed row, and Review or Looks Good (B5). The difference also waits in the Review Inbox as "Kiwi card bill adjustment", under Bills (Misc if Bills was deleted). Looks Good saves it as a spend on that card, because it is money spent (owner). It is never saved without it.
+- **The 9:00 am notification (A8, owner):** on the due day, with the bill's total; none when it is already paid. It was on hold since 8 Dec 2026 and is now part of this.
 
 ## Review round 28: bank emails, Phase 6 (8 Dec 2026)
 

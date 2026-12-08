@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card bill on Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}@keyframes cbPop{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.07)}55%{transform:scale(.96)}72%{transform:scale(1.025)}86%{transform:scale(.995)}100%{opacity:1;transform:scale(1)}}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<main style="padding: 24px 20px 120px; display: flex; flex-direction: column; gap: 16px">
+
+<header style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Hi Asha</h1>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 17px; font-weight: 800; color: {{c.t2}}">Today</span><span style="font-size: 13px; font-weight: 600; color: {{c.t3}}">December</span></div>
+<div role="img" aria-label="{{todayLabel}}" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 16px; background: {{d.bg}}; color: {{d.fg}}"><span style="font-size: 18px; font-weight: 800">{{d.n}}</span><span style="font-size: 11px; font-weight: 600; color: {{d.small}}">{{d.day}}</span></div></sc-for>
+</div>
+</div>
+</header>
+
+
+<section aria-label="{{label}}" style="position: relative; display: flex; flex-direction: column">
+<button onClick="{{toggle}}" aria-expanded="{{expanded}}" aria-label="{{label}}" style="position: relative; z-index: 2; width: 100%; height: 168px; box-sizing: border-box; padding: 12px 16px 14px; border: 0; border-radius: 22px; background: {{card.color}}; color: #FFFFFF; font-family: inherit; text-align: left; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: {{shadow}}; transform: scale({{press}}); transition: transform 380ms cubic-bezier(.3,1.4,.5,1), box-shadow 560ms ease">
+<svg aria-hidden="true" viewBox="0 0 350 168" preserveAspectRatio="xMidYMid slice" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
+<circle cx="292" cy="26" r="112" fill="rgba(255,255,255,0.11)"></circle>
+<circle cx="352" cy="150" r="104" fill="rgba(0,0,0,0.17)"></circle>
+</svg>
+<span style="position: relative; display: flex; align-items: center; gap: 11px">
+<span aria-hidden="true" style="position: relative; width: 38px; height: 30px; flex-shrink: 0; border-radius: 7px; background: #FCD34D; overflow: hidden">
+<span style="position: absolute; left: 0; right: 0; top: 14px; height: 1.5px; background: rgba(120,80,0,0.6)"></span>
+<span style="position: absolute; top: 0; bottom: 0; left: 12px; width: 1.5px; background: rgba(120,80,0,0.6)"></span>
+<span style="position: absolute; top: 0; bottom: 0; left: 24px; width: 1.5px; background: rgba(120,80,0,0.6)"></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 17px; font-weight: 800">{{card.nick}}</span>
+<span style="font-size: 12px; font-weight: 600; opacity: 0.92">{{card.bank}}</span>
+</span>
+<span style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+<span style="font-size: 17px; font-weight: 800">{{card.amount}}</span>
+<span style="display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; background: {{badge.bg}}; color: {{badge.fg}}; font-size: 11px; font-weight: 800">
+<sc-if value="{{badge.dot}}" hint-placeholder-val="{{ false }}"><span style="width: 6px; height: 6px; border-radius: 3px; background: #EA580C"></span></sc-if>
+<sc-if value="{{badge.cal}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg></sc-if>{{badge.text}}</span>
+</span>
+</span>
+<sc-if value="{{isOverdue}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 84px; transform: translate(-50%, -50%) rotate(-8deg); padding: 4px 14px; border: 2.5px solid #FFFFFF; border-radius: 10px; background: rgba(0,0,0,0.28); font-size: 18px; font-weight: 800; letter-spacing: 3px">OVERDUE</span>
+</sc-if>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="position: absolute; right: 18px; top: 86px; opacity: 0.85"><path d="M6 8a6 6 0 0 1 0 8M10.5 5.5a10 10 0 0 1 0 13M15 3a14 14 0 0 1 0 18"></path></svg>
+<span style="position: relative; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 1px">{{card.digits}}</span>
+<span style="padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 11px">{{card.period}}</span>
+</span>
+</button>
+
+<div style="position: relative; z-index: 1; display: grid; grid-template-rows: {{rows}}; margin-top: {{overlap}}; transition: grid-template-rows 640ms cubic-bezier(.22,.8,.24,1), margin-top 640ms cubic-bezier(.22,.8,.24,1)">
+<div style="min-height: 0; overflow: hidden; padding: 0 6px">
+<div style="padding: 38px 16px 14px; border-radius: 0 0 22px 22px; background: {{s.bg}}; border: {{s.border}}; border-top: 0; color: {{s.fg}}; display: flex; flex-direction: column; gap: 12px; transform: translateY({{slide}}); opacity: {{fade}}; transition: transform 720ms cubic-bezier(.22,.8,.24,1) {{wait}}, opacity 420ms ease {{wait}}">
+<div style="display: flex; flex-direction: column; gap: 12px; transform-origin: 50% 50%; opacity: {{popFade}}; animation: {{popAnim}}">
+<div style="display: flex; align-items: flex-start; gap: 10px; transform: translateX({{fromLeft}}); opacity: {{sideFade}}; transition: {{sideT}}">
+<span aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: {{s.iconBg}}; color: {{s.iconFg}}; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.icon}}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 800">{{s.title}}</span>
+<span style="font-size: 12px; line-height: 1.45; color: {{s.sub}}">{{s.text}}</span>
+</span>
+</div>
+
+<sc-if value="{{isPending}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: {{c.s2}}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: {{c.t3}}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{c.money}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>PAID</span>
+<span style="font-size: 20px; font-weight: 800">₹9,600</span>
+<span style="font-size: 11px; font-weight: 600; color: {{c.t3}}">on 16 Dec</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: {{c.cardT}}; box-shadow: inset 0 0 0 1.5px {{c.card}}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: {{c.card}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{c.card}}"></span>LEFT TO PAY</span>
+<span style="font-size: 20px; font-weight: 800; color: {{c.card}}">₹2,140</span>
+<span style="font-size: 11px; font-weight: 600; color: {{c.t3}}">by Fri, 18 Dec</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdjust}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Paid 12,050 rupees, minus your expenses 11,740 rupees, is 310 rupees" style="display: flex; align-items: stretch; gap: 6px; color: {{c.t1}}">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; background: {{c.s1}}"><span style="font-size: 11px; font-weight: 700; color: {{c.t3}}">Paid</span><span style="font-size: 15px; font-weight: 800">₹12,050</span></span>
+<span aria-hidden="true" style="align-self: center; font-size: 18px; font-weight: 800; color: {{c.t3}}">−</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; background: {{c.s1}}"><span style="font-size: 11px; font-weight: 700; color: {{c.t3}}">Expenses</span><span style="font-size: 15px; font-weight: 800">₹11,740</span></span>
+<span aria-hidden="true" style="align-self: center; font-size: 18px; font-weight: 800; color: {{c.t3}}">=</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; background: {{c.review}}; color: {{c.onAccent}}"><span style="font-size: 11px; font-weight: 700">Extra</span><span style="font-size: 15px; font-weight: 800">₹310</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px dashed {{c.review}}; color: {{c.t1}}">
+<span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; background: #FBBF24; color: #0D0F14; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 800">Kiwi card bill adjustment</span><span style="font-size: 11px; color: {{c.t3}}">Bills · spent on Kiwi · 16 Dec</span></span>
+<span style="font-size: 15px; font-weight: 800">₹310</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="Review.dc.html" style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{c.t1}}; font-weight: 700; font-size: 15px; text-decoration: none">Review</a>
+<button style="height: 48px; border-radius: 24px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px">Looks Good<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{hasLink}}" hint-placeholder-val="{{ true }}">
+<a href="WalletCard.dc.html" style="align-self: flex-end; transform: translateX({{fromRight}}); opacity: {{sideFade}}; transition: {{sideT}}; display: flex; align-items: center; gap: 4px; min-height: 36px; font-size: 13px; font-weight: 800; color: {{s.fg}}; text-decoration: none">View expenses<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+<button onClick="{{toggle}}" aria-label="{{hintLabel}}" style="align-self: center; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: {{c.t3}}; font-family: inherit; font-size: 12px; font-weight: 700">{{hint}}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{chevron}}); transition: transform 520ms cubic-bezier(.22,.8,.24,1)"><path d="M6 9l6 6 6-6"></path></svg></button>
+</section>
+
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 16px; opacity: 0.5">
+<span style="height: 120px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}"></span>
+<span style="height: 120px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}"></span>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["tomorrow","today","overdue","pending","adjust"],"default":"tomorrow"},"open":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: !!(props && props.open) };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',card:'#6D28D9',cardT:'#EFE7FD',cardR:'rgba(109,40,217,0.16)',red:'#B91C1C',redT:'#FEF2F2',review:'#B03A0A',reviewT:'#FDEADB',blue:'#3B5BDB',onAccent:'#FFFFFF',odBg:'linear-gradient(160deg, #FFF1F2 0%, #FFE1E4 100%)',odLine:'#F9A8B4',odText:'#9F1239',odSub:'#7F1D1D'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',cardR:'rgba(196,165,255,0.2)',red:'#FF7B7B',redT:'rgba(255,123,123,0.12)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',blue:'#3B5BDB',onAccent:'#0D0F14',odBg:'linear-gradient(160deg, #4A1420 0%, #290C12 100%)',odLine:'rgba(255,123,123,0.45)',odText:'#FFB3BC',odSub:'#E8A5AE'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const state = this.props.state || 'tomorrow';
+    // Round 29, second try (owner, 8 Dec 2026): the wallet's own card, in a
+    // sleeve that shows the state. The sleeve is outside the card, so its
+    // colour reads the same on every card colour. Made-up cards and amounts.
+    const todayN = { tomorrow: 17, today: 18, overdue: 20, pending: 16, adjust: 16 }[state];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const week = days.map((day, i) => {
+      const n = 14 + i;
+      const on = n === todayN;
+      const due = n === 18;
+      return {
+        n: String(n), day,
+        bg: on ? c.blue : (due ? c.cardT : 'transparent'),
+        fg: on ? '#FFFFFF' : (due ? c.card : c.t1),
+        small: on ? 'rgba(255,255,255,0.8)' : (due ? c.card : c.t3)
+      };
+    });
+    const kiwi = { nick: 'Kiwi', bank: 'YES BANK', color: '#1D4ED8', amount: '₹11,740', due: '18 Dec', digits: '•••• 4417', period: '18 Nov – 17 Dec' };
+    // Overdue is shown on a reddish card on purpose: the red sleeve and the
+    // white stamp still read on it.
+    const amazon = { nick: 'Amazon Pay', bank: 'ICICI Bank', color: '#7C2D12', amount: '₹2,500', due: '18 Dec', digits: '•••• 7781', period: '18 Nov – 17 Dec' };
+    const cal = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4';
+    const bang = 'M12 7v6M12 17v.01';
+    const half = 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18';
+    const plus = 'M12 5v14M5 12h14';
+    const S = {
+      tomorrow: { card: kiwi, bg: c.s1, border: '1px solid ' + c.line, fg: c.t1, sub: c.t3, iconBg: c.cardT, iconFg: c.card, icon: cal,
+        title: 'Due tomorrow', text: '14 expenses on Kiwi, 18 Nov to 17 Dec.', label: 'Kiwi bill due tomorrow, 11,740 rupees' },
+      today: { card: kiwi, bg: c.card, border: '0', fg: c.onAccent, sub: c.onAccent, iconBg: 'rgba(255,255,255,0.25)', iconFg: c.onAccent, icon: cal,
+        title: 'Due today', text: 'Pay ₹11,740 in your bank or card app.', label: 'Kiwi bill due today, 11,740 rupees' },
+      overdue: { card: amazon, bg: c.odBg, border: '1.5px solid ' + c.odLine, fg: c.odText, sub: c.odSub, iconBg: c.red, iconFg: c.onAccent, icon: bang,
+        title: 'Overdue · 2 days', text: 'No payment for this bill has come yet.', label: 'Amazon Pay bill overdue by 2 days, 2,500 rupees not paid' },
+      pending: { card: kiwi, bg: c.s1, border: '1px solid ' + c.line, fg: c.t1, sub: c.t3, iconBg: c.cardT, iconFg: c.card, icon: half,
+        title: '₹2,140 still to pay', text: 'You paid less than your expenses. Due in 2 days.', label: 'Kiwi bill, 2,140 rupees still to pay, due in 2 days' },
+      adjust: { card: kiwi, bg: c.reviewT, border: '1.5px solid ' + c.review, fg: c.t1, sub: c.t2, iconBg: c.review, iconFg: c.onAccent, icon: plus,
+        title: 'Paid ₹310 more than your expenses', text: 'Usually GST, a fee or an expense Loopd didn’t see. Check your bill, then save it as a spend on Kiwi.', label: 'Kiwi bill paid, 310 rupees more than your expenses, to confirm' }
+    };
+    const s = S[state] || S.tomorrow;
+    // What the card's badge says (owner, 8 Dec 2026): tomorrow, today, or
+    // the date once it has passed.
+    const glass = { bg: 'rgba(255,255,255,0.22)', fg: '#FFFFFF', cal: true, dot: false };
+    const badges = {
+      tomorrow: { ...glass, text: 'Due tomorrow' },
+      today: { bg: '#FFFFFF', fg: '#11141B', cal: true, dot: false, text: 'Due today' },
+      overdue: { ...glass, text: 'Due 18 Dec' },
+      pending: { ...glass, cal: false, text: '₹2,140 to pay' },
+      adjust: { bg: '#FFFFFF', fg: '#11141B', cal: false, dot: true, text: 'Check bill' }
+    };
+    const open = !!(this.state && this.state.open);
+    // Once the sleeve is mostly down (owner, 8 Dec 2026): on B1 to B3 the
+    // words come in from the left and View expenses from the right; on B4
+    // and B5 the whole content pops in from the centre and bounces, like the
+    // ticket's Delete icon.
+    const side = state === 'tomorrow' || state === 'today' || state === 'overdue';
+    const pop = !side;
+    return {
+      fromLeft: side && !open ? '-40px' : '0px',
+      fromRight: side && !open ? '40px' : '0px',
+      sideFade: side && !open ? '0' : '1',
+      sideT: open ? 'transform 620ms cubic-bezier(.22,.8,.24,1) 360ms, opacity 420ms ease 360ms' : 'transform 200ms ease, opacity 160ms ease',
+      popFade: pop && !open ? '0' : '1',
+      popAnim: pop && open ? 'cbPop 700ms ease-out 360ms both' : 'none',
+      badge: badges[state] || glass,
+      toggle: () => this.setState({ open: !open }),
+      expanded: open ? 'true' : 'false',
+      rows: open ? '1fr' : '0fr',
+      overlap: open ? '-26px' : '0px',
+      slide: open ? '0px' : '-28px',
+      fade: open ? '1' : '0',
+      wait: open ? '90ms' : '0ms',
+      press: open ? '0.985' : '1',
+      shadow: open ? '0 14px 30px rgba(0,0,0,0.34)' : '0 8px 20px rgba(0,0,0,0.28)',
+      hint: open ? 'Hide' : 'Tap the card for details',
+      hintLabel: open ? 'Hide the bill details' : 'Show the bill details',
+      chevron: open ? '180deg' : '0deg',
+      c, week, s, card: s.card, label: s.label,
+      todayLabel: days[todayN - 14] + ', ' + todayN + ' December',
+      isOverdue: state === 'overdue',
+      isPending: state === 'pending',
+      isAdjust: state === 'adjust',
+      hasLink: state !== 'adjust'
+    };
+  }
+}
+</script>
+</body>
+</html>

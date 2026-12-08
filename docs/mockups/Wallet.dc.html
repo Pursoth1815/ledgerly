@@ -73,7 +73,13 @@ body{margin:0}
 <span style="font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.nick}}</span>
 <span style="font-size: 12px; font-weight: 600; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.sub}}</span>
 </span>
-<span style="flex-shrink: 0; font-size: 17px; font-weight: 800">{{a.spent}}</span>
+<span style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+<span style="font-size: 17px; font-weight: 800">{{a.spent}}</span>
+<sc-if value="{{a.hasDue}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; background: rgba(255,255,255,0.22); font-size: 11px; font-weight: 800">
+<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>Due {{a.due}}</span>
+</sc-if>
+</span>
 </span>
 <sc-if value="{{a.isCard}}" hint-placeholder-val="{{ true }}">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="position: absolute; right: 18px; top: 92px; opacity: 0.85"><path d="M6 8a6 6 0 0 1 0 8M10.5 5.5a10 10 0 0 1 0 13M15 3a14 14 0 0 1 0 18"></path></svg>
@@ -211,7 +217,10 @@ class Component extends DCLogic {
         isCard,
         isBank,
         isCash: a.kind === 'cash',
-        sub: a.due ? a.bank + ' · Due ' + a.due : a.bank,
+        sub: a.bank,
+        // Round 29 (owner, 8 Dec 2026): the due date is a badge under the
+        // amount, not text after the bank's name.
+        hasDue: !!a.due,
         initial: a.bank.charAt(0),
         bg: a.kind === 'cash' ? c.cashBg : a.color,
         fg: a.kind === 'cash' ? c.t1 : '#FFFFFF',

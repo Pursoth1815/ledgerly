@@ -1813,26 +1813,8 @@
       "is_interactive": true,
       "radius": 28,
       "w": 390,
-      "title": "E1 · Bank emails: allow (sheet from More › Bank emails)",
+      "title": "E7 · Bank emails: connect Gmail (sheet from More › Bank emails)",
       "x": 0,
-      "y": 5278
-    },
-    "EmailSetupBlocked.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E2 · Bank emails: restricted settings",
-      "x": 470,
-      "y": 5278
-    },
-    "EmailSetupGmail.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E3 · Bank emails: Gmail notifications",
-      "x": 940,
       "y": 5278
     },
     "EmailSetupOn.dc.html": {
@@ -1840,17 +1822,8 @@
       "is_interactive": true,
       "radius": 28,
       "w": 390,
-      "title": "E4 · Bank emails are on",
+      "title": "E10 · Bank emails are on: mailboxes and Check now",
       "x": 1410,
-      "y": 5278
-    },
-    "EmailSetupPaused.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E5 · Bank emails are paused",
-      "x": 1880,
       "y": 5278
     },
     "EmailSetupLight.dc.html": {
@@ -1858,26 +1831,8 @@
       "is_interactive": true,
       "radius": 28,
       "w": 390,
-      "title": "E1 · Bank emails: allow (sheet from More › Bank emails) (light)",
+      "title": "E7 · Bank emails: connect Gmail (sheet from More › Bank emails) (light)",
       "x": 3760,
-      "y": 5278
-    },
-    "EmailSetupBlockedLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E2 · Bank emails: restricted settings (light)",
-      "x": 4230,
-      "y": 5278
-    },
-    "EmailSetupGmailLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E3 · Bank emails: Gmail notifications (light)",
-      "x": 4700,
       "y": 5278
     },
     "EmailSetupOnLight.dc.html": {
@@ -1885,17 +1840,8 @@
       "is_interactive": true,
       "radius": 28,
       "w": 390,
-      "title": "E4 · Bank emails are on (light)",
+      "title": "E10 · Bank emails are on: mailboxes and Check now (light)",
       "x": 5170,
-      "y": 5278
-    },
-    "EmailSetupPausedLight.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "radius": 28,
-      "w": 390,
-      "title": "E5 · Bank emails are paused (light)",
-      "x": 5640,
       "y": 5278
     },
     "AlertEmail.dc.html": {
@@ -2023,6 +1969,60 @@
       "title": "B6 · Notification: bill paid, more than your expenses (light)",
       "x": 6580,
       "y": 23006
+    },
+    "EmailSetupConnect.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E8 · Connect a mailbox with an app password",
+      "x": 470,
+      "y": 5278
+    },
+    "EmailSetupConnectLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E8 · Connect a mailbox with an app password (light)",
+      "x": 4230,
+      "y": 5278
+    },
+    "EmailSetupWrong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E9 · Connect: password not accepted (tweak: other errors)",
+      "x": 940,
+      "y": 5278
+    },
+    "EmailSetupWrongLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E9 · Connect: password not accepted (tweak: other errors) (light)",
+      "x": 4700,
+      "y": 5278
+    },
+    "EmailSetupMailbox.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E11 · One mailbox: New app password or Disconnect",
+      "x": 1880,
+      "y": 5278
+    },
+    "EmailSetupMailboxLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "E11 · One mailbox: New app password or Disconnect (light)",
+      "x": 5640,
+      "y": 5278
     }
   },
   "createdOnFiles": {
@@ -2337,15 +2337,15 @@
     "SmsSetupDone.dc.html",
     "SmsSetupDoneLight.dc.html",
     "EmailSetup.dc.html",
-    "EmailSetupBlocked.dc.html",
-    "EmailSetupGmail.dc.html",
+    "EmailSetupConnect.dc.html",
+    "EmailSetupWrong.dc.html",
     "EmailSetupOn.dc.html",
-    "EmailSetupPaused.dc.html",
+    "EmailSetupMailbox.dc.html",
     "EmailSetupLight.dc.html",
-    "EmailSetupBlockedLight.dc.html",
-    "EmailSetupGmailLight.dc.html",
+    "EmailSetupConnectLight.dc.html",
+    "EmailSetupWrongLight.dc.html",
     "EmailSetupOnLight.dc.html",
-    "EmailSetupPausedLight.dc.html",
+    "EmailSetupMailboxLight.dc.html",
     "Review.dc.html",
     "ReviewLight.dc.html",
     "ReviewDetail.dc.html",

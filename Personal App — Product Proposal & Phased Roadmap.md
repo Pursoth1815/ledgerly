@@ -1,15 +1,15 @@
 # Personal App — Product Proposal & Phased Roadmap
 
-Nov 16, 2026 · @Pursoth · Revision 3.4
+Nov 16, 2026 · @Pursoth · Revision 3.5
 
 ## Summary
 
-This is revision 3.4 of the proposal (bank email alerts, 8 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, fully offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind.
+This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Tasks) and More (Vault, Screen time and settings).
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
-- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone (Phase 6, added 8 December 2026).
+- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so the personal build fetches their alert emails from your Gmail, read-only, when you open Loopd (Phase 6, added 8 December 2026; changed to fetching in revision 3.5).
 - **Lending.** Money lent to friends, with no due dates or overdue state.
 - **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and two notifications counted from departure: a reminder with a live countdown 2 hours before, then a lock-screen ticket 15 minutes before departure that replaces it and stays until you press Done.
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
@@ -21,6 +21,17 @@ This is revision 3.4 of the proposal (bank email alerts, 8 December 2026). It ke
 - **From you.** Open points in section 19: the text tools and the architecture choices still pending.
 
 ## 1. What changed
+
+### Revision 3.5: bank emails fetched from Gmail
+
+| Area | Revision 3.4 | Revision 3.5 (owner, 8 December 2026) |
+| --- | --- | --- |
+| Why | | Reading Gmail's notification (ADR 0018), built as Phase 6, part 2 (#94), was not reliable on your phone: with the phone locked, after Gmail was swiped away, or with another account open in Gmail, no notification came, so there was nothing to read |
+| Bank emails | Read from the mail app's notification | Fetched by Loopd from your Gmail over IMAP, read-only, each time Loopd opens and when you tap Check now. Only emails from your banks' alert addresses, and only those that arrive after you connect the mailbox (ADR 0019) |
+| Sign-in | None | A Gmail app password for each alert email, made in your Google Account (it needs 2-Step Verification) and kept encrypted on the phone, never in a backup |
+| Network | None | The personal build asks for the internet permission, and connects only to `imap.gmail.com`. The store build stays offline. Dart still has no networking package |
+| Notification reading | Allowed for bank alert emails | Removed again, with its setup sheet (E1 to E5) and the Bank emails switch |
+| Kept | | The alert email on accounts and cards, the email templates for your banks, one card for an SMS and its email, and paste or share of an email |
 
 ### Revision 3.4: bank email alerts
 
@@ -119,7 +130,7 @@ Every decision in your final instructions is applied below. Rejected features ar
 | Upcoming debits | Enhancement tied to recurring items | Optional enhancement; nothing depends on it |
 | Lending | Lent and borrowed | Money you lend only. Tracking money you owe moves to TO-DO.md |
 | iOS | A dedicated optional phase | No iOS phase. The build stays compiling and every iOS behaviour is labelled Not Yet Verified |
-| Network | One dependency: the AI proxy | None. The app ships without the internet permission |
+| Network | One dependency: the AI proxy | None. The app ships without the internet permission (revision 3.5: the personal build fetches your bank emails from Gmail) |
 | Roadmap | 10 phases, Android v1.0 at day 74 | 13 phases, Android v1.0 at day 86, widgets and bubble at day 93 |
 | Folder structure and portfolio sections | Included | Dropped, as you asked for a product and engineering plan only |
 
@@ -127,7 +138,7 @@ Every decision in your final instructions is applied below. Rejected features ar
 
 The product stays built on one loop: **capture, confirm, remember**. Information arrives by typing, by a bank or ticket SMS, or by sharing a file into the app. The app turns it into a draft, you confirm it, and it is filed where it belongs.
 
-It is an Android-first app for one person, working fully offline, with an Apple-like level of finish. Name: **Loopd** (chosen on 16 November 2026).
+It is an Android-first app for one person, working offline, with an Apple-like level of finish. The personal build goes online only to fetch your bank alert emails from Gmail (revision 3.5). Name: **Loopd** (chosen on 16 November 2026).
 
 Your resume already covers what this needs, so the plan leans on it instead of adding technology for show.
 
@@ -308,34 +319,32 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Personal build installed from an APK | SMS permissions work. On Android 15 and later, a sideloaded app must be given "Allow restricted settings" once ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)) | This is the build you use daily. A one-time setup screen guides the step |
 | Google Play | SMS permissions are restricted. "SMS-based money management" is a listed exception, reviewed case by case ([policy](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)) | Approval is not assumed. A Play release is in TO-DO.md |
 | Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built and merged in Phase 3 (30 November 2026, #54). Sharing from a real app is Not Yet Verified. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
-| Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used for SMS. Bank alert emails are read from the mail app's notification, in the personal build only (Phase 6, owner, 8 December 2026) |
+| Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used. Reading Gmail's notifications for bank emails was tried in Phase 6 and removed, because it was not reliable (ADR 0019). Bank emails are fetched from Gmail instead |
 | Android's SMS verification APIs | Built for one-time codes, not for reading transaction messages | Not used |
 | iOS | No SMS inbox access for any app | Manual entry and paste or share only. No automatic detection is promised |
 | Paid parsing services | Not needed | The parser is your own Dart code, tested against your own messages with digits scrambled |
 
-### Bank emails (Phase 6, added 8 December 2026)
+### Bank emails (Phase 6, added 8 December 2026, changed in revision 3.5)
 
-Banks are stopping SMS for small payments but still send an email for each one, so Phase 6 reads those emails. The proof of concept in Loopd Spikes was tested on your phone on 8 December 2026 (ADR 0018): reading works, but HiOS freezes Loopd in the background, so you chose **cards when Loopd opens** (owner, 8 December 2026).
+Banks are stopping SMS for small payments but still send an email for each one, so Phase 6 reads those emails. Reading the notification Gmail shows (ADR 0018) worked in the spike, but in your phone tests Gmail often showed no notification, so you chose to have **Loopd fetch the emails from Gmail itself** (owner, 8 December 2026, ADR 0019).
 
-**How it works.** Loopd never opens your mailbox. When a bank alert email arrives, your mail app (Gmail or any other) shows a notification with the sender, the subject and the first lines of the email. Loopd reads that notification through Android's notification access, on the phone and with no internet, and passes its text to the same parser and Review Inbox as an SMS. Gmail's notification holds the whole alert email (about 800 characters in the test), with the amount, the card ending, the shop and the time. **This happens when you open Loopd:** it reads the bank email notifications still in the tray and turns them into cards. Looks Good, Review and Delete work as for an SMS, but there is no live Loopd notification for an email. When Loopd leaves the screen it lets go of the reader, so it can close as before and payment SMS keep arriving at once (ADR 0007).
+**How it works.** For each alert email saved on your accounts and cards, you make a Gmail app password once in your Google Account and paste it into Loopd. **Each time you open Loopd or come back to it**, and when you tap **Check now**, Loopd connects to Gmail, asks only for mail from your banks' alert addresses that arrived since its last check, and passes each email to the same parser and Review Inbox as an SMS. Looks Good, Review and Delete work as for an SMS. There is no live Loopd notification for an email, and nothing runs in the background, so Loopd still closes as before and payment SMS keep arriving at once (ADR 0007).
 
-**What is read.** Only notifications from mail apps that read as a payment and were sent to an alert email saved on one of your accounts or cards (Gmail shows that address in the notification). Gmail's summary copy of a group is skipped. Every other notification (chats, OTPs, other mail) is ignored as soon as it arrives and is never stored or logged. This is in the personal build only, as for SMS.
+**What is read.** Only emails from a bank's alert address, sent to a connected mailbox, after it was connected. Loopd opens the mailbox read-only: it never marks an email read, moves it, deletes it or sends anything, and it never downloads any other mail. The app password is kept encrypted on the phone, never in a backup or a log; Disconnect forgets it. This is in the personal build only; the store build has no internet.
 
-**Matching.** The bank comes from the sender's address and the account or card from the last digits, as for an SMS. The alert email decides between two accounts at the same bank when the digits don't, and it keeps out mail to addresses you didn't save. A payment that sends both an SMS and an email (₹500 and above) becomes one card; the second message is attached to it as evidence.
+**Matching.** The bank comes from the sender and the account or card from the last digits, as for an SMS. The mailbox it came from decides between two accounts at the same bank when the digits don't. A payment that sends both an SMS and an email (₹500 and above) becomes one card: whichever comes second is kept closed as a copy.
 
 | Situation | What happens |
 | --- | --- |
-| Loopd is open | The card shows on Today within a second |
-| Loopd is in the background, swiped away, or the phone is locked | Nothing happens yet: HiOS freezes Loopd about 5 s after it leaves the screen, even with battery Unrestricted or Loopd locked in Recent apps (spike, 8 December 2026). The Gmail notification waits in the tray |
-| You open Loopd | Loopd connects the reader again and turns every bank email notification still in the tray into a card. In the test this took about 10 s |
-| A payment of ₹500 or more | Its SMS still gives a live card notification. The email arriving later is attached to the same card |
-| You are inside the mail app when the email arrives | The mail app may not post a notification, so there is nothing to read (not tested). Copy the email text and paste or share it into Loopd |
-| You open or clear the Gmail notification before opening Loopd | Loopd can't see it any more. Paste or share the email text |
-| The reader is not connected when Loopd opens | Loopd says so and tells you how to fix it: turn notification access off and on, or restart the phone. After one update in the spike, only a restart fixed it |
-| The mail app's notifications are off for bank emails (for example Gmail's Updates tab) | Nothing arrives. The setup screen asks you to turn on notifications for all mail in that account |
-| The phone is offline | The mail app gets the email when it is back online. The card is dated by the time written in the email when it has one |
-| Several emails arrive at once | Each one is read (15 at once in the spike) |
-| The phone restarts | The reader reconnects by itself (spike) and lets go again until you open Loopd |
+| You open Loopd, or come back to it | Loopd checks each connected mailbox and adds a card for each new bank email. Payments already caught by SMS are kept once |
+| Loopd is in the background, swiped away, or the phone is locked | Nothing happens yet. The email waits in Gmail and is fetched the next time you open Loopd, even if you have read it in Gmail |
+| A payment of ₹500 or more | Its SMS still gives a live card notification. Its email, fetched later, is kept as a copy of the same card |
+| No internet when Loopd opens | Nothing is fetched. The mailbox shows when it was last checked, and the next check catches up |
+| The app password stops working (removed in your Google Account, or your Google password changed) | The mailbox says so in orange and asks for a new app password. Nothing else is affected |
+| Gmail refuses app passwords for the account (no 2-Step Verification, or Advanced Protection) | Connecting fails with the reason and the steps to fix it |
+| Emails from before you connected | Never fetched, so nothing comes twice. Paste or share one if you need it |
+| Several emails arrive between checks | Each one is read |
+| Google stops app passwords for IMAP | Bank emails stop, and paste or share is the fallback. The choice comes back to you |
 
 Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card. **Reached on 1 December 2026:** you checked 161 transaction messages from 1 to 30 November on your phone. The first run scored 96.8%, with 1 risky card. After the fix in #56 it scored 97.5%, with none. The second score uses the same messages, so it is not a fresh test. Both are from before #57. Scores are never rounded up. A risky card is wrong or extra, but could still be saved with one tap. The check was a temporary tool. It was never committed, and it has been removed.
 
@@ -584,8 +593,8 @@ These apply to every module and are built before the modules that depend on them
 | App lock | Fingerprint, face or device PIN on opening and after a timeout you set |
 | App-switcher privacy | Content hidden and screenshots blocked on Android. On iOS a cover screen is shown when the app leaves the foreground, Not Yet Verified |
 | Permissions in context | Each permission is asked at the moment its feature needs it, with a one-sentence reason. Every feature still works in a reduced way if you refuse |
-| No internet permission | The app declares no network access, so it has no way to send your data anywhere |
-| Notification access | Personal build only, for bank alert emails (Phase 6). Only mail-app notifications from a bank's alert address to a saved alert email are read; every other notification is ignored at once and never stored or logged |
+| Internet permission | The store build declares no network access, so it has no way to send your data anywhere. The personal build connects only to Gmail, read-only, to fetch bank alert emails for the mailboxes you connected (Phase 6, ADR 0019). Nothing is ever sent from Loopd to any server |
+| Gmail app passwords | Personal build only. Kept encrypted with a Keystore key, never shown again, never in a backup, the logs or an export. Disconnect forgets one at once |
 | Logs | Kept on the phone with amounts, names, account digits and message text redacted. The Export logs screen picks a time range and which parts to include, shows a redacted preview and the file size, and saves a plain text file where you choose. There are no health screens |
 
 ### Settings in the More tab
@@ -634,7 +643,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | Paid booking APIs | Tickets come from manual entry, SMS and sharing |
 | Custom keyboard |  |
 | Interest calculations |  |
-| Unsupported SMS access techniques | No notification scraping and no accessibility reading. The one exception: bank alert emails are read from the mail app's notification (Phase 6, owner, 8 December 2026). SMS are never read that way |
+| Unsupported SMS access techniques | No notification scraping and no accessibility reading. Reading Gmail's notifications for bank emails was tried in Phase 6 and removed (ADR 0019) |
 | Paid AI integrations and cloud AI dependencies | Includes the proxy, API key, usage metering and cost tracking |
 | Global Search | No search across modules |
 | Parser Health and Reminder Health screens | Logs can be exported from Settings; nothing more |
@@ -896,7 +905,7 @@ loopd-<run>-p0002.lpdp     tar archive of whole entries; files larger than a par
 | Provider error or timeout | Retry with growing waits, three tries within a day, then notify |
 | Read-back check fails | Remove the new files if allowed, retry once, then notify |
 
-A cloud provider only accepts the files; its own app uploads them later, because Loopd has no internet. Some providers may not offer folder access at all, so Phase 0B tests the providers on your phone. The fallback is a local folder that your own sync app copies.
+A cloud provider only accepts the files; its own app uploads them later, because Loopd does not use the internet for backups. Some providers may not offer folder access at all, so Phase 0B tests the providers on your phone. The fallback is a local folder that your own sync app copies.
 
 **What can be recovered.**
 
@@ -928,7 +937,7 @@ Changing the passphrase creates a new backup key and an immediate fresh backup. 
 | Integration | App launch, add an expense, paste an SMS and confirm, back up and restore | On demand and before a release |
 
 - There is no coverage percentage target. Money, data integrity, security and the main journeys must be covered.
-- The pipeline runs on GitHub Actions: format, analyse, the architecture check, Dart tests, Kotlin tests, and release builds of both flavours with a permission check (no internet permission in any build, no SMS permissions in the store build).
+- The pipeline runs on GitHub Actions: format, analyse, the architecture check, Dart tests, Kotlin tests, and release builds of both flavours with a permission check (no internet permission in the store build, and none in the personal build before Phase 6; no SMS permissions in the store build).
 - How often the iOS compile check runs is still your decision. Until then it runs only when started by hand.
 
 ### Build flavours
@@ -949,7 +958,7 @@ Changing the passphrase creates a new backup key and an immediate fresh backup. 
 | Offline assistant | Feasible as rules | Language features are out |
 | Home-screen widgets | Feasible | Buttons and read-only figures; no typing inside a widget |
 | Floating bubble | Feasible on Android, with a cost | Details below |
-| Fully offline | Feasible | The app ships without the internet permission, checked on every build |
+| Fully offline | Feasible | The store build ships without the internet permission, checked on every build. The personal build uses it only for bank emails from Gmail (revision 3.5) |
 
 ### The floating bubble, honestly
 
@@ -992,7 +1001,7 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 | App lock | Yes | Not Yet Verified | Cross-platform |
 | Paste a message to get a transaction card | Yes | Not Yet Verified | Cross-platform |
 | Automatic SMS detection for payments and tickets | Yes, personal build | Not possible | Android-specific |
-| Bank alert emails read from the mail app's notification | Yes, personal build, once the Phase 6 spike passes | Not possible | Android-specific |
+| Bank alert emails fetched from Gmail | Yes, personal build (Phase 6) | Not built | Android-specific |
 | Transaction card as a notification | Yes | Not applicable | Android-specific |
 | "Save to Loopd" from selected text | Yes | No equivalent | Android-specific |
 | Floating bubble | Yes, opt-in, final phase | Not possible | Android-specific |
@@ -1126,14 +1135,14 @@ docs/architecture.md, docs/adr/
 
 | Item | Detail |
 | --- | --- |
-| Status | **Spike done on 8 December 2026** (ADR 0018). Reading the notification passed: amount, card ending, shop and time for YES Bank, the address it went to, many at once, after a restart, and reconnecting on open. Catching an email live while Loopd is in the background failed, because HiOS freezes Loopd. **You chose cards when Loopd opens** (owner, 8 December 2026). The build is next, when you say |
+| Status | **Changed on 8 December 2026 (revision 3.5, ADR 0019).** The spike (ADR 0018) and part 2 read Gmail's notifications, which was not reliable on your phone. Loopd now fetches bank emails from Gmail itself, over IMAP with an app password, read-only, when it opens. The notification reader is removed. The sign-in screens (round 30, E7 to E11) were approved on 8 December 2026; the build is next |
 | Objective | Payments that send only an email, because the bank no longer sends an SMS for them, still arrive as cards that you confirm |
-| Step 1: the spike (about 2 days), done | A notification reader in Loopd Spikes that records, with digits hidden, what it gets from mail apps. **Pass marks:** (a) a real bank alert email's notification is received while Loopd is in the background, swiped away, locked and frozen by HiOS, and after a restart; (b) its text holds the amount and the last digits for each bank you use; (c) the address the email was sent to can be read; (d) two emails at once are each read; (e) mail notifications still in the tray are read when Loopd opens. Also recorded: what happens while you are inside the mail app. The results go into a new ADR |
-| Features | Notification access setup with the restricted-settings guide and the Gmail "Notifications: All" step, in the personal build only; the optional alert email on each bank account and credit card (mockup first); a strict filter so only bank alert emails to a saved address are read, and Gmail's summary copies skipped; reading the tray when Loopd opens, with the reader let go when Loopd leaves the screen; a note when the reader is not connected; email templates for your banks; one card when the SMS and the email describe the same payment; paste or share of the email text as the fallback. No live notification for an email. Design in section 5, "Bank emails" |
-| Technical dependencies | The Phase 3 parser, capture inbox and matching; the Phase 0B spike lab; your bank alert emails (the email text and a screenshot of its expanded notification), kept only in `private-sms/` on your Mac |
-| Risks and platform restrictions | A connected reader keeps Loopd running, and a frozen Loopd misses SMS (ADR 0007), so the build must show that payment SMS still arrive live. The reader got stuck once after an update. The mail app may skip a notification while you are in it. A notification cleared before Loopd opens is lost (paste is the fallback). Notification access lets Loopd see every notification, so the filter must be strict. Not for Google Play, as for SMS |
-| Tested on Android | The spike on your phone (done); then a replay over your bank emails, real payments under ₹500 from each bank you use, and a payment SMS arriving live while the reader is in the app |
-| Needs an iPhone | Not possible: iOS lets no app read another app's notifications. Paste only, Not Yet Verified |
+| Step 1: the spike, done | A notification reader in Loopd Spikes (ADR 0018). Superseded: reading worked, but Gmail's notifications were not dependable |
+| Features | The optional alert email on each bank account and credit card; connecting each alert email's Gmail with an app password, kept encrypted on the phone; fetching new bank emails, read-only, when Loopd opens and on Check now, only from the banks' alert addresses and only after the mailbox was connected; email templates for your banks; one card when the SMS and the email describe the same payment; paste or share of the email text as the fallback. No live notification for an email, and nothing in the background. Design in section 5, "Bank emails" |
+| Technical dependencies | The Phase 3 parser, capture inbox and matching; the Keystore key store (ADR 0009); a Kotlin IMAP client in the personal flavour only; your bank alert emails, kept only in `private-sms/` on your Mac |
+| Risks and platform restrictions | The personal build needs the internet permission for the first time; the store build must stay offline, checked on every build. Google may stop app passwords for IMAP. A bank may change its alert address. Not for Google Play, as for SMS |
+| Tested on Android | A replay over your bank emails; on your phone, connecting each mailbox, real payments under ₹500 from each bank you use, a wrong app password, no internet, and a payment SMS still arriving live after a check |
+| Needs an iPhone | Not built: the iOS build has no internet. Paste only, Not Yet Verified |
 
 ### Phase 7: Planner: Notes and Tasks (9 days)
 
@@ -1221,7 +1230,7 @@ docs/architecture.md, docs/adr/
 | Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY is left out (30 November 2026) |
 | Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
 | Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
-| Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd does not have. Fund houses and brokers word their messages differently, so each needs a template |
+| Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd uses only for bank emails. Fund houses and brokers word their messages differently, so each needs a template |
 | Tested on Android | A replay over your own investment messages |
 | Needs an iPhone | Only the paste path, as for SMS. Not Yet Verified |
 
@@ -1239,7 +1248,7 @@ There is no deadline. You said on 16 November that time is not a constraint, so 
 | v1.0 Android | 0 to 12 | 104 |
 | v1.1 with widgets and bubble | 0 to 13 | 111 |
 
-Revision 3.4 adds about 8 days: bank email alerts in Phase 6, sized again after its spike. Investments (Phase 14) are not sized yet.
+Revision 3.4 adds about 8 days: bank email alerts in Phase 6, sized again after its spike. Revision 3.5 keeps that size: the notification reader is replaced by fetching from Gmail. Investments (Phase 14) are not sized yet.
 
 Revision 3.1 adds one day: Cash and Cash in hand in Phase 2. Revision 3.2 adds three: the background engine and the extra spikes and benchmarks in Phase 0B, the fuller ledger (opening and verified balances, history and undo, refund modes) in Phase 2, and the resumable, verified backup in Phase 8.
 
@@ -1280,14 +1289,15 @@ The largest risks are device behaviour on Android and the size of the scope for 
 | The SQLCipher build behind the `sqlite3` package lags or breaks | An upgrade is blocked | Pinned versions; SQLite3MultipleCiphers in SQLCipher 4 mode is the documented fallback |
 | A cloud provider does not offer folder access, or uploads late | Backups do not reach the cloud | Tested in Phase 0B; a local folder plus your own sync app as the fallback; a backup counts only after it is read back |
 | Android stops a long background backup | A backup is left half-written | Backups are written in parts and resume from the last finished part; the last good backup is never touched |
-| Restricted settings on a sideloaded build | SMS, notification access for bank emails, usage access and the bubble stay off until allowed | One guided step covers all of them |
+| Restricted settings on a sideloaded build | SMS, usage access and the bubble stay off until allowed | One guided step covers all of them |
 | A bank rewords its SMS | Cards from that bank become unclear items that need Review | Generic extractor, then a template update with new fixtures |
 | Google Play refuses SMS access | No store version with detection | The personal build is the product. Play is in TO-DO.md |
 | Android tightens sideloading | More friction installing your own build | Register a limited-distribution developer account before it applies in India |
 | No iPhone | iOS problems go unnoticed | The build compiles on every change, and nothing on iOS is described as verified |
 | Lost phone or forgotten backup passphrase | Permanent loss of data | Backup nudges, optional weekly backup, and a clear warning when the passphrase is set |
 | Nine modules for one developer | Slipping dates | Fixed "not included" lists per module, one droppable optional phase, and approval after every phase |
-| Banks stop sending SMS for small payments | Those payments never reach Money | Phase 6 reads the bank's alert email from the mail app's notification; paste or share the email text when that fails |
+| Banks stop sending SMS for small payments | Those payments never reach Money | Phase 6 fetches the bank's alert email from Gmail when Loopd opens; paste or share the email text when that fails |
+| Google stops app passwords for IMAP | Bank emails stop arriving | Paste or share the email text; the choice comes back to you |
 | Cash spending is forgotten | Cash totals are low, because cash spending sends no SMS | Adding a cash expense takes one sheet or one capture line |
 | Usage figures vary between manufacturers | Wellbeing totals differ from the system's | Compared over a week in Phase 9 and stated in the screen |
 | The bubble's service is stopped by the system | The bubble disappears | Opt-in, restarted when the app opens, built last |
@@ -1296,7 +1306,7 @@ The largest risks are device behaviour on Android and the size of the scope for 
 
 - Your phone: a Tecno Pova Curve 5G on Android 16 (HiOS 16.3), confirmed on 17 November 2026.
 - The banks, cards and ticket services that send you SMS. Received on 15 November.
-- Your bank alert emails, for the Phase 6 spike and templates, kept only in `private-sms/` on your Mac.
+- Your bank alert emails, for the Phase 6 templates, kept only in `private-sms/` on your Mac, and a Gmail app password for each alert email, entered only on the phone.
 - About 200 real messages, with digits scrambled, as parser fixtures. They are exported on your phone by a scrambling tool in the Phase 3 debug build, so raw messages never leave the phone.
 - Approved mockups before Phase 1. Reviewed in six rounds; see docs/mockups.
 - Your answers in section 19.
@@ -1360,7 +1370,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **The missing Phase 2 screens.** Today's Spending and Backup cards, the Accounts and cards wallet, bill due dates and refunds by hand are built as part 8 of Phase 2, before Phase 3 starts (21 and 23 November 2026).
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
 - [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, planned for Phase 5 (23 November 2026). Phase 5 closed with this reminder on hold until the owner says (8 December 2026).
-- [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6).
+- [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6). **Changed again the same day (revision 3.5):** the notifications were not reliable, so the personal build fetches the emails from Gmail, read-only (ADR 0019).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 
 ### Still open

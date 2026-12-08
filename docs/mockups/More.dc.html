@@ -114,7 +114,7 @@ class Component extends DCLogic {
         link('Accounts and cards', '', c.money, c.moneyT, 'Wallet.dc.html'),
         link('Expense categories', '12', c.money, c.moneyT, 'CategorySheet.dc.html', 'Food, Travel, Shopping and your own'),
         sw('SMS detection', 'sms', c.review, c.reviewT, 'Turns bank messages into cards to confirm'),
-        sw('Bank emails', 'mail', c.money, c.moneyT, 'Reads bank alerts from Gmail’s notifications', null, 'EmailSetupOn.dc.html')
+        link('Bank emails', 'On', c.money, c.moneyT, 'EmailSetupOn.dc.html', 'Checks Gmail for bank alerts when you open Loopd')
       ]),
       mk('Reminders', [
         sw('Task reminders', 'tasks', c.notes, c.notesT, '10 min before · summary at 08:00', null, 'TaskReminders.dc.html')

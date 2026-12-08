@@ -12,7 +12,7 @@ One record per decision, in the order of the Phase 0A discussion. Each has conte
 - [0008 Reminder engine and native scheduler](0008-reminder-engine-and-native-scheduler.md) · Accepted
 - [0009 Keys and cryptography](0009-keys-and-crypto.md) · Accepted; verification pending in Phase 0B
 - [0010 Encrypted file store and temporary files](0010-encrypted-file-store.md) · Accepted; built in Phase 5
-- [0011 Backup format, lifecycle and retention](0011-backup-format-and-lifecycle.md) · Accepted; built in Phases 2 and 7
+- [0011 Backup format, lifecycle and retention](0011-backup-format-and-lifecycle.md) · Accepted; built in Phases 2 and 8
 - [0012 Native code in the app module, with Pigeon](0012-native-code-in-the-app-module.md) · Accepted
 - [0013 Background execution: headless engine and one writer](0013-background-execution.md) · Accepted; built in Phase 0B
 - [0014 Errors and logging with redaction](0014-errors-and-logging.md) · Accepted

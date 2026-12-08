@@ -1,26 +1,38 @@
 # Personal App — Product Proposal & Phased Roadmap
 
-Nov 16, 2026 · @Pursoth · Revision 3.3
+Nov 16, 2026 · @Pursoth · Revision 3.4
 
 ## Summary
 
-This is revision 3.3 of the proposal. It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, fully offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind.
+This is revision 3.4 of the proposal (bank email alerts, 8 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, fully offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Tasks) and More (Vault, Screen time and settings).
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
-- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent.
+- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone (Phase 6, added 8 December 2026).
 - **Lending.** Money lent to friends, with no due dates or overdue state.
 - **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and two notifications counted from departure: a reminder with a live countdown 2 hours before, then a lock-screen ticket 15 minutes before departure that replaces it and stays until you press Done.
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
-- **Plan.** Fourteen phases, the last one (investments) added on 29 November 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 83, Android v1.0 at day 96, widgets and the floating bubble last at day 103. There are no deadlines; the days only size the work.
+- **Plan.** Fifteen phases: bank email alerts became Phase 6 on 8 December 2026, and investments (now Phase 14) were added on 29 November 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, Android v1.0 at day 104, widgets and the floating bubble at day 111. Investments are not sized yet. There are no deadlines; the days only size the work.
 - **Postponed.** Multi-device sync and nine other ideas are listed in TO-DO.md and have no time in the roadmap.
 - **Architecture.** Feature-first Flutter with Riverpod and go_router, a double-entry ledger in Drift on SQLCipher, Tink encryption with Keystore-protected keys, Kotlin in the app's own Android project, and a resumable encrypted backup (section 13).
 - **From you.** Open points in section 19: the text tools and the architecture choices still pending.
 
 ## 1. What changed
+
+### Revision 3.4: bank email alerts
+
+| Area | Revision 3.3 | Revision 3.4 (owner, 8 December 2026) |
+| --- | --- | --- |
+| Why | Every payment sent an SMS | Banks are stopping SMS for small payments. You reported an RBI change: no SMS below ₹500, already at some banks and at others from January 2027 (not checked against the RBI's own text). The banks still send an email for each payment |
+| Bank emails | Not used, because they need the internet | Read from the notification your mail app shows, on the phone, with no internet, no Google login and no server. The same parser and Review Inbox card as an SMS |
+| Notification reading | Removed with the other SMS access techniques | Allowed for bank alert emails only, in the personal build only. SMS are still never read from notifications |
+| Accounts and cards | Bank, nickname, last digits, default | An optional alert email on each account and card |
+| Roadmap | Fourteen phases; Planner was Phase 6 | Fifteen phases. Bank email alerts is the new Phase 6, and Planner and every later phase move up by one (Planner is Phase 7, investments Phase 14) |
+| Order of work | | Phase 6 starts with a proof of concept in Loopd Spikes on your phone. The rest is built only if it passes |
+| The plan you shared | | It used Firebase, Gmail and Outlook APIs and a cloud server. It was not used, because Loopd has no internet permission and it would put a key to your whole mailbox on a server |
 
 ### Revision 3.3: spend only
 
@@ -189,6 +201,7 @@ The sheet is a wallet (screens A1 to A4, owner, 23 November 2026). Credit cards,
 | Nickname | For example "Primary", "Salary" or "Investments" | For example "Kiwi" or "Amazon Pay" |
 | Last digits | The last 3 or 4 of the account number | The last 4 of the card number |
 | Default | At most one default bank account, only if you choose one | At most one default card, only if you choose one |
+| Alert email | Optional: the email address the bank sends its alerts to (Phase 6, owner, 8 December 2026). A saved address can be picked again for the next account | The same |
 
 An account or card is added from a sheet with a live card preview. The sheet shows which SMS sender code it will be linked to, for example FEDBNK.
 
@@ -295,10 +308,32 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Personal build installed from an APK | SMS permissions work. On Android 15 and later, a sideloaded app must be given "Allow restricted settings" once ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)) | This is the build you use daily. A one-time setup screen guides the step |
 | Google Play | SMS permissions are restricted. "SMS-based money management" is a listed exception, reviewed case by case ([policy](https://support.google.com/googleplay/android-developer/answer/10208820?hl=en)) | Approval is not assumed. A Play release is in TO-DO.md |
 | Alternative without SMS permission | Paste or share a message's text into the app. The same parser produces the same card, and it goes to the Review Inbox only when you tap Add | Built and merged in Phase 3 (30 November 2026, #54). Sharing from a real app is Not Yet Verified. Sharing is Android only for now. Pasting is for every platform (iOS: Not Yet Verified) |
-| Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used |
+| Reading bank notifications instead | Play forbids deriving SMS data through other permissions ([policy](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en)) | Not used for SMS. Bank alert emails are read from the mail app's notification, in the personal build only (Phase 6, owner, 8 December 2026) |
 | Android's SMS verification APIs | Built for one-time codes, not for reading transaction messages | Not used |
 | iOS | No SMS inbox access for any app | Manual entry and paste or share only. No automatic detection is promised |
 | Paid parsing services | Not needed | The parser is your own Dart code, tested against your own messages with digits scrambled |
+
+### Bank emails (Phase 6, added 8 December 2026)
+
+Banks are stopping SMS for small payments but still send an email for each one, so Phase 6 reads those emails, as long as the proof of concept in Loopd Spikes passes first.
+
+**How it works.** Loopd never opens your mailbox. When a bank alert email arrives, your mail app (Gmail or any other) shows a notification with the sender, the subject and the first lines of the email. Loopd reads that notification through Android's notification access, on the phone and with no internet, and passes its text to the same parser and Review Inbox as an SMS. The card, its notification, Looks Good, Review and Delete all work as for an SMS.
+
+**What is read.** Only notifications from mail apps, from a bank's alert address, and sent to an alert email saved on one of your accounts or cards. Every other notification (chats, OTPs, other mail) is ignored as soon as it arrives and is never stored or logged. This is in the personal build only, as for SMS.
+
+**Matching.** The bank comes from the sender's address and the account or card from the last digits, as for an SMS. The alert email decides between two accounts at the same bank when the digits don't, and it keeps out mail to addresses you didn't save. A payment that sends both an SMS and an email (₹500 and above) becomes one card; the second message is attached to it as evidence.
+
+| Situation | What happens |
+| --- | --- |
+| Loopd is open | The card shows on Today within a second |
+| Loopd is in the background, swiped away, or the phone is locked | Android keeps the notification reader connected. Loopd posts its own card notification, as for an SMS. The lock screen shows the amount and shop, and the buttons need the phone unlocked |
+| HiOS has frozen Loopd | To be proved by the spike. If the reader is blocked, Loopd reads the mail notifications still in the tray when it next wakes |
+| You are inside the mail app when the email arrives | The mail app may not post a notification, so there is nothing to read. Copy the email text and paste or share it into Loopd |
+| You open or clear the mail notification before Loopd reads it | Nothing is lost if Loopd already read it. If it didn't, paste or share the email text |
+| The mail app's notifications are off for bank emails (for example Gmail's Updates tab) | Nothing arrives. The setup screen asks you to turn on notifications for all mail in that account |
+| The phone is offline | The mail app gets the email when it is back online. The card is dated by the time written in the email when it has one |
+| Several emails arrive at once | The mail app may group them. The spike checks that each one is read |
+| The phone restarts | The reader reconnects by itself. After a Force stop, nothing is read until you open Loopd |
 
 Reliability depends on a template per bank. The target, measured in Phase 3 on your own inbox, is that at least 95% of transaction messages from your main banks produce a complete card. **Reached on 1 December 2026:** you checked 161 transaction messages from 1 to 30 November on your phone. The first run scored 96.8%, with 1 risky card. After the fix in #56 it scored 97.5%, with none. The second score uses the same messages, so it is not a fresh test. Both are from before #57. Scores are never rounded up. A risky card is wrong or extra, but could still be saved with one tap. The check was a temporary tool. It was never committed, and it has been removed.
 
@@ -548,6 +583,7 @@ These apply to every module and are built before the modules that depend on them
 | App-switcher privacy | Content hidden and screenshots blocked on Android. On iOS a cover screen is shown when the app leaves the foreground, Not Yet Verified |
 | Permissions in context | Each permission is asked at the moment its feature needs it, with a one-sentence reason. Every feature still works in a reduced way if you refuse |
 | No internet permission | The app declares no network access, so it has no way to send your data anywhere |
+| Notification access | Personal build only, for bank alert emails (Phase 6). Only mail-app notifications from a bank's alert address to a saved alert email are read; every other notification is ignored at once and never stored or logged |
 | Logs | Kept on the phone with amounts, names, account digits and message text redacted. The Export logs screen picks a time range and which parts to include, shows a redacted preview and the file size, and saves a plain text file where you choose. There are no health screens |
 
 ### Settings in the More tab
@@ -596,7 +632,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | Paid booking APIs | Tickets come from manual entry, SMS and sharing |
 | Custom keyboard |  |
 | Interest calculations |  |
-| Unsupported SMS access techniques | No notification scraping and no accessibility reading |
+| Unsupported SMS access techniques | No notification scraping and no accessibility reading. The one exception: bank alert emails are read from the mail app's notification (Phase 6, owner, 8 December 2026). SMS are never read that way |
 | Paid AI integrations and cloud AI dependencies | Includes the proxy, API key, usage metering and cost tracking |
 | Global Search | No search across modules |
 | Parser Health and Reminder Health screens | Logs can be exported from Settings; nothing more |
@@ -625,7 +661,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | Images and rich formatting in notes | Keeps Notes simple for now |
 | About screen | Not needed yet; the README states the app's status meanwhile |
 
-Optional enhancements that are still in the roadmap sit in Phase 10: budgets, spending trends, recurring items, upcoming debits and ticket text recognition. None of the core modules depends on them.
+Optional enhancements that are still in the roadmap sit in Phase 11: budgets, spending trends, recurring items, upcoming debits and ticket text recognition. None of the core modules depends on them.
 
 ## 13. Technical architecture and feasibility
 
@@ -954,6 +990,7 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 | App lock | Yes | Not Yet Verified | Cross-platform |
 | Paste a message to get a transaction card | Yes | Not Yet Verified | Cross-platform |
 | Automatic SMS detection for payments and tickets | Yes, personal build | Not possible | Android-specific |
+| Bank alert emails read from the mail app's notification | Yes, personal build, once the Phase 6 spike passes | Not possible | Android-specific |
 | Transaction card as a notification | Yes | Not applicable | Android-specific |
 | "Save to Loopd" from selected text | Yes | No equivalent | Android-specific |
 | Floating bubble | Yes, opt-in, final phase | Not possible | Android-specific |
@@ -966,7 +1003,7 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 
 ## 15. Phased roadmap
 
-Fourteen phases: the architecture and project structure first, core modules next, optional enhancements after them, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
+Fifteen phases: the architecture and project structure first, core modules next (with bank email alerts added as Phase 6 on 8 December 2026), optional enhancements after them, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
 
 [embedded content: Roadmap · 13 phases, 4 release gates
 
@@ -1077,13 +1114,26 @@ docs/architecture.md, docs/adr/
 | Item | Detail |
 | --- | --- |
 | Objective | Tickets are stored, and the final ticket is on your lock screen 15 minutes before departure |
-| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the two journey notifications, counted from departure (a reminder with a countdown 2 hours before, then the ticket 15 minutes before); the final notification with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026) |
+| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the two journey notifications, counted from departure (a reminder with a countdown 2 hours before, then the ticket 15 minutes before); the final notification with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026; on hold until the owner says, 8 December 2026) |
 | Technical dependencies | The notification spike; the SMS pipeline. The reminder engine and the encrypted file store are built here and reused by Planner and the Vault |
 | Risks and platform restrictions | Refusal of exact alarms. Manufacturer battery policies. Ticket SMS wording varies far more than bank SMS. What shows on the lock screen depends on your phone's settings |
 | Tested on Android | Stage timing with a fake clock in tests, then real trips on your phone and one other brand |
 | Needs an iPhone | Reminder behaviour is Not Yet Verified. Sharing into the app is Coming Soon |
 
-### Phase 6: Planner: Notes and Tasks (9 days)
+### Phase 6: Bank email alerts (about 8 days, sized again after the spike), added by you on 8 December 2026
+
+| Item | Detail |
+| --- | --- |
+| Status | Not started. **It starts with a proof of concept in Loopd Spikes on your phone, and the rest is built only if it passes** (owner, 8 December 2026). If it fails, the phase stops and the choice returns to you |
+| Objective | Payments that send only an email, because the bank no longer sends an SMS for them, still arrive as cards that you confirm |
+| Step 1: the spike (about 2 days) | A notification reader in Loopd Spikes that records, with digits hidden, what it gets from mail apps. **Pass marks:** (a) a real bank alert email's notification is received while Loopd is in the background, swiped away, locked and frozen by HiOS, and after a restart; (b) its text holds the amount and the last digits for each bank you use; (c) the address the email was sent to can be read; (d) two emails at once are each read; (e) mail notifications still in the tray are read when Loopd opens. Also recorded: what happens while you are inside the mail app. The results go into a new ADR |
+| Features (after the spike passes) | Notification access setup with the restricted-settings guide, in the personal build only; the optional alert email on each bank account and credit card (mockup first); a strict filter so only bank alert emails to a saved address are read; email templates for your banks; one card when the SMS and the email describe the same payment; Loopd's own card notification, as for SMS; paste or share of the email text as the fallback. Design in section 5, "Bank emails" |
+| Technical dependencies | The Phase 3 parser, capture inbox and matching; the Phase 0B spike lab; your bank alert emails (the email text and a screenshot of its expanded notification), kept only in `private-sms/` on your Mac |
+| Risks and platform restrictions | A notification shows only the first lines of an email, which may not hold the amount. The mail app may skip a notification while you are in it, or group several. A notification cleared before Loopd reads it is lost (paste is the fallback). HiOS may block the reader while Loopd is frozen. Notification access lets Loopd see every notification, so the filter must be strict. Not for Google Play, as for SMS |
+| Tested on Android | The spike on your phone; then a replay over your bank emails, and real payments under ₹500 from each bank you use |
+| Needs an iPhone | Not possible: iOS lets no app read another app's notifications. Paste only, Not Yet Verified |
+
+### Phase 7: Planner: Notes and Tasks (9 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1094,7 +1144,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything |
 | Needs an iPhone | Task reminders are Not Yet Verified. Sharing into the app is Coming Soon |
 
-### Phase 7: Document Vault and backup completion (7 days)
+### Phase 8: Document Vault and backup completion (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1105,7 +1155,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Encryption round trips and a restore onto a clean install |
 | Needs an iPhone | Vault encryption is Coming Soon on iOS (needs iOS crypto work); file import Not Yet Verified |
 
-### Phase 8: Digital Wellbeing (6 days)
+### Phase 9: Digital Wellbeing (6 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1116,7 +1166,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A week of figures compared with the system's own screen-time view on your phone |
 | Needs an iPhone | Not built for iOS |
 
-### Phase 9: Offline assistant (5 days), completes the core product
+### Phase 10: Offline assistant (5 days), completes the core product
 
 | Item | Detail |
 | --- | --- |
@@ -1127,7 +1177,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A fixture file of phrases with expected results |
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
 
-### Phase 10: Optional enhancements (6 days)
+### Phase 11: Optional enhancements (6 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1138,7 +1188,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything |
 | Needs an iPhone | Not Yet Verified |
 
-### Phase 11: Hardening and release (7 days)
+### Phase 12: Hardening and release (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1149,7 +1199,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A full regression checklist, a 24-hour battery check with detection switched on, and a restore drill of a real backup into a second install (an emulator, or the store flavour once it has its own application id) |
 | Needs an iPhone | Nothing new. The README states that iOS is Not Yet Verified |
 
-### Phase 12: Home-screen widgets and floating bubble (7 days)
+### Phase 13: Home-screen widgets and floating bubble (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1160,7 +1210,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything |
 | Needs an iPhone | Widgets are Coming Soon. A bubble is not possible on iOS |
 
-### Phase 13: Investments (to be sized), added by you on 29 November 2026
+### Phase 14: Investments (to be sized), added by you on 29 November 2026
 
 | Item | Detail |
 | --- | --- |
@@ -1175,7 +1225,7 @@ docs/architecture.md, docs/adr/
 
 ## 16. Effort and milestones
 
-The core product is complete at day 83 and Android v1.0 at day 96. A build worth using every day, Expenses with SMS capture, exists at day 39.
+The core product is complete at day 91 and Android v1.0 at day 104. A build worth using every day, Expenses with SMS capture, exists at day 39.
 
 There is no deadline. You said on 16 November that time is not a constraint, so the focused days below only size the work and order it. They are not dates.
 
@@ -1183,11 +1233,13 @@ There is no deadline. You said on 16 November that time is not a constraint, so 
 | --- | --- | --- |
 | Architecture and folder structure agreed | 0A | 4 |
 | Money with SMS capture | 0 to 3 | 39 |
-| Core product, all nine modules | 0 to 9 | 83 |
-| v1.0 Android | 0 to 11 | 96 |
-| v1.1 with widgets and bubble | 0 to 12 | 103 |
+| Core product, all nine modules, with bank email alerts | 0 to 10 | 91 |
+| v1.0 Android | 0 to 12 | 104 |
+| v1.1 with widgets and bubble | 0 to 13 | 111 |
 
-Revision 3.1 adds one day: Cash and Cash in hand in Phase 2. Revision 3.2 adds three: the background engine and the extra spikes and benchmarks in Phase 0B, the fuller ledger (opening and verified balances, history and undo, refund modes) in Phase 2, and the resumable, verified backup in Phase 7.
+Revision 3.4 adds about 8 days: bank email alerts in Phase 6, sized again after its spike. Investments (Phase 14) are not sized yet.
+
+Revision 3.1 adds one day: Cash and Cash in hand in Phase 2. Revision 3.2 adds three: the background engine and the extra spikes and benchmarks in Phase 0B, the fuller ledger (opening and verified balances, history and undo, refund modes) in Phase 2, and the resumable, verified backup in Phase 8.
 
 How revision 3 moved Android v1.0 from 86 days to 92:
 
@@ -1197,7 +1249,7 @@ How revision 3 moved Android v1.0 from 86 days to 92:
 | More tab, theme switch and new shared components in the design system (Phase 1) | +1 |
 | Add account sheet with a searchable bank list, and the category sheet (Phase 2) | +1 |
 | Travel list with filters, and separate train and bus ticket details (Phase 5) | +1 |
-| Note colours and tap actions, add sheets, and the Task reminders screen (Phase 6) | +1 |
+| Note colours and tap actions, add sheets, and the Task reminders screen (Phase 7) | +1 |
 | Lending without due dates and reminders, About screen postponed | 0, small savings absorbed |
 
 How revision 2 moved Android v1.0 from 74 days to 86:
@@ -1210,7 +1262,7 @@ How revision 2 moved Android v1.0 from 74 days to 86:
 | Global Search removed from the Money phase | -1 |
 | Borrowing removed from the Lending phase | -1 |
 
-The final phase adds 7 days for widgets and the bubble, ending at day 103. The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
+Phase 13 adds 7 days for widgets and the bubble, ending at day 111. The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
 
 Running cost is zero. There is no API, no server and no subscription. Fees arise only if you later publish to a store.
 
@@ -1226,21 +1278,23 @@ The largest risks are device behaviour on Android and the size of the scope for 
 | The SQLCipher build behind the `sqlite3` package lags or breaks | An upgrade is blocked | Pinned versions; SQLite3MultipleCiphers in SQLCipher 4 mode is the documented fallback |
 | A cloud provider does not offer folder access, or uploads late | Backups do not reach the cloud | Tested in Phase 0B; a local folder plus your own sync app as the fallback; a backup counts only after it is read back |
 | Android stops a long background backup | A backup is left half-written | Backups are written in parts and resume from the last finished part; the last good backup is never touched |
-| Restricted settings on a sideloaded build | SMS, usage access and the bubble stay off until allowed | One guided step covers all three |
+| Restricted settings on a sideloaded build | SMS, notification access for bank emails, usage access and the bubble stay off until allowed | One guided step covers all of them |
 | A bank rewords its SMS | Cards from that bank become unclear items that need Review | Generic extractor, then a template update with new fixtures |
 | Google Play refuses SMS access | No store version with detection | The personal build is the product. Play is in TO-DO.md |
 | Android tightens sideloading | More friction installing your own build | Register a limited-distribution developer account before it applies in India |
 | No iPhone | iOS problems go unnoticed | The build compiles on every change, and nothing on iOS is described as verified |
 | Lost phone or forgotten backup passphrase | Permanent loss of data | Backup nudges, optional weekly backup, and a clear warning when the passphrase is set |
 | Nine modules for one developer | Slipping dates | Fixed "not included" lists per module, one droppable optional phase, and approval after every phase |
+| Banks stop sending SMS for small payments | Those payments never reach Money | Phase 6 reads the bank's alert email from the mail app's notification; paste or share the email text when that fails |
 | Cash spending is forgotten | Cash totals are low, because cash spending sends no SMS | Adding a cash expense takes one sheet or one capture line |
-| Usage figures vary between manufacturers | Wellbeing totals differ from the system's | Compared over a week in Phase 8 and stated in the screen |
+| Usage figures vary between manufacturers | Wellbeing totals differ from the system's | Compared over a week in Phase 9 and stated in the screen |
 | The bubble's service is stopped by the system | The bubble disappears | Opt-in, restarted when the app opens, built last |
 
 ### Dependencies
 
 - Your phone: a Tecno Pova Curve 5G on Android 16 (HiOS 16.3), confirmed on 17 November 2026.
 - The banks, cards and ticket services that send you SMS. Received on 15 November.
+- Your bank alert emails, for the Phase 6 spike and templates, kept only in `private-sms/` on your Mac.
 - About 200 real messages, with digits scrambled, as parser fixtures. They are exported on your phone by a scrambling tool in the Phase 3 debug build, so raw messages never leave the phone.
 - Approved mockups before Phase 1. Reviewed in six rounds; see docs/mockups.
 - Your answers in section 19.
@@ -1303,21 +1357,21 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **The original SMS text.** Deleted once you confirm the transaction; only the details read from it are kept (21 November 2026).
 - [x] **The missing Phase 2 screens.** Today's Spending and Backup cards, the Accounts and cards wallet, bill due dates and refunds by hand are built as part 8 of Phase 2, before Phase 3 starts (21 and 23 November 2026).
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
-- [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, built in Phase 5 (23 November 2026).
-- [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026).
+- [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, planned for Phase 5 (23 November 2026). Phase 5 closed with this reminder on hold until the owner says (8 December 2026).
+- [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 
 ### Still open
 
-- [ ] **Investments (Phase 13, added 29 Nov 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
+- [ ] **Investments (Phase 14, added 29 Nov 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
 
 - [ ] **Text tools** in section 10 (tidy spacing, sort lines, count words, pull out amounts) have no screen in the mockups. Should they be commands typed in the capture line, or be dropped?
-  If you say nothing: commands in the capture line, built in Phase 9.
+  If you say nothing: commands in the capture line, built in Phase 10.
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 
-- [ ] **Weekly backup conditions.** Battery not low only, or also while charging. Needed in Phase 7.
-- [ ] **An in-app "Test restore"** that restores into a staging area and discards it. This would be new scope. Needed in Phase 7 if wanted.
+- [ ] **Weekly backup conditions.** Battery not low only, or also while charging. Needed in Phase 8.
+- [ ] **An in-app "Test restore"** that restores into a staging area and discards it. This would be new scope. Needed in Phase 8 if wanted.
 - [ ] **Exact alarms in the personal build:** keep the permission prompt, or use the install-time permission that only sideloaded apps may use. Needed in Phase 5.
 - [ ] **The iOS compile check:** how often it runs in CI. Until you decide, it runs only when started by hand.
 - [ ] **Application ids.** Both flavours use `com.pursoth.loopd` for now. Should the store build get its own id, so both can be installed side by side?

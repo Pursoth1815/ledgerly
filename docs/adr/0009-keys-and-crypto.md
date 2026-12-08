@@ -59,6 +59,6 @@ Owner's phone: Tecno Pova Curve 5G (TECNO LJ8k), Android 16 (API 36), HiOS build
 ## Consequences
 
 - The design counts as verified only after the Phase 0B results are recorded here. The benchmark and stress results are recorded above; the Keystore-while-locked test is still to come.
-- Argon2id at 128 MiB uses half of the app's 256 MB Java heap while it runs, so it must run while nothing else large is in memory. This is checked when backup is built (Phase 7).
+- Argon2id at 128 MiB uses half of the app's 256 MB Java heap while it runs, so it must run while nothing else large is in memory. This is checked when backup is built (Phase 8).
 - If the Keystore proves unreliable, the owner chooses between refusing to run and a passphrase at app start.
 - iOS needs its own crypto work. Tink's iOS library has no streaming encryption, so Tink C++ is tried first, and a Swift implementation with shared test vectors only if that fails.

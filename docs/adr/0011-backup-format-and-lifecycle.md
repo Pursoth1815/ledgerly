@@ -1,6 +1,6 @@
 # 0011 Backup format, lifecycle and retention
 
-Status: Accepted; built in Phases 2 and 7 (16 Nov 2026)
+Status: Accepted; built in Phases 2 and 8 (16 Nov 2026)
 
 ## Context
 

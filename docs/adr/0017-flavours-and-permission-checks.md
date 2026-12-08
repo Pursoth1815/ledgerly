@@ -13,7 +13,7 @@ A sideloaded personal build has SMS detection; a store build must never carry SM
 - minSdk 35; target and compile SDK follow Flutter's current defaults.
 - Dart reads the flavour into `AppConfig`. A build with no flavour behaves like store, and an unknown flavour is an error.
 - `tool/check_apk_permissions.sh` fails CI if a release APK requests the internet, or if the store APK requests SMS. Debug builds keep the internet permission that Flutter needs for hot reload.
-- Release builds use debug signing until Phase 11.
+- Release builds use debug signing until Phase 12.
 
 ## Alternatives considered
 

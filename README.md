@@ -4,11 +4,11 @@ A personal, Android-first app that turns bank and ticket SMS into cards you conf
 
 ## Status
 
-Phases 0 to 4 are done. Expenses, accounts and cards, backup, app lock, SMS capture, the Review Inbox, payment notifications and lending are built. Travel, Planner, Vault, Screen time and the assistant are not built yet.
+Phases 0 to 5 are done. Expenses, accounts and cards, backup, app lock, SMS capture, the Review Inbox, payment notifications, lending and travel tickets with reminders are built. Next is Phase 6, bank alert emails read from the mail app's notification. Planner, Vault, Screen time and the assistant are not built yet.
 
 | Item | Where |
 | --- | --- |
-| Product plan (revision 3.3) | [Personal App — Product Proposal & Phased Roadmap.md](Personal%20App%20—%20Product%20Proposal%20&%20Phased%20Roadmap.md) |
+| Product plan (revision 3.4) | [Personal App — Product Proposal & Phased Roadmap.md](Personal%20App%20—%20Product%20Proposal%20&%20Phased%20Roadmap.md) |
 | Mockups and the design review record | [docs/mockups](docs/mockups/README.md) |
 | Postponed and removed features | [TO-DO.md](TO-DO.md) |
 | Decisions and open points | [proposal-status.md](proposal-status.md) |

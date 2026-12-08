@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-08. Stage reached: revision 3.3 of the proposal (spend only, 23 Nov 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. The card bill reminder is on hold.
+As of 2026-12-08. Stage reached: revision 3.4 of the proposal (bank email alerts, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. The card bill reminder is on hold. **Next: Phase 6, bank email alerts** (added 8 Dec 2026), starting with a proof of concept in Loopd Spikes; see "Phase 6" at the end. Planner is now Phase 7, and every later phase moved up by one.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -42,7 +42,7 @@ As of 2026-12-08. Stage reached: revision 3.3 of the proposal (spend only, 23 No
 - Time: no limit. The day estimates size the work and are not a schedule.
 - Ticket notification (17 Nov 2026): posted once. It cannot be swiped away on the lock screen and survives Clear all; if it is swiped away while the phone is unlocked, it stays gone (asked again and kept on 7 Dec 2026: Android 15 and 16 let any notification be swiped while unlocked). Re-posting it after a swipe was tried in Phase 0B and dropped: HiOS freezes Loopd about 10 s after it leaves the screen, and a frozen app is not told about the swipe.
 - SMS capture (17 Nov 2026): the SMS receiver is the fast path. Each time Loopd runs, it also reads the inbox for any messages it missed, because HiOS hides new-SMS signals from a frozen Loopd (ADR 0007).
-- Screen time (17 Nov 2026): counted from apps' foreground events, which matched Digital Wellbeing to within a few minutes for the top apps. Android's daily `totalTimeVisible` was off by up to 2.5 times, so it is not used. App names need a launcher `<queries>` entry in the manifest (Phase 8). The home screen is left out of the totals.
+- Screen time (17 Nov 2026): counted from apps' foreground events, which matched Digital Wellbeing to within a few minutes for the top apps. Android's daily `totalTimeVisible` was off by up to 2.5 times, so it is not used. App names need a launcher `<queries>` entry in the manifest (Phase 9). The home screen is left out of the totals.
 - Phase 2 decisions (17 Nov 2026): debit-card, net-banking and auto-debit payments count as UPI (only UPI, Credit Card and Cash exist); refunds are reported in the purchase month, with no cash-flow switch (owner, 18 Nov 2026, replacing the switch chosen on 17 Nov); the last three backups are kept; every restore asks for the passphrase; a forgotten passphrase can be reset on this phone after a fingerprint, face or PIN check; the passphrase is at least 12 characters.
 - Phase 3 decisions (21 Nov 2026): a card bill or own transfer pairs its two SMS when they arrive within ±3 days of each other; the original SMS text is deleted once you confirm the transaction, and only the details read from it are kept.
 - Your name (30 Nov 2026): Loopd asks for your real name on the first open, over the lock screen's rising icons, and Today greets you with it. A payment SMS that shares at least one word of it is shown as "Self transfer?". It is never saved with one tap, and only you can confirm it. Change it in More. Self transfers are in their own section above the banks in the Review Inbox.
@@ -50,7 +50,7 @@ As of 2026-12-08. Stage reached: revision 3.3 of the proposal (spend only, 23 No
 - Today header (30 Nov 2026): "Hi", a waving hand and your name are the large title, with a smaller "Today", the month and this week below it. The hand is the title's colour, so it is white in dark mode. Today's date is in the logo's blue, and no day can be tapped. It moves to the new day at midnight and when Loopd is opened again.
 - Payment notifications (30 Nov 2026): a big circle and no coloured background. Orange ! needs Review, and a new shop's category is picked in Loopd, with no picker in the notification. Green ✓ is for a shop whose category is known, with Looks Good (one tap, no message after), Review and Delete. Money in, ATM cash, and sure self transfers and card bills also notify, with Dismiss and Review. On an unlocked phone, the details and buttons work even with App lock on; Review asks for the lock. The lock screen shows the amount and shop, with a smaller circle. Android's permission is asked once, when SMS detection is on. Right after Allow is tapped on that question, Loopd explains once that the phone may keep notifications off the lock screen (HiOS does), and can open the phone's settings. It does not ask someone who had already allowed them. Opening and unlocking Loopd clears its payment notifications; the payments still wait in the inbox. Misc never counts as a known category.
 - Logo (30 Nov 2026): one line that loops into a handwritten l and ends in a green dot, on a blue tile. It is on the name screen, the Android app icon and Android's opening screen.
-- Part 8 decisions (23 Nov 2026): Accounts and cards is an animated wallet (screens A1 to A12): a soft periwinkle banner, credit cards with soft circles, bank accounts with a dot grid. Each credit card has an optional bill due day, with one reminder at 9:00 am on the due date every month, built in Phase 5. Delete is a labelled red button at the end of an edit form. Email is not used, because Loopd has no internet permission.
+- Part 8 decisions (23 Nov 2026): Accounts and cards is an animated wallet (screens A1 to A12): a soft periwinkle banner, credit cards with soft circles, bank accounts with a dot grid. Each credit card has an optional bill due day, with one reminder at 9:00 am on the due date every month, built in Phase 5. Delete is a labelled red button at the end of an edit form. Email is not used, because Loopd has no internet permission. (Changed on 8 Dec 2026: Phase 6 reads bank alert emails from the mail app's notification, with no internet.)
 - Reminder alarms (17 Nov 2026): task reminders, travel stages and the final ticket use alarm-clock alarms (`setAlarmClock`). In Phase 0B they were the only kind that HiOS let through on time while Loopd was frozen; exact and normal alarms were held back until Loopd woke. Android shows the ⏰ icon and lists Loopd's next reminder as the next alarm.
 - Workflow: once coding starts, Claude does not commit, push or open a pull request until the owner has checked the changes and approved them (see CLAUDE.md).
 
@@ -70,7 +70,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 ## Plan in brief
 
 - Architecture: as above. Event-driven background work only, no backend, no internet permission. Shared screens are one widget with a mode.
-- Roadmap in focused days of about 6 hours: P0 architecture, foundations and spikes 9 (0A 4, 0B 5); P1 design system and shell 8; P2 expenses with cash 12; P3 SMS capture and Review Inbox 10 (day 39); P4 lending 6; P5 travel and reminders 11; P6 Planner 9; P7 vault and backup 7; P8 wellbeing 6; P9 offline assistant 5 (core complete, day 83); P10 optional enhancements 6; P11 hardening and release 7 (v1.0 Android, day 96); P12 widgets and floating bubble 7 (day 103). Sizes only, not deadlines.
+- Roadmap in focused days of about 6 hours: P0 architecture, foundations and spikes 9 (0A 4, 0B 5); P1 design system and shell 8; P2 expenses with cash 12; P3 SMS capture and Review Inbox 10 (day 39); P4 lending 6; P5 travel and reminders 11; P6 bank email alerts about 8 (sized again after its spike); P7 Planner 9; P8 vault and backup 7; P9 wellbeing 6; P10 offline assistant 5 (core complete, day 91); P11 optional enhancements 6; P12 hardening and release 7 (v1.0 Android, day 104); P13 widgets and floating bubble 7 (day 111); P14 investments, not sized. Sizes only, not deadlines.
 
 ## Open points awaiting the user
 
@@ -111,7 +111,7 @@ The owner approved closing Phase 3 on 1 Dec 2026.
 | #54 | Pasting or sharing a bank message |
 | #55 | Bank accounts with 3 digits, with an optional example SMS |
 | #56 | The name after "towards mandate for" is read (ADR 0007) |
-| #57 | ICICI's paid standing instructions are spending, and debits still to come are skipped (ADR 0007). Showing upcoming debits is Phase 10 |
+| #57 | ICICI's paid standing instructions are spending, and debits still to come are skipped (ADR 0007). Showing upcoming debits is Phase 11 |
 
 **How the last parts ended**
 
@@ -120,7 +120,7 @@ The owner approved closing Phase 3 on 1 Dec 2026.
    - Money in shows the sender only where the SMS names them. Otherwise it shows "From Unknown" (owner).
    - Card digits in brackets, and written like `4xxx####`, are read. Missing digits are never filled in. A shop after a code such as `RSP*` is read.
    - APY is left out completely (owner).
-   - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 13, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
+   - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 14, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
 2. **Paste or share a bank message** into Loopd: built and merged (#53 and #54). The owner has not reported each test step, and sharing from a real app is Not Yet Verified. See round 15 in `docs/mockups/README.md`.
 3. **Bank accounts with 3 digits** (owner, 1 Dec 2026): built and merged (#55). **The owner tested it on the phone and said all the steps work (1 Dec 2026).** See ADR 0007 and round 16 in `docs/mockups/README.md`.
 4. **The 95% check: done, and the target is reached (1 Dec 2026).** The owner checked 161 transaction messages from 1 to 30 November on their phone, and shared only totals. First run: 156 complete, 2 wrong, 3 missed, 2 extra, 1 risky (96.8%). After the fix in #56: 157 complete, 1 wrong, 3 missed, 2 extra, 0 risky (97.5%). It used the same messages, so it is not a fresh test. Both scores are from before #57, and scores are never rounded up. The check was a temporary tool, never committed and now removed.
@@ -225,3 +225,20 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 - Exact alarms in the personal build (open point above): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
 - The two notification problems from Phase 4's test (see "Phase 4").
+
+## Phase 6: bank email alerts (added by the owner on 8 Dec 2026, not started)
+
+**Why.** Banks are stopping SMS for small payments. The owner reported an RBI change: no SMS below ₹500, already at some banks and at others from January 2027. This was not checked against the RBI's own text. The banks still send an email for each payment.
+
+**Decided (owner, 8 Dec 2026)**
+
+- Loopd reads the notification the mail app shows for a bank alert email, on the phone and with no internet. The owner's plan with Firebase, Gmail and Outlook APIs and a cloud server was not used: Loopd has no internet permission, and it would put a key to the whole mailbox on a server.
+- Reading notifications is allowed for bank alert emails only, in the personal build only. SMS are never read that way (proposal section 12, `TO-DO.md`).
+- Each bank account and credit card gets an optional alert email.
+- This is Phase 6, the phase after Travel. Planner and every later phase moved up by one.
+- **A proof of concept in Loopd Spikes comes first.** The rest of the phase is built only if it passes; if it fails, the choice returns to the owner.
+
+**Needed from the owner before the spike can pass:** a few real bank alert emails from the banks they use (the email text and a screenshot of the expanded notification), kept only in `private-sms/`.
+
+**Open, to be designed on the canvas:** the alert email on the account and card forms, the notification access setup step, and where the switch for bank emails sits in More.
+

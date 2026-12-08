@@ -8,7 +8,7 @@ The app is called **Loopd**. It is an Android-first, fully offline personal app 
 
 | File | What it holds |
 | --- | --- |
-| `Personal App — Product Proposal & Phased Roadmap.md` | The approved plan: modules, architecture, the 14 phases (Phase 13, investments, added 29 Nov 2026) |
+| `Personal App — Product Proposal & Phased Roadmap.md` | The approved plan: modules, architecture, the 15 phases (Phase 6, bank email alerts, added 8 Dec 2026; Phase 14, investments, added 29 Nov 2026) |
 | `proposal-status.md` | Confirmed decisions and the open points still waiting on the owner |
 | `TO-DO.md` | Postponed features, and removed features that must not come back |
 
@@ -42,7 +42,7 @@ The owner reviews and merges everything. Claude never merges its own work.
 - **Android is the only implementation target for now.** iOS only has to compile.
 - **Android 15 (API 35) is the minimum.** Set `minSdk = 35`. `targetSdk` and `compileSdk` follow the latest stable Android SDK.
 - Because the minimum is Android 15, these always apply and need no fallback for older versions:
-  - The sideloaded build needs "Allow restricted settings" once for SMS, usage access and the overlay bubble.
+  - The sideloaded build needs "Allow restricted settings" once for SMS, notification access (bank emails), usage access and the overlay bubble.
   - Exact alarms are denied by default and must be requested.
   - Ongoing notifications can be swiped away while the phone is unlocked.
 - **iOS** must keep compiling, but it is never tested. Mark every iOS behaviour **Not Yet Verified** or **Coming Soon**. Never claim anything on iOS is verified.
@@ -67,7 +67,7 @@ The repository is private, but treat it as if it might become public later.
 
 ## Current stage
 
-- The plan is at revision 3.3. The architecture was agreed on 16 Nov 2026 (proposal section 13, `docs/adr/`), Phase 0A, the project foundations, was finished on 17 Nov 2026, and Phase 0B, the native spikes, was tested on the owner's phone and merged on 17 Nov 2026. Phase 1, the design system and Today shell, was finished on 17 Nov 2026. Phase 2, expenses with UPI, Credit Card and Cash, was finished and approved on 28 Nov 2026. Phase 3, SMS capture and Review Inbox, was finished and approved on 1 Dec 2026: `proposal-status.md` lists what was built and what is Not Yet Verified. Phase 4, lending, was finished and approved on 3 Dec 2026 (#58, with fixes in #59 and #60). Two notification problems from its test are still open (`proposal-status.md`). Phase 5, Travel tickets and reminders, was finished and approved on 8 Dec 2026 (#62 to #87), after the owner's phone tests. The card bill reminder is on hold until the owner says (`proposal-status.md`). The next phase starts only when the owner says. Screens are designed on the canvas and approved before code. One branch and pull request per part, merged one at a time.
+- The plan is at revision 3.4. The architecture was agreed on 16 Nov 2026 (proposal section 13, `docs/adr/`), Phase 0A, the project foundations, was finished on 17 Nov 2026, and Phase 0B, the native spikes, was tested on the owner's phone and merged on 17 Nov 2026. Phase 1, the design system and Today shell, was finished on 17 Nov 2026. Phase 2, expenses with UPI, Credit Card and Cash, was finished and approved on 28 Nov 2026. Phase 3, SMS capture and Review Inbox, was finished and approved on 1 Dec 2026: `proposal-status.md` lists what was built and what is Not Yet Verified. Phase 4, lending, was finished and approved on 3 Dec 2026 (#58, with fixes in #59 and #60). Two notification problems from its test are still open (`proposal-status.md`). Phase 5, Travel tickets and reminders, was finished and approved on 8 Dec 2026 (#62 to #87), after the owner's phone tests. The card bill reminder is on hold until the owner says (`proposal-status.md`). Phase 6 is bank email alerts (added 8 Dec 2026, revision 3.4): banks are stopping SMS for small payments, so Loopd reads bank alert emails from the mail app's notification, offline and in the personal build only. It starts with a proof of concept in Loopd Spikes on the owner's phone, and nothing else in the phase is built unless that passes. Planner and every later phase moved up by one (Planner is Phase 7). The next phase starts only when the owner says. Screens are designed on the canvas and approved before code. One branch and pull request per part, merged one at a time.
 - **Follow `docs/architecture.md`.** Run `dart run tool/check_architecture.dart` before handing anything over; it enforces the import rules and bans unsafe key APIs.
 - Do not build anything that depends on a pending decision (proposal section 19); mark it pending instead.
 - The owner's phone is a Tecno Pova Curve 5G on Android 16 with HiOS 16.3. HiOS freezes Loopd about 10 s after it leaves the screen: reminders use alarm clocks, and SMS capture also reads the inbox when Loopd wakes (ADRs 0007, 0008 and 0013).

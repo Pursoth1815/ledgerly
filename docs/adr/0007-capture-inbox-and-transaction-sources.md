@@ -107,7 +107,7 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **What was wrong:** only "will be debited" and messages about something due were skipped. An SMS that said "to be debited", with no due date, was read as spending at a shop called "be debited", and could be saved with one tap.
 - **Now** a money-out message is skipped when its first money-out word is still to come ("to be", "will be" or "shall be" debited, charged, deducted and so on). It is not skipped here when it also says the money was taken ("has been debited"), or when the first word is a finished payment, because a real payment can mention a later fee. The older skip words still apply first.
 - **Paid standing instructions:** ICICI's message when the money is taken says "successfully processed payment of", which was skipped. It is now spending, and the shop is the name after "to Merchant". One that failed, a refund and a request are not spending, and a payment towards a credit card is a card bill. If the bank also sends its usual "spent" SMS for the same payment, the two share no reference, so both would wait in the inbox (not known yet).
-- Nothing is kept for the future debit. Showing upcoming debits is Phase 10.
+- Nothing is kept for the future debit. Showing upcoming debits is Phase 11.
 - Items that are waiting or already saved don't change.
 
 ## Bank transfers that ICICI calls InfoBIL (1 Dec 2026)

@@ -247,33 +247,6 @@ enum class SmsAccess(val raw: Int) {
 }
 
 /**
- * Whether Loopd may read mail notifications for bank emails (Phase 6,
- * ADR 0018).
- */
-enum class MailAccess(val raw: Int) {
-  /** Notification access is on for Loopd. */
-  GRANTED(0),
-  /**
-   * Not on yet. A build installed from a file may need "Allow restricted
-   * settings" first.
-   */
-  DENIED(1),
-  /**
-   * This build never reads them: the store build has no reader (ADR 0017),
-   * and iOS cannot read another app's notifications.
-   */
-  UNAVAILABLE(2);
-
-  companion object {
-    private val pigeonValues = values()
-
-    fun ofRaw(raw: Int): MailAccess? {
-      return pigeonValues.getOrNull(raw)
-    }
-  }
-}
-
-/**
  * What a payment notification is about (screens N1 to N5): its circle,
  * colour and buttons.
  */
@@ -722,76 +695,6 @@ data class InboxSms (
   }
   override fun toString(): String {
     return "InboxSms(id=$id, address=$address, body=$body, receivedAt=$receivedAt)"
-  }
-}
-
-/**
- * A mail app's notification about a bank email that may be a payment,
- * sent to one of the saved alert emails. Every other notification stays in
- * Kotlin and is never stored or logged.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class MailNotice (
-  /**
-   * A hash of Android's notification key; the key itself can hold the
-   * address.
-   */
-  val key: String,
-  /** When the mail app posted it, in milliseconds since 1970 (UTC). */
-  val postedAt: Long,
-  /** The saved alert email it was sent to, in lower case. */
-  val address: String,
-  /** The sender's name as the mail app shows it, such as "YES BANK Alerts". */
-  val sender: String? = null,
-  /**
-   * The email's text as the notification holds it: Gmail's expanded text
-   * is the whole email.
-   */
-  val text: String
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): MailNotice {
-      val key = pigeonVar_list[0] as String
-      val postedAt = pigeonVar_list[1] as Long
-      val address = pigeonVar_list[2] as String
-      val sender = pigeonVar_list[3] as String?
-      val text = pigeonVar_list[4] as String
-      return MailNotice(key, postedAt, address, sender, text)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      key,
-      postedAt,
-      address,
-      sender,
-      text,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as MailNotice
-    return PlatformApiPigeonUtils.deepEquals(this.key, other.key) && PlatformApiPigeonUtils.deepEquals(this.postedAt, other.postedAt) && PlatformApiPigeonUtils.deepEquals(this.address, other.address) && PlatformApiPigeonUtils.deepEquals(this.sender, other.sender) && PlatformApiPigeonUtils.deepEquals(this.text, other.text)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.key)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.postedAt)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.address)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.sender)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
-    return result
-  }
-  override fun toString(): String {
-    return "MailNotice(key=$key, postedAt=$postedAt, address=$address, sender=$sender, text=$text)"
   }
 }
 
@@ -1280,95 +1183,85 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       131.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          MailAccess.ofRaw(it.toInt())
+          NoticeTone.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NoticeTone.ofRaw(it.toInt())
+          NoticeAction.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NoticeAction.ofRaw(it.toInt())
-        }
-      }
-      134.toByte() -> {
-        (readValue(buffer) as Long?)?.let {
           NoticeSetup.ofRaw(it.toInt())
         }
       }
-      135.toByte() -> {
+      134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           JobResult.fromList(it)
         }
       }
-      136.toByte() -> {
+      135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           BackupFolderInfo.fromList(it)
         }
       }
-      137.toByte() -> {
+      136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           BackupRequest.fromList(it)
         }
       }
-      138.toByte() -> {
+      137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           BackupWritten.fromList(it)
         }
       }
-      139.toByte() -> {
+      138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           FoundBackupInfo.fromList(it)
         }
       }
-      140.toByte() -> {
+      139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           OpenedBackupInfo.fromList(it)
         }
       }
-      141.toByte() -> {
+      140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           InboxSms.fromList(it)
         }
       }
-      142.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          MailNotice.fromList(it)
-        }
-      }
-      143.toByte() -> {
+      141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PaymentNotice.fromList(it)
         }
       }
-      144.toByte() -> {
+      142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           ShownNotice.fromList(it)
         }
       }
-      145.toByte() -> {
+      143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           StoredFileInfo.fromList(it)
         }
       }
-      146.toByte() -> {
+      144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           SharedFileInfo.fromList(it)
         }
       }
-      147.toByte() -> {
+      145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           JourneyCell.fromList(it)
         }
       }
-      148.toByte() -> {
+      146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           JourneyNotice.fromList(it)
         }
       }
-      149.toByte() -> {
+      147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           BookByNotice.fromList(it)
         }
@@ -1386,80 +1279,72 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is MailAccess -> {
+      is NoticeTone -> {
         stream.write(131)
         writeValue(stream, value.raw.toLong())
       }
-      is NoticeTone -> {
+      is NoticeAction -> {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is NoticeAction -> {
+      is NoticeSetup -> {
         stream.write(133)
         writeValue(stream, value.raw.toLong())
       }
-      is NoticeSetup -> {
-        stream.write(134)
-        writeValue(stream, value.raw.toLong())
-      }
       is JobResult -> {
-        stream.write(135)
+        stream.write(134)
         writeValue(stream, value.toList())
       }
       is BackupFolderInfo -> {
-        stream.write(136)
+        stream.write(135)
         writeValue(stream, value.toList())
       }
       is BackupRequest -> {
-        stream.write(137)
+        stream.write(136)
         writeValue(stream, value.toList())
       }
       is BackupWritten -> {
-        stream.write(138)
+        stream.write(137)
         writeValue(stream, value.toList())
       }
       is FoundBackupInfo -> {
-        stream.write(139)
+        stream.write(138)
         writeValue(stream, value.toList())
       }
       is OpenedBackupInfo -> {
-        stream.write(140)
+        stream.write(139)
         writeValue(stream, value.toList())
       }
       is InboxSms -> {
-        stream.write(141)
-        writeValue(stream, value.toList())
-      }
-      is MailNotice -> {
-        stream.write(142)
+        stream.write(140)
         writeValue(stream, value.toList())
       }
       is PaymentNotice -> {
-        stream.write(143)
+        stream.write(141)
         writeValue(stream, value.toList())
       }
       is ShownNotice -> {
-        stream.write(144)
+        stream.write(142)
         writeValue(stream, value.toList())
       }
       is StoredFileInfo -> {
-        stream.write(145)
+        stream.write(143)
         writeValue(stream, value.toList())
       }
       is SharedFileInfo -> {
-        stream.write(146)
+        stream.write(144)
         writeValue(stream, value.toList())
       }
       is JourneyCell -> {
-        stream.write(147)
+        stream.write(145)
         writeValue(stream, value.toList())
       }
       is JourneyNotice -> {
-        stream.write(148)
+        stream.write(146)
         writeValue(stream, value.toList())
       }
       is BookByNotice -> {
-        stream.write(149)
+        stream.write(147)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2269,211 +2154,6 @@ interface SmsApi {
         } else {
           channel.setMessageHandler(null)
         }
-      }
-    }
-  }
-}
-/**
- * Reading bank emails from the mail app's notifications (Phase 6,
- * ADR 0018). The reader is let go when Loopd leaves the screen, so HiOS can
- * close Loopd and SMS still arrive (ADR 0007), and connected again when it
- * opens.
- *
- * Generated interface from Pigeon that represents a handler of messages from Flutter.
- */
-interface MailApi {
-  fun mailAccess(): MailAccess
-  /** Opens Android's Notification access page for Loopd. */
-  fun openMailAccessSettings()
-  /**
-   * Opens Loopd's page in the phone's Settings, where "Allow restricted
-   * settings" is.
-   */
-  fun openAppInfo()
-  /**
-   * Opens Gmail, for its notification settings. False when it is not
-   * installed.
-   */
-  fun openMailApp(): Boolean
-  /** Whether Android has the reader connected now. */
-  fun isReaderConnected(): Boolean
-  /** Asks Android to connect the reader again. */
-  fun reconnectReader()
-  /** Lets go of the reader until Loopd opens again. */
-  fun releaseReader()
-  /**
-   * The bank email notifications in the tray sent to one of [addresses]
-   * (lower case). Empty when the reader is not connected.
-   */
-  fun readMailTray(addresses: List<String>): List<MailNotice>
-
-  companion object {
-    /** The codec used by MailApi. */
-    val codec: MessageCodec<Any?> by lazy {
-      PlatformApiPigeonCodec()
-    }
-    /** Sets up an instance of `MailApi` to handle messages through the `binaryMessenger`. */
-    @JvmOverloads
-    fun setUp(binaryMessenger: BinaryMessenger, api: MailApi?, messageChannelSuffix: String = "") {
-      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.mailAccess$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              listOf(api.mailAccess())
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.openMailAccessSettings$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              api.openMailAccessSettings()
-              listOf(null)
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.openAppInfo$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              api.openAppInfo()
-              listOf(null)
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.openMailApp$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              listOf(api.openMailApp())
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.isReaderConnected$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              listOf(api.isReaderConnected())
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.reconnectReader$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              api.reconnectReader()
-              listOf(null)
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.releaseReader$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              api.releaseReader()
-              listOf(null)
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.MailApi.readMailTray$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val addressesArg = args[0] as List<String>
-            val wrapped: List<Any?> = try {
-              listOf(api.readMailTray(addressesArg))
-            } catch (exception: Throwable) {
-              PlatformApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-    }
-  }
-}
-/**
- * From Kotlin while Loopd is on screen: a mail notification came or the
- * reader connected, so the tray is worth reading again.
- *
- * Generated class from Pigeon that represents Flutter messages that can be called from Kotlin.
- */
-class MailEvents(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
-  companion object {
-    /** The codec used by MailEvents. */
-    val codec: MessageCodec<Any?> by lazy {
-      PlatformApiPigeonCodec()
-    }
-  }
-  suspend fun mailChanged()
-{
-    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
-    return suspendCancellableCoroutine { continuation ->
-      val channelName = "dev.flutter.pigeon.loopd.MailEvents.mailChanged$separatedMessageChannelSuffix"
-      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
-      channel.send(null) {
-        if (it is List<*>) {
-          if (it.size > 1) {
-            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
-          } else {
-            continuation.resume(Unit)
-          }
-        } else {
-          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
-        } 
       }
     }
   }

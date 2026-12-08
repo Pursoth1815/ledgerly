@@ -143,7 +143,7 @@ class InboxItem {
   /// The owner pasted or shared it; it did not come from the SMS inbox.
   final bool isPasted;
 
-  /// A bank email, read from the mail app's notification (Phase 6).
+  /// A bank alert email (Phase 6).
   final bool isEmail;
 
   InboxItem asMaybeTransfer() => InboxItem(
@@ -329,7 +329,7 @@ class IncomingSms {
   final DateTime receivedAt;
 }
 
-/// A bank email read from the mail app's notification (Phase 6, ADR 0018):
+/// A bank alert email (Phase 6):
 /// sent to [address], a saved alert email.
 class IncomingEmail {
   const IncomingEmail({required this.address, required this.text, required this.postedAt, this.sender});
@@ -337,7 +337,7 @@ class IncomingEmail {
   /// The alert email it was sent to, in lower case.
   final String address;
 
-  /// The email, as the notification holds it.
+  /// The email's text.
   final String text;
 
   /// When the mail app showed it.

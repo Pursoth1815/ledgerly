@@ -87,7 +87,9 @@ class WalletItem {
   bool get isBank => kind == AccountKind.bank;
   bool get isCash => kind == AccountKind.cash;
 
-  String get subLine => nextDue == null ? bankLine : '$bankLine · Due ${shortDay(nextDue!)}';
+  /// Under the name: the bank. The due date is a badge under the amount
+  /// (round 29, A1).
+  String get subLine => bankLine;
 
   String get label =>
       '$name, ${formatRupees(spentPaise)} spent this month'
@@ -165,7 +167,20 @@ class WalletCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: LoopdSpace.sm),
-                      Text(formatRupees(item.spentPaise), style: LoopdType.amount.copyWith(color: fg, fontSize: 17)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            formatRupees(item.spentPaise),
+                            style: LoopdType.amount.copyWith(color: fg, fontSize: 17),
+                          ),
+                          if (item.nextDue case final due?) ...[
+                            const SizedBox(height: 4),
+                            _DueBadge(due: due, colour: fg),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                   Row(
@@ -327,4 +342,33 @@ class _WavesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WavesPainter oldDelegate) => false;
+}
+
+/// "Due 5 Dec" with a calendar, under a card's amount (round 29, A1): white
+/// on a light wash, so it reads on every card colour.
+class _DueBadge extends StatelessWidget {
+  const _DueBadge({required this.due, required this.colour});
+
+  final DateTime due;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
+      decoration: BoxDecoration(color: colour.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.calendar_today_rounded, size: 11, color: colour),
+          const SizedBox(width: 4),
+          Text(
+            'Due ${shortDay(due)}',
+            style: LoopdType.micro.copyWith(color: colour, fontWeight: FontWeight.w800, height: 1),
+          ),
+        ],
+      ),
+    ),
+  );
 }

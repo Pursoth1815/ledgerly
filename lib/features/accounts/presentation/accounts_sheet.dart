@@ -369,7 +369,11 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                   now: now,
                   onViewExpenses: widget.onViewExpenses == null
                       ? null
-                      : () => widget.onViewExpenses!(context, opened.id),
+                      // The list is this month's: with nothing in it, a toast
+                      // says so instead of an empty sheet (owner, 9 Dec 2026).
+                      : () => opened.expenses == 0
+                            ? showLoopdToast(context, 'No expenses on ${opened.name} this month')
+                            : widget.onViewExpenses!(context, opened.id),
                   onDetails: opened.account == null
                       ? null
                       : () => showAccountDetailsSheet(context, opened.account!, clock: widget.clock),

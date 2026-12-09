@@ -141,6 +141,24 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
           .getSingleOrNull() !=
       null;
 
+  /// Card [accountId]'s own "payment received" messages, or the app that
+  /// paid it, between [from] and [to] (UTC milliseconds, end excluded), as
+  /// id and amount: waiting or dismissed, but not deleted or turned into an
+  /// expense, and not closed as the copy of another such message (the
+  /// card's and the app's, or an SMS and its email).
+  Future<List<(String, int)>> cardBillPayments(String accountId, {required int from, required int to}) async {
+    final rows = await customSelect(
+      'SELECT d.id AS id, d.amount_paise AS paise FROM capture_drafts d '
+      'LEFT JOIN capture_drafts f ON f.id = d.settled_with '
+      "WHERE d.kind = 'card_payment' AND d.method = 'credit_card' AND d.account_id = ? "
+      "AND d.status IN ('pending', 'dismissed') AND d.occurred_at >= ? AND d.occurred_at < ? "
+      "AND NOT (f.id IS NOT NULL AND f.kind = 'card_payment' AND f.method = 'credit_card')",
+      variables: [Variable.withString(accountId), Variable.withInt(from), Variable.withInt(to)],
+      readsFrom: {captureDrafts},
+    ).get();
+    return [for (final row in rows) (row.read<String>('id'), row.read<int>('paise'))];
+  }
+
   /// What was answered together with card bill [id], as its copy.
   Future<List<CaptureDraft>> copiesOf(String id) =>
       (select(captureDrafts)..where((row) => _isCardBill(row) & row.settledWith.equals(id))).get();

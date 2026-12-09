@@ -622,6 +622,36 @@ class BookByNotice {
   String version;
 }
 
+/// A card's due-day notification (Phase 6, part 5, mockup A8): one
+/// notification at 9:00 am on the due date, with the bill. Dart says what it
+/// shows; Kotlin works out when, as for [BookByNotice].
+class BillNotice {
+  BillNotice({
+    required this.accountId,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  /// The card.
+  String accountId;
+
+  /// The due date, yyyy-mm-dd, and the time, in minutes after midnight.
+  String date;
+  int minute;
+
+  /// "Kiwi bill is due today · ₹11,740".
+  String title;
+
+  /// "Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. …"
+  String text;
+
+  /// Changes whenever anything above changes.
+  String version;
+}
+
 /// The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
 /// the alarms, draws the notifications and puts them back after a restart,
 /// without Dart.
@@ -635,6 +665,11 @@ abstract class JourneyApi {
   /// before. One left out was deleted or got its ticket: its notification
   /// and alarm are removed.
   void syncBookBy(List<BookByNotice> trips);
+
+  /// Every card's next due-day notification, in place of what was sent
+  /// before. One left out was paid, has nothing to pay, or lost its due
+  /// day: its notification and alarm are removed.
+  void syncBills(List<BillNotice> bills);
 
   /// Opens the phone's dialer with [number] filled in, to call a bus
   /// conductor. Nothing is called until the owner presses call.

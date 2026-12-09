@@ -268,7 +268,7 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 | 3 · `feat/bank-email-templates` | Reading each bank's alert email, and one card when the SMS and the email describe the same payment | Built with part 4, approved by the owner on 8 Dec 2026 |
 | 4 · `feat/bank-email-templates` | Paste or share an email's text, as the fallback | Built with part 3 (same branch: it is the same reader), approved by the owner on 8 Dec 2026 |
 | 6 · `feat/bank-email-imap` | Fetching bank emails from Gmail (ADR 0019): the Bank emails row on More, the mailboxes sheet, connecting with an app password and its errors (round 30), the fetch when Loopd opens and on Check now, and the internet permission in the personal build only | Built on 9 Dec 2026, waiting for the owner's phone test and approval. Comes before part 5 |
-| 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29 | Screens approved on 8 Dec 2026; not started |
+| 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29. Three branches: `feat/card-bill-due` (the bill, A1, A8), `feat/card-bill-today` (B1 to B4), `feat/card-bill-adjust` (B5, B6) | `feat/card-bill-due` approved on 9 Dec 2026 (phone test results to come); the other two not started |
 
 **Part 2, as built (8 Dec 2026; removed the same day, ADR 0019):**
 
@@ -291,7 +291,7 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 **Not Yet Verified (parts 3 and 4):** the email text exactly as Gmail gives it to Loopd (part 6 fetches it; an HTML email must become plain text first); an SMS and its email kept once on the phone; Indian Bank and Federal Bank emails (none yet). iOS: not possible.
 
-**Part 6, as built (9 Dec 2026, waiting for the owner's approval):**
+**Part 6, as built (9 Dec 2026, approved and merged, #99).** The owner's phone test on 9 Dec 2026: a Kiwi card payment with no SMS came as a card a few seconds after Loopd opened.
 
 - **More › Bank emails**, under SMS detection, in Android's personal build only: "Checks Gmail for bank alerts when you open Loopd", with On once a mailbox is connected, or "A mailbox needs your attention" when an app password stopped working. It opens the mailboxes sheet: E7 before any mailbox is connected, E10 after.
 - **Connecting (E8, E9):** the 16-letter app password (spaces ignored), hidden with Show. Connect signs in once to check it, and Gmail's refusal is shown under the field: a wrong password, an account that can't use app passwords, or no internet. Connect stays faded until the code is changed. Open Google Account opens App passwords in the browser. Back returns to the list, as in the mockup, which has no back arrow.
@@ -303,3 +303,14 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - `LoopdButton` gained `tight`: less padding, and a long label shrinks a little instead of being cut ("Open Google Account").
 
 **Not Yet Verified (part 6):** everything against the real Gmail on the owner's phone: that Gmail's `SEARCH FROM` matches a domain such as `bank.in`, Gmail's real error texts for a wrong password and for an account without app passwords, HTML alert emails turned into text, the 30 s gap when switching apps, and a check over mobile data. iOS: not possible, never built.
+
+**Part 5, first branch `feat/card-bill-due`, as built (9 Dec 2026, approved by the owner the same day; their phone test results are still to come):**
+
+- **The bill** (`core/card_bills`), worked out when needed and never saved: with the due day on the 18th, the bill due on 18 Dec is the card's expenses from 18 Nov to 17 Dec, refunds taken off. A due day past a month's end uses its last day.
+- **Paid** by the card's own "payment received" SMS or email, or the app that paid it, for that card, from the day after the last due date: waiting in the Review Inbox or dismissed, but not deleted. The card's message and the app's about one payment, and an SMS and its email, count once. A payment on the last due date itself belongs to the bill before. There is no Paid button.
+- **The Due badge (A1):** "Due 5 Dec" with a calendar, under the card's amount on Accounts and cards. The bank line under the name no longer has the date.
+- **The due-day notification (A8):** at 9:00 am on the due date, "Kiwi bill is due today · ₹11,740" and "Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app." Part paid, it says what is left: "Kiwi bill is due today · ₹480 left", "You paid ₹1,060 of ₹1,540, …" (not drawn in round 29). None when paid in full or with nothing to pay. Kotlin's `bills/BillKeeper` works like the Book by reminder: an alarm clock (10 minutes earlier without exact alarms), still shown later that day if the phone was off, gone at midnight, swiped away it stays gone, and its own channel, "Card bills". On the lock screen it says only "Card bill due today". A tap opens Loopd.
+- Dart sends each card's next bill whenever the cards, their expenses or the Review Inbox change, and when Loopd comes back. Both builds have it.
+- **View expenses** on a card or account with no expenses this month shows a toast, "No expenses on Kiwi this month", instead of an empty list (owner, 9 Dec 2026).
+
+**Not Yet Verified (`feat/card-bill-due`):** on the phone: the 9:00 am notification on a real due date, and after a restart. A payment SMS that arrives while Loopd is closed does not change a notification already set; it is updated the next time Loopd opens, so a bill paid the evening before can still be announced. Without opening Loopd for a month, the next month's notification is not set. iOS: Coming Soon.

@@ -452,6 +452,28 @@ void main() {
     expect(viewed, [SystemAccounts.cash]);
   });
 
+  testWidgets('View expenses on an account with none this month says so instead', (tester) async {
+    final viewed = <String>[];
+    await pumpAccounts(
+      tester,
+      seed: (ledger) => ledger.addAccount(
+        kind: AccountKind.bank,
+        name: 'Savings',
+        bankName: 'HDFC Bank',
+        bankCode: 'HDFCBK',
+        last4: '5520',
+      ),
+      onViewExpenses: (_, id) async => viewed.add(id),
+    );
+    await openCard(tester, 'Savings');
+    await tester.tap(find.text('View expenses'));
+    await tester.pump();
+    expect(find.text('No expenses on Savings this month'), findsOneWidget);
+    expect(viewed, isEmpty);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Details change the nickname, due date and default', (tester) async {
     final ledger = await pumpAccounts(tester, seed: seedWallet);
     await openCard(tester, 'Kiwi');

@@ -621,6 +621,25 @@ class CaptureInboxEngine {
 
   // --- The Review Inbox ---------------------------------------------------
 
+  /// Emits once now and again after every change the Review Inbox would
+  /// show, such as a card's "payment received" message.
+  Stream<void> watchChanges() => _dao.watchInboxChanges();
+
+  /// What was paid towards card [accountId]'s bill from [from] up to [to]
+  /// (end excluded), from its "payment received" messages (Phase 6, part 5).
+  /// A message that is another's copy, as the Review Inbox shows them, is
+  /// counted once.
+  Future<int> cardBillPaid(String accountId, DateTime from, DateTime to) async {
+    final payments = await _dao.cardBillPayments(
+      accountId,
+      from: from.toUtc().millisecondsSinceEpoch,
+      to: to.toUtc().millisecondsSinceEpoch,
+    );
+    if (payments.isEmpty) return 0;
+    final copies = await _billCopies();
+    return payments.fold<int>(0, (sum, payment) => copies.containsKey(payment.$1) ? sum : sum + payment.$2);
+  }
+
   /// What waits for the owner, as it changes: single items, the pairs
   /// shown as one card each, and ticket SMS.
   Stream<InboxView> watchView() => _dao.watchInboxChanges().asyncMap((_) => view());

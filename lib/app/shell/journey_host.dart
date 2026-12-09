@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
+import '../../core/card_bills/card_bills.dart';
 import '../../core/platform/journey_platform.dart';
 import '../../core/reminders/journey_reminders.dart';
 import '../../core/routing/route_paths.dart';
@@ -17,6 +20,7 @@ final _log = Logger('app.journeys');
 /// and T8), in both builds:
 /// - keeps Kotlin's schedule the same as the saved tickets, from the start;
 /// - keeps the Book by reminders (T9) the same as the planned trips;
+/// - keeps each card's due-day notification (A8) the same as its bill;
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
 ///   ticket's page, or with Show ticket, its PDF or photo over that page; a
 ///   planned trip's page, or with I booked it, the sheet to add its ticket;
@@ -49,6 +53,7 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
   void initState() {
     super.initState();
     ref.read(journeyRemindersProvider).start();
+    ref.read(billRemindersProvider).start();
     _lifecycle = AppLifecycleListener(onResume: _onFront);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
   }
@@ -64,7 +69,10 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
   Future<void> _onFront() async {
     // After the lock has had its turn to come back.
     await Future<void>.delayed(Duration.zero);
-    if (!mounted || !_platform.isAvailable || ref.read(appLockProvider).locked) return;
+    if (!mounted || !_platform.isAvailable) return;
+    // A new day may bring a card's next bill (A8).
+    unawaited(ref.read(billRemindersProvider).refresh());
+    if (ref.read(appLockProvider).locked) return;
     if (_busy) {
       _again = true;
       return;

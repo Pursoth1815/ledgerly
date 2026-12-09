@@ -174,10 +174,15 @@ class SmsScanner {
 /// The background job the SMS receiver starts (ADR 0013): reads the new
 /// messages into the Review Inbox, announces them, then stops.
 class SmsScanJob implements BackgroundJob {
-  SmsScanJob(this._scanner, this._notifier, {required this._isOnScreen});
+  SmsScanJob(this._scanner, this._notifier, {required this._isOnScreen, this._afterScan});
 
   final SmsScanner _scanner;
   final PaymentNotifier _notifier;
+
+  /// Runs after the messages are read and before they are announced, such
+  /// as keeping a card bill paid more as an adjustment (B5), so its
+  /// notification (B6) comes with them.
+  final Future<void> Function()? _afterScan;
 
   /// Whether the owner is looking at Loopd, where Today shows the card.
   final bool Function() _isOnScreen;
@@ -192,6 +197,12 @@ class SmsScanJob implements BackgroundJob {
     final detail = 'read=${report.read} added=${report.added}';
     // Stopped for the app to take over: it carries on there, and announces.
     if (run.stopRequested) return JobResult(outcome: JobOutcome.stopped, detail: detail);
+    try {
+      await _afterScan?.call();
+    } on Object catch (error) {
+      // The payments are in the inbox either way.
+      _log.warning('after_scan_failed type=${error.runtimeType}');
+    }
     var announced = 0;
     try {
       announced = await _notifier.announce(isOnScreen: _isOnScreen);
@@ -205,17 +216,22 @@ class SmsScanJob implements BackgroundJob {
 
 /// The scan job for an engine that has only the database (the headless
 /// one).
-SmsScanJob smsScanJob(AppDatabase database, PaymentNotifier notifier, {required bool Function() isOnScreen}) =>
-    SmsScanJob(
-      SmsScanner(
-        SmsApi(),
-        CaptureInboxEngine(database, LedgerEngine(database)),
-        SmsCaptureSettingStore(database),
-        tickets: TicketInbox(database, TravelEngine(database)),
-      ),
-      notifier,
-      isOnScreen: isOnScreen,
-    );
+SmsScanJob smsScanJob(
+  AppDatabase database,
+  PaymentNotifier notifier, {
+  required bool Function() isOnScreen,
+  Future<void> Function()? afterScan,
+}) => SmsScanJob(
+  SmsScanner(
+    SmsApi(),
+    CaptureInboxEngine(database, LedgerEngine(database)),
+    SmsCaptureSettingStore(database),
+    tickets: TicketInbox(database, TravelEngine(database)),
+  ),
+  notifier,
+  isOnScreen: isOnScreen,
+  afterScan: afterScan,
+);
 
 @Riverpod(keepAlive: true)
 SmsScanner smsScanner(Ref ref) => SmsScanner(

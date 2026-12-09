@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/own_name.dart';
 import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_engine.dart';
+import '../../../core/ledger/rupees.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../core/travel/travel_types.dart';
@@ -37,6 +39,7 @@ class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({
     required this.onBackUp,
     this.onViewBillExpenses,
+    this.onReviewBillAdjustment,
     this.review,
     this.trips,
     this.lending,
@@ -50,6 +53,9 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// A card bill's View expenses (B1 to B4). The list belongs to Expenses,
   /// so `app/` passes it in; without it, no card bill is shown.
   final OpenBillExpenses? onViewBillExpenses;
+
+  /// Opens a card bill adjustment to review (B5).
+  final OpenBillAdjustment? onReviewBillAdjustment;
 
   /// Waiting for confirmation: the detected payments (Phase 3). It belongs
   /// to the Review Inbox, so `app/` passes it in; Today shows it first,
@@ -84,6 +90,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   /// Marks a card bill as paid, with Undo (owner, 9 Dec 2026).
+  /// Looks Good on a card bill paid more (B5): saves its adjustment as a
+  /// spend on the card, with Undo.
+  Future<void> _saveAdjustment(TodayBill bill) async {
+    final item = bill.adjustment;
+    if (item == null) return;
+    final inbox = ref.read(captureInboxEngineProvider);
+    try {
+      await inbox.confirm(item.id);
+    } on InboxException {
+      if (mounted) showLoopdToast(context, 'This one was already dealt with');
+      return;
+    }
+    if (!mounted) return;
+    showLoopdToast(
+      context,
+      'Saved ${formatRupees(item.amountPaise)} · ${bill.bill.card.nickname} card bill adjustment',
+      action: 'Undo',
+      onAction: () => inbox.undoConfirm(item.id),
+    );
+  }
+
   Future<void> _markPaid(CardBill bill) async {
     final bills = ref.read(cardBillsProvider);
     await bills.markPaid(bill);
@@ -144,7 +171,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
-    final reviewing = ready && review != null && !(waiting.value?.isEmpty ?? true);
+    final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);
     final backupDue = ready && backup != null && BackupCard.isDue(backup, now);
     return Scaffold(
@@ -209,7 +236,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             // A card bill comes next: it has a due date (round 29).
             // Several are one stack (owner, 9 Dec 2026).
             if (bills.isNotEmpty) ...[
-              BillStack(bills: bills, onViewExpenses: onViewBillExpenses!, onMarkPaid: (bill) => _markPaid(bill.bill)),
+              BillStack(
+                bills: bills,
+                onViewExpenses: onViewBillExpenses!,
+                onMarkPaid: (bill) => _markPaid(bill.bill),
+                onReviewAdjustment: widget.onReviewBillAdjustment,
+                onLooksGood: _saveAdjustment,
+              ),
               const SizedBox(height: LoopdSpace.lg),
             ],
             if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],

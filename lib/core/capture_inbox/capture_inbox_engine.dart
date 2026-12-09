@@ -479,6 +479,8 @@ class CaptureInboxEngine {
     final accounts = await _accounts();
     var changed = 0;
     for (final row in [...await _dao.pending(), ...await _dao.dismissedArrivals()]) {
+      // Loopd made it, for a saved card: there is nothing to read again.
+      if (row.source == 'bill') continue;
       final digits = _digitsAgain(row);
       final account = _match(row.senderCode, digits, _methodOfRow(row), accounts, isPasted: row.source == 'paste');
       final method =
@@ -634,21 +636,24 @@ class CaptureInboxEngine {
 
   /// The same, with when the last of them came; null when none did.
   Future<({int paise, DateTime? last})> cardBillPayments(String accountId, DateTime from, DateTime to) async {
+    final payments = await cardBillPaymentList(accountId, from, to);
+    return (paise: payments.fold(0, (sum, payment) => sum + payment.paise), last: payments.lastOrNull?.at);
+  }
+
+  /// Each of them, oldest first.
+  Future<List<({int paise, DateTime at})>> cardBillPaymentList(String accountId, DateTime from, DateTime to) async {
     final payments = await _dao.cardBillPayments(
       accountId,
       from: from.toUtc().millisecondsSinceEpoch,
       to: to.toUtc().millisecondsSinceEpoch,
     );
-    if (payments.isEmpty) return (paise: 0, last: null);
+    if (payments.isEmpty) return const [];
     final copies = await _billCopies();
-    var paise = 0;
-    int? last;
-    for (final payment in payments) {
-      if (copies.containsKey(payment.id)) continue;
-      paise += payment.paise;
-      if (last == null || payment.at > last) last = payment.at;
-    }
-    return (paise: paise, last: last == null ? null : DateTime.fromMillisecondsSinceEpoch(last));
+    return [
+      for (final payment in [...payments]..sort((a, b) => a.at.compareTo(b.at)))
+        if (!copies.containsKey(payment.id))
+          (paise: payment.paise, at: DateTime.fromMillisecondsSinceEpoch(payment.at)),
+    ];
   }
 
   /// What waits for the owner, as it changes: single items, the pairs
@@ -683,6 +688,73 @@ class CaptureInboxEngine {
     final accounts = await _accounts();
     return [for (final row in await _dao.pending()) _item(row, accounts)];
   }
+
+  /// The card bill adjustment for [accountId]'s bill made on [billingDate]
+  /// (B5), while it waits; null when there is none, or it was answered.
+  Future<InboxItem?> waitingBillAdjustment(String accountId, DateTime billingDate) async {
+    final row = await _dao.draftWithIdentity(billAdjustmentIdentity(accountId, billingDate));
+    return row == null || row.status != 'pending' ? null : _item(row);
+  }
+
+  /// Keeps the adjustment for a card bill paid [extraPaise] more than its
+  /// expenses (B5, B6), waiting in the Review Inbox under [categoryId], with
+  /// [text] saying why. One per bill: while it waits it follows the bill,
+  /// and once answered it is left as it is. With no extra, a waiting one is
+  /// removed. True when anything changed.
+  Future<bool> keepBillAdjustment({
+    required String accountId,
+    required DateTime billingDate,
+    required int extraPaise,
+    required DateTime at,
+    required String payee,
+    required String categoryId,
+    required String text,
+  }) => _db.transaction(() async {
+    final identity = billAdjustmentIdentity(accountId, billingDate);
+    final row = await _dao.draftWithIdentity(identity);
+    final now = _now;
+    final when = at.toUtc().millisecondsSinceEpoch;
+    if (extraPaise <= 0) {
+      if (row == null || row.status != 'pending') return false;
+      await _dao.deletePendingDraft(row.id);
+      return true;
+    }
+    if (row == null) {
+      return _dao.insertDraft(
+        CaptureDraftsCompanion.insert(
+          id: _newId(),
+          identity: identity,
+          source: 'bill',
+          body: Value(text),
+          receivedAt: now,
+          occurredAt: when,
+          kind: InboxKind.spend.db,
+          amountPaise: extraPaise,
+          method: Value(PaymentMethod.creditCard.db),
+          payee: Value(payee),
+          accountId: Value(accountId),
+          categoryId: Value(categoryId),
+          status: 'pending',
+          transactionId: _newId(),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    if (row.status != 'pending') return false;
+    if (row.amountPaise == extraPaise && row.occurredAt == when && row.body == text && row.payee == payee) return false;
+    await _dao.updateDraft(
+      row.id,
+      CaptureDraftsCompanion(
+        amountPaise: Value(extraPaise),
+        occurredAt: Value(when),
+        body: Value(text),
+        payee: Value(payee),
+        updatedAt: Value(now),
+      ),
+    );
+    return true;
+  });
 
   /// The ids of what was detected after [since] and still waits, and the
   /// time of the newest, for new notifications. Never a first import's.
@@ -1075,8 +1147,13 @@ class CaptureInboxEngine {
     isLent: row.lentAt != null,
     isPasted: row.source == 'paste',
     isEmail: row.source == 'email',
+    isBillAdjustment: row.source == 'bill',
   );
 }
+
+/// The identity of the card bill adjustment for one bill (B5).
+String billAdjustmentIdentity(String accountId, DateTime billingDate) =>
+    'bill:$accountId:${billingDate.year}-${billingDate.month.toString().padLeft(2, '0')}-${billingDate.day.toString().padLeft(2, '0')}';
 
 /// What was read from one message, before it is kept.
 class _Found {

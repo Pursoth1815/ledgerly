@@ -444,6 +444,7 @@ class WalletBadge extends StatelessWidget {
     this.calendar = false,
     this.solid = false,
     this.colour = const Color(0xFFFFFFFF),
+    this.dot,
     super.key,
   });
 
@@ -451,6 +452,9 @@ class WalletBadge extends StatelessWidget {
   final bool calendar;
   final bool solid;
   final Color colour;
+
+  /// A small dot before the words, such as orange for "Check bill" (B5).
+  final Color? dot;
 
   @override
   Widget build(BuildContext context) {
@@ -467,6 +471,14 @@ class WalletBadge extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (calendar) ...[Icon(Icons.calendar_today_rounded, size: 11, color: fg), const SizedBox(width: 4)],
+            if (dot case final dot?) ...[
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+            ],
             Text(
               text,
               style: LoopdType.micro.copyWith(color: fg, fontWeight: FontWeight.w800, height: 1),

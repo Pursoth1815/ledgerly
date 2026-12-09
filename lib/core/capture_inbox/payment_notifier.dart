@@ -164,6 +164,9 @@ class PaymentNotifier {
         } else {
           await _inbox.dismissPair(pair);
         }
+      case NoticeAction.dismiss when now.notice.answer == NoticeAction.dismiss:
+        // A card bill paid more (B6): not saved as a spend.
+        await _inbox.dismiss(command.id);
       case NoticeAction.dismiss:
         if (tone == NoticeTone.ready || tone == NoticeTone.review) return false;
         final pair = (await _inbox.view()).pairs.where((pair) => pair.out.id == command.id).firstOrNull;

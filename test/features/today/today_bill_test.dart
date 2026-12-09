@@ -25,6 +25,7 @@ void main() {
   late CaptureInboxEngine inbox;
   late String kiwi;
   late List<(String, DateTime, DateTime)> opened;
+  late List<String> reviewed;
 
   /// The card's own "payment received" SMS.
   Future<void> cardSays(WidgetTester tester, int rupees, DateTime at) => tester.runAsync(
@@ -57,6 +58,7 @@ void main() {
   }) async {
     now = at;
     opened = [];
+    reviewed = [];
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     ledger = LedgerEngine(database, clock: () => now);
@@ -123,6 +125,7 @@ void main() {
           ),
           home: TodayScreen(
             onBackUp: (_) async {},
+            onReviewBillAdjustment: (context, itemId) async => reviewed.add(itemId),
             onViewBillExpenses: withExpenses
                 ? (context, {required accountId, required from, required last}) async =>
                       opened.add((accountId, from, last))
@@ -200,6 +203,38 @@ void main() {
     await tester.tap(find.text('Undo'));
     await settle(tester);
     expect(shown('OVERDUE'), findsOneWidget);
+  });
+
+  testWidgets('B5: paid more shows the sum and the spend; Review opens it, Looks Good saves it', (tester) async {
+    await pump(
+      tester,
+      at: DateTime(2026, 12, 16, 20),
+      before: () async {
+        await cardSays(tester, 12050, DateTime(2026, 12, 16, 19));
+        await tester.runAsync(() => CardBills(ledger, inbox, clock: () => now).syncAdjustments());
+      },
+    );
+    expect(shown('Check bill'), findsOneWidget);
+    expect(find.text('Kiwi card bill adjustment').hitTestable(), findsNothing, reason: 'the details are folded away');
+    await tester.tap(find.byKey(BillCard.hintKey));
+    await tester.pumpAndSettle();
+    expect(shown('Paid ₹310 more than your expenses'), findsOneWidget);
+    expect(shown('₹12,050'), findsOneWidget);
+    expect(shown('Kiwi card bill adjustment'), findsOneWidget);
+    expect(shown('Mark as paid'), findsNothing);
+    expect(shown('View expenses'), findsNothing);
+
+    await tester.tap(shown('Review'));
+    await tester.pumpAndSettle();
+    expect(reviewed, hasLength(1));
+
+    await tester.tap(shown('Looks Good'));
+    await settle(tester);
+    expect(find.text('Saved ₹310 · Kiwi card bill adjustment'), findsOneWidget);
+    expect(find.byType(BillCard), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(shown('Check bill'), findsOneWidget);
   });
 
   testWidgets('B4: part paid shows what was paid and what is left', (tester) async {

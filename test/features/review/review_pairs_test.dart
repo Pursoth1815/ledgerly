@@ -14,7 +14,8 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/review.dart';
 
-/// Pairs and Not a payment (mockup `ReviewPairs.dc.html`, S7 to S10).
+/// Pairs (mockup `ReviewPairs.dc.html`, S7 to S9), and Lent this to
+/// someone? in Transaction details (round 31).
 /// Messages, names and digits are made up.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -284,40 +285,44 @@ void main() {
     expect(find.byIcon(Icons.check_rounded), findsNothing);
   });
 
-  testWidgets('Not a payment shows what it covers first, then ignores them all, with one Undo', (tester) async {
-    final inbox = await pump(tester, [points(120), points(95), ...ready]);
-    Future<void> openSheet() async {
-      await tester.ensureVisible(find.text('Review').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review').first);
-      await tester.pumpAndSettle();
-      final ignore = find.text('Not a payment · ignore messages like this');
-      await tester.scrollUntilVisible(
-        ignore,
-        300,
-        scrollable: find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(ignore);
-      await tester.pumpAndSettle();
-    }
+  testWidgets('Lent this to someone? replaces Not a payment and opens the lending sheet', (tester) async {
+    final inbox = await pump(
+      tester,
+      [points(75), ...ready],
+      home: ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview),
+    );
+    await tester.ensureVisible(find.text('Review').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Lent this to someone?'), findsOneWidget);
+    expect(find.text('Move it to Lending · never spending'), findsOneWidget);
+    final form = find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Delete from inbox'), 300, scrollable: form);
+    await tester.pumpAndSettle();
+    expect(find.text('Not a payment · ignore messages like this'), findsNothing);
 
-    await openSheet();
-    expect(find.text('Messages like this · HDFCBK'), findsOneWidget);
-    expect(find.textContaining('1 more like this is waiting'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    await tester.scrollUntilVisible(find.byKey(ExpenseSheet.lentKey), -300, scrollable: form);
     await tester.pumpAndSettle();
-    expect(await inbox.pending(), hasLength(4), reason: 'Cancel ignores nothing');
+    await tester.tap(find.byKey(ExpenseSheet.lentKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ExpenseSheet.formKey), findsNothing, reason: 'the form closes');
+    expect(find.text('Add to Lending'), findsOneWidget);
 
-    await tester.tap(find.text('Not a payment · ignore messages like this'));
+    // Closed without saving: the payment still waits.
+    Navigator.of(tester.element(find.text('Add to Lending'))).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ignore these'));
+    expect(await inbox.pending(), hasLength(3));
+  });
+
+  testWidgets('the form shows no Lent this? without a lending action', (tester) async {
+    await pump(tester, [points(75)]);
+    await tester.ensureVisible(find.text('Review').first);
     await tester.pumpAndSettle();
-    expect(find.text('Ignored 2 · not payments'), findsOneWidget);
-    expect(await inbox.pending(), hasLength(2));
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Review').first);
     await tester.pumpAndSettle();
-    expect(await inbox.pending(), hasLength(4));
+    expect(find.byKey(ExpenseSheet.formKey), findsOneWidget);
+    expect(find.text('Lent this to someone?'), findsNothing);
   });
 
   group('on Today', () {

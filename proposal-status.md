@@ -336,3 +336,5 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - A new database version (22) lets a Review Inbox item come from a bill.
 
 **Not Yet Verified (`feat/card-bill-adjust`):** on the phone: a real overpayment SMS raising B6 while Loopd is closed, and its Dismiss. A bill whose expenses Loopd only partly has can show as paid more; Dismiss clears it. iOS: Coming Soon.
+
+**Lent this to someone? (`feat/review-lent-this`, approved on 10 Dec 2026):** round 31, option B. Transaction details (2b) has a Lending card under the amount on any payment out (not on a card bill adjustment). Tapping it closes the form and opens the lending sheet with the payment, as "I lent it" does; closed without saving, the payment stays in the Review Inbox. "Not a payment · ignore messages like this" and its sheet (S10) are removed (owner); messages already ignored stay ignored. Not Yet Verified: on the phone. iOS: Coming Soon.

@@ -37,7 +37,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | --- | --- | --- | --- |
 | 1 | Today | 3 | Tick tasks; the review stack opens the Review Inbox |
 | 2 | Review Inbox | 5 | Opening animation, Looks Good, delete with Undo, category for a new shop; the ATM card is not spending (Dismiss or Correct) |
-| 2b | Transaction details (what Review opens) | 5 | Edit name, method, account and category |
+| 2b | Transaction details (what Review opens) | 5 | Edit name, method, account and category; Lent this to someone? (round 31) |
 | 3 | Add expense, UPI | 4 | Switch method, account and category |
 | 3b | Add expense, Credit Card | 4 | Same form with Credit Card chosen |
 | 3c | Add expense, Cash | 4 | Same form with Cash chosen (no Cash in hand since round 10) |
@@ -119,7 +119,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | S7 | Review Inbox, Self transfer above the banks | 5 | Review, delete or Dismiss; Undo |
 | S8 | Self transfer with the same reference | 5 | Yes, a self transfer, or No, it’s a payment |
 | S9 | Self transfer? Only the amount matches | 5 | Yes, a self transfer, or No, it’s a payment |
-| S10 | Not a payment: ignore messages like this | 5 | Cancel, or Ignore these |
+| S10 | ~~Not a payment: ignore messages like this~~ (removed, round 31) | 5 | Cancel, or Ignore these |
 | S11 | Today: Self transfer? and the greeting | 3, 5 | Review opens S12 |
 | S12 | Self transfer? The SMS has your name | 5 | Yes, a self transfer; or No, a payment; or No, I lent it. The bank pick was removed on 3 Dec 2026 (round 20) |
 | S13 | Card bill? The SMS does not say which card | 5 | Pick the card, then Yes, a card bill; or No, it’s a payment |
@@ -330,6 +330,14 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **The PNR joins them:** when the journey-day SMS comes, its conductor's phone, bus number, route and platform are added to the saved ticket with the same PNR, as before; if the booking still waits in the Review Inbox, they are added to it instead of a second card.
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
+
+## Review round 31: Lent this? in Transaction details (10 Dec 2026)
+
+Asked for by the owner. Drawn before the code, for the owner's approval. Made-up names and digits.
+- **Not a payment is removed (owner):** Transaction details (2b) no longer has "Not a payment · ignore messages like this", and its sheet (S10) goes with it. It is on the removed list in `TO-DO.md`. Messages already ignored with it stay ignored, as before (there was never a list to bring them back); the owner can ask to bring them back.
+- **Lent this? (2b), option B (owner's pick, 10 Dec 2026):** a Lending card right under the amount, in the Lending colour (amber): a person icon on an amber tile, "Lent this to someone?", "Move it to Lending · never spending" and an arrow. Tapping it closes the form and opens the lending sheet with this payment's message attached (L6 with the message, `LendSheetSms.dc.html`), as "I lent it" does. Nothing is saved until Save there; once saved, the payment leaves the Review Inbox and is never spending. Closed without saving, the payment stays in the Review Inbox.
+- The owner was shown three options on `LentThisOptions.dc.html`: A, an Expense | Lent switch above the amount; B, this card; C, a small "Lent?" button beside Save. A first drawing, a small pill under the original message, was not liked.
+- It shows for any payment out, including one that was not sent to a person, such as a shop's QR paid for a friend. It does not show on a card bill adjustment.
 
 ## Review round 30: bank emails fetched from Gmail, Phase 6 (8 Dec 2026)
 

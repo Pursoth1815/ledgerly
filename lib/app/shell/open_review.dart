@@ -22,6 +22,8 @@ import 'open_accounts.dart';
 /// yet can be added from the form.
 ///
 /// Money sent to a person is asked about first (L5): lent or an expense?
+/// Any other payment out can still be moved to Lending from the form, with
+/// "Lent this to someone?" (round 31).
 Future<void> openReviewItem(BuildContext context, String itemId) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final item = await container.read(captureInboxEngineProvider).getItem(itemId);
@@ -34,7 +36,7 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
     if (answer == null || !context.mounted) return;
     if (answer == PersonPayment.lent) return openLending(context, itemId);
   }
-  await showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview);
+  await showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview, onLent: openLending);
 }
 
 /// Opens a ticket SMS as "Check this ticket" (mockup T5): the trip sheet,

@@ -10,7 +10,7 @@ library;
 export 'presentation/amount_input.dart' show amountFieldText;
 export 'presentation/category_sheet.dart' show CategorySheet, CategoryTile, showCategorySheet;
 export 'presentation/expense_sheet.dart'
-    show AddAccountAction, ExpenseDone, ExpenseSheet, showDoneToast, showExpenseSheet;
+    show AddAccountAction, ExpenseDone, LendAction, ExpenseSheet, showDoneToast, showExpenseSheet;
 export 'presentation/form_parts.dart' show AmountField, DetailsButton, DetailsCard, DetailsField, FormSectionTitle;
 export 'presentation/money_screen.dart' show MoneyScreen, OpenAccounts;
 export 'presentation/providers/expense_providers.dart' show expenseCategoriesProvider, moneyShowsLendingProvider;

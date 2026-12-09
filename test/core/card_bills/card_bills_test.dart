@@ -3,11 +3,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/payment_notices.dart';
 import 'package:loopd/core/card_bills/card_bills.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_defaults.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/settings/card_bill_setting.dart';
 
 import '../../support/fake_journey_platform.dart';
@@ -336,6 +338,123 @@ void main() {
       await bills.markPaid(seen.last.single.bill);
       await pumpEventQueue();
       expect(seen.last, isEmpty, reason: 'marked as paid');
+    });
+  });
+
+  group('paid more (B5, B6)', () {
+    Future<InboxItem?> waiting(DateTime billed) => inbox.waitingBillAdjustment(kiwi, billed);
+
+    test('paid before the billing date beyond the expenses: an adjustment waits, under Bills', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      expect(await bills.syncAdjustments(), isTrue);
+      final item = (await waiting(DateTime(2026, 12, 18)))!;
+      expect(item.isBillAdjustment, isTrue);
+      expect((item.amountPaise, item.accountId, item.method), (31000, kiwi, PaymentMethod.creditCard));
+      expect(
+        (item.payee, item.categoryId, item.state),
+        ('Kiwi card bill adjustment', billsCategoryId, InboxState.ready),
+      );
+      expect(item.body, 'You paid ₹12,050; your expenses from 19 Nov to 18 Dec come to ₹11,740.');
+      expect(await bills.syncAdjustments(), isFalse, reason: 'kept once');
+
+      final shown = (await bills.todayBills()).single;
+      expect((shown.state, shown.bill.extraPaise, shown.adjustment?.id), (TodayBillState.paidMore, 31000, item.id));
+
+      // Looks Good: a spend on the card, in this bill, so it is paid.
+      await inbox.confirm(item.id);
+      expect(await bills.syncAdjustments(), isFalse);
+      expect(await bills.todayBills(), isEmpty);
+      expect((await bill()).totalPaise, 1205000);
+    });
+
+    test('paid after the billing date with fees: the extra is the last bill\'s, not part of the next', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 20, 9);
+      await cardSays(1600, DateTime(2026, 12, 19, 19));
+      await bills.syncAdjustments();
+      final item = (await waiting(DateTime(2026, 12, 18)))!;
+      expect(item.amountPaise, 6000);
+      expect(item.occurredAt, DateTime(2026, 12, 18, 23, 59), reason: 'within the bill');
+      expect(await waiting(DateTime(2027, 1, 18)), isNull);
+      expect((await bill()).paidPaise, 0, reason: 'the next bill is not part paid');
+      expect((await bills.todayBills()).single.state, TodayBillState.paidMore);
+
+      await inbox.confirm(item.id);
+      await bills.syncAdjustments();
+      expect(await bills.todayBills(), isEmpty, reason: 'paid in full, nothing overdue');
+    });
+
+    test('while it waits it follows the bill, and goes when the extra does', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      await bills.syncAdjustments();
+      await spend(100, DateTime(2026, 12, 17, 10));
+      await bills.syncAdjustments();
+      expect((await waiting(DateTime(2026, 12, 18)))!.amountPaise, 21000);
+      await spend(210, DateTime(2026, 12, 17, 11));
+      expect(await bills.syncAdjustments(), isTrue);
+      expect(await waiting(DateTime(2026, 12, 18)), isNull);
+    });
+
+    test('dismissed, it stays dismissed and the bill is paid', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      await bills.syncAdjustments();
+      await inbox.dismiss((await waiting(DateTime(2026, 12, 18)))!.id);
+      expect(await bills.syncAdjustments(), isFalse);
+      expect(await waiting(DateTime(2026, 12, 18)), isNull);
+      expect(await bills.todayBills(), isEmpty);
+    });
+
+    test('none for a bill with no expenses: the payment was for a bill Loopd never saw', () async {
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(5000, DateTime(2026, 12, 16, 19));
+      expect(await bills.syncAdjustments(), isFalse);
+      expect(await waiting(DateTime(2026, 12, 18)), isNull);
+    });
+
+    test('none for a bill marked as paid', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await bills.markPaid(await bill());
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      expect(await bills.syncAdjustments(), isFalse);
+    });
+
+    test('its notification asks to check the bill, with Dismiss (B6), and it is announced', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      final before = DateTime(2026, 12, 16, 19, 30).toUtc().millisecondsSinceEpoch;
+      await bills.syncAdjustments();
+      final item = (await waiting(DateTime(2026, 12, 18)))!;
+      expect((await inbox.detectedAfter(before)).ids, contains(item.id));
+      final cards = await ledger.accounts(AccountKind.creditCard);
+      final notice = noticesOf(
+        await inbox.view(),
+        accounts: {for (final card in cards) card.id: card},
+        categories: const {},
+      ).singleWhere((notice) => notice.itemIds.contains(item.id)).notice;
+      expect(notice.title, 'Kiwi bill paid: ₹310 more than your expenses');
+      expect(notice.text, 'You paid ₹12,050; your expenses from 19 Nov to 18 Dec come to ₹11,740.');
+      expect(notice.status, 'Check your bill for GST, a fee or a missed expense.');
+      expect((notice.tone, notice.answer), (NoticeTone.review, NoticeAction.dismiss));
+    });
+
+    test('matching cards again leaves it on its card, and Today\'s payments to confirm leave it out', () async {
+      await spend(11740, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 20);
+      await cardSays(12050, DateTime(2026, 12, 16, 19));
+      await bills.syncAdjustments();
+      await inbox.rematch();
+      expect((await waiting(DateTime(2026, 12, 18)))!.accountId, kiwi);
+      final view = await inbox.view();
+      expect(view.items.where((item) => item.isBillAdjustment), hasLength(1));
+      expect(view.withoutBillAdjustments().items.where((item) => item.isBillAdjustment), isEmpty);
     });
   });
 }

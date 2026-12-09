@@ -87,7 +87,7 @@ class PaymentNotices(context: Context) {
             .setPublicVersion(lockScreen)
         NoticeContent.firstAction(notice.tone, notice.answer)?.let { builder.addAction(button(it, notice)) }
         builder.addAction(action("Review", review))
-        NoticeContent.lastAction(notice.tone)?.let { builder.addAction(button(it, notice)) }
+        NoticeContent.lastAction(notice.tone, notice.answer)?.let { builder.addAction(button(it, notice)) }
         builder.extras.putString(EXTRA_VERSION, notice.version)
         builder.extras.putInt(EXTRA_TONE, notice.tone.raw)
         return builder.build()

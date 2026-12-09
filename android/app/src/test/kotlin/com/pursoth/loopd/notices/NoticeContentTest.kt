@@ -32,6 +32,16 @@ class NoticeContentTest {
     }
 
     @Test
+    fun `a card bill paid more shows Review and Dismiss, and no Delete (B6)`() {
+        val actions = listOfNotNull(
+            NoticeContent.firstAction(NoticeTone.REVIEW, NoticeAction.DISMISS),
+            NoticeContent.lastAction(NoticeTone.REVIEW, NoticeAction.DISMISS),
+        )
+        assertEquals(listOf(NoticeAction.DISMISS), actions)
+        assertEquals(NoticeAction.DELETE, NoticeContent.lastAction(NoticeTone.REVIEW, NoticeAction.SELF_TRANSFER))
+    }
+
+    @Test
     fun `the group's summary stays while one notification is left, so that one is not removed with it`() {
         assertEquals(NoticeContent.SummaryChange.REMOVE, NoticeContent.summaryChange(0))
         assertEquals(NoticeContent.SummaryChange.KEEP, NoticeContent.summaryChange(1))

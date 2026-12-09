@@ -34,7 +34,8 @@ class ReviewStack extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final view = ref.watch(inboxViewProvider).value;
+    // A card bill adjustment shows on the bill's own card instead (B5).
+    final view = ref.watch(inboxViewProvider).value?.withoutBillAdjustments();
     if (view == null || view.isEmpty) return const SizedBox.shrink();
     // The newest one first, whether it is a payment or a self transfer
     // (owner, 30 Nov 2026).

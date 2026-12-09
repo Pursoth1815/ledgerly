@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -171,6 +171,11 @@ class AppDatabase extends _$AppDatabase {
       // Phase 6, part 2: a payment can come from a bank email. The table is
       // rebuilt with the new check; the rows are copied as they are.
       from20To21: (migrator, schema) async {
+        await migrator.alterTable(TableMigration(schema.captureDrafts));
+      },
+      // Phase 6, part 5: a card bill paid more waits as an adjustment, which
+      // Loopd made itself. The table is rebuilt with the new check.
+      from21To22: (migrator, schema) async {
         await migrator.alterTable(TableMigration(schema.captureDrafts));
       },
     ),

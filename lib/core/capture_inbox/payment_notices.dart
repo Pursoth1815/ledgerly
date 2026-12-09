@@ -62,6 +62,17 @@ InboxNotice _ofItem(InboxItem item, Map<String, LedgerAccount> accounts, Map<Str
       return notice(NoticeTone.cash, 'ATM cash', where, _notSpending);
     case InboxKind.cardPayment:
       return notice(NoticeTone.cardBill, 'Card bill paid', where, _notSpending);
+    case InboxKind.spend when item.isBillAdjustment:
+      // B6: a card bill paid more than its expenses. Review or Dismiss.
+      final card = accounts[item.accountId]?.nickname ?? 'Card';
+      return _notice(
+        [item],
+        NoticeTone.review,
+        '$card bill paid: $amount more than your expenses',
+        item.body ?? where,
+        'Check your bill for GST, a fee or a missed expense.',
+        answer: NoticeAction.dismiss,
+      );
     case InboxKind.spend:
       final shop = item.payee ?? 'Payment';
       final method = switch (item.method?.shownAs) {

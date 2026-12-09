@@ -16,6 +16,14 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   Future<bool> insertDraft(CaptureDraftsCompanion draft) async =>
       await into(captureDrafts).insert(draft, mode: InsertMode.insertOrIgnore) > 0;
 
+  Future<CaptureDraft?> draftWithIdentity(String identity) =>
+      (select(captureDrafts)..where((row) => row.identity.equals(identity))).getSingleOrNull();
+
+  /// Removes a waiting item that nothing links to, such as a card bill
+  /// adjustment whose extra has gone.
+  Future<void> deletePendingDraft(String id) =>
+      (delete(captureDrafts)..where((row) => row.id.equals(id) & row.status.equals('pending'))).go();
+
   Future<CaptureDraft?> getDraft(String id) =>
       (select(captureDrafts)..where((row) => row.id.equals(id))).getSingleOrNull();
 
@@ -274,8 +282,10 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   /// What was detected after [since] and still waits. A first import and
   /// what the owner pasted are left out: they are never announced.
   Future<List<CaptureDraft>> detectedAfter(int since) =>
-      (_pending()
-            ..where((row) => row.createdAt.isBiggerThanValue(since) & row.batch.isNull() & row.source.equals('sms')))
+      (_pending()..where(
+            (row) =>
+                row.createdAt.isBiggerThanValue(since) & row.batch.isNull() & row.source.isIn(const ['sms', 'bill']),
+          ))
           .get();
 
   Future<void> removeSource(String draftId) =>

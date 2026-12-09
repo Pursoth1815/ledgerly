@@ -33,6 +33,7 @@ void main() {
     'today': (DateTime(2026, 12, 18, 9), 'YES BANK', 'YESBNK', [11740], 0),
     'overdue': (DateTime(2026, 12, 20, 9), 'ICICI Bank', 'ICICIB', [2500], 0),
     'part_paid': (DateTime(2026, 12, 16, 9), 'YES BANK', 'YESBNK', [11740], 9600),
+    'paid_more': (DateTime(2026, 12, 16, 9), 'YES BANK', 'YESBNK', [11740], 12050),
   };
 
   Future<void> pump(
@@ -95,6 +96,7 @@ void main() {
             receivedAt: DateTime(2026, 12, 15, 19),
           ),
         ]);
+        await CardBills(ledger, inbox, clock: () => now).syncAdjustments();
       }
     });
     tester.view.physicalSize = size;
@@ -119,6 +121,7 @@ void main() {
           home: TodayScreen(
             onBackUp: (_) async {},
             onViewBillExpenses: (context, {required accountId, required from, required last}) async {},
+            onReviewBillAdjustment: (context, itemId) async {},
             clock: () => now,
           ),
         ),

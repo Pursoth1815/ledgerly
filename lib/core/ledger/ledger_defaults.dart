@@ -9,7 +9,7 @@ const defaultCategories = <(String id, String name, int colour, String icon)>[
   ('category-groceries', 'Groceries', 2, 'grocery'),
   ('category-travel', 'Travel', 3, 'bus'),
   ('category-shopping', 'Shopping', 4, 'bag'),
-  ('category-bills', 'Bills', 5, 'bill'),
+  (billsCategoryId, 'Bills', 5, 'bill'),
   ('category-health', 'Health', 6, 'health'),
   ('category-fuel', 'Fuel', 7, 'fuel'),
   ('category-fun', 'Movies', 12, 'film'),
@@ -31,6 +31,9 @@ const formerDefaultIcons = {'category-fun': 'star'};
 
 /// Misc, the default home for the expenses of a deleted category.
 const miscCategoryId = 'category-misc';
+
+/// Bills: where a card bill adjustment goes (B5), or Misc once deleted.
+const billsCategoryId = 'category-bills';
 
 /// The ids of [defaultCategories]; these can never be deleted.
 final defaultCategoryIds = {for (final (id, _, _, _) in defaultCategories) id};

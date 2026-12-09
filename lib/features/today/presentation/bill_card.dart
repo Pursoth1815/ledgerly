@@ -4,8 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/card_bills/card_bills.dart';
+import '../../../core/ledger/ledger_defaults.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../design_system/components/loopd_button.dart';
+import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -20,6 +24,9 @@ typedef OpenBillExpenses = Future<void> Function(
   required DateTime from,
   required DateTime last,
 });
+
+/// Opens a card bill adjustment in the expense sheet, to review (B5).
+typedef OpenBillAdjustment = Future<void> Function(BuildContext context, String itemId);
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -42,6 +49,8 @@ class BillCard extends StatefulWidget {
     required this.bill,
     required this.onViewExpenses,
     this.onMarkPaid,
+    this.onReviewAdjustment,
+    this.onLooksGood,
     this.behind = const [],
     this.onSwipe,
     this.position = 0,
@@ -53,6 +62,10 @@ class BillCard extends StatefulWidget {
 
   /// Marks the bill as paid (owner, 9 Dec 2026); none, no button.
   final ValueChanged<TodayBill>? onMarkPaid;
+
+  /// Paid more (B5): Review opens its adjustment, and Looks Good saves it.
+  final OpenBillAdjustment? onReviewAdjustment;
+  final ValueChanged<TodayBill>? onLooksGood;
 
   /// The bills waiting behind it, next first.
   final List<TodayBill> behind;
@@ -339,7 +352,15 @@ class _BillCardState extends State<BillCard> with TickerProviderStateMixin {
                   reveal: opening ? t : 1,
                   fade: opening ? 1 : down,
                   onMarkPaid: switch (widget.onMarkPaid) {
-                    final mark? => () => mark(widget.bill),
+                    final mark? when widget.bill.state != TodayBillState.paidMore => () => mark(widget.bill),
+                    _ => null,
+                  },
+                  onReview: switch ((widget.onReviewAdjustment, widget.bill.adjustment)) {
+                    (final open?, final item?) => () => open(context, item.id),
+                    _ => null,
+                  },
+                  onLooksGood: switch (widget.onLooksGood) {
+                    final save? => () => save(widget.bill),
                     null => null,
                   },
                   onViewExpenses: () =>
@@ -387,11 +408,20 @@ double _lerp(double a, double b, double t) => a + (b - a) * t;
 /// the payments to confirm. Swiping the top card left or right sends it to
 /// the back and brings the next one forward.
 class BillStack extends StatefulWidget {
-  const BillStack({required this.bills, required this.onViewExpenses, this.onMarkPaid, super.key});
+  const BillStack({
+    required this.bills,
+    required this.onViewExpenses,
+    this.onMarkPaid,
+    this.onReviewAdjustment,
+    this.onLooksGood,
+    super.key,
+  });
 
   final List<TodayBill> bills;
   final OpenBillExpenses onViewExpenses;
   final ValueChanged<TodayBill>? onMarkPaid;
+  final OpenBillAdjustment? onReviewAdjustment;
+  final ValueChanged<TodayBill>? onLooksGood;
 
   @override
   State<BillStack> createState() => _BillStackState();
@@ -443,6 +473,8 @@ class _BillStackState extends State<BillStack> {
       bill: top,
       onViewExpenses: widget.onViewExpenses,
       onMarkPaid: widget.onMarkPaid,
+      onReviewAdjustment: widget.onReviewAdjustment,
+      onLooksGood: widget.onLooksGood,
       behind: bills.skip(1).toList(),
       onSwipe: many ? _swiped : null,
       position: widget.bills.indexWhere((bill) => _key(bill) == _key(top)),
@@ -520,6 +552,21 @@ class _Look {
         foreground: c.overdueText,
         sub: c.overdueSub,
         iconBackground: c.danger,
+        iconForeground: c.onAccent,
+      ),
+      TodayBillState.paidMore => _Look(
+        badge: WalletBadge(text: 'Check bill', solid: true, dot: c.review),
+        label: '$name bill paid, ${spoken(bill.extraPaise)} more than your expenses, to confirm',
+        title: 'Paid ${formatRupees(bill.extraPaise)} more than your expenses',
+        text:
+            'Usually GST, a fee or an expense Loopd didn’t see. Check your bill, then save it as a spend on '
+            '$name.',
+        icon: Icons.add_rounded,
+        background: c.reviewTint,
+        border: Border.all(color: c.review, width: 1.5),
+        foreground: c.textPrimary,
+        sub: c.textSecondary,
+        iconBackground: c.review,
         iconForeground: c.onAccent,
       ),
       TodayBillState.partPaid => _Look(
@@ -618,6 +665,8 @@ class _Sleeve extends StatelessWidget {
     required this.fade,
     required this.onViewExpenses,
     this.onMarkPaid,
+    this.onReview,
+    this.onLooksGood,
   });
 
   final TodayBill bill;
@@ -630,6 +679,8 @@ class _Sleeve extends StatelessWidget {
   final double fade;
   final VoidCallback onViewExpenses;
   final VoidCallback? onMarkPaid;
+  final VoidCallback? onReview;
+  final VoidCallback? onLooksGood;
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +690,8 @@ class _Sleeve extends StatelessWidget {
     final late = ((reveal * 1060 - 360) / 620).clamp(0.0, 1.0);
     final side = const Cubic(0.22, 0.8, 0.24, 1).transform(late);
     final sideFade = Curves.ease.transform(((reveal * 1060 - 360) / 420).clamp(0.0, 1.0));
-    final pop = bill.state == TodayBillState.partPaid;
+    final more = bill.state == TodayBillState.paidMore;
+    final pop = bill.state == TodayBillState.partPaid || more;
     final popAt = ((reveal * 1060 - 360) / 700).clamp(0.0, 1.0);
     final head = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,8 +755,32 @@ class _Sleeve extends StatelessWidget {
             child: Transform.translate(offset: Offset(-40 * (1 - side), 0), child: head),
           ),
         if (bill.state == TodayBillState.partPaid) ...[const SizedBox(height: 12), _PaidTiles(bill.bill)],
-        const SizedBox(height: LoopdSpace.xs),
-        Align(alignment: Alignment.centerRight, child: slideIn(link, 40)),
+        if (more) ...[
+          const SizedBox(height: 12),
+          _ExtraSum(bill.bill),
+          if (bill.adjustment case final item?) ...[const SizedBox(height: 10), _AdjustmentRow(item, bill.bill)],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: LoopdButton(label: 'Review', style: LoopdButtonStyle.outlined, tight: true, onTap: onReview),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: LoopdButton(
+                  label: 'Looks Good',
+                  trailingIcon: Icons.check_rounded,
+                  tight: true,
+                  onTap: onLooksGood,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LoopdSpace.xs),
+        ] else ...[
+          const SizedBox(height: LoopdSpace.xs),
+          Align(alignment: Alignment.centerRight, child: slideIn(link, 40)),
+        ],
       ],
     );
     return Padding(
@@ -744,6 +820,125 @@ class _Sleeve extends StatelessWidget {
 }
 
 /// Paid, with the date, and Left to pay, in violet, with the due date (B4).
+/// Paid − Expenses = Extra, the extra in orange (B5).
+class _ExtraSum extends StatelessWidget {
+  const _ExtraSum(this.bill);
+
+  final CardBill bill;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget tile(String heading, int paise, {bool extra = false}) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: extra ? c.review : c.surface, borderRadius: BorderRadius.circular(14)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              heading,
+              style: LoopdType.micro.copyWith(color: extra ? c.onAccent : c.textMuted, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatRupees(paise),
+                style: LoopdType.bodyStrong.copyWith(
+                  color: extra ? c.onAccent : c.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    Widget sign(String text) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text(
+        text,
+        style: LoopdType.title.copyWith(color: c.textMuted, fontWeight: FontWeight.w800),
+      ),
+    );
+    final paid = bill.totalPaise + bill.extraPaise;
+    String spoken(int paise) => '${formatRupees(paise).replaceAll('₹', '')} rupees';
+    return Semantics(
+      label:
+          'Paid ${spoken(paid)}, minus your expenses ${spoken(bill.totalPaise)}, '
+          'is ${spoken(bill.extraPaise)}',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          tile('Paid', paid),
+          sign('−'),
+          tile('Expenses', bill.totalPaise),
+          sign('='),
+          tile('Extra', bill.extraPaise, extra: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// The spend that Looks Good would save, as a dashed row (B5).
+class _AdjustmentRow extends StatelessWidget {
+  const _AdjustmentRow(this.item, this.bill);
+
+  final InboxItem item;
+  final CardBill bill;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return CustomPaint(
+      painter: LoopdDashedBorder(c.review, 14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(color: Color(0xFFFBBF24), shape: BoxShape.circle),
+              child: const Icon(Icons.receipt_long_rounded, size: 15, color: Color(0xFF0D0F14)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.payee ?? '${bill.card.nickname} card bill adjustment',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LoopdType.small.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    '${item.categoryId == miscCategoryId ? 'Misc' : 'Bills'} · spent on ${bill.card.nickname} · '
+                    '${_day(item.occurredAt)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LoopdType.micro.copyWith(color: c.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              formatRupees(item.amountPaise),
+              style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PaidTiles extends StatelessWidget {
   const _PaidTiles(this.bill);
 

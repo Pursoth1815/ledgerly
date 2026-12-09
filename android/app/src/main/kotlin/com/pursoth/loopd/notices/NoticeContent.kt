@@ -15,12 +15,19 @@ object NoticeContent {
      */
     fun firstAction(tone: NoticeTone, answer: NoticeAction? = null): NoticeAction? = when (tone) {
         NoticeTone.READY -> NoticeAction.LOOKS_GOOD
-        NoticeTone.REVIEW -> answer
+        NoticeTone.REVIEW -> answer.takeIf { it != NoticeAction.DISMISS }
         else -> NoticeAction.DISMISS
     }
 
-    /** After Review: a payment, ready or to review, can be deleted from here (owner, 6 Dec 2026). */
-    fun lastAction(tone: NoticeTone): NoticeAction? = if (isSpending(tone)) NoticeAction.DELETE else null
+    /**
+     * After Review: a payment, ready or to review, can be deleted from here
+     * (owner, 6 Dec 2026). A card bill paid more is dismissed instead (B6).
+     */
+    fun lastAction(tone: NoticeTone, answer: NoticeAction? = null): NoticeAction? = when {
+        tone == NoticeTone.REVIEW && answer == NoticeAction.DISMISS -> NoticeAction.DISMISS
+        isSpending(tone) -> NoticeAction.DELETE
+        else -> null
+    }
 
     fun label(action: NoticeAction): String = when (action) {
         NoticeAction.LOOKS_GOOD -> "Looks Good"

@@ -42,7 +42,7 @@ final class CardBillsProvider extends $FunctionalProvider<CardBills, CardBills, 
   }
 }
 
-String _$cardBillsHash() => r'7b6c0b8cba9bfac39e30e6fabd18384003093949';
+String _$cardBillsHash() => r'944816c5c6a3b28cbd41e0fa3a9c97540e7be2ff';
 
 @ProviderFor(billReminders)
 final billRemindersProvider = BillRemindersProvider._();

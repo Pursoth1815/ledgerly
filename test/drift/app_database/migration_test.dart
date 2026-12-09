@@ -204,6 +204,61 @@ void main() {
     await db.close();
   });
 
+  test('21 to 22 keeps every payment and its sources, and allows card bill adjustments', () async {
+    final schema = await verifier.schemaAt(21);
+    schema.rawDatabase.execute(
+      'INSERT INTO capture_drafts (id, identity, source, sender_code, body, received_at, occurred_at, kind, '
+      'amount_paise, to_person, status, transaction_id, created_at, updated_at) '
+      "VALUES ('d-1', 'id-1', 'email', 'YESBNK', 'made-up text', 10, 10, 'spend', 24900, 0, 'pending', 't-1', 10, 10), "
+      "('d-2', 'id-2', 'sms', NULL, NULL, 20, 20, 'spend', 8000, 0, 'confirmed', 't-2', 20, 20)",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO transaction_sources (draft_id, transaction_id, role, created_at) VALUES ('d-2', 't-2', 'primary', 20)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 22);
+    final rows = await db
+        .customSelect(
+          'SELECT id, source, amount_paise, status FROM capture_drafts ORDER BY id',
+        )
+        .get();
+    expect(
+      [for (final row in rows) row.data],
+      [
+        {
+          'id': 'd-1',
+          'source': 'email',
+          'amount_paise': 24900,
+          'status': 'pending',
+        },
+        {
+          'id': 'd-2',
+          'source': 'sms',
+          'amount_paise': 8000,
+          'status': 'confirmed',
+        },
+      ],
+    );
+    final sources = await db
+        .customSelect('SELECT draft_id FROM transaction_sources')
+        .get();
+    expect([for (final row in sources) row.data['draft_id']], ['d-2']);
+    await db.customStatement(
+      'INSERT INTO capture_drafts (id, identity, source, received_at, occurred_at, kind, amount_paise, to_person, '
+      "status, transaction_id, created_at, updated_at) VALUES ('d-3', 'id-3', 'bill', 30, 30, 'spend', 100, 0, "
+      "'pending', 't-3', 30, 30)",
+    );
+    await expectLater(
+      db.customStatement(
+        'INSERT INTO capture_drafts (id, identity, source, received_at, occurred_at, kind, amount_paise, to_person, '
+        "status, transaction_id, created_at, updated_at) VALUES ('d-4', 'id-4', 'fax', 40, 40, 'spend', 100, 0, "
+        "'pending', 't-4', 40, 40)",
+      ),
+      throwsA(anything),
+    );
+    await db.close();
+  });
+
   test('20 to 21 keeps every waiting payment and its sources, and allows bank emails', () async {
     final schema = await verifier.schemaAt(20);
     schema.rawDatabase.execute(

@@ -81,6 +81,7 @@ class InboxItem {
     this.isLent = false,
     this.isPasted = false,
     this.isEmail = false,
+    this.isBillAdjustment = false,
   });
 
   final String id;
@@ -146,6 +147,10 @@ class InboxItem {
   /// A bank alert email (Phase 6).
   final bool isEmail;
 
+  /// A card bill paid more than its expenses (B5): Loopd made it, and its
+  /// [body] says why. Looks Good saves it as a spend on that card.
+  final bool isBillAdjustment;
+
   InboxItem asMaybeTransfer() => InboxItem(
     id: id,
     kind: kind,
@@ -171,6 +176,7 @@ class InboxItem {
     isLent: isLent,
     isPasted: isPasted,
     isEmail: isEmail,
+    isBillAdjustment: isBillAdjustment,
   );
 
   /// Why it needs a look, most important first; empty when it is ready.
@@ -271,6 +277,18 @@ class InboxView {
   int get count => items.length + pairs.length + tickets.length;
 
   bool get isEmpty => count == 0;
+
+  /// Without card bill adjustments: Today shows those on the bill's own
+  /// card (B5), so its payments to confirm leave them out.
+  InboxView withoutBillAdjustments() => InboxView(
+    items: [
+      for (final item in items)
+        if (!item.isBillAdjustment) item,
+    ],
+    pairs: pairs,
+    lent: lent,
+    tickets: tickets,
+  );
 }
 
 /// What "Not a payment · ignore messages like this" would do (screen S10).

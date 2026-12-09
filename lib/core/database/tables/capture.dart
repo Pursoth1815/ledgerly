@@ -17,9 +17,10 @@ class CaptureDrafts extends Table {
   /// the receiver and a scan or after a reinstall, is kept once.
   TextColumn get identity => text().unique()();
 
-  /// sms or paste (Phase 3, round 15), or email: a bank email read from the
-  /// mail app's notification (Phase 6).
-  TextColumn get source => text().check(source.isIn(const ['sms', 'paste', 'email']))();
+  /// sms or paste (Phase 3, round 15), email: a bank alert email (Phase 6),
+  /// or bill: a card bill paid more than its expenses, worked out by Loopd
+  /// (B5, Phase 6, part 5).
+  TextColumn get source => text().check(source.isIn(const ['sms', 'paste', 'email', 'bill']))();
 
   /// The six-letter sender code, such as FEDBNK.
   TextColumn get senderCode => text().nullable()();

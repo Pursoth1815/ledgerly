@@ -5,6 +5,7 @@ import '../../core/background/background_job.dart';
 import '../../core/background/self_test_job.dart';
 import '../../core/capture_inbox/payment_notifier.dart';
 import '../../core/capture_inbox/sms_scanner.dart';
+import '../../core/card_bills/card_bills.dart';
 import '../../core/database/app_database.dart';
 
 /// Every background job the app can run (ADR 0013). Engines and features
@@ -14,7 +15,13 @@ List<BackgroundJob> appJobs(AppDatabase database) {
   return [
     // New SMS into the Review Inbox (ADR 0007); does nothing until SMS
     // capture is turned on, so never in the store build.
-    smsScanJob(database, notifier, isOnScreen: _isOnScreen),
+    smsScanJob(
+      database,
+      notifier,
+      isOnScreen: _isOnScreen,
+      // A card bill paid more waits as an adjustment, announced with them.
+      afterScan: () => cardBillsFor(database).syncAdjustments(),
+    ),
     // A payment notification's button (ADR 0008).
     NoticeActionJob(notifier),
     // The Phase 0B spike lab only exists in profile builds.

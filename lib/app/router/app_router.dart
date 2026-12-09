@@ -52,6 +52,7 @@ GoRouter appRouter(Ref ref) {
                             last: last,
                             onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                           ),
+                      onReviewBillAdjustment: openReviewItem,
                       review: const ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
                       lending: LentCard(
                         onOpen: (context) {

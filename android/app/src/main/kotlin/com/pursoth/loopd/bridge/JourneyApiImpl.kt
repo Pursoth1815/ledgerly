@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.pursoth.loopd.bills.BillRecord
+import com.pursoth.loopd.bills.Bills
 import com.pursoth.loopd.journeys.BookByRecord
 import com.pursoth.loopd.journeys.Cell
 import com.pursoth.loopd.journeys.JourneyRecord
@@ -33,6 +35,10 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
     override fun sync(journeys: List<JourneyNotice>) = Journeys.keeper(context).sync(journeys.map(::recordOf))
 
     override fun syncBookBy(trips: List<BookByNotice>) = Journeys.bookKeeper(context).sync(trips.map(::bookByOf))
+
+    override fun syncBills(bills: List<BillNotice>) = Bills.keeper(context).sync(
+        bills.map { BillRecord(it.accountId, it.date, it.minute.toInt(), it.title, it.text, it.version) },
+    )
 
     override fun dial(number: String) {
         val intent = Journeys.dialIntent(number)

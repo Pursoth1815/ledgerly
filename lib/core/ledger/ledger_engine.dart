@@ -964,6 +964,14 @@ class LedgerEngine {
     (_) async => SpendingReport(await _dao.spendingEntries(_localDate(from), _localDate(to))),
   );
 
+  /// The same as [watchSpending], once: a card's bill (Phase 6, part 5).
+  Future<SpendingReport> spending(DateTime from, DateTime to) async =>
+      SpendingReport(await _dao.spendingEntries(_localDate(from), _localDate(to)));
+
+  /// Emits once now and again after every change to the accounts, the
+  /// transactions or their postings.
+  Stream<void> watchChanges() => _dao.watchLedgerChanges();
+
   /// The first local day of [month] and of the month after, as YYYY-MM-DD.
   static (String, String) _monthRange(DateTime month) {
     String day(int year, int m) => '${year + (m - 1) ~/ 12}-${((m - 1) % 12 + 1).toString().padLeft(2, '0')}-01';

@@ -19,6 +19,10 @@ abstract interface class JourneyPlatform {
   /// before.
   Future<void> syncBookBy(List<BookByNotice> trips);
 
+  /// Every card's next due-day notification (A8), in place of what was sent
+  /// before.
+  Future<void> syncBills(List<BillNotice> bills);
+
   /// Opens the phone's dialer with [number] filled in (Call conductor).
   Future<void> dial(String number);
 
@@ -58,6 +62,9 @@ class PigeonJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> syncBookBy(List<BookByNotice> trips) => _api.syncBookBy(trips);
+
+  @override
+  Future<void> syncBills(List<BillNotice> bills) => _api.syncBills(bills);
 
   // The dialer is another app: App lock counts it as leaving, like settings.
   @override

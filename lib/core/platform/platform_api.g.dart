@@ -1105,6 +1105,83 @@ class BookByNotice {
   }
 }
 
+/// A card's due-day notification (Phase 6, part 5, mockup A8): one
+/// notification at 9:00 am on the due date, with the bill. Dart says what it
+/// shows; Kotlin works out when, as for [BookByNotice].
+class BillNotice {
+  BillNotice({
+    required this.accountId,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  /// The card.
+  String accountId;
+
+  /// The due date, yyyy-mm-dd, and the time, in minutes after midnight.
+  String date;
+
+  int minute;
+
+  /// "Kiwi bill is due today · ₹11,740".
+  String title;
+
+  /// "Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. …"
+  String text;
+
+  /// Changes whenever anything above changes.
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[accountId, date, minute, title, text, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BillNotice decode(Object result) {
+    result as List<Object?>;
+    return BillNotice(
+      accountId: result[0]! as String,
+      date: result[1]! as String,
+      minute: result[2]! as int,
+      title: result[3]! as String,
+      text: result[4]! as String,
+      version: result[5]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BillNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(accountId, other.accountId) &&
+        _deepEquals(date, other.date) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'BillNotice(accountId: $accountId, date: $date, minute: $minute, title: $title, text: $text, version: $version)';
+  }
+}
+
 /// The answer to connecting a mailbox.
 class MailConnectResult {
   MailConnectResult({required this.problem, this.uidValidity, this.uidNext});
@@ -1341,14 +1418,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is BookByNotice) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is MailConnectResult) {
+    } else if (value is BillNotice) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is MailMessage) {
+    } else if (value is MailConnectResult) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is MailFetchResult) {
+    } else if (value is MailMessage) {
       buffer.putUint8(151);
+      writeValue(buffer, value.encode());
+    } else if (value is MailFetchResult) {
+      buffer.putUint8(152);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1405,10 +1485,12 @@ class _PigeonCodec extends StandardMessageCodec {
       case 148:
         return BookByNotice.decode(readValue(buffer)!);
       case 149:
-        return MailConnectResult.decode(readValue(buffer)!);
+        return BillNotice.decode(readValue(buffer)!);
       case 150:
-        return MailMessage.decode(readValue(buffer)!);
+        return MailConnectResult.decode(readValue(buffer)!);
       case 151:
+        return MailMessage.decode(readValue(buffer)!);
+      case 152:
         return MailFetchResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2405,6 +2487,21 @@ class JourneyApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[trips]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Every card's next due-day notification, in place of what was sent
+  /// before. One left out was paid, has nothing to pay, or lost its due
+  /// day: its notification and alarm are removed.
+  Future<void> syncBills(List<BillNotice> bills) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.syncBills$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bills]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

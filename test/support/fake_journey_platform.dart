@@ -33,6 +33,12 @@ class FakeJourneyPlatform implements JourneyPlatform {
   @override
   Future<void> syncBookBy(List<BookByNotice> trips) async => bookBySynced.add(trips);
 
+  /// Each list of due-day notifications sent, in order.
+  final List<List<BillNotice>> billsSynced = [];
+
+  @override
+  Future<void> syncBills(List<BillNotice> bills) async => billsSynced.add(bills);
+
   @override
   Future<void> dial(String number) async => dialled.add(number);
 

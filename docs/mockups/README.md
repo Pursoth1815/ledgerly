@@ -339,6 +339,8 @@ Drawn before the code. **Approved by the owner on 8 Dec 2026. Built in Phase 6, 
 
 Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, because it reads the same card payment SMS and emails). Drawn before the code, for the owner's approval. Made-up cards and amounts. **Approved by the owner on 8 Dec 2026: A1 and A8 first, then B1 to B6.** B1 to B5 were redrawn the same day: the owner asked for the wallet's own card, with states that work on every card colour. Then they were changed again: the badge says when the bill is due, the sleeve stays hidden until the card is tapped, and B4 and B5 got new sleeves.
 
+**Built so far (9 Dec 2026, `feat/card-bill-due`):** the bill itself, the wallet's Due badge (A1) and the 9:00 am notification (A8, the due case). Part paid, A8 says what is left (not drawn). B1 to B6 come next.
+
 - **The wallet (A1):** the due date is no longer text after the bank's name. It is a small badge under the card's amount, "Due 5 Dec" with a calendar icon, on every card colour. Only this changes on Accounts and cards; their spending works as before.
 - **The bill (owner):** with the due date on the 18th, a bill is that card's expenses from 18 Nov to 17 Dec, refunds taken off. The due day starts the next bill. This total is worked out for Today only.
 - **Paid (owner):** a card's own "payment received" SMS or email names the card's ending, so the bill clears by itself. Every payment since the last due date adds up. No Paid button.

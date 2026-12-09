@@ -1208,6 +1208,74 @@ data class BookByNotice (
 }
 
 /**
+ * A card's due-day notification (Phase 6, part 5, mockup A8): one
+ * notification at 9:00 am on the due date, with the bill. Dart says what it
+ * shows; Kotlin works out when, as for [BookByNotice].
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class BillNotice (
+  /** The card. */
+  val accountId: String,
+  /** The due date, yyyy-mm-dd, and the time, in minutes after midnight. */
+  val date: String,
+  val minute: Long,
+  /** "Kiwi bill is due today · ₹11,740". */
+  val title: String,
+  /** "Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. …" */
+  val text: String,
+  /** Changes whenever anything above changes. */
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): BillNotice {
+      val accountId = pigeonVar_list[0] as String
+      val date = pigeonVar_list[1] as String
+      val minute = pigeonVar_list[2] as Long
+      val title = pigeonVar_list[3] as String
+      val text = pigeonVar_list[4] as String
+      val version = pigeonVar_list[5] as String
+      return BillNotice(accountId, date, minute, title, text, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      accountId,
+      date,
+      minute,
+      title,
+      text,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as BillNotice
+    return PlatformApiPigeonUtils.deepEquals(this.accountId, other.accountId) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.accountId)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.minute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "BillNotice(accountId=$accountId, date=$date, minute=$minute, title=$title, text=$text, version=$version)"
+  }
+}
+
+/**
  * The answer to connecting a mailbox.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1478,15 +1546,20 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailConnectResult.fromList(it)
+          BillNotice.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailMessage.fromList(it)
+          MailConnectResult.fromList(it)
         }
       }
       151.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailMessage.fromList(it)
+        }
+      }
+      152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           MailFetchResult.fromList(it)
         }
@@ -1576,16 +1649,20 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is MailConnectResult -> {
+      is BillNotice -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is MailMessage -> {
+      is MailConnectResult -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is MailFetchResult -> {
+      is MailMessage -> {
         stream.write(151)
+        writeValue(stream, value.toList())
+      }
+      is MailFetchResult -> {
+        stream.write(152)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2802,6 +2879,12 @@ interface JourneyApi {
    */
   fun syncBookBy(trips: List<BookByNotice>)
   /**
+   * Every card's next due-day notification, in place of what was sent
+   * before. One left out was paid, has nothing to pay, or lost its due
+   * day: its notification and alarm are removed.
+   */
+  fun syncBills(bills: List<BillNotice>)
+  /**
    * Opens the phone's dialer with [number] filled in, to call a bus
    * conductor. Nothing is called until the owner presses call.
    */
@@ -2858,6 +2941,24 @@ interface JourneyApi {
             val tripsArg = args[0] as List<BookByNotice>
             val wrapped: List<Any?> = try {
               api.syncBookBy(tripsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.syncBills$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val billsArg = args[0] as List<BillNotice>
+            val wrapped: List<Any?> = try {
+              api.syncBills(billsArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

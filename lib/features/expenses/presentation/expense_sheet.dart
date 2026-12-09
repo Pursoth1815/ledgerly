@@ -25,7 +25,6 @@ import 'amount_input.dart';
 import 'category_sheet.dart';
 import 'delete_refunded_sheet.dart';
 import 'form_parts.dart';
-import 'ignore_messages_sheet.dart';
 import 'providers/expense_providers.dart';
 import 'refund_sheet.dart' show showRefundSheet;
 import 'spending_parts.dart' show categoryLook;
@@ -35,6 +34,11 @@ import 'when_text.dart';
 /// when there is none yet. `app/` passes it in, because adding an account
 /// belongs to Accounts and cards (architecture rule 3).
 typedef AddAccountAction = Future<void> Function(BuildContext context, AccountKind kind);
+
+/// Opens the lending sheet for a detected payment, from "Lent this to
+/// someone?" in Transaction details. `app/` passes it in, because Lending
+/// is another feature (architecture rule 3).
+typedef LendAction = Future<void> Function(BuildContext context, String itemId);
 
 /// Opens the expense form as a tall sheet (mockup `AddExpense.dc.html`,
 /// screens 3, 3b and 3c; owner, 18 Nov 2026: a sheet, not a page). With no
@@ -47,17 +51,33 @@ Future<void> showExpenseSheet(
   String? expenseId,
   String? reviewItemId,
   AddAccountAction? onAddAccount,
+  LendAction? onLent,
   DateTime Function() clock = DateTime.now,
 }) async {
   final ledger = ProviderScope.containerOf(context, listen: false).read(ledgerEngineProvider);
-  final done = await showLoopdSheet<ExpenseDone>(
+  final done = await showLoopdSheet<Object>(
     context: context,
     tall: true,
-    builder: (_) =>
-        ExpenseSheet(expenseId: expenseId, reviewItemId: reviewItemId, onAddAccount: onAddAccount, clock: clock),
+    builder: (_) => ExpenseSheet(
+      expenseId: expenseId,
+      reviewItemId: reviewItemId,
+      onAddAccount: onAddAccount,
+      canLend: onLent != null,
+      clock: clock,
+    ),
   );
-  if (done == null || !context.mounted) return;
-  showDoneToast(context, ledger, done);
+  if (!context.mounted) return;
+  switch (done) {
+    case ExpenseDone():
+      showDoneToast(context, ledger, done);
+    case _LendInstead() when onLent != null && reviewItemId != null:
+      await onLent(context, reviewItemId);
+  }
+}
+
+/// What the form closes with when "Lent this to someone?" is tapped.
+class _LendInstead {
+  const _LendInstead();
 }
 
 /// Says what a money form did, with Undo.
@@ -115,13 +135,23 @@ class ExpenseDone {
 /// Nothing is drawn until every list has loaded, so the form never fills in
 /// in steps.
 class ExpenseSheet extends ConsumerStatefulWidget {
-  const ExpenseSheet({this.expenseId, this.reviewItemId, this.onAddAccount, this.clock = DateTime.now, super.key});
+  const ExpenseSheet({
+    this.expenseId,
+    this.reviewItemId,
+    this.onAddAccount,
+    this.canLend = false,
+    this.clock = DateTime.now,
+    super.key,
+  });
 
   final String? expenseId;
 
   /// A detected payment in the Review Inbox, to check and save.
   final String? reviewItemId;
   final AddAccountAction? onAddAccount;
+
+  /// Shows "Lent this to someone?" on a detected payment out (round 31).
+  final bool canLend;
   final DateTime Function() clock;
 
   static const amountFieldKey = ValueKey('expense-amount');
@@ -129,6 +159,7 @@ class ExpenseSheet extends ConsumerStatefulWidget {
   static const noteFieldKey = ValueKey('expense-note');
   static const whenKey = ValueKey('expense-when');
   static const formKey = ValueKey('expense-form');
+  static const lentKey = ValueKey('expense-lent');
 
   @override
   ConsumerState<ExpenseSheet> createState() => _ExpenseSheetState();
@@ -162,6 +193,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   InboxItem? _reviewItem;
 
   bool get _reviewing => widget.reviewItemId != null;
+
+  /// A payment out can be moved to Lending; a card bill adjustment cannot.
+  bool get _canLend => switch (_reviewItem) {
+    final item? => widget.canLend && item.kind == InboxKind.spend && !item.isBillAdjustment,
+    null => false,
+  };
 
   static DateTime _minute(DateTime at) => DateTime(at.year, at.month, at.day, at.hour, at.minute);
 
@@ -414,40 +451,6 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     );
   }
 
-  /// Not a payment: shows what would be ignored first, then takes this one
-  /// and every waiting message like it out of the inbox, with one Undo.
-  Future<void> _ignoreMessages() async {
-    final item = _reviewItem!;
-    final inbox = ref.read(captureInboxEngineProvider);
-    FocusScope.of(context).unfocus();
-    try {
-      final preview = await inbox.previewIgnore(item.id);
-      if (preview == null || !mounted) return;
-      final sure = await showIgnoreMessagesSheet(context, sender: item.senderCode ?? 'SMS', preview: preview);
-      if (!sure || !mounted) return;
-      setState(() => _saving = true);
-      final ignored = await inbox.ignoreLike(item.id);
-      if (!mounted) return;
-      Navigator.of(context).pop(
-        ExpenseDone(
-          id: item.transactionId,
-          revision: 0,
-          message: ignored.itemIds.length == 1
-              ? 'Ignored · not a payment'
-              : 'Ignored ${ignored.itemIds.length} · not payments',
-          undoneMessage: 'Back in the Review Inbox',
-          undo: () => inbox.undoIgnore(ignored),
-        ),
-      );
-    } on InboxException {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = 'This payment was already dealt with.';
-      });
-    }
-  }
-
   Future<void> _delete() async {
     final original = _original!;
     final ledger = ref.read(ledgerEngineProvider);
@@ -569,6 +572,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             accent: accent,
             autofocus: !_editing && !_reviewing,
           ),
+          if (_canLend) ...[
+            const SizedBox(height: 18),
+            _LentCard(onTap: _saving ? null : () => Navigator.of(context).pop(const _LendInstead())),
+          ],
           const SizedBox(height: 22),
           DetailsCard(
             name: _merchant,
@@ -640,15 +647,6 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               ),
               const SizedBox(height: 10),
               _OriginalMessage(_reviewItem!.body!),
-              // A pattern needs a sender, and a pasted one may have none.
-              if (_reviewItem!.senderCode != null) ...[
-                const SizedBox(height: 10),
-                LoopdButton(
-                  label: 'Not a payment · ignore messages like this',
-                  style: LoopdButtonStyle.outlined,
-                  onTap: _saving ? null : _ignoreMessages,
-                ),
-              ],
             ],
             const SizedBox(height: LoopdSpace.xxl),
             Semantics(
@@ -1065,6 +1063,59 @@ class _CategoryChip extends StatelessWidget {
                 child: Text(category.name, maxLines: 1, style: LoopdType.small.copyWith(color: c.textPrimary)),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Lent this to someone?" (round 31, option B; owner, 10 Dec 2026): a
+/// Lending card under the amount. It closes the form, and `app/` opens the
+/// lending sheet with this payment.
+class _LentCard extends StatelessWidget {
+  const _LentCard({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LoopdPressable(
+      key: ExpenseSheet.lentKey,
+      onTap: onTap,
+      label: 'Lent this to someone? Move it to Lending',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: c.lendingTint,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: c.lending.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: c.lending, borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.person_outline_rounded, size: 22, color: c.background),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Lent this to someone?',
+                    style: LoopdType.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  Text('Move it to Lending · never spending', style: LoopdType.small.copyWith(color: c.textSecondary)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, color: c.lending),
           ],
         ),
       ),

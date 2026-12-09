@@ -253,7 +253,7 @@
       "y": 6722
     },
     "ReviewDetail.dc.html": {
-      "h": 1660,
+      "h": 1720,
       "is_interactive": true,
       "radius": 28,
       "title": "2b · Transaction details (Review button)",
@@ -262,7 +262,7 @@
       "y": 6722
     },
     "ReviewDetailLight.dc.html": {
-      "h": 1660,
+      "h": 1720,
       "is_interactive": true,
       "radius": 28,
       "title": "2b · Transaction details (Review button) (light)",
@@ -2023,6 +2023,24 @@
       "title": "E11 · One mailbox: New app password or Disconnect (light)",
       "x": 5640,
       "y": 5278
+    },
+    "LentThisOptions.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2b · Lent this? three options",
+      "w": 390,
+      "x": 1880,
+      "y": 7646
+    },
+    "LentThisOptionsLight.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2b · Lent this? three options (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 7646
     }
   },
   "createdOnFiles": {
@@ -2350,6 +2368,8 @@
     "ReviewLight.dc.html",
     "ReviewDetail.dc.html",
     "ReviewDetailLight.dc.html",
+    "LentThisOptions.dc.html",
+    "LentThisOptionsLight.dc.html",
     "ReviewImport.dc.html",
     "ReviewImportLight.dc.html",
     "ReviewImportShop.dc.html",

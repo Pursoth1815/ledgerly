@@ -8,6 +8,8 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
@@ -34,22 +36,45 @@ void main() {
     await ledger.countCash(235000);
   }
 
-  Future<void> pump(WidgetTester tester, Brightness brightness) async {
+  Future<void> pump(WidgetTester tester, Brightness brightness, {bool review = false}) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final ledger = LedgerEngine(database, clock: () => now);
     await ledger.ensureDefaults();
     await seed(ledger);
+    final inbox = CaptureInboxEngine(database, ledger, clock: () => now);
+    String? itemId;
+    if (review) {
+      await inbox.ingest([
+        IncomingSms(
+          address: 'VM-FEDBNK-S',
+          body: 'Rs 500.00 debited from your A/c XX2210 to VPA grocer@okaxis on 13-11-2026.',
+          receivedAt: DateTime(2026, 11, 13, 10, 29),
+        ),
+      ]);
+      itemId = (await inbox.pending()).single.id;
+    }
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database), ledgerEngineProvider.overrideWithValue(ledger)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          ledgerEngineProvider.overrideWithValue(ledger),
+          captureInboxEngineProvider.overrideWithValue(inbox),
+        ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: const Scaffold()),
       ),
     );
-    unawaited(showExpenseSheet(tester.element(find.byType(Scaffold)), clock: () => now));
+    unawaited(
+      showExpenseSheet(
+        tester.element(find.byType(Scaffold)),
+        reviewItemId: itemId,
+        onLent: (context, id) async {},
+        clock: () => now,
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -97,6 +122,12 @@ void main() {
       await fill(tester, amount: '120', merchant: 'Tea stall', method: 'Cash');
       await chooseCategory(tester, 'Snacks');
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/expense_cash_$name.png'));
+    });
+
+    testWidgets('Transaction details, Lent this to someone?, $name', (tester) async {
+      await pump(tester, brightness, review: true);
+      expect(find.text('Lent this to someone?'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/expense_review_$name.png'));
     });
   }
 }

@@ -5,11 +5,13 @@ import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../capture_inbox/capture_inbox_engine.dart';
+import '../database/app_database.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import '../ledger/rupees.dart';
 import '../platform/journey_platform.dart';
 import '../platform/platform_api.g.dart';
+import '../settings/card_bill_setting.dart';
 
 part 'card_bills.g.dart';
 
@@ -26,10 +28,12 @@ DateTime billDueIn(int day, int year, int month) {
 /// One credit card's bill (Phase 6, part 5; round 29 in
 /// `docs/mockups/README.md`).
 ///
-/// With the due day on the 18th, the bill due on 18 Dec is that card's
-/// expenses from 18 Nov to 17 Dec, refunds taken off. The card's own
-/// "payment received" messages since the last due date pay it; there is no
-/// Paid button (owner, 8 Dec 2026).
+/// With the billing date on the 18th, the bill made on 18 Dec is that
+/// card's expenses from 19 Nov to 18 Dec, both included, refunds taken off
+/// (owner, 9 Dec 2026). The card's own "payment received" messages in those
+/// days pay it, and it is overdue from the day after; there is no Paid
+/// button (owner, 8 Dec 2026). In the code, [due] is the billing date: the
+/// owner pays by it.
 class CardBill {
   const CardBill({
     required this.card,
@@ -37,25 +41,33 @@ class CardBill {
     required this.from,
     required this.totalPaise,
     required this.paidPaise,
+    this.expenses = 0,
+    this.lastPaidAt,
   });
 
   final LedgerAccount card;
 
-  /// The due date, at local midnight.
+  /// The billing date, at local midnight: the bill's last day, and the day
+  /// to pay it by.
   final DateTime due;
 
-  /// The first day of the bill: the last due date.
+  /// The bill's first day: the day after the last billing date.
   final DateTime from;
 
-  /// The bill's last day: the day before the due date.
-  DateTime get lastDay => DateTime(due.year, due.month, due.day - 1);
+  /// The bill's last day: the billing date itself.
+  DateTime get lastDay => due;
 
   /// The card's expenses from [from] to [lastDay], refunds taken off.
   final int totalPaise;
 
-  /// What its "payment received" messages since the last due date add up
-  /// to.
+  /// What its "payment received" messages from [from] to [due] add up to.
   final int paidPaise;
+
+  /// How many expenses it has, refunds not counted.
+  final int expenses;
+
+  /// When the last payment towards it came; null when none did.
+  final DateTime? lastPaidAt;
 
   int get leftPaise => math.max(0, totalPaise - paidPaise);
 
@@ -67,22 +79,65 @@ class CardBill {
 /// saves nothing: a bill is worked out each time it is needed (owner, 8 Dec
 /// 2026: for Today only).
 class CardBills {
-  CardBills(this._ledger, this._inbox, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  CardBills(this._ledger, this._inbox, {DateTime Function()? clock, this._paid}) : _clock = clock ?? DateTime.now;
 
   final LedgerEngine _ledger;
   final CaptureInboxEngine _inbox;
   final DateTime Function() _clock;
 
-  /// [card]'s bill due on [due]; null when the card has no due day. What
-  /// came in after [due]'s day is not counted as paid towards it.
+  /// The bills the owner marked as paid; without it, none is.
+  final CardBillsPaidStore? _paid;
+
+  Future<bool> _isMarked(LedgerAccount card, DateTime billingDate) async =>
+      (await _paid?.marked())?.contains(CardBillsPaidStore.keyOf(card.id, billingDate)) ?? false;
+
+  /// Marks [bill] as paid (owner, 9 Dec 2026), such as one paid before
+  /// Loopd saw its payment: it leaves Today, its notification is taken
+  /// away, and nothing of it carries into the next bill.
+  Future<void> markPaid(CardBill bill) async => _paid?.mark(bill.card.id, bill.due);
+
+  /// Undoes [markPaid].
+  Future<void> unmarkPaid(CardBill bill) async => _paid?.unmark(bill.card.id, bill.due);
+
+  /// An event after a bill is marked as paid or unmarked.
+  Stream<void> watchMarks() => _paid?.watchChanges() ?? const Stream.empty();
+
+  /// [card]'s bill made on billing date [due]; null when the card has no
+  /// billing date. What came in after [due]'s day is not counted as paid
+  /// towards it.
+  ///
+  /// A payment that came after the last billing date pays what was left of
+  /// that bill first, so paying a bill late does not pay the next one too.
   Future<CardBill?> billDue(LedgerAccount card, DateTime due) async {
     final day = card.billDueDay;
     if (day == null) return null;
-    final from = billDueIn(day, due.year, due.month - 1);
-    final spending = await _ledger.spending(from, due);
-    final paidUntil = _min(_clock(), DateTime(due.year, due.month, due.day + 1));
-    final paid = await _inbox.cardBillPaid(card.id, DateTime(from.year, from.month, from.day + 1), paidUntil);
-    return CardBill(card: card, due: due, from: from, totalPaise: spending.only(card.id).totalPaise, paidPaise: paid);
+    final last = billDueIn(day, due.year, due.month - 1);
+    final from = _nextDay(last);
+    final spending = (await _ledger.spending(from, _nextDay(due))).only(card.id);
+    final paidUntil = _min(_clock(), _nextDay(due));
+    final payments = await _inbox.cardBillPayments(card.id, from, paidUntil);
+    final owed = await _leftAtDue(card, day, last);
+    final marked = await _isMarked(card, due);
+    return CardBill(
+      card: card,
+      due: due,
+      from: from,
+      totalPaise: spending.totalPaise,
+      paidPaise: marked ? spending.totalPaise : math.max(0, payments.paise - owed),
+      expenses: spending.entries.where((entry) => !entry.isRefund).length,
+      lastPaidAt: payments.paise > owed ? payments.last : null,
+    );
+  }
+
+  /// What was left to pay of [card]'s bill made on [billed] at the end of
+  /// that day.
+  Future<int> _leftAtDue(LedgerAccount card, int day, DateTime billed) async {
+    if (await _isMarked(card, billed)) return 0;
+    final from = _nextDay(billDueIn(day, billed.year, billed.month - 1));
+    final total = (await _ledger.spending(from, _nextDay(billed))).only(card.id).totalPaise;
+    if (total <= 0) return 0;
+    final paid = await _inbox.cardBillPaid(card.id, from, _nextDay(billed));
+    return math.max(0, total - paid);
   }
 
   /// Each card's next bill, today's included, in the order the cards are
@@ -95,7 +150,117 @@ class CardBills {
     ];
   }
 
+  /// The bills Today shows (mockups B1 to B4), in the order the cards are
+  /// listed: from 1 day before the billing date, or sooner once part of it
+  /// is paid, until it is paid in full. A bill not paid by its billing date
+  /// stays, overdue, until a payment pays it or the next bill takes its
+  /// place, or it is marked as paid.
+  Future<List<TodayBill>> todayBills() async {
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final shown = <TodayBill>[];
+    for (final card in await _ledger.accounts(AccountKind.creditCard)) {
+      final day = card.billDueDay;
+      final due = card.nextBillDue(now);
+      if (day == null || due == null) continue;
+      final next = await billDue(card, due);
+      final daysLeft = _daysBetween(today, due);
+      if (next != null && !next.isPaid) {
+        final state = switch (daysLeft) {
+          _ when next.paidPaise > 0 => TodayBillState.partPaid,
+          0 => TodayBillState.dueToday,
+          1 => TodayBillState.dueTomorrow,
+          _ => null,
+        };
+        if (state != null) {
+          shown.add(TodayBill(next, state, today: today));
+          continue;
+        }
+      }
+      // The last bill, when it is still not paid.
+      final last = billDueIn(day, due.year, due.month - 1);
+      final owed = await _leftAtDue(card, day, last);
+      if (owed <= 0) continue;
+      final late = await _inbox.cardBillPayments(card.id, _nextDay(last), _nextDay(now));
+      if (late.paise >= owed) continue;
+      final bill = await billDue(card, last);
+      if (bill == null) continue;
+      shown.add(
+        TodayBill(
+          CardBill(
+            card: card,
+            due: last,
+            from: bill.from,
+            totalPaise: bill.totalPaise,
+            paidPaise: bill.totalPaise - owed + late.paise,
+            expenses: bill.expenses,
+            lastPaidAt: late.last ?? bill.lastPaidAt,
+          ),
+          TodayBillState.overdue,
+          today: today,
+        ),
+      );
+    }
+    return shown;
+  }
+
+  /// [todayBills], again after every change to the cards, their expenses
+  /// or their payments.
+  Stream<List<TodayBill>> watchTodayBills() {
+    final changes = StreamController<void>();
+    final watching = <StreamSubscription<void>>[];
+    changes
+      ..onListen = () {
+        watching
+          ..add(_ledger.watchChanges().listen(changes.add, onError: changes.addError))
+          ..add(_inbox.watchChanges().listen(changes.add, onError: changes.addError))
+          ..add(watchMarks().listen(changes.add, onError: changes.addError));
+      }
+      ..onCancel = () async {
+        for (final watch in watching) {
+          await watch.cancel();
+        }
+        watching.clear();
+        await changes.close();
+      };
+    return changes.stream.asyncMap((_) => todayBills());
+  }
+
+  static DateTime _nextDay(DateTime day) => DateTime(day.year, day.month, day.day + 1);
+
+  static int _daysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
   static DateTime _min(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+}
+
+/// What Today's card says about a bill (mockups B1 to B4).
+enum TodayBillState {
+  /// B1: due tomorrow, nothing paid yet.
+  dueTomorrow,
+
+  /// B2: due today, nothing paid yet.
+  dueToday,
+
+  /// B3: its due date has passed and it is not paid in full.
+  overdue,
+
+  /// B4: part of it is paid, and the due date has not passed.
+  partPaid,
+}
+
+/// A bill on Today (mockups B1 to B4).
+class TodayBill {
+  const TodayBill(this.bill, this.state, {required this.today});
+
+  final CardBill bill;
+  final TodayBillState state;
+
+  /// The day it was worked out for.
+  final DateTime today;
+
+  /// Days until the due date; below 0 once it has passed.
+  int get daysLeft => CardBills._daysBetween(today, bill.due);
 }
 
 /// When the due-day notification comes: 9:00 am (owner, 23 Nov 2026).
@@ -164,7 +329,8 @@ class BillReminders {
     void onError(Object error) => _log.warning('watch_failed type=${error.runtimeType}');
     _watching
       ..add(_ledger.watchChanges().listen((_) => unawaited(refresh()), onError: onError))
-      ..add(_inbox.watchChanges().listen((_) => unawaited(refresh()), onError: onError));
+      ..add(_inbox.watchChanges().listen((_) => unawaited(refresh()), onError: onError))
+      ..add(_bills.watchMarks().listen((_) => unawaited(refresh()), onError: onError));
   }
 
   /// Works the bills out again, such as when Loopd comes back on a new day.
@@ -209,7 +375,11 @@ class BillReminders {
 }
 
 @Riverpod(keepAlive: true)
-CardBills cardBills(Ref ref) => CardBills(ref.watch(ledgerEngineProvider), ref.watch(captureInboxEngineProvider));
+CardBills cardBills(Ref ref) => CardBills(
+  ref.watch(ledgerEngineProvider),
+  ref.watch(captureInboxEngineProvider),
+  paid: CardBillsPaidStore(ref.watch(appDatabaseProvider)),
+);
 
 @Riverpod(keepAlive: true)
 BillReminders billReminders(Ref ref) {

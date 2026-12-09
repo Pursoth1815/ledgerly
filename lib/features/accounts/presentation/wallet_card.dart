@@ -26,7 +26,23 @@ class WalletItem {
     required this.share,
     this.account,
     this.nextDue,
+    this.dueToday = false,
+    this.dueTomorrow = false,
   });
+
+  /// [card] as Today's bill card draws it (B1 to B4): the bill's total in
+  /// place of this month's spending.
+  factory WalletItem.bill(LedgerAccount card, int totalPaise) => WalletItem(
+    id: card.id,
+    kind: card.kind,
+    name: card.nickname,
+    bankLine: card.bankName ?? '',
+    digits: card.last4 == null ? '' : '•••• ${card.last4}',
+    spentPaise: totalPaise,
+    expenses: 0,
+    share: 0,
+    account: card,
+  );
 
   /// Credit cards first, then bank accounts, then Cash (mockup A1).
   static List<WalletItem> all({
@@ -41,8 +57,10 @@ class WalletItem {
     for (final entry in month.entries) {
       if (!entry.isRefund) counts[entry.accountId] = (counts[entry.accountId] ?? 0) + 1;
     }
+    final today = DateTime(now.year, now.month, now.day);
     WalletItem item(String id, AccountKind kind, String name, String bank, String digits, {LedgerAccount? account}) {
       final paise = spent[id] ?? 0;
+      final due = account?.nextBillDue(now);
       return WalletItem(
         id: id,
         kind: kind,
@@ -53,7 +71,9 @@ class WalletItem {
         expenses: counts[id] ?? 0,
         share: total <= 0 ? 0 : paise / total,
         account: account,
-        nextDue: account?.nextBillDue(now),
+        nextDue: due,
+        dueToday: due != null && due == today,
+        dueTomorrow: due != null && due == DateTime(today.year, today.month, today.day + 1),
       );
     }
 
@@ -83,6 +103,20 @@ class WalletItem {
   /// A credit card's next bill, when it has a due day.
   final DateTime? nextDue;
 
+  /// Its billing date is today, or tomorrow: the badge says so instead of
+  /// the date (owner, 9 Dec 2026).
+  final bool dueToday;
+  final bool dueTomorrow;
+
+  /// "Due today", "Due tomorrow" or "Due 5 Dec"; null without a billing
+  /// date.
+  String? get dueText => switch (nextDue) {
+    null => null,
+    _ when dueToday => 'Due today',
+    _ when dueTomorrow => 'Due tomorrow',
+    final due => 'Due ${shortDay(due)}',
+  };
+
   bool get isCard => kind == AccountKind.creditCard;
   bool get isBank => kind == AccountKind.bank;
   bool get isCash => kind == AccountKind.cash;
@@ -93,14 +127,26 @@ class WalletItem {
 
   String get label =>
       '$name, ${formatRupees(spentPaise)} spent this month'
-      '${nextDue == null ? '' : ', bill due ${shortDay(nextDue!)}'}';
+      '${nextDue == null ? '' : ', ${dueText!.replaceFirst('D', 'd')}'}';
 }
 
 /// A card in the stack. A credit card has a gold chip, tap-to-pay waves and
 /// soft circles; a bank account a bank icon and a fading dot grid; Cash is
 /// sky blue with a dashed edge (mockup `Wallet.dc.html`).
+///
+/// Today's bill card (B1 to B4) is the same card, with its own [badge],
+/// [tag], [stamp] and [label].
 class WalletCard extends StatelessWidget {
-  const WalletCard({required this.item, required this.onTap, this.overlaps = true, super.key});
+  const WalletCard({
+    required this.item,
+    required this.onTap,
+    this.overlaps = true,
+    this.badge,
+    this.tag,
+    this.stamp,
+    this.label,
+    super.key,
+  });
 
   static const height = 176.0;
   static const radius = 22.0;
@@ -110,6 +156,18 @@ class WalletCard extends StatelessWidget {
 
   /// Lies over the card above it, so it casts a soft shadow on it.
   final bool overlaps;
+
+  /// Under the amount, in place of the due date.
+  final Widget? badge;
+
+  /// Bottom right, in place of "Credit card", such as "18 Nov – 17 Dec".
+  final String? tag;
+
+  /// Across the middle of the card, such as OVERDUE (B3).
+  final String? stamp;
+
+  /// What a screen reader says, in place of the item's own.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -132,97 +190,130 @@ class WalletCard extends StatelessWidget {
             if (item.isCash) CustomPaint(painter: LoopdDashedBorder(c.cash, radius)),
             if (item.isCard)
               const Positioned(right: 18, top: 92, width: 24, height: 24, child: CustomPaint(painter: _WavesPainter())),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 12, LoopdSpace.lg, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 12, LoopdSpace.lg, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _Lead(item: item),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              item.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LoopdType.heading.copyWith(color: fg),
+                      Row(
+                        children: [
+                          _Lead(item: item),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  item.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LoopdType.heading.copyWith(color: fg),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.subLine,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LoopdType.caption.copyWith(
+                                    color: fg.withValues(alpha: 0.92),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              item.subLine,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LoopdType.caption.copyWith(
-                                color: fg.withValues(alpha: 0.92),
-                                fontWeight: FontWeight.w600,
+                          ),
+                          const SizedBox(width: LoopdSpace.sm),
+                          // Never more than about two fifths of the card, so the name
+                          // always shows: scaled down on a small phone with
+                          // large text.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: width * 0.42),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.topRight,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    formatRupees(item.spentPaise),
+                                    style: LoopdType.amount.copyWith(color: fg, fontSize: 17),
+                                  ),
+                                  if (badge case final badge?) ...[
+                                    const SizedBox(height: 4),
+                                    badge,
+                                  ] else if (item.nextDue case final due?) ...[
+                                    const SizedBox(height: 4),
+                                    WalletBadge(
+                                      text: item.dueText ?? 'Due ${shortDay(due)}',
+                                      calendar: true,
+                                      colour: fg,
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: LoopdSpace.sm),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            formatRupees(item.spentPaise),
-                            style: LoopdType.amount.copyWith(color: fg, fontSize: 17),
                           ),
-                          if (item.nextDue case final due?) ...[
-                            const SizedBox(height: 4),
-                            _DueBadge(due: due, colour: fg),
-                          ],
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.digits,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
+                              style: LoopdType.code.copyWith(
+                                color: fg,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: LoopdSpace.sm),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: width * 0.5),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: item.isCash ? c.cash : const Color(0x38FFFFFF),
+                                  borderRadius: BorderRadius.circular(LoopdRadius.pill),
+                                ),
+                                child: Text(
+                                  tag ?? (item.isCard ? 'Credit card' : (item.isBank ? 'UPI' : 'Cash')),
+                                  style: LoopdType.micro.copyWith(
+                                    color: item.isCash ? c.onAccent : const Color(0xFFFFFFFF),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ],
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.digits,
-                          maxLines: 1,
-                          style: LoopdType.code.copyWith(
-                            color: fg,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: item.isCash ? c.cash : const Color(0x38FFFFFF),
-                          borderRadius: BorderRadius.circular(LoopdRadius.pill),
-                        ),
-                        child: Text(
-                          item.isCard ? 'Credit card' : (item.isBank ? 'UPI' : 'Cash'),
-                          style: LoopdType.micro.copyWith(
-                            color: item.isCash ? c.onAccent : const Color(0xFFFFFFFF),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                );
+              },
             ),
+            if (stamp case final stamp?) Center(child: _Stamp(stamp)),
           ],
         ),
       ),
     );
     return Semantics(
       container: true,
-      child: LoopdPressable(onTap: onTap, label: item.label, pressedScale: 0.985, child: card),
+      child: LoopdPressable(onTap: onTap, label: label ?? item.label, pressedScale: 0.985, child: card),
     );
   }
 }
@@ -344,30 +435,77 @@ class _WavesPainter extends CustomPainter {
   bool shouldRepaint(_WavesPainter oldDelegate) => false;
 }
 
-/// "Due 5 Dec" with a calendar, under a card's amount (round 29, A1): white
-/// on a light wash, so it reads on every card colour.
-class _DueBadge extends StatelessWidget {
-  const _DueBadge({required this.due, required this.colour});
+/// A small badge under a card's amount, such as "Due 5 Dec" with a
+/// calendar (round 29, A1): white on a light wash, so it reads on every
+/// card colour; or [solid], dark on white (B2).
+class WalletBadge extends StatelessWidget {
+  const WalletBadge({
+    required this.text,
+    this.calendar = false,
+    this.solid = false,
+    this.colour = const Color(0xFFFFFFFF),
+    super.key,
+  });
 
-  final DateTime due;
+  final String text;
+  final bool calendar;
+  final bool solid;
   final Color colour;
 
   @override
+  Widget build(BuildContext context) {
+    final fg = solid ? const Color(0xFF11141B) : colour;
+    return ExcludeSemantics(
+      child: Container(
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
+        decoration: BoxDecoration(
+          color: solid ? const Color(0xFFFFFFFF) : colour.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (calendar) ...[Icon(Icons.calendar_today_rounded, size: 11, color: fg), const SizedBox(width: 4)],
+            Text(
+              text,
+              style: LoopdType.micro.copyWith(color: fg, fontWeight: FontWeight.w800, height: 1),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A white stamp across the card, such as OVERDUE (B3): white reads on
+/// every card colour.
+class _Stamp extends StatelessWidget {
+  const _Stamp(this.text);
+
+  final String text;
+
+  @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
-      decoration: BoxDecoration(color: colour.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.calendar_today_rounded, size: 11, color: colour),
-          const SizedBox(width: 4),
-          Text(
-            'Due ${shortDay(due)}',
-            style: LoopdType.micro.copyWith(color: colour, fontWeight: FontWeight.w800, height: 1),
+    child: Transform.rotate(
+      angle: -8 * math.pi / 180,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0x47000000),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFFFFF), width: 2.5),
+        ),
+        child: Text(
+          text,
+          style: LoopdType.heading.copyWith(
+            color: const Color(0xFFFFFFFF),
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 3,
+            height: 1.2,
           ),
-        ],
+        ),
       ),
     ),
   );

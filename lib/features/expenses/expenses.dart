@@ -16,5 +16,6 @@ export 'presentation/money_screen.dart' show MoneyScreen, OpenAccounts;
 export 'presentation/providers/expense_providers.dart' show expenseCategoriesProvider, moneyShowsLendingProvider;
 export 'presentation/refund_sheet.dart' show RefundSheet, showRefundSheet;
 export 'presentation/spending_parts.dart' show categoryLook;
-export 'presentation/spending_sheet.dart' show SpendingSheet, SpendingView, showAccountExpensesSheet;
+export 'presentation/spending_sheet.dart'
+    show SpendingSheet, SpendingView, showAccountExpensesSheet, showBillExpensesSheet;
 export 'presentation/when_text.dart' show whenText;

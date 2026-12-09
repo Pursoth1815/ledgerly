@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/own_name.dart';
+import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
@@ -16,6 +17,7 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'backup_card.dart';
+import 'bill_card.dart';
 import 'providers/today_providers.dart';
 import 'spending_card.dart';
 import 'today_date.dart';
@@ -25,8 +27,8 @@ import 'week_strip.dart';
 typedef OpenBackup = Future<void> Function(BuildContext context);
 
 /// Today shows only what needs attention (proposal section 3), and hides a
-/// card that has nothing to say. So far the payments to confirm, Travel,
-/// Lending, Spending and Backup feed it; the other cards arrive with their modules. With nothing to show it
+/// card that has nothing to say. So far the payments to confirm, card bills,
+/// Travel, Lending, Spending and Backup feed it; the other cards arrive with their modules. With nothing to show it
 /// is all clear.
 ///
 /// It moves to the new day by itself, at midnight and when Loopd is opened
@@ -34,6 +36,7 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({
     required this.onBackUp,
+    this.onViewBillExpenses,
     this.review,
     this.trips,
     this.lending,
@@ -43,6 +46,10 @@ class TodayScreen extends ConsumerStatefulWidget {
 
   /// The Backup card opens Backup & restore and starts a backup.
   final OpenBackup onBackUp;
+
+  /// A card bill's View expenses (B1 to B4). The list belongs to Expenses,
+  /// so `app/` passes it in; without it, no card bill is shown.
+  final OpenBillExpenses? onViewBillExpenses;
 
   /// Waiting for confirmation: the detected payments (Phase 3). It belongs
   /// to the Review Inbox, so `app/` passes it in; Today shows it first,
@@ -76,6 +83,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _waitForMidnight();
   }
 
+  /// Marks a card bill as paid, with Undo (owner, 9 Dec 2026).
+  Future<void> _markPaid(CardBill bill) async {
+    final bills = ref.read(cardBillsProvider);
+    await bills.markPaid(bill);
+    if (!mounted) return;
+    showLoopdToast(
+      context,
+      '${bill.card.nickname} bill marked as paid',
+      action: 'Undo',
+      onAction: () => bills.unmarkPaid(bill),
+    );
+  }
+
   @override
   void dispose() {
     _midnight?.cancel();
@@ -99,7 +119,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TodayScreen(:onBackUp, :review, :trips, :lending, :clock) = widget;
+    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :lending, :clock) = widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
@@ -112,12 +132,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final waiting = ref.watch(inboxViewProvider);
     final lent = ref.watch(lendingReportProvider);
     final allTrips = ref.watch(todayTripsProvider);
+    final billsAsync = ref.watch(todayBillsProvider(DateTime(now.year, now.month, now.day)));
     final ready =
         month != null &&
         (backup != null || backupAsync.hasError) &&
         !waiting.isLoading &&
         !lent.isLoading &&
-        !allTrips.isLoading;
+        !allTrips.isLoading &&
+        !billsAsync.isLoading;
+    // A bill that cannot be worked out shows no card.
+    final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.isEmpty ?? true);
@@ -182,11 +206,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             // In the order of proposal section 3: Lent to friends, then the
             // Backup nudge last (owner, 8 Dec 2026).
             if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
+            // A card bill comes next: it has a due date (round 29).
+            // Several are one stack (owner, 9 Dec 2026).
+            if (bills.isNotEmpty) ...[
+              BillStack(bills: bills, onViewExpenses: onViewBillExpenses!, onMarkPaid: (bill) => _markPaid(bill.bill)),
+              const SizedBox(height: LoopdSpace.lg),
+            ],
             if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
             if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-            if (ready && !reviewing && !travelling && !owed && !spending && !backupDue) const _AllClear(),
+            if (ready && bills.isEmpty && !reviewing && !travelling && !owed && !spending && !backupDue)
+              const _AllClear(),
           ],
         ),
       ),

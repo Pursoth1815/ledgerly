@@ -9,7 +9,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'short_dates.dart';
 
-/// Opens Bill due date (mockup `BillDueDay.dc.html`, screen 4e) for [card], or
+/// Opens Billing date (mockup `BillDueDay.dc.html`, screen 4e) for [card], or
 /// for a card still being added when null. Returns the chosen day, a null
 /// day when cleared, or null when closed without saving.
 Future<({int? day})?> showBillDueSheet(
@@ -73,11 +73,11 @@ class _BillDueSheetState extends State<BillDueSheet> {
         Semantics(
           container: true,
           header: true,
-          child: Text('Bill due date', style: LoopdType.title.copyWith(color: c.textPrimary)),
+          child: Text('Billing date', style: LoopdType.title.copyWith(color: c.textPrimary)),
         ),
         const SizedBox(height: LoopdSpace.sm),
         Text(
-          'The day $whose bill is due every month.',
+          'The day $whose bill is made every month. Its expenses are from the day after the last billing date up to this day.',
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),
@@ -118,7 +118,7 @@ class _BillDueSheetState extends State<BillDueSheet> {
         const SizedBox(height: LoopdSpace.lg),
         Semantics(
           container: true,
-          label: 'Next bill due ${next == null ? 'not set' : shortDay(next)}',
+          label: 'Next billing date ${next == null ? 'not set' : shortDay(next)}',
           excludeSemantics: true,
           child: Container(
             constraints: const BoxConstraints(minHeight: 54),
@@ -127,7 +127,7 @@ class _BillDueSheetState extends State<BillDueSheet> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Next bill due', style: LoopdType.label.copyWith(color: c.textSecondary)),
+                  child: Text('Next billing date', style: LoopdType.label.copyWith(color: c.textSecondary)),
                 ),
                 Text(
                   next == null ? 'Not set' : shortDay(next),
@@ -170,7 +170,7 @@ class _BillDueSheetState extends State<BillDueSheet> {
   }
 }
 
-/// The "Bill due date" row on the Add card form and on a card's options.
+/// The "Billing date" row on the Add card form and on a card's options.
 class BillDueRow extends StatelessWidget {
   const BillDueRow({required this.day, required this.onTap, this.bordered = true, super.key});
 
@@ -186,7 +186,7 @@ class BillDueRow extends StatelessWidget {
       container: true,
       child: LoopdPressable(
         onTap: onTap,
-        label: 'Bill due date, $value',
+        label: 'Billing date, $value',
         pressedScale: 1,
         child: Container(
           constraints: const BoxConstraints(minHeight: 54),
@@ -201,7 +201,7 @@ class BillDueRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Bill due date',
+                  'Billing date',
                   style: LoopdType.label.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
                 ),
               ),

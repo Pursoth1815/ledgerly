@@ -49,6 +49,24 @@ Future<void> showAccountExpensesSheet(
   clock: clock,
 );
 
+/// Card [accountId]'s expenses on its bill, from [from] to [last] (Today's
+/// View expenses, B1 to B4).
+Future<void> showBillExpensesSheet(
+  BuildContext context, {
+  required String accountId,
+  required DateTime from,
+  required DateTime last,
+  AddAccountAction? onAddAccount,
+  DateTime Function() clock = DateTime.now,
+}) => showSpendingSheet(
+  context,
+  view: SpendingView.expenses,
+  period: SpendingPeriod.bill(from, last),
+  sourceId: accountId,
+  onEdit: (entry) => openSpendingEntry(context, entry, onAddAccount: onAddAccount, clock: clock),
+  clock: clock,
+);
+
 /// A purchase opens Edit expense; a refund opens its refund form.
 void openSpendingEntry(
   BuildContext context,

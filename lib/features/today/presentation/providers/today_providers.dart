@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/backup/backup_engine.dart';
+import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
 import '../../../../core/travel/travel_engine.dart';
@@ -25,3 +26,8 @@ Stream<List<Trip>> todayTrips(Ref ref) => ref.watch(travelEngineProvider).watchT
 /// Where backup stands, for the Backup card.
 @riverpod
 Stream<BackupStatus> todayBackupStatus(Ref ref) => ref.watch(backupEngineProvider).watchStatus();
+
+/// The card bills to show on [day] (B1 to B4), as payments and expenses
+/// change. A new day reads them again.
+@riverpod
+Stream<List<TodayBill>> todayBills(Ref ref, DateTime day) => ref.watch(cardBillsProvider).watchTodayBills();

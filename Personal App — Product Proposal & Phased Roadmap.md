@@ -163,6 +163,7 @@ Today is the home screen and shows only what needs your attention, in this order
 | Card | Shows | Fed by |
 | --- | --- | --- |
 | Waiting for confirmation | The newest detected item in full, with the others stacked behind it. The badge reads "N New", or "New" for one. Tapping the stack opens the Review Inbox | Review Inbox |
+| Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, or what is left). Tapping it shows the details, View expenses and Mark as paid (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
 | Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
 | Tasks | Due today and overdue, ticked in place with a small circle that fills green | Tasks |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
@@ -1090,7 +1091,7 @@ docs/architecture.md, docs/adr/
 | --- | --- |
 | Status | **Done and approved by you on 28 November 2026** (PRs #29 to #43) |
 | Objective | A manual expense tracker you can use every day, with data that is safe |
-| Features | Bank accounts and cards with nickname, last four digits and default, added from a sheet with a searchable bank list and live preview; the shared expense form with UPI, Credit Card and Cash; categories with the category sheet; totals by period, category, method, account and card, with refunds in the purchase month; editing with history and undo; refunds linked to originals; the Accounts and cards wallet with a bill due date on each card; encrypted backup and restore with its screen, read-back verification and keeping the last three backups; app lock; app-switcher privacy |
+| Features | Bank accounts and cards with nickname, last four digits and default, added from a sheet with a searchable bank list and live preview; the shared expense form with UPI, Credit Card and Cash; categories with the category sheet; totals by period, category, method, account and card, with refunds in the purchase month; editing with history and undo; refunds linked to originals; the Accounts and cards wallet with a billing date on each card (renamed from bill due date, 9 December 2026); encrypted backup and restore with its screen, read-back verification and keeping the last three backups; app lock; app-switcher privacy |
 | Technical dependencies | Phase 1 components. The ledger engine (section 13) and the first version of the backup engine are built here; Bouncy Castle is added for Argon2id |
 | Risks and platform restrictions | The backup format must carry a version from its first release |
 | Tested on Android | Everything, including restore onto a clean install |

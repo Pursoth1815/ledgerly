@@ -3,7 +3,16 @@
 enum PeriodKind { day, week, month }
 
 class SpendingPeriod {
-  const SpendingPeriod._(this.kind, this.start);
+  const SpendingPeriod._(this.kind, this.start) : _end = null;
+
+  /// The days from [start] to [last], both included, such as a card bill's
+  /// 18 Nov to 17 Dec (round 29, B1 to B4). It has no previous or next.
+  SpendingPeriod.bill(DateTime start, DateTime last)
+    : kind = PeriodKind.month,
+      start = DateTime(start.year, start.month, start.day),
+      _end = DateTime(last.year, last.month, last.day + 1);
+
+  final DateTime? _end;
 
   /// The period of [kind] that holds [now].
   factory SpendingPeriod.current(PeriodKind kind, DateTime now) {
@@ -21,11 +30,13 @@ class SpendingPeriod {
   final DateTime start;
 
   /// The day after the last one, at midnight.
-  DateTime get end => switch (kind) {
-    PeriodKind.day => DateTime(start.year, start.month, start.day + 1),
-    PeriodKind.week => DateTime(start.year, start.month, start.day + 7),
-    PeriodKind.month => DateTime(start.year, start.month + 1),
-  };
+  DateTime get end =>
+      _end ??
+      switch (kind) {
+        PeriodKind.day => DateTime(start.year, start.month, start.day + 1),
+        PeriodKind.week => DateTime(start.year, start.month, start.day + 7),
+        PeriodKind.month => DateTime(start.year, start.month + 1),
+      };
 
   SpendingPeriod get previous => switch (kind) {
     PeriodKind.day => SpendingPeriod._(kind, DateTime(start.year, start.month, start.day - 1)),
@@ -41,6 +52,10 @@ class SpendingPeriod {
   /// "Sunday, 15 November", "9 – 15 November" or "November 2026".
   String title() {
     final last = DateTime(end.year, end.month, end.day - 1);
+    if (_end != null) {
+      return '${start.day} ${monthNames[start.month - 1].substring(0, 3)} – '
+          '${last.day} ${monthNames[last.month - 1].substring(0, 3)}';
+    }
     return switch (kind) {
       PeriodKind.day => '${weekdayNames[start.weekday - 1]}, ${start.day} ${monthNames[start.month - 1]}',
       PeriodKind.week =>
@@ -53,6 +68,7 @@ class SpendingPeriod {
 
   /// "Spent today", "Spent this week", "Spent in November" and so on.
   String spentLabel(DateTime now) {
+    if (_end != null) return 'On this bill';
     final current = SpendingPeriod.current(kind, now);
     final last = current.previous;
     return switch (kind) {
@@ -68,10 +84,11 @@ class SpendingPeriod {
   }
 
   @override
-  bool operator ==(Object other) => other is SpendingPeriod && other.kind == kind && other.start == start;
+  bool operator ==(Object other) =>
+      other is SpendingPeriod && other.kind == kind && other.start == start && other._end == _end;
 
   @override
-  int get hashCode => Object.hash(kind, start);
+  int get hashCode => Object.hash(kind, start, _end);
 }
 
 const monthNames = [

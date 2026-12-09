@@ -44,6 +44,14 @@ GoRouter appRouter(Ref ref) {
                   builder: (context, state) => switch (tab) {
                     AppTab.today => TodayScreen(
                       onBackUp: (context) => showBackupSheet(context, startNow: true),
+                      onViewBillExpenses: (context, {required accountId, required from, required last}) =>
+                          showBillExpensesSheet(
+                            context,
+                            accountId: accountId,
+                            from: from,
+                            last: last,
+                            onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
+                          ),
                       review: const ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
                       lending: LentCard(
                         onOpen: (context) {

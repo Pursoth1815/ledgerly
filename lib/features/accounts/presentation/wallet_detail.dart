@@ -220,7 +220,7 @@ class _DueTile extends StatelessWidget {
     final left = days == 0 ? 'Due today' : (days == 1 ? '1 day left' : '$days days left');
     return Semantics(
       container: true,
-      label: 'Bill due ${shortDay(due)}, $left',
+      label: 'Billing date ${shortDay(due)}, $left',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(LoopdSpace.md, LoopdSpace.md, LoopdSpace.lg, LoopdSpace.md),
@@ -262,7 +262,7 @@ class _DueTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bill due ${shortDay(due)}', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                  Text('Billing date ${shortDay(due)}', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
                     'Every month on the ${dayOrdinal(item.account!.billDueDay!)}',

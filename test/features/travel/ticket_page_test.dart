@@ -212,7 +212,7 @@ void main() {
   });
 
   test('only a TNSTC bus waits for a travel-day SMS', () {
-    Trip bus(String operator) => Trip(
+    Trip bus(String? operator, {String? reference}) => Trip(
       id: 'x',
       kind: TripKind.bus,
       planned: false,
@@ -221,9 +221,16 @@ void main() {
       date: DateTime(2026, 11, 19),
       departMinute: 21 * 60,
       operator: operator,
+      reference: reference,
     );
     expect(expectsBusSms(bus('tnstc')), isTrue);
     expect(expectsBusSms(bus('Other Travels')), isFalse);
+    // The form no longer asks for the operator (owner, 9 Dec 2026): a
+    // TNSTC-like PNR is enough.
+    expect(expectsBusSms(bus(null, reference: 't00000009')), isTrue);
+    expect(expectsBusSms(bus(null, reference: 'AB-1234')), isFalse);
+    expect(expectsBusSms(bus(null)), isFalse);
+    expect(expectsBusSms(bus('Other Travels', reference: 'T00000009')), isFalse);
     expect(ticketCells(bus('Other Travels'), now).map((cell) => cell.$1), isNot(contains('Bus no.')));
     expect(ticketCells(bus('TNSTC'), now).map((cell) => cell.$1), contains('Bus no.'));
     // Over, it no longer waits.

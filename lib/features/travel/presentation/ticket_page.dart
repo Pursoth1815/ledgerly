@@ -195,8 +195,17 @@ String referenceText(String reference) => RegExp(r'^\d{10}$').hasMatch(reference
     : reference;
 
 /// Whether a travel-day SMS with the bus number, platform and conductor is
-/// to come: only TNSTC's is read so far.
-bool expectsBusSms(Trip trip) => trip.kind == TripKind.bus && trip.operator?.toUpperCase() == 'TNSTC';
+/// to come: only TNSTC's is read so far. The bus form no longer asks for the
+/// operator (owner, 9 Dec 2026), so a ticket with none counts when its PNR
+/// looks like TNSTC's, such as T00000009.
+bool expectsBusSms(Trip trip) {
+  if (trip.kind != TripKind.bus) return false;
+  final operator = trip.operator?.trim().toUpperCase() ?? '';
+  if (operator.isNotEmpty) return operator == 'TNSTC';
+  return _tnstcPnr.hasMatch(trip.reference?.trim() ?? '');
+}
+
+final _tnstcPnr = RegExp(r'^[A-Z]\d{6,12}$', caseSensitive: false);
 
 /// What a ticket's pass lists under the route: coach, berth, seat and class
 /// for a train; route, seat, platform and bus number for a bus (6c). Only

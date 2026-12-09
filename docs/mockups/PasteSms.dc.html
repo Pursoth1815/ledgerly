@@ -87,6 +87,32 @@
 <a href="Review.dc.html" style="height: 56px; flex-shrink: 0; border-radius: 28px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; text-decoration: none">Add to Review Inbox</a>
 </sc-if>
 
+<sc-if value="{{isTicket}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-shrink: 0; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; border: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; background: {{c.travel}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="15" rx="3"></rect><path d="M5 11h14M8 18v2.5M16 18v2.5M8.5 14.5h.01M15.5 14.5h.01"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">CHENNAI KILAMBAKKAM KCBT → TRICHY</span>
+<span style="font-size: 12px; font-weight: 500; color: {{c.t3}}">Bus · TNSTC · pasted · 9 Dec</span>
+</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: {{c.s2}}">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: {{c.t3}}">Departs</span>
+<span style="font-size: 15px; font-weight: 800">Thu 24 Dec · 22:45</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span style="font-size: 12px; color: {{c.t3}}">Seat</span>
+<span style="font-size: 15px; font-weight: 800">5LB</span>
+</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{c.t2}}">Nothing is saved as a ticket yet. It waits in the Review Inbox, to check and save. On the day, TNSTC’s SMS with the same PNR adds the bus number and conductor’s phone.</p>
+<a href="Review.dc.html" style="height: 56px; flex-shrink: 0; border-radius: 28px; background: {{c.travel}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; text-decoration: none">Add to Review Inbox</a>
+</sc-if>
+
 <sc-if value="{{isAlready}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 22px; border: 1px solid {{c.line}}">
 <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{c.s2}}; color: {{c.t2}}; display: flex; align-items: center; justify-content: center">
@@ -116,7 +142,7 @@
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"step":{"editor":"enum","options":["empty","found","unclear","already","none"],"default":"empty"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"step":{"editor":"enum","options":["empty","found","unclear","ticket","already","none"],"default":"empty"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -129,12 +155,14 @@ class Component extends DCLogic {
       found: 'INR 175.00 spent on YES BANK Card X4417 @UPI_CHAI KINGS 14-11-2026 10:39:21 am. Avl Lmt INR 1,23,456.00',
       unclear: 'Rs 899.00 paid to LAKE BOOKS on 12-11-26. Ref 112233445566',
       already: 'Rs 62.00 debited from your A/c XX2210 to VPA malabarcorn@okaxis on 13-11-2026 10:29. - Federal Bank',
-      none: '482913 is your OTP for a payment of Rs 499.00. Do not share it with anyone.'
+      none: '482913 is your OTP for a payment of Rs 499.00. Do not share it with anyone.',
+      // A bus booking (owner, 9 Dec 2026).
+      ticket: 'TNSTC Corporation:SETC, PNR NO.:T00000009, Passenger Name: Asha K From:CHENNAI KILAMBAKKAM KCBT To TRICHY, Trip Code:2245KCBTRILB, Journey Date:24/12/2026, Time:22:45, Seat No.:5LB .Class:NON AC LOWER BERTH SEATER'
     };
   }
   pal(t) {
-    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',card:'#6D28D9',cardT:'#EFE7FD',blue:'#3B5BDB',blueT:'#E3E9FC',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',handle:'#C3C8D2',scrim:'rgba(17,20,27,0.45)'};
-    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',blue:'#7C9BFF',blueT:'#262F47',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',handle:'#4A5163',scrim:'rgba(0,0,0,0.6)'};
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',travel:'#4338CA',card:'#6D28D9',cardT:'#EFE7FD',blue:'#3B5BDB',blueT:'#E3E9FC',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',handle:'#C3C8D2',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',travel:'#8F98FF',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',blue:'#7C9BFF',blueT:'#262F47',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',handle:'#4A5163',scrim:'rgba(0,0,0,0.6)'};
   }
   renderVals() {
     const c = this.pal(this.props.theme);
@@ -145,7 +173,7 @@ class Component extends DCLogic {
     const text = s.from === step && s.text !== null ? s.text : samples[step];
     const set = (value) => this.setState({ text: value, from: step });
     const trimmed = text.trim();
-    const mode = !trimmed ? 'empty' : (['found', 'unclear', 'already'].find((k) => samples[k] === trimmed) || 'none');
+    const mode = !trimmed ? 'empty' : (['found', 'unclear', 'ticket', 'already'].find((k) => samples[k] === trimmed) || 'none');
     const unclear = mode === 'unclear';
     return {
       c, text,
@@ -153,7 +181,8 @@ class Component extends DCLogic {
       setText: (e) => set(e.target.value),
       paste: () => set(samples.found),
       clear: () => set(''),
-      boxLine: unclear ? c.review : (mode === 'found' ? c.money : c.line),
+      boxLine: unclear ? c.review : (mode === 'found' ? c.money : mode === 'ticket' ? c.travel : c.line),
+      isTicket: mode === 'ticket',
       isEmpty: mode === 'empty', hasText: mode !== 'empty',
       hasCard: mode === 'found' || unclear,
       isFound: mode === 'found', isUnclear: unclear,

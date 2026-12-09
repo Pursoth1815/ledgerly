@@ -66,3 +66,43 @@ class TicketDraft {
     _ => null,
   };
 }
+
+/// What a pasted or shared ticket message holds (owner, 9 Dec 2026).
+/// Reading it saves nothing, and the text is not kept.
+class PastedTicket {
+  const PastedTicket(this.status, this.draft, {this.joins});
+
+  final PastedTicketStatus status;
+
+  /// What the message says, as its Review Inbox card shows it; its id is
+  /// empty.
+  final TicketDraft draft;
+
+  /// A bus's journey-day message: the saved ticket with its PNR, which it
+  /// adds the bus, conductor and platform to at once.
+  final Trip? joins;
+}
+
+enum PastedTicketStatus {
+  /// A ticket to add.
+  found,
+
+  /// Loopd has this message already, by SMS or pasted.
+  already,
+
+  /// Its day is over, so it is not added.
+  over,
+}
+
+/// What adding a pasted ticket did.
+enum TicketPasteOutcome {
+  /// Not a ticket, already kept, or its day is over: nothing was added.
+  none,
+
+  /// It waits in the Review Inbox.
+  waiting,
+
+  /// Its bus, conductor and platform were added to a ticket: the saved one
+  /// with its PNR, or the one waiting in the Review Inbox.
+  added,
+}

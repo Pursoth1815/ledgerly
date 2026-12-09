@@ -104,7 +104,6 @@ class TripSheet extends ConsumerStatefulWidget {
   static const bookByKey = ValueKey('trip-book-by');
   static const remindKey = ValueKey('trip-remind');
   static const numberKey = ValueKey('trip-number');
-  static const operatorKey = ValueKey('trip-operator');
   static const classKey = ValueKey('trip-class');
   static const coachKey = ValueKey('trip-coach');
   static const seatKey = ValueKey('trip-seat');
@@ -261,7 +260,8 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     put(_operator, draft.operator);
     put(_class, draft.travelClass);
     put(_coach, draft.coach);
-    put(_berth, draft.berth);
+    // A bus's seat, such as 5LB, comes as the berth.
+    put(draft.kind == TripKind.bus ? _seat : _berth, draft.berth);
     _reference.text = draft.reference;
     _departMinute = draft.departMinute ?? _departMinute;
     _date = draft.date ?? saved?.date ?? _date;
@@ -488,7 +488,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         if (widget.review case final draft?) ...[
           const SizedBox(height: LoopdSpace.xs),
           Text(
-            'From an SMS · ${shortTripDay(draft.receivedAt, now)}, ${reminderText(draft.receivedAt.hour * 60 + draft.receivedAt.minute)}'
+            '${draft.senderCode == null ? 'Pasted' : 'From an SMS'} · ${shortTripDay(draft.receivedAt, now)}, ${reminderText(draft.receivedAt.hour * 60 + draft.receivedAt.minute)}'
             ' · nothing is saved until you confirm',
             style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
           ),
@@ -776,19 +776,18 @@ class _TripSheetState extends ConsumerState<TripSheet> {
             ],
           ]
         : [
+            // The operator and route are not asked: the journey-day SMS
+            // brings the route, bus and conductor, joined by the PNR (owner,
+            // 9 Dec 2026). What is saved stays.
             [
-              _DetailField(label: 'Operator', controller: _operator, fieldKey: TripSheet.operatorKey, capitals: true),
-              _DetailField(label: 'Route', controller: _number, fieldKey: TripSheet.numberKey, capitals: true),
-              _DetailField(label: 'Seat', controller: _seat, fieldKey: TripSheet.seatKey),
-            ],
-            [
+              _DetailField(label: 'Seat', controller: _seat, fieldKey: TripSheet.seatKey, capitals: true),
               _DetailField(
-                label: 'Ticket ref',
+                label: 'PNR',
                 controller: _reference,
                 fieldKey: TripSheet.referenceKey,
                 capitals: true,
                 mono: true,
-                flex: 3,
+                flex: 2,
               ),
             ],
           ];

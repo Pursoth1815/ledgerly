@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/payment_notices.dart';
+import '../../../core/capture_inbox/ticket_inbox.dart';
+import '../../../core/capture_inbox/ticket_types.dart';
 import '../../../core/ledger/ledger_types.dart';
+import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -17,6 +20,7 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
 import 'review_parts.dart';
+import 'ticket_cards.dart';
 
 /// How the paste sheet closed. `app/` opens what comes next.
 enum PasteResult {
@@ -28,6 +32,9 @@ enum PasteResult {
 
   /// Add expense myself.
   addExpense,
+
+  /// A bus's journey-day message was added to its ticket.
+  ticketUpdated,
 }
 
 /// Opens "Paste a bank message" (mockup `PasteSms.dc.html`, S15 to S17;
@@ -39,7 +46,8 @@ Future<PasteResult?> showPasteSheet(BuildContext context, {String text = ''}) =>
 );
 
 /// One sheet, in the mode its text asks for: empty, a payment found (clear
-/// or not), already in Loopd, or no payment found.
+/// or not), a ticket found (owner, 9 Dec 2026), already in Loopd, or no
+/// payment found.
 ///
 /// The text is read as it changes, and reading saves nothing. The clipboard
 /// is read only when Paste is tapped.
@@ -57,6 +65,9 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
 
   /// What [_readText] holds; null while the box is empty.
   PastedMessage? _message;
+
+  /// The ticket in [_readText], when it holds no payment.
+  PastedTicket? _ticket;
   String _readText = '';
 
   /// The newest text being read. It can change back before that is done.
@@ -89,9 +100,11 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     final turn = ++_turn;
     _askedText = text;
     final message = text.trim().isEmpty ? null : await ref.read(captureInboxEngineProvider).readPasted(text);
+    final ticket = message?.status == PasteStatus.none ? await ref.read(ticketInboxProvider).readPasted(text) : null;
     if (!mounted || turn != _turn) return;
     setState(() {
       _message = message;
+      _ticket = ticket;
       _readText = text;
     });
   }
@@ -113,6 +126,7 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     FocusScope.of(context).unfocus();
     setState(() => _adding = true);
     try {
+      if (_ticket != null) return await _addTicket(text);
       final (:outcome, itemId: _) = await ref.read(captureInboxEngineProvider).addPasted(text);
       if (!mounted) return;
       switch (outcome) {
@@ -132,12 +146,28 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     }
   }
 
+  Future<void> _addTicket(String text) async {
+    final outcome = await ref.read(ticketInboxProvider).addPasted(text);
+    if (!mounted) return;
+    switch (outcome) {
+      case TicketPasteOutcome.waiting:
+        Navigator.of(context).pop(PasteResult.added);
+      case TicketPasteOutcome.added:
+        Navigator.of(context).pop(PasteResult.ticketUpdated);
+      case TicketPasteOutcome.none:
+        // It came by SMS meanwhile, or its day just ended: read it again.
+        setState(() => _adding = false);
+        await _read();
+    }
+  }
+
   /// Shows what adding found instead, unless the text changed meanwhile.
   void _show(PastedMessage message, String text) => setState(() {
     _adding = false;
     if (_input.text != text) return;
     _turn++;
     _message = message;
+    _ticket = null;
     _readText = text;
   });
 
@@ -151,6 +181,12 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     final message = _message;
     final item = message?.item;
     final look = item?.state == InboxState.needsLook;
+    final ticket = _ticket;
+    final border = switch ((item, ticket?.status)) {
+      (final _?, _) => look ? c.review : c.money,
+      (null, PastedTicketStatus.found) => c.travel,
+      _ => c.line,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,16 +216,13 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _MessageBox(
-                  input: _input,
-                  border: item == null ? c.line : (look ? c.review : c.money),
-                  onPaste: _paste,
-                ),
+                _MessageBox(input: _input, border: border, onPaste: _paste),
                 const SizedBox(height: LoopdSpace.lg),
                 Semantics(
                   liveRegion: true,
                   child: switch (message?.status) {
                     null => const _Intro(),
+                    PasteStatus.none when ticket != null => _TicketFound(ticket),
                     PasteStatus.found => _FoundCard(item!),
                     PasteStatus.already => const _Answer(
                       icon: Icons.check_rounded,
@@ -212,6 +245,18 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
         ),
         ...switch (message?.status) {
           null => const <Widget>[],
+          PasteStatus.none when ticket?.status == PastedTicketStatus.found => [
+            const SizedBox(height: LoopdSpace.lg),
+            LoopdButton(
+              label: ticket!.joins == null ? 'Add to Review Inbox' : 'Add to my ticket',
+              accent: c.travel,
+              onTap: _adding ? null : _add,
+            ),
+          ],
+          PasteStatus.none when ticket != null => [
+            const SizedBox(height: LoopdSpace.lg),
+            LoopdButton(label: 'Done', style: LoopdButtonStyle.outlined, onTap: () => Navigator.of(context).pop()),
+          ],
           PasteStatus.found => [
             const SizedBox(height: LoopdSpace.lg),
             LoopdButton(label: 'Add to Review Inbox', onTap: _adding ? null : _add),
@@ -391,6 +436,47 @@ class _FoundCard extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// A ticket found (owner, 9 Dec 2026): its card as the Review Inbox will
+/// show it, or why it is not added.
+class _TicketFound extends StatelessWidget {
+  const _TicketFound(this.ticket);
+
+  final PastedTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = ticket.draft;
+    final what = draft.kind == TripKind.bus ? 'bus ticket' : 'train ticket';
+    return switch (ticket.status) {
+      PastedTicketStatus.already => _Answer(
+        icon: Icons.check_rounded,
+        title: 'Already in Loopd',
+        text: 'Loopd has read this $what message before, so it isn’t added again.',
+      ),
+      PastedTicketStatus.over => _Answer(
+        icon: Icons.event_busy_rounded,
+        title: 'This journey is over',
+        text: 'Its day has passed, so the $what isn’t added. The text isn’t kept.',
+      ),
+      PastedTicketStatus.found => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TicketCard(ticket: draft),
+          const SizedBox(height: LoopdSpace.lg),
+          _Note(switch (ticket.joins) {
+            final Trip trip =>
+              'This adds the bus number, conductor’s phone and platform to your ticket '
+                  '${trip.from} → ${trip.to}, PNR ${draft.reference}.',
+            null when draft.extras.conductorPhone != null =>
+              'No ticket has PNR ${draft.reference} yet. It waits in the Review Inbox, or joins the booking there.',
+            null => 'Nothing is saved as a ticket yet. It waits in the Review Inbox, to check and save.',
+          }),
+        ],
+      ),
+    };
   }
 }
 

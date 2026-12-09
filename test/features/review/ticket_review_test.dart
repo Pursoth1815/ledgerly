@@ -129,7 +129,9 @@ void main() {
     await tester.tap(find.byKey(TicketCard.reviewKey));
     await tester.pumpAndSettle();
     expect(find.text('The SMS doesn’t say'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byKey(TripSheet.numberKey)).controller!.text, '700A');
+    expect(find.text('Route'), findsNothing, reason: 'the route comes on the day (owner, 9 Dec 2026)');
+    expect(find.text('Operator'), findsNothing);
+    expect(tester.widget<TextField>(find.byKey(TripSheet.referenceKey)).controller!.text, 'T00000005');
     LoopdButton save() => tester.widget<LoopdButton>(find.widgetWithText(LoopdButton, 'Save ticket'));
     expect(save().onTap, isNull, reason: 'disabled until filled in');
 
@@ -145,6 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     final saved = ((await tester.runAsync(() => travel.watchTrips().first))!).single;
     expect((saved.kind, saved.from, saved.reference, saved.operator), (TripKind.bus, 'Trichy', 'T00000005', 'TNSTC'));
+    expect(saved.number, '700A', reason: 'the route is kept, though not asked');
     expect(saved.extras.vehicle, 'TN00AA0005');
     expect(saved.extras.conductorPhone, '9000000015');
   });

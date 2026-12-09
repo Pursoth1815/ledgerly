@@ -73,6 +73,52 @@ void main() {
     });
   });
 
+  group('the bus booking message', () {
+    test('reads the PNR, places, day, time, seat and class; no bus or conductor yet', () {
+      final t = read('tnstc_booking');
+      expect(t.kind, TicketSmsKind.busBooking);
+      expect(t.reference, 'T00000009');
+      expect(t.date, DateTime(2026, 12, 24));
+      expect(t.departMinute, 22 * 60 + 45);
+      expect((t.from, t.to), ('CHENNAI KILAMBAKKAM KCBT', 'TRICHY'));
+      expect(t.seats, [const TrainSeat(berth: '5LB')]);
+      expect(t.travelClass, 'NON AC LOWER BERTH SEATER');
+      expect(t.conductorPhone, isNull);
+      expect(t.vehicle, isNull);
+      expect(t.route, isNull);
+    });
+
+    test('reads it pasted and broken over lines', () {
+      final f = ticketFixtures.firstWhere((f) => f.name == 'tnstc_booking_lines');
+      final t = parsePastedTicket(f.body)!;
+      expect(t.kind, TicketSmsKind.busBooking);
+      expect(t.senderCode, isNull);
+      expect(t.reference, 'T00000010');
+      expect(t.date, DateTime(2027, 1, 2));
+      expect(t.departMinute, 21 * 60 + 30);
+      expect((t.from, t.to), ('CHENNAI KILAMBAKKAM KCBT', 'MADURAI'));
+      expect(t.seats, [const TrainSeat(berth: '12UB')]);
+      expect(t.travelClass, 'AC SLEEPER');
+    });
+
+    test('the journey-day message joins it by the same PNR', () {
+      final booking = parsePastedTicket(
+        'TNSTC Corporation:SETC, PNR NO.:T00000011, From:TRICHY To CHENNAI, Journey Date:05/01/2027, '
+        'Time:22:15, Seat No.:3LB',
+      )!;
+      final day = parsePastedTicket(
+        '* TNSTC * PNR:T00000011, DOJ:05/01/2027, Conductor Mobile No: 9000000019, Vehicle No:TN00AC0011, '
+        'Route No:300UD,Platform No:.',
+      )!;
+      expect(day.kind, TicketSmsKind.busTravelDay);
+      expect(day.reference, booking.reference);
+    });
+
+    test('without the journey date or places it is not a ticket', () {
+      expect(parsePastedTicket('TNSTC Corporation:SETC, PNR NO.:T00000012, Seat No.:3LB'), isNull);
+    });
+  });
+
   group('not a ticket', () {
     test('no bank message is read as a ticket, nor a ticket as a payment', () {
       for (final f in fixtures) {

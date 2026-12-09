@@ -11,6 +11,12 @@ enum TicketSmsKind {
   /// bus number, the conductor's phone, the route and the platform. It has
   /// no times and no places (owner's TNSTC message, 30 Nov 2026).
   busTravelDay,
+
+  /// The bus operator's booking message: the PNR, the places, the day, the
+  /// time, the seat and the class. It has no bus number or conductor yet:
+  /// those come in the journey-day message (owner's TNSTC booking, 9 Dec
+  /// 2026).
+  busBooking,
 }
 
 /// One passenger's place on a train: a coach and berth, such as S7 and 80,
@@ -73,7 +79,7 @@ class ParsedTicket {
 
   final String? trainNumber;
 
-  /// Station codes, in capitals.
+  /// Station codes for a train; the places as written for a bus. In capitals.
   final String? from;
   final String? to;
   final String? travelClass;
@@ -106,7 +112,8 @@ class ParsedTicket {
 /// Reads a ticket SMS from the railway or a bus operator, or null for
 /// anything else. Only the formats seen in the owner's messages are read
 /// (IRCTC's ticket and TNSTC's journey-day message, 30 Nov 2026): nothing is
-/// guessed for other wordings (Not Yet Verified for them).
+/// guessed for other wordings (Not Yet Verified for them). TNSTC's booking
+/// message was added on 9 Dec 2026.
 ParsedTicket? parseTicketSms({required String address, required String body}) {
   if (isPromotional(address)) return null;
   final code = senderCode(address);
@@ -171,34 +178,69 @@ ParsedTicket? _train(String? code, String body) {
 }
 
 final _tnstc = RegExp(r'\bTNSTC\b', caseSensitive: false);
-final _busPnr = RegExp(r'\bPNR\s*:\s*([A-Z]\d{6,12})\b', caseSensitive: false);
+// "PNR:T00000007" in the journey-day message, "PNR NO.:T00000007" in the
+// booking one.
+final _busPnr = RegExp(r'\bPNR\s*(?:NO\.?\s*)?:\s*([A-Z]\d{6,12})\b', caseSensitive: false);
 final _doj = RegExp(r'\bDOJ\s*:\s*(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b', caseSensitive: false);
 final _conductor = RegExp(r'\bConductor\s+Mobile\s+No\s*:\s*(\+?\d[\d ]{8,13}\d)', caseSensitive: false);
 final _vehicle = RegExp(r'\bVehicle\s+No\s*:\s*([A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4})\b', caseSensitive: false);
 final _route = RegExp(r'\bRoute\s+No\s*:\s*([0-9A-Z]{1,8})\b', caseSensitive: false);
 final _platform = RegExp(r'\bPlatform\s+No\s*:\s*([0-9A-Z]{1,4})\b', caseSensitive: false);
+final _journeyDate = RegExp(r'\bJourney\s+Date\s*:\s*(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b', caseSensitive: false);
+final _busTime = RegExp(r'\bTime\s*:\s*(\d{1,2}):(\d{2})\b', caseSensitive: false);
+final _busPlaces = RegExp(r'\bFrom\s*:\s*([^,:]+?)\s+To\b\s*:?\s*([^,:]+?)\s*,', caseSensitive: false);
+final _busSeat = RegExp(r'\bSeat\s+No\.?\s*:\s*([0-9A-Z]{1,6})\b', caseSensitive: false);
+final _busClass = RegExp(r'\bClass\s*:\s*([^,.\n]+?)\s*[,.\n]', caseSensitive: false);
 
-/// The bus operator's journey-day message: it needs the operator's name,
-/// the reference and the conductor's phone.
+/// A bus operator's message. The journey-day one needs the operator's name,
+/// the PNR and the conductor's phone; the booking one needs the operator's
+/// name, the PNR, the journey date and the places.
 ParsedTicket? _bus(String? code, String body) {
   if (!_tnstc.hasMatch(body)) return null;
   final pnr = _busPnr.firstMatch(body);
+  if (pnr == null) return null;
+  final reference = pnr[1]!.toUpperCase();
   final conductor = _conductor.firstMatch(body);
-  if (pnr == null || conductor == null) return null;
+  if (conductor != null) {
+    return ParsedTicket(
+      kind: TicketSmsKind.busTravelDay,
+      senderCode: code,
+      reference: reference,
+      date: switch (_doj.firstMatch(body)) {
+        final m? => _day(m[1]!, m[2]!, m[3]!),
+        null => null,
+      },
+      conductorPhone: conductor[1]!.replaceAll(RegExp(r'\D'), ''),
+      vehicle: _vehicle.firstMatch(body)?[1]?.replaceAll(' ', '').toUpperCase(),
+      route: _route.firstMatch(body)?[1]?.toUpperCase(),
+      platform: _platform.firstMatch(body)?[1]?.toUpperCase(),
+    );
+  }
+  final date = _journeyDate.firstMatch(body);
+  final places = _busPlaces.firstMatch(body);
+  if (date == null || places == null) return null;
+  final seat = _busSeat.firstMatch(body)?[1]?.toUpperCase();
   return ParsedTicket(
-    kind: TicketSmsKind.busTravelDay,
+    kind: TicketSmsKind.busBooking,
     senderCode: code,
-    reference: pnr[1]!.toUpperCase(),
-    date: switch (_doj.firstMatch(body)) {
-      final m? => _day(m[1]!, m[2]!, m[3]!),
+    reference: reference,
+    date: _day(date[1]!, date[2]!, date[3]!),
+    departMinute: switch (_busTime.firstMatch(body)) {
+      final m? => _minute(m[1]!, m[2]!),
       null => null,
     },
-    conductorPhone: conductor[1]!.replaceAll(RegExp(r'\D'), ''),
-    vehicle: _vehicle.firstMatch(body)?[1]?.replaceAll(' ', '').toUpperCase(),
-    route: _route.firstMatch(body)?[1]?.toUpperCase(),
-    platform: _platform.firstMatch(body)?[1]?.toUpperCase(),
+    from: _place(places[1]!),
+    to: _place(places[2]!),
+    travelClass: switch (_busClass.firstMatch(body)) {
+      final m? => _place(m[1]!),
+      null => null,
+    },
+    seats: [if (seat != null) TrainSeat(berth: seat)],
   );
 }
+
+/// A place or class as the message wrote it, on one line, in capitals.
+String _place(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase();
 
 DateTime? _day(String day, String month, String year) {
   // A two-digit year is this century's.

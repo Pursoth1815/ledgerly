@@ -22,9 +22,12 @@ final _log = Logger('core.ticket_inbox');
 /// the travel engine, or deleted: nothing is saved to Travel on its own.
 ///
 /// The one exception (owner, 3 Dec 2026): a bus operator's journey-day SMS
-/// whose ticket reference matches a saved ticket adds its bus number,
-/// conductor's phone and platform to that ticket at once. It changes no
-/// time, place or seat.
+/// whose PNR matches a saved ticket adds its bus number, conductor's phone
+/// and platform to that ticket at once. It changes no time, place or seat.
+/// When the booking with that PNR is still waiting in the Review Inbox, they
+/// are added to it instead (owner, 9 Dec 2026).
+///
+/// A ticket message can also be pasted or shared (owner, 9 Dec 2026).
 ///
 /// The message text is never kept: only what was read from it.
 class TicketInbox {
@@ -69,35 +72,109 @@ class TicketInbox {
     if (parsed == null || from == null) return null;
     final identity = smsIdentity(from, message.body);
     if (await _dao.hasTicketIdentity(identity)) return null;
+    if (_isOver(parsed)) return null;
+    return _keep(_row(parsed, identity: identity, senderCode: from, receivedAt: message.receivedAt), parsed);
+  }
+
+  bool _isOver(ParsedTicket parsed) {
     final now = _clock();
-    if (parsed.date case final date? when date.isBefore(DateTime(now.year, now.month, now.day))) return null;
-    final row = _row(parsed, identity: identity, senderCode: from, receivedAt: message.receivedAt);
+    return parsed.date?.isBefore(DateTime(now.year, now.month, now.day)) ?? false;
+  }
+
+  /// Keeps [row]. A bus's journey-day message is added at once to the
+  /// ticket with its PNR: the saved one, or else the booking waiting in the
+  /// Review Inbox (owner, 9 Dec 2026). Anything else waits in the Review
+  /// Inbox.
+  Future<_Kept?> _keep(TicketDraftsCompanion row, ParsedTicket parsed) => _db.transaction(() async {
     if (parsed.kind == TicketSmsKind.busTravelDay) {
-      final saved = await _travel.ticketWithReference(parsed.reference);
-      if (saved != null) {
-        return _db.transaction(() async {
-          final kept = await _dao.insertTicket(row.copyWith(status: const Value('added'), tripId: Value(saved.id)));
-          if (!kept) return null;
-          await _travel.addExtras(saved.id, _extras(parsed), route: parsed.route);
-          return _Kept.added;
-        });
+      if (await _travel.ticketWithReference(parsed.reference) case final saved?) {
+        final kept = await _dao.insertTicket(row.copyWith(status: const Value('added'), tripId: Value(saved.id)));
+        if (!kept) return null;
+        await _travel.addExtras(saved.id, _extras(parsed), route: parsed.route);
+        return _Kept.added;
+      }
+      if (await _dao.pendingTicketWithReference('bus', parsed.reference) case final booking?) {
+        final kept = await _dao.insertTicket(row.copyWith(status: const Value('added')));
+        if (!kept) return null;
+        // What the journey-day message says replaces what the booking had.
+        await _dao.updateTicket(
+          booking.id,
+          TicketDraftsCompanion(
+            vehicle: Value(parsed.vehicle ?? booking.vehicle),
+            conductorPhone: Value(parsed.conductorPhone ?? booking.conductorPhone),
+            busRoute: Value(parsed.route ?? booking.busRoute),
+            platform: Value(parsed.platform ?? booking.platform),
+            updatedAt: Value(_now),
+          ),
+        );
+        return _Kept.added;
       }
     }
     return await _dao.insertTicket(row) ? _Kept.waiting : null;
+  });
+
+  // --- Pasted tickets ------------------------------------------------------
+
+  /// The longest text read as one ticket message.
+  static const pasteMax = 1600;
+
+  /// What pasted [text] holds, for the paste sheet; null when it is not a
+  /// ticket. Nothing is saved, and the text is not kept.
+  Future<PastedTicket?> readPasted(String text) async {
+    final body = text.trim();
+    if (body.isEmpty || body.length > pasteMax) return null;
+    final parsed = parsePastedTicket(body);
+    if (parsed == null) return null;
+    final draft = _draftOf(parsed, receivedAt: _clock());
+    if (await _isKept(body)) return PastedTicket(PastedTicketStatus.already, draft);
+    if (_isOver(parsed)) return PastedTicket(PastedTicketStatus.over, draft);
+    final joins = parsed.kind == TicketSmsKind.busTravelDay
+        ? await _travel.ticketWithReference(parsed.reference)
+        : null;
+    return PastedTicket(PastedTicketStatus.found, draft, joins: joins);
+  }
+
+  /// Adds the ticket in pasted [text], read again here, so what came by SMS
+  /// meanwhile is not added twice.
+  Future<TicketPasteOutcome> addPasted(String text) async {
+    final body = text.trim();
+    if (body.isEmpty || body.length > pasteMax) return TicketPasteOutcome.none;
+    final parsed = parsePastedTicket(body);
+    if (parsed == null || _isOver(parsed) || await _isKept(body)) return TicketPasteOutcome.none;
+    final kept = await _keep(_row(parsed, identity: _pastedIdentity(body), receivedAt: _clock()), parsed);
+    _log.info('pasted ticket kept=${kept?.name}');
+    return switch (kept) {
+      _Kept.waiting => TicketPasteOutcome.waiting,
+      _Kept.added => TicketPasteOutcome.added,
+      null => TicketPasteOutcome.none,
+    };
+  }
+
+  /// A pasted message has no sender, so its text alone is its identity. No
+  /// SMS has an empty sender, so the two never clash.
+  static String _pastedIdentity(String body) => smsIdentity('', body);
+
+  /// Whether [body] was kept before, pasted or by SMS.
+  Future<bool> _isKept(String body) async {
+    if (await _dao.hasTicketIdentity(_pastedIdentity(body))) return true;
+    for (final code in await _dao.ticketSenderCodes()) {
+      if (await _dao.hasTicketIdentity(smsIdentity(code, body))) return true;
+    }
+    return false;
   }
 
   TicketDraftsCompanion _row(
     ParsedTicket parsed, {
     required String identity,
-    required String senderCode,
     required DateTime receivedAt,
+    String? senderCode,
   }) {
     final seat = parsed.seats.firstOrNull;
     final now = _now;
     return TicketDraftsCompanion.insert(
       id: _newId(),
       identity: identity,
-      source: 'sms',
+      source: senderCode == null ? 'paste' : 'sms',
       senderCode: Value(senderCode),
       receivedAt: receivedAt.toUtc().millisecondsSinceEpoch,
       kind: parsed.kind == TicketSmsKind.train ? 'train' : 'bus',
@@ -179,6 +256,30 @@ class TicketInbox {
 
 enum _Kept { waiting, added }
 
+/// [parsed] as its Review Inbox card shows it, before it is kept.
+TicketDraft _draftOf(ParsedTicket parsed, {required DateTime receivedAt}) {
+  final bus = parsed.kind != TicketSmsKind.train;
+  final seat = parsed.seats.firstOrNull;
+  return TicketDraft(
+    id: '',
+    kind: bus ? TripKind.bus : TripKind.train,
+    reference: parsed.reference,
+    receivedAt: receivedAt,
+    senderCode: parsed.senderCode,
+    date: parsed.date,
+    departMinute: parsed.departMinute,
+    number: bus ? parsed.route : parsed.trainNumber,
+    operator: bus ? 'TNSTC' : null,
+    from: parsed.from,
+    to: parsed.to,
+    travelClass: parsed.travelClass,
+    coach: seat?.coach,
+    berth: seat?.berth,
+    seatStatus: seat?.status,
+    extras: TicketInbox._extras(parsed),
+  );
+}
+
 /// [row] as the Review Inbox shows it.
 TicketDraft ticketDraftOf(TicketDraftRow row) {
   final bus = row.kind == 'bus';
@@ -194,8 +295,8 @@ TicketDraft ticketDraftOf(TicketDraftRow row) {
     },
     departMinute: row.departMinute,
     number: bus ? row.busRoute : row.trainNumber,
-    // Only TNSTC's journey-day SMS is read so far (owner's message, 30 Nov
-    // 2026).
+    // Only TNSTC's messages are read so far (owner's messages, 30 Nov and
+    // 9 Dec 2026).
     operator: bus ? 'TNSTC' : null,
     from: row.fromPlace,
     to: row.toPlace,

@@ -65,11 +65,13 @@ class TicketSection extends StatelessWidget {
 /// One ticket SMS (mockup T4): where, when and the seat, with the bin and
 /// Review only, never Looks Good: the SMS has no ticket PDF (owner, 3 Dec
 /// 2026). Orange when the SMS does not say something a ticket needs.
+///
+/// Without [onReview] it is the paste sheet's preview, with no buttons.
 class TicketCard extends ConsumerWidget {
-  const TicketCard({required this.ticket, required this.onReview, this.clock = DateTime.now, super.key});
+  const TicketCard({required this.ticket, this.onReview, this.clock = DateTime.now, super.key});
 
   final TicketDraft ticket;
-  final OpenTicketReview onReview;
+  final OpenTicketReview? onReview;
   final DateTime Function() clock;
 
   static const deleteKey = ValueKey('ticket-delete');
@@ -86,9 +88,10 @@ class TicketCard extends ConsumerWidget {
       _ => null,
     };
     final received = shortTripDay(ticket.receivedAt, now);
+    final pasted = ticket.senderCode == null;
     final label = train
-        ? '${['Train', ?ticket.number].join(' ')} · railway SMS · $received'
-        : '${['Bus · ${ticket.operator ?? 'SMS'}', ?ticket.number].join(' ')} · SMS · $received';
+        ? '${['Train', ?ticket.number].join(' ')} · ${pasted ? 'pasted' : 'railway SMS'} · $received'
+        : '${['Bus · ${ticket.operator ?? 'SMS'}', ?ticket.number].join(' ')} · ${pasted ? 'pasted' : 'SMS'} · $received';
     final when = switch ((ticket.date, ticket.departMinute)) {
       (final day?, final minute?) => '${tripDay(day, now)} · ${departText(minute)}',
       (final day?, null) => '${tripDay(day, now)} · time?',
@@ -186,30 +189,32 @@ class TicketCard extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                LoopdRoundButton(
-                  key: deleteKey,
-                  icon: Icons.delete_outline_rounded,
-                  label: 'Delete from the inbox',
-                  background: c.dangerTint,
-                  foreground: c.danger,
-                  size: 48,
-                  iconSize: 20,
-                  onTap: () => _delete(context, ref),
-                ),
-                const SizedBox(width: LoopdSpace.sm),
-                Expanded(
-                  child: LoopdButton(
-                    key: reviewKey,
-                    label: 'Review',
-                    accent: ask ? c.review : c.travel,
-                    onTap: () => onReview(context, ticket),
+            if (onReview case final onReview?) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  LoopdRoundButton(
+                    key: deleteKey,
+                    icon: Icons.delete_outline_rounded,
+                    label: 'Delete from the inbox',
+                    background: c.dangerTint,
+                    foreground: c.danger,
+                    size: 48,
+                    iconSize: 20,
+                    onTap: () => _delete(context, ref),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: LoopdSpace.sm),
+                  Expanded(
+                    child: LoopdButton(
+                      key: reviewKey,
+                      label: 'Review',
+                      accent: ask ? c.review : c.travel,
+                      onTap: () => onReview(context, ticket),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -228,7 +233,8 @@ class TicketCard extends ConsumerWidget {
       TicketDraft(kind: TripKind.train, seatStatus: final status?) => ('Status', withClass(status)),
       TicketDraft(kind: TripKind.train) => ('Class', ticket.travelClass ?? '—'),
       TicketDraft(extras: TicketExtras(vehicle: final vehicle?)) => ('Bus number', vehicle),
-      _ => ('Ticket', ticket.reference),
+      TicketDraft(berth: final seat?) => ('Seat', seat),
+      _ => ('PNR', ticket.reference),
     };
   }
 

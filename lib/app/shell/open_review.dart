@@ -77,6 +77,8 @@ Future<void> openPasteSheet(BuildContext context, {String text = ''}) async {
       showLoopdToast(context, 'You already added this payment');
     case PasteResult.addExpense:
       await showExpenseSheet(context, onAddAccount: addAccountFromReview);
+    case PasteResult.ticketUpdated:
+      showLoopdToast(context, 'Added the conductor’s phone and bus number to your ticket');
   }
 }
 

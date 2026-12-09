@@ -43,4 +43,24 @@ final ticketFixtures = <Fixture>[
         'Route No:700A,Platform No:4.',
     nov,
   ),
+  // The bus operator's booking message (9 Dec 2026), on one line. Its
+  // sender is not known yet: the owner pasted it.
+  Fixture(
+    'tnstc_booking',
+    'VM-SETCTN-S',
+    'TNSTC Corporation:SETC, PNR NO.:T00000009, Passenger Name: Asha K From:CHENNAI KILAMBAKKAM KCBT '
+        'To TRICHY, Trip Code:2245KCBTRILB, Journey Date:24/12/2026, Time:22:45, Seat No.:5LB '
+        '.Class:NON AC LOWER BERTH SEATER, Boarding at:CHENNAI KALAIGNAR CBT. Please carry your photo ID '
+        'during journey. T&C apply.',
+    nov,
+  ),
+  // The same message as it came when pasted, broken over lines.
+  Fixture(
+    'tnstc_booking_lines',
+    'VM-SETCTN-S',
+    'TNSTC Corporation:SETC, PNR\nNO.:T00000010, Passenger Name: Asha K From:CHENNAI\nKILAMBAKKAM KCBT To '
+        'MADURAI, Trip Code:2130KCBMDULB,\nJourney Date:02/01/2027, Time:21:30, Seat No.:12UB\n.Class:AC '
+        'SLEEPER, Boarding at:CHENNAI KALAIGNAR CBT.',
+    nov,
+  ),
 ];

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/capture_inbox/ticket_inbox.dart';
+import 'package:loopd/core/capture_inbox/ticket_types.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
@@ -36,6 +37,13 @@ void main() {
     '* TNSTC * PNR:T00000005, DOJ:21/11/2026, Conductor Mobile No: 9000000015, Vehicle No:TN00AA0005, '
         'Route No:700A,Platform No:3.',
   );
+
+  // The bus operator's booking message (9 Dec 2026), for the same PNR.
+  const bookingText =
+      'TNSTC Corporation:SETC, PNR NO.:T00000005, Passenger Name: Asha K From:TRICHY To CHENNAI, '
+      'Trip Code:2100TRICHLB, Journey Date:21/11/2026, Time:21:00, Seat No.:5LB .Class:NON AC LOWER BERTH SEATER, '
+      'Boarding at:TRICHY CBS. Please carry your photo ID during journey.';
+  final booking = sms('VM-SETCTN-S', bookingText);
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -259,5 +267,104 @@ void main() {
     final seen = expectLater(views, emitsThrough(1));
     await tickets.ingest([train]);
     await seen;
+  });
+
+  group('the bus booking message (owner, 9 Dec 2026)', () {
+    test('waits in the inbox with its places, day, time and seat', () async {
+      expect(await tickets.ingest([booking]), 1);
+      final draft = (await inbox.view()).tickets.single;
+      expect((draft.kind, draft.operator, draft.reference), (TripKind.bus, 'TNSTC', 'T00000005'));
+      expect((draft.from, draft.to), ('TRICHY', 'CHENNAI'));
+      expect(draft.departsAt, DateTime(2026, 11, 21, 21));
+      expect(draft.berth, '5LB');
+      expect(draft.isMissing, isFalse);
+      expect(draft.extras.conductorPhone, isNull);
+    });
+
+    test('the journey-day SMS joins the booking still waiting, instead of a second card', () async {
+      await tickets.ingest([booking]);
+      expect(await tickets.ingest([bus]), 0);
+      final draft = (await inbox.view()).tickets.single;
+      expect(draft.extras.conductorPhone, '9000000015');
+      expect(draft.extras.vehicle, 'TN00AA0005');
+      expect(draft.extras.platform, '3');
+      expect(draft.number, '700A');
+      expect(draft.berth, '5LB', reason: 'what the booking said stays');
+      // Saved, the ticket has the conductor.
+      final id = await tickets.save(
+        draft.id,
+        TripInput(
+          kind: TripKind.bus,
+          planned: false,
+          from: 'Trichy',
+          to: 'Chennai',
+          date: DateTime(2026, 11, 21),
+          departMinute: 21 * 60,
+          operator: 'TNSTC',
+          seat: '5LB',
+          reference: 'T00000005',
+        ),
+      );
+      final saved = (await travel.trip(id))!;
+      expect(saved.extras.conductorPhone, '9000000015');
+      expect(saved.number, '700A');
+      // Read again, it changes nothing.
+      expect(await tickets.ingest([bus]), 0);
+      expect((await inbox.view()).tickets, isEmpty);
+    });
+  });
+
+  group('a pasted ticket (owner, 9 Dec 2026)', () {
+    test('is read without saving, then added to the inbox once', () async {
+      final read = (await tickets.readPasted(bookingText))!;
+      expect(read.status, PastedTicketStatus.found);
+      expect((read.draft.from, read.draft.berth, read.draft.senderCode), ('TRICHY', '5LB', null));
+      expect(read.joins, isNull);
+      expect((await inbox.view()).tickets, isEmpty, reason: 'reading saves nothing');
+
+      expect(await tickets.addPasted(bookingText), TicketPasteOutcome.waiting);
+      final draft = (await inbox.view()).tickets.single;
+      expect(draft.senderCode, isNull);
+      expect(draft.reference, 'T00000005');
+
+      expect((await tickets.readPasted(bookingText))!.status, PastedTicketStatus.already);
+      expect(await tickets.addPasted(bookingText), TicketPasteOutcome.none);
+      expect((await inbox.view()).tickets, hasLength(1));
+    });
+
+    test('a message that came by SMS is already in Loopd', () async {
+      await tickets.ingest([booking]);
+      expect((await tickets.readPasted(bookingText))!.status, PastedTicketStatus.already);
+    });
+
+    test('a pasted journey-day message adds the conductor to the saved ticket', () async {
+      final id = await travel.add(
+        TripInput(
+          kind: TripKind.bus,
+          planned: false,
+          from: 'Trichy',
+          to: 'Chennai',
+          date: DateTime(2026, 11, 21),
+          departMinute: 21 * 60,
+          reference: 'T00000005',
+        ),
+      );
+      final read = (await tickets.readPasted(bus.body))!;
+      expect(read.status, PastedTicketStatus.found);
+      expect(read.joins?.id, id);
+      expect(await tickets.addPasted(bus.body), TicketPasteOutcome.added);
+      expect((await travel.trip(id))!.extras.conductorPhone, '9000000015');
+      expect((await inbox.view()).tickets, isEmpty);
+    });
+
+    test('a journey already over is not added, and other text is not a ticket', () async {
+      const over =
+          'TNSTC Corporation:SETC, PNR NO.:T00000006, From:TRICHY To CHENNAI, Journey Date:10/11/2026, '
+          'Time:21:00, Seat No.:5LB';
+      expect((await tickets.readPasted(over))!.status, PastedTicketStatus.over);
+      expect(await tickets.addPasted(over), TicketPasteOutcome.none);
+      expect(await tickets.readPasted('Your OTP is 4821'), isNull);
+      expect(await tickets.readPasted('  '), isNull);
+    });
   });
 }

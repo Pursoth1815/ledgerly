@@ -8,15 +8,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/ticket_inbox.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
 
 import '../../support/golden_fonts.dart';
 
-/// Visual tests for the paste sheet's five modes, in both themes (Mac only).
+/// Visual tests for the paste sheet's six modes, in both themes (Mac only).
 /// The messages are the mockup's made-up ones.
 void main() {
   setUpAll(loadGoldenFonts);
@@ -29,6 +31,11 @@ void main() {
     'unclear': 'Rs 899.00 paid to LAKE BOOKS on 12-11-26. Ref 112233445566',
     'already': already,
     'none': '482913 is your OTP for a payment of Rs 499.00. Do not share it with anyone.',
+    // A bus booking (owner, 9 Dec 2026).
+    'ticket':
+        'TNSTC Corporation:SETC, PNR NO.:T00000009, Passenger Name: Asha K From:CHENNAI KILAMBAKKAM KCBT To '
+        'TRICHY, Trip Code:2245KCBTRILB, Journey Date:24/11/2026, Time:22:45, Seat No.:5LB .Class:NON AC LOWER '
+        'BERTH SEATER, Boarding at:CHENNAI KALAIGNAR CBT.',
   };
 
   for (final brightness in Brightness.values) {
@@ -56,6 +63,9 @@ void main() {
               appDatabaseProvider.overrideWithValue(database),
               ledgerEngineProvider.overrideWithValue(ledger),
               captureInboxEngineProvider.overrideWithValue(inbox),
+              ticketInboxProvider.overrideWithValue(
+                TicketInbox(database, TravelEngine(database, clock: () => now), clock: () => now),
+              ),
             ],
             child: MaterialApp(
               debugShowCheckedModeBanner: false,

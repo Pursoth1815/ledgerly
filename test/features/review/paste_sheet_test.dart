@@ -8,9 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
+import 'package:loopd/core/capture_inbox/ticket_inbox.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/travel/travel_engine.dart';
+import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
 
@@ -35,8 +38,17 @@ void main() {
   const spend =
       'INR 175.00 spent on YES BANK Card X4417 @UPI_CHAI KINGS 14-11-2026 10:39:21 am. Avl Lmt INR 1,23,456.00';
 
+  const booking =
+      'TNSTC Corporation:SETC, PNR\nNO.:T00000021, Passenger Name: Asha K From:CHENNAI KILAMBAKKAM KCBT To '
+      'TRICHY, Trip Code:2245KCBTRILB, Journey Date:24/11/2026, Time:22:45, Seat No.:5LB .Class:NON AC LOWER '
+      'BERTH SEATER, Boarding at:CHENNAI KALAIGNAR CBT.';
+  const journeyDay =
+      '* TNSTC * PNR:T00000021, DOJ:24/11/2026, Conductor Mobile No: 9000000021, Vehicle No:TN00AA0021, '
+      'Route No:300UD,Platform No:.';
+
   late AppDatabase database;
   late SlowInbox inbox;
+  late TravelEngine travel;
   late int clipboardReads;
   PasteResult? result;
 
@@ -53,6 +65,7 @@ void main() {
       last4: '4417',
     );
     inbox = SlowInbox(database, ledger, clock: () => now);
+    travel = TravelEngine(database, clock: () => now);
     clipboardReads = 0;
     result = null;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -67,6 +80,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(database),
           ledgerEngineProvider.overrideWithValue(ledger),
           captureInboxEngineProvider.overrideWithValue(inbox),
+          ticketInboxProvider.overrideWithValue(TicketInbox(database, travel, clock: () => now)),
         ],
         child: MaterialApp(
           theme: loopdTheme(Brightness.dark),
@@ -187,5 +201,52 @@ void main() {
       tester.view.resetViewInsets();
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  testWidgets('a bus booking pasted is a ticket, added to the Review Inbox (owner, 9 Dec 2026)', (tester) async {
+    await pump(tester, text: booking);
+    expect(find.text('CHENNAI KILAMBAKKAM KCBT → TRICHY'), findsOneWidget);
+    expect(find.textContaining('Bus · TNSTC · pasted'), findsOneWidget);
+    expect(find.text('5LB'), findsOneWidget);
+    expect(find.text('No payment found'), findsNothing);
+    expect(find.text('Review'), findsNothing, reason: 'a preview has no buttons');
+    expect(await tester.runAsync(() => database.select(database.ticketDrafts).get()), isEmpty);
+
+    await tester.tap(find.text('Add to Review Inbox'));
+    await tester.pumpAndSettle();
+    expect(result, PasteResult.added);
+    final row = (await tester.runAsync(() => database.select(database.ticketDrafts).get()))!.single;
+    expect((row.source, row.reference, row.berth), ('paste', 'T00000021', '5LB'));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), booking);
+    await tester.pumpAndSettle();
+    expect(find.text('Already in Loopd'), findsOneWidget);
+  });
+
+  testWidgets('a pasted journey-day message adds the conductor to the saved ticket', (tester) async {
+    await pump(tester);
+    final id = (await tester.runAsync(
+      () => travel.add(
+        TripInput(
+          kind: TripKind.bus,
+          planned: false,
+          from: 'Chennai',
+          to: 'Trichy',
+          date: DateTime(2026, 11, 24),
+          departMinute: 23 * 60,
+          reference: 'T00000021',
+        ),
+      ),
+    ))!;
+    await tester.enterText(find.byType(TextField), journeyDay);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('to your ticket Chennai → Trichy'), findsOneWidget);
+    await tester.tap(find.text('Add to my ticket'));
+    await tester.pumpAndSettle();
+    expect(result, PasteResult.ticketUpdated);
+    final trip = (await tester.runAsync(() => travel.trip(id)))!;
+    expect(trip.extras.conductorPhone, '9000000021');
   });
 }

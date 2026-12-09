@@ -403,7 +403,7 @@ No paid booking API is used and no PNR status is scraped. A waitlist or RAC chan
 | --- | --- |
 | Journey | Bus, train, flight or other; boarding point; destination; departure date and time; arrival time (optional, as the railway SMS does not carry it) |
 | Train | Train number and name, station codes and names, coach, seat or berth, class, PNR, chart and booking status, and the boarding note. The railway SMS carries PNR, train, date, departure time, station codes, class, "P1-S7,80" coach and berth, and chart status |
-| Bus | Operator, route, seat, boarding time, and on the travel day the bus number, platform and conductor's phone, which TNSTC sends in a later SMS matched by PNR. A call-conductor button uses that number |
+| Bus | Seat, PNR and boarding time, read from TNSTC's booking SMS or typed in. On the travel day TNSTC sends the route, bus number, platform and conductor's phone in a later SMS matched by PNR, so the form does not ask for the operator or route (owner, 9 Dec 2026). A call-conductor button uses that number |
 | Booking | Ticket reference, passengers, fare, where it was booked |
 | Document | The ticket PDF or image, encrypted on the phone and readable offline |
 

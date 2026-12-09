@@ -125,12 +125,14 @@ class Component extends DCLogic {
     const remindText = bus ? '10:00 am' : !tatkal ? '8:00 am' : s.cls === 'ac' ? '10:00 am' : '11:00 am';
     const opensText = bus ? 'When bus booking opens' : !tatkal ? 'When train booking opens' : s.cls === 'ac' ? 'When Tatkal AC booking opens' : 'When Tatkal non-AC booking opens';
     // Made up. Only from, to, date and time are needed; the rest is optional.
+    // A bus asks only for the seat and PNR: the route, bus and conductor come
+    // in the journey-day SMS, joined by the PNR (owner, 9 Dec 2026).
     const mono = "'JetBrains Mono', monospace";
     const sans = 'inherit';
     const fields = review
-      ? [{ k: 'Operator', v: 'TNSTC' }, { k: 'Route', v: '700A' }, { k: 'Seat', v: '14' }, { k: 'Ticket ref', v: 'T00000000', span: 'span 3', font: mono }]
+      ? [{ k: 'Seat', v: '5LB' }, { k: 'PNR', v: 'T00000000', span: 'span 2', font: mono }]
       : bus
-      ? [{ k: 'Operator', v: '' }, { k: 'Route', v: '' }, { k: 'Seat', v: '' }, { k: 'Ticket ref', v: '', span: 'span 3', font: mono }]
+      ? [{ k: 'Seat', v: '' }, { k: 'PNR', v: '', span: 'span 2', font: mono }]
       : [{ k: 'Train no.', v: '12653' }, { k: 'Class', v: 'SL' }, { k: 'Coach', v: 'S7' }, { k: 'Berth', v: '80' }, { k: 'PNR', v: '4100000001', span: 'span 2', font: mono }];
     const timeMissing = review;
     const title = review ? 'Check this ticket' : planned ? 'Plan a trip' : 'Add trip';

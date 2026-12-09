@@ -202,6 +202,24 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
             ..orderBy([(row) => OrderingTerm.desc(row.receivedAt), (row) => OrderingTerm.desc(row.id)]))
           .get();
 
+  /// The waiting [kind] ticket with PNR [reference], newest first; null
+  /// when there is none.
+  Future<TicketDraftRow?> pendingTicketWithReference(String kind, String reference) =>
+      (select(ticketDrafts)
+            ..where((row) => row.status.equals('pending') & row.kind.equals(kind) & row.reference.equals(reference))
+            ..orderBy([(row) => OrderingTerm.desc(row.receivedAt)])
+            ..limit(1))
+          .getSingleOrNull();
+
+  /// The sender codes of every ticket SMS kept, so a pasted copy of one is
+  /// known.
+  Future<Set<String>> ticketSenderCodes() async {
+    final query = selectOnly(ticketDrafts, distinct: true)
+      ..addColumns([ticketDrafts.senderCode])
+      ..where(ticketDrafts.senderCode.isNotNull());
+    return {for (final row in await query.get()) row.read(ticketDrafts.senderCode)!};
+  }
+
   Future<int> updateTicket(String id, TicketDraftsCompanion change) =>
       (update(ticketDrafts)..where((row) => row.id.equals(id))).write(change);
 

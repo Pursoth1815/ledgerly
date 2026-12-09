@@ -213,12 +213,14 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 **On hold or later**
 
 - **The card bill reminder** (9:00 am on each card's due day) was on hold, and is now Phase 6, part 5 (owner, 8 Dec 2026). The owner approved its screens on 8 Dec 2026 (round 29 in `docs/mockups/README.md`): a Due badge on each card in the wallet (A1), the 9:00 am notification on the due day (A8), and the bill on Today from 1 day before the due date until it is paid (B1 to B6). The bill is that card's expenses from the last due date to the day before this one, worked out for Today only. A card-side payment SMS or email marks it paid; paying more becomes a card bill adjustment spend under Bills, only after the owner confirms it. Not built yet.
-- Pasted ticket SMS, and notifications for ticket SMS, come later (`docs/mockups/README.md`, Travel part 4b).
+- Pasted ticket SMS came on 9 Dec 2026 (`fix/bus-ticket-sms`, below). Notifications for ticket SMS come later (`docs/mockups/README.md`, Travel part 4b).
+
+**Fix after Phase 5 (9 Dec 2026, `fix/bus-ticket-sms`, approved by the owner on 9 Dec 2026):** a pasted TNSTC booking SMS was not read as a bus ticket. Now TNSTC's booking SMS ("PNR NO.", places, Journey Date, Time, Seat No., Class) is read, by SMS or pasted in the paste sheet, and waits in the Review Inbox as a bus ticket. The bus form asks only for the seat and the **PNR** (was "Ticket ref"); Operator and Route are gone, because the journey-day SMS brings the route, bus number and conductor's phone, joined by the PNR to the saved ticket, or to the booking still waiting in the Review Inbox. See "Changed 9 Dec 2026" in `docs/mockups/README.md`. **Tested by the owner on their phone:** pasting the booking SMS and checking it in Review work. **Results to come:** the journey-day SMS adding the conductor's phone and bus number to the ticket.
 
 **Not Yet Verified**
 
 - The journey notifications on one other phone brand (proposal Phase 5 test plan).
-- Ticket SMS from other wording: only two real ticket SMS were seen (one IRCTC, one TNSTC), and no TNSTC booking SMS, so a bus ticket from SMS has its from, to and time to fill in.
+- Ticket SMS from other wording: only three real ticket SMS were seen (one IRCTC, a TNSTC journey-day SMS and a pasted TNSTC booking, 9 Dec 2026). The booking SMS's sender code is not known, so a booking that comes by SMS rather than pasted is Not Yet Verified.
 - A backup made before 8 Dec 2026 has no ticket files: after restoring it, a ticket says its file is not on this phone.
 - Everything on iOS. Reminders are Not Yet Verified there, and sharing into Loopd is Coming Soon.
 

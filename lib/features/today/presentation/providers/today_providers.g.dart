@@ -158,3 +158,81 @@ final class TodayBackupStatusProvider
 }
 
 String _$todayBackupStatusHash() => r'8df3c5cdcb58e8edf040c82810ec35d4a17bf4cc';
+
+/// The card bills to show on [day] (B1 to B4), as payments and expenses
+/// change. A new day reads them again.
+
+@ProviderFor(todayBills)
+final todayBillsProvider = TodayBillsFamily._();
+
+/// The card bills to show on [day] (B1 to B4), as payments and expenses
+/// change. A new day reads them again.
+
+final class TodayBillsProvider
+    extends $FunctionalProvider<AsyncValue<List<TodayBill>>, List<TodayBill>, Stream<List<TodayBill>>>
+    with $FutureModifier<List<TodayBill>>, $StreamProvider<List<TodayBill>> {
+  /// The card bills to show on [day] (B1 to B4), as payments and expenses
+  /// change. A new day reads them again.
+  TodayBillsProvider._({required TodayBillsFamily super.from, required DateTime super.argument})
+    : super(
+        retry: null,
+        name: r'todayBillsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$todayBillsHash();
+
+  @override
+  String toString() {
+    return r'todayBillsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<TodayBill>> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<TodayBill>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return todayBills(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TodayBillsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$todayBillsHash() => r'80666d0b50e6fef7c93e7eb2c3ac260d7a1a6e05';
+
+/// The card bills to show on [day] (B1 to B4), as payments and expenses
+/// change. A new day reads them again.
+
+final class TodayBillsFamily extends $Family with $FunctionalFamilyOverride<Stream<List<TodayBill>>, DateTime> {
+  TodayBillsFamily._()
+    : super(
+        retry: null,
+        name: r'todayBillsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The card bills to show on [day] (B1 to B4), as payments and expenses
+  /// change. A new day reads them again.
+
+  TodayBillsProvider call(DateTime day) => TodayBillsProvider._(argument: day, from: this);
+
+  @override
+  String toString() => r'todayBillsProvider';
+}

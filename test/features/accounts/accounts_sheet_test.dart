@@ -297,7 +297,7 @@ void main() {
   testWidgets('the wallet shows the month, and what each card, account and Cash spent', (tester) async {
     await pumpAccounts(tester, seed: seedWallet);
     expect(find.bySemanticsLabel('Accounts and cards, ₹10,000 spent in November'), findsOneWidget);
-    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent this month, bill due 5 Dec'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent this month, due 5 Dec'), findsOneWidget);
     expect(find.bySemanticsLabel('Primary, ₹1,500 spent this month'), findsOneWidget);
     expect(find.bySemanticsLabel('Cash, ₹500 spent this month'), findsOneWidget);
     expect(find.textContaining('balance'), findsNothing);
@@ -410,7 +410,7 @@ void main() {
     await pumpAccounts(tester, seed: seedWallet);
     await openCard(tester, 'Kiwi');
     expect(find.bySemanticsLabel('Spent in November, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bill due 5 Dec, 18 days left'), findsOneWidget);
+    expect(find.bySemanticsLabel('Billing date 5 Dec, 18 days left'), findsOneWidget);
     expect(find.text('View expenses'), findsOneWidget);
     expect(find.text('Card details'), findsOneWidget);
     expect(card('Primary'), findsNothing, reason: 'the others have gone');
@@ -487,7 +487,7 @@ void main() {
     await tapText(tester, '5th of every month ›');
     await tester.tap(find.bySemanticsLabel('Day 20'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Next bill due 20 Nov'), findsOneWidget);
+    expect(find.bySemanticsLabel('Next billing date 20 Nov'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('20th of every month ›'), findsOneWidget);
@@ -498,7 +498,7 @@ void main() {
 
     final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
     expect((saved.nickname, saved.billDueDay, saved.isDefault, saved.last4), ('My Kiwi', 20, false, '4417'));
-    expect(find.bySemanticsLabel('Bill due 20 Nov, 3 days left'), findsOneWidget, reason: 'the open card follows');
+    expect(find.bySemanticsLabel('Billing date 20 Nov, 3 days left'), findsOneWidget, reason: 'the open card follows');
   });
 
   testWidgets('Details change the bank and digits; the same account keeps its expenses', (tester) async {
@@ -614,7 +614,7 @@ void main() {
   testWidgets('a new credit card can have a due date; a bank account does not offer one', (tester) async {
     final ledger = await pumpAccounts(tester);
     await tapAdd(tester);
-    expect(find.text('Bill due date'), findsNothing);
+    expect(find.text('Billing date'), findsNothing);
     await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(AddAccountSheet.bankFieldKey), 'YES');

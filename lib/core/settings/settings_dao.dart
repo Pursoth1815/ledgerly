@@ -21,6 +21,9 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
 
   Future<void> remove(String key) => (delete(appSettings)..where((row) => row.key.equals(key))).go();
 
+  /// An event after every change to any setting.
+  Stream<void> watchChanges() => tableUpdates(TableUpdateQuery.onTable(appSettings)).map((_) {});
+
   /// Every setting whose key starts with [prefix], by key. There are only a
   /// few settings, so they are filtered here.
   Future<Map<String, String>> readAll(String prefix) async {

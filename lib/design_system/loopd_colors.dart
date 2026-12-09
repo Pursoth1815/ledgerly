@@ -52,6 +52,11 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     required this.reviewTint,
     required this.warning,
     required this.warningTint,
+    required this.overdueTop,
+    required this.overdueBottom,
+    required this.overdueLine,
+    required this.overdueText,
+    required this.overdueSub,
   });
 
   // Neutrals (mockup tokens bg, s1, s2, line, t1, t2, t3).
@@ -120,6 +125,16 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
   final Color warning;
   final Color warningTint;
 
+  /// An overdue card bill's sleeve on Today (B3): a deep wine panel, light
+  /// pink in the light theme (owner asked for a colour other than plain
+  /// red, 8 Dec 2026). Top and bottom of its gradient, its edge, its title
+  /// and its text.
+  final Color overdueTop;
+  final Color overdueBottom;
+  final Color overdueLine;
+  final Color overdueText;
+  final Color overdueSub;
+
   static const dark = LoopdColors(
     background: Color(0xFF0D0F14),
     surface: Color(0xFF161922),
@@ -159,6 +174,11 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     wellbeingSoft: Color(0xFF1F6B63),
     danger: Color(0xFFFF7B7B),
     dangerTint: Color(0x29FF7B7B),
+    overdueTop: Color(0xFF4A1420),
+    overdueBottom: Color(0xFF290C12),
+    overdueLine: Color(0x73FF7B7B),
+    overdueText: Color(0xFFFFB3BC),
+    overdueSub: Color(0xFFE8A5AE),
     review: Color(0xFFFF9F5A),
     reviewTint: Color(0x26FF9F5A),
     warning: Color(0xFFFBBF24),
@@ -204,6 +224,11 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     wellbeingSoft: Color(0xFF9ED9D0),
     danger: Color(0xFFB91C1C),
     dangerTint: Color(0xFFFBE3E3),
+    overdueTop: Color(0xFFFFF1F2),
+    overdueBottom: Color(0xFFFFE1E4),
+    overdueLine: Color(0xFFF9A8B4),
+    overdueText: Color(0xFF9F1239),
+    overdueSub: Color(0xFF7F1D1D),
     review: Color(0xFFB03A0A),
     reviewTint: Color(0xFFFDEADB),
     warning: Color(0xFFA14A06),

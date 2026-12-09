@@ -629,15 +629,26 @@ class CaptureInboxEngine {
   /// (end excluded), from its "payment received" messages (Phase 6, part 5).
   /// A message that is another's copy, as the Review Inbox shows them, is
   /// counted once.
-  Future<int> cardBillPaid(String accountId, DateTime from, DateTime to) async {
+  Future<int> cardBillPaid(String accountId, DateTime from, DateTime to) async =>
+      (await cardBillPayments(accountId, from, to)).paise;
+
+  /// The same, with when the last of them came; null when none did.
+  Future<({int paise, DateTime? last})> cardBillPayments(String accountId, DateTime from, DateTime to) async {
     final payments = await _dao.cardBillPayments(
       accountId,
       from: from.toUtc().millisecondsSinceEpoch,
       to: to.toUtc().millisecondsSinceEpoch,
     );
-    if (payments.isEmpty) return 0;
+    if (payments.isEmpty) return (paise: 0, last: null);
     final copies = await _billCopies();
-    return payments.fold<int>(0, (sum, payment) => copies.containsKey(payment.$1) ? sum : sum + payment.$2);
+    var paise = 0;
+    int? last;
+    for (final payment in payments) {
+      if (copies.containsKey(payment.id)) continue;
+      paise += payment.paise;
+      if (last == null || payment.at > last) last = payment.at;
+    }
+    return (paise: paise, last: last == null ? null : DateTime.fromMillisecondsSinceEpoch(last));
   }
 
   /// What waits for the owner, as it changes: single items, the pairs

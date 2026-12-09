@@ -8,6 +8,7 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_defaults.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/card_bill_setting.dart';
 
 import '../../support/fake_journey_platform.dart';
 
@@ -69,7 +70,7 @@ void main() {
     );
     primary = await ledger.addAccount(kind: AccountKind.bank, name: 'Primary', bankCode: 'FEDBNK', last4: '2210');
     inbox = CaptureInboxEngine(db, ledger, clock: () => now);
-    bills = CardBills(ledger, inbox, clock: () => now);
+    bills = CardBills(ledger, inbox, clock: () => now, paid: CardBillsPaidStore(db));
   });
 
   tearDown(() => db.close());
@@ -84,9 +85,10 @@ void main() {
   });
 
   group('the bill', () {
-    test('is the card\'s expenses from the last due date to the day before this one, refunds taken off', () async {
+    test('is the card\'s expenses from the day after the last billing date to this one, refunds taken off', () async {
       await spend(999, DateTime(2026, 11, 17, 21)); // the bill before
-      await spend(500, DateTime(2026, 11, 18, 10)); // the first day
+      await spend(777, DateTime(2026, 11, 18, 10)); // the bill before's billing date
+      await spend(500, DateTime(2026, 11, 19, 10)); // the first day
       final returned = await spend(1070, DateTime(2026, 11, 30, 13));
       await ledger.recordRefund(
         originalId: returned,
@@ -95,14 +97,13 @@ void main() {
         destinationAccountId: kiwi,
         occurredAt: DateTime(2026, 12, 2, 11),
       );
-      await spend(260, DateTime(2026, 12, 17, 22)); // the last day
-      await spend(777, DateTime(2026, 12, 18, 7)); // the next bill
+      await spend(260, DateTime(2026, 12, 18, 7)); // the billing date, the last day
       await spend(650, DateTime(2026, 12, 1, 9), on: primary); // another account
 
       final b = await bill();
       expect(b.due, DateTime(2026, 12, 18));
-      expect(b.from, DateTime(2026, 11, 18));
-      expect(b.lastDay, DateTime(2026, 12, 17));
+      expect(b.from, DateTime(2026, 11, 19));
+      expect(b.lastDay, DateTime(2026, 12, 18));
       expect(b.totalPaise, 163000);
       expect(b.paidPaise, 0);
       expect(b.isPaid, isFalse);
@@ -132,6 +133,20 @@ void main() {
       expect((await bill()).paidPaise, 0);
     });
 
+    test("a spend on the billing date is that bill's; the next day's is the next bill's (owner, 9 Dec 2026)", () async {
+      now = DateTime(2026, 12, 19, 8);
+      await spend(1030, DateTime(2026, 12, 18, 21));
+      await spend(400, DateTime(2026, 12, 19, 7));
+      expect((await bill()).totalPaise, 40000, reason: 'the bill of 18 Jan: 19 Dec to 18 Jan');
+      expect(
+        (await bills.billDue(
+          (await ledger.accounts(AccountKind.creditCard)).single,
+          DateTime(2026, 12, 18),
+        ))!.totalPaise,
+        103000,
+      );
+    });
+
     test('a card without a due day has none', () async {
       await ledger.addAccount(kind: AccountKind.creditCard, name: 'Amber', bankCode: 'RBLBNK', last4: '1200');
       expect((await bills.nextBills()).map((b) => b.card.nickname), ['Kiwi']);
@@ -141,7 +156,7 @@ void main() {
       now = DateTime(2026, 12, 19, 8);
       final b = await bill();
       expect(b.due, DateTime(2027, 1, 18));
-      expect(b.from, DateTime(2026, 12, 18));
+      expect(b.from, DateTime(2026, 12, 19));
     });
   });
 
@@ -153,7 +168,7 @@ void main() {
       expect(notice.date, '2026-12-18');
       expect(notice.minute, 9 * 60);
       expect(notice.title, 'Kiwi bill is due today · ₹11,740');
-      expect(notice.text, 'Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app.');
+      expect(notice.text, 'Your expenses on YES BANK ••4417 from 19 Nov to 18 Dec. Pay it in your bank or card app.');
     });
 
     test('says what is left when part is paid', () async {
@@ -161,7 +176,7 @@ void main() {
       await cardSays(1060, DateTime(2026, 12, 10, 19));
       final notice = billNotice(await bill())!;
       expect(notice.title, 'Kiwi bill is due today · ₹480 left');
-      expect(notice.text, 'You paid ₹1,060 of ₹1,540, your expenses on YES BANK ••4417 from 18 Nov to 17 Dec.');
+      expect(notice.text, 'You paid ₹1,060 of ₹1,540, your expenses on YES BANK ••4417 from 19 Nov to 18 Dec.');
     });
 
     test('none when paid, or with nothing to pay', () async {
@@ -189,11 +204,138 @@ void main() {
       expect(platform.billsSynced.last, isEmpty);
     });
 
+    test('takes the notification away when the bill is marked as paid', () async {
+      final platform = FakeJourneyPlatform();
+      final reminders = BillReminders(platform, bills, ledger, inbox)..start();
+      addTearDown(reminders.stop);
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      await reminders.refresh();
+      expect(platform.billsSynced.last, hasLength(1));
+      await bills.markPaid(await bill());
+      await pumpEventQueue();
+      await reminders.refresh();
+      expect(platform.billsSynced.last, isEmpty);
+    });
+
     test('sends nothing where there is no Kotlin', () async {
       final platform = FakeJourneyPlatform()..isAvailable = false;
       await spend(1540, DateTime(2026, 12, 1, 10));
       await BillReminders(platform, bills, ledger, inbox).refresh();
       expect(platform.billsSynced, isEmpty);
+    });
+  });
+
+  group("Today's bills (B1 to B4)", () {
+    Future<List<TodayBill>> shown() => bills.todayBills();
+
+    test('due tomorrow, then due today, with how many expenses; none 2 days before', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      await spend(500, DateTime(2026, 12, 2, 10));
+      now = DateTime(2026, 12, 16, 8);
+      expect(await shown(), isEmpty);
+      now = DateTime(2026, 12, 17, 8);
+      final tomorrow = (await shown()).single;
+      expect((tomorrow.state, tomorrow.daysLeft), (TodayBillState.dueTomorrow, 1));
+      expect((tomorrow.bill.totalPaise, tomorrow.bill.expenses), (204000, 2));
+      now = DateTime(2026, 12, 18, 8);
+      expect((await shown()).single.state, TodayBillState.dueToday);
+    });
+
+    test('part paid shows as soon as a payment comes, with when; paid in full, it goes', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 16, 8);
+      await cardSays(1060, DateTime(2026, 12, 15, 19));
+      final part = (await shown()).single;
+      expect(part.state, TodayBillState.partPaid);
+      expect((part.bill.paidPaise, part.bill.leftPaise), (106000, 48000));
+      expect(part.bill.lastPaidAt?.day, 15);
+      await cardSays(480, DateTime(2026, 12, 16, 7));
+      expect(await shown(), isEmpty);
+    });
+
+    test('a card with nothing to pay shows nothing', () async {
+      now = DateTime(2026, 12, 18, 8);
+      expect(await shown(), isEmpty);
+    });
+
+    test('not paid by its due date, it is overdue until a payment comes', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 20, 8);
+      final late = (await shown()).single;
+      expect((late.state, late.daysLeft), (TodayBillState.overdue, -2));
+      expect((late.bill.due, late.bill.leftPaise), (DateTime(2026, 12, 18), 154000));
+
+      await cardSays(1060, DateTime(2026, 12, 20, 7));
+      expect((await shown()).single.bill.leftPaise, 48000, reason: 'part paid late, still overdue');
+      await cardSays(480, DateTime(2026, 12, 20, 7, 30));
+      expect(await shown(), isEmpty);
+    });
+
+    test('a late payment pays the last bill, not the next one too', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 20, 8);
+      await cardSays(1540, DateTime(2026, 12, 20, 7));
+      await spend(500, DateTime(2027, 1, 5, 10));
+      now = DateTime(2027, 1, 17, 8);
+      final next = (await shown()).single;
+      expect(next.state, TodayBillState.dueTomorrow);
+      expect((next.bill.totalPaise, next.bill.paidPaise), (50000, 0));
+      // The notification says the same.
+      expect(billNotice((await bills.nextBills()).single)!.title, 'Kiwi bill is due today · ₹500');
+    });
+
+    test('the next bill takes the place of one still overdue', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      await spend(500, DateTime(2027, 1, 5, 10));
+      now = DateTime(2027, 1, 10, 8);
+      expect((await shown()).single.state, TodayBillState.overdue);
+      now = DateTime(2027, 1, 17, 8);
+      final next = (await shown()).single;
+      expect((next.state, next.bill.due), (TodayBillState.dueTomorrow, DateTime(2027, 1, 18)));
+    });
+
+    test('marked as paid, an overdue bill goes, and nothing of it carries into the next (owner, 9 Dec 2026)', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 20, 8);
+      final late = (await shown()).single;
+      expect(late.state, TodayBillState.overdue);
+
+      await bills.markPaid(late.bill);
+      expect(await shown(), isEmpty);
+      await bills.unmarkPaid(late.bill);
+      expect((await shown()).single.state, TodayBillState.overdue, reason: 'Undo brings it back');
+      await bills.markPaid(late.bill);
+
+      // The next bill: its payment pays it, not the bill marked as paid.
+      await spend(500, DateTime(2027, 1, 5, 10));
+      await cardSays(500, DateTime(2027, 1, 10, 19));
+      now = DateTime(2027, 1, 17, 8);
+      expect(await shown(), isEmpty);
+      expect((await bill()).isPaid, isTrue);
+    });
+
+    test('marked as paid before its day, a bill is never shown', () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      now = DateTime(2026, 12, 17, 8);
+      await bills.markPaid((await shown()).single.bill);
+      expect(await shown(), isEmpty);
+      now = DateTime(2026, 12, 20, 8);
+      expect(await shown(), isEmpty, reason: 'and never overdue');
+    });
+
+    test('the stream works them out again after a change', () async {
+      now = DateTime(2026, 12, 17, 8);
+      final seen = <List<TodayBill>>[];
+      final watching = bills.watchTodayBills().listen(seen.add);
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+      expect(seen.last, isEmpty);
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      await pumpEventQueue();
+      expect(seen.last.single.state, TodayBillState.dueTomorrow);
+      await bills.markPaid(seen.last.single.bill);
+      await pumpEventQueue();
+      expect(seen.last, isEmpty, reason: 'marked as paid');
     });
   });
 }

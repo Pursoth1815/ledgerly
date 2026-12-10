@@ -10,6 +10,7 @@ import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/notes/notes.dart';
 import '../../features/review/review.dart';
+import '../../features/tasks/tasks.dart';
 import '../../features/today/today.dart';
 import '../../features/travel/travel.dart';
 import '../shell/app_shell.dart';
@@ -61,6 +62,12 @@ GoRouter appRouter(Ref ref) {
                         },
                       ),
                       trips: const TripsWeekCard(),
+                      tasks: TodayTasksCard(
+                        onOpenAll: (context) {
+                          ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
+                          context.go(RoutePaths.planner);
+                        },
+                      ),
                     ),
                     // The Accounts and Add account sheets write, so they
                     // are passed in here (architecture rule 3).
@@ -70,8 +77,7 @@ GoRouter appRouter(Ref ref) {
                       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                     ),
                     AppTab.travel => const TravelScreen(),
-                    // Tasks come in Phase 7, part 2.
-                    AppTab.planner => const PlannerScreen(),
+                    AppTab.planner => PlannerScreen(tasks: const TasksView(), onAddTask: showTaskSheet),
                     AppTab.more => const MorePage(),
                   },
                   routes: [

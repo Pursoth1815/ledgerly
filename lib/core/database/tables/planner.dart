@@ -4,8 +4,8 @@
 
 import 'package:drift/drift.dart';
 
-// Planner (proposal section 8), owned by `core/planner`. Notes first (Phase
-// 7, part 1); tasks join in part 2.
+// Planner (proposal section 8), owned by `core/planner`: notes (Phase 7,
+// part 1) and tasks (part 2).
 
 /// One note: plain text or a checklist, with one of six colours, pinned or
 /// not. Notes have no folders (owner, 15 Nov 2026).
@@ -51,6 +51,52 @@ class NoteItems extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {noteId, position};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// One task (Phase 7, part 2; mockups 9, 9b and 9c). A repeating task is one
+/// row that moves to its next date when ticked; each time it is ticked, a
+/// done copy is kept for Completed, pointing back with [repeatOf].
+@DataClassName('TaskRow')
+class Tasks extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+
+  /// Empty when none were given.
+  TextColumn get details => text()();
+
+  /// The day it is due, yyyy-mm-dd.
+  TextColumn get dueDate => text()();
+
+  /// The time, in minutes after midnight; null for any time that day.
+  IntColumn get dueMinute => integer().nullable().check(dueMinute.isBetweenValues(0, 1439))();
+
+  /// at_time, 10_min or 1_hour before the time; null for no reminder. Only
+  /// a task with a time has one.
+  TextColumn get remind => text().nullable().check(remind.isIn(const ['at_time', '10_min', '1_hour']))();
+
+  /// none, daily, weekly or monthly.
+  TextColumn get repeat => text().check(repeat.isIn(const ['none', 'daily', 'weekly', 'monthly']))();
+
+  /// A monthly task's own day of the month, so the 31st comes back after a
+  /// shorter month; null otherwise.
+  IntColumn get repeatDay => integer().nullable().check(repeatDay.isBetweenValues(1, 31))();
+
+  /// When it was ticked, UTC milliseconds; null while it is open.
+  IntColumn get doneAt => integer().nullable()();
+
+  /// For a done copy of a repeating task, the task it came from. Not a
+  /// foreign key: the copy stays in Completed if that task is deleted.
+  TextColumn get repeatOf => text().nullable()();
+
+  /// UTC milliseconds.
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 
   @override
   bool get isStrict => true;

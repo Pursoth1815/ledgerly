@@ -65,7 +65,7 @@ class StartupFailureApp extends StatelessWidget {
     TravelException() => 'A trip could not be saved.',
     // Ticket files are never opened at start-up; listed so the switch stays complete.
     FileException() => 'A ticket file could not be opened.',
-    // Notes are never saved at start-up; listed so the switch stays complete.
-    PlannerException() => 'A note could not be saved.',
+    // Notes and tasks are never saved at start-up; listed so the switch stays complete.
+    PlannerException() => 'A note or task could not be saved.',
   };
 }

@@ -248,6 +248,22 @@ Built from screens 8 and 8b (`Notes.dc.html`, `AddNote.dc.html`, rounds 3 and 4)
 - **Tasks:** until part 2, the Tasks segment says "Tasks are built next, in Phase 7, part 2." and + Note is hidden there.
 - The capture button on Planner still opens the capture sheet; its Note shortcut comes in part 4.
 
+## Phase 7, part 2: Tasks (10 Dec 2026)
+
+Built from screens 1 (Today's Tasks card), 9, 9b and 9c (`Main.dc.html`, `Tasks.dc.html`, `TasksUpcoming.dc.html`, `AddTask.dc.html`), which the owner kept as they are on 10 Dec 2026. Built differently from the mockups, or not drawn there:
+
+- **Repeats** (owner, 10 Dec 2026): ticking a repeating task moves it to its next date, counted from its due date and always after today, so missed days do not pile up. A monthly task on the 31st falls on the last day of a shorter month and goes back to the 31st after. That time stays in Today, ticked, until the day ends, then sits in Completed. The toast says "Done · next on Wed 16 Dec" with Undo. Unticking it makes the task due on that date again.
+- **Ticking a one-off task** says "Done · <task>" with Undo; it stays in Today, ticked, until the day ends. Unticking needs no toast.
+- **Book by days from Travel** (owner, 10 Dec 2026): a planned trip shows as "Book CBE ticket · Book-by date from Travel" on its Book by day, under Today or Upcoming, from today until it is booked. It has a ticket icon instead of the tick circle, because it is done by booking, and tapping it opens the planned trip. Past Book by days stay in Travel.
+- **Time:** a new task has no time ("Any time ›" in the Time row) until one is picked; a × clears it. The time picker is 24-hour, as in Travel.
+- **Remind me** starts at No reminder. Picking a time turns on At the time, unless a reminder was already chosen. Choosing a reminder with no time opens the time picker first; clearing the time clears the reminder. Reminders are saved now and ring from part 3; until then a task's line says "reminder set".
+- **Pick a date** shows the chosen day on the chip, such as "Fri 20 Nov".
+- **Edit task:** tapping a task's words opens the same sheet as Edit task, with Save task and a red Delete task, which closes it and says "Task deleted" with Undo.
+- **The line under a task:** the parts that apply, joined by " · ": the day if overdue ("Yesterday", "12 Nov"), the time, "reminder set", the repeat. With none of them it says "Any time today". A ticked time of a repeating task still says how it repeats. Completed says "Done yesterday" or "Done 12 Nov" for days before today.
+- **Empty views** use the dashed box: "Nothing due today. Tap + Task to add one.", "Nothing coming up." and Completed's own line.
+- **Today's card** shows only while a task overdue or due today is still open, with the ones ticked today crossed out in place. Once all are ticked it goes, like any card with nothing to say (owner, 10 Dec 2026; the mockup's "Tasks · all done" is not used). All tasks opens the Planner on Tasks. It sits after Spending and before Lent to friends (owner, 11 Dec 2026; the mockup draws it before Spending).
+- **The Notes and Tasks switch** remembers the last one chosen while Loopd is open.
+
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
 | Feedback | Change |

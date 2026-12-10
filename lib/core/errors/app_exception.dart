@@ -192,13 +192,16 @@ final class TravelException extends AppException {
   String get code => 'travel.${failure.code}';
 }
 
-/// Why a note could not be saved (proposal section 8). Nothing is written
+/// Why a note or a task could not be saved (proposal section 8). Nothing is written
 /// when one of these is thrown.
 enum PlannerFailure {
   /// No title, words or checklist rows: nothing to keep.
   emptyNote('empty_note'),
 
-  /// The note was deleted.
+  /// A task with no words.
+  emptyTask('empty_task'),
+
+  /// The note or task was deleted.
   notFound('not_found');
 
   const PlannerFailure(this.code);

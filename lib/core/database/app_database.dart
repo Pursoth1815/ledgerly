@@ -43,13 +43,14 @@ part 'app_database.g.dart';
     TicketDrafts,
     Notes,
     NoteItems,
+    Tasks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -185,6 +186,10 @@ class AppDatabase extends _$AppDatabase {
       from22To23: (migrator, schema) async {
         await migrator.createTable(schema.notes);
         await migrator.createTable(schema.noteItems);
+      },
+      // Phase 7, part 2: tasks (proposal section 8).
+      from23To24: (migrator, schema) async {
+        await migrator.createTable(schema.tasks);
       },
     ),
     beforeOpen: (details) async {

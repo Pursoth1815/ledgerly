@@ -16,27 +16,25 @@ import 'note_card.dart';
 import 'note_sheet.dart';
 import 'providers/notes_providers.dart';
 
-/// The Planner tab (mockup 8): the title with + Note, the Notes and Tasks
-/// switch, and the notes in two columns, pinned first. Tasks belong to
-/// their own feature, so `app/` passes their view in as [tasks]; until
-/// Phase 7, part 2 builds it, the segment says so.
+/// The Planner tab (mockups 8 and 9): the title with + Note or + Task, the
+/// Notes and Tasks switch, and the notes in two columns, pinned first.
+/// Tasks belong to their own feature, so `app/` passes in their view as
+/// [tasks] and the task sheet as [onAddTask].
 class PlannerScreen extends ConsumerStatefulWidget {
-  const PlannerScreen({this.tasks, this.clock = DateTime.now, super.key});
+  const PlannerScreen({this.tasks, this.onAddTask, this.clock = DateTime.now, super.key});
 
   final Widget? tasks;
+  final void Function(BuildContext context)? onAddTask;
   final DateTime Function() clock;
 
   static const newNoteKey = ValueKey('planner-new-note');
+  static const newTaskKey = ValueKey('planner-new-task');
 
   @override
   ConsumerState<PlannerScreen> createState() => _PlannerScreenState();
 }
 
-enum _Segment { notes, tasks }
-
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
-  _Segment _segment = _Segment.notes;
-
   /// The note showing Pin, Edit and Delete; one at a time.
   String? _selected;
 
@@ -60,7 +58,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final notes = _segment == _Segment.notes;
+    final notes = !ref.watch(plannerShowsTasksProvider) || widget.tasks == null;
+    final onAddTask = widget.onAddTask;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -78,40 +77,25 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   ),
                 ),
                 if (notes)
-                  Semantics(
-                    container: true,
-                    child: LoopdPressable(
-                      key: PlannerScreen.newNoteKey,
-                      onTap: () => _edit(null),
-                      label: 'New note',
-                      child: Container(
-                        height: LoopdSize.minTouch,
-                        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: c.notes, borderRadius: BorderRadius.circular(22)),
-                        child: Text(
-                          '+ Note',
-                          style: LoopdType.label.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _AddButton(key: PlannerScreen.newNoteKey, label: 'Note', onTap: () => _edit(null))
+                else if (onAddTask != null)
+                  _AddButton(key: PlannerScreen.newTaskKey, label: 'Task', onTap: () => onAddTask(context)),
               ],
             ),
             const SizedBox(height: 14),
-            LoopdSegmented<_Segment>(
+            LoopdSegmented<bool>(
               segments: [
-                LoopdSegment(value: _Segment.notes, label: 'Notes', color: c.notes),
-                LoopdSegment(value: _Segment.tasks, label: 'Tasks', color: c.notes),
+                LoopdSegment(value: false, label: 'Notes', color: c.notes),
+                LoopdSegment(value: true, label: 'Tasks', color: c.notes),
               ],
-              selected: _segment,
-              onChanged: (segment) => setState(() {
-                _segment = segment;
-                _selected = null;
-              }),
+              selected: !notes,
+              onChanged: (tasks) {
+                setState(() => _selected = null);
+                ref.read(plannerShowsTasksProvider.notifier).set(tasks: tasks);
+              },
             ),
             const SizedBox(height: LoopdSpace.lg),
-            if (notes) _notes(c) else widget.tasks ?? const _Soon(),
+            if (notes) _notes(c) else widget.tasks!,
           ],
         ),
       ),
@@ -193,13 +177,32 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// The Tasks segment until Phase 7, part 2 builds it.
-class _Soon extends StatelessWidget {
-  const _Soon();
+/// + Note or + Task, in the notes colour (mockups 8 and 9).
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.label, required this.onTap, super.key});
+
+  final String label;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Text(
-    'Tasks are built next, in Phase 7, part 2.',
-    style: LoopdType.body.copyWith(color: context.colors.textSecondary),
-  );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      container: true,
+      child: LoopdPressable(
+        onTap: onTap,
+        label: 'New ${label.toLowerCase()}',
+        child: Container(
+          height: LoopdSize.minTouch,
+          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.notes, borderRadius: BorderRadius.circular(22)),
+          child: Text(
+            '+ $label',
+            style: LoopdType.label.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    );
+  }
 }

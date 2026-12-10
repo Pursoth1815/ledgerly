@@ -122,6 +122,42 @@ final class TodayTripsProvider extends $FunctionalProvider<AsyncValue<List<Trip>
 
 String _$todayTripsHash() => r'9a8d323dfbb3b0e6f8dc80f06bc463e6b479f3e3';
 
+/// Every task, so Today knows whether the Tasks card has anything to show.
+
+@ProviderFor(todayTasks)
+final todayTasksProvider = TodayTasksProvider._();
+
+/// Every task, so Today knows whether the Tasks card has anything to show.
+
+final class TodayTasksProvider extends $FunctionalProvider<AsyncValue<List<Task>>, List<Task>, Stream<List<Task>>>
+    with $FutureModifier<List<Task>>, $StreamProvider<List<Task>> {
+  /// Every task, so Today knows whether the Tasks card has anything to show.
+  TodayTasksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'todayTasksProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$todayTasksHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Task>> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Task>> create(Ref ref) {
+    return todayTasks(ref);
+  }
+}
+
+String _$todayTasksHash() => r'86ddb867052b16d5f155a2e4e2e4ac16df1897b9';
+
 /// Where backup stands, for the Backup card.
 
 @ProviderFor(todayBackupStatus)

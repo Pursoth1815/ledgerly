@@ -357,9 +357,13 @@ The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 
 
 | Part | What it builds | State |
 | --- | --- | --- |
-| 1 · `feat/planner-notes` | The Planner tab with its Notes and Tasks switch, the notes in two columns (8), tapping a card for Pin, Edit and Delete with Undo, and the note sheet (8b): text or checklist, pin, six colours, saved as you type | Built 10 Dec 2026, waiting for the owner's phone test and approval |
-| 2 · `feat/planner-tasks` | Add task (9c), Today, Upcoming and Completed (9, 9b), ticking, repeats (daily, weekly, monthly, with month ends), tasks on Today | Not started; mockups to be checked first |
+| 1 · `feat/planner-notes` | The Planner tab with its Notes and Tasks switch, the notes in two columns (8), tapping a card for Pin, Edit and Delete with Undo, and the note sheet (8b): text or checklist, pin, six colours, saved as you type | Approved and merged 10 Dec 2026 (#107) |
+| 2 · `feat/planner-tasks` | Add task (9c), Today, Upcoming and Completed (9, 9b), ticking, repeats (daily, weekly, monthly, with month ends), tasks on Today | Built 10 Dec 2026, approved by the owner 11 Dec 2026; pull request open |
 | 3 · `feat/task-reminders` | Reminders with Done and Snooze, the daily summary, quiet hours for tasks only, the Task reminders page (10g) | Not started |
 | 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Not started |
 
-**Part 1, as built:** `core/planner` (`NotesEngine`, the `notes` and `note_items` tables, schema 23) and the `notes` feature. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 1". Not Yet Verified: on the phone. iOS: Not Yet Verified (no platform code).
+**Part 1, as built:** `core/planner` (`NotesEngine`, the `notes` and `note_items` tables, schema 23) and the `notes` feature. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 1". iOS: Not Yet Verified (no platform code).
+
+**Part 2, owner's answers (10 Dec 2026):** the Tasks mockups stay as they are. Planned trips' Book by days show among the tasks, read-only, and open the trip. Reminders are saved now and ring from part 3. Repeats: ticking moves the task to its next date, counted from its due date and always after today; that time goes to Completed (Claude's proposal; the owner can change it at review).
+
+**Part 2, as built:** `TasksEngine` and the `tasks` table (schema 24) in `core/planner`, and the `tasks` feature: the Tasks view, the task sheet and Today's Tasks card, which `app/` passes to the Planner and Today. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 2". Not Yet Verified: on the phone. iOS: Not Yet Verified (no platform code).

@@ -6,6 +6,7 @@ part of 'planner_dao.dart';
 mixin _$PlannerDaoMixin on DatabaseAccessor<AppDatabase> {
   $NotesTable get notes => attachedDatabase.notes;
   $NoteItemsTable get noteItems => attachedDatabase.noteItems;
+  $TasksTable get tasks => attachedDatabase.tasks;
   PlannerDaoManager get managers => PlannerDaoManager(this);
 }
 
@@ -14,4 +15,5 @@ class PlannerDaoManager {
   PlannerDaoManager(this._db);
   $$NotesTableTableManager get notes => $$NotesTableTableManager(_db.attachedDatabase, _db.notes);
   $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db.attachedDatabase, _db.noteItems);
+  $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db.attachedDatabase, _db.tasks);
 }

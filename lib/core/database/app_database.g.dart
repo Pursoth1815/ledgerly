@@ -9612,6 +9612,635 @@ class NoteItemsCompanion extends UpdateCompanion<NoteItemRow> {
   }
 }
 
+class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailsMeta = const VerificationMeta('details');
+  @override
+  late final GeneratedColumn<String> details = GeneratedColumn<String>(
+    'details',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta('dueDate');
+  @override
+  late final GeneratedColumn<String> dueDate = GeneratedColumn<String>(
+    'due_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueMinuteMeta = const VerificationMeta('dueMinute');
+  @override
+  late final GeneratedColumn<int> dueMinute = GeneratedColumn<int>(
+    'due_minute',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(dueMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remindMeta = const VerificationMeta('remind');
+  @override
+  late final GeneratedColumn<String> remind = GeneratedColumn<String>(
+    'remind',
+    aliasedName,
+    true,
+    check: () => remind.isIn(const ['at_time', '10_min', '1_hour']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatMeta = const VerificationMeta('repeat');
+  @override
+  late final GeneratedColumn<String> repeat = GeneratedColumn<String>(
+    'repeat',
+    aliasedName,
+    false,
+    check: () => repeat.isIn(const ['none', 'daily', 'weekly', 'monthly']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repeatDayMeta = const VerificationMeta('repeatDay');
+  @override
+  late final GeneratedColumn<int> repeatDay = GeneratedColumn<int>(
+    'repeat_day',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(repeatDay).isBetweenValues(1, 31),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doneAtMeta = const VerificationMeta('doneAt');
+  @override
+  late final GeneratedColumn<int> doneAt = GeneratedColumn<int>(
+    'done_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatOfMeta = const VerificationMeta('repeatOf');
+  @override
+  late final GeneratedColumn<String> repeatOf = GeneratedColumn<String>(
+    'repeat_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    details,
+    dueDate,
+    dueMinute,
+    remind,
+    repeat,
+    repeatDay,
+    doneAt,
+    repeatOf,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks';
+  @override
+  VerificationContext validateIntegrity(Insertable<TaskRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('details')) {
+      context.handle(_detailsMeta, details.isAcceptableOrUnknown(data['details']!, _detailsMeta));
+    } else if (isInserting) {
+      context.missing(_detailsMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(_dueDateMeta, dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+    } else if (isInserting) {
+      context.missing(_dueDateMeta);
+    }
+    if (data.containsKey('due_minute')) {
+      context.handle(_dueMinuteMeta, dueMinute.isAcceptableOrUnknown(data['due_minute']!, _dueMinuteMeta));
+    }
+    if (data.containsKey('remind')) {
+      context.handle(_remindMeta, remind.isAcceptableOrUnknown(data['remind']!, _remindMeta));
+    }
+    if (data.containsKey('repeat')) {
+      context.handle(_repeatMeta, repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta));
+    } else if (isInserting) {
+      context.missing(_repeatMeta);
+    }
+    if (data.containsKey('repeat_day')) {
+      context.handle(_repeatDayMeta, repeatDay.isAcceptableOrUnknown(data['repeat_day']!, _repeatDayMeta));
+    }
+    if (data.containsKey('done_at')) {
+      context.handle(_doneAtMeta, doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta));
+    }
+    if (data.containsKey('repeat_of')) {
+      context.handle(_repeatOfMeta, repeatOf.isAcceptableOrUnknown(data['repeat_of']!, _repeatOfMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      details: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}details'])!,
+      dueDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}due_date'])!,
+      dueMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}due_minute']),
+      remind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remind']),
+      repeat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}repeat'])!,
+      repeatDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}repeat_day']),
+      doneAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}done_at']),
+      repeatOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}repeat_of']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $TasksTable createAlias(String alias) {
+    return $TasksTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class TaskRow extends DataClass implements Insertable<TaskRow> {
+  final String id;
+  final String title;
+
+  /// Empty when none were given.
+  final String details;
+
+  /// The day it is due, yyyy-mm-dd.
+  final String dueDate;
+
+  /// The time, in minutes after midnight; null for any time that day.
+  final int? dueMinute;
+
+  /// at_time, 10_min or 1_hour before the time; null for no reminder. Only
+  /// a task with a time has one.
+  final String? remind;
+
+  /// none, daily, weekly or monthly.
+  final String repeat;
+
+  /// A monthly task's own day of the month, so the 31st comes back after a
+  /// shorter month; null otherwise.
+  final int? repeatDay;
+
+  /// When it was ticked, UTC milliseconds; null while it is open.
+  final int? doneAt;
+
+  /// For a done copy of a repeating task, the task it came from. Not a
+  /// foreign key: the copy stays in Completed if that task is deleted.
+  final String? repeatOf;
+
+  /// UTC milliseconds.
+  final int createdAt;
+  final int updatedAt;
+  const TaskRow({
+    required this.id,
+    required this.title,
+    required this.details,
+    required this.dueDate,
+    this.dueMinute,
+    this.remind,
+    required this.repeat,
+    this.repeatDay,
+    this.doneAt,
+    this.repeatOf,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['details'] = Variable<String>(details);
+    map['due_date'] = Variable<String>(dueDate);
+    if (!nullToAbsent || dueMinute != null) {
+      map['due_minute'] = Variable<int>(dueMinute);
+    }
+    if (!nullToAbsent || remind != null) {
+      map['remind'] = Variable<String>(remind);
+    }
+    map['repeat'] = Variable<String>(repeat);
+    if (!nullToAbsent || repeatDay != null) {
+      map['repeat_day'] = Variable<int>(repeatDay);
+    }
+    if (!nullToAbsent || doneAt != null) {
+      map['done_at'] = Variable<int>(doneAt);
+    }
+    if (!nullToAbsent || repeatOf != null) {
+      map['repeat_of'] = Variable<String>(repeatOf);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  TasksCompanion toCompanion(bool nullToAbsent) {
+    return TasksCompanion(
+      id: Value(id),
+      title: Value(title),
+      details: Value(details),
+      dueDate: Value(dueDate),
+      dueMinute: dueMinute == null && nullToAbsent ? const Value.absent() : Value(dueMinute),
+      remind: remind == null && nullToAbsent ? const Value.absent() : Value(remind),
+      repeat: Value(repeat),
+      repeatDay: repeatDay == null && nullToAbsent ? const Value.absent() : Value(repeatDay),
+      doneAt: doneAt == null && nullToAbsent ? const Value.absent() : Value(doneAt),
+      repeatOf: repeatOf == null && nullToAbsent ? const Value.absent() : Value(repeatOf),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TaskRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskRow(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      details: serializer.fromJson<String>(json['details']),
+      dueDate: serializer.fromJson<String>(json['dueDate']),
+      dueMinute: serializer.fromJson<int?>(json['dueMinute']),
+      remind: serializer.fromJson<String?>(json['remind']),
+      repeat: serializer.fromJson<String>(json['repeat']),
+      repeatDay: serializer.fromJson<int?>(json['repeatDay']),
+      doneAt: serializer.fromJson<int?>(json['doneAt']),
+      repeatOf: serializer.fromJson<String?>(json['repeatOf']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'details': serializer.toJson<String>(details),
+      'dueDate': serializer.toJson<String>(dueDate),
+      'dueMinute': serializer.toJson<int?>(dueMinute),
+      'remind': serializer.toJson<String?>(remind),
+      'repeat': serializer.toJson<String>(repeat),
+      'repeatDay': serializer.toJson<int?>(repeatDay),
+      'doneAt': serializer.toJson<int?>(doneAt),
+      'repeatOf': serializer.toJson<String?>(repeatOf),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  TaskRow copyWith({
+    String? id,
+    String? title,
+    String? details,
+    String? dueDate,
+    Value<int?> dueMinute = const Value.absent(),
+    Value<String?> remind = const Value.absent(),
+    String? repeat,
+    Value<int?> repeatDay = const Value.absent(),
+    Value<int?> doneAt = const Value.absent(),
+    Value<String?> repeatOf = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => TaskRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    details: details ?? this.details,
+    dueDate: dueDate ?? this.dueDate,
+    dueMinute: dueMinute.present ? dueMinute.value : this.dueMinute,
+    remind: remind.present ? remind.value : this.remind,
+    repeat: repeat ?? this.repeat,
+    repeatDay: repeatDay.present ? repeatDay.value : this.repeatDay,
+    doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    repeatOf: repeatOf.present ? repeatOf.value : this.repeatOf,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TaskRow copyWithCompanion(TasksCompanion data) {
+    return TaskRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      details: data.details.present ? data.details.value : this.details,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      dueMinute: data.dueMinute.present ? data.dueMinute.value : this.dueMinute,
+      remind: data.remind.present ? data.remind.value : this.remind,
+      repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      repeatDay: data.repeatDay.present ? data.repeatDay.value : this.repeatDay,
+      doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      repeatOf: data.repeatOf.present ? data.repeatOf.value : this.repeatOf,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('details: $details, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('dueMinute: $dueMinute, ')
+          ..write('remind: $remind, ')
+          ..write('repeat: $repeat, ')
+          ..write('repeatDay: $repeatDay, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('repeatOf: $repeatOf, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    details,
+    dueDate,
+    dueMinute,
+    remind,
+    repeat,
+    repeatDay,
+    doneAt,
+    repeatOf,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.details == this.details &&
+          other.dueDate == this.dueDate &&
+          other.dueMinute == this.dueMinute &&
+          other.remind == this.remind &&
+          other.repeat == this.repeat &&
+          other.repeatDay == this.repeatDay &&
+          other.doneAt == this.doneAt &&
+          other.repeatOf == this.repeatOf &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TasksCompanion extends UpdateCompanion<TaskRow> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> details;
+  final Value<String> dueDate;
+  final Value<int?> dueMinute;
+  final Value<String?> remind;
+  final Value<String> repeat;
+  final Value<int?> repeatDay;
+  final Value<int?> doneAt;
+  final Value<String?> repeatOf;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const TasksCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.details = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.dueMinute = const Value.absent(),
+    this.remind = const Value.absent(),
+    this.repeat = const Value.absent(),
+    this.repeatDay = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.repeatOf = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasksCompanion.insert({
+    required String id,
+    required String title,
+    required String details,
+    required String dueDate,
+    this.dueMinute = const Value.absent(),
+    this.remind = const Value.absent(),
+    required String repeat,
+    this.repeatDay = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.repeatOf = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       details = Value(details),
+       dueDate = Value(dueDate),
+       repeat = Value(repeat),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TaskRow> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? details,
+    Expression<String>? dueDate,
+    Expression<int>? dueMinute,
+    Expression<String>? remind,
+    Expression<String>? repeat,
+    Expression<int>? repeatDay,
+    Expression<int>? doneAt,
+    Expression<String>? repeatOf,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (details != null) 'details': details,
+      if (dueDate != null) 'due_date': dueDate,
+      if (dueMinute != null) 'due_minute': dueMinute,
+      if (remind != null) 'remind': remind,
+      if (repeat != null) 'repeat': repeat,
+      if (repeatDay != null) 'repeat_day': repeatDay,
+      if (doneAt != null) 'done_at': doneAt,
+      if (repeatOf != null) 'repeat_of': repeatOf,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? details,
+    Value<String>? dueDate,
+    Value<int?>? dueMinute,
+    Value<String?>? remind,
+    Value<String>? repeat,
+    Value<int?>? repeatDay,
+    Value<int?>? doneAt,
+    Value<String?>? repeatOf,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TasksCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      details: details ?? this.details,
+      dueDate: dueDate ?? this.dueDate,
+      dueMinute: dueMinute ?? this.dueMinute,
+      remind: remind ?? this.remind,
+      repeat: repeat ?? this.repeat,
+      repeatDay: repeatDay ?? this.repeatDay,
+      doneAt: doneAt ?? this.doneAt,
+      repeatOf: repeatOf ?? this.repeatOf,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (details.present) {
+      map['details'] = Variable<String>(details.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (dueMinute.present) {
+      map['due_minute'] = Variable<int>(dueMinute.value);
+    }
+    if (remind.present) {
+      map['remind'] = Variable<String>(remind.value);
+    }
+    if (repeat.present) {
+      map['repeat'] = Variable<String>(repeat.value);
+    }
+    if (repeatDay.present) {
+      map['repeat_day'] = Variable<int>(repeatDay.value);
+    }
+    if (doneAt.present) {
+      map['done_at'] = Variable<int>(doneAt.value);
+    }
+    if (repeatOf.present) {
+      map['repeat_of'] = Variable<String>(repeatOf.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('details: $details, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('dueMinute: $dueMinute, ')
+          ..write('remind: $remind, ')
+          ..write('repeat: $repeat, ')
+          ..write('repeatDay: $repeatDay, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('repeatOf: $repeatOf, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9636,6 +10265,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TicketDraftsTable ticketDrafts = $TicketDraftsTable(this);
   late final $NotesTable notes = $NotesTable(this);
   late final $NoteItemsTable noteItems = $NoteItemsTable(this);
+  late final $TasksTable tasks = $TasksTable(this);
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -9665,6 +10295,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ticketDrafts,
     notes,
     noteItems,
+    tasks,
     transactionSourcesOneRole,
   ];
   @override
@@ -15820,6 +16451,268 @@ typedef $$NoteItemsTableProcessedTableManager =
       NoteItemRow,
       PrefetchHooks Function({bool noteId})
     >;
+typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
+  required String id,
+  required String title,
+  required String details,
+  required String dueDate,
+  Value<int?> dueMinute,
+  Value<String?> remind,
+  required String repeat,
+  Value<int?> repeatDay,
+  Value<int?> doneAt,
+  Value<String?> repeatOf,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
+  Value<String> id,
+  Value<String> title,
+  Value<String> details,
+  Value<String> dueDate,
+  Value<int?> dueMinute,
+  Value<String?> remind,
+  Value<String> repeat,
+  Value<int?> repeatDay,
+  Value<int?> doneAt,
+  Value<String?> repeatOf,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get dueMinute =>
+      $composableBuilder(column: $table.dueMinute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get remind =>
+      $composableBuilder(column: $table.remind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get repeat =>
+      $composableBuilder(column: $table.repeat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get repeatDay =>
+      $composableBuilder(column: $table.repeatDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get doneAt =>
+      $composableBuilder(column: $table.doneAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get repeatOf =>
+      $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$TasksTableOrderingComposer extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get dueMinute =>
+      $composableBuilder(column: $table.dueMinute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get remind =>
+      $composableBuilder(column: $table.remind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get repeat =>
+      $composableBuilder(column: $table.repeat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get repeatDay =>
+      $composableBuilder(column: $table.repeatDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get doneAt =>
+      $composableBuilder(column: $table.doneAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get repeatOf =>
+      $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$TasksTableAnnotationComposer extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get details => $composableBuilder(column: $table.details, builder: (column) => column);
+
+  GeneratedColumn<String> get dueDate => $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<int> get dueMinute => $composableBuilder(column: $table.dueMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get remind => $composableBuilder(column: $table.remind, builder: (column) => column);
+
+  GeneratedColumn<String> get repeat => $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<int> get repeatDay => $composableBuilder(column: $table.repeatDay, builder: (column) => column);
+
+  GeneratedColumn<int> get doneAt => $composableBuilder(column: $table.doneAt, builder: (column) => column);
+
+  GeneratedColumn<String> get repeatOf => $composableBuilder(column: $table.repeatOf, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasksTable,
+          TaskRow,
+          $$TasksTableFilterComposer,
+          $$TasksTableOrderingComposer,
+          $$TasksTableAnnotationComposer,
+          $$TasksTableCreateCompanionBuilder,
+          $$TasksTableUpdateCompanionBuilder,
+          (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+          TaskRow,
+          PrefetchHooks Function()
+        > {
+  $$TasksTableTableManager(_$AppDatabase db, $TasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$TasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$TasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$TasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> details = const Value.absent(),
+                Value<String> dueDate = const Value.absent(),
+                Value<int?> dueMinute = const Value.absent(),
+                Value<String?> remind = const Value.absent(),
+                Value<String> repeat = const Value.absent(),
+                Value<int?> repeatDay = const Value.absent(),
+                Value<int?> doneAt = const Value.absent(),
+                Value<String?> repeatOf = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion(
+                id: id,
+                title: title,
+                details: details,
+                dueDate: dueDate,
+                dueMinute: dueMinute,
+                remind: remind,
+                repeat: repeat,
+                repeatDay: repeatDay,
+                doneAt: doneAt,
+                repeatOf: repeatOf,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required String details,
+                required String dueDate,
+                Value<int?> dueMinute = const Value.absent(),
+                Value<String?> remind = const Value.absent(),
+                required String repeat,
+                Value<int?> repeatDay = const Value.absent(),
+                Value<int?> doneAt = const Value.absent(),
+                Value<String?> repeatOf = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion.insert(
+                id: id,
+                title: title,
+                details: details,
+                dueDate: dueDate,
+                dueMinute: dueMinute,
+                remind: remind,
+                repeat: repeat,
+                repeatDay: repeatDay,
+                doneAt: doneAt,
+                repeatOf: repeatOf,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TasksTable, TaskRow>(table),
+                  BaseReferences<_$AppDatabase, $TasksTable, TaskRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasksTable,
+      TaskRow,
+      $$TasksTableFilterComposer,
+      $$TasksTableOrderingComposer,
+      $$TasksTableAnnotationComposer,
+      $$TasksTableCreateCompanionBuilder,
+      $$TasksTableUpdateCompanionBuilder,
+      (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+      TaskRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15850,6 +16743,7 @@ class $AppDatabaseManager {
   $$TicketDraftsTableTableManager get ticketDrafts => $$TicketDraftsTableTableManager(_db, _db.ticketDrafts);
   $$NotesTableTableManager get notes => $$NotesTableTableManager(_db, _db.notes);
   $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db, _db.noteItems);
+  $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db, _db.tasks);
 }
 
 // **************************************************************************

@@ -43,3 +43,54 @@ final class NotesProvider extends $FunctionalProvider<AsyncValue<List<Note>>, Li
 }
 
 String _$notesHash() => r'6493d6d69bbb43ec439b9ea72cac120fdc0c9275';
+
+/// Whether the Planner shows Tasks instead of Notes. Today's All tasks turns
+/// it on before it opens the tab; it stays as last chosen.
+
+@ProviderFor(PlannerShowsTasks)
+final plannerShowsTasksProvider = PlannerShowsTasksProvider._();
+
+/// Whether the Planner shows Tasks instead of Notes. Today's All tasks turns
+/// it on before it opens the tab; it stays as last chosen.
+final class PlannerShowsTasksProvider extends $NotifierProvider<PlannerShowsTasks, bool> {
+  /// Whether the Planner shows Tasks instead of Notes. Today's All tasks turns
+  /// it on before it opens the tab; it stays as last chosen.
+  PlannerShowsTasksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'plannerShowsTasksProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$plannerShowsTasksHash();
+
+  @$internal
+  @override
+  PlannerShowsTasks create() => PlannerShowsTasks();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+}
+
+String _$plannerShowsTasksHash() => r'ab07a27faf7866eebaa4ff15d4aad74779020565';
+
+/// Whether the Planner shows Tasks instead of Notes. Today's All tasks turns
+/// it on before it opens the tab; it stays as last chosen.
+
+abstract class _$PlannerShowsTasks extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

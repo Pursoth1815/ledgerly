@@ -9,6 +9,7 @@ import '../../../core/capture_inbox/own_name.dart';
 import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/planner/planner_types.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../core/travel/travel_types.dart';
@@ -30,8 +31,8 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 
 /// Today shows only what needs attention (proposal section 3), and hides a
 /// card that has nothing to say. So far the payments to confirm, card bills,
-/// Travel, Lending, Spending and Backup feed it; the other cards arrive with their modules. With nothing to show it
-/// is all clear.
+/// Travel, Tasks, Lending, Spending and Backup feed it; the other cards
+/// arrive with their modules. With nothing to show it is all clear.
 ///
 /// It moves to the new day by itself, at midnight and when Loopd is opened
 /// again: HiOS keeps Loopd frozen overnight without closing it.
@@ -42,6 +43,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.onReviewBillAdjustment,
     this.review,
     this.trips,
+    this.tasks,
     this.lending,
     this.clock = DateTime.now,
     super.key,
@@ -66,6 +68,11 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// in; Today shows it second, while a ticket is to come in the next seven
   /// days.
   final Widget? trips;
+
+  /// Tasks (Phase 7). They belong to Tasks, so `app/` passes the card in;
+  /// Today shows it after Spending (owner, 11 Dec 2026), while a task overdue or due today is
+  /// still open.
+  final Widget? tasks;
 
   /// Lent to friends (Phase 4). It belongs to Lending, so `app/` passes it
   /// in; Today shows it last, while anyone owes money.
@@ -146,7 +153,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :lending, :clock) = widget;
+    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :tasks, :lending, :clock) = widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
@@ -159,6 +166,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final waiting = ref.watch(inboxViewProvider);
     final lent = ref.watch(lendingReportProvider);
     final allTrips = ref.watch(todayTripsProvider);
+    final allTasks = ref.watch(todayTasksProvider);
     final billsAsync = ref.watch(todayBillsProvider(DateTime(now.year, now.month, now.day)));
     final ready =
         month != null &&
@@ -166,10 +174,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         !waiting.isLoading &&
         !lent.isLoading &&
         !allTrips.isLoading &&
+        !allTasks.isLoading &&
         !billsAsync.isLoading;
     // A bill that cannot be worked out shows no card.
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;
+    final taskList = allTasks.value ?? const <Task>[];
+    // Shown while a task is still open: with all of today's ticked, it has
+    // nothing to say (proposal section 3; owner, 10 Dec 2026).
+    final tasking = ready && tasks != null && TaskLists.due(taskList, now) > 0;
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);
@@ -246,10 +259,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               const SizedBox(height: LoopdSpace.lg),
             ],
             if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],
+            // Spending before Tasks (owner, 11 Dec 2026).
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
+            if (tasking) ...[tasks, const SizedBox(height: LoopdSpace.lg)],
             if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-            if (ready && bills.isEmpty && !reviewing && !travelling && !owed && !spending && !backupDue)
+            if (ready && bills.isEmpty && !reviewing && !travelling && !tasking && !owed && !spending && !backupDue)
               const _AllClear(),
           ],
         ),

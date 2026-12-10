@@ -165,8 +165,8 @@ Today is the home screen and shows only what needs your attention, in this order
 | Waiting for confirmation | The newest detected item in full, with the others stacked behind it. The badge reads "N New", or "New" for one. Tapping the stack opens the Review Inbox | Review Inbox |
 | Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, what is left, or Check bill). Tapping it shows the details, View expenses and Mark as paid (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026). Paid more than its expenses: the difference waits as a card bill adjustment, saved as a spend on that card only with Looks Good, and a notification asks to check the bill (B5, B6, 10 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
 | Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
-| Tasks | Due today and overdue, ticked in place with a small circle that fills green | Tasks |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
+| Tasks | Due today and overdue, ticked in place with a small circle that fills green. Shown only while one is still open | Tasks. After Spending (owner, 11 December 2026) |
 | Screen time | Today's total and the top three apps with their icons | Digital Wellbeing, Android only |
 | Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending. After Spending and Screen time (owner, 7 December 2026) |
 | Backup | A nudge when the last backup is more than seven days old | Backup. Last on Today (owner, 8 December 2026) |
@@ -466,8 +466,8 @@ Not included: images inside notes, rich formatting, shared notes, folders.
 | --- | --- |
 | Create | A sheet with the task, optional details, Due (Today, Tomorrow, a date), Remind me, Repeat and a time |
 | Reminders | A notification at the due time or a lead you choose, with Done and Snooze. A daily summary of overdue and today's tasks arrives at a time you choose; the app asks for that time the first time you set a task reminder |
-| Repeat | None, daily, weekly or monthly |
-| Views | Today shows only overdue and today; everything later is under Upcoming; ticked tasks move to Completed |
+| Repeat | None, daily, weekly or monthly. Ticking a repeating task moves it to its next date, counted from its due date and always after today, so missed days do not pile up; a monthly task on the 31st falls on the last day of a shorter month. That time goes to Completed, and unticking it makes the task due on that date again (owner, 10 Dec 2026) |
+| Views | Today shows only overdue and today; everything later is under Upcoming; ticked tasks move to Completed. Upcoming also shows a planned trip's Book by day from Travel, read-only; tapping it opens the trip (owner, 10 Dec 2026) |
 | Ticking | A small circle that fills green with an animated tick |
 | On Today | Tasks due today and overdue ones, tickable in place |
 

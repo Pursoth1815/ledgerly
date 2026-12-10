@@ -5,9 +5,9 @@ import '../database/tables/planner.dart';
 
 part 'planner_dao.g.dart';
 
-/// Reads and writes the notes and their checklist rows. Used only inside
-/// `core/planner`.
-@DriftAccessor(tables: [Notes, NoteItems])
+/// Reads and writes the notes, their checklist rows and the tasks. Used
+/// only inside `core/planner`.
+@DriftAccessor(tables: [Notes, NoteItems, Tasks])
 class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
   PlannerDao(super.attachedDatabase);
 
@@ -47,4 +47,21 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
 
   /// Deletes the note; its rows go with it.
   Future<int> remove(String id) => (delete(notes)..where((note) => note.id.equals(id))).go();
+
+  /// Emits once now and again after every change to a task.
+  Stream<void> watchTaskChanges() => customSelect("SELECT 'tasks'", readsFrom: {tasks}).watch().map((_) {});
+
+  Future<List<TaskRow>> allTasks() => select(tasks).get();
+
+  Future<TaskRow?> taskById(String id) => (select(tasks)..where((task) => task.id.equals(id))).getSingleOrNull();
+
+  Future<void> insertTask(TasksCompanion row) => into(tasks).insert(row);
+
+  Future<int> changeTask(String id, TasksCompanion row) =>
+      (update(tasks)..where((task) => task.id.equals(id))).write(row);
+
+  Future<int> removeTask(String id) => (delete(tasks)..where((task) => task.id.equals(id))).go();
+
+  /// Runs [action] as one write.
+  Future<T> inTransaction<T>(Future<T> Function() action) => transaction(action);
 }

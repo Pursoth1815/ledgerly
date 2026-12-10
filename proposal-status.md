@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-08. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. The card bill reminder is no longer on hold: it is Phase 6, part 5 (owner, 8 Dec 2026). **Next: Phase 6, bank email alerts** (added 8 Dec 2026), starting with a proof of concept in Loopd Spikes; see "Phase 6" at the end. Planner is now Phase 7, and every later phase moved up by one.
+As of 2026-12-10. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Next: Phase 7, Planner (Notes and Tasks)**, when the owner says.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -229,7 +229,9 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 - Exact alarms in the personal build (open point above): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
 - The two notification problems from Phase 4's test (see "Phase 4").
 
-## Phase 6: bank email alerts (added by the owner on 8 Dec 2026, in progress)
+## Phase 6: done (approved by the owner on 10 Dec 2026)
+
+Bank email alerts, added by the owner on 8 Dec 2026. Merged as #93 to #104. What is still to come from the owner's phone tests is listed under **Still open** at the end of this section.
 
 **Why.** Banks are stopping SMS for small payments. The owner reported an RBI change: no SMS below ₹500, already at some banks and at others from January 2027. This was not checked against the RBI's own text. The banks still send an email for each payment.
 
@@ -269,8 +271,8 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 | 2 · `feat/bank-email-reader` | The notification reader: setup (E1 to E5), the Bank emails switch, reading the tray when Loopd opens | Merged (#94), then removed on 8 Dec 2026 (`chore/remove-mail-notifications`, #96): not reliable in the owner's phone test (ADR 0019) |
 | 3 · `feat/bank-email-templates` | Reading each bank's alert email, and one card when the SMS and the email describe the same payment | Built with part 4, approved by the owner on 8 Dec 2026 |
 | 4 · `feat/bank-email-templates` | Paste or share an email's text, as the fallback | Built with part 3 (same branch: it is the same reader), approved by the owner on 8 Dec 2026 |
-| 6 · `feat/bank-email-imap` | Fetching bank emails from Gmail (ADR 0019): the Bank emails row on More, the mailboxes sheet, connecting with an app password and its errors (round 30), the fetch when Loopd opens and on Check now, and the internet permission in the personal build only | Built on 9 Dec 2026, waiting for the owner's phone test and approval. Comes before part 5 |
-| 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29. Three branches: `feat/card-bill-due` (the bill, A1, A8), `feat/card-bill-today` (B1 to B4), `feat/card-bill-adjust` (B5, B6) | `feat/card-bill-due` approved on 9 Dec 2026 (phone test results to come); `feat/card-bill-today` approved and merged on 10 Dec 2026 (#102); `feat/card-bill-adjust` approved on 10 Dec 2026 (phone test pending: the owner will test it when a real overpayment comes) |
+| 6 · `feat/bank-email-imap` | Fetching bank emails from Gmail (ADR 0019): the Bank emails row on More, the mailboxes sheet, connecting with an app password and its errors (round 30), the fetch when Loopd opens and on Check now, and the internet permission in the personal build only | Done (#99). The owner's phone test passed on 9 Dec 2026: a Kiwi card email with no SMS came in when Loopd opened |
+| 5 | Card bills: the Due badge (A1), the 9:00 am due-day notification (A8) and the bill on Today (B1 to B6), from round 29. Three branches: `feat/card-bill-due` (the bill, A1, A8), `feat/card-bill-today` (B1 to B4), `feat/card-bill-adjust` (B5, B6) | Done: `feat/card-bill-due` (#100), `feat/card-bill-today` (#102), `feat/card-bill-adjust` (#103). Phone tests still to come, below |
 
 **Part 2, as built (8 Dec 2026; removed the same day, ADR 0019):**
 
@@ -337,4 +339,14 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 **Not Yet Verified (`feat/card-bill-adjust`):** on the phone: a real overpayment SMS raising B6 while Loopd is closed, and its Dismiss. A bill whose expenses Loopd only partly has can show as paid more; Dismiss clears it. iOS: Coming Soon.
 
-**Lent this to someone? (`feat/review-lent-this`, approved on 10 Dec 2026):** round 31, option B. Transaction details (2b) has a Lending card under the amount on any payment out (not on a card bill adjustment). Tapping it closes the form and opens the lending sheet with the payment, as "I lent it" does; closed without saving, the payment stays in the Review Inbox. "Not a payment · ignore messages like this" and its sheet (S10) are removed (owner); messages already ignored stay ignored. Not Yet Verified: on the phone. iOS: Coming Soon.
+**Lent this to someone? (`feat/review-lent-this`, #104, 10 Dec 2026):** round 31, option B. Transaction details (2b) has a Lending card under the amount on any payment out (not on a card bill adjustment). Tapping it closes the form and opens the lending sheet with the payment, as "I lent it" does; closed without saving, the payment stays in the Review Inbox. "Not a payment · ignore messages like this" and its sheet (S10) are removed (owner); messages already ignored stay ignored. Not Yet Verified: on the phone. iOS: Coming Soon.
+
+**Also merged during Phase 6:** the TNSTC bus booking SMS and pasted tickets (#101).
+
+**After Phase 6, before Phase 7 (owner, 10 Dec 2026, #105):** in Accounts and cards, a credit card with a billing date shows what it spent since the day after its last billing date, and View expenses lists that bill; a bank account shows no amount, only a hologram seal on an engraved rosette. Tested on the owner's phone before approval. iOS: Coming Soon.
+
+**Still open (Phase 6, from the owner's phone):**
+- The 9:00 am card bill notification on a real billing day, and after a restart (`feat/card-bill-due`).
+- B6, "paid more", when a real overpayment comes (`feat/card-bill-adjust`).
+- The TNSTC conductor and journey-day SMS (#101).
+- Alert emails from Indian Bank and Federal Bank, once they send them (kept only in `private-sms/`).

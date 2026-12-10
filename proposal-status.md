@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-10. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Next: Phase 7, Planner (Notes and Tasks)**, when the owner says.
+As of 2026-12-10. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), has started** (10 Dec 2026); see "Phase 7" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -350,3 +350,16 @@ Bank email alerts, added by the owner on 8 Dec 2026. Merged as #93 to #104. What
 - B6, "paid more", when a real overpayment comes (`feat/card-bill-adjust`).
 - The TNSTC conductor and journey-day SMS (#101).
 - Alert emails from Indian Bank and Federal Bank, once they send them (kept only in `private-sms/`).
+
+## Phase 7: Planner, Notes and Tasks (started 10 Dec 2026)
+
+The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 Dec 2026). Proposed split, one branch and pull request each, merged one at a time:
+
+| Part | What it builds | State |
+| --- | --- | --- |
+| 1 · `feat/planner-notes` | The Planner tab with its Notes and Tasks switch, the notes in two columns (8), tapping a card for Pin, Edit and Delete with Undo, and the note sheet (8b): text or checklist, pin, six colours, saved as you type | Built 10 Dec 2026, waiting for the owner's phone test and approval |
+| 2 · `feat/planner-tasks` | Add task (9c), Today, Upcoming and Completed (9, 9b), ticking, repeats (daily, weekly, monthly, with month ends), tasks on Today | Not started; mockups to be checked first |
+| 3 · `feat/task-reminders` | Reminders with Done and Snooze, the daily summary, quiet hours for tasks only, the Task reminders page (10g) | Not started |
+| 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Not started |
+
+**Part 1, as built:** `core/planner` (`NotesEngine`, the `notes` and `note_items` tables, schema 23) and the `notes` feature. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 1". Not Yet Verified: on the phone. iOS: Not Yet Verified (no platform code).

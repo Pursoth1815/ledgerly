@@ -192,6 +192,29 @@ final class TravelException extends AppException {
   String get code => 'travel.${failure.code}';
 }
 
+/// Why a note could not be saved (proposal section 8). Nothing is written
+/// when one of these is thrown.
+enum PlannerFailure {
+  /// No title, words or checklist rows: nothing to keep.
+  emptyNote('empty_note'),
+
+  /// The note was deleted.
+  notFound('not_found');
+
+  const PlannerFailure(this.code);
+
+  final String code;
+}
+
+final class PlannerException extends AppException {
+  const PlannerException(this.failure);
+
+  final PlannerFailure failure;
+
+  @override
+  String get code => 'planner.${failure.code}';
+}
+
 /// Why a ticket file could not be kept or opened (ADR 0010). The codes match
 /// the Pigeon contract in `pigeons/platform_api.dart`.
 enum FileFailure {

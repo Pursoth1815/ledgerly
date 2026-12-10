@@ -8,6 +8,7 @@ import '../../features/accounts/accounts.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
+import '../../features/notes/notes.dart';
 import '../../features/review/review.dart';
 import '../../features/today/today.dart';
 import '../../features/travel/travel.dart';
@@ -17,7 +18,6 @@ import '../shell/capture_button_visibility.dart';
 import '../shell/more_page.dart';
 import '../shell/open_accounts.dart';
 import '../shell/open_review.dart';
-import '../shell/placeholder_page.dart';
 
 part 'app_router.g.dart';
 
@@ -70,8 +70,9 @@ GoRouter appRouter(Ref ref) {
                       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                     ),
                     AppTab.travel => const TravelScreen(),
+                    // Tasks come in Phase 7, part 2.
+                    AppTab.planner => const PlannerScreen(),
                     AppTab.more => const MorePage(),
-                    _ => PlaceholderPage(tab: tab),
                   },
                   routes: [
                     if (tab == AppTab.money)

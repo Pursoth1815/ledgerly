@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capture_inbox/bank_emails.dart';
 import '../../core/capture_inbox/bank_mailboxes.dart';
+import '../../core/database/app_database.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/settings/profile_name_setting.dart';
+import '../../core/settings/task_reminder_setting.dart';
 import '../../core/settings/theme_setting.dart';
 import '../../design_system/components/loopd_button.dart';
 import '../../design_system/components/loopd_pressable.dart';
@@ -20,6 +22,7 @@ import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/profile/profile.dart';
 import '../../features/review/review.dart';
+import '../../features/tasks/tasks.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
 import 'open_review.dart';
@@ -41,6 +44,7 @@ class MorePage extends ConsumerWidget {
         : const <MailboxView>[];
     final on = mailboxes.any((view) => view.connected);
     final trouble = mailboxes.any((view) => view.needsPassword);
+    final reminders = ref.watch(taskReminderSettingsProvider).value;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -152,14 +156,20 @@ class MorePage extends ConsumerWidget {
             _Group(
               name: 'Reminders',
               rows: [
+                // The name opens Task reminders (10g); the switch turns them
+                // all on or off (proposal section 9).
                 _SwitchRow(
                   label: 'Task reminders',
-                  hint: 'Phase 7',
+                  hint: reminders == null ? null : taskRemindersState(reminders),
                   dot: c.notes,
                   tint: c.notesTint,
-                  value: false,
+                  value: reminders?.on ?? false,
                   activeColor: c.notes,
-                  onChanged: null,
+                  onTap: () => showTaskRemindersSheet(context),
+                  onChanged: reminders == null
+                      ? null
+                      : (on) =>
+                            TaskReminderSettingStore(ref.read(appDatabaseProvider)).save(reminders.copyWith(on: on)),
                 ),
               ],
             ),
@@ -437,7 +447,11 @@ class _SwitchRow extends StatelessWidget {
     required this.activeColor,
     required this.onChanged,
     this.hint,
+    this.onTap,
   });
+
+  /// Opens the setting's own page, from its name.
+  final VoidCallback? onTap;
 
   final String label;
   final String? hint;
@@ -454,7 +468,22 @@ class _SwitchRow extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 58),
     child: Row(
       children: [
-        _RowStart(label: label, hint: hint, dot: dot, tint: tint),
+        if (onTap case final open?)
+          Expanded(
+            child: LoopdPressable(
+              onTap: open,
+              label: 'Open $label',
+              pressedScale: 0.99,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 58),
+                child: Row(
+                  children: [_RowStart(label: label, hint: hint, dot: dot, tint: tint)],
+                ),
+              ),
+            ),
+          )
+        else
+          _RowStart(label: label, hint: hint, dot: dot, tint: tint),
         Opacity(
           opacity: onChanged == null ? 0.4 : 1,
           child: LoopdSwitch(label: label, value: value, activeColor: activeColor, onChanged: onChanged),

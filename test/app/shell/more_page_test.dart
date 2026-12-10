@@ -5,12 +5,14 @@ import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/more_page.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/task_reminder_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/features/accounts/accounts.dart';
 import 'package:loopd/features/backup/backup.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/review.dart';
+import 'package:loopd/features/tasks/tasks.dart';
 
 import '../../support/fake_mail_api.dart';
 import '../../support/pump_loopd_app.dart';
@@ -95,7 +97,7 @@ void main() {
     expect(find.descendant(of: find.byType(MorePage), matching: find.text('On')), findsOneWidget);
   });
 
-  testWidgets('switches for features not built yet cannot be turned on', (tester) async {
+  testWidgets('every switch works; SMS detection starts off, Task reminders on', (tester) async {
     await pumpLoopdApp(tester);
     await openMore(tester);
     LoopdSwitch switchFor(String label) =>
@@ -104,8 +106,29 @@ void main() {
     expect(switchFor('SMS detection').onChanged, isNotNull);
     expect(switchFor('SMS detection').value, isFalse);
     await tester.scrollUntilVisible(find.text('Dark theme'), 200);
-    expect(switchFor('Task reminders').onChanged, isNull);
+    expect(switchFor('Task reminders').onChanged, isNotNull);
+    expect(switchFor('Task reminders').value, isTrue);
     expect(switchFor('Dark theme').onChanged, isNotNull);
+  });
+
+  testWidgets('Task reminders: the switch turns them off; the name opens its page (10g)', (tester) async {
+    final database = await pumpLoopdApp(tester);
+    await openMore(tester);
+    // The test screen is short: bring the row to the middle, clear of the
+    // floating capture button.
+    await Scrollable.ensureVisible(tester.element(find.text('Task reminders', skipOffstage: false)), alignment: 0.5);
+    await tester.pumpAndSettle();
+    expect(find.text('On · At the time'), findsOneWidget);
+
+    await tester.tap(find.byWidgetPredicate((widget) => widget is LoopdSwitch && widget.label == 'Task reminders'));
+    await tester.pumpAndSettle();
+    expect((await TaskReminderSettingStore(database).load()).on, isFalse);
+    expect(find.text('Off · tasks won’t notify you'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Open Task reminders'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskRemindersSheet), findsOneWidget);
+    expect(find.text('How a reminder looks'), findsOneWidget);
   });
 
   testWidgets('the Dark theme switch changes the theme and remembers it', (tester) async {

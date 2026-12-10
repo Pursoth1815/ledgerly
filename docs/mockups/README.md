@@ -264,6 +264,17 @@ Built from screens 1 (Today's Tasks card), 9, 9b and 9c (`Main.dc.html`, `Tasks.
 - **Today's card** shows only while a task overdue or due today is still open, with the ones ticked today crossed out in place. Once all are ticked it goes, like any card with nothing to say (owner, 10 Dec 2026; the mockup's "Tasks · all done" is not used). All tasks opens the Planner on Tasks. It sits after Spending and before Lent to friends (owner, 11 Dec 2026; the mockup draws it before Spending).
 - **The Notes and Tasks switch** remembers the last one chosen while Loopd is open.
 
+## Phase 7, part 3: Task reminders (11 Dec 2026)
+
+Built from screen 10g (`SettingsPage.dc.html`, `page` `tasks`), which the owner kept as it is on 11 Dec 2026. Built differently from the mockup, or not drawn there:
+
+- **No 30 min lead** (owner, 11 Dec 2026): Remind me by default offers At the time, 10 min before and 1 hour before, the same as the task sheet (9c). At the time is chosen until you change it, and picking a time in the task sheet starts from it.
+- **Quiet hours** (owner, 11 Dec 2026): a task reminder or snooze that would come between 22:00 and 07:00 comes at 07:00 instead, with its sound. Travel and payment alerts are never held.
+- **Off:** turning Task reminders off fades the rest of the page, which can't be changed until it is on again, and takes away every task notification. More's line under Task reminders says "On · At the time" or "Off · tasks won’t notify you".
+- **The daily summary question** (not drawn): the first time a task is saved with a reminder, a sheet asks "A daily summary too?" with the same Daily summary at choices, Turn on and Not now. It asks once; either answer can be changed on 10g.
+- **The notification:** the task's name, then "Due today at 18:00" (or tomorrow, yesterday, or the date) and its details on the next line, with Done and Snooze 30 min (the snooze chosen on 10g). Done needs the phone unlocked, because it ticks the task. A tap opens the Planner on Tasks.
+- **The summary:** "3 tasks today · 1 overdue", then the tasks, overdue first ("Pay electricity bill (overdue)", "Call electrician · 18:00"), in at most six lines; with more, the last says "+ 2 more". No summary comes on a day with nothing open. It goes at midnight.
+
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
 | Feedback | Change |

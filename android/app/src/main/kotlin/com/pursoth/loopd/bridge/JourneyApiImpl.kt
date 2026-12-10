@@ -12,6 +12,9 @@ import com.pursoth.loopd.journeys.BookByRecord
 import com.pursoth.loopd.journeys.Cell
 import com.pursoth.loopd.journeys.JourneyRecord
 import com.pursoth.loopd.journeys.Journeys
+import com.pursoth.loopd.tasks.TaskRecord
+import com.pursoth.loopd.tasks.TaskRules
+import com.pursoth.loopd.tasks.Tasks
 
 /** Pigeon host implementation of [JourneyApi] (ADR 0008). */
 class JourneyApiImpl private constructor(private val context: Context) : JourneyApi {
@@ -38,6 +41,17 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
 
     override fun syncBills(bills: List<BillNotice>) = Bills.keeper(context).sync(
         bills.map { BillRecord(it.accountId, it.date, it.minute.toInt(), it.title, it.text, it.version) },
+    )
+
+    override fun syncTasks(
+        tasks: List<TaskNotice>,
+        summaries: List<TaskSummaryNotice>,
+        snoozeMinutes: Long,
+        quietHours: Boolean,
+    ) = Tasks.keeper(context).sync(
+        tasks.map { TaskRecord(TaskRecord.TASK + it.taskId, it.date, it.minute.toInt(), it.title, it.text, it.version) } +
+            summaries.map { TaskRecord(TaskRecord.SUMMARY + it.date, it.date, it.minute.toInt(), it.title, it.text, it.version) },
+        TaskRules(snoozeMinutes = snoozeMinutes.toInt(), quietHours = quietHours),
     )
 
     override fun dial(number: String) {

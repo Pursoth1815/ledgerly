@@ -79,3 +79,17 @@ The first scheduled notifications, built to round 23 (mockups T7 and T8, proposa
 - **Opening Loopd:** a tap opens the ticket's page; Show ticket opens its PDF or photo over the page, or the page when none is attached. Like the payment notifications, it is an extra, not a data URI, and Dart takes it once Loopd is unlocked (`JourneyHost`).
 - **Not built yet:** Call conductor on a bus reminder (it needs the travel-day SMS, Travel part 4) and a planned trip's Book by reminder (its own part).
 - **Not Yet Verified:** everything on the phone: the look, the sound, the countdown while frozen, the lock screen, Done while locked, coming back after a restart on HiOS, and the 10-minutes-earlier fallback. iOS has none (Coming Soon).
+
+## Task reminders (Phase 7, part 3, 11 Dec 2026)
+
+Each task with a time and a reminder gets one notification, and the daily summary one more (proposal sections 8 and 9, mockup 10g). Built the way the journey notifications are.
+
+- **Dart** (`core/reminders/task_reminders.dart`) works out the day and minute each one comes (the due time less the lead, held to 07:00 in quiet hours) and what it says, and sends them all to Kotlin whenever the tasks or Task reminders change, and each time Loopd opens. The summary is sent for today and the next 6 days, so it still comes while HiOS keeps Loopd frozen. Turning Task reminders off sends none.
+- **Kotlin** (`tasks/`): `TaskKeeper` holds the rules, without Android calls, and is tested on the JVM. One alarm-clock alarm for each, an ordinary one 10 minutes earlier without exact alarms.
+  - One whose time has passed when it is first sent is skipped. One missed while the phone was off still comes, late. A missed summary comes only on its own day, and goes at midnight.
+  - A reminder stays until Done, Snooze or a swipe, or until the task is ticked, deleted or loses its reminder in Loopd. Swipes and restarts are handled as for tickets.
+  - **Snooze** is Kotlin's alone: the reminder comes back after the snooze length, held to 07:00 in quiet hours.
+  - **Done** needs the phone unlocked (it changes data). Kotlin takes the notification away and starts the `task.act` background job (ADR 0013), which ticks the task in the database only if the reminder still says what Loopd last sent, so a stale Done never ticks a changed task.
+- **Channels:** "Task reminders" (high, with sound) and "Daily task summary" (default). A lock screen that hides sensitive content shows only "Task reminder" or "Daily task summary".
+- **Opening Loopd:** a tap opens the Planner on Tasks.
+- **Not Yet Verified:** everything on the phone. iOS has none (Coming Soon).

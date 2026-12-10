@@ -6,11 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
 import '../../core/card_bills/card_bills.dart';
+import '../../core/planner/tasks_engine.dart';
 import '../../core/platform/journey_platform.dart';
 import '../../core/reminders/journey_reminders.dart';
+import '../../core/reminders/task_reminders.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/travel/travel_engine.dart';
 import '../../features/app_lock/app_lock.dart';
+import '../../features/notes/notes.dart';
 import '../../features/travel/travel.dart';
 import 'capture_button_visibility.dart';
 
@@ -21,10 +24,13 @@ final _log = Logger('app.journeys');
 /// - keeps Kotlin's schedule the same as the saved tickets, from the start;
 /// - keeps the Book by reminders (T9) the same as the planned trips;
 /// - keeps each card's due-day notification (A8) the same as its bill;
+/// - keeps the task reminders and daily summaries (10g) the same as the
+///   tasks;
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
 ///   ticket's page, or with Show ticket, its PDF or photo over that page; a
 ///   planned trip's page, or with I booked it, the sheet to add its ticket;
-/// - once a ticket or planned trip is saved, asks Android to allow
+///   Planner on Tasks for a task notification;
+/// - once a ticket, planned trip or task reminder is saved, asks Android to allow
 ///   notifications, then explains Allow alarms (T7), each once on each phone.
 ///
 /// It sits inside the shell, so it has a page to open sheets over.
@@ -54,6 +60,7 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     super.initState();
     ref.read(journeyRemindersProvider).start();
     ref.read(billRemindersProvider).start();
+    ref.read(taskRemindersProvider).start();
     _lifecycle = AppLifecycleListener(onResume: _onFront);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
   }
@@ -72,6 +79,8 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     if (!mounted || !_platform.isAvailable) return;
     // A new day may bring a card's next bill (A8).
     unawaited(ref.read(billRemindersProvider).refresh());
+    // And the next days' task summaries.
+    unawaited(ref.read(taskRemindersProvider).refresh());
     if (ref.read(appLockProvider).locked) return;
     if (_busy) {
       _again = true;
@@ -100,6 +109,11 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
       [final kind, final id] => (kind, id),
       _ => ('', ''),
     };
+    if (kind == 'task' || kind == 'tasks') {
+      ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
+      GoRouter.of(context).go(RoutePaths.planner);
+      return;
+    }
     final trip = await _quietly(() => ref.read(travelEngineProvider).trip(id));
     if (!mounted) return;
     final router = GoRouter.of(context);
@@ -124,7 +138,9 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     if (!_canSetUp) return;
     final now = DateTime.now();
     final trips = await _quietly(ref.read(travelEngineProvider).trips) ?? const [];
-    if (!trips.any((trip) => trip.isUpcoming(now))) return;
+    final tasks = await _quietly(ref.read(tasksEngineProvider).tasks) ?? const [];
+    final reminding = tasks.any((task) => !task.isDone && task.minute != null && task.remind != null);
+    if (!trips.any((trip) => trip.isUpcoming(now)) && !reminding) return;
     if (!_askedNotifications && mounted && _canSetUp) {
       if (await _quietly(_platform.needsNotificationPermission) ?? false) {
         _askedNotifications = true;

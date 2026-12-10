@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bills.Bills
+import com.pursoth.loopd.tasks.Tasks
 
 /**
  * A journey or Book by alarm, Done, or a notification swiped away. Not exported: only
@@ -38,7 +39,7 @@ class JourneyReceiver : BroadcastReceiver() {
 /**
  * What the phone itself announces: a restart, an update of Loopd, a new time
  * or time zone, or the exact-alarm switch. Alarms are set again, the card
- * bills' too, and, after a restart, the ticket is put back. HiOS may hold
+ * bills' and tasks' too, and, after a restart, the ticket is put back. HiOS may hold
  * these back; opening Loopd does the same.
  */
 class JourneySystemReceiver : BroadcastReceiver() {
@@ -48,6 +49,7 @@ class JourneySystemReceiver : BroadcastReceiver() {
         Journeys.keeper(context).refresh()
         Journeys.bookKeeper(context).refresh()
         Bills.keeper(context).refresh()
+        Tasks.keeper(context).refresh()
     }
 
     companion object {

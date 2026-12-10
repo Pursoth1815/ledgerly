@@ -7,6 +7,7 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
+import 'package:loopd/core/settings/task_reminder_setting.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
@@ -22,11 +23,13 @@ void main() {
   final today = DateTime(2026, 12, 15);
   DateTime day(int offset) => DateTime(2026, 12, 15 + offset);
 
+  late AppDatabase database;
+
   Future<TasksEngine> pumpPlanner(
     WidgetTester tester, {
     Future<void> Function(TasksEngine tasks, TravelEngine travel)? seed,
   }) async {
-    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final tasks = TasksEngine(database, clock: () => now);
     final travel = TravelEngine(database, clock: () => now);
@@ -133,6 +136,9 @@ void main() {
     await tap(tester, find.text('Tomorrow'));
     await tap(tester, find.text('Weekly'));
     await tap(tester, find.text('Add task'));
+    // The first task with a reminder offers the daily summary, once.
+    expect(find.text('A daily summary too?'), findsOneWidget);
+    await tap(tester, find.text('Not now'));
 
     final saved = (await tasks.tasks()).single;
     expect(saved.due, day(1));
@@ -143,6 +149,33 @@ void main() {
     await tap(tester, find.text('Upcoming'));
     expect(find.text('Tomorrow · Wed 16 Dec'), findsOneWidget);
     expect(lineOf(tester, 'Call electrician'), '09:00 · reminder set · weekly');
+  });
+
+  testWidgets('a time picks the default reminder from Task reminders; the summary is offered once', (tester) async {
+    await pumpPlanner(tester, seed: (tasks, _) async {});
+    await TaskReminderSettingStore(database).save(const TaskReminderSettings(lead: TaskRemind.oneHour));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tester.enterText(find.byKey(TaskSheet.titleKey), 'Call electrician');
+    await tap(tester, find.byKey(TaskSheet.timeKey));
+    await tap(tester, find.text('OK'));
+    expect(tester.getSemantics(find.bySemanticsLabel('Remind me: 1 hour before')), isSemantics(isSelected: true));
+    await tap(tester, find.text('Add task'));
+
+    expect(find.text('A daily summary too?'), findsOneWidget);
+    await tap(tester, find.text('21:00'));
+    await tap(tester, find.text('Turn on'));
+    final settings = await TaskReminderSettingStore(database).load();
+    expect(settings.summary, isTrue);
+    expect(settings.summaryMinute, 21 * 60);
+    expect(settings.summaryAsked, isTrue);
+
+    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tester.enterText(find.byKey(TaskSheet.titleKey), 'Pay rent');
+    await tap(tester, find.byKey(TaskSheet.timeKey));
+    await tap(tester, find.text('OK'));
+    await tap(tester, find.text('Add task'));
+    expect(find.text('A daily summary too?'), findsNothing, reason: 'offered once');
   });
 
   testWidgets('clearing the time clears the reminder', (tester) async {

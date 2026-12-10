@@ -7,6 +7,7 @@ import '../../core/capture_inbox/payment_notifier.dart';
 import '../../core/capture_inbox/sms_scanner.dart';
 import '../../core/card_bills/card_bills.dart';
 import '../../core/database/app_database.dart';
+import '../../core/reminders/task_reminders.dart';
 
 /// Every background job the app can run (ADR 0013). Engines and features
 /// add theirs here as they are built.
@@ -24,6 +25,8 @@ List<BackgroundJob> appJobs(AppDatabase database) {
     ),
     // A payment notification's button (ADR 0008).
     NoticeActionJob(notifier),
+    // A task reminder's Done (Phase 7, part 3).
+    taskActionJobFor(database),
     // The Phase 0B spike lab only exists in profile builds.
     if (kProfileMode) ...selfTestJobs(database),
   ];

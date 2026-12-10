@@ -1182,6 +1182,152 @@ class BillNotice {
   }
 }
 
+/// A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
+/// today at 18:00, with Done and Snooze. Dart works out when it comes, with
+/// the lead and quiet hours; Kotlin shows it then, even while Loopd is
+/// closed.
+class TaskNotice {
+  TaskNotice({
+    required this.taskId,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  String taskId;
+
+  /// When it comes: yyyy-mm-dd, and minutes after midnight.
+  String date;
+
+  int minute;
+
+  /// The task: "Call electrician".
+  String title;
+
+  /// "Due today at 18:00", then the task's details, if any.
+  String text;
+
+  /// Changes whenever anything above changes. Done carries it, so a Done
+  /// for a task changed since does nothing.
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[taskId, date, minute, title, text, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TaskNotice decode(Object result) {
+    result as List<Object?>;
+    return TaskNotice(
+      taskId: result[0]! as String,
+      date: result[1]! as String,
+      minute: result[2]! as int,
+      title: result[3]! as String,
+      text: result[4]! as String,
+      version: result[5]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TaskNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(taskId, other.taskId) &&
+        _deepEquals(date, other.date) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TaskNotice(taskId: $taskId, date: $date, minute: $minute, title: $title, text: $text, version: $version)';
+  }
+}
+
+/// The daily summary of overdue and today's tasks (10g), for one day.
+class TaskSummaryNotice {
+  TaskSummaryNotice({
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  /// The day it is for, yyyy-mm-dd, and its time in minutes after midnight.
+  String date;
+
+  int minute;
+
+  /// "3 tasks today · 1 overdue".
+  String title;
+
+  /// The tasks, overdue first, one a line.
+  String text;
+
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[date, minute, title, text, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TaskSummaryNotice decode(Object result) {
+    result as List<Object?>;
+    return TaskSummaryNotice(
+      date: result[0]! as String,
+      minute: result[1]! as int,
+      title: result[2]! as String,
+      text: result[3]! as String,
+      version: result[4]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TaskSummaryNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(date, other.date) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TaskSummaryNotice(date: $date, minute: $minute, title: $title, text: $text, version: $version)';
+  }
+}
+
 /// The answer to connecting a mailbox.
 class MailConnectResult {
   MailConnectResult({required this.problem, this.uidValidity, this.uidNext});
@@ -1421,14 +1567,20 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is BillNotice) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is MailConnectResult) {
+    } else if (value is TaskNotice) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is MailMessage) {
+    } else if (value is TaskSummaryNotice) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is MailFetchResult) {
+    } else if (value is MailConnectResult) {
       buffer.putUint8(152);
+      writeValue(buffer, value.encode());
+    } else if (value is MailMessage) {
+      buffer.putUint8(153);
+      writeValue(buffer, value.encode());
+    } else if (value is MailFetchResult) {
+      buffer.putUint8(154);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1487,10 +1639,14 @@ class _PigeonCodec extends StandardMessageCodec {
       case 149:
         return BillNotice.decode(readValue(buffer)!);
       case 150:
-        return MailConnectResult.decode(readValue(buffer)!);
+        return TaskNotice.decode(readValue(buffer)!);
       case 151:
-        return MailMessage.decode(readValue(buffer)!);
+        return TaskSummaryNotice.decode(readValue(buffer)!);
       case 152:
+        return MailConnectResult.decode(readValue(buffer)!);
+      case 153:
+        return MailMessage.decode(readValue(buffer)!);
+      case 154:
         return MailFetchResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2446,7 +2602,6 @@ class ContactApi {
   }
 }
 
-/// The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
 /// the alarms, draws the notifications and puts them back after a restart,
 /// without Dart.
 class JourneyApi {
@@ -2502,6 +2657,33 @@ class JourneyApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bills]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Every open task's reminder and the daily summaries for the next days,
+  /// in place of what was sent before. A task left out was done, deleted or
+  /// lost its reminder: its notification and alarm are removed. [snoozeMinutes]
+  /// is how long Snooze waits; with [quietHours], a snooze that would end
+  /// between 22:00 and 07:00 waits until 07:00.
+  Future<void> syncTasks(
+    List<TaskNotice> tasks,
+    List<TaskSummaryNotice> summaries,
+    int snoozeMinutes,
+    bool quietHours,
+  ) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.syncTasks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      tasks,
+      summaries,
+      snoozeMinutes,
+      quietHours,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
@@ -2585,7 +2767,8 @@ class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it. Null when none did, and once it is read.
+  /// booked it, `task:<id>` for a task reminder and `tasks:summary` for the
+  /// daily summary. Null when none did, and once it is read.
   Future<String?> takeOpened() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.takeOpened$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

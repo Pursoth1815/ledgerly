@@ -40,6 +40,7 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     required this.notesTint,
     required this.task,
     required this.taskTint,
+    required this.noteColours,
     required this.vault,
     required this.vaultTint,
     required this.vaultSolid,
@@ -108,6 +109,11 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
   /// Expense green (owner's choice, 17 Nov 2026, over teal and rose).
   final Color task;
   final Color taskTint;
+
+  /// The six note colours, in order: sand, mint, sky, rose, lilac and lemon
+  /// (mockups `Notes.dc.html` and `AddNote.dc.html`). A note stores which
+  /// one by its place in this list.
+  final List<LoopdNoteColour> noteColours;
   final Color vault;
   final Color vaultTint;
 
@@ -166,6 +172,14 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     notesTint: Color(0x21E6CDA3),
     task: Color(0xFF60A5FA),
     taskTint: Color(0x2960A5FA),
+    noteColours: [
+      LoopdNoteColour(tint: Color(0x29E6CDA3), accent: Color(0xFFE6CDA3)),
+      LoopdNoteColour(tint: Color(0x2434D399), accent: Color(0xFF34D399)),
+      LoopdNoteColour(tint: Color(0x2960A5FA), accent: Color(0xFF7CB7FF)),
+      LoopdNoteColour(tint: Color(0x26F472B6), accent: Color(0xFFF58BC0)),
+      LoopdNoteColour(tint: Color(0x2BA78BFA), accent: Color(0xFFB9A3FF)),
+      LoopdNoteColour(tint: Color(0x21FACC15), accent: Color(0xFFF5D547)),
+    ],
     vault: Color(0xFF7C9BFF),
     vaultTint: Color(0x297C9BFF),
     vaultSolid: Color(0xFF3B5BDB),
@@ -216,6 +230,14 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     notesTint: Color(0xFFF3ECE0),
     task: Color(0xFF1D4ED8),
     taskTint: Color(0xFFDBEAFE),
+    noteColours: [
+      LoopdNoteColour(tint: Color(0xFFF6EBD6), accent: Color(0xFF735E3B)),
+      LoopdNoteColour(tint: Color(0xFFDDF3E7), accent: Color(0xFF047857)),
+      LoopdNoteColour(tint: Color(0xFFDDEBFB), accent: Color(0xFF1D4ED8)),
+      LoopdNoteColour(tint: Color(0xFFFBE1EA), accent: Color(0xFFBE185D)),
+      LoopdNoteColour(tint: Color(0xFFE9E3FB), accent: Color(0xFF6D28D9)),
+      LoopdNoteColour(tint: Color(0xFFFBF3C9), accent: Color(0xFF854D0E)),
+    ],
     vault: Color(0xFF3B5BDB),
     vaultTint: Color(0xFFE3E9FC),
     vaultSolid: Color(0xFF3B5BDB),
@@ -244,6 +266,16 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
 
   @override
   LoopdColors copyWith() => this;
+}
+
+/// One note colour: the card's soft [tint] and its [accent], for the edge,
+/// the pin, the tick boxes and the date.
+@immutable
+class LoopdNoteColour {
+  const LoopdNoteColour({required this.tint, required this.accent});
+
+  final Color tint;
+  final Color accent;
 }
 
 /// The eight category colours (mockup `CategorySheet.dc.html`). A category

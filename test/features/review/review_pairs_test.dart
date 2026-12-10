@@ -286,11 +286,10 @@ void main() {
   });
 
   testWidgets('Lent this to someone? replaces Not a payment and opens the lending sheet', (tester) async {
-    final inbox = await pump(
-      tester,
-      [points(75), ...ready],
-      home: ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview),
-    );
+    final inbox = await pump(tester, [
+      points(75),
+      ...ready,
+    ], home: ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview));
     await tester.ensureVisible(find.text('Review').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Review').first);

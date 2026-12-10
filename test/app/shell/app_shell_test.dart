@@ -6,6 +6,7 @@ import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
+import 'package:loopd/features/notes/notes.dart';
 import 'package:loopd/features/travel/travel.dart';
 
 import '../../support/pump_loopd_app.dart';
@@ -37,11 +38,12 @@ void main() {
     expect(labelStyle('Today').color, LoopdColors.dark.textMuted);
   });
 
-  testWidgets('tabs not built yet say which phase builds them', (tester) async {
+  testWidgets('the Planner tab shows Notes (Phase 7)', (tester) async {
     await pumpLoopdApp(tester);
     await tester.tap(tabButton('Planner'));
     await tester.pumpAndSettle();
-    expect(find.text('Built in Phase 7'), findsOneWidget);
+    expect(find.byType(PlannerScreen), findsOneWidget);
+    expect(find.text('No notes yet'), findsOneWidget);
   });
 
   testWidgets("the Travel tab lists trips, and the capture sheet's Trip opens the trip sheet (Phase 5)", (

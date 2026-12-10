@@ -7,6 +7,7 @@ import 'tables/background.dart';
 import 'tables/backup.dart';
 import 'tables/capture.dart';
 import 'tables/ledger.dart';
+import 'tables/planner.dart';
 import 'tables/settings.dart';
 import 'tables/travel.dart';
 
@@ -40,13 +41,15 @@ part 'app_database.g.dart';
     IgnoredPatterns,
     Trips,
     TicketDrafts,
+    Notes,
+    NoteItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +180,11 @@ class AppDatabase extends _$AppDatabase {
       // Loopd made itself. The table is rebuilt with the new check.
       from21To22: (migrator, schema) async {
         await migrator.alterTable(TableMigration(schema.captureDrafts));
+      },
+      // Phase 7, part 1: notes (proposal section 8).
+      from22To23: (migrator, schema) async {
+        await migrator.createTable(schema.notes);
+        await migrator.createTable(schema.noteItems);
       },
     ),
     beforeOpen: (details) async {

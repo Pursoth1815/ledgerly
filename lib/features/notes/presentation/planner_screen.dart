@@ -1,0 +1,205 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/planner/notes_engine.dart';
+import '../../../core/planner/planner_types.dart';
+import '../../../design_system/components/loopd_error_note.dart';
+import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_toast.dart';
+import '../../../design_system/loopd_colors.dart';
+import '../../../design_system/loopd_spacing.dart';
+import '../../../design_system/loopd_typography.dart';
+import 'note_card.dart';
+import 'note_sheet.dart';
+import 'providers/notes_providers.dart';
+
+/// The Planner tab (mockup 8): the title with + Note, the Notes and Tasks
+/// switch, and the notes in two columns, pinned first. Tasks belong to
+/// their own feature, so `app/` passes their view in as [tasks]; until
+/// Phase 7, part 2 builds it, the segment says so.
+class PlannerScreen extends ConsumerStatefulWidget {
+  const PlannerScreen({this.tasks, this.clock = DateTime.now, super.key});
+
+  final Widget? tasks;
+  final DateTime Function() clock;
+
+  static const newNoteKey = ValueKey('planner-new-note');
+
+  @override
+  ConsumerState<PlannerScreen> createState() => _PlannerScreenState();
+}
+
+enum _Segment { notes, tasks }
+
+class _PlannerScreenState extends ConsumerState<PlannerScreen> {
+  _Segment _segment = _Segment.notes;
+
+  /// The note showing Pin, Edit and Delete; one at a time.
+  String? _selected;
+
+  NotesEngine get _engine => ref.read(notesEngineProvider);
+
+  void _tap(Note note) => setState(() => _selected = _selected == note.id ? null : note.id);
+
+  Future<void> _edit(Note? note) async {
+    setState(() => _selected = null);
+    await showNoteSheet(context, note: note, clock: widget.clock);
+  }
+
+  Future<void> _delete(Note note) async {
+    setState(() => _selected = null);
+    final engine = _engine;
+    final deleted = await engine.delete(note.id);
+    if (!mounted) return;
+    showLoopdToast(context, 'Note deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final notes = _segment == _Segment.notes;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          // Room at the bottom for the capture button.
+          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    header: true,
+                    child: Text('Planner', style: LoopdType.display.copyWith(color: c.textPrimary)),
+                  ),
+                ),
+                if (notes)
+                  Semantics(
+                    container: true,
+                    child: LoopdPressable(
+                      key: PlannerScreen.newNoteKey,
+                      onTap: () => _edit(null),
+                      label: 'New note',
+                      child: Container(
+                        height: LoopdSize.minTouch,
+                        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: c.notes, borderRadius: BorderRadius.circular(22)),
+                        child: Text(
+                          '+ Note',
+                          style: LoopdType.label.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            LoopdSegmented<_Segment>(
+              segments: [
+                LoopdSegment(value: _Segment.notes, label: 'Notes', color: c.notes),
+                LoopdSegment(value: _Segment.tasks, label: 'Tasks', color: c.notes),
+              ],
+              selected: _segment,
+              onChanged: (segment) => setState(() {
+                _segment = segment;
+                _selected = null;
+              }),
+            ),
+            const SizedBox(height: LoopdSpace.lg),
+            if (notes) _notes(c) else widget.tasks ?? const _Soon(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _notes(LoopdColors c) {
+    final notesAsync = ref.watch(notesProvider);
+    if (notesAsync.hasError) return const LoopdErrorNote('Notes could not be loaded. Switch tabs and come back.');
+    final notes = notesAsync.value;
+    if (notes == null) return const SizedBox.shrink();
+    if (notes.isEmpty) return const _Empty();
+    final now = widget.clock();
+    Widget card(Note note) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: NoteCard(
+        key: ValueKey('note-${note.id}'),
+        note: note,
+        now: now,
+        selected: _selected == note.id,
+        onTap: () => _tap(note),
+        onPin: () => unawaited(_engine.setPinned(note.id, pinned: !note.pinned)),
+        onEdit: () => _edit(note),
+        onDelete: () => _delete(note),
+      ),
+    );
+    // Two columns, filled in turn, as in the mockup.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final column in [0, 1]) ...[
+          if (column == 1) const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              children: [
+                for (final (i, note) in notes.indexed)
+                  if (i % 2 == column) card(note),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(LoopdSpace.lg),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(c.notesTint, c.background),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.sticky_note_2_outlined, size: 28, color: c.notes),
+          const SizedBox(width: LoopdSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('No notes yet', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                const SizedBox(height: 2),
+                Text(
+                  'Tap + Note to keep a thought or a checklist.',
+                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Tasks segment until Phase 7, part 2 builds it.
+class _Soon extends StatelessWidget {
+  const _Soon();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'Tasks are built next, in Phase 7, part 2.',
+    style: LoopdType.body.copyWith(color: context.colors.textSecondary),
+  );
+}

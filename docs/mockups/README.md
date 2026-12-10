@@ -234,6 +234,20 @@ Plan changes made in the proposal: the tabs are Today, Money, Travel, Planner an
 
 "Categories" in More are the **expense categories** used in Money (Food, Travel, Shopping and so on). The row is renamed "Expense categories" so it is not confused with Vault categories.
 
+## Phase 7, part 1: Notes (10 Dec 2026)
+
+Built from screens 8 and 8b (`Notes.dc.html`, `AddNote.dc.html`, rounds 3 and 4), which the owner checked again and kept as they are on 10 Dec 2026. Built differently from the mockups, or not drawn there:
+
+- **Saved as you type** (proposal section 8) and **Save note**: the sheet saves a moment after typing stops, and when Loopd leaves the screen. Save note only closes it, and so do Close, swiping down and Back. Save note is faded on a new note with nothing in it.
+- **Empty notes:** a new note closed with nothing in it is not kept. A saved note emptied and closed is deleted, with "Note deleted · Undo".
+- **Checklist rows:** Enter on a row adds the next one. The row being typed in has a small × to remove it. "Add item" adds a row at the end. Switching to the checklist turns each line into a row, and back again turns each row into a line (ticks are dropped). Rows left empty are not kept.
+- **The status line:** "Checklist · 1 of 2 left", "Note · just now" once changed, or "Note · today" or "Note · 2 Nov" for a note not changed yet.
+- **The cards:** a checklist shows its first five rows and then "+ 2 more"; a text note its first six lines. A note with no title shows only its lines. Each card says when it was last edited: Today, Yesterday, 2 Nov, or 2 Nov 2025 in another year.
+- **Pinning** from a card or the sheet keeps the note's place among the pinned or the others; only an edit moves a note to the top.
+- **No notes yet:** a soft sand card, "No notes yet" and "Tap + Note to keep a thought or a checklist." (not drawn).
+- **Tasks:** until part 2, the Tasks segment says "Tasks are built next, in Phase 7, part 2." and + Note is hidden there.
+- The capture button on Planner still opens the capture sheet; its Note shortcut comes in part 4.
+
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
 | Feedback | Change |

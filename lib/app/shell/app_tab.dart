@@ -3,17 +3,14 @@ import '../../core/routing/route_paths.dart';
 /// The five tabs (proposal section 3). Tabs are navigation only; the business
 /// modules behind them are separate features (ADR 0001).
 enum AppTab {
-  today('Today', RoutePaths.today, 1),
-  money('Money', RoutePaths.money, 2),
-  travel('Travel', RoutePaths.travel, 5),
-  planner('Planner', RoutePaths.planner, 7),
-  more('More', RoutePaths.more, 1);
+  today('Today', RoutePaths.today),
+  money('Money', RoutePaths.money),
+  travel('Travel', RoutePaths.travel),
+  planner('Planner', RoutePaths.planner),
+  more('More', RoutePaths.more);
 
-  const AppTab(this.label, this.path, this.builtInPhase);
+  const AppTab(this.label, this.path);
 
   final String label;
   final String path;
-
-  /// The roadmap phase that replaces this tab's placeholder page.
-  final int builtInPhase;
 }

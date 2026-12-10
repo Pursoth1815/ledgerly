@@ -1,0 +1,17 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'planner_dao.dart';
+
+// ignore_for_file: type=lint
+mixin _$PlannerDaoMixin on DatabaseAccessor<AppDatabase> {
+  $NotesTable get notes => attachedDatabase.notes;
+  $NoteItemsTable get noteItems => attachedDatabase.noteItems;
+  PlannerDaoManager get managers => PlannerDaoManager(this);
+}
+
+class PlannerDaoManager {
+  final _$PlannerDaoMixin _db;
+  PlannerDaoManager(this._db);
+  $$NotesTableTableManager get notes => $$NotesTableTableManager(_db.attachedDatabase, _db.notes);
+  $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db.attachedDatabase, _db.noteItems);
+}

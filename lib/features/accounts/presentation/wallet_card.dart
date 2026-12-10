@@ -12,8 +12,10 @@ import '../../../design_system/loopd_typography.dart';
 import 'account_look.dart';
 import 'short_dates.dart';
 
-/// One card in the wallet: a credit card, a bank account or Cash, with what
-/// it spent this month.
+/// One card in the wallet: a credit card, a bank account or Cash. A credit
+/// card with a billing date shows what it spent on the bill running now; one
+/// without, and Cash, what they spent this month. A bank account shows no
+/// amount on its face (owner, 10 Dec 2026).
 class WalletItem {
   const WalletItem({
     required this.id,
@@ -26,6 +28,7 @@ class WalletItem {
     required this.share,
     this.account,
     this.nextDue,
+    this.spentFrom,
     this.dueToday = false,
     this.dueTomorrow = false,
   });
@@ -44,23 +47,38 @@ class WalletItem {
     account: card,
   );
 
+  /// The days [all] needs from the ledger: this calendar month, and any
+  /// card's bill running now, which starts at most 31 days back and ends at
+  /// most 31 days ahead. The end is not included.
+  static ({DateTime from, DateTime to}) range(DateTime now) {
+    final monthStart = DateTime(now.year, now.month);
+    final monthEnd = DateTime(now.year, now.month + 1);
+    final back = DateTime(now.year, now.month, now.day - 31);
+    final ahead = DateTime(now.year, now.month, now.day + 32);
+    return (from: back.isBefore(monthStart) ? back : monthStart, to: ahead.isAfter(monthEnd) ? ahead : monthEnd);
+  }
+
   /// Credit cards first, then bank accounts, then Cash (mockup A1).
+  /// [spending] covers at least [range].
   static List<WalletItem> all({
     required List<LedgerAccount> cards,
     required List<LedgerAccount> banks,
-    required SpendingReport month,
+    required SpendingReport spending,
     required DateTime now,
   }) {
-    final spent = month.byAccount;
-    final total = month.totalPaise;
-    final counts = <String, int>{};
-    for (final entry in month.entries) {
-      if (!entry.isRefund) counts[entry.accountId] = (counts[entry.accountId] ?? 0) + 1;
-    }
+    final month = monthOf(spending, now);
     final today = DateTime(now.year, now.month, now.day);
     WalletItem item(String id, AccountKind kind, String name, String bank, String digits, {LedgerAccount? account}) {
-      final paise = spent[id] ?? 0;
       final due = account?.nextBillDue(now);
+      final start = account?.billStart(now);
+      // A card on a bill counts that bill's days, billing date included;
+      // the rest count this month.
+      final period = start == null || due == null
+          ? month
+          : _between(spending, start, DateTime(due.year, due.month, due.day + 1));
+      final own = period.only(id);
+      final total = period.totalPaise;
+      final paise = own.totalPaise;
       return WalletItem(
         id: id,
         kind: kind,
@@ -68,10 +86,11 @@ class WalletItem {
         bankLine: bank,
         digits: digits,
         spentPaise: paise,
-        expenses: counts[id] ?? 0,
-        share: total <= 0 ? 0 : paise / total,
+        expenses: own.entries.where((e) => !e.isRefund).length,
+        share: total <= 0 ? 0 : (paise / total).clamp(0, 1).toDouble(),
         account: account,
         nextDue: due,
+        spentFrom: start,
         dueToday: due != null && due == today,
         dueTomorrow: due != null && due == DateTime(today.year, today.month, today.day + 1),
       );
@@ -86,6 +105,22 @@ class WalletItem {
     ];
   }
 
+  /// This calendar month's part of [spending], for the banner's total.
+  static SpendingReport monthOf(SpendingReport spending, DateTime now) =>
+      _between(spending, DateTime(now.year, now.month), DateTime(now.year, now.month + 1));
+
+  /// The entries on the days from [from] up to, not including, [to].
+  static SpendingReport _between(SpendingReport spending, DateTime from, DateTime to) {
+    final (first, end) = (_localDate(from), _localDate(to));
+    return SpendingReport([
+      for (final e in spending.entries)
+        if (e.localDate.compareTo(first) >= 0 && e.localDate.compareTo(end) < 0) e,
+    ]);
+  }
+
+  static String _localDate(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+
   final String id;
   final AccountKind kind;
   final String name;
@@ -94,7 +129,7 @@ class WalletItem {
   final int spentPaise;
   final int expenses;
 
-  /// Of this month's spending, 0 to 1.
+  /// Of all the spending in the same days, 0 to 1.
   final double share;
 
   /// Null for Cash.
@@ -102,6 +137,10 @@ class WalletItem {
 
   /// A credit card's next bill, when it has a due day.
   final DateTime? nextDue;
+
+  /// The first day of the bill running now: [spentPaise] counts from it.
+  /// Null when the amount is this month's.
+  final DateTime? spentFrom;
 
   /// Its billing date is today, or tomorrow: the badge says so instead of
   /// the date (owner, 9 Dec 2026).
@@ -125,14 +164,20 @@ class WalletItem {
   /// (round 29, A1).
   String get subLine => bankLine;
 
-  String get label =>
-      '$name, ${formatRupees(spentPaise)} spent this month'
-      '${nextDue == null ? '' : ', ${dueText!.replaceFirst('D', 'd')}'}';
+  /// "since 19 Nov" on a card's bill, or "this month".
+  String get spentWhen => spentFrom == null ? 'this month' : 'since ${shortDay(spentFrom!)}';
+
+  String get label => isBank
+      ? '$name, bank account${digits.isEmpty ? '' : ' ending ${account!.last4}'}'
+      : '$name, ${formatRupees(spentPaise)} spent $spentWhen'
+            '${nextDue == null ? '' : ', ${dueText!.replaceFirst('D', 'd')}'}';
 }
 
 /// A card in the stack. A credit card has a gold chip, tap-to-pay waves and
-/// soft circles; a bank account a bank icon and a fading dot grid; Cash is
-/// sky blue with a dashed edge (mockup `Wallet.dc.html`).
+/// soft circles; a bank account a bank icon and, in place of an amount, a
+/// hologram seal at the heart of an engraved rosette, as on a banknote
+/// (owner, 10 Dec 2026); Cash is sky blue with a dashed edge (mockup
+/// `Wallet.dc.html`).
 ///
 /// Today's bill card (B1 to B4) is the same card, with its own [badge],
 /// [tag], [stamp] and [label].
@@ -150,6 +195,10 @@ class WalletCard extends StatelessWidget {
 
   static const height = 176.0;
   static const radius = 22.0;
+
+  /// The middle of a bank account's seal, from the card's top right.
+  static const _sealRight = LoopdSpace.lg + _HoloSeal.size / 2;
+  static const _sealTop = 12 + _HoloSeal.size / 2;
 
   final WalletItem item;
   final VoidCallback? onTap;
@@ -186,7 +235,10 @@ class WalletCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (item.isCard) const RepaintBoundary(child: CustomPaint(painter: _CirclesPainter())),
-            if (item.isBank) const RepaintBoundary(child: CustomPaint(painter: _DotGridPainter())),
+            if (item.isBank)
+              const RepaintBoundary(
+                child: CustomPaint(painter: _RosettePainter(centreFromTopRight: Offset(_sealRight, _sealTop))),
+              ),
             if (item.isCash) CustomPaint(painter: LoopdDashedBorder(c.cash, radius)),
             if (item.isCard)
               const Positioned(right: 18, top: 92, width: 24, height: 24, child: CustomPaint(painter: _WavesPainter())),
@@ -228,37 +280,40 @@ class WalletCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: LoopdSpace.sm),
-                          // Never more than about two fifths of the card, so the name
-                          // always shows: scaled down on a small phone with
-                          // large text.
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: width * 0.42),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.topRight,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    formatRupees(item.spentPaise),
-                                    style: LoopdType.amount.copyWith(color: fg, fontSize: 17),
-                                  ),
-                                  if (badge case final badge?) ...[
-                                    const SizedBox(height: 4),
-                                    badge,
-                                  ] else if (item.nextDue case final due?) ...[
-                                    const SizedBox(height: 4),
-                                    WalletBadge(
-                                      text: item.dueText ?? 'Due ${shortDay(due)}',
-                                      calendar: true,
-                                      colour: fg,
+                          if (item.isBank)
+                            _HoloSeal(ink: bg)
+                          else
+                            // Never more than about two fifths of the card, so the name
+                            // always shows: scaled down on a small phone with
+                            // large text.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: width * 0.42),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.topRight,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      formatRupees(item.spentPaise),
+                                      style: LoopdType.amount.copyWith(color: fg, fontSize: 17),
                                     ),
+                                    if (badge case final badge?) ...[
+                                      const SizedBox(height: 4),
+                                      badge,
+                                    ] else if (item.nextDue case final due?) ...[
+                                      const SizedBox(height: 4),
+                                      WalletBadge(
+                                        text: item.dueText ?? 'Due ${shortDay(due)}',
+                                        calendar: true,
+                                        colour: fg,
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                       Row(
@@ -290,7 +345,12 @@ class WalletCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(LoopdRadius.pill),
                                 ),
                                 child: Text(
-                                  tag ?? (item.isCard ? 'Credit card' : (item.isBank ? 'UPI' : 'Cash')),
+                                  tag ??
+                                      (item.isCard
+                                          ? (item.spentFrom == null
+                                                ? 'Credit card'
+                                                : 'Since ${shortDay(item.spentFrom!)}')
+                                          : (item.isBank ? 'UPI' : 'Cash')),
                                   style: LoopdType.micro.copyWith(
                                     color: item.isCash ? c.onAccent : const Color(0xFFFFFFFF),
                                     fontWeight: FontWeight.w700,
@@ -378,33 +438,125 @@ class _CirclesPainter extends CustomPainter {
   bool shouldRepaint(_CirclesPainter oldDelegate) => false;
 }
 
-/// A fine grid of dots on a bank account, fading in from the left.
-class _DotGridPainter extends CustomPainter {
-  const _DotGridPainter();
+/// The engraved rosette on a bank account: rings of fine waving lines, as
+/// on a banknote, around the hologram seal, fading out towards the edge.
+class _RosettePainter extends CustomPainter {
+  const _RosettePainter({required this.centreFromTopRight});
 
-  static const _gap = 11.0;
-  static const _radius = 1.3;
+  final Offset centreFromTopRight;
+
+  /// Each band: its radius, how far its lines wave, how many waves, and how
+  /// strong it is.
+  static const _bands = [
+    (radius: 40.0, wave: 5.0, waves: 10, alpha: 0.30),
+    (radius: 66.0, wave: 8.0, waves: 16, alpha: 0.22),
+    (radius: 96.0, wave: 10.0, waves: 22, alpha: 0.15),
+    (radius: 128.0, wave: 12.0, waves: 28, alpha: 0.09),
+  ];
+
+  /// Lines per band, each turned a little from the last.
+  static const _lines = 5;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The direction of the fade: 105 degrees, as in the mockup.
-    const angle = 105 * math.pi / 180;
-    final along = Offset(math.sin(angle), -math.cos(angle));
-    final length = (size.width * along.dx).abs() + (size.height * along.dy).abs();
-    final paint = Paint();
-    for (var y = _gap / 2; y < size.height; y += _gap) {
-      for (var x = _gap / 2; x < size.width; x += _gap) {
-        final position = ((x - size.width / 2) * along.dx + (y - size.height / 2) * along.dy) / length + 0.5;
-        final strength = ((position - 0.38) / 0.62).clamp(0.0, 1.0);
-        if (strength == 0) continue;
-        paint.color = const Color(0xFFFFFFFF).withValues(alpha: 0.42 * strength);
-        canvas.drawCircle(Offset(x, y), _radius, paint);
+    final centre = Offset(size.width - centreFromTopRight.dx, centreFromTopRight.dy);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..isAntiAlias = true;
+    for (final band in _bands) {
+      paint.color = const Color(0xFFFFFFFF).withValues(alpha: band.alpha);
+      final steps = band.waves * 16;
+      for (var line = 0; line < _lines; line++) {
+        final turn = 2 * math.pi / band.waves * line / _lines;
+        final path = Path();
+        for (var i = 0; i <= steps; i++) {
+          final angle = 2 * math.pi * i / steps;
+          final r = band.radius + band.wave * math.sin(band.waves * angle + turn * band.waves);
+          final point = centre + Offset(r * math.cos(angle), r * math.sin(angle));
+          if (i == 0) {
+            path.moveTo(point.dx, point.dy);
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+        }
+        canvas.drawPath(path..close(), paint);
       }
+    }
+    // A plain ring between the bands.
+    paint.color = const Color(0x2EFFFFFF);
+    for (final r in const [52.0, 80.0, 111.0]) {
+      canvas.drawCircle(centre, r, paint);
     }
   }
 
   @override
-  bool shouldRepaint(_DotGridPainter oldDelegate) => false;
+  bool shouldRepaint(_RosettePainter oldDelegate) => oldDelegate.centreFromTopRight != centreFromTopRight;
+}
+
+/// The hologram seal on a bank account, where a card shows its amount: a
+/// round foil sticker in soft rainbow colours with a ₹ in the bank's own
+/// colour, [ink]. Its colours read on every bank colour.
+class _HoloSeal extends StatelessWidget {
+  const _HoloSeal({required this.ink});
+
+  static const size = 40.0;
+
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xE6FFFFFF), width: 1.5),
+        gradient: const SweepGradient(
+          colors: [
+            Color(0xFFFFD3EC),
+            Color(0xFFD5E4FF),
+            Color(0xFFCFFBEA),
+            Color(0xFFFFF4C2),
+            Color(0xFFE6D4FF),
+            Color(0xFFFFD3EC),
+          ],
+          transform: GradientRotation(-math.pi / 3),
+        ),
+        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // The light catching the foil, top left.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-0.45, -0.5),
+                  radius: 0.7,
+                  colors: [const Color(0xFFFFFFFF).withValues(alpha: 0.75), const Color(0x00FFFFFF)],
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: size - 10,
+            height: size - 10,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: ink.withValues(alpha: 0.35), width: 0.8),
+            ),
+          ),
+          Text(
+            '₹',
+            style: LoopdType.heading.copyWith(color: ink, fontSize: 18, fontWeight: FontWeight.w800, height: 1),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The tap-to-pay waves on a credit card.

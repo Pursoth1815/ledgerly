@@ -11,8 +11,8 @@ import 'bill_due_sheet.dart';
 import 'short_dates.dart';
 import 'wallet_card.dart';
 
-/// What rises in under an opened card (mockups A2 to A4): the month's
-/// spending with its ring, the bill due for a card, and the actions.
+/// What rises in under an opened card (mockups A2 to A4): its spending with
+/// its ring (a card's bill running now, or this month), the bill due for a card, and the actions.
 /// [progress] is the wallet's open animation, so Back plays it in reverse.
 class WalletDetail extends StatelessWidget {
   const WalletDetail({
@@ -116,11 +116,15 @@ class _SpentTile extends StatelessWidget {
     final c = context.colors;
     final amount = formatRupees(item.spentPaise);
     final percent = '${(item.share * 100).round()}%';
-    final month = longMonth(now);
+    // A card on a bill counts from the bill's first day (owner, 10 Dec 2026).
+    final title = switch (item.spentFrom) {
+      final from? => 'Spent since ${shortDay(from)}',
+      null => 'Spent in ${longMonth(now)}',
+    };
     final count = item.expenses == 1 ? '1 expense' : '${item.expenses} expenses';
     return Semantics(
       container: true,
-      label: 'Spent in $month, $amount, $count, $percent of your spending',
+      label: '$title, $amount, $count, $percent of your spending',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -131,7 +135,7 @@ class _SpentTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Spent in $month', style: LoopdType.small.copyWith(color: c.textSecondary)),
+                  Text(title, style: LoopdType.small.copyWith(color: c.textSecondary)),
                   const SizedBox(height: 3),
                   FittedBox(
                     fit: BoxFit.scaleDown,

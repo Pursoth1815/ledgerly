@@ -166,7 +166,7 @@ void main() {
 
     testWidgets('A bank account opened, $name', (tester) async {
       await pump(tester, brightness);
-      await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Primary, ₹'))) + const Offset(120, 24));
+      await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Primary, bank account'))) + const Offset(120, 24));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wallet_bank_$name.png'));
     });

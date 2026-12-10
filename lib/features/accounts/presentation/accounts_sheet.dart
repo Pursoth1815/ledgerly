@@ -21,9 +21,14 @@ import 'short_dates.dart';
 import 'wallet_card.dart';
 import 'wallet_detail.dart';
 
-/// Opens one account's expenses for this month. `app/` passes it in, because
-/// that list belongs to Expenses (architecture rule 3).
-typedef ViewAccountExpenses = Future<void> Function(BuildContext context, String accountId);
+/// Opens one account's expenses for this month, or for a card's [bill]
+/// running now, from its first day to its billing date. `app/` passes it
+/// in, because that list belongs to Expenses (architecture rule 3).
+typedef ViewAccountExpenses = Future<void> Function(
+  BuildContext context,
+  String accountId, {
+  ({DateTime from, DateTime last})? bill,
+});
 
 /// Opens Accounts and cards as a tall sheet over the whole app, tab bar
 /// included (owner, 18 Nov 2026: a sheet, not a page).
@@ -38,8 +43,9 @@ Future<void> showAccountsSheet(
 );
 
 /// The wallet (mockup `Wallet.dc.html`, screens A1 to A4). Loopd records
-/// spending only (owner, 23 Nov 2026), so each card shows what it spent this
-/// month. Tapping one moves it to the top while the others slide down and
+/// spending only (owner, 23 Nov 2026), so each card shows what it spent on
+/// the bill running now, or this month without a billing date; Cash shows
+/// this month; a bank account shows no amount (owner, 10 Dec 2026). Tapping one moves it to the top while the others slide down and
 /// fade, then its details rise in. Back plays the same motion in reverse.
 class AccountsSheet extends ConsumerStatefulWidget {
   const AccountsSheet({this.onViewExpenses, this.clock = DateTime.now, super.key});
@@ -155,6 +161,13 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
 
   void _close() => _open.reverse();
 
+  /// The days of a card's bill running now, first and last; null for a
+  /// month's spending.
+  static ({DateTime from, DateTime last})? _billOf(WalletItem item) => switch ((item.spentFrom, item.nextDue)) {
+    (final from?, final last?) => (from: from, last: last),
+    _ => null,
+  };
+
   Future<void> _addAccount() async {
     final added = await showAddAccountSheet(context, kind: AccountKind.bank);
     if (added != null && mounted) showLoopdToast(context, 'Added $added');
@@ -163,8 +176,9 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   @override
   Widget build(BuildContext context) {
     final now = widget.clock();
-    final month = DateTime(now.year, now.month);
-    final reportAsync = ref.watch(walletSpendingProvider(month));
+    // This month, and every card's bill running now.
+    final range = WalletItem.range(now);
+    final reportAsync = ref.watch(walletSpendingProvider(range.from, range.to));
     final banksAsync = ref.watch(accountsOfKindProvider(AccountKind.bank));
     final cardsAsync = ref.watch(accountsOfKindProvider(AccountKind.creditCard));
     final all = [reportAsync, banksAsync, cardsAsync];
@@ -180,7 +194,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     final items = WalletItem.all(
       cards: cardsAsync.requireValue,
       banks: banksAsync.requireValue,
-      month: report,
+      spending: report,
       now: now,
     );
     final opened = items.where((item) => item.id == _openId).firstOrNull;
@@ -212,7 +226,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                 _barHeight,
                 const Interval(0, 0.42, curve: _easeOut).transform(_open.value),
               )!,
-              totalPaise: report.totalPaise,
+              totalPaise: WalletItem.monthOf(report, now).totalPaise,
               now: now,
               title: opened == null ? '' : (opened.isCard ? 'Credit card' : (opened.isBank ? 'Bank account' : 'Cash')),
               onBack: _close,
@@ -369,11 +383,12 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                   now: now,
                   onViewExpenses: widget.onViewExpenses == null
                       ? null
-                      // The list is this month's: with nothing in it, a toast
-                      // says so instead of an empty sheet (owner, 9 Dec 2026).
+                      // The list is this month's, or a card's bill running
+                      // now: with nothing in it, a toast says so instead of
+                      // an empty sheet (owner, 9 Dec 2026).
                       : () => opened.expenses == 0
-                            ? showLoopdToast(context, 'No expenses on ${opened.name} this month')
-                            : widget.onViewExpenses!(context, opened.id),
+                            ? showLoopdToast(context, 'No expenses on ${opened.name} ${opened.spentWhen}')
+                            : widget.onViewExpenses!(context, opened.id, bill: _billOf(opened)),
                   onDetails: opened.account == null
                       ? null
                       : () => showAccountDetailsSheet(context, opened.account!, clock: widget.clock),

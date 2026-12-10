@@ -52,7 +52,7 @@ This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December
 | Money tracked | Spending, income, transfers, card bills, bank balances and Cash in hand | **Spending only**, because bank balances would not stay in step with the real bank |
 | Cash | One Cash in hand balance with Update cash | A payment method for recording what you spent |
 | Other bank SMS | ATM, transfer, salary and card bill messages recorded as money | They come to the Review Inbox, where you dismiss them or correct them into an expense |
-| Accounts and cards | A list with balances planned | A wallet of cards with what each spent this month (screens A1 to A4) |
+| Accounts and cards | A list with balances planned | A wallet of cards: each card's spend on its bill running now, Cash this month, bank accounts no amount (screens A1 to A4) |
 | Card bills | Payments recorded | A due day on each card and a reminder on that day; payments are not recorded |
 
 ### Revision 3.2: the architecture agreed in Phase 0A
@@ -205,7 +205,7 @@ Adding an expense and reviewing a detected one use **one form**. In review mode 
 
 You can add any number of each from the first build. Accounts and cards is a tall sheet, not a page (owner, 18 Nov 2026): More and the Money tab open it.
 
-The sheet is a wallet (screens A1 to A4, owner, 23 November 2026). Credit cards, bank accounts and Cash sit in one stack, each with what it spent this month. Tapping one moves it to the top while the others slide down and fade, then shows its spending, its bill due date for a card, View expenses and Details. Back plays the same motion in reverse.
+The sheet is a wallet (screens A1 to A4, owner, 23 November 2026). Credit cards, bank accounts and Cash sit in one stack. A credit card with a billing date shows what it spent on the bill running now, since the day after its last billing date; one without, and Cash, show this month; a bank account shows no amount, only a hologram seal on an engraved rosette (owner, 10 Dec 2026). Tapping one moves it to the top while the others slide down and fade, then shows its spending, its bill due date for a card, View expenses and Details. Back plays the same motion in reverse.
 
 | Field | Bank account, used for UPI | Credit card |
 | --- | --- | --- |

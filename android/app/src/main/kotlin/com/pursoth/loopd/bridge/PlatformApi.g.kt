@@ -1276,6 +1276,137 @@ data class BillNotice (
 }
 
 /**
+ * A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
+ * today at 18:00, with Done and Snooze. Dart works out when it comes, with
+ * the lead and quiet hours; Kotlin shows it then, even while Loopd is
+ * closed.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class TaskNotice (
+  val taskId: String,
+  /** When it comes: yyyy-mm-dd, and minutes after midnight. */
+  val date: String,
+  val minute: Long,
+  /** The task: "Call electrician". */
+  val title: String,
+  /** "Due today at 18:00", then the task's details, if any. */
+  val text: String,
+  /**
+   * Changes whenever anything above changes. Done carries it, so a Done
+   * for a task changed since does nothing.
+   */
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TaskNotice {
+      val taskId = pigeonVar_list[0] as String
+      val date = pigeonVar_list[1] as String
+      val minute = pigeonVar_list[2] as Long
+      val title = pigeonVar_list[3] as String
+      val text = pigeonVar_list[4] as String
+      val version = pigeonVar_list[5] as String
+      return TaskNotice(taskId, date, minute, title, text, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      taskId,
+      date,
+      minute,
+      title,
+      text,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TaskNotice
+    return PlatformApiPigeonUtils.deepEquals(this.taskId, other.taskId) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.taskId)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.minute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "TaskNotice(taskId=$taskId, date=$date, minute=$minute, title=$title, text=$text, version=$version)"
+  }
+}
+
+/**
+ * The daily summary of overdue and today's tasks (10g), for one day.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class TaskSummaryNotice (
+  /** The day it is for, yyyy-mm-dd, and its time in minutes after midnight. */
+  val date: String,
+  val minute: Long,
+  /** "3 tasks today · 1 overdue". */
+  val title: String,
+  /** The tasks, overdue first, one a line. */
+  val text: String,
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TaskSummaryNotice {
+      val date = pigeonVar_list[0] as String
+      val minute = pigeonVar_list[1] as Long
+      val title = pigeonVar_list[2] as String
+      val text = pigeonVar_list[3] as String
+      val version = pigeonVar_list[4] as String
+      return TaskSummaryNotice(date, minute, title, text, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      date,
+      minute,
+      title,
+      text,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TaskSummaryNotice
+    return PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.minute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "TaskSummaryNotice(date=$date, minute=$minute, title=$title, text=$text, version=$version)"
+  }
+}
+
+/**
  * The answer to connecting a mailbox.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1551,15 +1682,25 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailConnectResult.fromList(it)
+          TaskNotice.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailMessage.fromList(it)
+          TaskSummaryNotice.fromList(it)
         }
       }
       152.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailConnectResult.fromList(it)
+        }
+      }
+      153.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailMessage.fromList(it)
+        }
+      }
+      154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           MailFetchResult.fromList(it)
         }
@@ -1653,16 +1794,24 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is MailConnectResult -> {
+      is TaskNotice -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is MailMessage -> {
+      is TaskSummaryNotice -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is MailFetchResult -> {
+      is MailConnectResult -> {
         stream.write(152)
+        writeValue(stream, value.toList())
+      }
+      is MailMessage -> {
+        stream.write(153)
+        writeValue(stream, value.toList())
+      }
+      is MailFetchResult -> {
+        stream.write(154)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2860,7 +3009,6 @@ interface ContactApi {
   }
 }
 /**
- * The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
  * the alarms, draws the notifications and puts them back after a restart,
  * without Dart.
  *
@@ -2885,6 +3033,14 @@ interface JourneyApi {
    */
   fun syncBills(bills: List<BillNotice>)
   /**
+   * Every open task's reminder and the daily summaries for the next days,
+   * in place of what was sent before. A task left out was done, deleted or
+   * lost its reminder: its notification and alarm are removed. [snoozeMinutes]
+   * is how long Snooze waits; with [quietHours], a snooze that would end
+   * between 22:00 and 07:00 waits until 07:00.
+   */
+  fun syncTasks(tasks: List<TaskNotice>, summaries: List<TaskSummaryNotice>, snoozeMinutes: Long, quietHours: Boolean)
+  /**
    * Opens the phone's dialer with [number] filled in, to call a bus
    * conductor. Nothing is called until the owner presses call.
    */
@@ -2902,7 +3058,8 @@ interface JourneyApi {
   /**
    * What a journey notification opened Loopd for: `trip:<id>` for a tap,
    * `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-   * booked it. Null when none did, and once it is read.
+   * booked it, `task:<id>` for a task reminder and `tasks:summary` for the
+   * daily summary. Null when none did, and once it is read.
    */
   fun takeOpened(): String?
 
@@ -2959,6 +3116,27 @@ interface JourneyApi {
             val billsArg = args[0] as List<BillNotice>
             val wrapped: List<Any?> = try {
               api.syncBills(billsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.syncTasks$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val tasksArg = args[0] as List<TaskNotice>
+            val summariesArg = args[1] as List<TaskSummaryNotice>
+            val snoozeMinutesArg = args[2] as Long
+            val quietHoursArg = args[3] as Boolean
+            val wrapped: List<Any?> = try {
+              api.syncTasks(tasksArg, summariesArg, snoozeMinutesArg, quietHoursArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

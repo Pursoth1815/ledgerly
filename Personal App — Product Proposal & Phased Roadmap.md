@@ -609,7 +609,7 @@ More opens with two colour tiles, Vault and Screen time, followed by settings in
 | Privacy and backup | App lock; Backup & restore; Export logs |
 | Appearance | Dark theme (switch) |
 
-The Task reminders screen sets the default lead (at the time, 10 or 30 minutes, or an hour before), the snooze length, an optional daily summary of overdue and today's tasks at a time you pick (07:00, 08:00, 09:00 or 21:00; 08:00 until you choose), and optional quiet hours from 22:00 to 07:00. These times apply to tasks only. Travel stages, payment cards from SMS and every other alert follow their own rules and arrive when those rules say. A live preview shows how a reminder will look.
+The Task reminders screen sets the default lead (at the time, 10 minutes or an hour before; owner, 11 Dec 2026), the snooze length (10 min, 30 min or 1 hour), an optional daily summary of overdue and today's tasks at a time you pick (07:00, 08:00, 09:00 or 21:00; 08:00 until you choose), and optional quiet hours from 22:00 to 07:00. A task reminder or snooze that would come in quiet hours comes at 07:00 instead (owner, 11 Dec 2026). These times apply to tasks only. Travel stages, payment cards from SMS and every other alert follow their own rules and arrive when those rules say. A live preview shows how a reminder will look.
 
 When each permission is asked:
 

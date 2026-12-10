@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/planner/tasks_engine.dart';
+import '../../../core/settings/task_reminder_setting.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
@@ -14,30 +16,45 @@ import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
-import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'summary_question.dart';
+import 'task_choices.dart';
 import 'task_text.dart';
 
 final _log = Logger('features.tasks');
 
+/// How the task sheet closed: a task deleted, for Undo, or one saved with a
+/// reminder.
+typedef _Closed = ({Task? deleted, bool reminder});
+
 /// Opens New task, or Edit task for [task] (mockup 9c). Delete in Edit task
-/// closes the sheet and says so here, with Undo.
+/// closes the sheet and says so here, with Undo. The first task saved with a
+/// reminder offers the daily summary once (proposal section 8).
 Future<void> showTaskSheet(BuildContext context, {Task? task, DateTime Function() clock = DateTime.now}) async {
-  final engine = ProviderScope.containerOf(context, listen: false).read(tasksEngineProvider);
-  final deleted = await showLoopdSheet<Task>(
+  final container = ProviderScope.containerOf(context, listen: false);
+  final engine = container.read(tasksEngineProvider);
+  final closed = await showLoopdSheet<_Closed>(
     context: context,
     tall: true,
     builder: (_) => TaskSheet(task: task, clock: clock),
   );
-  if (deleted == null || !context.mounted) return;
-  showLoopdToast(context, 'Task deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+  if (closed == null || !context.mounted) return;
+  if (closed.deleted case final deleted?) {
+    showLoopdToast(context, 'Task deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+    return;
+  }
+  if (!closed.reminder) return;
+  final store = TaskReminderSettingStore(container.read(appDatabaseProvider));
+  final settings = await store.load();
+  if (settings.summaryAsked || !settings.on || !context.mounted) return;
+  await showSummaryQuestion(context, settings: settings, store: store);
 }
 
 /// The task sheet (mockup 9c): the title and details on a card, then Due,
 /// Remind me, Repeat and Time, and Add task. A task has no time until one is
-/// picked; a reminder needs a time, so choosing one asks for it. Saved
-/// reminders ring from Phase 7, part 3.
+/// picked; a reminder needs a time, so choosing one asks for it. Picking a
+/// time turns on the default reminder from Task reminders (10g).
 class TaskSheet extends ConsumerStatefulWidget {
   const TaskSheet({this.task, this.clock = DateTime.now, super.key});
 
@@ -112,7 +129,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     if (time == null || !mounted) return false;
     setState(() {
       _minute = time.hour * 60 + time.minute;
-      if (!_remindChosen) _remind = TaskRemind.atTime;
+      if (!_remindChosen) _remind = ref.read(taskReminderSettingsProvider).value?.lead ?? TaskRemind.atTime;
     });
     return true;
   }
@@ -153,7 +170,8 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       } else {
         await engine.edit(task.id, input);
       }
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      Navigator.of(context).pop<_Closed>((deleted: null, reminder: input.minute != null && input.remind != null));
     } on PlannerException catch (error) {
       _log.warning('task_save_failed code=${error.code}');
       if (!mounted) return;
@@ -168,7 +186,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     setState(() => _saving = true);
     try {
       final deleted = await ref.read(tasksEngineProvider).delete(task.id);
-      if (mounted) Navigator.of(context).pop(deleted);
+      if (mounted) Navigator.of(context).pop<_Closed>((deleted: deleted, reminder: false));
     } on PlannerException catch (error) {
       // Already gone: nothing to undo.
       _log.warning('task_delete_failed code=${error.code}');
@@ -179,6 +197,8 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // Loaded for the default reminder, picked up when a time is picked.
+    ref.watch(taskReminderSettingsProvider);
     final task = widget.task;
     final due = _dueChoice;
     final canSave = !_saving && _title.text.trim().isNotEmpty;
@@ -218,7 +238,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
               children: [
                 _card(c),
                 const SizedBox(height: LoopdSpace.lg),
-                _Choices<_Due>(
+                TaskChoices<_Due>(
                   label: 'Due',
                   choices: [
                     (_Due.today, 'Today'),
@@ -239,7 +259,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                   },
                 ),
                 const SizedBox(height: LoopdSpace.lg),
-                _Choices<TaskRemind?>(
+                TaskChoices<TaskRemind?>(
                   label: 'Remind me',
                   choices: [
                     for (final remind in [...TaskRemind.values, null]) (remind, remindName(remind)),
@@ -248,7 +268,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                   onChanged: (remind) => unawaited(_chooseRemind(remind)),
                 ),
                 const SizedBox(height: LoopdSpace.lg),
-                _Choices<TaskRepeat>(
+                TaskChoices<TaskRepeat>(
                   label: 'Repeat',
                   choices: [for (final repeat in TaskRepeat.values) (repeat, repeatName(repeat))],
                   selected: _repeat,
@@ -399,74 +419,6 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// A labelled row of chips with one chosen (mockup 9c).
-class _Choices<T> extends StatelessWidget {
-  const _Choices({required this.label, required this.choices, required this.selected, required this.onChanged});
-
-  final String label;
-  final List<(T, String)> choices;
-  final T selected;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final motion = LoopdMotion.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(
-          child: Text(label, style: LoopdType.caption.copyWith(color: c.textMuted)),
-        ),
-        const SizedBox(height: LoopdSpace.sm),
-        Wrap(
-          spacing: 6,
-          // The 44 px touch height already spaces the rows.
-          runSpacing: 0,
-          children: [
-            for (final (value, name) in choices)
-              Semantics(
-                container: true,
-                child: LoopdPressable(
-                  onTap: () => onChanged(value),
-                  label: '$label: $name',
-                  selected: value == selected,
-                  child: SizedBox(
-                    height: LoopdSize.minTouch,
-                    child: Center(
-                      widthFactor: 1,
-                      child: AnimatedContainer(
-                        duration: motion.standard,
-                        curve: LoopdMotion.ease,
-                        height: 38,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: value == selected ? c.notesTint : const Color(0x00000000),
-                          borderRadius: BorderRadius.circular(19),
-                          border: Border.all(
-                            color: value == selected ? c.notes : c.line,
-                            width: value == selected ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            name,
-                            style: LoopdType.small.copyWith(color: value == selected ? c.notes : c.textSecondary),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

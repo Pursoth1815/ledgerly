@@ -80,9 +80,15 @@
         <receiver
             android:name=".bills.BillReceiver"
             android:exported="false" />
+        <!-- A task reminder's alarm, Done, Snooze, or its notification
+             swiped away (Phase 7, part 3). Only Loopd's own alarms and
+             buttons reach it. -->
+        <receiver
+            android:name=".tasks.TaskReceiver"
+            android:exported="false" />
         <!-- A restart, an update of Loopd, a new time or time zone, or the
-             exact-alarm switch: the journey and card bill alarms are set
-             again. Android
+             exact-alarm switch: the journey, card bill and task alarms are
+             set again. Android
              sends these only from the system. -->
         <receiver
             android:name=".journeys.JourneySystemReceiver"

@@ -12,9 +12,11 @@ import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
+import 'package:loopd/design_system/components/loopd_sheet.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
+import 'package:loopd/features/tasks/presentation/summary_question.dart';
 import 'package:loopd/features/tasks/tasks.dart';
 
 import '../../support/golden_fonts.dart';
@@ -136,6 +138,49 @@ void main() {
         ),
       );
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_tasks_$name.png'));
+    });
+    testWidgets('Task reminders (10g), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        () => Builder(
+          builder: (context) => Scaffold(
+            backgroundColor: context.colors.background,
+            body: Center(
+              child: FilledButton(onPressed: () => showTaskRemindersSheet(context), child: const Text('Open')),
+            ),
+          ),
+        ),
+        seeded: false,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/task_reminders_$name.png'));
+    });
+
+    testWidgets('Daily summary question, $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        () => Builder(
+          builder: (context) => Scaffold(
+            backgroundColor: context.colors.background,
+            body: Center(
+              child: FilledButton(
+                onPressed: () => showLoopdSheet<int>(
+                  context: context,
+                  builder: (_) => const SummaryQuestion(start: 8 * 60),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+        seeded: false,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/task_summary_question_$name.png'));
     });
   }
 }

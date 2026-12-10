@@ -652,7 +652,59 @@ class BillNotice {
   String version;
 }
 
-/// The two journey notifications (ADR 0008). Kotlin keeps the schedule, sets
+/// A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
+/// today at 18:00, with Done and Snooze. Dart works out when it comes, with
+/// the lead and quiet hours; Kotlin shows it then, even while Loopd is
+/// closed.
+class TaskNotice {
+  TaskNotice({
+    required this.taskId,
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  String taskId;
+
+  /// When it comes: yyyy-mm-dd, and minutes after midnight.
+  String date;
+  int minute;
+
+  /// The task: "Call electrician".
+  String title;
+
+  /// "Due today at 18:00", then the task's details, if any.
+  String text;
+
+  /// Changes whenever anything above changes. Done carries it, so a Done
+  /// for a task changed since does nothing.
+  String version;
+}
+
+/// The daily summary of overdue and today's tasks (10g), for one day.
+class TaskSummaryNotice {
+  TaskSummaryNotice({
+    required this.date,
+    required this.minute,
+    required this.title,
+    required this.text,
+    required this.version,
+  });
+
+  /// The day it is for, yyyy-mm-dd, and its time in minutes after midnight.
+  String date;
+  int minute;
+
+  /// "3 tasks today · 1 overdue".
+  String title;
+
+  /// The tasks, overdue first, one a line.
+  String text;
+  String version;
+}
+
 /// the alarms, draws the notifications and puts them back after a restart,
 /// without Dart.
 @HostApi()
@@ -671,6 +723,13 @@ abstract class JourneyApi {
   /// day: its notification and alarm are removed.
   void syncBills(List<BillNotice> bills);
 
+  /// Every open task's reminder and the daily summaries for the next days,
+  /// in place of what was sent before. A task left out was done, deleted or
+  /// lost its reminder: its notification and alarm are removed. [snoozeMinutes]
+  /// is how long Snooze waits; with [quietHours], a snooze that would end
+  /// between 22:00 and 07:00 waits until 07:00.
+  void syncTasks(List<TaskNotice> tasks, List<TaskSummaryNotice> summaries, int snoozeMinutes, bool quietHours);
+
   /// Opens the phone's dialer with [number] filled in, to call a bus
   /// conductor. Nothing is called until the owner presses call.
   void dial(String number);
@@ -688,7 +747,8 @@ abstract class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it. Null when none did, and once it is read.
+  /// booked it, `task:<id>` for a task reminder and `tasks:summary` for the
+  /// daily summary. Null when none did, and once it is read.
   String? takeOpened();
 }
 

@@ -23,6 +23,15 @@ abstract interface class JourneyPlatform {
   /// before.
   Future<void> syncBills(List<BillNotice> bills);
 
+  /// Every open task's reminder and the daily summaries (Phase 7, part 3),
+  /// in place of what was sent before, with the snooze and quiet hours.
+  Future<void> syncTasks(
+    List<TaskNotice> tasks,
+    List<TaskSummaryNotice> summaries, {
+    required int snoozeMinutes,
+    required bool quietHours,
+  });
+
   /// Opens the phone's dialer with [number] filled in (Call conductor).
   Future<void> dial(String number);
 
@@ -42,7 +51,8 @@ abstract interface class JourneyPlatform {
   Future<void> askNotificationPermission();
 
   /// What a journey notification opened Loopd for, once: `trip:<id>`,
-  /// `show:<id>`, or `book:<id>` for the Book by reminder's I booked it.
+  /// `show:<id>`, or `book:<id>` for the Book by reminder's I booked it;
+  /// `task:<id>` or `tasks:summary` for a task notification.
   Future<String?> takeOpened();
 }
 
@@ -65,6 +75,14 @@ class PigeonJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> syncBills(List<BillNotice> bills) => _api.syncBills(bills);
+
+  @override
+  Future<void> syncTasks(
+    List<TaskNotice> tasks,
+    List<TaskSummaryNotice> summaries, {
+    required int snoozeMinutes,
+    required bool quietHours,
+  }) => _api.syncTasks(tasks, summaries, snoozeMinutes, quietHours);
 
   // The dialer is another app: App lock counts it as leaving, like settings.
   @override

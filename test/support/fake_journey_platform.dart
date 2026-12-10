@@ -39,6 +39,19 @@ class FakeJourneyPlatform implements JourneyPlatform {
   @override
   Future<void> syncBills(List<BillNotice> bills) async => billsSynced.add(bills);
 
+  /// Each set of task reminders and summaries sent, in order.
+  final List<({List<TaskNotice> tasks, List<TaskSummaryNotice> summaries, int snoozeMinutes, bool quietHours})>
+  tasksSynced = [];
+
+  @override
+  Future<void> syncTasks(
+    List<TaskNotice> tasks,
+    List<TaskSummaryNotice> summaries, {
+    required int snoozeMinutes,
+    required bool quietHours,
+  }) async =>
+      tasksSynced.add((tasks: tasks, summaries: summaries, snoozeMinutes: snoozeMinutes, quietHours: quietHours));
+
   @override
   Future<void> dial(String number) async => dialled.add(number);
 

@@ -15,8 +15,8 @@ part 'accounts_providers.g.dart';
 Stream<List<LedgerAccount>> accountsOfKind(Ref ref, AccountKind kind) =>
     ref.watch(ledgerEngineProvider).watchAccounts(kind);
 
-/// This calendar month's spending, for the wallet's totals on each card.
+/// The spending from [from] up to [to], for the wallet's totals: this
+/// calendar month, and each card's bill running now.
 @riverpod
-Stream<SpendingReport> walletSpending(Ref ref, DateTime month) => ref
-    .watch(ledgerEngineProvider)
-    .watchSpending(DateTime(month.year, month.month), DateTime(month.year, month.month + 1));
+Stream<SpendingReport> walletSpending(Ref ref, DateTime from, DateTime to) =>
+    ref.watch(ledgerEngineProvider).watchSpending(from, to);

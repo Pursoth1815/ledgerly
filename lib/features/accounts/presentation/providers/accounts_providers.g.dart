@@ -88,18 +88,21 @@ final class AccountsOfKindFamily extends $Family
   String toString() => r'accountsOfKindProvider';
 }
 
-/// This calendar month's spending, for the wallet's totals on each card.
+/// The spending from [from] up to [to], for the wallet's totals: this
+/// calendar month, and each card's bill running now.
 
 @ProviderFor(walletSpending)
 final walletSpendingProvider = WalletSpendingFamily._();
 
-/// This calendar month's spending, for the wallet's totals on each card.
+/// The spending from [from] up to [to], for the wallet's totals: this
+/// calendar month, and each card's bill running now.
 
 final class WalletSpendingProvider
     extends $FunctionalProvider<AsyncValue<SpendingReport>, SpendingReport, Stream<SpendingReport>>
     with $FutureModifier<SpendingReport>, $StreamProvider<SpendingReport> {
-  /// This calendar month's spending, for the wallet's totals on each card.
-  WalletSpendingProvider._({required WalletSpendingFamily super.from, required DateTime super.argument})
+  /// The spending from [from] up to [to], for the wallet's totals: this
+  /// calendar month, and each card's bill running now.
+  WalletSpendingProvider._({required WalletSpendingFamily super.from, required (DateTime, DateTime) super.argument})
     : super(
         retry: null,
         name: r'walletSpendingProvider',
@@ -115,7 +118,7 @@ final class WalletSpendingProvider
   String toString() {
     return r'walletSpendingProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -124,8 +127,8 @@ final class WalletSpendingProvider
 
   @override
   Stream<SpendingReport> create(Ref ref) {
-    final argument = this.argument as DateTime;
-    return walletSpending(ref, argument);
+    final argument = this.argument as (DateTime, DateTime);
+    return walletSpending(ref, argument.$1, argument.$2);
   }
 
   @override
@@ -139,11 +142,13 @@ final class WalletSpendingProvider
   }
 }
 
-String _$walletSpendingHash() => r'6e778615e1f903307f7f79328a259920097840de';
+String _$walletSpendingHash() => r'554c0da34d467af9157220a421e5fe9114e8f3e7';
 
-/// This calendar month's spending, for the wallet's totals on each card.
+/// The spending from [from] up to [to], for the wallet's totals: this
+/// calendar month, and each card's bill running now.
 
-final class WalletSpendingFamily extends $Family with $FunctionalFamilyOverride<Stream<SpendingReport>, DateTime> {
+final class WalletSpendingFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<SpendingReport>, (DateTime, DateTime)> {
   WalletSpendingFamily._()
     : super(
         retry: null,
@@ -153,9 +158,10 @@ final class WalletSpendingFamily extends $Family with $FunctionalFamilyOverride<
         isAutoDispose: true,
       );
 
-  /// This calendar month's spending, for the wallet's totals on each card.
+  /// The spending from [from] up to [to], for the wallet's totals: this
+  /// calendar month, and each card's bill running now.
 
-  WalletSpendingProvider call(DateTime month) => WalletSpendingProvider._(argument: month, from: this);
+  WalletSpendingProvider call(DateTime from, DateTime to) => WalletSpendingProvider._(argument: (from, to), from: this);
 
   @override
   String toString() => r'walletSpendingProvider';

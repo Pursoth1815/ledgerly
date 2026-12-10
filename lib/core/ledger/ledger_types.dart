@@ -145,6 +145,18 @@ class LedgerAccount {
     final thisMonth = inMonth(now.month);
     return thisMonth.isBefore(today) ? inMonth(now.month + 1) : thisMonth;
   }
+
+  /// The first day of the bill running now: the day after the last billing
+  /// date, so with the billing date on the 18th, 19 Nov until 18 Dec (owner,
+  /// 9 Dec 2026). Null when no billing date is set.
+  DateTime? billStart(DateTime now) {
+    final day = billDueDay;
+    final due = nextBillDue(now);
+    if (day == null || due == null) return null;
+    final last = DateTime(due.year, due.month, 0).day;
+    final previous = DateTime(due.year, due.month - 1, day > last ? last : day);
+    return DateTime(previous.year, previous.month, previous.day + 1);
+  }
 }
 
 /// An expense category as screens show it: its name, a colour index into

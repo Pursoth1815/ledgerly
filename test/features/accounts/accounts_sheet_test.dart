@@ -269,7 +269,7 @@ void main() {
     await spend(500, SystemAccounts.cash, PaymentMethod.cash);
   }
 
-  Finder card(String name) => find.bySemanticsLabel(RegExp('^$name, ₹'));
+  Finder card(String name) => find.bySemanticsLabel(RegExp('^$name, (₹|bank account)'));
 
   Future<void> openCard(WidgetTester tester, String name) async {
     // Near the top: the rest of a stacked card is under the next one.
@@ -294,13 +294,74 @@ void main() {
     expect(toast, findsNothing, reason: 'it leaves by itself');
   });
 
-  testWidgets('the wallet shows the month, and what each card, account and Cash spent', (tester) async {
+  testWidgets('the wallet shows the month, a card its bill, Cash the month, and a bank account no amount', (
+    tester,
+  ) async {
     await pumpAccounts(tester, seed: seedWallet);
     expect(find.bySemanticsLabel('Accounts and cards, ₹10,000 spent in November'), findsOneWidget);
-    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent this month, due 5 Dec'), findsOneWidget);
-    expect(find.bySemanticsLabel('Primary, ₹1,500 spent this month'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent since 6 Nov, due 5 Dec'), findsOneWidget);
+    expect(find.text('Since 6 Nov'), findsOneWidget, reason: 'the tag says when the bill started');
+    expect(find.bySemanticsLabel('Primary, bank account ending 2210'), findsOneWidget);
+    expect(find.text('₹1,500'), findsNothing, reason: 'a bank account shows no amount');
     expect(find.bySemanticsLabel('Cash, ₹500 spent this month'), findsOneWidget);
     expect(find.textContaining('balance'), findsNothing);
+  });
+
+  group('a card with a billing date counts from the day after the last one', () {
+    Future<String> seedBill(LedgerEngine ledger, {int? billDueDay = 5}) async {
+      final kiwi = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Kiwi',
+        bankName: 'YES BANK',
+        last4: '4417',
+        billDueDay: billDueDay,
+      );
+      Future<void> spend(int rupees, DateTime at) => ledger.recordExpense(
+        amountPaise: rupees * 100,
+        method: PaymentMethod.creditCard,
+        fundingAccountId: kiwi,
+        categoryId: 'category-food',
+        occurredAt: at,
+      );
+      await spend(700, DateTime(2026, 11, 5, 20)); // the last billing date: the bill before
+      await spend(300, DateTime(2026, 11, 6, 9)); // the bill's first day
+      await spend(900, DateTime(2026, 10, 28, 9)); // last month, also the bill before
+      await spend(400, DateTime(2026, 11, 16, 9));
+      return kiwi;
+    }
+
+    testWidgets('the card and its details show the bill; the banner the month', (tester) async {
+      await pumpAccounts(tester, seed: seedBill);
+      expect(find.bySemanticsLabel('Accounts and cards, ₹1,400 spent in November'), findsOneWidget);
+      expect(find.bySemanticsLabel('Kiwi, ₹700 spent since 6 Nov, due 5 Dec'), findsOneWidget);
+      await openCard(tester, 'Kiwi');
+      expect(find.bySemanticsLabel('Spent since 6 Nov, ₹700, 2 expenses, 100% of your spending'), findsOneWidget);
+    });
+
+    testWidgets('on the billing date the bill still includes it', (tester) async {
+      await pumpAccounts(tester, seed: (ledger) => seedBill(ledger, billDueDay: 17));
+      expect(find.bySemanticsLabel('Kiwi, ₹2,300 spent since 18 Oct, due today'), findsOneWidget);
+    });
+
+    testWidgets('without a billing date the card shows the month', (tester) async {
+      await pumpAccounts(tester, seed: (ledger) => seedBill(ledger, billDueDay: null));
+      expect(find.bySemanticsLabel('Kiwi, ₹1,400 spent this month'), findsOneWidget);
+      expect(find.text('Credit card'), findsOneWidget);
+    });
+
+    testWidgets('View expenses opens the bill, first day to billing date', (tester) async {
+      final viewed = <(String, DateTime?, DateTime?)>[];
+      String? id;
+      await pumpAccounts(
+        tester,
+        seed: (ledger) async => id = await seedBill(ledger),
+        onViewExpenses: (_, accountId, {bill}) async => viewed.add((accountId, bill?.from, bill?.last)),
+      );
+      await openCard(tester, 'Kiwi');
+      await tester.tap(find.text('View expenses'));
+      await tester.pumpAndSettle();
+      expect(viewed, [(id!, DateTime(2026, 11, 6), DateTime(2026, 12, 5))]);
+    });
   });
 
   group('the floating Add button', () {
@@ -409,7 +470,7 @@ void main() {
   testWidgets('a card opens with its details and no other card; Back returns the stack', (tester) async {
     await pumpAccounts(tester, seed: seedWallet);
     await openCard(tester, 'Kiwi');
-    expect(find.bySemanticsLabel('Spent in November, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spent since 6 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
     expect(find.bySemanticsLabel('Billing date 5 Dec, 18 days left'), findsOneWidget);
     expect(find.text('View expenses'), findsOneWidget);
     expect(find.text('Card details'), findsOneWidget);
@@ -417,7 +478,7 @@ void main() {
     expect(card('Cash'), findsNothing);
     expect(find.bySemanticsLabel('Add account or card').hitTestable(), findsNothing);
     final top = tester.getTopLeft(card('Kiwi')).dy;
-    expect(tester.getTopLeft(find.bySemanticsLabel(RegExp('^Spent in'))).dy, greaterThan(top + 176));
+    expect(tester.getTopLeft(find.bySemanticsLabel(RegExp('^Spent '))).dy, greaterThan(top + 176));
 
     await tester.tap(find.bySemanticsLabel('Back to all accounts and cards'));
     await tester.pumpAndSettle();
@@ -443,7 +504,7 @@ void main() {
 
   testWidgets('Cash has View expenses and no details, and View expenses names the account', (tester) async {
     final viewed = <String>[];
-    await pumpAccounts(tester, seed: seedWallet, onViewExpenses: (_, id) async => viewed.add(id));
+    await pumpAccounts(tester, seed: seedWallet, onViewExpenses: (_, id, {bill}) async => viewed.add(id));
     await openCard(tester, 'Cash');
     expect(find.text('Account details'), findsNothing);
     expect(find.text('Card details'), findsNothing);
@@ -463,7 +524,7 @@ void main() {
         bankCode: 'HDFCBK',
         last4: '5520',
       ),
-      onViewExpenses: (_, id) async => viewed.add(id),
+      onViewExpenses: (_, id, {bill}) async => viewed.add(id),
     );
     await openCard(tester, 'Savings');
     await tester.tap(find.text('View expenses'));
@@ -528,7 +589,7 @@ void main() {
 
     final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
     expect((saved.nickname, saved.bankName, saved.bankCode, saved.last4), ('Kiwi', 'Federal Bank', 'FEDBNK', '7781'));
-    expect(find.bySemanticsLabel('Spent in November, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spent since 6 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
   });
 
   testWidgets('Details block digits another account of the same kind uses', (tester) async {

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the camera folder in Loopd's cache can be handed out, one file at a
-     time (FileApiImpl.takePhoto). Encrypted files and decrypted PDFs are
-     elsewhere and never shared. -->
+<!-- Only two folders in Loopd's cache can be handed out, one file at a
+     time: the camera's photo (FileApiImpl.takePhoto) and a document's
+     readable copy for Share (FileApiImpl.shareFile). Encrypted files and
+     decrypted PDF pages are elsewhere and never shared. -->
 <paths>
     <cache-path name="camera" path="camera/" />
+    <cache-path name="shared" path="shared/" />
 </paths>

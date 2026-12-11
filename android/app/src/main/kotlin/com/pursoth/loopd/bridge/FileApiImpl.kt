@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.pursoth.loopd.files.FileException
+import com.pursoth.loopd.files.FileFailure
 import com.pursoth.loopd.files.FileKeys
 import com.pursoth.loopd.files.FileStore
 import com.pursoth.loopd.files.StoredFile
@@ -32,8 +33,9 @@ import kotlin.coroutines.resume
  * storage permission is needed. A Vault photo is taken by the phone's own
  * camera app, which writes it through a private link to one file in
  * `cache/camera`, so no camera permission is needed either; Loopd encrypts
- * it and deletes the plain file at once. Logs only failure codes, never
- * names, sizes or contents.
+ * it and deletes the plain file at once. Share hands a readable copy in
+ * `cache/shared` to the app the owner picks, through the same kind of link.
+ * Logs only failure codes, never names, sizes or contents.
  */
 class FileApiImpl private constructor(context: Context) : FileApi {
     private val app = context.applicationContext
@@ -44,6 +46,9 @@ class FileApiImpl private constructor(context: Context) : FileApi {
     )
 
     private val camera = File(app.cacheDir, "camera")
+
+    /** Readable copies handed to another app by Share, one at a time. */
+    private val shared = File(app.cacheDir, "shared")
 
     private var activity: Activity? = null
     private var pending: CancellableContinuation<Uri?>? = null
@@ -71,7 +76,7 @@ class FileApiImpl private constructor(context: Context) : FileApi {
     /** Encrypts a shared file for [SharedFile], from the share screen. */
     fun importShared(uri: Uri) {
         try {
-            SharedFile.keep(store.import(app.contentResolver, uri))
+            SharedFile.keep(store.import(app.contentResolver, uri), displayName(uri))
         } catch (e: FileException) {
             Log.w(TAG, "share_failed code=${e.failure.code}")
             SharedFile.fail(e.failure)
@@ -156,8 +161,8 @@ class FileApiImpl private constructor(context: Context) : FileApi {
     }
 
     override fun takeSharedFile(): SharedFileInfo? {
-        val (file, failure) = SharedFile.take() ?: return null
-        return SharedFileInfo(file = file?.info(), failure = failure?.code)
+        val (file, name, failure) = SharedFile.take() ?: return null
+        return SharedFileInfo(file = file?.info(name), failure = failure?.code)
     }
 
     override suspend fun openFile(id: String, widthPx: Long): List<ByteArray> =
@@ -169,7 +174,59 @@ class FileApiImpl private constructor(context: Context) : FileApi {
             store.keepOnly(keep)
             // A photo left by a camera that never came back.
             if (pendingPhoto == null) clearCamera()
+            // The copy shared last time: its app has had it.
+            clearShared()
         }
+    }
+
+    override suspend fun shareFile(id: String, name: String): Boolean {
+        val host = activity ?: return false
+        val copy = guarded("share") {
+            withContext(Dispatchers.IO) {
+                val type = store.typeOf(id)
+                // One copy at a time: the last one shared goes now.
+                clearShared()
+                val folder = File(shared, java.util.UUID.randomUUID().toString())
+                if (!folder.mkdirs()) throw FileException(FileFailure.UNREADABLE, "No room for the copy")
+                val file = File(folder, exportName(name, type.extension))
+                try {
+                    file.outputStream().use { out -> store.openPlain(id).use { it.copyTo(out) } }
+                } catch (e: FileException) {
+                    clearShared()
+                    throw e
+                } catch (e: Exception) {
+                    clearShared()
+                    throw FileException(FileFailure.UNREADABLE, "The copy cannot be written", e)
+                }
+                file to type
+            }
+        }
+        val (file, type) = copy
+        val link = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            setType(type.mime)
+            putExtra(Intent.EXTRA_STREAM, link)
+            clipData = ClipData.newRawUri("", link)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return try {
+            host.startActivity(Intent.createChooser(send, null))
+            Log.i(TAG, "share_opened")
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
+    /** Deletes every copy made to share; also at every start. */
+    private fun clearShared() {
+        shared.deleteRecursively()
+    }
+
+    /** "Passport.pdf": the document's name, without characters a file name can't have. */
+    private fun exportName(name: String, extension: String): String {
+        val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim()
+        return "${clean.ifEmpty { "Document" }}.$extension"
     }
 
     private inline fun <T> guarded(step: String, block: () -> T): T =

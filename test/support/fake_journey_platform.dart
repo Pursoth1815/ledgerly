@@ -52,6 +52,12 @@ class FakeJourneyPlatform implements JourneyPlatform {
   }) async =>
       tasksSynced.add((tasks: tasks, summaries: summaries, snoozeMinutes: snoozeMinutes, quietHours: quietHours));
 
+  /// Each list of document expiry reminders sent, in order.
+  final List<List<DocumentNotice>> documentsSynced = [];
+
+  @override
+  Future<void> syncDocuments(List<DocumentNotice> documents) async => documentsSynced.add(documents);
+
   @override
   Future<void> dial(String number) async => dialled.add(number);
 

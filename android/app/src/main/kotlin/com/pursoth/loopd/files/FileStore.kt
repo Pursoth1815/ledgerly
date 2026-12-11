@@ -30,6 +30,9 @@ class FileException(val failure: FileFailure, message: String, cause: Throwable?
 /** A file as stored: [kind] is pdf or image. */
 data class StoredFile(val id: String, val kind: String, val pages: Int, val bytes: Long)
 
+/** What a file is, for Share: "application/pdf" and "pdf". */
+data class FileType(val mime: String, val extension: String)
+
 /**
  * Ticket PDFs and photos, encrypted on the phone (ADR 0010).
  *
@@ -118,6 +121,28 @@ class FileStore(
         } catch (e: GeneralSecurityException) {
             throw FileException(FileFailure.UNREADABLE, "The file cannot be decrypted", e)
         }
+    }
+
+    /**
+     * What [id] is, from its first bytes, for Share (owner, 11 Dec 2026): a
+     * photo is kept as it came, so it may be a JPEG, PNG, WebP or HEIC.
+     */
+    fun typeOf(id: String): FileType {
+        val head = ByteArray(12)
+        val read = try {
+            openPlain(id).use { input ->
+                var total = 0
+                while (total < head.size) {
+                    val n = input.read(head, total, head.size - total)
+                    if (n < 0) break
+                    total += n
+                }
+                total
+            }
+        } catch (e: IOException) {
+            throw FileException(FileFailure.UNREADABLE, "The file cannot be decrypted", e)
+        }
+        return typeOfHead(head.copyOf(read))
     }
 
     /**
@@ -282,6 +307,19 @@ class FileStore(
         private val ID = Regex("^[0-9a-f]{32}$")
 
         fun associatedData(id: String): ByteArray = "loopd/file/v1:$id".toByteArray(Charsets.UTF_8)
+
+        /** What a file is from its first bytes; a photo of an unknown kind is a JPEG. */
+        fun typeOfHead(head: ByteArray): FileType {
+            fun at(offset: Int, text: String) =
+                head.size >= offset + text.length && String(head, offset, text.length, Charsets.ISO_8859_1) == text
+            return when {
+                at(0, "%PDF-") -> FileType("application/pdf", "pdf")
+                at(0, "\u0089PNG") -> FileType("image/png", "png")
+                at(0, "RIFF") && at(8, "WEBP") -> FileType("image/webp", "webp")
+                at(4, "ftypheic") || at(4, "ftypheix") || at(4, "ftypmif1") || at(4, "ftyphevc") -> FileType("image/heic", "heic")
+                else -> FileType("image/jpeg", "jpg")
+            }
+        }
 
         /** pdf or image, from a MIME type or, failing that, a file name. */
         fun kindOf(typeOrName: String?): String {

@@ -9,14 +9,14 @@ import 'platform_api.g.dart';
 
 part 'vault_files.g.dart';
 
-/// The Vault's PDFs and photos, in the same encrypted file store as ticket
-/// files (ADR 0010, mockups V4 and V7). A file is encrypted as soon as it is
-/// picked or taken; the bytes stay on the Kotlin side until a page is shown.
-/// Android only; Coming Soon on iOS.
 /// A picked file, and its own name (such as passport-scan.pdf) when the
 /// picker gives one. The name only fills in the Name box; it is not kept.
 typedef PickedVaultFile = ({VaultFile file, String? name});
 
+/// The Vault's PDFs and photos, in the same encrypted file store as ticket
+/// files (ADR 0010, mockups V4 and V7). A file is encrypted as soon as it is
+/// picked or taken; the bytes stay on the Kotlin side until a page is shown
+/// or a copy shared. Android only; Coming Soon on iOS.
 abstract interface class VaultFiles {
   bool get isAvailable;
 
@@ -31,6 +31,11 @@ abstract interface class VaultFiles {
   /// A PDF's pages, or the photo, as images about [widthPx] wide. Throws
   /// [FileException].
   Future<List<Uint8List>> open(VaultFile file, int widthPx);
+
+  /// Share (owner, 11 Dec 2026, in place of Export a copy): a readable copy
+  /// named [name], handed to the app picked in Android's share sheet. False
+  /// when the share sheet could not open. Throws [FileException].
+  Future<bool> share(VaultFile file, String name);
 }
 
 class PigeonVaultFiles implements VaultFiles {
@@ -54,6 +59,15 @@ class PigeonVaultFiles implements VaultFiles {
   Future<List<Uint8List>> open(VaultFile file, int widthPx) async {
     try {
       return await _api.openFile(file.id, widthPx);
+    } on PlatformException catch (error) {
+      throw FileException(FileFailure.fromCode(error.code));
+    }
+  }
+
+  @override
+  Future<bool> share(VaultFile file, String name) async {
+    try {
+      return await _api.shareFile(file.id, name);
     } on PlatformException catch (error) {
       throw FileException(FileFailure.fromCode(error.code));
     }

@@ -23,6 +23,11 @@ class FakeVaultFiles implements VaultFiles {
   final calls = <String>[];
   final opened = <String>[];
 
+  /// What Share gives back: true when the share sheet opened. The names shared.
+  bool sheetOpens = true;
+  FileFailure? shareFailure;
+  final shares = <String>[];
+
   @override
   bool isAvailable = true;
 
@@ -46,5 +51,13 @@ class FakeVaultFiles implements VaultFiles {
     opened.add(file.id);
     if (openFailure case final failure?) throw FileException(failure);
     return pages;
+  }
+
+  @override
+  Future<bool> share(VaultFile file, String name) async {
+    calls.add('share');
+    if (shareFailure case final failure?) throw FileException(failure);
+    shares.add(name);
+    return sheetOpens;
   }
 }

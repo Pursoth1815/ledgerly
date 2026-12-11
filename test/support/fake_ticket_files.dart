@@ -15,7 +15,7 @@ class FakeTicketFiles implements TicketFiles {
   Completer<void>? pickGate;
 
   /// What was shared into Loopd, taken once.
-  SharedTicketFile? shared;
+  SharedFile? shared;
 
   /// The pages [open] gives, or the failure it throws.
   List<Uint8List> pages = [];
@@ -35,7 +35,7 @@ class FakeTicketFiles implements TicketFiles {
   }
 
   @override
-  Future<SharedTicketFile?> takeShared() async {
+  Future<SharedFile?> takeShared() async {
     final taken = shared;
     shared = null;
     return taken;

@@ -33,6 +33,9 @@ abstract interface class JourneyPlatform {
   });
 
   /// Opens the phone's dialer with [number] filled in (Call conductor).
+  /// Every Vault document's expiry reminder (V10); one left out is removed.
+  Future<void> syncDocuments(List<DocumentNotice> documents);
+
   Future<void> dial(String number);
 
   /// Whether Android lets Loopd ring at an exact minute.
@@ -85,6 +88,9 @@ class PigeonJourneyPlatform implements JourneyPlatform {
   }) => _api.syncTasks(tasks, summaries, snoozeMinutes, quietHours);
 
   // The dialer is another app: App lock counts it as leaving, like settings.
+  @override
+  Future<void> syncDocuments(List<DocumentNotice> documents) => _api.syncDocuments(documents);
+
   @override
   Future<void> dial(String number) => _api.dial(number);
 

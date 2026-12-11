@@ -145,7 +145,7 @@ String fileKindText(VaultFile file) => switch (file.kind) {
 
 /// When the expiry reminder comes, as the details sheet says (V5): 9:00 am,
 /// 14 days before; on the next morning when that day has passed; none once it
-/// has expired. The reminder itself is built in Phase 8, part 3.
+/// has expired. Kotlin shows the reminder itself (V10, ADR 0008).
 String? reminderText(DateTime expires, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(expires.year, expires.month, expires.day);

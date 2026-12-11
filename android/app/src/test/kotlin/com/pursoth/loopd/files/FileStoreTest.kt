@@ -144,6 +144,20 @@ class FileStoreTest {
         assertArrayEquals(saved, keyset.readBytes())
     }
 
+    @Test
+    fun shareKnowsTheFileTypeFromItsFirstBytes() {
+        fun head(text: String) = text.toByteArray(Charsets.ISO_8859_1)
+        assertEquals(FileType("application/pdf", "pdf"), FileStore.typeOfHead(head("%PDF-1.7\n")))
+        assertEquals(FileType("image/png", "png"), FileStore.typeOfHead(head("\u0089PNG\r\n\u001a\n")))
+        assertEquals(FileType("image/webp", "webp"), FileStore.typeOfHead(head("RIFF\u0000\u0000\u0000\u0000WEBP")))
+        assertEquals(FileType("image/heic", "heic"), FileStore.typeOfHead(head("\u0000\u0000\u0000\u0018ftypheic")))
+        assertEquals(FileType("image/jpeg", "jpg"), FileStore.typeOfHead(byteArrayOf(-1, -40, -1, -32)))
+        assertEquals(FileType("image/jpeg", "jpg"), FileStore.typeOfHead(ByteArray(0)))
+        // A stored photo, read back through its encryption.
+        val stored = store().store(ByteArrayInputStream(photo), FileStore.IMAGE)
+        assertEquals(FileType("image/jpeg", "jpg"), store().typeOf(stored.id))
+    }
+
     private companion object {
         const val PHOTO_SIZE = 3 * 65_536 + 7
         const val WIDTH = 2 * 360

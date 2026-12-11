@@ -134,13 +134,18 @@ abstract final class VaultRules {
 }
 
 /// The seven default categories (proposal section 8, mockup 10b): id, name,
-/// colour and icon. Their ids never change.
+/// colour and icon. Their ids never change. Other replaced Travel (owner, 11
+/// Dec 2026): tickets live in the Travel tab, and a passport in Identity.
 const defaultVaultCategories = <(String, String, int, String)>[
   ('vault-identity', 'Identity', 0, 'id'),
   ('vault-finance', 'Finance', 1, 'rupee'),
   ('vault-insurance', 'Insurance', 2, 'shield'),
-  ('vault-travel', 'Travel', 3, 'plane'),
   ('vault-vehicle', 'Vehicle', 4, 'car'),
   ('vault-medical', 'Medical', 5, 'health'),
   ('vault-education', 'Education', 6, 'cap'),
+  ('vault-other', 'Other', 3, 'dots'),
 ];
+
+/// The default Travel category, before Other replaced it (owner, 11 Dec
+/// 2026). Still found in data from before, and in older backups.
+const oldVaultTravelId = 'vault-travel';

@@ -96,8 +96,8 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | V4 | Add a document: file or camera (sheet, round 33) | 8 | Choose a file, or Take a photo |
 | V5 | Add a document: name, category, expiry (the same sheet) | 8 | Change the file, pick a category, set or clear the expiry date |
 | V6 | Document details, with Delete (the same sheet) | 8 | Save changes, or Delete document |
-| V7 | A document open (round 33) | 8 | Details opens V6; Export a copy opens V8 |
-| V8 | Export a readable copy, asked once (sheet) | 8 | Choose where to save, or Cancel |
+| V7 | A document open (round 33) | 8 | Details opens V6; Export a copy opens V8 (built as Share: owner, 11 Dec 2026) |
+| V8 | Export a readable copy, asked once (sheet) | 8 | Choose where to save, or Cancel (built as "Share a readable copy?": owner, 11 Dec 2026) |
 | V9 | A shared PDF or photo: Ticket or Document (sheet, round 33) | 7, 8 | Ticket opens Add trip (T1), Document opens V5; Tweaks: PDF or photo |
 | V10 | Document expiry reminder (notification, round 33) | 8 | In the shade and on the lock screen |
 | 10i | Set up backup (sheet) | 11 | Passphrase checks, folder picker, Turn on and back up now |
@@ -298,6 +298,18 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## Phase 8, part 3: sharing into the Vault, Share and expiry reminders (11 Dec 2026)
+
+Built from screens V7 to V10 (`VaultDoc.dc.html`, `VaultExport.dc.html`, `ShareFile.dc.html`, `VaultExpiry.dc.html`), round 33. Built differently from the mockups, or not drawn there:
+
+- **Other in place of Travel (owner, 11 Dec 2026):** the Vault's seven default categories are now Identity, Finance, Insurance, Vehicle, Medical, Education and **Other**, last, with a dots icon, as Misc has among expense categories. Tickets live in the Travel tab, and a passport in Identity, so a Travel category was not needed. On a phone that had Travel, its documents move to Other, in Travel's colour, and Travel goes; an older backup is changed the same way when it is restored. The plane leaves the Vault's icon choices (10e) and the dots take its place. 10b, V2, V3 and 10e still draw Travel.
+
+- **Share in place of Export a copy (owner, 11 Dec 2026):** a document's page (V7) has **Share** where Export a copy was drawn. It opens Android's share sheet with a readable copy, named after the document ("Passport.pdf"), for the app you pick, such as WhatsApp or Gmail. The first time, it asks V8's question for sharing, "Share a readable copy?", with **Share** and Cancel; Cancel asks again next time. A photo is shared as it came: JPEG, PNG, WebP or HEIC. Loopd keeps that one copy in its private cache, which only the app you picked may read, until the next share or the next start. Export, which saved a copy to a folder you chose, is not built.
+
+- **V9 is Save to Loopd's sheet in its file mode,** the same sheet as 8c (one widget with a mode). The file card shows the file's own name when Android gives one, or "Shared PDF" or "Shared photo", and its pages and size. Closed as it is, nothing is saved, and the encrypted file is deleted at the next start.
+- **Document** opens Add a document (V5) over the page you were on, with the file attached and its own name in the Name box ("e-ticket-24-dec.pdf" becomes "E ticket 24 dec"). It does not ask for the Vault lock, because it shows only the file you just shared; opening the Vault afterwards still does.
+- **The expiry reminder (V10):** the title counts the days when it comes: "expires in 14 days", or fewer for a date set within 14 days ("in 8 days", "tomorrow", "today"). It stays until it is tapped or swiped, and goes when the document expires, is deleted, or loses its expiry date. A new expiry date starts again. Its own notification channel, "Vault documents", can be turned off apart from the others.
+
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
 | Feedback | Change |
@@ -407,7 +419,7 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Add a document (V4, V5):** Add opens a small sheet: **Choose a file** (Android's file picker, a PDF or a photo up to 20 MB, as for tickets) or **Take a photo** (the phone's camera app; the photo goes only into the Vault). Then the name, a category (the seven and New) and an optional expiry date, which shows when its reminder comes. The green **Save to Vault** keeps an encrypted copy (ADR 0010); the original file stays where it is.
 - **Document details (V6):** the same sheet with Save changes, and the red **Delete document** at the end. Delete has Undo, as for notes.
 - **A document open (V7):** a PDF's pages (swipe between them) or the photo, with its expiry date above. Screenshots are blocked while the Vault is open, and Loopd is hidden in the app switcher (proposal section 8). **Details** opens V6.
-- **Export (V8):** Export a copy asks once whether to write a readable copy: "The copy is not encrypted …". **Choose where to save** opens Android's save screen; Loopd sends nothing itself. After the first time, Export goes straight to the save screen (ADR 0010).
+- **Export (V8):** Export a copy asks once whether to write a readable copy: "The copy is not encrypted …". **Choose where to save** opens Android's save screen; Loopd sends nothing itself. After the first time, Export goes straight to the save screen (ADR 0010). **Built as Share instead** (owner, 11 Dec 2026): see "Phase 8, part 3".
 - **A shared file (V9):** a PDF or photo shared into Loopd now asks **Ticket or Document** (owner, 11 Dec 2026). Ticket opens Add trip with the file attached (T1), and you fill in the journey, as before. Reading the journey from the PDF is postponed (`TO-DO.md`, item 11). Document opens V5 with the file.
 - **Expiry reminder (V10):** one notification at 9:00 am, 14 days before the expiry date (owner, 11 Dec 2026), with an alarm clock like the other reminders (ADR 0008). On the lock screen it says only "A document expires soon". A tap opens the document, after the Vault lock. A date fewer than 14 days away gets its reminder at 9:00 am the next morning; a date already past gets none.
 - **Changes while building part 1 (owner, 11 Dec 2026):** a picked file's own name fills in the Name box ("passport-scan.pdf" becomes "Passport scan"), and the file card shows the file's name, as V5 draws it; a name you typed is kept. A document row in a category (V3) or in Recent (10b) swipes left to show Delete, with Undo, as a trip does in Travel; V3's note says so. Delete in the details sheet (V6) stays, and a category's Delete stays in Edit, only for your own empty ones.

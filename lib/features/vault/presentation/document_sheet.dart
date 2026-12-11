@@ -25,13 +25,18 @@ enum VaultSource { file, camera }
 /// Add a document (mockups V4 and V5, `VaultAdd.dc.html`): Choose a file or
 /// Take a photo, then its name, category and expiry date. [categoryId] is
 /// picked already when adding from a category ("Add to Identity"); [start]
-/// opens the picker or the camera at once, as the empty Vault's buttons do.
-/// Returns the new document's id once saved.
-Future<String?> showAddDocumentSheet(BuildContext context, {String? categoryId, VaultSource? start}) =>
-    showLoopdSheet<String>(
-      context: context,
-      builder: (_) => DocumentSheet(categoryId: categoryId, start: start),
-    );
+/// opens the picker or the camera at once, as the empty Vault's buttons do;
+/// [shared] is a file shared into Loopd, attached already (V9). Returns the
+/// new document's id once saved.
+Future<String?> showAddDocumentSheet(
+  BuildContext context, {
+  String? categoryId,
+  VaultSource? start,
+  PickedVaultFile? shared,
+}) => showLoopdSheet<String>(
+  context: context,
+  builder: (_) => DocumentSheet(categoryId: categoryId, start: start, shared: shared),
+);
 
 /// Document details (V6): the same sheet, filled in, with Delete. Returns
 /// true when the document was deleted.
@@ -41,11 +46,14 @@ Future<bool?> showDocumentDetailsSheet(BuildContext context, VaultDocument docum
 );
 
 class DocumentSheet extends ConsumerStatefulWidget {
-  const DocumentSheet({this.editing, this.categoryId, this.start, super.key});
+  const DocumentSheet({this.editing, this.categoryId, this.start, this.shared, super.key});
 
   final VaultDocument? editing;
   final String? categoryId;
   final VaultSource? start;
+
+  /// A file shared into Loopd, and its own name (V9).
+  final PickedVaultFile? shared;
 
   static const chooseFileKey = ValueKey('vault-choose-file');
   static const takePhotoKey = ValueKey('vault-take-photo');
@@ -65,17 +73,20 @@ class DocumentSheet extends ConsumerStatefulWidget {
 
 class _DocumentSheetState extends ConsumerState<DocumentSheet> {
   late final _name = TextEditingController(text: widget.editing?.name ?? '');
-  late VaultFile? _file = widget.editing?.file;
+  late VaultFile? _file = widget.editing?.file ?? widget.shared?.file;
   late String? _categoryId = widget.editing?.categoryId ?? widget.categoryId;
   late DateTime? _expires = widget.editing?.expiresOn;
   bool _busy = false;
 
   /// The picked file's own name, shown on its card; none for a photo.
-  String? _fileName;
+  late String? _fileName = widget.shared?.name;
 
   /// What the Name box was filled in with from [_fileName], so a name the
   /// owner typed is never replaced.
-  String? _suggested;
+  late String? _suggested = switch (widget.shared?.name) {
+    final name? => documentNameFrom(name),
+    null => null,
+  };
   bool _saving = false;
   String? _error;
 
@@ -84,6 +95,8 @@ class _DocumentSheetState extends ConsumerState<DocumentSheet> {
   @override
   void initState() {
     super.initState();
+    // A shared file's own name fills in the Name box, as a picked one's does.
+    if (_suggested case final name?) _name.text = name;
     _name.addListener(() => setState(() => _error = null));
     final start = widget.start;
     if (start != null) WidgetsBinding.instance.addPostFrameCallback((_) => _getFile(start));

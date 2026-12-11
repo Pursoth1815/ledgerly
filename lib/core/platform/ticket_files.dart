@@ -5,16 +5,42 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../errors/app_exception.dart';
 import '../security/device_auth.dart';
 import '../travel/travel_types.dart';
+import '../vault/vault_types.dart';
 import 'platform_api.g.dart';
 
 part 'ticket_files.g.dart';
 
-/// What was shared into Loopd: a ticket file, or why it could not be kept.
-typedef SharedTicketFile = ({TicketFile? file, FileFailure? failure});
+/// A PDF or photo shared into Loopd, already encrypted, before the owner
+/// says whether it is a ticket or a document (mockup V9).
+class SharedStoredFile {
+  const SharedStoredFile({required this.id, required this.isPdf, required this.pages, required this.bytes, this.name});
+
+  final String id;
+  final bool isPdf;
+
+  /// A PDF's pages; 1 for a photo.
+  final int pages;
+
+  /// The original file's size.
+  final int bytes;
+
+  /// The file's own name, such as e-ticket-24-dec.pdf, when Android gives
+  /// one. Only shown, and used to fill in a document's Name box.
+  final String? name;
+
+  TicketFile get ticket => TicketFile(id: id, kind: isPdf ? TicketFileKind.pdf : TicketFileKind.image, pages: pages);
+
+  VaultFile get document =>
+      VaultFile(id: id, kind: isPdf ? VaultFileKind.pdf : VaultFileKind.image, pages: pages, bytes: bytes);
+}
+
+/// What was shared into Loopd: the file, or why it could not be kept.
+typedef SharedFile = ({SharedStoredFile? file, FileFailure? failure});
 
 /// Ticket PDFs and photos, encrypted on this phone (ADR 0010, mockups T1 and
-/// T6). The bytes stay on the Kotlin side until a page is shown. Android
-/// only; Coming Soon on iOS.
+/// T6), and a file shared into Loopd, for a ticket or the Vault (V9). The
+/// bytes stay on the Kotlin side until a page is shown. Android only; Coming
+/// Soon on iOS.
 abstract interface class TicketFiles {
   bool get isAvailable;
 
@@ -23,7 +49,7 @@ abstract interface class TicketFiles {
   Future<TicketFile?> pick();
 
   /// The file shared into Loopd last, once.
-  Future<SharedTicketFile?> takeShared();
+  Future<SharedFile?> takeShared();
 
   /// A PDF's pages, or the photo, as images about [widthPx] wide. Throws
   /// [FileException].
@@ -51,10 +77,22 @@ class PigeonTicketFiles implements TicketFiles {
   });
 
   @override
-  Future<SharedTicketFile?> takeShared() async {
+  Future<SharedFile?> takeShared() async {
     final shared = await _api.takeSharedFile();
     if (shared == null) return null;
-    return (file: _file(shared.file), failure: shared.failure == null ? null : FileFailure.fromCode(shared.failure!));
+    final info = shared.file;
+    return (
+      file: info == null
+          ? null
+          : SharedStoredFile(
+              id: info.id,
+              isPdf: info.kind == 'pdf',
+              pages: info.pages < 1 ? 1 : info.pages,
+              bytes: info.bytes,
+              name: info.name,
+            ),
+      failure: shared.failure == null ? null : FileFailure.fromCode(shared.failure!),
+    );
   }
 
   @override

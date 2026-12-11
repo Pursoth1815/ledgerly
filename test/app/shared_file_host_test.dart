@@ -2,17 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
+import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
+import 'package:loopd/core/vault/vault_engine.dart';
+import 'package:loopd/features/capture/capture.dart';
 import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/vault/presentation/document_sheet.dart';
 
 import '../support/fake_ticket_files.dart';
 import '../support/pump_loopd_app.dart';
 
-/// A ticket PDF or photo shared from another app, and the start sweep, in
-/// the whole app. Everything is made up.
+/// A PDF or photo shared from another app (V9: Ticket or Document), and
+/// the start sweep, in the whole app. Everything is made up.
 void main() {
-  const pdf = TicketFile(id: 'f2', kind: TicketFileKind.pdf);
+  const pdf = SharedStoredFile(id: 'f2', isPdf: true, pages: 1, bytes: 210000, name: 'e-ticket-24-dec.pdf');
+  const photo = SharedStoredFile(id: 'f3', isPdf: false, pages: 1, bytes: 2300000);
+
+  /// The app, as on a phone, with the Vault's categories.
+  Future<AppDatabase> pump(WidgetTester tester, FakeTicketFiles files, {Future<void> Function(AppDatabase)? seed}) {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    return pumpLoopdApp(
+      tester,
+      files: files,
+      seed: (database) async {
+        await VaultEngine(database).ensureDefaults();
+        await seed?.call(database);
+      },
+    );
+  }
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pumpAndSettle();
@@ -36,16 +56,29 @@ void main() {
 
   testWidgets('at start, every file but the ones trips use is swept', (tester) async {
     final files = FakeTicketFiles();
-    await pumpLoopdApp(tester, files: files, seed: aTicketWithAFile);
+    await pump(tester, files, seed: aTicketWithAFile);
     await settle(tester);
     expect(files.kept, [
       {'f1'},
     ]);
   });
 
-  testWidgets('a shared PDF opens a new ticket with it attached, saved only on Save', (tester) async {
+  testWidgets('a shared PDF asks Ticket or Document, with its name and size', (tester) async {
     final files = FakeTicketFiles()..shared = (file: pdf, failure: null);
-    final database = await pumpLoopdApp(tester, files: files);
+    await pump(tester, files);
+    await settle(tester);
+    expect(find.byType(SaveToLoopdSheet), findsOneWidget);
+    expect(find.text('e-ticket-24-dec.pdf'), findsOneWidget);
+    expect(find.text('PDF · 1 page · 210 KB'), findsOneWidget);
+    expect(find.text('Ticket'), findsOneWidget);
+    expect(find.text('Document'), findsOneWidget);
+  });
+
+  testWidgets('Ticket opens a new ticket with it attached, saved only on Save', (tester) async {
+    final files = FakeTicketFiles()..shared = (file: pdf, failure: null);
+    final database = await pump(tester, files);
+    await settle(tester);
+    await tester.tap(find.text('Ticket'));
     await settle(tester);
     expect(find.byType(TripSheet), findsOneWidget);
     expect(find.text('Add trip'), findsOneWidget);
@@ -58,9 +91,45 @@ void main() {
     expect(await database.select(database.trips).get(), isEmpty);
   });
 
+  testWidgets('Document opens Add a document with it, named from the file, saved on Save', (tester) async {
+    final files = FakeTicketFiles()..shared = (file: pdf, failure: null);
+    final database = await pump(tester, files);
+    await settle(tester);
+    await tester.tap(find.text('Document'));
+    await settle(tester);
+    expect(find.byType(DocumentSheet), findsOneWidget);
+    expect(find.text('E ticket 24 dec'), findsOneWidget);
+    expect(await VaultEngine(database).documents(), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('vault-category-vault-other')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(DocumentSheet.saveKey));
+    await tester.tap(find.byKey(DocumentSheet.saveKey));
+    await tester.pumpAndSettle();
+    final saved = (await VaultEngine(database).documents()).single;
+    expect(saved.name, 'E ticket 24 dec');
+    expect(saved.categoryId, 'vault-other');
+    expect(saved.file.id, 'f2');
+    expect(saved.file.bytes, 210000);
+    await settle(tester);
+  });
+
+  testWidgets('a shared photo with no name, closed, saves nothing', (tester) async {
+    final files = FakeTicketFiles()..shared = (file: photo, failure: null);
+    final database = await pump(tester, files);
+    await settle(tester);
+    expect(find.text('Shared photo'), findsOneWidget);
+    expect(find.text('Photo · 2.3 MB'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+    expect(find.byType(SaveToLoopdSheet), findsNothing);
+    expect(find.byType(TripSheet), findsNothing);
+    expect(await database.select(database.trips).get(), isEmpty);
+    expect(await VaultEngine(database).documents(), isEmpty);
+  });
+
   testWidgets('a shared file that cannot be kept says why', (tester) async {
     final files = FakeTicketFiles()..shared = (file: null, failure: FileFailure.unsupported);
-    await pumpLoopdApp(tester, files: files);
+    await pump(tester, files);
     await tester.pumpAndSettle();
     expect(find.text('Pick a PDF or a photo of the ticket.'), findsOneWidget);
     expect(find.byType(TripSheet), findsNothing);

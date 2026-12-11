@@ -8,12 +8,14 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/core/settings/vault_lock_setting.dart';
+import 'package:loopd/core/settings/vault_share_setting.dart';
 import 'package:loopd/core/vault/vault_engine.dart';
 import 'package:loopd/core/vault/vault_types.dart';
 import 'package:loopd/design_system/components/loopd_category_form.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/features/vault/presentation/document_sheet.dart';
 import 'package:loopd/features/vault/presentation/providers/vault_providers.dart' show documentNameFrom, reminderText;
+import 'package:loopd/features/vault/presentation/share_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_category_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_parts.dart';
 import 'package:loopd/features/vault/vault.dart';
@@ -23,7 +25,7 @@ import '../../support/fake_ticket_files.dart';
 import '../../support/fake_vault_files.dart';
 import '../../support/pump_loopd_app.dart';
 
-/// The Document Vault (round 33: 10b, 10e, V1 to V7). Every name and date is
+/// The Document Vault (round 33: 10b, 10e, V1 to V7, and Share). Every name and date is
 /// made up.
 void main() {
   const pdf = VaultFile(id: 'aa11', kind: VaultFileKind.pdf, pages: 2, bytes: 1400000);
@@ -440,9 +442,60 @@ void main() {
       await tester.fling(find.byKey(DocumentScreen.pagesKey), const Offset(-400, 0), 800);
       await tester.pumpAndSettle();
       expect(find.text('Identity · PDF · page 2 of 2'), findsOneWidget);
-      await tester.tap(find.byKey(DocumentScreen.exportKey));
+    });
+
+    testWidgets('Share asks once, then goes straight to the share sheet', (tester) async {
+      await pump(
+        tester,
+        seed: (vault) => vault.addDocument(pdf, const DocumentInput(name: 'Passport', categoryId: 'vault-identity')),
+      );
+      await openPassport(tester);
+      expect(find.text('Export a copy'), findsNothing);
+      await tester.tap(find.byKey(DocumentScreen.shareKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Share a readable copy?'), findsOneWidget);
+      // Cancel shares nothing, and asks again next time.
+      await tester.tap(find.byKey(ShareCopySheet.cancelKey));
+      await tester.pumpAndSettle();
+      expect(files.calls, isNot(contains('share')));
+
+      await tester.tap(find.byKey(DocumentScreen.shareKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ShareCopySheet.shareKey));
+      await tester.pumpAndSettle();
+      expect(files.shares, ['Passport']);
+
+      // Asked once: now straight to the share sheet.
+      await tester.tap(find.byKey(DocumentScreen.shareKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Share a readable copy?'), findsNothing);
+      expect(files.shares, ['Passport', 'Passport']);
+    });
+
+    testWidgets('Share says when it could not open, and why a file cannot be shared', (tester) async {
+      files.sheetOpens = false;
+      await pump(
+        tester,
+        seed: (vault) => vault.addDocument(pdf, const DocumentInput(name: 'Passport', categoryId: 'vault-identity')),
+        settings: (database) => VaultShareSettingStore(database).markAsked(),
+      );
+      await openPassport(tester);
+      await tester.tap(find.byKey(DocumentScreen.shareKey));
       await tester.pump();
-      expect(find.text(DocumentScreen.exportLater), findsOneWidget);
+      expect(files.shares, ['Passport']);
+      expect(find.text('Sharing could not open. Try again.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      files.shareFailure = FileFailure.missing;
+      await tester.tap(find.byKey(DocumentScreen.shareKey));
+      await tester.pump();
+      expect(
+        find.text('This file is not on this phone any more. Delete the document and add it again.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a file no longer on the phone says so', (tester) async {
@@ -470,14 +523,14 @@ void main() {
       expect(find.text('Document details'), findsOneWidget);
       expect(find.byKey(DocumentSheet.changeFileKey), findsNothing);
       await tester.enterText(find.byKey(DocumentSheet.nameKey), 'Old passport');
-      await tester.tap(find.byKey(const ValueKey('vault-category-vault-travel')));
+      await tester.tap(find.byKey(const ValueKey('vault-category-vault-other')));
       await tester.tap(find.byKey(DocumentSheet.clearExpiryKey));
       await tester.pump();
       await tester.tap(find.byKey(DocumentSheet.saveKey));
       await tester.pumpAndSettle();
       final saved = (await VaultEngine(db).documents()).single;
-      expect((saved.name, saved.categoryId, saved.expiresOn), ('Old passport', 'vault-travel', null));
-      expect(find.text('Travel · PDF · page 1 of 2'), findsOneWidget);
+      expect((saved.name, saved.categoryId, saved.expiresOn), ('Old passport', 'vault-other', null));
+      expect(find.text('Other · PDF · page 1 of 2'), findsOneWidget);
     });
 
     testWidgets('Delete leaves the page, and Undo puts it back', (tester) async {

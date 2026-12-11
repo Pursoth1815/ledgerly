@@ -482,9 +482,9 @@ class StoredFileInfo {
   /// The original file's size.
   int bytes;
 
-  /// The picked file's own name, such as passport-scan.pdf, when the picker
-  /// gives one: only to fill in the Vault's Name box. Never stored or
-  /// logged.
+  /// The picked or shared file's own name, such as passport-scan.pdf, when
+  /// Android gives one: only to show it and fill in the Vault's Name box.
+  /// Kept in memory only; never stored or logged.
   String? name;
 }
 
@@ -529,6 +529,15 @@ abstract class FileApi {
   /// Deletes every stored file but [ids], and any temporary copies.
   @async
   void keepOnly(List<String> ids);
+
+  /// Share (mockup V7, in place of Export a copy; owner, 11 Dec 2026): a
+  /// readable copy, named [name] with the file's own type, handed to the app
+  /// the owner picks in Android's share sheet. The copy sits in Loopd's
+  /// private cache, which only that app is let read, until the next share
+  /// or the next start. Loopd sends it nowhere itself. False when there is
+  /// no screen to share from.
+  @async
+  bool shareFile(String id, String name);
 }
 
 /// Picks a person from the phone's contacts, with no contacts permission.
@@ -731,8 +740,46 @@ class TaskSummaryNotice {
   String version;
 }
 
-/// the alarms, draws the notifications and puts them back after a restart,
-/// without Dart.
+/// A Vault document's expiry reminder (Phase 8, part 3, mockup V10): one
+/// notification at 9:00 am, 14 days before the expiry date. Kotlin works out
+/// the day once, when it first sees the date: a reminder day already past
+/// comes the next morning instead, and none comes once the document has
+/// expired. It writes "expires in 14 days" when it shows it.
+class DocumentNotice {
+  DocumentNotice({
+    required this.documentId,
+    required this.date,
+    required this.expires,
+    required this.minute,
+    required this.name,
+    required this.expiresText,
+    required this.version,
+  });
+
+  String documentId;
+
+  /// The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past.
+  String date;
+
+  /// The expiry date, yyyy-mm-dd.
+  String expires;
+
+  /// The time, in minutes after midnight: 9:00 am.
+  int minute;
+
+  /// "Bike insurance policy".
+  String name;
+
+  /// "2 Jan".
+  String expiresText;
+
+  /// Changes whenever anything above changes.
+  String version;
+}
+
+/// The journey, Book by, card bill, task and document notifications (ADR
+/// 0008). Dart says what each shows; Kotlin sets the alarms, draws the
+/// notifications and puts them back after a restart, without Dart.
 @HostApi()
 abstract class JourneyApi {
   /// Every saved ticket, in place of what was sent before. A ticket that is
@@ -756,6 +803,11 @@ abstract class JourneyApi {
   /// between 22:00 and 07:00 waits until 07:00.
   void syncTasks(List<TaskNotice> tasks, List<TaskSummaryNotice> summaries, int snoozeMinutes, bool quietHours);
 
+  /// Every Vault document's expiry reminder, in place of what was sent
+  /// before. One left out was deleted or lost its expiry date: its
+  /// notification and alarm are removed.
+  void syncDocuments(List<DocumentNotice> documents);
+
   /// Opens the phone's dialer with [number] filled in, to call a bus
   /// conductor. Nothing is called until the owner presses call.
   void dial(String number);
@@ -773,8 +825,9 @@ abstract class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it, `task:<id>` for a task reminder and `tasks:summary` for the
-  /// daily summary. Null when none did, and once it is read.
+  /// booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+  /// daily summary and `document:<id>` for a document's expiry reminder.
+  /// Null when none did, and once it is read.
   String? takeOpened();
 }
 

@@ -8,6 +8,8 @@ import android.net.Uri
 import android.provider.Settings
 import com.pursoth.loopd.bills.BillRecord
 import com.pursoth.loopd.bills.Bills
+import com.pursoth.loopd.documents.DocumentRecord
+import com.pursoth.loopd.documents.Documents
 import com.pursoth.loopd.journeys.BookByRecord
 import com.pursoth.loopd.journeys.Cell
 import com.pursoth.loopd.journeys.JourneyRecord
@@ -52,6 +54,12 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
         tasks.map { TaskRecord(TaskRecord.TASK + it.taskId, it.date, it.minute.toInt(), it.title, it.text, it.version) } +
             summaries.map { TaskRecord(TaskRecord.SUMMARY + it.date, it.date, it.minute.toInt(), it.title, it.text, it.version) },
         TaskRules(snoozeMinutes = snoozeMinutes.toInt(), quietHours = quietHours),
+    )
+
+    override fun syncDocuments(documents: List<DocumentNotice>) = Documents.keeper(context).sync(
+        documents.map {
+            DocumentRecord(it.documentId, it.date, it.expires, it.minute.toInt(), it.name, it.expiresText, it.version)
+        },
     )
 
     override fun dial(number: String) {

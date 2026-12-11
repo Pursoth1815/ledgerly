@@ -38,5 +38,8 @@ Future<void> openSaveToLoopd(BuildContext context, SharedTextInfo shared) async 
       await showTaskSheet(context, title: task.title, details: task.details.isEmpty ? null : task.details);
     case SaveAs.bank:
       await openPasteSheet(context, text: shared.text);
+    case SaveAs.ticket || SaveAs.document:
+      // Only for a shared file (V9).
+      return;
   }
 }

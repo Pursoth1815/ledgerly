@@ -8,10 +8,12 @@ import 'package:logging/logging.dart';
 import '../../core/card_bills/card_bills.dart';
 import '../../core/planner/tasks_engine.dart';
 import '../../core/platform/journey_platform.dart';
+import '../../core/reminders/document_reminders.dart';
 import '../../core/reminders/journey_reminders.dart';
 import '../../core/reminders/task_reminders.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/travel/travel_engine.dart';
+import '../../core/vault/vault_engine.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/notes/notes.dart';
 import '../../features/travel/travel.dart';
@@ -26,11 +28,13 @@ final _log = Logger('app.journeys');
 /// - keeps each card's due-day notification (A8) the same as its bill;
 /// - keeps the task reminders and daily summaries (10g) the same as the
 ///   tasks;
+/// - keeps each Vault document's expiry reminder (V10) the same as its date;
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
 ///   ticket's page, or with Show ticket, its PDF or photo over that page; a
 ///   planned trip's page, or with I booked it, the sheet to add its ticket;
-///   Planner on Tasks for a task notification;
-/// - once a ticket, planned trip or task reminder is saved, asks Android to allow
+///   Planner on Tasks for a task notification; a document's page, after
+///   the Vault lock, for its expiry reminder;
+/// - once a ticket, planned trip, task reminder or expiry date is saved, asks Android to allow
 ///   notifications, then explains Allow alarms (T7), each once on each phone.
 ///
 /// It sits inside the shell, so it has a page to open sheets over.
@@ -61,6 +65,7 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     ref.read(journeyRemindersProvider).start();
     ref.read(billRemindersProvider).start();
     ref.read(taskRemindersProvider).start();
+    ref.read(documentRemindersProvider).start();
     _lifecycle = AppLifecycleListener(onResume: _onFront);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
   }
@@ -114,6 +119,13 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
       GoRouter.of(context).go(RoutePaths.planner);
       return;
     }
+    if (kind == 'document') {
+      final document = await _quietly(() => ref.read(vaultEngineProvider).document(id));
+      if (!mounted) return;
+      // Deleted since: the Vault instead. Either way the Vault lock asks first.
+      GoRouter.of(context).go(document == null ? RoutePaths.vault : RoutePaths.vaultDocument(id));
+      return;
+    }
     final trip = await _quietly(() => ref.read(travelEngineProvider).trip(id));
     if (!mounted) return;
     final router = GoRouter.of(context);
@@ -139,7 +151,11 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     final now = DateTime.now();
     final trips = await _quietly(ref.read(travelEngineProvider).trips) ?? const [];
     final tasks = await _quietly(ref.read(tasksEngineProvider).tasks) ?? const [];
-    final reminding = tasks.any((task) => !task.isDone && task.minute != null && task.remind != null);
+    final documents = await _quietly(ref.read(vaultEngineProvider).documents) ?? const [];
+    final today = DateTime(now.year, now.month, now.day);
+    final reminding =
+        tasks.any((task) => !task.isDone && task.minute != null && task.remind != null) ||
+        documents.any((document) => document.expiresOn?.isAfter(today) ?? false);
     if (!trips.any((trip) => trip.isUpcoming(now)) && !reminding) return;
     if (!_askedNotifications && mounted && _canSetUp) {
       if (await _quietly(_platform.needsNotificationPermission) ?? false) {

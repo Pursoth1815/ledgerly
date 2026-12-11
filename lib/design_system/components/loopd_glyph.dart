@@ -59,10 +59,11 @@ class LoopdGlyph extends StatelessWidget {
     ('id', 'Identity card'),
     ('rupee', 'Rupee'),
     ('shield', 'Shield'),
-    ('plane', 'Plane'),
     ('car', 'Car'),
     ('health', 'Health'),
     ('cap', 'Graduation cap'),
+    // Other's, in place of Travel's plane (owner, 11 Dec 2026).
+    ('dots', 'Dots'),
     ('doc', 'Document'),
     ('home', 'House'),
     ('bill', 'Receipt'),

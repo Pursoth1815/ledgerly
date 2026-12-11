@@ -47,6 +47,11 @@ class VaultDao extends DatabaseAccessor<AppDatabase> with _$VaultDaoMixin {
   Future<int> changeDocument(String id, VaultDocumentsCompanion row) =>
       (update(vaultDocuments)..where((d) => d.id.equals(id))).write(row);
 
+  /// Moves every document in [from] to [to].
+  Future<int> moveDocuments({required String from, required String to}) => (update(
+    vaultDocuments,
+  )..where((d) => d.categoryId.equals(from))).write(VaultDocumentsCompanion(categoryId: Value(to)));
+
   Future<int> removeDocument(String id) => (delete(vaultDocuments)..where((d) => d.id.equals(id))).go();
 
   /// Runs [action] as one write.

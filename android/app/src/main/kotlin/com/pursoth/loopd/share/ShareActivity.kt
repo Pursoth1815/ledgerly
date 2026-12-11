@@ -8,8 +8,8 @@ import com.pursoth.loopd.MainActivity
 import com.pursoth.loopd.bridge.FileApiImpl
 
 /**
- * Takes text, or a ticket PDF or photo, shared from another app, then opens
- * Loopd. It shows nothing. A file is encrypted into Loopd here, while the
+ * Takes text, or a ticket PDF or photo, shared from another app, or text
+ * chosen with "Save to Loopd" in a text-selection menu, then opens Loopd. It shows nothing. A file is encrypted into Loopd here, while the
  * share still lets Loopd read it; only its id is passed on.
  *
  * Android can start the app that receives a share inside the sharing app's
@@ -33,8 +33,13 @@ class ShareActivity : Activity() {
         finish()
     }
 
-    /** True when something was shared to open Loopd for. */
+    /** True when something was shared or selected to open Loopd for. */
     private fun take(intent: Intent?): Boolean {
+        // "Save to Loopd" in a text-selection menu (Phase 7, part 4). Loopd
+        // gives no text back, so the selection is left as it is.
+        if (intent?.action == Intent.ACTION_PROCESS_TEXT) {
+            return SharedText.keep(intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT), selected = true)
+        }
         if (intent?.action != Intent.ACTION_SEND) return false
         val type = intent.type ?: return false
         if (type == "text/plain") return SharedText.keep(intent.getCharSequenceExtra(Intent.EXTRA_TEXT))

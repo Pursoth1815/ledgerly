@@ -49,8 +49,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Text, or a ticket PDF or photo, shared from another app. It passes
-             it on and opens the Loopd that is already there (ADR 0013). -->
+        <!-- Text, or a ticket PDF or photo, shared from another app, or text
+             chosen with "Save to Loopd" in a text-selection menu (Phase 7,
+             part 4). It passes it on and opens the Loopd that is already
+             there (ADR 0013). -->
         <activity
             android:name=".share.ShareActivity"
             android:exported="true"
@@ -68,6 +70,11 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="application/pdf"/>
                 <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter android:label="Save to Loopd">
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
         <!-- The journey alarms and the ticket's Done (ADR 0008). Only Loopd's own

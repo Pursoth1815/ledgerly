@@ -440,13 +440,24 @@ abstract class NoticeApi {
   String? takeOpened();
 }
 
+/// Text shared to Loopd from another app, or chosen with "Save to Loopd" in
+/// a text-selection menu (Phase 7, part 4).
+class SharedTextInfo {
+  SharedTextInfo({required this.text, required this.selected});
+
+  String text;
+
+  /// Chosen with "Save to Loopd" in a text-selection menu, not shared.
+  bool selected;
+}
+
 /// Text shared to Loopd from another app, such as a forwarded bank message,
 /// and text the owner shares from Loopd.
 @HostApi()
 abstract class ShareApi {
-  /// The text shared last. Null when there is none, and once it has been
-  /// read. It is kept in memory only.
-  String? takeText();
+  /// The text shared or selected last. Null when there is none, and once it
+  /// has been read. It is kept in memory only.
+  SharedTextInfo? takeText();
 
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.

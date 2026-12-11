@@ -10,10 +10,12 @@ import '../../features/accounts/accounts.dart';
 import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
+import '../../features/tasks/tasks.dart';
 import '../../features/travel/travel.dart';
 import 'capture_button_visibility.dart';
 import 'journey_host.dart';
 import 'loopd_tab_bar.dart';
+import 'open_planner.dart';
 import 'open_review.dart';
 import 'payment_notice_host.dart';
 import 'shared_file_host.dart';
@@ -157,6 +159,8 @@ class CaptureButton extends ConsumerWidget {
             CaptureShortcut.expense: () => _addExpense(context),
             CaptureShortcut.lent: () => showLendSheet(context),
             CaptureShortcut.trip: () => showTripSheet(context),
+            CaptureShortcut.note: () => openNewNote(context),
+            CaptureShortcut.task: () => showTaskSheet(context),
           },
         ),
       },

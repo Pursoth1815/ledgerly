@@ -31,13 +31,22 @@ typedef _Closed = ({Task? deleted, bool reminder});
 /// Opens New task, or Edit task for [task] (mockup 9c). Delete in Edit task
 /// closes the sheet and says so here, with Undo. The first task saved with a
 /// reminder offers the daily summary once (proposal section 8).
-Future<void> showTaskSheet(BuildContext context, {Task? task, DateTime Function() clock = DateTime.now}) async {
+///
+/// A new task can start with a [title] and [details], such as text saved to
+/// Loopd (8c) or a line of a note (8d). Nothing is saved until Add task.
+Future<void> showTaskSheet(
+  BuildContext context, {
+  Task? task,
+  String? title,
+  String? details,
+  DateTime Function() clock = DateTime.now,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final engine = container.read(tasksEngineProvider);
   final closed = await showLoopdSheet<_Closed>(
     context: context,
     tall: true,
-    builder: (_) => TaskSheet(task: task, clock: clock),
+    builder: (_) => TaskSheet(task: task, title: title, details: details, clock: clock),
   );
   if (closed == null || !context.mounted) return;
   if (closed.deleted case final deleted?) {
@@ -56,9 +65,13 @@ Future<void> showTaskSheet(BuildContext context, {Task? task, DateTime Function(
 /// picked; a reminder needs a time, so choosing one asks for it. Picking a
 /// time turns on the default reminder from Task reminders (10g).
 class TaskSheet extends ConsumerStatefulWidget {
-  const TaskSheet({this.task, this.clock = DateTime.now, super.key});
+  const TaskSheet({this.task, this.title, this.details, this.clock = DateTime.now, super.key});
 
   final Task? task;
+
+  /// What a new task starts with.
+  final String? title;
+  final String? details;
   final DateTime Function() clock;
 
   static const titleKey = ValueKey('task-title');
@@ -75,8 +88,8 @@ class TaskSheet extends ConsumerStatefulWidget {
 enum _Due { today, tomorrow, other }
 
 class _TaskSheetState extends ConsumerState<TaskSheet> {
-  late final _title = TextEditingController(text: widget.task?.title ?? '');
-  late final _details = TextEditingController(text: widget.task?.details ?? '');
+  late final _title = TextEditingController(text: widget.task?.title ?? widget.title ?? '');
+  late final _details = TextEditingController(text: widget.task?.details ?? widget.details ?? '');
   late DateTime _due = widget.task?.due ?? taskDay(widget.clock());
   late int? _minute = widget.task?.minute;
   late TaskRemind? _remind = widget.task?.remind;
@@ -325,7 +338,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
         TextField(
           key: TaskSheet.titleKey,
           controller: _title,
-          autofocus: widget.task == null,
+          autofocus: widget.task == null && widget.title == null,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
           onChanged: (_) => setState(() => _error = null),

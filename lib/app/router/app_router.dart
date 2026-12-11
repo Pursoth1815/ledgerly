@@ -18,6 +18,7 @@ import '../shell/app_tab.dart';
 import '../shell/capture_button_visibility.dart';
 import '../shell/more_page.dart';
 import '../shell/open_accounts.dart';
+import '../shell/open_planner.dart';
 import '../shell/open_review.dart';
 
 part 'app_router.g.dart';
@@ -77,7 +78,11 @@ GoRouter appRouter(Ref ref) {
                       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                     ),
                     AppTab.travel => const TravelScreen(),
-                    AppTab.planner => PlannerScreen(tasks: const TasksView(), onAddTask: showTaskSheet),
+                    AppTab.planner => PlannerScreen(
+                      tasks: const TasksView(),
+                      onAddTask: showTaskSheet,
+                      onMakeTask: makeTaskFromNote,
+                    ),
                     AppTab.more => const MorePage(),
                   },
                   routes: [

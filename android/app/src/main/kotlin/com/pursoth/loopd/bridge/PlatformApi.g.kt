@@ -868,6 +868,53 @@ data class ShownNotice (
 }
 
 /**
+ * Text shared to Loopd from another app, or chosen with "Save to Loopd" in
+ * a text-selection menu (Phase 7, part 4).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class SharedTextInfo (
+  val text: String,
+  /** Chosen with "Save to Loopd" in a text-selection menu, not shared. */
+  val selected: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): SharedTextInfo {
+      val text = pigeonVar_list[0] as String
+      val selected = pigeonVar_list[1] as Boolean
+      return SharedTextInfo(text, selected)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      text,
+      selected,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as SharedTextInfo
+    return PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.selected, other.selected)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.selected)
+    return result
+  }
+  override fun toString(): String {
+    return "SharedTextInfo(text=$text, selected=$selected)"
+  }
+}
+
+/**
  * A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1652,55 +1699,60 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StoredFileInfo.fromList(it)
+          SharedTextInfo.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          SharedFileInfo.fromList(it)
+          StoredFileInfo.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyCell.fromList(it)
+          SharedFileInfo.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyNotice.fromList(it)
+          JourneyCell.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BookByNotice.fromList(it)
+          JourneyNotice.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BillNotice.fromList(it)
+          BookByNotice.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TaskNotice.fromList(it)
+          BillNotice.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TaskSummaryNotice.fromList(it)
+          TaskNotice.fromList(it)
         }
       }
       152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailConnectResult.fromList(it)
+          TaskSummaryNotice.fromList(it)
         }
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailMessage.fromList(it)
+          MailConnectResult.fromList(it)
         }
       }
       154.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailMessage.fromList(it)
+        }
+      }
+      155.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           MailFetchResult.fromList(it)
         }
@@ -1770,48 +1822,52 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is StoredFileInfo -> {
+      is SharedTextInfo -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is SharedFileInfo -> {
+      is StoredFileInfo -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is JourneyCell -> {
+      is SharedFileInfo -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is JourneyNotice -> {
+      is JourneyCell -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is BookByNotice -> {
+      is JourneyNotice -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is BillNotice -> {
+      is BookByNotice -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is TaskNotice -> {
+      is BillNotice -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is TaskSummaryNotice -> {
+      is TaskNotice -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is MailConnectResult -> {
+      is TaskSummaryNotice -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is MailMessage -> {
+      is MailConnectResult -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is MailFetchResult -> {
+      is MailMessage -> {
         stream.write(154)
+        writeValue(stream, value.toList())
+      }
+      is MailFetchResult -> {
+        stream.write(155)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2807,10 +2863,10 @@ interface NoticeApi {
  */
 interface ShareApi {
   /**
-   * The text shared last. Null when there is none, and once it has been
-   * read. It is kept in memory only.
+   * The text shared or selected last. Null when there is none, and once it
+   * has been read. It is kept in memory only.
    */
-  fun takeText(): String?
+  fun takeText(): SharedTextInfo?
   /**
    * Opens Android's share sheet with [text], such as a lending statement.
    * Loopd sends nothing itself.

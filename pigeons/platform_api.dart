@@ -464,9 +464,10 @@ abstract class ShareApi {
   void shareText(String text);
 }
 
-/// A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+/// A ticket or Vault file kept encrypted on the phone (ADR 0010, proposal
+/// section 7).
 class StoredFileInfo {
-  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes});
+  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes, this.name});
 
   /// 32 hex characters; the encrypted file's name.
   String id;
@@ -479,6 +480,11 @@ class StoredFileInfo {
 
   /// The original file's size.
   int bytes;
+
+  /// The picked file's own name, such as passport-scan.pdf, when the picker
+  /// gives one: only to fill in the Vault's Name box. Never stored or
+  /// logged.
+  String? name;
 }
 
 /// What was shared into Loopd as a file: the file, or why it could not be
@@ -498,9 +504,17 @@ class SharedFileInfo {
 @HostApi()
 abstract class FileApi {
   /// Android's file picker for a PDF or a photo; the file is encrypted into
-  /// Loopd at once. Null when nothing was picked.
+  /// Loopd at once. Null when nothing was picked. Tickets and the Vault both
+  /// use it.
   @async
   StoredFileInfo? pickTicketFile();
+
+  /// The phone's camera app, for a photo for the Vault (mockup V4). The
+  /// photo comes back through a private link to Loopd's cache, is encrypted
+  /// into Loopd at once and the plain copy deleted. Loopd asks for no camera
+  /// permission. Null when no photo was taken.
+  @async
+  StoredFileInfo? takePhoto();
 
   /// The file shared into Loopd last, once. Kept in memory only.
   SharedFileInfo? takeSharedFile();

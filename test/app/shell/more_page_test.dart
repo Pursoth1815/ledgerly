@@ -148,9 +148,9 @@ void main() {
   testWidgets('a row not built yet says which phase builds it', (tester) async {
     await pumpLoopdApp(tester);
     await openMore(tester);
-    await tester.tap(find.descendant(of: find.byType(MorePage), matching: find.text('Vault')));
+    await tester.tap(find.descendant(of: find.byType(MorePage), matching: find.text('Screen time')));
     await tester.pump();
-    expect(find.text('The Vault is built in Phase 8'), findsOneWidget);
+    expect(find.text('Screen time is built in Phase 9'), findsOneWidget);
   });
 
   testWidgets('Backup & restore opens as a sheet over the tab bar', (tester) async {

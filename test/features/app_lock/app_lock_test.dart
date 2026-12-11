@@ -113,7 +113,9 @@ void main() {
     await pumpLoopdApp(tester, device: device);
     await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    // At the top of the page, clear of the floating capture button.
+    await tester.scrollUntilVisible(find.text('App lock'), 200);
+    await tester.ensureVisible(find.text('App lock'));
     await tester.pumpAndSettle();
     expect(find.text('Off'), findsOneWidget);
     await tester.tap(find.text('App lock'));
@@ -133,7 +135,8 @@ void main() {
     await pumpLoopdApp(tester, device: device);
     await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.scrollUntilVisible(find.text('App lock'), 200);
+    await tester.ensureVisible(find.text('App lock'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('App lock'));
     await tester.pumpAndSettle();

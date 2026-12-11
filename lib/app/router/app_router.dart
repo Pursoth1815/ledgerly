@@ -13,6 +13,7 @@ import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
 import '../../features/today/today.dart';
 import '../../features/travel/travel.dart';
+import '../../features/vault/vault.dart';
 import '../shell/app_shell.dart';
 import '../shell/app_tab.dart';
 import '../shell/capture_button_visibility.dart';
@@ -104,6 +105,31 @@ GoRouter appRouter(Ref ref) {
                         path: 'ticket/:trip',
                         builder: (context, state) => TicketPage(tripId: state.pathParameters['trip']!),
                       ),
+                    // Phase 8: the Document Vault, with its categories and
+                    // documents inside it.
+                    if (tab == AppTab.more)
+                      GoRoute(
+                        path: 'vault',
+                        builder: (context, state) => const VaultScreen(),
+                        routes: [
+                          GoRoute(
+                            path: 'category/:category',
+                            builder: (context, state) =>
+                                VaultCategoryScreen(categoryId: state.pathParameters['category']!),
+                            routes: [
+                              GoRoute(
+                                path: 'document/:document',
+                                builder: (context, state) =>
+                                    DocumentScreen(documentId: state.pathParameters['document']!),
+                              ),
+                            ],
+                          ),
+                          GoRoute(
+                            path: 'document/:document',
+                            builder: (context, state) => DocumentScreen(documentId: state.pathParameters['document']!),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ],
@@ -135,6 +161,12 @@ GoRouter appRouter(Ref ref) {
   ref.listen(shellLocationProvider, (was, now) {
     bool inMoney(String? path) => path != null && (path == RoutePaths.money || path.startsWith('${RoutePaths.money}/'));
     if (inMoney(was) && !inMoney(now)) ref.read(moneyShowsLendingProvider.notifier).set(lending: false);
+  });
+  // Going into the Vault hides the screen from screenshots and recent apps;
+  // leaving it locks it again (round 33, V1).
+  ref.listen(shellLocationProvider, (was, now) {
+    final inside = RoutePaths.inVault(now);
+    if (inside != RoutePaths.inVault(was)) ref.read(vaultUnlockProvider.notifier).setInside(inside: inside);
   });
   final location = ref.read(shellLocationProvider.notifier);
   void track() => location.update(router.routerDelegate.currentConfiguration.uri.path);

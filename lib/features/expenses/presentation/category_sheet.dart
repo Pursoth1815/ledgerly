@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
@@ -8,6 +7,7 @@ import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_button.dart';
+import '../../../design_system/components/loopd_category_form.dart';
 import '../../../design_system/components/loopd_check.dart';
 import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_error_note.dart';
@@ -52,10 +52,10 @@ class CategorySheet extends ConsumerStatefulWidget {
   final bool startNew;
   final DateTime Function() clock;
 
-  static const nameFieldKey = ValueKey('category-name');
+  static const nameFieldKey = LoopdCategoryForm.nameFieldKey;
 
   /// The note under a default category's name, which cannot change.
-  static const fixedNameKey = ValueKey('category-fixed-name');
+  static const fixedNameKey = LoopdCategoryForm.fixedNameKey;
   static const listKey = ValueKey('category-list');
 
   /// Said when every colour and icon is taken, here and in the expense form.
@@ -249,21 +249,11 @@ class CategoryTile extends StatelessWidget {
   final double size;
 
   /// The icon is dark on every bright category colour, in both themes.
-  static const _glyph = Color(0xFF0D0F14);
+  static const glyph = Color(0xFF0D0F14);
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: LoopdMotion.of(context).standard,
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: LoopdCategoryColours.expenseAt(colour),
-      borderRadius: BorderRadius.circular(size * 0.32),
-    ),
-    child: Center(
-      child: LoopdGlyph(icon, color: _glyph, size: size * 0.53),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      LoopdCategoryTile(color: LoopdCategoryColours.expenseAt(colour), glyph: glyph, icon: icon, size: size);
 }
 
 /// The list, or the same list with tick boxes on the categories you added
@@ -647,9 +637,9 @@ class _DeleteSheetState extends State<_DeleteSheet> {
   }
 }
 
-/// New category or Edit category: a live preview, the name, the colours and
-/// icons no other category has, then one green button.
-class _CategoryForm extends ConsumerStatefulWidget {
+/// New category or Edit category: the shared category form (screens 10d
+/// and 10e) with the expense colours and icons no other category has.
+class _CategoryForm extends ConsumerWidget {
   const _CategoryForm({required this.editing, required this.categories, required this.onDone, super.key});
 
   final LedgerCategory? editing;
@@ -659,344 +649,53 @@ class _CategoryForm extends ConsumerStatefulWidget {
   final void Function(String id, String name) onDone;
 
   @override
-  ConsumerState<_CategoryForm> createState() => _CategoryFormState();
-}
-
-class _CategoryFormState extends ConsumerState<_CategoryForm> {
-  late final _name = TextEditingController(text: widget.editing?.name ?? '');
-  final _nameFocus = FocusNode(debugLabel: 'category-name');
-
-  /// The other categories; their colours and icons are not offered.
-  late final _others = widget.categories.where((k) => k.id != widget.editing?.id);
-
-  /// Colours and icons free for this one, in palette order. Editing keeps
-  /// its own among them.
-  late final _colours = [
-    for (var i = 0; i < LoopdCategoryColours.expense.length; i++)
-      if (_others.every((k) => k.colour != i)) i,
-  ];
-  late final _icons = [
-    for (final (key, label) in LoopdGlyph.expenseIcons)
-      if (_others.every((k) => k.icon != key)) (key, label),
-  ];
-
-  // A new one starts on the first free colour and icon.
-  late int _colour = widget.editing?.colour ?? _colours.firstOrNull ?? 0;
-  late String _icon = widget.editing?.icon ?? _icons.firstOrNull?.$1 ?? 'star';
-  bool _saving = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _name.addListener(() => setState(() => _error = null));
-    // A new one opens the keyboard once the sheet is fully up, rather than
-    // while it slides in.
-    if (widget.editing == null) WidgetsBinding.instance.addPostFrameCallback((_) => _focusWhenUp());
-  }
-
-  void _focusWhenUp() {
-    if (!mounted) return;
-    final animation = ModalRoute.of(context)?.animation;
-    if (animation == null || animation.isCompleted) {
-      _nameFocus.requestFocus();
-      return;
-    }
-    void listener(AnimationStatus status) {
-      if (!status.isCompleted) return;
-      animation.removeStatusListener(listener);
-      if (mounted) _nameFocus.requestFocus();
-    }
-
-    animation.addStatusListener(listener);
-  }
-
-  @override
-  void dispose() {
-    _nameFocus.dispose();
-    _name.dispose();
-    super.dispose();
-  }
-
-  String get _clean => _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
-
-  /// Another category with this name, if any.
-  LedgerCategory? get _sameName {
-    final name = _clean.toLowerCase();
-    if (name.isEmpty) return null;
-    return widget.categories.where((k) => k.id != widget.editing?.id && k.name.toLowerCase() == name).firstOrNull;
-  }
-
-  bool get _changed {
-    final editing = widget.editing;
-    return editing == null || editing.name != _clean || editing.colour != _colour || editing.icon != _icon;
-  }
-
-  Future<void> _save() async {
-    final ledger = ref.read(ledgerEngineProvider);
-    final name = _clean;
-    setState(() => _saving = true);
-    try {
-      final editing = widget.editing;
-      final String id;
-      if (editing == null) {
-        id = await ledger.addCategory(name: name, colour: _colour, icon: _icon);
-      } else {
-        id = editing.id;
-        await ledger.updateCategory(id, name: editing.builtIn ? null : name, colour: _colour, icon: _icon);
-      }
-      if (mounted) widget.onDone(id, name);
-    } on LedgerException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = switch (error.failure) {
-          LedgerFailure.duplicateCategory => 'You already have a category called $name.',
-          LedgerFailure.categoryLookTaken => 'That colour or icon was just taken. Pick another.',
-          LedgerFailure.categoryLimit => '${CategorySheet.fullMessage}.',
-          _ => 'Check the name: up to ${LedgerEngine.categoryNameMax} letters.',
-        };
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final colour = LoopdCategoryColours.expenseAt(_colour);
-    final same = _sameName;
-    final error = same != null ? 'You already have a category called ${same.name}.' : _error;
-    final ready = _clean.isNotEmpty && same == null && _changed && !_saving;
-    final editing = widget.editing;
-    // A default category keeps its name (owner, 8 Dec 2026).
-    final fixedName = editing?.builtIn ?? false;
-    final nameBorder = BorderSide(color: fixedName ? c.line : colour, width: fixedName ? 1 : 1.5);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              _Preview(
-                name: _clean.isEmpty ? 'Category name' : _clean,
-                colour: _colour,
-                icon: _icon,
-                subtitle: 'Expense category · shows on every payment',
-              ),
-              const SizedBox(height: LoopdSpace.lg),
-              _Label('Name'),
-              const SizedBox(height: 6),
-              TextField(
-                key: CategorySheet.nameFieldKey,
-                controller: _name,
-                focusNode: _nameFocus,
-                readOnly: fixedName,
-                enableInteractiveSelection: !fixedName,
-                textCapitalization: TextCapitalization.words,
-                inputFormatters: [LengthLimitingTextInputFormatter(LedgerEngine.categoryNameMax)],
-                cursorColor: colour,
-                style: LoopdType.heading.copyWith(
-                  color: fixedName ? c.textSecondary : c.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'e.g. Coffee',
-                  hintStyle: LoopdType.heading.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
-                  filled: true,
-                  fillColor: c.surfaceRaised,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LoopdRadius.inner),
-                    borderSide: nameBorder,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LoopdRadius.inner),
-                    borderSide: nameBorder,
-                  ),
-                ),
-              ),
-              if (fixedName) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'A default category keeps its name. You can change its colour and icon.',
-                  key: CategorySheet.fixedNameKey,
-                  style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
-                ),
-              ],
-              const SizedBox(height: LoopdSpace.lg),
-              _Label('Colour'),
-              const SizedBox(height: LoopdSpace.sm),
-              _ColourRow(colours: _colours, selected: _colour, onPick: (index) => setState(() => _colour = index)),
-              const SizedBox(height: LoopdSpace.lg),
-              _Label('Icon'),
-              const SizedBox(height: LoopdSpace.sm),
-              _IconGrid(icons: _icons, selected: _icon, colour: colour, onPick: (icon) => setState(() => _icon = icon)),
-              if (error != null) ...[const SizedBox(height: LoopdSpace.lg), LoopdErrorNote(error)],
-              const SizedBox(height: LoopdSpace.lg),
-            ],
-          ),
-        ),
-        LoopdButton(label: editing == null ? 'Add category' : 'Save changes', onTap: ready ? _save : null),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final editing = this.editing;
+    // The other categories; their colours and icons are not offered.
+    final others = categories.where((k) => k.id != editing?.id);
+    return LoopdCategoryForm(
+      palette: LoopdCategoryColours.expense,
+      // Colours and icons free for this one, in palette order. Editing keeps
+      // its own among them.
+      colours: [
+        for (var i = 0; i < LoopdCategoryColours.expense.length; i++)
+          if (others.every((k) => k.colour != i)) i,
       ],
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(text, style: LoopdType.caption.copyWith(color: context.colors.textMuted));
-}
-
-class _Preview extends StatelessWidget {
-  const _Preview({required this.name, required this.colour, required this.icon, required this.subtitle});
-
-  final String name;
-  final int colour;
-  final String icon;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      label: 'Preview, $name',
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(LoopdSpace.lg),
-        decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(LoopdRadius.cardLarge)),
-        child: Row(
-          children: [
-            CategoryTile(colour: colour, icon: icon, size: 56),
-            const SizedBox(width: 14),
-            Expanded(
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LoopdType.heading.copyWith(color: c.textPrimary, fontSize: 19),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The free colours, eight to a row; the chosen one has a ring around it.
-class _ColourRow extends StatelessWidget {
-  const _ColourRow({required this.colours, required this.selected, required this.onPick});
-
-  /// Indexes into [LoopdCategoryColours.expense].
-  final List<int> colours;
-  final int selected;
-  final ValueChanged<int> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final motion = LoopdMotion.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) => Wrap(
-        children: [
-          for (final index in colours)
-            SizedBox(
-              width: constraints.maxWidth / 8,
-              child: LoopdPressable(
-                onTap: () => onPick(index),
-                selected: index == selected,
-                label: 'Colour ${index + 1}',
-                child: SizedBox(
-                  height: LoopdSize.minTouch,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: motion.quick,
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: LoopdCategoryColours.expense[index],
-                        shape: BoxShape.circle,
-                        boxShadow: index == selected
-                            ? [
-                                // The outer ring first, then the gap over it.
-                                BoxShadow(color: LoopdCategoryColours.expense[index], spreadRadius: 5),
-                                BoxShadow(color: c.surface, spreadRadius: 3),
-                              ]
-                            : const [],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The free icons in six columns; the chosen one fills with the colour.
-class _IconGrid extends StatelessWidget {
-  const _IconGrid({required this.icons, required this.selected, required this.colour, required this.onPick});
-
-  /// Key and spoken label, as in [LoopdGlyph.expenseIcons].
-  final List<(String, String)> icons;
-  final String selected;
-  final Color colour;
-  final ValueChanged<String> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final motion = LoopdMotion.of(context);
-    const gap = LoopdSpace.sm;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = (constraints.maxWidth - 5 * gap) / 6;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final (key, label) in icons)
-              SizedBox(
-                width: width,
-                child: LoopdPressable(
-                  onTap: () => onPick(key),
-                  selected: key == selected,
-                  label: '$label icon',
-                  child: AnimatedContainer(
-                    duration: motion.quick,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: key == selected ? colour : const Color(0x00000000),
-                      borderRadius: BorderRadius.circular(LoopdRadius.tile),
-                      border: Border.all(color: key == selected ? colour : c.line, width: key == selected ? 1.5 : 1),
-                    ),
-                    child: Center(
-                      child: LoopdGlyph(key, color: key == selected ? const Color(0xFF0D0F14) : c.textSecondary),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
+      icons: [
+        for (final (key, label) in LoopdGlyph.expenseIcons)
+          if (others.every((k) => k.icon != key)) (key, label),
+      ],
+      glyph: CategoryTile.glyph,
+      subtitle: 'Expense category · shows on every payment',
+      hint: 'e.g. Coffee',
+      nameMax: LedgerEngine.categoryNameMax,
+      name: editing?.name ?? '',
+      colour: editing?.colour,
+      icon: editing?.icon,
+      editing: editing != null,
+      // A default category keeps its name (owner, 8 Dec 2026).
+      fixedName: editing?.builtIn ?? false,
+      sameName: (name) => others.where((k) => k.name.toLowerCase() == name.toLowerCase()).firstOrNull?.name,
+      onSave: (name, colour, icon) async {
+        final ledger = ref.read(ledgerEngineProvider);
+        try {
+          final String id;
+          if (editing == null) {
+            id = await ledger.addCategory(name: name, colour: colour, icon: icon);
+          } else {
+            id = editing.id;
+            await ledger.updateCategory(id, name: editing.builtIn ? null : name, colour: colour, icon: icon);
+          }
+          onDone(id, name);
+          return null;
+        } on LedgerException catch (error) {
+          return switch (error.failure) {
+            LedgerFailure.duplicateCategory => 'You already have a category called $name.',
+            LedgerFailure.categoryLookTaken => 'That colour or icon was just taken. Pick another.',
+            LedgerFailure.categoryLimit => '${CategorySheet.fullMessage}.',
+            _ => 'Check the name: up to ${LedgerEngine.categoryNameMax} letters.',
+          };
+        }
       },
     );
   }

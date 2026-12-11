@@ -17,6 +17,7 @@ import '../core/security/database_key_store.dart';
 import '../core/settings/app_lock_setting.dart';
 import '../core/settings/profile_name_setting.dart';
 import '../core/settings/theme_setting.dart';
+import '../core/vault/vault_engine.dart';
 import '../design_system/font_licenses.dart';
 import 'app.dart';
 import 'background/app_jobs.dart';
@@ -53,9 +54,11 @@ Future<void> bootstrap() async {
     runApp(StartupFailureApp(error: error));
     return;
   }
-  // Cash in hand, the bookkeeping accounts and the default categories.
+  // Cash in hand, the bookkeeping accounts and the default categories, and
+  // the Vault's seven categories.
   try {
     await LedgerEngine(database).ensureDefaults();
+    await VaultEngine(database).ensureDefaults();
   } on AppException catch (error) {
     _log.severe('startup_failed code=${error.code}');
     await background?.engineFailed(error.code);

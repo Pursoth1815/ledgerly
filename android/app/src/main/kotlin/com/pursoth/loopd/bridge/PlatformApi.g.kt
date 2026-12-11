@@ -915,7 +915,8 @@ data class SharedTextInfo (
 }
 
 /**
- * A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+ * A ticket or Vault file kept encrypted on the phone (ADR 0010, proposal
+ * section 7).
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
@@ -927,7 +928,13 @@ data class StoredFileInfo (
   /** A PDF's pages; 1 for a photo. */
   val pages: Long,
   /** The original file's size. */
-  val bytes: Long
+  val bytes: Long,
+  /**
+   * The picked file's own name, such as passport-scan.pdf, when the picker
+   * gives one: only to fill in the Vault's Name box. Never stored or
+   * logged.
+   */
+  val name: String? = null
 )
  {
   companion object {
@@ -936,7 +943,8 @@ data class StoredFileInfo (
       val kind = pigeonVar_list[1] as String
       val pages = pigeonVar_list[2] as Long
       val bytes = pigeonVar_list[3] as Long
-      return StoredFileInfo(id, kind, pages, bytes)
+      val name = pigeonVar_list[4] as String?
+      return StoredFileInfo(id, kind, pages, bytes, name)
     }
   }
   fun toList(): List<Any?> {
@@ -945,6 +953,7 @@ data class StoredFileInfo (
       kind,
       pages,
       bytes,
+      name,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -955,7 +964,7 @@ data class StoredFileInfo (
       return true
     }
     val other = other as StoredFileInfo
-    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.kind, other.kind) && PlatformApiPigeonUtils.deepEquals(this.pages, other.pages) && PlatformApiPigeonUtils.deepEquals(this.bytes, other.bytes)
+    return PlatformApiPigeonUtils.deepEquals(this.id, other.id) && PlatformApiPigeonUtils.deepEquals(this.kind, other.kind) && PlatformApiPigeonUtils.deepEquals(this.pages, other.pages) && PlatformApiPigeonUtils.deepEquals(this.bytes, other.bytes) && PlatformApiPigeonUtils.deepEquals(this.name, other.name)
   }
 
   override fun hashCode(): Int {
@@ -964,10 +973,11 @@ data class StoredFileInfo (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.kind)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.pages)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.bytes)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.name)
     return result
   }
   override fun toString(): String {
-    return "StoredFileInfo(id=$id, kind=$kind, pages=$pages, bytes=$bytes)"
+    return "StoredFileInfo(id=$id, kind=$kind, pages=$pages, bytes=$bytes, name=$name)"
   }
 }
 
@@ -2928,9 +2938,17 @@ interface ShareApi {
 interface FileApi {
   /**
    * Android's file picker for a PDF or a photo; the file is encrypted into
-   * Loopd at once. Null when nothing was picked.
+   * Loopd at once. Null when nothing was picked. Tickets and the Vault both
+   * use it.
    */
   suspend fun pickTicketFile(): StoredFileInfo?
+  /**
+   * The phone's camera app, for a photo for the Vault (mockup V4). The
+   * photo comes back through a private link to Loopd's cache, is encrypted
+   * into Loopd at once and the plain copy deleted. Loopd asks for no camera
+   * permission. Null when no photo was taken.
+   */
+  suspend fun takePhoto(): StoredFileInfo?
   /** The file shared into Loopd last, once. Kept in memory only. */
   fun takeSharedFile(): SharedFileInfo?
   /**
@@ -2958,6 +2976,23 @@ interface FileApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.pickTicketFile())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.takePhoto$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.takePhoto())
               } catch (exception: Throwable) {
                 PlatformApiPigeonUtils.wrapError(exception)
               }

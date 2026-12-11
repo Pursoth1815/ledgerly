@@ -16,6 +16,7 @@ import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
 import '../travel/travel_engine.dart';
+import '../vault/vault_engine.dart';
 import 'backup_dao.dart';
 import 'backup_platform.dart';
 
@@ -120,8 +121,16 @@ class BackupEngine {
     await _dao.saveConfig(folderUri: folder.uri, folderName: folder.name, setUpAt: config.setUpAt);
   }
 
-  /// Copies the database, encrypts it into the folder, reads it all back,
-  /// then keeps only the last [keep] good backups. Throws a
+  /// Every stored file the data uses: ticket files and Vault documents
+  /// (ADR 0010). Each goes in the backup next to the database.
+  Future<Set<String>> _storedFileIds() async => {
+    ...await TravelEngine(_db).fileIds(),
+    ...await VaultEngine(_db).fileIds(),
+  };
+
+  /// Copies the database and the stored files, encrypts them into the
+  /// folder, reads it all back, then keeps only the last [keep] good
+  /// backups. Throws a
   /// [BackupException]; a failed run leaves no files behind.
   Future<void> backUpNow({void Function(BackupStage stage)? onStage}) async {
     if (_running) throw const BackupException(BackupFailure.busy);
@@ -149,7 +158,7 @@ class BackupEngine {
           databaseKeyHex: key,
           createdAt: started,
           schemaVersion: _db.schemaVersion,
-          fileIds: (await TravelEngine(_db).fileIds()).toList()..sort(),
+          fileIds: (await _storedFileIds()).toList()..sort(),
         );
         await _dao.markWritten(runId, written.files, written.totalBytes);
 
@@ -219,8 +228,8 @@ class BackupEngine {
 
       onStep?.call(RestoreStep.switching);
       // Only once the database has passed its checks: re-encrypted with
-      // this phone's key. Any the restored trips don't use are swept away
-      // at the next start.
+      // this phone's key. Any the restored trips and documents don't use
+      // are swept away at the next start.
       await _platform.restoreOpenedFiles();
       final ready = File(p.join(dir.path, restoreFileName));
       if (ready.existsSync()) ready.deleteSync();

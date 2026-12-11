@@ -20,8 +20,7 @@ import com.pursoth.loopd.backup.DocumentTreeFolder
 import com.pursoth.loopd.backup.Passphrase
 import com.pursoth.loopd.backup.RunInfo
 import com.pursoth.loopd.backup.SourceEntry
-import com.pursoth.loopd.files.FileException
-import com.pursoth.loopd.files.FileStore
+import com.pursoth.loopd.backup.StoredFiles
 import com.pursoth.loopd.security.KeystoreKeyWrapper
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -117,27 +116,21 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         val written = BackupWriter(keys.streamingAead(), folder).write(
             RunInfo(request.runId, request.createdAt, request.appVersion.ifBlank { appVersion() }, request.schemaVersion.toInt()),
             listOf(SourceEntry("database", database, mapOf("kind" to "sqlcipher", "key" to request.databaseKeyHex))) +
-                ticketFiles(request.fileIds),
+                storedFiles(request.fileIds),
             keys.passphraseWrap(),
         )
         BackupWritten(written.indexName, written.files, written.totalBytes)
     }
 
     /**
-     * The ticket files to seal in, decrypted as they are read (ADR 0010). One
-     * missing or unreadable on this phone is left out, so it never stops the
-     * backup of everything else; the count is logged, never the ids.
+     * The stored files (tickets and Vault documents) to seal in. Ones missing
+     * or unreadable on this phone are left out; the count is logged, never
+     * the ids.
      */
-    private fun ticketFiles(ids: List<String>): List<SourceEntry> {
-        val store = FileApiImpl.shared(context).store
-        val entries = ids.distinct().mapNotNull { id ->
-            runCatching {
-                if (!store.has(id)) return@runCatching null
-                SourceEntry(FILE_PREFIX + id, store.plainSize(id), mapOf("kind" to "ticket_file", "id" to id)) { store.openPlain(id) }
-            }.getOrNull()
-        }
-        Log.i(TAG, "files_added count=${entries.size} skipped=${ids.distinct().size - entries.size}")
-        return entries
+    private fun storedFiles(ids: List<String>): List<SourceEntry> {
+        val added = StoredFiles.entries(FileApiImpl.shared(context).store, ids)
+        Log.i(TAG, "files_added count=${added.entries.size} skipped=${added.skipped}")
+        return added.entries
     }
 
     override suspend fun verifyBackup(folderUri: String, indexName: String) = work("verify") {
@@ -209,30 +202,7 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
     override suspend fun restoreOpenedFiles(): Long = work("restore_files") {
         val o = opened ?: throw BackupException(BackupFailure.NOT_A_BACKUP, "No backup is open")
         try {
-            val store = FileApiImpl.shared(context).store
-            val reader = BackupReader(folder(o.folderUri))
-            var count = 0L
-            for (entry in o.manifest.entries) {
-                if (entry.meta["kind"] != "ticket_file") continue
-                val id = entry.meta["id"] ?: continue
-                if (entry.size !in 1..FileStore.MAX_BYTES) {
-                    throw BackupException(BackupFailure.VERIFY_FAILED, "A ticket file is the wrong size")
-                }
-                // In memory only (at most 20 MB), checked whole, then
-                // encrypted with this phone's key: no plain copy on disk.
-                val plain = java.io.ByteArrayOutputStream(entry.size.toInt())
-                reader.extract(o.manifest, entry, o.aead, plain)
-                if (plain.size().toLong() != entry.size) {
-                    throw BackupException(BackupFailure.VERIFY_FAILED, "A ticket file came out the wrong size")
-                }
-                try {
-                    store.restore(id, plain.toByteArray().inputStream())
-                } catch (e: FileException) {
-                    throw BackupException(BackupFailure.WRITE_FAILED, "A ticket file could not be kept", e)
-                }
-                count++
-            }
-            count
+            StoredFiles.restore(BackupReader(folder(o.folderUri)), o.manifest, o.aead, FileApiImpl.shared(context).store)
         } finally {
             opened = null
         }
@@ -344,9 +314,6 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         private const val TAG = "loopd.backup"
         private const val MASTER_KEY_ALIAS = "loopd_master_v1"
         private const val PICK_FOLDER = 4101
-
-        /** A ticket file's entry in a backup: `file-<id>`. */
-        private const val FILE_PREFIX = "file-"
 
         /** How long a fingerprint or PIN check counts for a passphrase reset. */
         private const val CONFIRM_WINDOW_MS = 2 * 60 * 1000L

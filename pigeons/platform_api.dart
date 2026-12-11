@@ -120,7 +120,8 @@ class BackupRequest {
   String appVersion;
   int schemaVersion;
 
-  /// The ticket files the database refers to (ADR 0010). Each is decrypted
+  /// The stored files the database refers to: tickets and Vault documents
+  /// (ADR 0010). Each is decrypted
   /// and sealed straight into the backup; one missing or unreadable on the
   /// phone is left out.
   List<String> fileIds;
@@ -216,10 +217,10 @@ abstract class BackupApi {
   @async
   String extractOpenedDatabase(String targetPath);
 
-  /// Puts the opened backup's ticket files into this phone's file store,
-  /// encrypted with this phone's key, once its database has passed its
-  /// checks. Returns how many. Forgets the unlocked backup afterwards. A
-  /// backup made before ticket files were backed up has none.
+  /// Puts the opened backup's stored files (tickets and Vault documents)
+  /// into this phone's file store, encrypted with this phone's key, once its
+  /// database has passed its checks. Returns how many. Forgets the unlocked
+  /// backup afterwards. A backup made before files were backed up has none.
   @async
   int restoreOpenedFiles();
 

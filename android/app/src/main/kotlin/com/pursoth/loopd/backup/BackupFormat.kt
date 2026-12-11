@@ -148,7 +148,7 @@ fun findBackups(folder: BackupFolder): List<FoundBackup> {
 
 /**
  * Something to back up, under [name], with what is needed to open it: [size]
- * plain bytes, read from [open]. A ticket file is decrypted as it is read, so
+ * plain bytes, read from [open]. A stored file is decrypted as it is read, so
  * no plain copy is ever written (ADR 0010).
  */
 class SourceEntry(val name: String, val size: Long, val meta: Map<String, String>, val open: () -> InputStream) {

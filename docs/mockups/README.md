@@ -277,6 +277,17 @@ Built from screen 10g (`SettingsPage.dc.html`, `page` `tasks`), which the owner 
 - **The notification:** the task's name, then "Due today at 18:00" (or tomorrow, yesterday, or the date) and its details on the next line, with Done and Snooze 30 min (the snooze chosen on 10g). Done needs the phone unlocked, because it ticks the task. A tap opens the Planner on Tasks.
 - **The summary:** "3 tasks today · 1 overdue", then the tasks, overdue first ("Pay electricity bill (overdue)", "Call electrician · 18:00"), in at most six lines; with more, the last says "+ 2 more". No summary comes on a day with nothing open. It goes at midnight.
 
+## Phase 7, part 4: text into Notes and Tasks (11 Dec 2026)
+
+Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), round 32. Built differently from the mockups, or not drawn there:
+
+- **Make a task comes first in the text menu,** before Cut, Copy and Paste, not last as drawn: a full menu puts its last items behind ⋮, where it would be missed. It shows once the line has words, in a checklist item or a text note.
+- **Save to Loopd in Loopd's own text fields:** Android lists every app's text-selection actions, Loopd's too, so Loopd's own fields offer "Save to Loopd" as well. It opens the same sheet (8c). The note sheet leaves it out, because Make a task is there.
+- **A note from Save to Loopd** opens New note with the text in it. Closed as it is, it is not kept; once it is changed, or Save note is tapped, it is saved as you type, like any note.
+- **A task from Save to Loopd** opens New task with the first line as the task and the rest as its details, due today. A one-line text says "“…” as the task". A first line longer than 40 characters is cut short on 8c with "…", never in the task.
+- **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
+- **The + sheet's Note and Task** open New note (with Make a task) and New task.
+
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
 | Feedback | Change |
@@ -376,7 +387,7 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 
 ## Review round 32: text into Notes and Tasks (Phase 7, part 4, 11 Dec 2026)
 
-**Approved by the owner on 11 Dec 2026, to be built in Phase 7, part 4.** Screens 8c and 8d, from proposal section 8 ("Quick capture" and "Note to task"):
+**Approved by the owner on 11 Dec 2026, and built in Phase 7, part 4 ("Phase 7, part 4" above).** Screens 8c and 8d, from proposal section 8 ("Quick capture" and "Note to task"):
 
 - **Save to Loopd (8c):** text shared into Loopd from another app, or picked with "Save to Loopd" in another app's text-selection menu, opens one sheet. It shows the text and asks what to save it as: **Note** (a new note with the text), **Task** (the first line as the task, the rest as its details, due today) or **Bank message** (the paste sheet, S15 to S17, as before). When the text holds a payment, Bank message comes first, in green, with what was found. Nothing is saved until Save on the next sheet. Until now, shared text opened the paste sheet straight away (round 15); the owner chose to be asked first, one tap more for a bank message (11 Dec 2026).
 - **A note line to a task (8d):** long-press a line in a note, a checklist item or a line of text, and the text menu gains **Make a task**. It opens Add task with the whole line as the task, due today. The line stays in the note (owner, 11 Dec 2026).

@@ -24,13 +24,25 @@ final _log = Logger('features.notes');
 /// you type (proposal section 8); Save note only closes the sheet. A new
 /// note left empty is not kept. A saved note emptied and closed is deleted,
 /// with Undo.
-Future<void> showNoteSheet(BuildContext context, {Note? note, DateTime Function() clock = DateTime.now}) async {
+///
+/// A new note can start with [text], saved to Loopd from another app (8c).
+/// It is kept only once it is changed or Save note is tapped.
+///
+/// With [onMakeTask], the text menu of a line has Make a task (8d), which
+/// passes it the whole line. The line stays in the note (owner, 11 Dec 2026).
+Future<void> showNoteSheet(
+  BuildContext context, {
+  Note? note,
+  String? text,
+  MakeTask? onMakeTask,
+  DateTime Function() clock = DateTime.now,
+}) async {
   final engine = ProviderScope.containerOf(context, listen: false).read(notesEngineProvider);
   final session = NoteSession(note?.id);
   await showLoopdSheet<void>(
     context: context,
     tall: true,
-    builder: (_) => NoteSheet(note: note, session: session, clock: clock),
+    builder: (_) => NoteSheet(note: note, text: text, onMakeTask: onMakeTask, session: session, clock: clock),
   );
   await session.written;
   final id = session.id;
@@ -44,6 +56,63 @@ Future<void> showNoteSheet(BuildContext context, {Note? note, DateTime Function(
     _log.warning('empty_note_delete_failed code=${error.code}');
   }
 }
+
+/// Opens a new task from a note's [line] (8d). The tasks feature has the
+/// task sheet, so `app/` passes this in (architecture rule 3).
+typedef MakeTask = void Function(BuildContext context, String line);
+
+/// The whole line of [text] that [offset] is in, trimmed: what Make a task
+/// takes, however much of it is selected.
+String noteLineAt(String text, int offset) {
+  final at = offset.clamp(0, text.length);
+  final start = at == 0 ? 0 : text.lastIndexOf('\n', at - 1) + 1;
+  final end = text.indexOf('\n', at);
+  return text.substring(start, end < 0 ? text.length : end).trim();
+}
+
+/// The text menu of a note's field, with Make a task (8d) once a line has
+/// words. Loopd's own "Save to Loopd" is left out here: Make a task is
+/// the way from a note.
+EditableTextContextMenuBuilder noteTextMenu(TextEditingController controller, MakeTask? onMakeTask) =>
+    (context, state) {
+      final items = [
+        for (final item in state.contextMenuButtonItems)
+          if (item.label != 'Save to Loopd') item,
+      ];
+      final make = onMakeTask;
+      final line = noteLineAt(controller.text, state.textEditingValue.selection.start);
+      if (make == null || line.isEmpty) {
+        return AdaptiveTextSelectionToolbar.buttonItems(anchors: state.contextMenuAnchors, buttonItems: items);
+      }
+      final c = context.colors;
+      final buttons = AdaptiveTextSelectionToolbar.getAdaptiveButtons(context, items).toList();
+      // First, so a full menu never hides it behind its ⋮ button.
+      return AdaptiveTextSelectionToolbar(
+        anchors: state.contextMenuAnchors,
+        children: [
+          TextSelectionToolbarTextButton(
+            key: NoteSheet.makeTaskKey,
+            padding: TextSelectionToolbarTextButton.getPadding(0, buttons.length + 1),
+            onPressed: () {
+              state.hideToolbar();
+              make(context, line);
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.check_circle_outline_rounded, size: 16, color: c.task),
+                const SizedBox(width: 6),
+                Text(
+                  'Make a task',
+                  style: LoopdType.label.copyWith(color: c.task, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+          ...buttons,
+        ],
+      );
+    };
 
 /// What one open note sheet has written, for [showNoteSheet] to finish
 /// once it closes.
@@ -64,12 +133,17 @@ class NoteSession {
 /// large title, a status line and either text or checklist rows; below it,
 /// the text or checklist switch, pin and the six colours, then Save note.
 class NoteSheet extends ConsumerStatefulWidget {
-  const NoteSheet({required this.session, this.note, this.clock = DateTime.now, super.key});
+  const NoteSheet({required this.session, this.note, this.text, this.onMakeTask, this.clock = DateTime.now, super.key});
 
   final Note? note;
+
+  /// What a new note starts with, from Save to Loopd (8c).
+  final String? text;
+  final MakeTask? onMakeTask;
   final NoteSession session;
   final DateTime Function() clock;
 
+  static const makeTaskKey = ValueKey('note-make-task');
   static const titleKey = ValueKey('note-title');
   static const bodyKey = ValueKey('note-body');
   static const addItemKey = ValueKey('note-add-item');
@@ -103,7 +177,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
   /// Read when the sheet opens: the last save runs as it closes.
   late final NotesEngine _engine;
   late final _title = TextEditingController(text: widget.note?.title ?? '');
-  late final _body = TextEditingController(text: widget.note?.body ?? '');
+  late final _body = TextEditingController(text: widget.note?.body ?? widget.text ?? '');
   late NoteKind _kind = widget.note?.kind ?? NoteKind.text;
   late NoteColour _colour = widget.note?.colour ?? NoteColour.sand;
   late bool _pinned = widget.note?.pinned ?? false;
@@ -113,6 +187,11 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
 
   /// Changed since the sheet opened: the status line says "just now".
   bool _edited = false;
+
+  /// A new note that is still only the text it was opened with (8c): it is
+  /// kept once it is changed or Save note is tapped, and not if it is
+  /// closed as it is.
+  late bool _onlyGiven = widget.note == null && (widget.text?.trim().isNotEmpty ?? false);
 
   /// Changed since the last save.
   bool _dirty = false;
@@ -157,6 +236,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
   void _changed([VoidCallback? change]) {
     setState(() {
       change?.call();
+      _onlyGiven = false;
       _edited = true;
       _dirty = true;
     });
@@ -192,12 +272,21 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
   /// The sheet is closing: save the rest and say whether the note is empty.
   void _finish() {
     _save();
-    widget.session.empty = _input.isEmpty;
+    widget.session.empty = _onlyGiven || _input.isEmpty;
   }
 
   void _close() {
     _finish();
     Navigator.of(context).pop();
+  }
+
+  /// Save note keeps the given text too.
+  void _keep() {
+    if (_onlyGiven) {
+      _onlyGiven = false;
+      _dirty = true;
+    }
+    _close();
   }
 
   void _useKind(NoteKind kind) {
@@ -284,7 +373,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
           const SizedBox(height: 14),
           _controls(c, look),
           const SizedBox(height: 14),
-          LoopdButton(label: 'Save note', onTap: isNew && empty ? null : _close),
+          LoopdButton(label: 'Save note', onTap: isNew && empty ? null : _keep),
         ],
       ),
     );
@@ -310,7 +399,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                       child: TextField(
                         key: NoteSheet.titleKey,
                         controller: _title,
-                        autofocus: widget.note == null,
+                        autofocus: widget.note == null && !_onlyGiven,
                         // A long title wraps instead of scrolling sideways.
                         minLines: 1,
                         maxLines: 3,
@@ -354,6 +443,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     keyboardType: TextInputType.multiline,
     textCapitalization: TextCapitalization.sentences,
     textAlignVertical: TextAlignVertical.top,
+    contextMenuBuilder: noteTextMenu(_body, widget.onMakeTask),
     onChanged: (_) => _changed(),
     style: LoopdType.body.copyWith(color: c.textSecondary, fontSize: 16, fontWeight: FontWeight.w500, height: 1.6),
     cursorColor: look.accent,
@@ -375,6 +465,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
           onChanged: _changed,
           onNext: () => _addRow(after: index),
           onRemove: _rows.length > 1 || row.text.text.isNotEmpty ? () => _removeRow(row) : null,
+          onMakeTask: widget.onMakeTask,
         ),
       Semantics(
         container: true,
@@ -490,10 +581,12 @@ class _ChecklistRow extends StatelessWidget {
     required this.onChanged,
     required this.onNext,
     required this.onRemove,
+    this.onMakeTask,
     super.key,
   });
 
   final _Row row;
+  final MakeTask? onMakeTask;
   final LoopdNoteColour look;
   final VoidCallback onToggle;
   final VoidCallback onChanged;
@@ -556,6 +649,7 @@ class _ChecklistRow extends StatelessWidget {
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => onChanged(),
                 onSubmitted: (_) => onNext(),
+                contextMenuBuilder: noteTextMenu(row.text, onMakeTask),
                 style: LoopdType.body.copyWith(
                   color: row.done ? c.textMuted : c.textPrimary,
                   fontSize: 16,

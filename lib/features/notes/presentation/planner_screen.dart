@@ -19,12 +19,14 @@ import 'providers/notes_providers.dart';
 /// The Planner tab (mockups 8 and 9): the title with + Note or + Task, the
 /// Notes and Tasks switch, and the notes in two columns, pinned first.
 /// Tasks belong to their own feature, so `app/` passes in their view as
-/// [tasks] and the task sheet as [onAddTask].
+/// [tasks], the task sheet as [onAddTask], and Make a task for a note's line
+/// (8d) as [onMakeTask].
 class PlannerScreen extends ConsumerStatefulWidget {
-  const PlannerScreen({this.tasks, this.onAddTask, this.clock = DateTime.now, super.key});
+  const PlannerScreen({this.tasks, this.onAddTask, this.onMakeTask, this.clock = DateTime.now, super.key});
 
   final Widget? tasks;
   final void Function(BuildContext context)? onAddTask;
+  final MakeTask? onMakeTask;
   final DateTime Function() clock;
 
   static const newNoteKey = ValueKey('planner-new-note');
@@ -44,7 +46,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   Future<void> _edit(Note? note) async {
     setState(() => _selected = null);
-    await showNoteSheet(context, note: note, clock: widget.clock);
+    await showNoteSheet(context, note: note, onMakeTask: widget.onMakeTask, clock: widget.clock);
   }
 
   Future<void> _delete(Note note) async {

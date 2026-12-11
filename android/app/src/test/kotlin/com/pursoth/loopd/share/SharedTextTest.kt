@@ -17,7 +17,7 @@ class SharedTextTest {
     @Test
     fun isGivenOnce() {
         assertTrue(SharedText.keep("Rs 10 paid"))
-        assertEquals("Rs 10 paid", SharedText.take())
+        assertEquals(SharedText.Kept("Rs 10 paid", selected = false), SharedText.take())
         assertNull(SharedText.take())
     }
 
@@ -25,7 +25,7 @@ class SharedTextTest {
     fun theLastOneWins() {
         SharedText.keep("first")
         SharedText.keep("second")
-        assertEquals("second", SharedText.take())
+        assertEquals("second", SharedText.take()?.text)
     }
 
     @Test
@@ -33,12 +33,18 @@ class SharedTextTest {
         SharedText.keep("first")
         assertFalse(SharedText.keep(null))
         assertFalse(SharedText.keep("  \n"))
-        assertEquals("first", SharedText.take())
+        assertEquals("first", SharedText.take()?.text)
+    }
+
+    @Test
+    fun selectedTextSaysSo() {
+        SharedText.keep("Buy bulbs", selected = true)
+        assertEquals(SharedText.Kept("Buy bulbs", selected = true), SharedText.take())
     }
 
     @Test
     fun longTextIsCut() {
         SharedText.keep("x".repeat(SharedText.MAX_LENGTH + 1))
-        assertEquals(SharedText.MAX_LENGTH, SharedText.take()!!.length)
+        assertEquals(SharedText.MAX_LENGTH, SharedText.take()!!.text.length)
     }
 }

@@ -363,7 +363,7 @@ class _Intro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Note('You can also share a message’s text to Loopd from another app. It opens here, already filled in.'),
+        const _Note('You can also share a message’s text to Loopd from another app and choose Bank message.'),
         const SizedBox(height: LoopdSpace.lg),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: LoopdSpace.md),

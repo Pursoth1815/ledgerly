@@ -8,7 +8,7 @@ import com.pursoth.loopd.share.SharedText
 
 /** Pigeon host implementation of [ShareApi]. */
 class ShareApiImpl(private val activity: Activity) : ShareApi {
-    override fun takeText(): String? = SharedText.take()
+    override fun takeText(): SharedTextInfo? = SharedText.take()?.let { SharedTextInfo(it.text, it.selected) }
 
     /** Opens Android's share sheet. The owner picks where it goes, if anywhere. */
     override fun shareText(text: String) {

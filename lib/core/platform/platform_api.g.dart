@@ -730,6 +730,51 @@ class ShownNotice {
   }
 }
 
+/// Text shared to Loopd from another app, or chosen with "Save to Loopd" in
+/// a text-selection menu (Phase 7, part 4).
+class SharedTextInfo {
+  SharedTextInfo({required this.text, required this.selected});
+
+  String text;
+
+  /// Chosen with "Save to Loopd" in a text-selection menu, not shared.
+  bool selected;
+
+  List<Object?> _toList() {
+    return <Object?>[text, selected];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static SharedTextInfo decode(Object result) {
+    result as List<Object?>;
+    return SharedTextInfo(text: result[0]! as String, selected: result[1]! as bool);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! SharedTextInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(text, other.text) && _deepEquals(selected, other.selected);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'SharedTextInfo(text: $text, selected: $selected)';
+  }
+}
+
 /// A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
 class StoredFileInfo {
   StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes});
@@ -1549,38 +1594,41 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ShownNotice) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is StoredFileInfo) {
+    } else if (value is SharedTextInfo) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is SharedFileInfo) {
+    } else if (value is StoredFileInfo) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyCell) {
+    } else if (value is SharedFileInfo) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyNotice) {
+    } else if (value is JourneyCell) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is BookByNotice) {
+    } else if (value is JourneyNotice) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is BillNotice) {
+    } else if (value is BookByNotice) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is TaskNotice) {
+    } else if (value is BillNotice) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is TaskSummaryNotice) {
+    } else if (value is TaskNotice) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is MailConnectResult) {
+    } else if (value is TaskSummaryNotice) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is MailMessage) {
+    } else if (value is MailConnectResult) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is MailFetchResult) {
+    } else if (value is MailMessage) {
       buffer.putUint8(154);
+      writeValue(buffer, value.encode());
+    } else if (value is MailFetchResult) {
+      buffer.putUint8(155);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1627,26 +1675,28 @@ class _PigeonCodec extends StandardMessageCodec {
       case 143:
         return ShownNotice.decode(readValue(buffer)!);
       case 144:
-        return StoredFileInfo.decode(readValue(buffer)!);
+        return SharedTextInfo.decode(readValue(buffer)!);
       case 145:
-        return SharedFileInfo.decode(readValue(buffer)!);
+        return StoredFileInfo.decode(readValue(buffer)!);
       case 146:
-        return JourneyCell.decode(readValue(buffer)!);
+        return SharedFileInfo.decode(readValue(buffer)!);
       case 147:
-        return JourneyNotice.decode(readValue(buffer)!);
+        return JourneyCell.decode(readValue(buffer)!);
       case 148:
-        return BookByNotice.decode(readValue(buffer)!);
+        return JourneyNotice.decode(readValue(buffer)!);
       case 149:
-        return BillNotice.decode(readValue(buffer)!);
+        return BookByNotice.decode(readValue(buffer)!);
       case 150:
-        return TaskNotice.decode(readValue(buffer)!);
+        return BillNotice.decode(readValue(buffer)!);
       case 151:
-        return TaskSummaryNotice.decode(readValue(buffer)!);
+        return TaskNotice.decode(readValue(buffer)!);
       case 152:
-        return MailConnectResult.decode(readValue(buffer)!);
+        return TaskSummaryNotice.decode(readValue(buffer)!);
       case 153:
-        return MailMessage.decode(readValue(buffer)!);
+        return MailConnectResult.decode(readValue(buffer)!);
       case 154:
+        return MailMessage.decode(readValue(buffer)!);
+      case 155:
         return MailFetchResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2448,9 +2498,9 @@ class ShareApi {
 
   final String pigeonVar_messageChannelSuffix;
 
-  /// The text shared last. Null when there is none, and once it has been
-  /// read. It is kept in memory only.
-  Future<String?> takeText() async {
+  /// The text shared or selected last. Null when there is none, and once it
+  /// has been read. It is kept in memory only.
+  Future<SharedTextInfo?> takeText() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.takeText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
@@ -2464,7 +2514,7 @@ class ShareApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
-    return pigeonVar_replyValue as String?;
+    return pigeonVar_replyValue as SharedTextInfo?;
   }
 
   /// Opens Android's share sheet with [text], such as a lending statement.

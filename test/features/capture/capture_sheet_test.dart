@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/features/notes/notes.dart';
 import 'package:loopd/features/review/review.dart';
+import 'package:loopd/features/tasks/tasks.dart';
 
 import '../../support/pump_loopd_app.dart';
 
@@ -22,11 +24,20 @@ void main() {
     }
   });
 
-  testWidgets('a shortcut says which phase builds its form', (tester) async {
+  testWidgets('Note and Task open their sheets (Phase 7, part 4)', (tester) async {
     await openSheet(tester);
     await tester.tap(find.bySemanticsLabel('New Note'));
-    await tester.pump();
-    expect(find.text('Note is built in Phase 7'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Add anything'), findsNothing);
+    expect(find.byType(NoteSheet), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Add anything'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('New Task'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskSheet), findsOneWidget);
   });
 
   testWidgets('Paste a bank message closes it and opens the paste sheet', (tester) async {

@@ -25,7 +25,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6, B1 to B6 |
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
 | 11b · Travel: check, show, alarms and reminders | T5 to T8 |
-| 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g |
+| 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 
@@ -83,6 +83,8 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | T8 | Journey notifications: 2 hours and 15 minutes | 7 | A countdown that ticks; the reminder for a train and a bus (Call conductor), then the ticket that replaces it. Redrawn 7 Dec 2026 (round 23) |
 | 8 | Planner: Notes | 8 | Tap a note to press it in and show pin, edit and delete |
 | 8b | Add note sheet | 8 | Title, text, checklist, pin and note colour |
+| 8c | Save to Loopd: shared or selected text | 8 | Note, Task or Bank message; Tweaks show a found payment, and text selected in another app |
+| 8d | A note line to a task | 8 | Long-press a line: Make a task in the text menu; Tweaks show a text note |
 | 9 | Planner: Tasks, Today | 8 | Today, Upcoming and Completed tabs; tick tasks off |
 | 9b | Tasks, Upcoming | 8 | Same screen on the Upcoming tab |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
@@ -372,6 +374,14 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
 
+## Review round 32: text into Notes and Tasks (Phase 7, part 4, 11 Dec 2026)
+
+**Approved by the owner on 11 Dec 2026, to be built in Phase 7, part 4.** Screens 8c and 8d, from proposal section 8 ("Quick capture" and "Note to task"):
+
+- **Save to Loopd (8c):** text shared into Loopd from another app, or picked with "Save to Loopd" in another app's text-selection menu, opens one sheet. It shows the text and asks what to save it as: **Note** (a new note with the text), **Task** (the first line as the task, the rest as its details, due today) or **Bank message** (the paste sheet, S15 to S17, as before). When the text holds a payment, Bank message comes first, in green, with what was found. Nothing is saved until Save on the next sheet. Until now, shared text opened the paste sheet straight away (round 15); the owner chose to be asked first, one tap more for a bank message (11 Dec 2026).
+- **A note line to a task (8d):** long-press a line in a note, a checklist item or a line of text, and the text menu gains **Make a task**. It opens Add task with the whole line as the task, due today. The line stays in the note (owner, 11 Dec 2026).
+- **Not drawn:** the + sheet's Note and Task shortcuts (screen 12) open Add note (8b) and Add task (9c), which are drawn. Typed lines such as "note gate code" are the offline assistant's (Phase 10).
+
 ## Review round 31: Lent this? in Transaction details (10 Dec 2026)
 
 Asked for by the owner. Drawn before the code, for the owner's approval. Made-up names and digits.
@@ -597,7 +607,7 @@ Asked for by the owner after using the app with many banks and cards. These are 
 **Approved by the owner on 30 Nov 2026, and built the same day (#54, merged). The owner has not reported each test step, and sharing from a real app is Not Yet Verified.** The plan already decides that pasted or shared text goes through the same parser and makes the same card. It needs no SMS permission, and it is the only way to read a message on iOS (Not Yet Verified).
 
 - **One sheet, five modes:** empty (S15), payment found (S16) and no payment found (S17). **Unclear** and **already in Loopd** are in its Tweaks (`step`). A sixth, **ticket**, came on 9 Dec 2026.
-- **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in. If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.
+- **Where it opens:** a new row, **Paste a bank message**, on the + sheet (screen 12), between the shortcuts and Ask. Sharing a message's text to Loopd from another app opens the same sheet, filled in (from Phase 7, part 4, after Save to Loopd, 8c, asks what it is: round 32). If Loopd is locked, it is unlocked first. The sheet never opens by itself, even when something is copied.
 - **The clipboard** is read only when Paste is tapped. The text is read as soon as it is in the box, so there is no Read button.
 - **Payment found:** it shows the shop, amount, date, and the account or card. **Add to Review Inbox** puts it there, like a payment from SMS. It is not spending until the owner confirms it there. Nothing is added by pasting or sharing alone.
 - **Unclear:** orange, with a dashed "?", and the question is answered in Review. Pasted text has no sender ID, so the bank comes from the text. If it can't be matched to a saved account or card, Review asks. It is never guessed.

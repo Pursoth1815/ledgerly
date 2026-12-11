@@ -2041,6 +2041,42 @@
       "w": 390,
       "x": 5640,
       "y": 7646
+    },
+    "SaveToLoopd.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "y": 28050,
+      "x": 2820,
+      "title": "8c · Save to Loopd: shared or selected text"
+    },
+    "SaveToLoopdLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "y": 28050,
+      "x": 6580,
+      "title": "8c · Save to Loopd: shared or selected text (light)"
+    },
+    "NoteLineTask.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "y": 28050,
+      "x": 3290,
+      "title": "8d · A note line to a task"
+    },
+    "NoteLineTaskLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "y": 28050,
+      "x": 7050,
+      "title": "8d · A note line to a task (light)"
     }
   },
   "createdOnFiles": {
@@ -2555,7 +2591,11 @@
     "LendPickerLend.dc.html",
     "LendPickerLendLight.dc.html",
     "LendSheetEdit.dc.html",
-    "LendSheetEditLight.dc.html"
+    "LendSheetEditLight.dc.html",
+    "SaveToLoopd.dc.html",
+    "SaveToLoopdLight.dc.html",
+    "NoteLineTask.dc.html",
+    "NoteLineTaskLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

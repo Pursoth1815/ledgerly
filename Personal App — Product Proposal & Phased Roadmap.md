@@ -454,8 +454,8 @@ All three are core modules, kept deliberately small: quick to open, quick to add
 | Tap a note | The card presses in slightly, gets a ring in its colour, and shows Pin, Edit and Delete. Delete has Undo |
 | Create and edit | A sheet with a large title, a status line ("Checklist · 3 of 4 left"), and either plain text or checklist rows you can tick. Pin and six colours (sand, mint, sky, rose, lilac, lemon) sit below. Saved as you type |
 | Organise | Pin to top, a colour for each note, delete with Undo. No folders |
-| Quick capture | From the capture sheet, by sharing text into the app, or with "Save to Loopd" in another app's text-selection menu on Android |
-| Note to task | Long-press a line to turn it into a task |
+| Quick capture | From the capture sheet, by sharing text into the app, or with "Save to Loopd" in another app's text-selection menu on Android. Shared or selected text opens one sheet that asks whether it is a note, a task or a bank message (screen 8c, owner, 11 Dec 2026) |
+| Note to task | Long-press a line and choose Make a task: the whole line becomes a new task due today, and the line stays in the note (screen 8d, owner, 11 Dec 2026) |
 | Order | Pinned notes first, then most recently edited |
 
 Not included: images inside notes, rich formatting, shared notes, folders.

@@ -401,14 +401,21 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 | Part | What | State |
 | --- | --- | --- |
 | 0 · `docs/draw-vault` | Round 33: the Vault screens not drawn yet (V1 to V10), the Vault lock row in More, and the weekly backup's wording | Approved by the owner on 11 Dec 2026 |
-| 1 · `feat/vault` | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Built, waiting for the owner's phone test |
-| 2 | Vault files in the backup, and the full backup and restore round-trip test | Not started |
+| 1 · `feat/vault` | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Approved by the owner and merged on 11 Dec 2026 (#113) |
+| 2 · `feat/vault-backup` | Vault files in the backup, and the full backup and restore round-trip test | Built, waiting for the owner's phone test |
 | 3 | Sharing a file into the Vault (V9), Export (V8), expiry reminders (V10) | Not started |
 | 4 | The weekly automatic backup, while charging, resumable | Not started |
 
-**Part 1, built (11 Dec 2026), waiting for the owner's phone test**
+**Part 1, as built (11 Dec 2026, approved and merged by the owner the same day)**
 
 - The Vault under More, with the seven categories, Expiring soon and Recent; a category's documents; a document's pages, one at a time; the add and details sheet with an optional expiry date; the Vault category sheet; Delete with Undo. More's Vault tile shows the count, and Vault lock is a switch under App lock.
 - Opening the Vault asks for the fingerprint, face or PIN, and it locks again on leaving it or when Loopd leaves the screen. Screenshots are blocked inside it.
 - Not Yet Verified: the camera on the Tecno, the lock and the blocked screenshots on the phone, and the database update (version 25) on the owner's own data. The expiry reminder line shows in the form, but the reminder itself comes in part 3; Export a copy says it comes later. iOS: Coming Soon.
+
+**Part 2, built (11 Dec 2026), waiting for the owner's phone test**
+
+- Each Vault document's file now goes in the backup as its own entry, next to the ticket files, and comes back on restore encrypted with the new phone's key (ADR 0011). A file both a ticket and a document use goes in once.
+- New entries are of kind `stored_file`; backups made before this, with `ticket_file` entries, still restore their ticket files. Backups made before this part have no Vault files.
+- The round trip is tested on the computer: a ticket and a Vault document on one phone, backed up, opened on a phone with other keys using only the passphrase, and put back under the same ids, byte for byte.
+- Not Yet Verified: a backup and restore with Vault documents on the owner's phone. iOS: Coming Soon (no backup).
 

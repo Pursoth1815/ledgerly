@@ -14,6 +14,8 @@ import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
+import 'package:loopd/core/vault/vault_engine.dart';
+import 'package:loopd/core/vault/vault_types.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -150,6 +152,26 @@ void main() {
     expect(platform.writtenFileIds, ['file-a', 'file-b']);
   });
 
+  test('Vault documents go in the backup with the tickets, once each, sorted', () async {
+    // Made up: one ticket and two documents, one sharing the ticket's file.
+    final travel = TravelEngine(db);
+    final trip = await travel.add(
+      TripInput(kind: TripKind.train, planned: false, from: 'MS', to: 'CBE', date: now, departMinute: 600),
+    );
+    await travel.setFile(trip, const TicketFile(id: 'file-c', kind: TicketFileKind.pdf));
+    final vault = VaultEngine(db, clock: () => now);
+    await vault.ensureDefaults();
+    for (final (name, file) in [('PAN card', 'file-d'), ('Policy', 'file-a'), ('Copy', 'file-c')]) {
+      await vault.addDocument(
+        VaultFile(id: file, kind: VaultFileKind.image, pages: 1, bytes: 1200),
+        DocumentInput(name: name, categoryId: 'vault-identity'),
+      );
+    }
+    await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
+    await engine.backUpNow();
+    expect(platform.writtenFileIds, ['file-a', 'file-c', 'file-d']);
+  });
+
   test('a second Back up now while one runs is refused', () async {
     await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
     platform.holdWrite = Completer<void>();
@@ -253,7 +275,7 @@ void main() {
         otherPhone().restore(folderUri: folder.uri, indexName: 'loopd-x.lpdb', passphrase: 'a long made up phrase'),
         fails(BackupFailure.verifyFailed),
       );
-      expect(platform.calls, isNot(contains('restore_files')), reason: 'no ticket file is put back');
+      expect(platform.calls, isNot(contains('restore_files')), reason: 'no stored file is put back');
       expect(dataDir.listSync(), isEmpty);
     });
 

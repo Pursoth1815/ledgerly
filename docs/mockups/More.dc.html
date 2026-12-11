@@ -88,7 +88,7 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { sms: true, mail: true, tasks: true, dark: !(props && props.theme === 'light') };
+    this.state = { sms: true, mail: true, tasks: true, vaultLock: true, dark: !(props && props.theme === 'light') };
   }
   pal(t) {
     if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',vault:'#3B5BDB',vaultT:'#E3E9FC',review:'#B03A0A',reviewT:'#FDEADB',card:'#6D28D9',cardT:'#EFE7FD',off:'#C3C8D2'};
@@ -121,6 +121,7 @@ class Component extends DCLogic {
       ]),
       mk('Privacy and backup', [
         link('App lock', 'Fingerprint', c.vault, c.vaultT),
+        sw('Vault lock', 'vaultLock', c.vault, c.vaultT, 'Fingerprint, face or PIN each time you open the Vault'),
         link('Backup & restore', '9 days ago', c.vault, c.vaultT, 'SettingsPage.dc.html'),
         link('Export logs', '', c.t3, c.s2, 'ExportLogs.dc.html')
       ]),

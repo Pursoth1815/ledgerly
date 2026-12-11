@@ -26,7 +26,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
 | 11b · Travel: check, show, alarms and reminders | T5 to T8 |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
-| 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h |
+| 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
@@ -89,7 +89,17 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 9b | Tasks, Upcoming | 8 | Same screen on the Upcoming tab |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
-| 10b | Document Vault (inside More) | 8 | |
+| 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
+| V1 | Vault locked (round 33) | 8 | Unlock |
+| V2 | Vault, no documents yet (round 33) | 8 | Choose a file, or Take a photo |
+| V3 | A Vault category's documents (round 33) | 8 | A document opens V7; Edit opens the category sheet (10e); Add to Identity |
+| V4 | Add a document: file or camera (sheet, round 33) | 8 | Choose a file, or Take a photo |
+| V5 | Add a document: name, category, expiry (the same sheet) | 8 | Change the file, pick a category, set or clear the expiry date |
+| V6 | Document details, with Delete (the same sheet) | 8 | Save changes, or Delete document |
+| V7 | A document open (round 33) | 8 | Details opens V6; Export a copy opens V8 |
+| V8 | Export a readable copy, asked once (sheet) | 8 | Choose where to save, or Cancel |
+| V9 | A shared PDF or photo: Ticket or Document (sheet, round 33) | 7, 8 | Ticket opens Add trip (T1), Document opens V5; Tweaks: PDF or photo |
+| V10 | Document expiry reminder (notification, round 33) | 8 | In the shade and on the lock screen |
 | 10i | Set up backup (sheet) | 11 | Passphrase checks, folder picker, Turn on and back up now |
 | 10j | Restore from a backup (sheet) | 11 | Passphrase, the replace warning, five steps, Restart Loopd; a passphrase starting "wrong" shows the error |
 | 10k | Change passphrase (sheet) | 11 | Current, new and again; Forgot it? |
@@ -384,6 +394,24 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **The PNR joins them:** when the journey-day SMS comes, its conductor's phone, bus number, route and platform are added to the saved ticket with the same PNR, as before; if the booking still waits in the Review Inbox, they are added to it instead of a second card.
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
+
+## Review round 33: the Document Vault, Phase 8 (11 Dec 2026)
+
+**Approved by the owner on 11 Dec 2026, with both suggestions.** Drawn for Phase 8 before the code, from proposal section 8 ("Document Vault"). Made-up names, files and dates. The owner kept 10b, 10e and 10f as they are (11 Dec 2026).
+
+- **No Add button in the Vault's header (owner, 11 Dec 2026):** Loopd's floating + already shows on every page, so the header's Add made two plus buttons. A document is added from inside a category (**Add to Identity**, V3, which also picks the category), from the empty Vault's two buttons (V2), or by sharing a file into Loopd (V9). The header keeps only the title and the count. This changes the approved 10b.
+- **Vault locked (V1):** opening the Vault asks for the fingerprint, face or PIN at once, with Android's own prompt. V1 is what shows behind it, and what stays if the prompt is closed: Unlock asks again. It asks each time the Vault is opened; it stays open while you move between the Vault, a category and a document, and locks when you leave the Vault or Loopd leaves the screen.
+- **Vault lock (screen 10, More):** a new switch under App lock in Privacy and backup, on by default: "Fingerprint, face or PIN each time you open the Vault". Off, the App lock alone guards the Vault (proposal section 8). It can be turned off only while App lock is on (owner, 11 Dec 2026).
+- **Empty Vault (V2):** the seven categories with "None yet", and a card with Choose a file and Take a photo. 10b drawn with its tweak set to empty.
+- **A category (V3):** its documents, each with a PDF or JPG tile as in 10b's Recent list, and its pages or "Photo", with the expiry date. A document expiring within 30 days has an amber chip with the days left; an expired one a red Expired chip. **Edit** opens the category sheet (10e) filled in. As for expense categories, the seven default names can't be changed, only their colour and icon; a category you added can be renamed, and deleted only when it has no documents (owner, 11 Dec 2026).
+- **Add a document (V4, V5):** Add opens a small sheet: **Choose a file** (Android's file picker, a PDF or a photo up to 20 MB, as for tickets) or **Take a photo** (the phone's camera app; the photo goes only into the Vault). Then the name, a category (the seven and New) and an optional expiry date, which shows when its reminder comes. The green **Save to Vault** keeps an encrypted copy (ADR 0010); the original file stays where it is.
+- **Document details (V6):** the same sheet with Save changes, and the red **Delete document** at the end. Delete has Undo, as for notes.
+- **A document open (V7):** a PDF's pages (swipe between them) or the photo, with its expiry date above. Screenshots are blocked while the Vault is open, and Loopd is hidden in the app switcher (proposal section 8). **Details** opens V6.
+- **Export (V8):** Export a copy asks once whether to write a readable copy: "The copy is not encrypted …". **Choose where to save** opens Android's save screen; Loopd sends nothing itself. After the first time, Export goes straight to the save screen (ADR 0010).
+- **A shared file (V9):** a PDF or photo shared into Loopd now asks **Ticket or Document** (owner, 11 Dec 2026). Ticket opens Add trip with the file attached (T1), and you fill in the journey, as before. Reading the journey from the PDF is postponed (`TO-DO.md`, item 11). Document opens V5 with the file.
+- **Expiry reminder (V10):** one notification at 9:00 am, 14 days before the expiry date (owner, 11 Dec 2026), with an alarm clock like the other reminders (ADR 0008). On the lock screen it says only "A document expires soon". A tap opens the document, after the Vault lock. A date fewer than 14 days away gets its reminder at 9:00 am the next morning; a date already past gets none.
+- **Backup & restore (10f):** the weekly row now says "Once a week, while the phone is charging" (owner, 11 Dec 2026); it said "Every Sunday at 02:00".
+- **Not drawn:** Android's own fingerprint prompt, file picker, camera, date picker and save screen.
 
 ## Review round 32: text into Notes and Tasks (Phase 7, part 4, 11 Dec 2026)
 

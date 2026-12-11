@@ -3,8 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
+import 'package:loopd/core/vault/vault_engine.dart';
+import 'package:loopd/core/vault/vault_types.dart';
 import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/vault/vault.dart';
 
+import '../support/fake_device_auth.dart';
 import '../support/fake_journey_platform.dart';
 import '../support/pump_loopd_app.dart';
 
@@ -193,5 +197,69 @@ void main() {
     await settle(tester);
     expect(find.byType(TravelScreen), findsOneWidget);
     expect(find.byType(TicketPage), findsNothing);
+  });
+
+  group('a Vault document expiry reminder (V10)', () {
+    late String documentId;
+    final expires = DateTime(DateTime.now().year + 1, 3, 14);
+
+    Future<void> aDocument(AppDatabase database) async {
+      final vault = VaultEngine(database);
+      await vault.ensureDefaults();
+      documentId = await vault.addDocument(
+        const VaultFile(id: 'd1', kind: VaultFileKind.image, pages: 1, bytes: 1200),
+        DocumentInput(name: 'Bike insurance policy', categoryId: 'vault-insurance', expiresOn: expires),
+      );
+      await vault.addDocument(
+        const VaultFile(id: 'd2', kind: VaultFileKind.image, pages: 1, bytes: 1200),
+        const DocumentInput(name: 'PAN card', categoryId: 'vault-identity'),
+      );
+    }
+
+    testWidgets('each document with an expiry date is sent to Kotlin', (tester) async {
+      final journeys = FakeJourneyPlatform();
+      await pumpLoopdApp(tester, journeys: journeys, seed: aDocument);
+      await settle(tester);
+      final notice = journeys.documentsSynced.last.single;
+      expect(notice.documentId, documentId);
+      expect(notice.name, 'Bike insurance policy');
+      expect(notice.expires, '${expires.year}-03-14');
+      expect(notice.date, '${expires.year}-02-28');
+      expect(notice.minute, 9 * 60);
+      expect(notice.expiresText, '14 Mar');
+    });
+
+    testWidgets('with only an expiry date to come, notifications are asked', (tester) async {
+      final journeys = FakeJourneyPlatform(needsPermission: true);
+      await pumpLoopdApp(tester, journeys: journeys, seed: aDocument);
+      await settle(tester);
+      expect(journeys.permissionAsks, 1);
+    });
+
+    testWidgets('a tap opens the document, after the Vault lock', (tester) async {
+      final journeys = FakeJourneyPlatform();
+      final device = FakeDeviceAuth();
+      await pumpLoopdApp(
+        tester,
+        journeys: journeys,
+        device: device,
+        seed: (database) async {
+          await aDocument(database);
+          journeys.opened = 'document:$documentId';
+        },
+      );
+      await settle(tester);
+      expect(find.byType(DocumentScreen), findsOneWidget);
+      expect(find.text('Bike insurance policy'), findsOneWidget);
+      expect(device.calls, ['check']);
+    });
+
+    testWidgets('a deleted document opens the Vault', (tester) async {
+      final journeys = FakeJourneyPlatform()..opened = 'document:gone';
+      await pumpLoopdApp(tester, journeys: journeys, seed: (database) => VaultEngine(database).ensureDefaults());
+      await settle(tester);
+      expect(find.byType(VaultScreen), findsOneWidget);
+      expect(find.byType(DocumentScreen), findsNothing);
+    });
   });
 }

@@ -1,7 +1,8 @@
 /// The capture sheet (proposal sections 3 and 10), and Save to Loopd for
-/// text shared or selected in another app (mockup 8c). Public file of the
-/// feature.
+/// text shared or selected in another app (mockup 8c) or a file shared into
+/// Loopd (V9). Public file of the feature.
 library;
 
 export 'presentation/capture_sheet.dart' show CaptureShortcut, showCaptureSheet;
-export 'presentation/save_to_loopd_sheet.dart' show SaveAs, SaveToLoopdSheet, showSaveToLoopdSheet, taskFromText;
+export 'presentation/save_to_loopd_sheet.dart'
+    show SaveAs, SaveToLoopdSheet, showSaveFileToLoopdSheet, showSaveToLoopdSheet, taskFromText;

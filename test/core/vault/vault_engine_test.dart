@@ -33,12 +33,49 @@ void main() {
       'Identity',
       'Finance',
       'Insurance',
-      'Travel',
       'Vehicle',
       'Medical',
       'Education',
+      'Other',
     ]);
     expect(categories.every((k) => k.builtIn && k.documents == 0), isTrue);
+    expect(categories.last.icon, 'dots');
+  });
+
+  test('data from before has Travel replaced by Other, its documents moved (owner, 11 Dec 2026)', () async {
+    // As the defaults were: Travel fourth, then a category of the owner's own.
+    await db.customStatement("DELETE FROM vault_categories WHERE id = 'vault-other'");
+    await db.customStatement(
+      'INSERT INTO vault_categories (id, name, colour, icon, built_in, position, created_at) '
+      "VALUES ('vault-travel', 'Travel', 7, 'plane', 1, 3, 0)",
+    );
+    for (final (id, position) in [('vault-vehicle', 4), ('vault-medical', 5), ('vault-education', 6)]) {
+      await db.customStatement('UPDATE vault_categories SET position = $position WHERE id = ?', [id]);
+    }
+    final own = await vault.addCategory(name: 'Property', colour: 5, icon: 'home');
+    final visa = await vault.addDocument(photo, const DocumentInput(name: 'Visa', categoryId: 'vault-travel'));
+
+    await vault.ensureDefaults();
+    final categories = await vault.categories();
+    expect(categories.map((k) => k.name), [
+      'Identity',
+      'Finance',
+      'Insurance',
+      'Vehicle',
+      'Medical',
+      'Education',
+      'Other',
+      'Property',
+    ]);
+    expect(categories.map((k) => k.id), isNot(contains('vault-travel')));
+    final other = categories.singleWhere((k) => k.id == 'vault-other');
+    expect((other.colour, other.icon, other.documents), (7, 'dots', 1));
+    expect((await vault.document(visa))!.categoryId, 'vault-other');
+    expect(categories.last.id, own);
+
+    // Again changes nothing.
+    await vault.ensureDefaults();
+    expect((await vault.categories()).map((k) => k.name), categories.map((k) => k.name));
   });
 
   test('adding the defaults again keeps a changed colour and icon', () async {
@@ -160,14 +197,14 @@ void main() {
     await vault.updateCategory(id, name: 'House papers', colour: 2, icon: 'doc');
     final own = (await vault.categories()).last;
     expect((own.name, own.colour, own.icon), ('House papers', 2, 'doc'));
-    expect(vault.updateCategory(id, name: 'Travel', colour: 2, icon: 'doc'), fails(VaultFailure.duplicateCategory));
+    expect(vault.updateCategory(id, name: 'Other', colour: 2, icon: 'doc'), fails(VaultFailure.duplicateCategory));
   });
 
   test('only your own category with no documents can be deleted (owner, 11 Dec 2026)', () async {
     final id = await vault.addCategory(name: 'Property', colour: 5, icon: 'home');
     final doc = await vault.addDocument(pdf, DocumentInput(name: 'Sale deed', categoryId: id));
     expect(vault.deleteCategory(id), fails(VaultFailure.categoryNotEmpty));
-    expect(vault.deleteCategory('vault-travel'), fails(VaultFailure.builtInCategory));
+    expect(vault.deleteCategory('vault-other'), fails(VaultFailure.builtInCategory));
     await vault.deleteDocument(doc);
     await vault.deleteCategory(id);
     expect(await vault.categories(), hasLength(7));

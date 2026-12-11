@@ -793,9 +793,9 @@ class StoredFileInfo {
   /// The original file's size.
   int bytes;
 
-  /// The picked file's own name, such as passport-scan.pdf, when the picker
-  /// gives one: only to fill in the Vault's Name box. Never stored or
-  /// logged.
+  /// The picked or shared file's own name, such as passport-scan.pdf, when
+  /// Android gives one: only to show it and fill in the Vault's Name box.
+  /// Kept in memory only; never stored or logged.
   String? name;
 
   List<Object?> _toList() {
@@ -1382,6 +1382,91 @@ class TaskSummaryNotice {
   }
 }
 
+/// A Vault document's expiry reminder (Phase 8, part 3, mockup V10): one
+/// notification at 9:00 am, 14 days before the expiry date. Kotlin works out
+/// the day once, when it first sees the date: a reminder day already past
+/// comes the next morning instead, and none comes once the document has
+/// expired. It writes "expires in 14 days" when it shows it.
+class DocumentNotice {
+  DocumentNotice({
+    required this.documentId,
+    required this.date,
+    required this.expires,
+    required this.minute,
+    required this.name,
+    required this.expiresText,
+    required this.version,
+  });
+
+  String documentId;
+
+  /// The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past.
+  String date;
+
+  /// The expiry date, yyyy-mm-dd.
+  String expires;
+
+  /// The time, in minutes after midnight: 9:00 am.
+  int minute;
+
+  /// "Bike insurance policy".
+  String name;
+
+  /// "2 Jan".
+  String expiresText;
+
+  /// Changes whenever anything above changes.
+  String version;
+
+  List<Object?> _toList() {
+    return <Object?>[documentId, date, expires, minute, name, expiresText, version];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DocumentNotice decode(Object result) {
+    result as List<Object?>;
+    return DocumentNotice(
+      documentId: result[0]! as String,
+      date: result[1]! as String,
+      expires: result[2]! as String,
+      minute: result[3]! as int,
+      name: result[4]! as String,
+      expiresText: result[5]! as String,
+      version: result[6]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DocumentNotice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(documentId, other.documentId) &&
+        _deepEquals(date, other.date) &&
+        _deepEquals(expires, other.expires) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(expiresText, other.expiresText) &&
+        _deepEquals(version, other.version);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DocumentNotice(documentId: $documentId, date: $date, expires: $expires, minute: $minute, name: $name, expiresText: $expiresText, version: $version)';
+  }
+}
+
 /// The answer to connecting a mailbox.
 class MailConnectResult {
   MailConnectResult({required this.problem, this.uidValidity, this.uidNext});
@@ -1630,14 +1715,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is TaskSummaryNotice) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is MailConnectResult) {
+    } else if (value is DocumentNotice) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is MailMessage) {
+    } else if (value is MailConnectResult) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is MailFetchResult) {
+    } else if (value is MailMessage) {
       buffer.putUint8(155);
+      writeValue(buffer, value.encode());
+    } else if (value is MailFetchResult) {
+      buffer.putUint8(156);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1702,10 +1790,12 @@ class _PigeonCodec extends StandardMessageCodec {
       case 152:
         return TaskSummaryNotice.decode(readValue(buffer)!);
       case 153:
-        return MailConnectResult.decode(readValue(buffer)!);
+        return DocumentNotice.decode(readValue(buffer)!);
       case 154:
-        return MailMessage.decode(readValue(buffer)!);
+        return MailConnectResult.decode(readValue(buffer)!);
       case 155:
+        return MailMessage.decode(readValue(buffer)!);
+      case 156:
         return MailFetchResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2648,6 +2738,29 @@ class FileApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
+
+  /// Share (mockup V7, in place of Export a copy; owner, 11 Dec 2026): a
+  /// readable copy, named [name] with the file's own type, handed to the app
+  /// the owner picks in Android's share sheet. The copy sits in Loopd's
+  /// private cache, which only that app is let read, until the next share
+  /// or the next start. Loopd sends it nowhere itself. False when there is
+  /// no screen to share from.
+  Future<bool> shareFile(String id, String name) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.shareFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, name]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }
 
 /// Picks a person from the phone's contacts, with no contacts permission.
@@ -2683,8 +2796,9 @@ class ContactApi {
   }
 }
 
-/// the alarms, draws the notifications and puts them back after a restart,
-/// without Dart.
+/// The journey, Book by, card bill, task and document notifications (ADR
+/// 0008). Dart says what each shows; Kotlin sets the alarms, draws the
+/// notifications and puts them back after a restart, without Dart.
 class JourneyApi {
   /// Constructor for [JourneyApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -2769,6 +2883,21 @@ class JourneyApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// Every Vault document's expiry reminder, in place of what was sent
+  /// before. One left out was deleted or lost its expiry date: its
+  /// notification and alarm are removed.
+  Future<void> syncDocuments(List<DocumentNotice> documents) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.syncDocuments$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[documents]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   /// Opens the phone's dialer with [number] filled in, to call a bus
   /// conductor. Nothing is called until the owner presses call.
   Future<void> dial(String number) async {
@@ -2848,8 +2977,9 @@ class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it, `task:<id>` for a task reminder and `tasks:summary` for the
-  /// daily summary. Null when none did, and once it is read.
+  /// booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+  /// daily summary and `document:<id>` for a document's expiry reminder.
+  /// Null when none did, and once it is read.
   Future<String?> takeOpened() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.JourneyApi.takeOpened$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

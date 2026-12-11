@@ -9,16 +9,19 @@ import '../../core/travel/travel_engine.dart';
 import '../../core/vault/vault_engine.dart';
 import '../../design_system/components/loopd_toast.dart';
 import '../../features/app_lock/app_lock.dart';
+import '../../features/capture/capture.dart';
 import '../../features/travel/travel.dart';
+import '../../features/vault/vault.dart';
 
 final _log = Logger('app.shared_file');
 
-/// Ticket files (ADR 0010). At start it deletes stored files no trip uses,
-/// such as one removed from a ticket, or a ticket deleted, last time; until
-/// then Undo can still bring it back. Then it opens a new ticket with a PDF
-/// or photo shared from another app, already kept encrypted. While Loopd is
-/// locked the file waits on the Kotlin side, and this runs again once it is
-/// unlocked.
+/// Stored files (ADR 0010). At start it deletes stored files no trip or
+/// document uses, such as one removed from a ticket, or a ticket or document
+/// deleted, last time; until then Undo can still bring it back. Then, for a
+/// PDF or photo shared from another app, already kept encrypted, it asks
+/// Ticket or Document (mockup V9): Ticket opens Add trip with the file,
+/// Document the Vault's Add a document. While Loopd is locked the file waits
+/// on the Kotlin side, and this runs again once it is unlocked.
 ///
 /// It sits inside the shell, so it has a page to open the sheet over.
 class SharedFileHost extends ConsumerStatefulWidget {
@@ -70,7 +73,7 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
     await Future<void>.delayed(Duration.zero);
     final files = ref.read(ticketFilesProvider);
     if (!mounted || !files.isAvailable || ref.read(appLockProvider).locked) return;
-    final SharedTicketFile? shared;
+    final SharedFile? shared;
     try {
       shared = await files.takeShared();
     } on Object catch (error) {
@@ -82,9 +85,19 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
       showLoopdToast(context, ticketFileFailureText(failure));
       return;
     }
-    if (shared.file case final file?) {
-      GoRouter.of(context).go(RoutePaths.travel);
-      await showTripSheet(context, file: file);
+    final file = shared.file;
+    if (file == null) return;
+    final saveAs = await showSaveFileToLoopdSheet(context, file: file);
+    if (!mounted) return;
+    switch (saveAs) {
+      case SaveAs.ticket:
+        GoRouter.of(context).go(RoutePaths.travel);
+        await showTripSheet(context, file: file.ticket);
+      case SaveAs.document:
+        await showAddDocumentSheet(context, shared: (file: file.document, name: file.name));
+      case _:
+        // Closed: nothing is saved, and the file goes at the next start.
+        return;
     }
   }
 

@@ -93,8 +93,13 @@
         <receiver
             android:name=".tasks.TaskReceiver"
             android:exported="false" />
+        <!-- A Vault document's expiry alarm, or its reminder swiped away
+             (Phase 8, part 3). Only Loopd's own alarms reach it. -->
+        <receiver
+            android:name=".documents.DocumentReceiver"
+            android:exported="false" />
         <!-- A restart, an update of Loopd, a new time or time zone, or the
-             exact-alarm switch: the journey, card bill and task alarms are
+             exact-alarm switch: the journey, card bill, task and document alarms are
              set again. Android
              sends these only from the system. -->
         <receiver

@@ -32,9 +32,13 @@ class VaultEngine {
   String _newId() => List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 
   /// Adds any of the seven default categories that are missing, as Loopd
-  /// starts. One the owner changed keeps its colour and icon.
+  /// starts. One the owner changed keeps its colour and icon. Data from
+  /// before Other replaced Travel (owner, 11 Dec 2026), such as an older
+  /// backup, has Travel's documents moved to Other, in Travel's colour, and
+  /// Travel taken away.
   Future<void> ensureDefaults() => _dao.inTransaction(() async {
     final now = _now;
+    final travel = await _dao.categoryById(oldVaultTravelId);
     for (final (position, (id, name, colour, icon)) in defaultVaultCategories.indexed) {
       await _dao.insertCategory(
         VaultCategoriesCompanion.insert(
@@ -48,6 +52,16 @@ class VaultEngine {
         ),
         ignoreExisting: true,
       );
+    }
+    if (travel != null) {
+      const other = 'vault-other';
+      await _dao.moveDocuments(from: oldVaultTravelId, to: other);
+      await _dao.removeCategory(oldVaultTravelId);
+      await _dao.changeCategory(other, VaultCategoriesCompanion(colour: Value(travel.colour)));
+      // The defaults in their new order, Other last; the owner's own stay after them.
+      for (final (position, (id, _, _, _)) in defaultVaultCategories.indexed) {
+        await _dao.changeCategory(id, VaultCategoriesCompanion(position: Value(position)));
+      }
     }
   });
 

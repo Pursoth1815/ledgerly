@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/platform/ticket_files.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
@@ -7,8 +8,8 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 
-/// What Save to Loopd keeps the text as.
-enum SaveAs { note, task, bank }
+/// What Save to Loopd keeps the text, or the file, as.
+enum SaveAs { note, task, bank, ticket, document }
 
 /// Opens Save to Loopd (mockup 8c) for text shared into Loopd or chosen with
 /// "Save to Loopd" in another app's text-selection menu ([selected]). It
@@ -28,22 +29,68 @@ Future<SaveAs?> showSaveToLoopdSheet(
   builder: (_) => SaveToLoopdSheet(text: text, selected: selected, found: found),
 );
 
+/// Save to Loopd for a PDF or photo shared into Loopd (mockup V9,
+/// `ShareFile.dc.html`): a ticket or a document. The file is already
+/// encrypted; nothing is saved here. `app/` opens Add trip or the Vault's
+/// Add a document for the answer.
+Future<SaveAs?> showSaveFileToLoopdSheet(BuildContext context, {required SharedStoredFile file}) =>
+    showLoopdSheet<SaveAs>(
+      context: context,
+      builder: (_) => SaveToLoopdSheet.file(file: file),
+    );
+
 /// The first line of [text] as a task, and the rest as its details (8c).
 ({String title, String details}) taskFromText(String text) {
   final lines = text.trim().split('\n');
   return (title: lines.first.trim(), details: lines.skip(1).join('\n').trim());
 }
 
+/// One sheet for text (8c) and for a file (V9), as the mockups draw them.
 class SaveToLoopdSheet extends StatelessWidget {
-  const SaveToLoopdSheet({required this.text, this.selected = false, this.found, super.key});
+  const SaveToLoopdSheet({required this.text, this.selected = false, this.found, super.key}) : file = null;
+
+  const SaveToLoopdSheet.file({required SharedStoredFile this.file, super.key})
+    : text = '',
+      selected = false,
+      found = null;
 
   final String text;
   final bool selected;
   final String? found;
 
+  /// The shared file, in V9's mode.
+  final SharedStoredFile? file;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final shared = file;
+    if (shared != null) {
+      return _layout(
+        context,
+        subtitle: 'Shared from another app',
+        preview: _FileCard(file: shared),
+        choices: [
+          _Choice(
+            as: SaveAs.ticket,
+            label: 'Ticket',
+            line: 'Opens Add trip with this file attached; you fill in the journey',
+            icon: Icons.confirmation_number_outlined,
+            color: c.travel,
+            tint: c.travelTint,
+          ),
+          _Choice(
+            as: SaveAs.document,
+            label: 'Document',
+            line: 'Keep it in the Vault; you pick its name and category',
+            icon: Icons.folder_special_outlined,
+            color: c.vault,
+            tint: c.vaultTint,
+          ),
+        ],
+        note: 'Already encrypted on this phone. Nothing is saved until you save it on the next screen.',
+      );
+    }
     final title = taskFromText(text).title;
     final shortTitle = title.length > 40 ? '${title.substring(0, 39)}…' : title;
     final hasDetails = taskFromText(text).details.isNotEmpty;
@@ -73,6 +120,32 @@ class SaveToLoopdSheet extends StatelessWidget {
       tint: c.moneyTint,
       found: payment != null,
     );
+    return _layout(
+      context,
+      subtitle: selected ? 'Text you selected in another app' : 'Shared from another app',
+      preview: Container(
+        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
+        decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(22)),
+        child: Text(
+          text.trim(),
+          maxLines: 5,
+          overflow: TextOverflow.ellipsis,
+          style: LoopdType.label.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.55),
+        ),
+      ),
+      choices: payment != null ? [bank, note, task] : [note, task, bank],
+      note: 'Read on this phone only. Nothing is saved until you save it on the next screen.',
+    );
+  }
+
+  Widget _layout(
+    BuildContext context, {
+    required String subtitle,
+    required Widget preview,
+    required List<_Choice> choices,
+    required String note,
+  }) {
+    final c = context.colors;
     // It scrolls on a short screen or with large text.
     return SingleChildScrollView(
       child: Column(
@@ -90,7 +163,7 @@ class SaveToLoopdSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      selected ? 'Text you selected in another app' : 'Shared from another app',
+                      subtitle,
                       style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
                     ),
                   ],
@@ -110,20 +183,11 @@ class SaveToLoopdSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: LoopdSpace.lg),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
-            decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(22)),
-            child: Text(
-              text.trim(),
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-              style: LoopdType.label.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.55),
-            ),
-          ),
+          preview,
           const SizedBox(height: LoopdSpace.lg),
           Text('SAVE IT AS', style: LoopdType.caption.copyWith(color: c.textMuted, letterSpacing: 0.4)),
           const SizedBox(height: 10),
-          for (final (index, choice) in (payment != null ? [bank, note, task] : [note, task, bank]).indexed) ...[
+          for (final (index, choice) in choices.indexed) ...[
             if (index > 0) const SizedBox(height: 10),
             _ChoiceRow(choice: choice),
           ],
@@ -138,9 +202,67 @@ class SaveToLoopdSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Read on this phone only. Nothing is saved until you save it on the next screen.',
+                    note,
                     style: LoopdType.caption.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500, height: 1.5),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The shared file (V9): its kind, its own name, and its pages and size.
+class _FileCard extends StatelessWidget {
+  const _FileCard({required this.file});
+
+  final SharedStoredFile file;
+
+  /// "210 KB" or "2.3 MB", as the Vault shows a file's size.
+  static String _size(int bytes) {
+    if (bytes >= 1e6) return '${(bytes / 1e6).toStringAsFixed(1)} MB';
+    return '${(bytes / 1e3).ceil()} KB';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final meta = file.isPdf
+        ? 'PDF · ${file.pages == 1 ? '1 page' : '${file.pages} pages'} · ${_size(file.bytes)}'
+        : 'Photo · ${_size(file.bytes)}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: LoopdSpace.md),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.line, borderRadius: BorderRadius.circular(8)),
+            child: Text(
+              file.isPdf ? 'PDF' : 'JPG',
+              style: LoopdType.micro.copyWith(fontSize: 10, fontWeight: FontWeight.w800, color: c.textPrimary),
+            ),
+          ),
+          const SizedBox(width: LoopdSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  file.name ?? (file.isPdf ? 'Shared PDF' : 'Shared photo'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.label.copyWith(color: c.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  meta,
+                  style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
                 ),
               ],
             ),

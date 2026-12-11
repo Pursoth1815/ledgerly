@@ -29,7 +29,7 @@ import '../../support/fake_vault_files.dart';
 import '../../support/golden_fonts.dart';
 
 /// Visual tests for the Document Vault (round 33: 10b, 10e, V1 to V3 and V5
-/// to V7), in both themes (Mac only). Every name and date is made up, as in
+/// to V7, and Share), in both themes (Mac only). Every name and date is made up, as in
 /// the mockups; today is 11 Dec 2026.
 void main() {
   setUpAll(loadGoldenFonts);
@@ -214,6 +214,17 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/vault_document_$name.png'));
+    });
+
+    testWidgets('Share a readable copy (asked once), $name', (tester) async {
+      final page = (await tester.runAsync(fakePage))!;
+      await pump(tester, const _ByName('Passport'), brightness, pages: [page, page]);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pumpAndSettle();
+      // The question is read from the database first.
+      await tester.runAsync(() => tester.tap(find.byKey(DocumentScreen.shareKey)));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/vault_share_$name.png'));
     });
 
     testWidgets('10e, a new Vault category, $name', (tester) async {

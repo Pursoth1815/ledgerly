@@ -931,9 +931,9 @@ data class StoredFileInfo (
   /** The original file's size. */
   val bytes: Long,
   /**
-   * The picked file's own name, such as passport-scan.pdf, when the picker
-   * gives one: only to fill in the Vault's Name box. Never stored or
-   * logged.
+   * The picked or shared file's own name, such as passport-scan.pdf, when
+   * Android gives one: only to show it and fill in the Vault's Name box.
+   * Kept in memory only; never stored or logged.
    */
   val name: String? = null
 )
@@ -1465,6 +1465,81 @@ data class TaskSummaryNotice (
 }
 
 /**
+ * A Vault document's expiry reminder (Phase 8, part 3, mockup V10): one
+ * notification at 9:00 am, 14 days before the expiry date. Kotlin works out
+ * the day once, when it first sees the date: a reminder day already past
+ * comes the next morning instead, and none comes once the document has
+ * expired. It writes "expires in 14 days" when it shows it.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class DocumentNotice (
+  val documentId: String,
+  /** The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past. */
+  val date: String,
+  /** The expiry date, yyyy-mm-dd. */
+  val expires: String,
+  /** The time, in minutes after midnight: 9:00 am. */
+  val minute: Long,
+  /** "Bike insurance policy". */
+  val name: String,
+  /** "2 Jan". */
+  val expiresText: String,
+  /** Changes whenever anything above changes. */
+  val version: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DocumentNotice {
+      val documentId = pigeonVar_list[0] as String
+      val date = pigeonVar_list[1] as String
+      val expires = pigeonVar_list[2] as String
+      val minute = pigeonVar_list[3] as Long
+      val name = pigeonVar_list[4] as String
+      val expiresText = pigeonVar_list[5] as String
+      val version = pigeonVar_list[6] as String
+      return DocumentNotice(documentId, date, expires, minute, name, expiresText, version)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      documentId,
+      date,
+      expires,
+      minute,
+      name,
+      expiresText,
+      version,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DocumentNotice
+    return PlatformApiPigeonUtils.deepEquals(this.documentId, other.documentId) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.expires, other.expires) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.name, other.name) && PlatformApiPigeonUtils.deepEquals(this.expiresText, other.expiresText) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.documentId)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.date)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.expires)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.minute)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.name)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.expiresText)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    return result
+  }
+  override fun toString(): String {
+    return "DocumentNotice(documentId=$documentId, date=$date, expires=$expires, minute=$minute, name=$name, expiresText=$expiresText, version=$version)"
+  }
+}
+
+/**
  * The answer to connecting a mailbox.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1755,15 +1830,20 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailConnectResult.fromList(it)
+          DocumentNotice.fromList(it)
         }
       }
       154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailMessage.fromList(it)
+          MailConnectResult.fromList(it)
         }
       }
       155.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MailMessage.fromList(it)
+        }
+      }
+      156.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           MailFetchResult.fromList(it)
         }
@@ -1869,16 +1949,20 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is MailConnectResult -> {
+      is DocumentNotice -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is MailMessage -> {
+      is MailConnectResult -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is MailFetchResult -> {
+      is MailMessage -> {
         stream.write(155)
+        writeValue(stream, value.toList())
+      }
+      is MailFetchResult -> {
+        stream.write(156)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2960,6 +3044,15 @@ interface FileApi {
   suspend fun openFile(id: String, widthPx: Long): List<ByteArray>
   /** Deletes every stored file but [ids], and any temporary copies. */
   suspend fun keepOnly(ids: List<String>)
+  /**
+   * Share (mockup V7, in place of Export a copy; owner, 11 Dec 2026): a
+   * readable copy, named [name] with the file's own type, handed to the app
+   * the owner picks in Android's share sheet. The copy sits in Loopd's
+   * private cache, which only that app is let read, until the next share
+   * or the next start. Loopd sends it nowhere itself. False when there is
+   * no screen to share from.
+   */
+  suspend fun shareFile(id: String, name: String): Boolean
 
   companion object {
     /** The codec used by FileApi. */
@@ -3059,6 +3152,26 @@ interface FileApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.shareFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val nameArg = args[1] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.shareFile(idArg, nameArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -3101,8 +3214,9 @@ interface ContactApi {
   }
 }
 /**
- * the alarms, draws the notifications and puts them back after a restart,
- * without Dart.
+ * The journey, Book by, card bill, task and document notifications (ADR
+ * 0008). Dart says what each shows; Kotlin sets the alarms, draws the
+ * notifications and puts them back after a restart, without Dart.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
@@ -3133,6 +3247,12 @@ interface JourneyApi {
    */
   fun syncTasks(tasks: List<TaskNotice>, summaries: List<TaskSummaryNotice>, snoozeMinutes: Long, quietHours: Boolean)
   /**
+   * Every Vault document's expiry reminder, in place of what was sent
+   * before. One left out was deleted or lost its expiry date: its
+   * notification and alarm are removed.
+   */
+  fun syncDocuments(documents: List<DocumentNotice>)
+  /**
    * Opens the phone's dialer with [number] filled in, to call a bus
    * conductor. Nothing is called until the owner presses call.
    */
@@ -3150,8 +3270,9 @@ interface JourneyApi {
   /**
    * What a journey notification opened Loopd for: `trip:<id>` for a tap,
    * `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-   * booked it, `task:<id>` for a task reminder and `tasks:summary` for the
-   * daily summary. Null when none did, and once it is read.
+   * booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+   * daily summary and `document:<id>` for a document's expiry reminder.
+   * Null when none did, and once it is read.
    */
   fun takeOpened(): String?
 
@@ -3229,6 +3350,24 @@ interface JourneyApi {
             val quietHoursArg = args[3] as Boolean
             val wrapped: List<Any?> = try {
               api.syncTasks(tasksArg, summariesArg, snoozeMinutesArg, quietHoursArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.syncDocuments$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val documentsArg = args[0] as List<DocumentNotice>
+            val wrapped: List<Any?> = try {
+              api.syncDocuments(documentsArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

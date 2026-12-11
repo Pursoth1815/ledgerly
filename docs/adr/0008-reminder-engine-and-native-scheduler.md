@@ -93,3 +93,14 @@ Each task with a time and a reminder gets one notification, and the daily summar
 - **Channels:** "Task reminders" (high, with sound) and "Daily task summary" (default). A lock screen that hides sensitive content shows only "Task reminder" or "Daily task summary".
 - **Opening Loopd:** a tap opens the Planner on Tasks.
 - **Not Yet Verified:** everything on the phone. iOS has none (Coming Soon).
+
+## Document expiry reminders (Phase 8, part 3, 11 Dec 2026)
+
+Each Vault document with an expiry date gets one notification at 9:00 am, 14 days before (owner, 11 Dec 2026; mockup V10). Built the way the card bills' due-day notification is.
+
+- **Dart** (`core/reminders/document_reminders.dart`) sends each document's name, expiry date and reminder day (14 days before, even when that day has passed) whenever the documents change.
+- **Kotlin** (`documents/`): `DocumentKeeper` holds the rules, without Android calls, and is tested on the JVM. It works out the day once, when it first sees a date: the reminder day, or the next morning when that day has passed; none for a date today or past. One alarm-clock alarm, an ordinary one 10 minutes earlier without exact alarms. A reminder missed while the phone was off still comes, until the end of the expiry date. Unlike a bill, a reminder that is over is kept until Dart leaves the document out, so the same date never brings it again.
+- It writes the title when it shows it ("expires in 14 days"), stays until tapped or swiped, is put back quietly after a restart, and goes when the document expires, is deleted or loses its date.
+- **Channel:** "Vault documents" (high, with sound). The lock screen shows only "A document expires soon".
+- **Opening Loopd:** a tap opens the document, after App lock and the Vault lock; a document deleted since opens the Vault.
+- **Not Yet Verified:** everything on the phone. iOS has none (Coming Soon).

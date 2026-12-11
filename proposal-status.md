@@ -402,8 +402,8 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 | --- | --- | --- |
 | 0 · `docs/draw-vault` | Round 33: the Vault screens not drawn yet (V1 to V10), the Vault lock row in More, and the weekly backup's wording | Approved by the owner on 11 Dec 2026 |
 | 1 · `feat/vault` | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Approved by the owner and merged on 11 Dec 2026 (#113) |
-| 2 · `feat/vault-backup` | Vault files in the backup, and the full backup and restore round-trip test | Built, waiting for the owner's phone test |
-| 3 | Sharing a file into the Vault (V9), Export (V8), expiry reminders (V10) | Not started |
+| 2 · `feat/vault-backup` | Vault files in the backup, and the full backup and restore round-trip test | Approved by the owner and merged on 11 Dec 2026 (#114) |
+| 3 · `feat/vault-share` | Sharing a file into the Vault (V9), Share (in place of Export, V8), expiry reminders (V10) | Built, waiting for the owner's phone test |
 | 4 | The weekly automatic backup, while charging, resumable | Not started |
 
 **Part 1, as built (11 Dec 2026, approved and merged by the owner the same day)**
@@ -412,10 +412,19 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - Opening the Vault asks for the fingerprint, face or PIN, and it locks again on leaving it or when Loopd leaves the screen. Screenshots are blocked inside it.
 - Not Yet Verified: the camera on the Tecno, the lock and the blocked screenshots on the phone, and the database update (version 25) on the owner's own data. The expiry reminder line shows in the form, but the reminder itself comes in part 3; Export a copy says it comes later. iOS: Coming Soon.
 
-**Part 2, built (11 Dec 2026), waiting for the owner's phone test**
+**Part 2, as built (11 Dec 2026, approved and merged by the owner the same day)**
 
 - Each Vault document's file now goes in the backup as its own entry, next to the ticket files, and comes back on restore encrypted with the new phone's key (ADR 0011). A file both a ticket and a document use goes in once.
 - New entries are of kind `stored_file`; backups made before this, with `ticket_file` entries, still restore their ticket files. Backups made before this part have no Vault files.
 - The round trip is tested on the computer: a ticket and a Vault document on one phone, backed up, opened on a phone with other keys using only the passphrase, and put back under the same ids, byte for byte.
 - Not Yet Verified: a backup and restore with Vault documents on the owner's phone. iOS: Coming Soon (no backup).
+
+**Part 3, built (11 Dec 2026), waiting for the owner's phone test**
+
+- A PDF or photo shared into Loopd asks **Ticket or Document** (V9). Ticket opens Add trip with the file, as before; Document opens Add a document with the file and its own name filled in.
+- **Other** replaces the Vault's Travel category (owner, 11 Dec 2026), last of the seven, with a dots icon; Travel's documents move to Other when Loopd starts.
+- **Share** replaces Export a copy (owner, 11 Dec 2026): a document's page has Share, which asks once whether to share a readable copy, then opens Android's share sheet with it for the app the owner picks. Loopd sends it nowhere itself (ADR 0010).
+- **The expiry reminder** (V10): one notification at 9:00 am, 14 days before the expiry date, or the next morning for a date fewer than 14 days away; none once expired. Its lock-screen version says only "A document expires soon", and a tap opens the document after the Vault lock (ADR 0008).
+- What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 8, part 3".
+- Not Yet Verified: everything on the phone: sharing from another app, Share to other apps and the copy they get, and the reminder coming on time, after a restart, and while HiOS keeps Loopd frozen. iOS: Coming Soon (no sharing in or out, or reminders).
 

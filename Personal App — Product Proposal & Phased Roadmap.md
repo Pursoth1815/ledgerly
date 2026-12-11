@@ -478,10 +478,10 @@ Not included: subtasks, priorities, projects.
 | Feature | Detail |
 | --- | --- |
 | Add | From files, from a camera photo, or by sharing into the app. A PDF or photo shared into Loopd asks Ticket or Document (owner, 11 December 2026) |
-| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Travel, Vehicle, Medical and Education. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
+| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Vehicle, Medical, Education and Other. Other replaced Travel (owner, 11 December 2026): tickets live in the Travel tab, and a passport in Identity. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
 | View | PDFs and images open inside the app |
 | Expiry date, optional | One reminder at 9:00 am, 14 days before a passport, licence or policy expires, through the shared reminder engine (owner, 11 December 2026) |
-| Export | An explicit action that writes a readable copy where you choose |
+| Share | An explicit action that hands a readable copy to the app you pick in Android's share sheet, asked about once (owner, 11 December 2026: in place of Export, which wrote a copy where you chose) |
 
 How the vault is protected:
 
@@ -848,7 +848,7 @@ CREATE UNIQUE INDEX transaction_sources_one_role
   - Files and backups: Tink streaming AES-GCM-HKDF (AES-256, 256 KiB segments, chosen from the Phase 0B results on 17 November 2026), with associated data binding each file to its identity.
   - Small secrets: AES-256-GCM in the Keystore.
   - Passphrase: Argon2id at 128 MiB memory and 4 iterations, tuned on your phone (about 1.1 seconds).
-- **`AndroidKeysetManager` is not used.** In Tink 1.24.0 it quietly stores keysets unencrypted when the Keystore fails, and it tries to read a keyset as unencrypted when decryption fails. Tink's own documentation advises against relying on it. Instead:
+- `AndroidKeysetManager` **is not used.** In Tink 1.24.0 it quietly stores keysets unencrypted when the Keystore fails, and it tries to read a keyset as unencrypted when decryption fails. Tink's own documentation advises against relying on it. Instead:
   - Keysets are saved only in encrypted form, through Tink's `AndroidKeystore` helper and encrypted keyset serialisation, which have no unencrypted path.
   - One Kotlin class writes key material, and it has a single, encrypted-only write method.
   - A CI check fails the build on `AndroidKeysetManager`, `CleartextKeysetHandle` or unencrypted keyset serialisation.

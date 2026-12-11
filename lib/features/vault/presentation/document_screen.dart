@@ -7,28 +7,26 @@ import '../../../core/platform/vault_files.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
-import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'document_sheet.dart';
 import 'providers/vault_providers.dart';
+import 'share_sheet.dart';
 import 'vault_parts.dart';
 
 /// A document open (mockup V7, `VaultDoc.dc.html`): a PDF's pages, one at a
 /// time with a swipe, or the photo; two fingers zoom. Details opens the same
-/// sheet as Add (V6). Export a copy is built in Phase 8, part 3.
+/// sheet as Add (V6); Share hands a readable copy to the app the owner picks
+/// (owner, 11 Dec 2026, in place of Export a copy).
 class DocumentScreen extends StatelessWidget {
   const DocumentScreen({required this.documentId, super.key});
 
   final String documentId;
 
   static const detailsKey = ValueKey('vault-document-details');
-  static const exportKey = ValueKey('vault-document-export');
+  static const shareKey = ValueKey('vault-document-share');
   static const pagesKey = ValueKey('vault-document-pages');
-
-  /// Until part 3.
-  static const exportLater = 'Export a copy comes in a later update.';
 
   @override
   Widget build(BuildContext context) => VaultGate(child: _Body(documentId: documentId));
@@ -126,9 +124,9 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
                 const SizedBox(height: LoopdSpace.lg),
                 LoopdPressable(
-                  key: DocumentScreen.exportKey,
-                  label: 'Export a copy',
-                  onTap: () => showLoopdToast(context, DocumentScreen.exportLater),
+                  key: DocumentScreen.shareKey,
+                  label: 'Share',
+                  onTap: () => shareVaultDocument(context, ref, document),
                   child: Container(
                     height: 56,
                     decoration: BoxDecoration(
@@ -138,9 +136,9 @@ class _BodyState extends ConsumerState<_Body> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.ios_share_rounded, size: 18, color: c.textPrimary),
+                        Icon(Icons.share_outlined, size: 18, color: c.textPrimary),
                         const SizedBox(width: LoopdSpace.sm),
-                        Text('Export a copy', style: LoopdType.heading.copyWith(color: c.textPrimary, fontSize: 16)),
+                        Text('Share', style: LoopdType.heading.copyWith(color: c.textPrimary, fontSize: 16)),
                       ],
                     ),
                   ),

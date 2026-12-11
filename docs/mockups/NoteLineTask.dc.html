@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A note line to a task</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<div aria-hidden="true" style="padding: 28px 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 34px; font-weight: 800">Planner</span>
+<span style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<span style="height: 150px; border-radius: 20px; background: {{c.ghostA}}"></span>
+<span style="height: 150px; border-radius: 20px; background: {{c.ghostB}}"></span>
+</span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+
+<section aria-label="Edit note" style="position: absolute; left: 0; right: 0; bottom: 0; top: 96px; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Edit note</h1>
+<button aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; border: 0; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; position: relative; border-radius: 24px; background: {{c.sandT}}; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 24px 0 0 24px; background: {{c.sand}}"></span>
+<span style="font-size: 24px; font-weight: 800; letter-spacing: -0.3px">Hall light fix</span>
+<span style="font-size: 12px; font-weight: 600; color: {{c.sand}}">{{meta}}</span>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px">
+<span aria-hidden="true" style="width: 40px; height: 40px; margin-left: -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<span style="width: 20px; height: 20px; border-radius: 6px; box-sizing: border-box; border: 1.8px solid {{c.sand}}"></span>
+</span>
+<span style="flex: 1; font-size: 16px">{{r.before}}<mark style="background: {{r.mark}}; color: inherit; border-radius: 3px">{{r.word}}</mark>{{r.after}}</span>
+<sc-if value="{{r.menu}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Text menu" style="position: absolute; left: 22px; bottom: 44px; z-index: 2; display: flex; align-items: center; padding: 4px; border-radius: 14px; background: {{c.menu}}; box-shadow: 0 8px 24px rgba(0,0,0,0.35)">
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Cut</button>
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Copy</button>
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Paste</button>
+<a role="menuitem" href="AddTask.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 10px; background: {{c.taskT}}; color: {{c.task}}; font-size: 14px; font-weight: 800; text-decoration: none">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12.5l2.8 2.8L16 10"></path></svg>Make a task</a>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isText}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; display: flex; flex-direction: column; font-size: 16px; line-height: 1.6; color: {{c.t2}}">
+<span>Buy 2 <mark style="background: {{c.markT}}; color: {{c.t1}}; border-radius: 3px">bulbs</mark>, wire and tape</span>
+<span>Ask the shop about a 6 A switch</span>
+<span>Electrician comes Saturday</span>
+<div role="menu" aria-label="Text menu" style="position: absolute; left: 0; bottom: 92px; z-index: 2; display: flex; align-items: center; padding: 4px; border-radius: 14px; background: {{c.menu}}; box-shadow: 0 8px 24px rgba(0,0,0,0.35)">
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Cut</button>
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Copy</button>
+<button role="menuitem" style="height: 40px; padding: 0 12px; border: 0; background: transparent; color: {{c.menuT}}; font-family: inherit; font-size: 14px; font-weight: 600">Paste</button>
+<a role="menuitem" href="AddTask.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 10px; background: {{c.taskT}}; color: {{c.task}}; font-size: 14px; font-weight: 800; text-decoration: none">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12.5l2.8 2.8L16 10"></path></svg>Make a task</a>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{c.taskT}}; font-size: 13px; font-weight: 500; line-height: 1.5">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.task}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12.5l2.8 2.8L16 10"></path></svg>
+<span>Make a task takes the whole line, “Buy 2 bulbs, wire and tape”, into a new task due today. The line stays in the note.</span>
+</div>
+
+<button style="width: 100%; height: 56px; flex-shrink: 0; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 17px; font-weight: 800">Save note</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["list","text"],"default":"list"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)',ghostA:'#DDF3E7',ghostB:'#F6EBD6',sand:'#735E3B',sandT:'#F6EBD6',task:'#1D4ED8',taskT:'#DBEAFE',markT:'#BFD3FB',menu:'#FFFFFF',menuT:'#11141B'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)',ghostA:'rgba(52,211,153,0.14)',ghostB:'rgba(230,205,163,0.16)',sand:'#E6CDA3',sandT:'rgba(230,205,163,0.16)',task:'#60A5FA',taskT:'rgba(96,165,250,0.16)',markT:'rgba(96,165,250,0.38)',menu:'#2B3040',menuT:'#F3F5F9'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const list = this.props.mode !== 'text';
+    const row = (before, word, after, menu) => ({ before, word, after, menu, mark: word ? c.markT : 'transparent' });
+    return {
+      c,
+      isList: list,
+      isText: !list,
+      meta: list ? 'Checklist · 3 of 3 left' : 'Note · edited just now',
+      rows: [
+        row('Ask the shop about a 6 A switch', '', '', false),
+        row('Buy 2 ', 'bulbs', ', wire and tape', true),
+        row('Electrician comes Saturday', '', '', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

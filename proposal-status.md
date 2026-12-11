@@ -359,8 +359,8 @@ The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 
 | --- | --- | --- |
 | 1 · `feat/planner-notes` | The Planner tab with its Notes and Tasks switch, the notes in two columns (8), tapping a card for Pin, Edit and Delete with Undo, and the note sheet (8b): text or checklist, pin, six colours, saved as you type | Approved and merged 10 Dec 2026 (#107) |
 | 2 · `feat/planner-tasks` | Add task (9c), Today, Upcoming and Completed (9, 9b), ticking, repeats (daily, weekly, monthly, with month ends), tasks on Today | Built 10 Dec 2026, approved by the owner 11 Dec 2026. Merged into `develop` without a pull request: it was pushed straight to `develop` from the owner's Mac on 11 Dec 2026 (cause not found), and the owner chose to keep it |
-| 3 · `feat/task-reminders` | Reminders with Done and Snooze, the daily summary, quiet hours for tasks only, the Task reminders page (10g) | Built 11 Dec 2026, approved by the owner 11 Dec 2026; pull request open |
-| 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Not started |
+| 3 · `feat/task-reminders` | Reminders with Done and Snooze, the daily summary, quiet hours for tasks only, the Task reminders page (10g) | Built 11 Dec 2026, approved by the owner 11 Dec 2026; merged 11 Dec 2026 (#108) |
+| 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Screens 8c and 8d drawn (round 32) and approved by the owner 11 Dec 2026; not built yet |
 
 **Part 1, as built:** `core/planner` (`NotesEngine`, the `notes` and `note_items` tables, schema 23) and the `notes` feature. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 1". iOS: Not Yet Verified (no platform code).
 

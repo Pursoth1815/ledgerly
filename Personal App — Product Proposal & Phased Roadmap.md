@@ -1145,7 +1145,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A replay over your bank emails; on your phone, connecting each mailbox, real payments under ₹500 from each bank you use, a wrong app password, no internet, and a payment SMS still arriving live after a check |
 | Needs an iPhone | Not built: the iOS build has no internet. Paste only, Not Yet Verified |
 
-### Phase 7: Planner: Notes and Tasks (9 days)
+### Phase 7: Planner: Notes and Tasks (9 days), done
 
 | Item | Detail |
 | --- | --- |
@@ -1155,6 +1155,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Scope creep is the main risk. Monthly repeats need care at month ends |
 | Tested on Android | Everything |
 | Needs an iPhone | Task reminders are Not Yet Verified. Sharing into the app is Coming Soon |
+| Status | **Done and approved by you on 11 December 2026** (#107 to #110). Notes (#107); Tasks, which went into `develop` without a pull request (11 December 2026, kept by you); task reminders with Done, Snooze, the daily summary and quiet hours (#108); Save to Loopd and a note's line to a task (round 32, #109 and #110). You dropped the 30 min lead and chose to hold task reminders in quiet hours until 07:00. Details, and what is Not Yet Verified, are in `proposal-status.md` |
 
 ### Phase 8: Document Vault and backup completion (7 days)
 

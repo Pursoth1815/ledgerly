@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-11. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), has started** (10 Dec 2026); see "Phase 7" at the end.
+As of 2026-12-11. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Next: Phase 8, the Document Vault and backup completion**, when the owner says.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -351,16 +351,18 @@ Bank email alerts, added by the owner on 8 Dec 2026. Merged as #93 to #104. What
 - The TNSTC conductor and journey-day SMS (#101).
 - Alert emails from Indian Bank and Federal Bank, once they send them (kept only in `private-sms/`).
 
-## Phase 7: Planner, Notes and Tasks (started 10 Dec 2026)
+## Phase 7: done (approved by the owner on 11 Dec 2026)
 
-The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 Dec 2026). Proposed split, one branch and pull request each, merged one at a time:
+Planner, Notes and Tasks, started 10 Dec 2026. Merged as #107 to #110 (part 2 went into `develop` without a pull request, below). What is still to come from the owner's phone tests is listed under **Still open** at the end of this section.
+
+The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 Dec 2026). The split, one branch and pull request each, merged one at a time:
 
 | Part | What it builds | State |
 | --- | --- | --- |
 | 1 · `feat/planner-notes` | The Planner tab with its Notes and Tasks switch, the notes in two columns (8), tapping a card for Pin, Edit and Delete with Undo, and the note sheet (8b): text or checklist, pin, six colours, saved as you type | Approved and merged 10 Dec 2026 (#107) |
 | 2 · `feat/planner-tasks` | Add task (9c), Today, Upcoming and Completed (9, 9b), ticking, repeats (daily, weekly, monthly, with month ends), tasks on Today | Built 10 Dec 2026, approved by the owner 11 Dec 2026. Merged into `develop` without a pull request: it was pushed straight to `develop` from the owner's Mac on 11 Dec 2026 (cause not found), and the owner chose to keep it |
 | 3 · `feat/task-reminders` | Reminders with Done and Snooze, the daily summary, quiet hours for tasks only, the Task reminders page (10g) | Built 11 Dec 2026, approved by the owner 11 Dec 2026; merged 11 Dec 2026 (#108) |
-| 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Screens 8c and 8d drawn (round 32, #109) and built 11 Dec 2026, approved by the owner 11 Dec 2026; pull request open |
+| 4 · `feat/planner-capture` | Note and Task from the capture sheet, text shared into Loopd, "Save to Loopd" in the text-selection menu, a note line to a task | Screens 8c and 8d drawn (round 32, #109) and built 11 Dec 2026, approved by the owner 11 Dec 2026; merged 11 Dec 2026 (#110) |
 
 **Part 1, as built:** `core/planner` (`NotesEngine`, the `notes` and `note_items` tables, schema 23) and the `notes` feature. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 1". iOS: Not Yet Verified (no platform code).
 
@@ -373,3 +375,8 @@ The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 
 **Part 3, as built:** `TaskReminderSettings` in `core/settings`, `core/reminders/task_reminders.dart` (what each reminder and summary says and when it comes, and the Done job), and Kotlin's `tasks/` (`TaskKeeper`, ADR 0008, "Task reminders"). The Task reminders page (10g) opens from More. What was built differently from the mockup is in `docs/mockups/README.md`, "Phase 7, part 3". Not Yet Verified: everything on the phone (sound, Done while locked, Snooze, quiet hours, the summary, coming back after a restart on HiOS). iOS: Coming Soon (no task notifications).
 
 **Part 4, as built (11 Dec 2026, approved by the owner the same day):** Save to Loopd (8c) in the `capture` feature, opened by `app/` for text shared into Loopd and for "Save to Loopd" in a text-selection menu (`ShareActivity` now takes `PROCESS_TEXT` too); Make a task (8d) in the note sheet's text menu; Note and Task on the + sheet. What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 7, part 4". Not Yet Verified: everything on the phone, above all "Save to Loopd" in other apps' menus on HiOS. iOS: Coming Soon (sharing and the text-selection menu need Swift work); Make a task and the + sheet's Note and Task are shared Flutter code (Not Yet Verified).
+
+**Still open (Phase 7, from the owner's phone):**
+- Notes and Tasks on the phone (parts 1 and 2): the owner approved each part after it was installed, but has not reported each test step.
+- Task reminders (part 3): the sound, Done while the phone is locked, Snooze, quiet hours holding a reminder to 07:00, the daily summary, and a reminder coming back after a restart on HiOS.
+- Save to Loopd (part 4): sharing text from another app, "Save to Loopd" in other apps' text-selection menus on HiOS, and Make a task in a note.

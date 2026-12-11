@@ -10,6 +10,7 @@ import '../../core/routing/route_paths.dart';
 import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/task_reminder_setting.dart';
 import '../../core/settings/theme_setting.dart';
+import '../../core/settings/vault_lock_setting.dart';
 import '../../design_system/components/loopd_button.dart';
 import '../../design_system/components/loopd_pressable.dart';
 import '../../design_system/components/loopd_switch.dart';
@@ -23,13 +24,14 @@ import '../../features/expenses/expenses.dart';
 import '../../features/profile/profile.dart';
 import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
+import '../../features/vault/vault.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
 import 'open_review.dart';
 
 /// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
-/// Screen time tiles, then settings in four groups. Rows show which phase
-/// builds them; Accounts and cards and the Dark theme switch work so far.
+/// Screen time tiles, then settings in five groups. Rows not built yet show
+/// which phase builds them.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -45,6 +47,7 @@ class MorePage extends ConsumerWidget {
     final on = mailboxes.any((view) => view.connected);
     final trouble = mailboxes.any((view) => view.needsPassword);
     final reminders = ref.watch(taskReminderSettingsProvider).value;
+    final appLockOn = ref.watch(appLockProvider.select((s) => s.settings.enabled));
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -66,11 +69,11 @@ class MorePage extends ConsumerWidget {
                 Expanded(
                   child: _Tile(
                     title: 'Vault',
-                    subtitle: 'Phase 8',
+                    subtitle: _vaultText(ref.watch(vaultSummaryProvider).value),
                     icon: Icons.folder_special_outlined,
                     backdrop: Icons.shield_outlined,
                     color: c.vaultSolid,
-                    onTap: () => soon('The Vault', 'in Phase 8'),
+                    onTap: () => context.go(RoutePaths.vault),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -178,10 +181,27 @@ class MorePage extends ConsumerWidget {
               rows: [
                 _LinkRow(
                   label: 'App lock',
-                  value: ref.watch(appLockProvider.select((s) => s.settings.enabled)) ? 'On' : 'Off',
+                  value: appLockOn ? 'On' : 'Off',
                   dot: c.vault,
                   tint: c.vaultTint,
                   onTap: () => showAppLockSheet(context),
+                ),
+                // Always on while App lock is off, so the Vault is never
+                // left without a lock (owner, 11 Dec 2026).
+                _SwitchRow(
+                  label: 'Vault lock',
+                  hint: 'Fingerprint, face or PIN each time you open the Vault',
+                  dot: c.vault,
+                  tint: c.vaultTint,
+                  value: (ref.watch(vaultLockSettingProvider).value ?? true) || !appLockOn,
+                  activeColor: c.vault,
+                  onChanged: (on) async {
+                    if (!on && !appLockOn) {
+                      showLoopdToast(context, 'Turn on App lock first. Without it, the Vault always asks.');
+                      return;
+                    }
+                    await VaultLockSettingStore(ref.read(appDatabaseProvider)).save(on: on);
+                  },
                 ),
                 _LinkRow(
                   label: 'Backup & restore',
@@ -232,6 +252,15 @@ class MorePage extends ConsumerWidget {
     );
   }
 }
+
+/// The Vault tile's line, such as "27 documents · 1 expiring".
+String _vaultText(VaultSummary? summary) => switch (summary) {
+  null => '',
+  (documents: 0, expiring: _) => 'No documents yet',
+  (documents: 1, expiring: 0) => '1 document',
+  (documents: final n, expiring: 0) => '$n documents',
+  (documents: final n, expiring: final soon) => '${n == 1 ? '1 document' : '$n documents'} · $soon expiring',
+};
 
 /// A solid colour tile with a large faint icon (review round 4).
 class _Tile extends StatelessWidget {

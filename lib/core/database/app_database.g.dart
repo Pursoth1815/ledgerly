@@ -10241,6 +10241,946 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   }
 }
 
+class $VaultCategoriesTable extends VaultCategories with TableInfo<$VaultCategoriesTable, VaultCategoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colourMeta = const VerificationMeta('colour');
+  @override
+  late final GeneratedColumn<int> colour = GeneratedColumn<int>(
+    'colour',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(colour).isBetweenValues(0, 7),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _builtInMeta = const VerificationMeta('builtIn');
+  @override
+  late final GeneratedColumn<bool> builtIn = GeneratedColumn<bool>(
+    'built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("built_in" IN (0, 1))'),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, colour, icon, builtIn, position, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vault_categories';
+  @override
+  VerificationContext validateIntegrity(Insertable<VaultCategoryRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('colour')) {
+      context.handle(_colourMeta, colour.isAcceptableOrUnknown(data['colour']!, _colourMeta));
+    } else if (isInserting) {
+      context.missing(_colourMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(_iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
+    } else if (isInserting) {
+      context.missing(_iconMeta);
+    }
+    if (data.containsKey('built_in')) {
+      context.handle(_builtInMeta, builtIn.isAcceptableOrUnknown(data['built_in']!, _builtInMeta));
+    } else if (isInserting) {
+      context.missing(_builtInMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VaultCategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VaultCategoryRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      colour: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}colour'])!,
+      icon: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
+      builtIn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}built_in'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $VaultCategoriesTable createAlias(String alias) {
+    return $VaultCategoriesTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class VaultCategoryRow extends DataClass implements Insertable<VaultCategoryRow> {
+  final String id;
+  final String name;
+
+  /// An index into the Vault's eight deep colours.
+  final int colour;
+
+  /// A glyph key, such as `id` or `shield`.
+  final String icon;
+
+  /// A default keeps its name and can't be deleted (owner, 11 Dec 2026).
+  final bool builtIn;
+
+  /// Where it shows on the Vault page: the defaults first, then the owner's
+  /// own in the order they were added.
+  final int position;
+
+  /// UTC milliseconds.
+  final int createdAt;
+  const VaultCategoryRow({
+    required this.id,
+    required this.name,
+    required this.colour,
+    required this.icon,
+    required this.builtIn,
+    required this.position,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['colour'] = Variable<int>(colour);
+    map['icon'] = Variable<String>(icon);
+    map['built_in'] = Variable<bool>(builtIn);
+    map['position'] = Variable<int>(position);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  VaultCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return VaultCategoriesCompanion(
+      id: Value(id),
+      name: Value(name),
+      colour: Value(colour),
+      icon: Value(icon),
+      builtIn: Value(builtIn),
+      position: Value(position),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory VaultCategoryRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VaultCategoryRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      colour: serializer.fromJson<int>(json['colour']),
+      icon: serializer.fromJson<String>(json['icon']),
+      builtIn: serializer.fromJson<bool>(json['builtIn']),
+      position: serializer.fromJson<int>(json['position']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'colour': serializer.toJson<int>(colour),
+      'icon': serializer.toJson<String>(icon),
+      'builtIn': serializer.toJson<bool>(builtIn),
+      'position': serializer.toJson<int>(position),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  VaultCategoryRow copyWith({
+    String? id,
+    String? name,
+    int? colour,
+    String? icon,
+    bool? builtIn,
+    int? position,
+    int? createdAt,
+  }) => VaultCategoryRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    colour: colour ?? this.colour,
+    icon: icon ?? this.icon,
+    builtIn: builtIn ?? this.builtIn,
+    position: position ?? this.position,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  VaultCategoryRow copyWithCompanion(VaultCategoriesCompanion data) {
+    return VaultCategoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      colour: data.colour.present ? data.colour.value : this.colour,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      builtIn: data.builtIn.present ? data.builtIn.value : this.builtIn,
+      position: data.position.present ? data.position.value : this.position,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultCategoryRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('colour: $colour, ')
+          ..write('icon: $icon, ')
+          ..write('builtIn: $builtIn, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, colour, icon, builtIn, position, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VaultCategoryRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.colour == this.colour &&
+          other.icon == this.icon &&
+          other.builtIn == this.builtIn &&
+          other.position == this.position &&
+          other.createdAt == this.createdAt);
+}
+
+class VaultCategoriesCompanion extends UpdateCompanion<VaultCategoryRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int> colour;
+  final Value<String> icon;
+  final Value<bool> builtIn;
+  final Value<int> position;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const VaultCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.colour = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.builtIn = const Value.absent(),
+    this.position = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VaultCategoriesCompanion.insert({
+    required String id,
+    required String name,
+    required int colour,
+    required String icon,
+    required bool builtIn,
+    required int position,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       colour = Value(colour),
+       icon = Value(icon),
+       builtIn = Value(builtIn),
+       position = Value(position),
+       createdAt = Value(createdAt);
+  static Insertable<VaultCategoryRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? colour,
+    Expression<String>? icon,
+    Expression<bool>? builtIn,
+    Expression<int>? position,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (colour != null) 'colour': colour,
+      if (icon != null) 'icon': icon,
+      if (builtIn != null) 'built_in': builtIn,
+      if (position != null) 'position': position,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VaultCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? colour,
+    Value<String>? icon,
+    Value<bool>? builtIn,
+    Value<int>? position,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return VaultCategoriesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      colour: colour ?? this.colour,
+      icon: icon ?? this.icon,
+      builtIn: builtIn ?? this.builtIn,
+      position: position ?? this.position,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (colour.present) {
+      map['colour'] = Variable<int>(colour.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (builtIn.present) {
+      map['built_in'] = Variable<bool>(builtIn.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('colour: $colour, ')
+          ..write('icon: $icon, ')
+          ..write('builtIn: $builtIn, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VaultDocumentsTable extends VaultDocuments with TableInfo<$VaultDocumentsTable, VaultDocumentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES vault_categories (id)'),
+  );
+  static const VerificationMeta _fileIdMeta = const VerificationMeta('fileId');
+  @override
+  late final GeneratedColumn<String> fileId = GeneratedColumn<String>(
+    'file_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => kind.isIn(const ['pdf', 'image']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pagesMeta = const VerificationMeta('pages');
+  @override
+  late final GeneratedColumn<int> pages = GeneratedColumn<int>(
+    'pages',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(pages).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<int> bytes = GeneratedColumn<int>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresOnMeta = const VerificationMeta('expiresOn');
+  @override
+  late final GeneratedColumn<String> expiresOn = GeneratedColumn<String>(
+    'expires_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    categoryId,
+    fileId,
+    kind,
+    pages,
+    bytes,
+    expiresOn,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vault_documents';
+  @override
+  VerificationContext validateIntegrity(Insertable<VaultDocumentRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('file_id')) {
+      context.handle(_fileIdMeta, fileId.isAcceptableOrUnknown(data['file_id']!, _fileIdMeta));
+    } else if (isInserting) {
+      context.missing(_fileIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('pages')) {
+      context.handle(_pagesMeta, pages.isAcceptableOrUnknown(data['pages']!, _pagesMeta));
+    } else if (isInserting) {
+      context.missing(_pagesMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(_bytesMeta, bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta));
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('expires_on')) {
+      context.handle(_expiresOnMeta, expiresOn.isAcceptableOrUnknown(data['expires_on']!, _expiresOnMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VaultDocumentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VaultDocumentRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id'])!,
+      fileId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_id'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      pages: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}pages'])!,
+      bytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}bytes'])!,
+      expiresOn: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}expires_on']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $VaultDocumentsTable createAlias(String alias) {
+    return $VaultDocumentsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class VaultDocumentRow extends DataClass implements Insertable<VaultDocumentRow> {
+  final String id;
+  final String name;
+
+  /// A category can't be deleted while it holds documents.
+  final String categoryId;
+
+  /// The encrypted file's id in the file store (ADR 0010).
+  final String fileId;
+
+  /// pdf or image.
+  final String kind;
+
+  /// A PDF's pages; 1 for a photo.
+  final int pages;
+
+  /// The original file's size.
+  final int bytes;
+
+  /// The day it expires, yyyy-mm-dd; null when it doesn't.
+  final String? expiresOn;
+
+  /// UTC milliseconds.
+  final int createdAt;
+  final int updatedAt;
+  const VaultDocumentRow({
+    required this.id,
+    required this.name,
+    required this.categoryId,
+    required this.fileId,
+    required this.kind,
+    required this.pages,
+    required this.bytes,
+    this.expiresOn,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['category_id'] = Variable<String>(categoryId);
+    map['file_id'] = Variable<String>(fileId);
+    map['kind'] = Variable<String>(kind);
+    map['pages'] = Variable<int>(pages);
+    map['bytes'] = Variable<int>(bytes);
+    if (!nullToAbsent || expiresOn != null) {
+      map['expires_on'] = Variable<String>(expiresOn);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  VaultDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return VaultDocumentsCompanion(
+      id: Value(id),
+      name: Value(name),
+      categoryId: Value(categoryId),
+      fileId: Value(fileId),
+      kind: Value(kind),
+      pages: Value(pages),
+      bytes: Value(bytes),
+      expiresOn: expiresOn == null && nullToAbsent ? const Value.absent() : Value(expiresOn),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory VaultDocumentRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VaultDocumentRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      fileId: serializer.fromJson<String>(json['fileId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      pages: serializer.fromJson<int>(json['pages']),
+      bytes: serializer.fromJson<int>(json['bytes']),
+      expiresOn: serializer.fromJson<String?>(json['expiresOn']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'fileId': serializer.toJson<String>(fileId),
+      'kind': serializer.toJson<String>(kind),
+      'pages': serializer.toJson<int>(pages),
+      'bytes': serializer.toJson<int>(bytes),
+      'expiresOn': serializer.toJson<String?>(expiresOn),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  VaultDocumentRow copyWith({
+    String? id,
+    String? name,
+    String? categoryId,
+    String? fileId,
+    String? kind,
+    int? pages,
+    int? bytes,
+    Value<String?> expiresOn = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => VaultDocumentRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    categoryId: categoryId ?? this.categoryId,
+    fileId: fileId ?? this.fileId,
+    kind: kind ?? this.kind,
+    pages: pages ?? this.pages,
+    bytes: bytes ?? this.bytes,
+    expiresOn: expiresOn.present ? expiresOn.value : this.expiresOn,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  VaultDocumentRow copyWithCompanion(VaultDocumentsCompanion data) {
+    return VaultDocumentRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      fileId: data.fileId.present ? data.fileId.value : this.fileId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      pages: data.pages.present ? data.pages.value : this.pages,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      expiresOn: data.expiresOn.present ? data.expiresOn.value : this.expiresOn,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultDocumentRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('fileId: $fileId, ')
+          ..write('kind: $kind, ')
+          ..write('pages: $pages, ')
+          ..write('bytes: $bytes, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, categoryId, fileId, kind, pages, bytes, expiresOn, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VaultDocumentRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.categoryId == this.categoryId &&
+          other.fileId == this.fileId &&
+          other.kind == this.kind &&
+          other.pages == this.pages &&
+          other.bytes == this.bytes &&
+          other.expiresOn == this.expiresOn &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> categoryId;
+  final Value<String> fileId;
+  final Value<String> kind;
+  final Value<int> pages;
+  final Value<int> bytes;
+  final Value<String?> expiresOn;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const VaultDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.fileId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.pages = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.expiresOn = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VaultDocumentsCompanion.insert({
+    required String id,
+    required String name,
+    required String categoryId,
+    required String fileId,
+    required String kind,
+    required int pages,
+    required int bytes,
+    this.expiresOn = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       categoryId = Value(categoryId),
+       fileId = Value(fileId),
+       kind = Value(kind),
+       pages = Value(pages),
+       bytes = Value(bytes),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<VaultDocumentRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? categoryId,
+    Expression<String>? fileId,
+    Expression<String>? kind,
+    Expression<int>? pages,
+    Expression<int>? bytes,
+    Expression<String>? expiresOn,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (categoryId != null) 'category_id': categoryId,
+      if (fileId != null) 'file_id': fileId,
+      if (kind != null) 'kind': kind,
+      if (pages != null) 'pages': pages,
+      if (bytes != null) 'bytes': bytes,
+      if (expiresOn != null) 'expires_on': expiresOn,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VaultDocumentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? categoryId,
+    Value<String>? fileId,
+    Value<String>? kind,
+    Value<int>? pages,
+    Value<int>? bytes,
+    Value<String?>? expiresOn,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return VaultDocumentsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      categoryId: categoryId ?? this.categoryId,
+      fileId: fileId ?? this.fileId,
+      kind: kind ?? this.kind,
+      pages: pages ?? this.pages,
+      bytes: bytes ?? this.bytes,
+      expiresOn: expiresOn ?? this.expiresOn,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (fileId.present) {
+      map['file_id'] = Variable<String>(fileId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (pages.present) {
+      map['pages'] = Variable<int>(pages.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (expiresOn.present) {
+      map['expires_on'] = Variable<String>(expiresOn.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('fileId: $fileId, ')
+          ..write('kind: $kind, ')
+          ..write('pages: $pages, ')
+          ..write('bytes: $bytes, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10266,6 +11206,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotesTable notes = $NotesTable(this);
   late final $NoteItemsTable noteItems = $NoteItemsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
+  late final $VaultCategoriesTable vaultCategories = $VaultCategoriesTable(this);
+  late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -10296,6 +11238,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notes,
     noteItems,
     tasks,
+    vaultCategories,
+    vaultDocuments,
     transactionSourcesOneRole,
   ];
   @override
@@ -16713,6 +17657,608 @@ typedef $$TasksTableProcessedTableManager =
       TaskRow,
       PrefetchHooks Function()
     >;
+typedef $$VaultCategoriesTableCreateCompanionBuilder = VaultCategoriesCompanion Function({
+  required String id,
+  required String name,
+  required int colour,
+  required String icon,
+  required bool builtIn,
+  required int position,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$VaultCategoriesTableUpdateCompanionBuilder = VaultCategoriesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<int> colour,
+  Value<String> icon,
+  Value<bool> builtIn,
+  Value<int> position,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $$VaultCategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $VaultCategoriesTable, VaultCategoryRow> {
+  $$VaultCategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$VaultDocumentsTable, List<VaultDocumentRow>> _vaultDocumentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.vaultDocuments, aliasName: 'vault_categories__id__vault_documents__category_id');
+
+  $$VaultDocumentsTableProcessedTableManager get vaultDocumentsRefs {
+    final manager = $$VaultDocumentsTableTableManager(
+      $_db,
+      $_db.vaultDocuments,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vaultDocumentsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$VaultCategoriesTableFilterComposer extends Composer<_$AppDatabase, $VaultCategoriesTable> {
+  $$VaultCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get colour =>
+      $composableBuilder(column: $table.colour, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get builtIn =>
+      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> vaultDocumentsRefs(Expression<bool> Function($$VaultDocumentsTableFilterComposer f) f) {
+    final $$VaultDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaultDocuments,
+      getReferencedColumn: (t) => t.categoryId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$VaultDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaultDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VaultCategoriesTableOrderingComposer extends Composer<_$AppDatabase, $VaultCategoriesTable> {
+  $$VaultCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get colour =>
+      $composableBuilder(column: $table.colour, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get builtIn =>
+      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$VaultCategoriesTableAnnotationComposer extends Composer<_$AppDatabase, $VaultCategoriesTable> {
+  $$VaultCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get colour => $composableBuilder(column: $table.colour, builder: (column) => column);
+
+  GeneratedColumn<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<bool> get builtIn => $composableBuilder(column: $table.builtIn, builder: (column) => column);
+
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> vaultDocumentsRefs<T extends Object>(
+    Expression<T> Function($$VaultDocumentsTableAnnotationComposer a) f,
+  ) {
+    final $$VaultDocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaultDocuments,
+      getReferencedColumn: (t) => t.categoryId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$VaultDocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaultDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VaultCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultCategoriesTable,
+          VaultCategoryRow,
+          $$VaultCategoriesTableFilterComposer,
+          $$VaultCategoriesTableOrderingComposer,
+          $$VaultCategoriesTableAnnotationComposer,
+          $$VaultCategoriesTableCreateCompanionBuilder,
+          $$VaultCategoriesTableUpdateCompanionBuilder,
+          (VaultCategoryRow, $$VaultCategoriesTableReferences),
+          VaultCategoryRow,
+          PrefetchHooks Function({bool vaultDocumentsRefs})
+        > {
+  $$VaultCategoriesTableTableManager(_$AppDatabase db, $VaultCategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$VaultCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$VaultCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$VaultCategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> colour = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<bool> builtIn = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultCategoriesCompanion(
+                id: id,
+                name: name,
+                colour: colour,
+                icon: icon,
+                builtIn: builtIn,
+                position: position,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required int colour,
+                required String icon,
+                required bool builtIn,
+                required int position,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VaultCategoriesCompanion.insert(
+                id: id,
+                name: name,
+                colour: colour,
+                icon: icon,
+                builtIn: builtIn,
+                position: position,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VaultCategoriesTable, VaultCategoryRow>(table),
+                  $$VaultCategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vaultDocumentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (vaultDocumentsRefs) db.vaultDocuments],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (vaultDocumentsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      VaultCategoryRow,
+                      $VaultCategoriesTable,
+                      VaultDocumentRow,
+                      $VaultDocumentsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$VaultCategoriesTableReferences._vaultDocumentsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$VaultCategoriesTableReferences(db, table, p0).vaultDocumentsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'category_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VaultCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultCategoriesTable,
+      VaultCategoryRow,
+      $$VaultCategoriesTableFilterComposer,
+      $$VaultCategoriesTableOrderingComposer,
+      $$VaultCategoriesTableAnnotationComposer,
+      $$VaultCategoriesTableCreateCompanionBuilder,
+      $$VaultCategoriesTableUpdateCompanionBuilder,
+      (VaultCategoryRow, $$VaultCategoriesTableReferences),
+      VaultCategoryRow,
+      PrefetchHooks Function({bool vaultDocumentsRefs})
+    >;
+typedef $$VaultDocumentsTableCreateCompanionBuilder = VaultDocumentsCompanion Function({
+  required String id,
+  required String name,
+  required String categoryId,
+  required String fileId,
+  required String kind,
+  required int pages,
+  required int bytes,
+  Value<String?> expiresOn,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$VaultDocumentsTableUpdateCompanionBuilder = VaultDocumentsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> categoryId,
+  Value<String> fileId,
+  Value<String> kind,
+  Value<int> pages,
+  Value<int> bytes,
+  Value<String?> expiresOn,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$VaultDocumentsTableReferences
+    extends BaseReferences<_$AppDatabase, $VaultDocumentsTable, VaultDocumentRow> {
+  $$VaultDocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $VaultCategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.vaultCategories.createAlias('vault_documents__category_id__vault_categories__id');
+
+  $$VaultCategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<String>('category_id')!;
+
+    final manager = $$VaultCategoriesTableTableManager(
+      $_db,
+      $_db.vaultCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$VaultDocumentsTableFilterComposer extends Composer<_$AppDatabase, $VaultDocumentsTable> {
+  $$VaultDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fileId =>
+      $composableBuilder(column: $table.fileId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pages => $composableBuilder(column: $table.pages, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get bytes => $composableBuilder(column: $table.bytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get expiresOn =>
+      $composableBuilder(column: $table.expiresOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$VaultCategoriesTableFilterComposer get categoryId {
+    final $$VaultCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.vaultCategories,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$VaultCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.vaultCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultDocumentsTableOrderingComposer extends Composer<_$AppDatabase, $VaultDocumentsTable> {
+  $$VaultDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fileId =>
+      $composableBuilder(column: $table.fileId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pages =>
+      $composableBuilder(column: $table.pages, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get expiresOn =>
+      $composableBuilder(column: $table.expiresOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$VaultCategoriesTableOrderingComposer get categoryId {
+    final $$VaultCategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.vaultCategories,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$VaultCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.vaultCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultDocumentsTableAnnotationComposer extends Composer<_$AppDatabase, $VaultDocumentsTable> {
+  $$VaultDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get fileId => $composableBuilder(column: $table.fileId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get pages => $composableBuilder(column: $table.pages, builder: (column) => column);
+
+  GeneratedColumn<int> get bytes => $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get expiresOn => $composableBuilder(column: $table.expiresOn, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$VaultCategoriesTableAnnotationComposer get categoryId {
+    final $$VaultCategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.vaultCategories,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$VaultCategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaultCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultDocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultDocumentsTable,
+          VaultDocumentRow,
+          $$VaultDocumentsTableFilterComposer,
+          $$VaultDocumentsTableOrderingComposer,
+          $$VaultDocumentsTableAnnotationComposer,
+          $$VaultDocumentsTableCreateCompanionBuilder,
+          $$VaultDocumentsTableUpdateCompanionBuilder,
+          (VaultDocumentRow, $$VaultDocumentsTableReferences),
+          VaultDocumentRow,
+          PrefetchHooks Function({bool categoryId})
+        > {
+  $$VaultDocumentsTableTableManager(_$AppDatabase db, $VaultDocumentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$VaultDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$VaultDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$VaultDocumentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> fileId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> pages = const Value.absent(),
+                Value<int> bytes = const Value.absent(),
+                Value<String?> expiresOn = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultDocumentsCompanion(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                fileId: fileId,
+                kind: kind,
+                pages: pages,
+                bytes: bytes,
+                expiresOn: expiresOn,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String categoryId,
+                required String fileId,
+                required String kind,
+                required int pages,
+                required int bytes,
+                Value<String?> expiresOn = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VaultDocumentsCompanion.insert(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                fileId: fileId,
+                kind: kind,
+                pages: pages,
+                bytes: bytes,
+                expiresOn: expiresOn,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VaultDocumentsTable, VaultDocumentRow>(table),
+                  $$VaultDocumentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$VaultDocumentsTableReferences._categoryIdTable(db),
+                        referencedColumn: $$VaultDocumentsTableReferences._categoryIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VaultDocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultDocumentsTable,
+      VaultDocumentRow,
+      $$VaultDocumentsTableFilterComposer,
+      $$VaultDocumentsTableOrderingComposer,
+      $$VaultDocumentsTableAnnotationComposer,
+      $$VaultDocumentsTableCreateCompanionBuilder,
+      $$VaultDocumentsTableUpdateCompanionBuilder,
+      (VaultDocumentRow, $$VaultDocumentsTableReferences),
+      VaultDocumentRow,
+      PrefetchHooks Function({bool categoryId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16744,6 +18290,9 @@ class $AppDatabaseManager {
   $$NotesTableTableManager get notes => $$NotesTableTableManager(_db, _db.notes);
   $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db, _db.noteItems);
   $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db, _db.tasks);
+  $$VaultCategoriesTableTableManager get vaultCategories =>
+      $$VaultCategoriesTableTableManager(_db, _db.vaultCategories);
+  $$VaultDocumentsTableTableManager get vaultDocuments => $$VaultDocumentsTableTableManager(_db, _db.vaultDocuments);
 }
 
 // **************************************************************************

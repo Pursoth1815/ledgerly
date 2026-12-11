@@ -23,6 +23,20 @@ abstract final class RoutePaths {
   /// photo.
   static String showTicket(String tripId) => '/ticket/$tripId';
 
+  /// The Document Vault, inside More (mockup 10b), and one of its
+  /// categories (V3) and documents (V7). Screenshots are blocked on all of
+  /// them.
+  static const vault = '$more/vault';
+  static String vaultCategory(String categoryId) => '$vault/category/$categoryId';
+
+  /// A document opened from [categoryId]'s page goes back to it; one opened
+  /// from the Vault goes back to the Vault.
+  static String vaultDocument(String documentId, {String? categoryId}) =>
+      '${categoryId == null ? vault : vaultCategory(categoryId)}/document/$documentId';
+
+  /// Whether [path] is in the Vault.
+  static bool inVault(String? path) => path != null && (path == vault || path.startsWith('$vault/'));
+
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
   /// opens it on one bank.
   static const review = '/review';

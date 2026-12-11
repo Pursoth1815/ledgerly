@@ -52,6 +52,24 @@ class LoopdGlyph extends StatelessWidget {
     ('trend', 'Rising chart'),
   ];
 
+  /// The Vault category icons (mockup 10e, `CategorySheet.dc.html` in its
+  /// Vault mode), with the defaults' first. Unlike expense categories, two
+  /// Vault categories may share an icon.
+  static const vaultIcons = <(String, String)>[
+    ('id', 'Identity card'),
+    ('rupee', 'Rupee'),
+    ('shield', 'Shield'),
+    ('plane', 'Plane'),
+    ('car', 'Car'),
+    ('health', 'Health'),
+    ('cap', 'Graduation cap'),
+    ('doc', 'Document'),
+    ('home', 'House'),
+    ('bill', 'Receipt'),
+    ('gift', 'Gift'),
+    ('star', 'Star'),
+  ];
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CustomPaint(size: Size.square(size), painter: _GlyphPainter(_shapes[name] ?? _shapes['star']!, color)),
@@ -130,6 +148,14 @@ class LoopdGlyph extends StatelessWidget {
       parseSvgPath('M9 12l2.2 2.2L15.5 10'),
     ],
     'trend': [parseSvgPath('M3.5 17l5.5-5.5 4 4 7.5-7.5'), parseSvgPath('M15 8h5.5v5.5')],
+    // The Vault's (round 33).
+    'id': [
+      _rect(3, 5, 18, 14, 2.5),
+      _circle(9, 11, 2),
+      parseSvgPath('M6 16c.7-1.3 1.8-2 3-2s2.3.7 3 2M14.5 10h4M14.5 13.5h3'),
+    ],
+    'doc': [parseSvgPath('M7 3h7l4 4v14H7z'), parseSvgPath('M14 3v4h4M10 12h5M10 16h5')],
+    'rupee': [parseSvgPath('M7 4h11M7 8.5h11M7 4h3a4.5 4.5 0 0 1 0 9H7l8 7')],
   };
 
   static Path _circle(double x, double y, double radius) =>

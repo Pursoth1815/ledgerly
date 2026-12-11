@@ -218,6 +218,39 @@ final class PlannerException extends AppException {
   String get code => 'planner.${failure.code}';
 }
 
+/// Why a Vault document or category could not be saved (proposal section
+/// 8). Nothing is written when one of these is thrown.
+enum VaultFailure {
+  /// A document or category with no name, or one too long.
+  badName('bad_name'),
+
+  /// Another category has this name.
+  duplicateCategory('duplicate_category'),
+
+  /// A default category keeps its name, and can't be deleted (owner, 11 Dec
+  /// 2026).
+  builtInCategory('built_in_category'),
+
+  /// A category still holding documents can't be deleted.
+  categoryNotEmpty('category_not_empty'),
+
+  /// The document or category was deleted.
+  notFound('not_found');
+
+  const VaultFailure(this.code);
+
+  final String code;
+}
+
+final class VaultException extends AppException {
+  const VaultException(this.failure);
+
+  final VaultFailure failure;
+
+  @override
+  String get code => 'vault.${failure.code}';
+}
+
 /// Why a ticket file could not be kept or opened (ADR 0010). The codes match
 /// the Pigeon contract in `pigeons/platform_api.dart`.
 enum FileFailure {

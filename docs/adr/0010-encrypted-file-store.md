@@ -20,3 +20,8 @@ Vault documents and ticket files can be large and are sensitive.
 ## Consequences
 
 - Sharing a document out hands over a readable copy; the app warns once.
+
+## Note (Phase 8, part 1, 11 Dec 2026)
+
+- Tickets and the Vault share one store (`FileStore` in Kotlin). At every start Loopd keeps only the files that a trip or a Vault document names, so the tidy-up gets both lists; if either cannot be read, nothing is deleted. A deleted document's file stays until the next start, so Undo can put it back.
+- Take a photo uses the phone's camera app through a private `FileProvider` link to `cache/camera/`; Loopd needs no camera permission. The photo is encrypted into the store at once and the plain copy deleted, and the folder is cleared at every start.

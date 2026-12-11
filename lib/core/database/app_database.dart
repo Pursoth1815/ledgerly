@@ -10,6 +10,7 @@ import 'tables/ledger.dart';
 import 'tables/planner.dart';
 import 'tables/settings.dart';
 import 'tables/travel.dart';
+import 'tables/vault.dart';
 
 part 'app_database.g.dart';
 
@@ -44,13 +45,15 @@ part 'app_database.g.dart';
     Notes,
     NoteItems,
     Tasks,
+    VaultCategories,
+    VaultDocuments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -190,6 +193,12 @@ class AppDatabase extends _$AppDatabase {
       // Phase 7, part 2: tasks (proposal section 8).
       from23To24: (migrator, schema) async {
         await migrator.createTable(schema.tasks);
+      },
+      // Phase 8, part 1: the Document Vault (proposal section 8). The default
+      // categories are added when Loopd starts (VaultEngine.ensureDefaults).
+      from24To25: (migrator, schema) async {
+        await migrator.createTable(schema.vaultCategories);
+        await migrator.createTable(schema.vaultDocuments);
       },
     ),
     beforeOpen: (details) async {

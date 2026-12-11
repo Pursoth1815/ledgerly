@@ -67,5 +67,6 @@ class StartupFailureApp extends StatelessWidget {
     FileException() => 'A ticket file could not be opened.',
     // Notes and tasks are never saved at start-up; listed so the switch stays complete.
     PlannerException() => 'A note or task could not be saved.',
+    VaultException() => 'Your Vault could not be set up.',
   };
 }

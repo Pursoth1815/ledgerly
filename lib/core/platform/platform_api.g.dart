@@ -775,9 +775,10 @@ class SharedTextInfo {
   }
 }
 
-/// A ticket file kept encrypted on the phone (ADR 0010, proposal section 7).
+/// A ticket or Vault file kept encrypted on the phone (ADR 0010, proposal
+/// section 7).
 class StoredFileInfo {
-  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes});
+  StoredFileInfo({required this.id, required this.kind, required this.pages, required this.bytes, this.name});
 
   /// 32 hex characters; the encrypted file's name.
   String id;
@@ -791,8 +792,13 @@ class StoredFileInfo {
   /// The original file's size.
   int bytes;
 
+  /// The picked file's own name, such as passport-scan.pdf, when the picker
+  /// gives one: only to fill in the Vault's Name box. Never stored or
+  /// logged.
+  String? name;
+
   List<Object?> _toList() {
-    return <Object?>[id, kind, pages, bytes];
+    return <Object?>[id, kind, pages, bytes, name];
   }
 
   Object encode() {
@@ -806,6 +812,7 @@ class StoredFileInfo {
       kind: result[1]! as String,
       pages: result[2]! as int,
       bytes: result[3]! as int,
+      name: result[4] as String?,
     );
   }
 
@@ -821,7 +828,8 @@ class StoredFileInfo {
     return _deepEquals(id, other.id) &&
         _deepEquals(kind, other.kind) &&
         _deepEquals(pages, other.pages) &&
-        _deepEquals(bytes, other.bytes);
+        _deepEquals(bytes, other.bytes) &&
+        _deepEquals(name, other.name);
   }
 
   @override
@@ -830,7 +838,7 @@ class StoredFileInfo {
 
   @override
   String toString() {
-    return 'StoredFileInfo(id: $id, kind: $kind, pages: $pages, bytes: $bytes)';
+    return 'StoredFileInfo(id: $id, kind: $kind, pages: $pages, bytes: $bytes, name: $name)';
   }
 }
 
@@ -2549,9 +2557,31 @@ class FileApi {
   final String pigeonVar_messageChannelSuffix;
 
   /// Android's file picker for a PDF or a photo; the file is encrypted into
-  /// Loopd at once. Null when nothing was picked.
+  /// Loopd at once. Null when nothing was picked. Tickets and the Vault both
+  /// use it.
   Future<StoredFileInfo?> pickTicketFile() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.pickTicketFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as StoredFileInfo?;
+  }
+
+  /// The phone's camera app, for a photo for the Vault (mockup V4). The
+  /// photo comes back through a private link to Loopd's cache, is encrypted
+  /// into Loopd at once and the plain copy deleted. Loopd asks for no camera
+  /// permission. Null when no photo was taken.
+  Future<StoredFileInfo?> takePhoto() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.takePhoto$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

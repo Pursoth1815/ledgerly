@@ -318,6 +318,21 @@ abstract final class LoopdCategoryColours {
   /// The colour for a stored [index]; an index out of range falls back to
   /// the first colour.
   static Color expenseAt(int index) => expense[index >= 0 && index < expense.length ? index : 0];
+
+  /// Vault categories: deep, with a white icon, in both themes (mockup 10e).
+  /// The first seven are the defaults' (10b); two categories may share one.
+  static const vault = <Color>[
+    Color(0xFF2563EB),
+    Color(0xFF047857),
+    Color(0xFFB45309),
+    Color(0xFF4F46E5),
+    Color(0xFFBE185D),
+    Color(0xFF0E7490),
+    Color(0xFF7C3AED),
+    Color(0xFF475569),
+  ];
+
+  static Color vaultAt(int index) => vault[index >= 0 && index < vault.length ? index : 0];
 }
 
 extension LoopdColorsContext on BuildContext {

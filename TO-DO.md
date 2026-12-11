@@ -4,7 +4,7 @@ Postponed features for the personal app (Loopd).
 
 Nothing in this file is part of the roadmap. No phase allocates time to it. An item moves into the plan only when you decide to schedule it.
 
-Last updated: 2026-11-16
+Last updated: 2026-12-11
 
 ## Postponed
 
@@ -50,6 +50,11 @@ Last updated: 2026-11-16
 ### 10. About screen
 - **What:** A screen in More with the version, the privacy promise and the iOS status.
 - **Why it waits:** Not needed yet (owner's decision in the design review, 16 Nov 2026). The README covers it meanwhile.
+
+### 11. Reading a ticket's details from its PDF
+- **What:** When a ticket PDF is shared into Loopd, read the journey (PNR, stations, date, time, seat) from the PDF's text and fill in Add trip.
+- **Why it waits:** Not needed yet: choosing Ticket opens Add trip with the PDF attached, and the ticket SMS already brings the details (owner, 11 Dec 2026). IRCTC PDFs hold real text, so it could work on the phone without internet; a photo or a scanned PDF would need an on-device text-recognition library.
+- **Before starting:** Phase 11, optional enhancements. Test reading the text of a real ticket PDF on the owner's phone first.
 
 ## Removed, not postponed
 

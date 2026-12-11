@@ -1218,7 +1218,7 @@
       "title": "10f · Backup & restore",
       "w": 390,
       "x": 0,
-      "y": 31930,
+      "y": 32894,
       "is_interactive": true
     },
     "SettingsPageLight.dc.html": {
@@ -1227,7 +1227,7 @@
       "title": "10f · Backup & restore (light)",
       "w": 390,
       "x": 3760,
-      "y": 31930,
+      "y": 32894,
       "is_interactive": true
     },
     "BackupSheet.dc.html": {
@@ -1237,7 +1237,7 @@
       "title": "10i · Set up backup",
       "w": 390,
       "x": 470,
-      "y": 31930
+      "y": 32894
     },
     "BackupSheetLight.dc.html": {
       "h": 1000,
@@ -1246,7 +1246,7 @@
       "title": "10i · Set up backup (light)",
       "w": 390,
       "x": 4230,
-      "y": 31930
+      "y": 32894
     },
     "BackupRestore.dc.html": {
       "h": 1000,
@@ -1255,7 +1255,7 @@
       "title": "10j · Restore from a backup",
       "w": 390,
       "x": 940,
-      "y": 31930
+      "y": 32894
     },
     "BackupRestoreLight.dc.html": {
       "h": 1000,
@@ -1264,7 +1264,7 @@
       "title": "10j · Restore from a backup (light)",
       "w": 390,
       "x": 4700,
-      "y": 31930
+      "y": 32894
     },
     "BackupChange.dc.html": {
       "h": 1000,
@@ -1273,7 +1273,7 @@
       "title": "10k · Change passphrase",
       "w": 390,
       "x": 1410,
-      "y": 31930
+      "y": 32894
     },
     "BackupChangeLight.dc.html": {
       "h": 1000,
@@ -1282,7 +1282,7 @@
       "title": "10k · Change passphrase (light)",
       "w": 390,
       "x": 5170,
-      "y": 31930
+      "y": 32894
     },
     "BackupForgot.dc.html": {
       "h": 1000,
@@ -1291,7 +1291,7 @@
       "title": "10l · Forgot passphrase",
       "w": 390,
       "x": 1880,
-      "y": 31930
+      "y": 32894
     },
     "BackupForgotLight.dc.html": {
       "h": 1000,
@@ -1300,7 +1300,7 @@
       "title": "10l · Forgot passphrase (light)",
       "w": 390,
       "x": 5640,
-      "y": 31930
+      "y": 32894
     },
     "PasteSms.dc.html": {
       "h": 844,
@@ -2077,6 +2077,166 @@
       "y": 28050,
       "x": 7050,
       "title": "8d · A note line to a task (light)"
+    },
+    "VaultLocked.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "V1 · Vault locked",
+      "w": 390,
+      "x": 2350,
+      "y": 29920
+    },
+    "VaultLockedLight.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "V1 · Vault locked (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 29920
+    },
+    "VaultEmpty.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "V2 · Vault, no documents yet",
+      "w": 390,
+      "x": 2820,
+      "y": 29920
+    },
+    "VaultEmptyLight.dc.html": {
+      "h": 1110,
+      "radius": 28,
+      "title": "V2 · Vault, no documents yet (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 29920
+    },
+    "VaultCategory.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V3 · A category’s documents",
+      "w": 390,
+      "x": 3290,
+      "y": 29920
+    },
+    "VaultCategoryLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V3 · A category’s documents (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 29920
+    },
+    "VaultAdd.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V4 · Add a document: file or camera",
+      "w": 390,
+      "x": 0,
+      "y": 31450
+    },
+    "VaultAddLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V4 · Add a document: file or camera (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 31450
+    },
+    "VaultAddDetails.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V5 · Add a document: name, category, expiry",
+      "w": 390,
+      "x": 470,
+      "y": 31450
+    },
+    "VaultAddDetailsLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V5 · Add a document: name, category, expiry (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 31450
+    },
+    "VaultEdit.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V6 · Document details, with Delete",
+      "w": 390,
+      "x": 940,
+      "y": 31450
+    },
+    "VaultEditLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V6 · Document details, with Delete (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 31450
+    },
+    "VaultDoc.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V7 · A document open",
+      "w": 390,
+      "x": 1410,
+      "y": 31450
+    },
+    "VaultDocLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V7 · A document open (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 31450
+    },
+    "VaultExport.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V8 · Export a readable copy, asked once",
+      "w": 390,
+      "x": 1880,
+      "y": 31450
+    },
+    "VaultExportLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V8 · Export a readable copy, asked once (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 31450
+    },
+    "ShareFile.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V9 · A shared file: Ticket or Document",
+      "w": 390,
+      "x": 2350,
+      "y": 31450
+    },
+    "ShareFileLight.dc.html": {
+      "h": 844,
+      "radius": 28,
+      "title": "V9 · A shared file: Ticket or Document (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 31450
+    },
+    "VaultExpiry.dc.html": {
+      "h": 560,
+      "radius": 28,
+      "title": "V10 · Expiry reminder, 14 days before",
+      "w": 390,
+      "x": 2820,
+      "y": 31450
+    },
+    "VaultExpiryLight.dc.html": {
+      "h": 560,
+      "radius": 28,
+      "title": "V10 · Expiry reminder, 14 days before (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 31450
     }
   },
   "createdOnFiles": {
@@ -2318,7 +2478,7 @@
       "text": "14 · Backup",
       "w": 240,
       "x": 0,
-      "y": 31650
+      "y": 32614
     },
     "group14Light": {
       "kind": "title1",
@@ -2326,7 +2486,7 @@
       "text": "14 · Backup",
       "w": 240,
       "x": 3760,
-      "y": 31650
+      "y": 32614
     },
     "group07bDark": {
       "kind": "title1",
@@ -2595,7 +2755,27 @@
     "SaveToLoopd.dc.html",
     "SaveToLoopdLight.dc.html",
     "NoteLineTask.dc.html",
-    "NoteLineTaskLight.dc.html"
+    "NoteLineTaskLight.dc.html",
+    "VaultLocked.dc.html",
+    "VaultLockedLight.dc.html",
+    "VaultEmpty.dc.html",
+    "VaultEmptyLight.dc.html",
+    "VaultCategory.dc.html",
+    "VaultCategoryLight.dc.html",
+    "VaultAdd.dc.html",
+    "VaultAddLight.dc.html",
+    "VaultAddDetails.dc.html",
+    "VaultAddDetailsLight.dc.html",
+    "VaultEdit.dc.html",
+    "VaultEditLight.dc.html",
+    "VaultDoc.dc.html",
+    "VaultDocLight.dc.html",
+    "VaultExport.dc.html",
+    "VaultExportLight.dc.html",
+    "ShareFile.dc.html",
+    "ShareFileLight.dc.html",
+    "VaultExpiry.dc.html",
+    "VaultExpiryLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

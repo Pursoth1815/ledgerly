@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document expiry reminder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 560px; box-sizing: border-box; padding: 28px 14px; display: flex; flex-direction: column; gap: 14px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<h2 style="margin: 0 6px; font-size: 13px; font-weight: 700; color: {{c.t3}}">In the notification shade</h2>
+<article aria-label="Notification: Bike insurance policy expires in 14 days" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: {{c.t3}}">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: #3B5BDB; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"></path></svg>
+</span>
+<span>Loopd · 9:00 am</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 800">Bike insurance policy expires in 14 days</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: {{c.t2}}">It expires on 2 Jan. Renew it, then add the new copy to the Vault.</p>
+</div>
+</article>
+
+<h2 style="margin: 14px 6px 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">On the lock screen</h2>
+<div style="padding: 22px 16px; border-radius: 28px; background: {{c.lock}}; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: center; font-size: 48px; font-weight: 300; color: #FFFFFF; letter-spacing: -1px">9:00</span>
+<article aria-label="Notification on the lock screen: a document expires soon" style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.12); color: #FFFFFF">
+<span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: #3B5BDB; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.75)">Loopd</span>
+<span style="font-size: 15px; font-weight: 700">A document expires soon</span>
+</span>
+</article>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',lock:'#1F2A44'};
+    return {bg:'#0D0F14',s1:'#161922',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',lock:'#1A2238'};
+  }
+  renderVals() {
+    return { c: this.pal(this.props.theme) };
+  }
+}
+</script>
+</body>
+</html>

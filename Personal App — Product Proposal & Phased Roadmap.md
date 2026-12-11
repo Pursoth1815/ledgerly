@@ -477,10 +477,10 @@ Not included: subtasks, priorities, projects.
 
 | Feature | Detail |
 | --- | --- |
-| Add | From files, from a camera photo, or by sharing into the app |
-| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Travel, Vehicle, Medical and Education. "New category" opens a sheet with a name, eight colours and an icon |
+| Add | From files, from a camera photo, or by sharing into the app. A PDF or photo shared into Loopd asks Ticket or Document (owner, 11 December 2026) |
+| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Travel, Vehicle, Medical and Education. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
 | View | PDFs and images open inside the app |
-| Expiry date, optional | A reminder before a passport, licence or policy expires, through the shared reminder engine |
+| Expiry date, optional | One reminder at 9:00 am, 14 days before a passport, licence or policy expires, through the shared reminder engine (owner, 11 December 2026) |
 | Export | An explicit action that writes a readable copy where you choose |
 
 How the vault is protected:
@@ -488,7 +488,7 @@ How the vault is protected:
 | Protection | How |
 | --- | --- |
 | Encryption at rest | Each file is encrypted with Tink streaming AES-256-GCM, with its own key derived for that file. The keyset is protected by a master key held in the Android Keystore. Thumbnails are encrypted too |
-| Opening the vault | Fingerprint, face or device PIN each time, with a setting to rely on the app lock alone |
+| Opening the vault | Fingerprint, face or device PIN each time, with a setting to rely on the app lock alone (More › Vault lock, round 33), which can be turned off only while App lock is on (owner, 11 December 2026) |
 | On screen | Screenshots are blocked and the content is hidden in the app switcher on Android |
 | Temporary files | Documents are decrypted in memory or into a private cache that is wiped on close |
 | Backup | Vault files are part of the encrypted backup in section 11. Android's automatic cloud backup is switched off for the app, because Keystore keys do not travel to a new phone |
@@ -1367,6 +1367,8 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Restore without the passphrase.** No: every restore asks for the backup passphrase, on this phone too (17 November 2026).
 - [x] **Resetting a forgotten passphrase.** Yes, on this phone after a fingerprint, face or PIN check. Older backups keep the old passphrase; new backups use the new one (17 November 2026).
 - [x] **Minimum passphrase length.** 12 characters (17 November 2026).
+- [x] **Weekly backup conditions.** Only while the phone is charging (11 December 2026).
+- [x] **An in-app "Test restore".** Not built: it would be new scope (11 December 2026).
 - [x] **Pairing window.** ±3 days between the two SMS of a card bill or own transfer, which show as one Review Inbox card (21 November 2026).
 - [x] **The original SMS text.** Deleted once you confirm the transaction; only the details read from it are kept (21 November 2026).
 - [x] **The missing Phase 2 screens.** Today's Spending and Backup cards, the Accounts and cards wallet, bill due dates and refunds by hand are built as part 8 of Phase 2, before Phase 3 starts (21 and 23 November 2026).
@@ -1384,8 +1386,6 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 
-- [ ] **Weekly backup conditions.** Battery not low only, or also while charging. Needed in Phase 8.
-- [ ] **An in-app "Test restore"** that restores into a staging area and discards it. This would be new scope. Needed in Phase 8 if wanted.
 - [ ] **Exact alarms in the personal build:** keep the permission prompt, or use the install-time permission that only sideloaded apps may use. Needed in Phase 5.
 - [ ] **The iOS compile check:** how often it runs in CI. Until you decide, it runs only when started by hand.
 - [ ] **Application ids.** Both flavours use `com.pursoth.loopd` for now. Should the store build get its own id, so both can be installed side by side?

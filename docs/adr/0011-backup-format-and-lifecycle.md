@@ -50,3 +50,4 @@ Each test wrote 20 MB through the file picker, read it back, compared SHA-256 an
 - **Google Drive single file** (save dialog): written in 330 ms, read in 297 ms; matches. PASS.
 - Loopd needs no internet for any of these: the Drive app does the upload.
 - Pending: a fourth, older backup kept or not; the weekly conditions; restore without the passphrase; resetting a forgotten passphrase; minimum length; an in-app test restore (new scope).
+- Decided since (owner): the last three backups are kept, every restore asks for the passphrase, a forgotten one can be reset on this phone, and it has at least 12 characters (17 Nov 2026); the weekly backup runs only while the phone is charging, and there is no in-app test restore (11 Dec 2026).

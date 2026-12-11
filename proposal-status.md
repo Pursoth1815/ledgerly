@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-11. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Next: Phase 8, the Document Vault and backup completion**, when the owner says.
+As of 2026-12-11. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, started on 11 Dec 2026**; see "Phase 8" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -77,7 +77,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 
 1. Text tools in section 10 have no screen: commands in the capture line (default), or drop them.
 2. Decided on 1 Dec 2026: a loan and a repayment show the bank or Cash, only as a label. Loopd never tracks or works out a bank balance.
-3. Architecture choices still pending (listed in section 19 of the proposal): weekly backup conditions; an in-app test restore (new scope); exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
+3. Architecture choices still pending (listed in section 19 of the proposal): exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
 4. How the personal build is installed (found in Phase 0B, 17 Nov 2026): Google Play Protect blocks installing it from a file (Files app, browser, messaging app) because it asks for SMS permissions. In India this is Google's anti-fraud rule for sideloaded apps. Installing from the Mac over USB (`adb`) works. Options: install and update over USB, or turn Play Protect scanning off while installing.
 
 ## Next steps
@@ -380,3 +380,28 @@ The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 
 - Notes and Tasks on the phone (parts 1 and 2): the owner approved each part after it was installed, but has not reported each test step.
 - Task reminders (part 3): the sound, Done while the phone is locked, Snooze, quiet hours holding a reminder to 07:00, the daily summary, and a reminder coming back after a restart on HiOS.
 - Save to Loopd (part 4): sharing text from another app, "Save to Loopd" in other apps' text-selection menus on HiOS, and Make a task in a note.
+
+## Phase 8: started (11 Dec 2026)
+
+The Document Vault and backup completion, started on 11 Dec 2026 when the owner said so.
+
+**The owner's answers (11 Dec 2026)**
+
+- The Vault (10b), the new Vault category sheet (10e) and Backup & restore (10f) stay as they are.
+- The weekly automatic backup runs only while the phone is charging (proposal section 19).
+- A PDF or photo shared into Loopd asks **Ticket or Document**. Ticket opens Add trip with the file attached, and the owner fills in the journey, as before.
+- An expiry date gives one reminder at 9:00 am, 14 days before.
+- The Vault's header has no Add button, because the floating + is already on every page: a document is added from inside a category, from the empty Vault, or by sharing a file into Loopd.
+- Vault lock (a switch in More) can be turned off only while App lock is on. The seven default Vault category names can't be changed, only their colour and icon; a category the owner added can be renamed, and deleted only when it has no documents.
+- Reading a ticket's details from its PDF is not built; it is postponed in `TO-DO.md` for Phase 11. No in-app test restore (new scope).
+
+**Planned parts, one branch and pull request each**
+
+| Part | What | State |
+| --- | --- | --- |
+| 0 · `docs/draw-vault` | Round 33: the Vault screens not drawn yet (V1 to V10), the Vault lock row in More, and the weekly backup's wording | Approved by the owner on 11 Dec 2026 |
+| 1 | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Not started |
+| 2 | Vault files in the backup, and the full backup and restore round-trip test | Not started |
+| 3 | Sharing a file into the Vault (V9), Export (V8), expiry reminders (V10) | Not started |
+| 4 | The weekly automatic backup, while charging, resumable | Not started |
+

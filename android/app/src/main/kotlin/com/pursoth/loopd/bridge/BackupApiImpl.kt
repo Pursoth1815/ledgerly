@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
 import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.backup.BackupException
 import com.pursoth.loopd.backup.BackupFailure
 import com.pursoth.loopd.backup.BackupKeys
@@ -18,9 +19,12 @@ import com.pursoth.loopd.backup.findBackups
 import com.google.crypto.tink.StreamingAead
 import com.pursoth.loopd.backup.DocumentTreeFolder
 import com.pursoth.loopd.backup.Passphrase
+import com.pursoth.loopd.backup.ResumableBackup
+import com.pursoth.loopd.backup.RunEntry
 import com.pursoth.loopd.backup.RunInfo
 import com.pursoth.loopd.backup.SourceEntry
 import com.pursoth.loopd.backup.StoredFiles
+import com.pursoth.loopd.files.FileException
 import com.pursoth.loopd.security.KeystoreKeyWrapper
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -29,6 +33,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
@@ -120,6 +125,66 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
             keys.passphraseWrap(),
         )
         BackupWritten(written.indexName, written.files, written.totalBytes)
+    }
+
+    /**
+     * The weekly run (ADR 0011), recorded outside the backup folder in
+     * `noBackupFilesDir`: names, sizes and ids only, never keys.
+     */
+    private val resumable = ResumableBackup(File(context.noBackupFilesDir, "backup/weekly-run.json"), ::openRunEntry)
+
+    private fun openRunEntry(entry: RunEntry): InputStream {
+        val (kind, value) = entry.source.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        return when (kind) {
+            SOURCE_PATH -> File(value).takeIf { it.isFile }?.inputStream()
+                ?: throw BackupException(BackupFailure.RUN_LOST, "The database copy is gone")
+            SOURCE_STORED -> try {
+                FileApiImpl.shared(context).store.openPlain(value)
+            } catch (e: FileException) {
+                throw BackupException(BackupFailure.RUN_LOST, "A stored file is gone", e)
+            }
+            else -> throw BackupException(BackupFailure.RUN_LOST, "Unknown source")
+        }
+    }
+
+    override suspend fun startRun(request: BackupRequest): Long = work("run_start") {
+        folder(request.folderUri)
+        val database = File(request.databasePath)
+        if (!database.isFile) throw BackupException(BackupFailure.RUN_LOST, "The database copy is gone")
+        val files = storedFiles(request.fileIds).map { RunEntry(it.name, it.size, it.meta, "$SOURCE_STORED:${it.meta.getValue("id")}") }
+        val entries = listOf(RunEntry("database", database.length(), mapOf("kind" to "sqlcipher"), "$SOURCE_PATH:${database.path}")) + files
+        val run = RunInfo(request.runId, request.createdAt, request.appVersion.ifBlank { appVersion() }, request.schemaVersion.toInt())
+        resumable.start(run, request.folderUri, keys.keyId(), entries).toLong()
+    }
+
+    override suspend fun writeNextPart(runId: String): Long = work("run_part") {
+        val state = resumable.state() ?: throw BackupException(BackupFailure.RUN_LOST, "No run in progress")
+        resumable.writeNext(runId, keys.keyId(), keys.streamingAead(), folder(state.folderUri)).toLong()
+    }
+
+    override suspend fun finishRun(runId: String, databaseKeyHex: String): BackupWritten = work("run_finish") {
+        val state = resumable.state() ?: throw BackupException(BackupFailure.RUN_LOST, "No run in progress")
+        val written = resumable.finish(
+            runId,
+            keys.keyId(),
+            keys.streamingAead(),
+            folder(state.folderUri),
+            keys.passphraseWrap(),
+            mapOf("database" to mapOf("key" to databaseKeyHex)),
+        )
+        BackupWritten(written.indexName, written.files, written.totalBytes)
+    }
+
+    override suspend fun endRun() = work("run_end") { resumable.end() }
+
+    override suspend fun abandonRun(runId: String) = work("run_abandon") {
+        resumable.abandon(runId) { uri -> if (canWrite(uri)) DocumentTreeFolder(context, Uri.parse(uri)) else null }
+    }
+
+    override fun scheduleWeekly(on: Boolean) {
+        if (on) BackgroundJobWorker.enqueueDaily(context, WEEKLY_KIND, requiresCharging = true)
+        else BackgroundJobWorker.cancel(context, WEEKLY_KIND)
+        Log.i(TAG, "weekly_scheduled on=$on")
     }
 
     /**
@@ -314,6 +379,11 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         private const val TAG = "loopd.backup"
         private const val MASTER_KEY_ALIAS = "loopd_master_v1"
         private const val PICK_FOLDER = 4101
+
+        /** The Dart job that runs the weekly backup (ADR 0013). */
+        const val WEEKLY_KIND = "backup.weekly"
+        private const val SOURCE_PATH = "path"
+        private const val SOURCE_STORED = "stored"
 
         /** How long a fingerprint or PIN check counts for a passphrase reset. */
         private const val CONFIRM_WINDOW_MS = 2 * 60 * 1000L

@@ -2188,6 +2188,33 @@ interface BackupApi {
   fun isSetUp(): Boolean
   /** Writes the parts, then the index. */
   suspend fun writeBackup(request: BackupRequest): BackupWritten
+  /**
+   * The weekly backup (ADR 0011): plans a run one part at a time, from the
+   * same database copy, replacing any run in progress. Its
+   * `databaseKeyHex` is left empty: the key is kept only by Dart, in the
+   * encrypted database, until [finishRun]. Returns how many parts it has.
+   */
+  suspend fun startRun(request: BackupRequest): Long
+  /**
+   * Writes the next part of [runId]; returns how many are left. A part a
+   * stopped execution left half written is written again. Fails with
+   * `run_lost` when the run cannot carry on.
+   */
+  suspend fun writeNextPart(runId: String): Long
+  /** Writes the run's index, last, with the database copy's key inside it. */
+  suspend fun finishRun(runId: String, databaseKeyHex: String): BackupWritten
+  /** Forgets the run's record once Dart has recorded the run. */
+  suspend fun endRun()
+  /**
+   * Gives up the run [runId]: removes its files and its record. A record
+   * of any other run is only forgotten, its files left alone.
+   */
+  suspend fun abandonRun(runId: String)
+  /**
+   * Schedules the weekly backup's check (daily, only while the phone is
+   * charging) when [on], or cancels it.
+   */
+  fun scheduleWeekly(on: Boolean)
   /** Reads the backup in [indexName] back and checks every part. */
   suspend fun verifyBackup(folderUri: String, indexName: String)
   /** Removes [names] from the folder; files already gone are fine. */
@@ -2324,6 +2351,120 @@ interface BackupApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.startRun$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as BackupRequest
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.startRun(requestArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.writeNextPart$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val runIdArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.writeNextPart(runIdArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.finishRun$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val runIdArg = args[0] as String
+            val databaseKeyHexArg = args[1] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.finishRun(runIdArg, databaseKeyHexArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.endRun$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.endRun()
+                listOf(null)
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.abandonRun$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val runIdArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.abandonRun(runIdArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.BackupApi.scheduleWeekly$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.scheduleWeekly(onArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

@@ -40,6 +40,30 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         BackupRunsCompanion(status: Value(verified ? 'verified' : 'failed'), finishedAt: Value(at)),
       );
 
+  /// A weekly run, recorded once its index is written: status written,
+  /// until it is read back.
+  Future<void> recordWritten(String id, String folderUri, int startedAt, List<String> files, int totalBytes) =>
+      into(backupRuns).insertOnConflictUpdate(
+        BackupRunsCompanion.insert(
+          id: id,
+          folderUri: folderUri,
+          startedAt: startedAt,
+          status: 'written',
+          files: Value(jsonEncode(files)),
+          totalBytes: Value(totalBytes),
+        ),
+      );
+
+  Future<BackupRun?> run(String id) => (select(backupRuns)..where((r) => r.id.equals(id))).getSingleOrNull();
+
+  /// The newest run that was read back and found good.
+  Future<BackupRun?> latestVerified() =>
+      (select(backupRuns)
+            ..where((r) => r.status.equals('verified'))
+            ..orderBy([(r) => OrderingTerm.desc(r.startedAt)])
+            ..limit(1))
+          .getSingleOrNull();
+
   /// Every run, newest first.
   Future<List<BackupRun>> runs() =>
       (select(backupRuns)..orderBy([(r) => OrderingTerm.desc(r.startedAt), (r) => OrderingTerm.desc(r.id)])).get();

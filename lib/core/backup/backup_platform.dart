@@ -36,6 +36,33 @@ abstract interface class BackupPlatform {
     required int schemaVersion,
     List<String> fileIds = const [],
   });
+
+  /// The weekly backup, one part at a time (ADR 0011): plans the run and
+  /// returns how many parts it has.
+  Future<int> startRun({
+    required String runId,
+    required String folderUri,
+    required String databasePath,
+    required DateTime createdAt,
+    required int schemaVersion,
+    List<String> fileIds = const [],
+  });
+
+  /// Writes the next part of [runId]; returns how many are left.
+  Future<int> writeNextPart(String runId);
+
+  /// Writes the run's index, with the database copy's key inside it.
+  Future<WrittenRun> finishRun(String runId, String databaseKeyHex);
+
+  /// Forgets the native record of the run, once it is recorded here.
+  Future<void> endRun();
+
+  /// Gives up the run [runId] and removes its files.
+  Future<void> abandonRun(String runId);
+
+  /// Schedules the weekly backup's daily check while charging, or cancels it.
+  Future<void> scheduleWeekly({required bool on});
+
   Future<void> verify({required String folderUri, required String indexName});
   Future<void> delete({required String folderUri, required List<String> names});
 
@@ -123,6 +150,48 @@ class PigeonBackupPlatform implements BackupPlatform {
     );
     return (indexName: written.indexName, files: written.files, totalBytes: written.totalBytes);
   });
+
+  @override
+  Future<int> startRun({
+    required String runId,
+    required String folderUri,
+    required String databasePath,
+    required DateTime createdAt,
+    required int schemaVersion,
+    List<String> fileIds = const [],
+  }) => _call(
+    () => _api.startRun(
+      BackupRequest(
+        runId: runId,
+        folderUri: folderUri,
+        databasePath: databasePath,
+        // Kept here until finishRun, never in the native record.
+        databaseKeyHex: '',
+        createdAt: createdAt.toUtc().millisecondsSinceEpoch,
+        appVersion: '',
+        schemaVersion: schemaVersion,
+        fileIds: fileIds,
+      ),
+    ),
+  );
+
+  @override
+  Future<int> writeNextPart(String runId) => _call(() => _api.writeNextPart(runId));
+
+  @override
+  Future<WrittenRun> finishRun(String runId, String databaseKeyHex) => _call(() async {
+    final written = await _api.finishRun(runId, databaseKeyHex);
+    return (indexName: written.indexName, files: written.files, totalBytes: written.totalBytes);
+  });
+
+  @override
+  Future<void> endRun() => _call(_api.endRun);
+
+  @override
+  Future<void> abandonRun(String runId) => _call(() => _api.abandonRun(runId));
+
+  @override
+  Future<void> scheduleWeekly({required bool on}) => _call(() => _api.scheduleWeekly(on));
 
   @override
   Future<void> verify({required String folderUri, required String indexName}) =>

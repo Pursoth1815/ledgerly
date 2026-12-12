@@ -31,6 +31,14 @@ Backups go to a folder chosen in the system picker, possibly a cloud provider. A
 - **Passphrase (owner's decisions, 17 Nov 2026):** at least 12 characters. Every restore asks for it, on the same phone too. A forgotten passphrase can be replaced on the same phone after a fingerprint, face or PIN check: the backup key is re-wrapped with the new passphrase, so new backups use it, while older backup files still need the old one.
 - Android's own backup and phone-to-phone transfer are off (`allowBackup=false`, data-extraction rules exclude everything; done in Phase 0A).
 
+## The weekly backup, as built (Phase 8, part 4, 12 Dec 2026)
+
+- **Schedule:** the switch on Backup & restore (off until turned on) schedules a WorkManager periodic job, `backup.weekly`, about once a day, only while the phone is charging (`BackgroundJobWorker.enqueueDaily`). Loopd schedules it again each time it opens, so a restore brings it back. It runs in the headless engine when Loopd is closed (ADR 0013).
+- **Due:** once the newest good backup is 7 calendar days old, so it comes on the same weekday. A Back up now counts.
+- **A run:** Dart takes the `sqlcipher_export` copy under a fresh key, in `files/backup-work/`, and records the run in the encrypted database (setting `backup.weekly_run`, with the copy's key). Kotlin's `ResumableBackup` plans the parts once (`BackupPlan`, the same split as Back up now) and records each finished part in `noBackupFilesDir/backup/weekly-run.json`: names, sizes, hashes and file ids, never keys. Each execution writes the next part, discarding any half-written one first, and Dart checks between parts whether to stop. The index goes last, with the copy's key inside it. The run is then recorded with its files before the read-back, so a stop during the read-back only reads it back again.
+- **Given up** (its parts and index removed, its copy deleted): after 7 days, when the folder changed, when a newer Back up now exists, or when the switch is turned off. When it can't carry on (its copy or record is gone, or a new passphrase made a new backup key, `run_lost`), it starts again at once.
+- **Failures:** a failure ends that day's try, and the next carries on from the last part. The reason is shown on Backup & restore until a backup succeeds. Not built: a notification for a full folder or a failed read-back (no design yet).
+
 ## Alternatives considered
 
 - One archive file: cannot resume after interruption.

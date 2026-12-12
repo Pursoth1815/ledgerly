@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/background/background_job.dart';
 import '../../core/background/self_test_job.dart';
+import '../../core/backup/weekly_backup_job.dart';
 import '../../core/capture_inbox/payment_notifier.dart';
 import '../../core/capture_inbox/sms_scanner.dart';
 import '../../core/card_bills/card_bills.dart';
@@ -27,6 +28,8 @@ List<BackgroundJob> appJobs(AppDatabase database) {
     NoticeActionJob(notifier),
     // A task reminder's Done (Phase 7, part 3).
     taskActionJobFor(database),
+    // The weekly automatic backup, while charging (Phase 8, part 4).
+    weeklyBackupJobFor(database),
     // The Phase 0B spike lab only exists in profile builds.
     if (kProfileMode) ...selfTestJobs(database),
   ];

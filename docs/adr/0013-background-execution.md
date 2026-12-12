@@ -35,6 +35,7 @@ The SMS parser is Dart. The review-card notification, notification actions, the 
   - Owner's phone test (3 Dec 2026, profile build): Loopd closed itself 3 s after the first SMS's work. After the second, HiOS froze it 1 s after the work ended, before the 3 s wait it had then, and ended it 30 s later. So the wait is now 1 s, and the profile build's SMS receiver no longer starts `self_test.quick` on each SMS, which kept Loopd busy for 3 s more.
   - Second test (3 Dec 2026, with those changes): three SMS and one notification button each started Loopd, and it closed itself 2 to 4 s later. HiOS never froze it.
   - Work due later starts Loopd again. The run log gets `idle_exit`.
+- **Periodic work** (added 12 Dec 2026, the weekly backup): `enqueueDaily` schedules a job about once a day, kept by WorkManager, optionally only while charging. A charger unplugged stops it (`not_charging` in the run log) and it is retried when charging again.
 - **Run log:** each run's start, engine, outcome and Android's stop reason go to `noBackupFilesDir/background/runs.log` (the newest 300 lines). Safe fields only (ADR 0014).
 - **Keystore:** one `KeyStoreApiImpl` serves both engines, so Keystore calls never overlap.
 - **Library:** `androidx.work:work-runtime` 2.12.0, pinned after checking Google's Maven on 17 Nov 2026 (released 23 Sep 2026).

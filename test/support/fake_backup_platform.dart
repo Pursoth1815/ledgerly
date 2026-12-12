@@ -61,6 +61,85 @@ class FakeBackupPlatform implements BackupPlatform {
     return (indexName: files.last, files: files, totalBytes: 4096);
   }
 
+  /// How many parts a weekly run has.
+  int runParts = 3;
+
+  /// The weekly run's native record: (run id, parts written, of how many).
+  (String, int, int)? runRecord;
+
+  /// Fails the next part written with this, once.
+  BackupFailure? failNextPart;
+
+  /// Whether the weekly check is scheduled.
+  bool weeklyScheduled = false;
+
+  /// The weekly run's files given up.
+  final abandoned = <String>[];
+
+  /// The database copy a weekly run was planned over, and the key it ended with.
+  String? runCopyPath;
+  String? finishedKey;
+
+  @override
+  Future<int> startRun({
+    required String runId,
+    required String folderUri,
+    required String databasePath,
+    required DateTime createdAt,
+    required int schemaVersion,
+    List<String> fileIds = const [],
+  }) async {
+    calls.add('startRun');
+    if (!File(databasePath).existsSync()) throw const BackupException(BackupFailure.runLost);
+    runCopyPath = databasePath;
+    writtenFileIds = fileIds;
+    runRecord = (runId, 0, runParts);
+    return runParts;
+  }
+
+  @override
+  Future<int> writeNextPart(String runId) async {
+    calls.add('part');
+    final record = runRecord;
+    if (record == null || record.$1 != runId) throw const BackupException(BackupFailure.runLost);
+    final failure = failNextPart;
+    if (failure != null) {
+      failNextPart = null;
+      throw BackupException(failure);
+    }
+    final (id, done, of) = record;
+    if (done == of) return 0;
+    runRecord = (id, done + 1, of);
+    return of - done - 1;
+  }
+
+  @override
+  Future<WrittenRun> finishRun(String runId, String databaseKeyHex) async {
+    calls.add('finishRun');
+    final record = runRecord;
+    if (record == null || record.$1 != runId) throw const BackupException(BackupFailure.runLost);
+    finishedKey = databaseKeyHex;
+    lastCopy = (File(runCopyPath!).readAsBytesSync(), databaseKeyHex);
+    final files = [for (var i = 1; i <= record.$3; i++) 'loopd-$runId-p000$i.lpdp', 'loopd-$runId.lpdb'];
+    return (indexName: files.last, files: files, totalBytes: 4096 * record.$3);
+  }
+
+  @override
+  Future<void> endRun() async {
+    calls.add('endRun');
+    runRecord = null;
+  }
+
+  @override
+  Future<void> abandonRun(String runId) async {
+    calls.add('abandonRun');
+    if (runRecord?.$1 == runId) abandoned.add(runId);
+    runRecord = null;
+  }
+
+  @override
+  Future<void> scheduleWeekly({required bool on}) async => weeklyScheduled = on;
+
   @override
   Future<void> verify({required String folderUri, required String indexName}) async {
     calls.add('verify');

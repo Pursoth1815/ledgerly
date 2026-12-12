@@ -15,6 +15,7 @@ import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
+import '../settings/weekly_backup_setting.dart';
 import '../travel/travel_engine.dart';
 import '../vault/vault_engine.dart';
 import 'backup_dao.dart';
@@ -41,6 +42,21 @@ class BackupStatus {
 /// The steps of Back up now, for its progress.
 enum BackupStage { copying, encrypting, checking, tidying }
 
+/// What one execution of the weekly backup did.
+enum WeeklyOutcome {
+  /// The newest good backup is less than a week old, or the switch is off.
+  notDue,
+
+  /// A backup was written, read back and kept.
+  done,
+
+  /// Asked to stop between parts; the next execution carries on.
+  stopped,
+}
+
+/// The weekly switch, and why the last weekly run failed, if it did.
+typedef WeeklyStatus = ({bool on, BackupFailure? failure});
+
 /// The steps of a restore, as the restore sheet ticks them off (mockup 10j).
 enum RestoreStep { unlocking, checkingParts, restoring, checkingData, switching }
 
@@ -63,6 +79,7 @@ class BackupEngine {
     DateTime Function()? clock,
     Random? random,
   }) : _dao = BackupDao(_db),
+       _weekly = WeeklyBackupSettingStore(_db),
        _workDir = workDir ?? getTemporaryDirectory,
        _dataDir = dataDir ?? getApplicationSupportDirectory,
        _phoneKey = phoneKey ?? (() => DatabaseKeyStore(KeyStoreApi()).databaseKey(createIfMissing: false)),
@@ -71,6 +88,7 @@ class BackupEngine {
 
   final AppDatabase _db;
   final BackupDao _dao;
+  final WeeklyBackupSettingStore _weekly;
   final BackupPlatform _platform;
   final Future<Directory> Function() _workDir;
 
@@ -81,7 +99,17 @@ class BackupEngine {
   final Future<Uint8List> Function() _phoneKey;
   final DateTime Function() _clock;
   final Random _random;
-  bool _running = false;
+
+  /// One backup at a time in this engine, whichever engine object asks:
+  /// Back up now, a restore, or the weekly job.
+  static bool _running = false;
+
+  /// A weekly backup is due a week, by the calendar, after the newest good
+  /// one, so it comes on the same weekday (ADR 0011).
+  static const weeklyEvery = 7;
+
+  /// A weekly run not finished within this is given up (ADR 0011).
+  static const weeklyGiveUp = Duration(days: 7);
 
   /// The good backups kept; older ones are removed once a new one is checked
   /// (owner, 17 Nov 2026).
@@ -119,7 +147,28 @@ class BackupEngine {
   Future<void> changeFolder(BackupFolder folder) async {
     final config = await _dao.config() ?? (throw const BackupException(BackupFailure.notSetUp));
     await _dao.saveConfig(folderUri: folder.uri, folderName: folder.name, setUpAt: config.setUpAt);
+    // A weekly failure such as a lost folder is answered.
+    await _weekly.setFailure(null);
   }
+
+  /// The weekly switch and the last weekly failure, as they change.
+  Stream<WeeklyStatus> watchWeekly() => _weekly.watchChanges().asyncMap((_) async {
+    final failed = await _weekly.failure();
+    return (on: await _weekly.isOn(), failure: failed == null ? null : BackupFailure.fromCode(failed));
+  }).distinct();
+
+  /// Turns the weekly automatic backup on or off (10f). Off gives up any run
+  /// in progress; one running now notices before its next part.
+  Future<void> setWeekly({required bool on}) async {
+    await _weekly.setOn(on);
+    await _weekly.setFailure(null);
+    await _platform.scheduleWeekly(on: on);
+    if (!on && !_running) await _abandonWeekly();
+  }
+
+  /// Schedules the weekly check again if the switch is on: Android keeps it,
+  /// but a restore or a new phone starts without it. Run when Loopd opens.
+  Future<void> syncWeekly() async => _platform.scheduleWeekly(on: await _weekly.isOn());
 
   /// Every stored file the data uses: ticket files and Vault documents
   /// (ADR 0010). Each goes in the backup next to the database.
@@ -165,6 +214,8 @@ class BackupEngine {
         onStage?.call(BackupStage.checking);
         await _verify(config.folderUri, written.indexName, written.files);
         await _dao.finish(runId, verified: true, at: _now);
+        // A good backup now answers a weekly failure.
+        await _weekly.setFailure(null);
       } catch (_) {
         await _dao.finish(runId, verified: false, at: _now);
         rethrow;
@@ -187,6 +238,170 @@ class BackupEngine {
       }
     }
   }
+
+  /// One execution of the weekly backup (ADR 0011), from the background job:
+  /// once the newest good backup is a week old, a run takes one database
+  /// copy and writes it part by part, checking [stopRequested] between
+  /// parts. A stopped run carries on at the next execution, from the same
+  /// copy; one not finished in [weeklyGiveUp] is given up and its files
+  /// removed. Then it is read back and kept like Back up now. Throws a
+  /// [BackupException], which is also remembered for the Backup page.
+  Future<WeeklyOutcome> backUpWeekly({bool Function()? stopRequested}) async {
+    if (_running) throw const BackupException(BackupFailure.busy);
+    _running = true;
+    try {
+      final WeeklyOutcome outcome;
+      try {
+        outcome = await _weeklyStep(stopRequested ?? () => false);
+      } on BackupException catch (e) {
+        if (e.failure != BackupFailure.runLost) rethrow;
+        // The run can't carry on (its copy or record is gone, or the
+        // passphrase changed): start again, once.
+        await _abandonWeekly();
+        return await _weeklyStep(stopRequested ?? () => false);
+      }
+      if (outcome == WeeklyOutcome.done) await _weekly.setFailure(null);
+      return outcome;
+    } on BackupException catch (e) {
+      await _weekly.setFailure(e.failure.code);
+      rethrow;
+    } on Exception {
+      await _weekly.setFailure(BackupFailure.writeFailed.code);
+      throw const BackupException(BackupFailure.writeFailed);
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future<WeeklyOutcome> _weeklyStep(bool Function() stopRequested) async {
+    final config = await _dao.config();
+    if (!await _weekly.isOn() || config == null || !await _platform.isSetUp()) {
+      await _abandonWeekly();
+      return WeeklyOutcome.notDue;
+    }
+    final latest = await _dao.latestVerified();
+    var run = await _weekly.run();
+    if (run != null) {
+      final now = _clock().toUtc().millisecondsSinceEpoch;
+      final stale =
+          now - run.startedAt > weeklyGiveUp.inMilliseconds ||
+          run.folderUri != config.folderUri ||
+          // Back up now has made a newer one since.
+          (latest != null && latest.startedAt > run.startedAt);
+      if (stale) {
+        await _abandonWeekly();
+        run = null;
+      }
+    }
+    if (run == null) {
+      if (!_weeklyDue(latest)) return WeeklyOutcome.notDue;
+      if (!await _platform.canWrite(config.folderUri)) throw const BackupException(BackupFailure.folderLost);
+      run = await _startWeekly(config.folderUri);
+    }
+
+    if (!run.checking) {
+      while (true) {
+        if (stopRequested()) return WeeklyOutcome.stopped;
+        if (!await _weekly.isOn()) {
+          await _abandonWeekly();
+          return WeeklyOutcome.notDue;
+        }
+        if (await _platform.writeNextPart(run.id) == 0) break;
+      }
+      final written = await _platform.finishRun(run.id, run.copyKey);
+      final checking = run.asChecking();
+      // Recorded with its files before anything else, so they are never
+      // lost track of.
+      await _db.transaction(() async {
+        await _dao.recordWritten(run!.id, run.folderUri, run.startedAt, written.files, written.totalBytes);
+        await _weekly.saveRun(checking);
+      });
+      run = checking;
+    }
+
+    // Only reading back is left; the native record and the copy can go.
+    await _platform.endRun();
+    _deleteCopy(run.copyPath);
+    final files = (await _dao.run(run.id))?.fileNames;
+    if (files == null) {
+      await _weekly.clearRun();
+      throw const BackupException(BackupFailure.runLost);
+    }
+    try {
+      await _verify(run.folderUri, 'loopd-${run.id}.lpdb', files);
+      await _dao.finish(run.id, verified: true, at: _now);
+    } catch (_) {
+      await _dao.finish(run.id, verified: false, at: _now);
+      await _weekly.clearRun();
+      rethrow;
+    }
+    await _weekly.clearRun();
+    await _keepLastGood();
+    return WeeklyOutcome.done;
+  }
+
+  /// Due once the newest good backup is [weeklyEvery] calendar days old.
+  bool _weeklyDue(BackupRun? latest) {
+    if (latest == null) return true;
+    final at = DateTime.fromMillisecondsSinceEpoch(latest.finishedAt ?? latest.startedAt, isUtc: true).toLocal();
+    final now = _clock().toLocal();
+    final due = DateTime(at.year, at.month, at.day + weeklyEvery);
+    return !DateTime(now.year, now.month, now.day).isBefore(due);
+  }
+
+  /// Takes the run's database copy, kept with the app's data so it lasts
+  /// until the run ends, and plans the parts.
+  Future<WeeklyRun> _startWeekly(String folderUri) async {
+    final started = _clock();
+    final id = _runId(started);
+    final work = Directory(p.join((await _dataDir()).path, weeklyWorkFolder));
+    // Copies left by a run given up are swept away.
+    if (work.existsSync()) work.deleteSync(recursive: true);
+    work.createSync(recursive: true);
+    final run = WeeklyRun(
+      id: id,
+      startedAt: started.toUtc().millisecondsSinceEpoch,
+      folderUri: folderUri,
+      copyPath: p.join(work.path, 'weekly-$id.db'),
+      copyKey: _hexKey(),
+    );
+    // Recorded first, so a stop from here on is cleaned up.
+    await _weekly.saveRun(run);
+    await _exportDatabase(File(run.copyPath), run.copyKey);
+    await _platform.startRun(
+      runId: id,
+      folderUri: folderUri,
+      databasePath: run.copyPath,
+      createdAt: started,
+      schemaVersion: _db.schemaVersion,
+      fileIds: (await _storedFileIds()).toList()..sort(),
+    );
+    return run;
+  }
+
+  /// Gives up the weekly run in progress: its files, its copy and its
+  /// records. A run already recorded and being read back keeps its files;
+  /// keeping the last good backups removes them if it never passes.
+  Future<void> _abandonWeekly() async {
+    final run = await _weekly.run();
+    if (run == null || run.checking) {
+      await _platform.endRun();
+    } else {
+      await _platform.abandonRun(run.id);
+    }
+    if (run != null) _deleteCopy(run.copyPath);
+    await _weekly.clearRun();
+  }
+
+  static void _deleteCopy(String path) {
+    for (final name in [path, '$path-journal', '$path-wal', '$path-shm']) {
+      final file = File(name);
+      if (file.existsSync()) file.deleteSync();
+    }
+  }
+
+  /// Where the weekly run keeps its database copy, inside the app's data.
+  static const weeklyWorkFolder = 'backup-work';
 
   /// The backups in [folderUri], newest first.
   Future<List<FoundBackup>> listBackups(String folderUri) => _platform.listBackups(folderUri);
@@ -323,10 +538,12 @@ class BackupEngine {
   /// A folder that cannot be reached is skipped and tried again next time.
   Future<void> _keepLastGood() async {
     final runs = await _dao.runs();
+    // The weekly run being read back is not finished yet.
+    final weekly = (await _weekly.run())?.id;
     var good = 0;
     for (final run in runs) {
       final stays = run.status == 'verified' && good++ < keep;
-      if (stays) continue;
+      if (stays || run.id == weekly) continue;
       try {
         if (run.fileNames.isNotEmpty) {
           if (!await _platform.canWrite(run.folderUri)) continue;

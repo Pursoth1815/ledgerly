@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -6,6 +8,8 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/background/job_runner.dart';
+import '../core/backup/backup_engine.dart';
+import '../core/backup/backup_platform.dart';
 import '../core/capture_inbox/bank_emails.dart';
 import '../core/database/app_database.dart';
 import '../core/database/database_opener.dart';
@@ -68,6 +72,13 @@ Future<void> bootstrap() async {
   if (background != null) {
     BackgroundJobApi.setUp(JobRunner(appJobs(database)));
     await background.engineReady();
+    // The weekly backup's schedule, in case a restore brought the switch
+    // without it (Phase 8, part 4).
+    unawaited(
+      BackupEngine(database, PigeonBackupPlatform()).syncWeekly().catchError((Object error) {
+        _log.warning('weekly_sync_failed type=${error.runtimeType}');
+      }),
+    );
   }
   // Read before the first frame, so the app never flashes the wrong theme,
   // and a locked app never shows its content first.

@@ -37,7 +37,7 @@ Future<void> showBackupSheet(BuildContext context, {bool startNow = false, DateT
 /// The status card with Back up now, where backups go, the passphrase, what
 /// is inside, and Restore. Before setup, the card offers Set up backup.
 ///
-/// Built in Phase 2, part 6. The weekly backup (Phase 8) says when it comes.
+/// Built in Phase 2, part 6; the weekly automatic backup in Phase 8, part 4.
 class BackupSheet extends ConsumerStatefulWidget {
   const BackupSheet({this.startNow = false, this.clock = DateTime.now, super.key});
 
@@ -85,6 +85,14 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
     }
   }
 
+  Future<void> _setWeekly(bool on) async {
+    try {
+      await ref.read(backupEngineProvider).setWeekly(on: on);
+    } on AppException {
+      if (mounted) showLoopdToast(context, 'The weekly backup couldn’t be changed. Try again.');
+    }
+  }
+
   Future<void> _changeFolder() async {
     final engine = ref.read(backupEngineProvider);
     try {
@@ -105,6 +113,13 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
     final c = context.colors;
     final statusAsync = ref.watch(backupStatusProvider);
     final status = statusAsync.value;
+    final weekly = ref.watch(weeklyBackupProvider).value;
+    // Why the last weekly run failed, until one succeeds (ADR 0011: a lost
+    // folder or a full one is said here).
+    final weeklyError = weekly?.failure == null
+        ? null
+        : 'The weekly backup didn’t finish. ${backupFailureText(weekly!.failure!)}';
+    final error = _error ?? (status?.isSetUp == true && weekly?.on == true ? weeklyError : null);
     if (_startPending && status != null) {
       _startPending = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -144,12 +159,14 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
                   onSetUp: _setUp,
                   onBackUp: _backUp,
                 ),
-                if (_error != null) ...[const SizedBox(height: LoopdSpace.md), LoopdErrorNote(_error!)],
+                if (error != null) ...[const SizedBox(height: LoopdSpace.md), LoopdErrorNote(error)],
                 if (status.isSetUp) ...[
                   const SizedBox(height: LoopdSpace.xl),
                   _Settings(
                     status: status,
+                    weekly: weekly?.on ?? false,
                     busy: _stage != null,
+                    onWeekly: _setWeekly,
                     onChangeFolder: _changeFolder,
                     onChangePassphrase: _changePassphrase,
                   ),
@@ -362,13 +379,17 @@ class _StatusCard extends StatelessWidget {
 class _Settings extends StatelessWidget {
   const _Settings({
     required this.status,
+    required this.weekly,
     required this.busy,
+    required this.onWeekly,
     required this.onChangeFolder,
     required this.onChangePassphrase,
   });
 
   final BackupStatus status;
+  final bool weekly;
   final bool busy;
+  final ValueChanged<bool> onWeekly;
   final VoidCallback onChangeFolder;
   final VoidCallback onChangePassphrase;
 
@@ -414,10 +435,10 @@ class _Settings extends StatelessWidget {
           Divider(height: 1, thickness: 1, color: c.line),
           row(
             title: 'Weekly automatic backup',
-            sub: 'Comes in Phase 8',
+            sub: 'Once a week, while the phone is charging',
             trailing: LoopdSwitch(
-              value: false,
-              onChanged: null,
+              value: weekly,
+              onChanged: onWeekly,
               label: 'Weekly automatic backup',
               activeColor: c.vault,
             ),

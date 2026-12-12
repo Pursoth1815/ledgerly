@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/backup/backup_engine.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
@@ -27,7 +28,13 @@ void main() {
     final work = Directory.systemTemp.createTempSync('loopd_backup_page');
     addTearDown(() => work.deleteSync(recursive: true));
     final platform = FakeBackupPlatform();
-    final engine = BackupEngine(database, platform, workDir: () async => work, clock: () => now);
+    final engine = BackupEngine(
+      database,
+      platform,
+      workDir: () async => work,
+      dataDir: () async => work,
+      clock: () => now,
+    );
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -108,7 +115,42 @@ void main() {
     expect(find.textContaining('can’t reach the backup folder'), findsOneWidget);
   });
 
-  testWidgets('weekly is off until Phase 8; Change passphrase and Restore open their sheets', (tester) async {
+  testWidgets('the weekly switch is off until turned on, and says why the last weekly run failed', (tester) async {
+    final (engine, platform) = await pumpPage(tester);
+    await tester.runAsync(
+      () => engine.setUp(
+        passphrase: 'a long made up phrase',
+        folder: (uri: 'content://tree/loopd', name: 'Phone › Loopd'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Once a week, while the phone is charging'), findsOneWidget);
+    expect(tester.widget<LoopdSwitch>(find.byType(LoopdSwitch)).value, isFalse);
+
+    await tester.tap(find.byType(LoopdSwitch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<LoopdSwitch>(find.byType(LoopdSwitch)).value, isTrue);
+    expect(platform.weeklyScheduled, isTrue);
+
+    // A weekly run found the folder full.
+    platform.failNextPart = BackupFailure.outOfSpace;
+    await tester.runAsync(() => engine.backUpWeekly().catchError((_) => WeeklyOutcome.notDue));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'The weekly backup didn’t finish. The backup folder is full. Free some space there, then back up again.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(LoopdSwitch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<LoopdSwitch>(find.byType(LoopdSwitch)).value, isFalse);
+    expect(platform.weeklyScheduled, isFalse);
+    expect(find.textContaining('weekly backup didn’t finish'), findsNothing);
+  });
+
+  testWidgets('Change passphrase and Restore open their sheets', (tester) async {
     final (engine, _) = await pumpPage(tester);
     await tester.runAsync(
       () => engine.setUp(
@@ -117,7 +159,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<LoopdSwitch>(find.byType(LoopdSwitch)).onChanged, isNull);
     await tester.tap(find.bySemanticsLabel('Change').last);
     await tester.pumpAndSettle();
     expect(find.text('Change passphrase'), findsOneWidget, reason: 'the passphrase sheet opens');

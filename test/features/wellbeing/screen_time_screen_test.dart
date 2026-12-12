@@ -72,7 +72,10 @@ void main() {
     await pump(tester);
     expect(find.text('3 h 12 m'), findsOneWidget);
     expect(find.text('115 unlocks'), findsOneWidget);
-    expect(find.text('3 h 47 m a day'), findsOneWidget);
+    expect(find.text('Average 3 h 47 m / day'), findsOneWidget);
+    // Only today's bar says its time; Wednesday is the busiest (round 35).
+    expect(find.text('3h12'), findsOneWidget);
+    expect(find.text('4h50'), findsNothing);
     expect(find.text('9% less than last week. Heaviest day: Wednesday.'), findsOneWidget);
     expect(find.text('Since midnight'), findsOneWidget);
     // Android's names, ranked.
@@ -95,8 +98,96 @@ void main() {
       tester,
       platform: FakeUsagePlatform(report: mockupReport(firstDay: DateTime(2026, 12, 10))),
     );
-    expect(find.text('3 h 25 m a day · 3 days'), findsOneWidget);
+    expect(find.text('Average 3 h 25 m / day · 3 days'), findsOneWidget);
     expect(find.text('3 days so far. The comparison with last week starts once Loopd has two weeks.'), findsOneWidget);
+  });
+
+  group('a day picked (W5)', () {
+    Finder bar(int day) => find.byKey(WeekPanel.barKeyOf(DateTime(2026, 12, day)));
+
+    testWidgets("tapping a day's bar shows that day and its apps", (tester) async {
+      await pump(tester);
+      await tester.tap(bar(9));
+      await tester.pumpAndSettle();
+      // At the top and under Most used.
+      expect(find.text('Wednesday 9 Dec'), findsNWidgets(2));
+      expect(find.text('4 h 50 m'), findsOneWidget);
+      expect(find.text('100 unlocks'), findsOneWidget);
+      expect(find.text('4h50'), findsOneWidget);
+      expect(find.text('3h12'), findsNothing);
+      // The switch's first choice is the day; its apps are Wednesday's.
+      expect(find.text('Wed'), findsWidgets);
+      expect(find.text('1 h 27 m'), findsOneWidget);
+      // This week stays Monday to today.
+      await tester.tap(find.byKey(AppsSpanSwitch.keyOf(AppsSpan.week)));
+      await tester.pumpAndSettle();
+      expect(find.text('Mon 7 Dec to today'), findsOneWidget);
+      expect(find.text('4 h 50 m'), findsOneWidget);
+    });
+
+    testWidgets('the picked bar again, or Today, goes back to today', (tester) async {
+      await pump(tester);
+      await tester.tap(bar(9));
+      await tester.pumpAndSettle();
+      await tester.tap(bar(9));
+      await tester.pumpAndSettle();
+      expect(find.text('3 h 12 m'), findsOneWidget);
+      expect(find.text('Since midnight'), findsOneWidget);
+
+      await tester.tap(bar(10));
+      await tester.pumpAndSettle();
+      expect(find.text('Thursday 10 Dec'), findsNWidgets(2));
+      await tester.tap(bar(12));
+      await tester.pumpAndSettle();
+      expect(find.text('3 h 12 m'), findsOneWidget);
+      expect(find.text('Thursday 10 Dec'), findsNothing);
+    });
+
+    testWidgets("picking a day from This week shows that day's apps", (tester) async {
+      await pump(tester);
+      await tester.tap(find.byKey(AppsSpanSwitch.keyOf(AppsSpan.week)));
+      await tester.pumpAndSettle();
+      expect(find.text('372 opens'), findsOneWidget);
+      await tester.tap(bar(9));
+      await tester.pumpAndSettle();
+      expect(find.text('Wednesday 9 Dec'), findsNWidgets(2));
+      expect(find.text('Mon 7 Dec to today'), findsNothing);
+      expect(find.text('1 h 27 m'), findsOneWidget);
+      // And back to today, still on the day's apps.
+      await tester.tap(find.byKey(AppsSpanSwitch.keyOf(AppsSpan.week)));
+      await tester.pumpAndSettle();
+      await tester.tap(bar(12));
+      await tester.pumpAndSettle();
+      expect(find.text('Since midnight'), findsOneWidget);
+    });
+
+    testWidgets('a day without figures cannot be picked', (tester) async {
+      await pump(
+        tester,
+        platform: FakeUsagePlatform(report: mockupReport(firstDay: DateTime(2026, 12, 10))),
+      );
+      await tester.tap(bar(8));
+      await tester.pumpAndSettle();
+      expect(find.text('3 h 12 m'), findsOneWidget);
+      expect(find.text('Tuesday 8 Dec'), findsNothing);
+    });
+
+    testWidgets('a screen reader hears each day as a button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      expect(
+        tester.getSemantics(bar(9)),
+        matchesSemantics(
+          label: 'Wednesday 9 Dec, 4 h 50 m',
+          isButton: true,
+          hasTapAction: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+      semantics.dispose();
+    });
   });
 
   testWidgets('a real icon shows where Android gives one', (tester) async {

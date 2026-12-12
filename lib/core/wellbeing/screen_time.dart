@@ -154,7 +154,10 @@ class ScreenTime {
   }
 
   /// Today's apps, most used first.
-  List<AppUse> get appsToday => _ranked(today.apps);
+  List<AppUse> get appsToday => appsOn(today);
+
+  /// [day]'s apps, most used first (W5: a day picked).
+  List<AppUse> appsOn(UsageDay day) => _ranked(day.apps);
 
   /// Monday of this week, or the first day with figures when that is later
   /// (W4: "Mon 7 Dec to today").

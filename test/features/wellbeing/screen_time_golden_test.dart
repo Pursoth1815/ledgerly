@@ -102,5 +102,12 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_week_$name.png'));
     });
+
+    testWidgets('W5, a day picked, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.tap(find.byKey(WeekPanel.barKeyOf(DateTime(2026, 12, 9))));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_day_$name.png'));
+    });
   }
 }

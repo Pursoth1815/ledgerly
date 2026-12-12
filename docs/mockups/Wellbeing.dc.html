@@ -159,7 +159,8 @@ class Component extends DCLogic {
         pressed: on ? 'true' : 'false',
         aria: (i === last ? 'Today' : d.name) + ', ' + (empty ? 'no figures yet' : this.hm(d.mins)),
         // Tapping the picked day again goes back to today.
-        pick: () => { if (!empty) this.setState({ day: on || i === last ? 'today' : d.day }); }
+        // Picking a day shows its apps, even from This week (owner, part 3).
+        pick: () => { if (!empty) this.setState({ day: on || i === last ? 'today' : d.day, apps: 'today' }); }
       };
     });
     const avg = Math.round(known.reduce((n, d) => n + d.mins, 0) / known.length);

@@ -304,6 +304,15 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## Phase 9, part 3: a day picked (12 Dec 2026)
+
+Built from round 35 (W5 and the changes to screen 11). Built differently from the mockups, or not drawn there:
+
+- **A screen reader** hears each bar as a button, such as "Wednesday 9 Dec, 4 h 50 m", marked selected when picked. A dashed day is read as "Sunday 6 Dec, no figures yet" and is not a button.
+- **"Average 3 h 47 m / day"** moves under "Last 7 days" onto a second line when the text is large, rather than running off the card.
+- **Picking a day while This week is showing** switches Most used back to the day, with that day's apps (owner, 12 Dec 2026, after trying part 3). The drawing on the canvas does the same.
+- **The pick lasts** while Screen time stays open, also when Loopd comes back to the screen. If the picked day leaves the seven days at midnight, today shows.
+
 ## Phase 9, part 1: Screen time (12 Dec 2026)
 
 Built from screen 11 (`Wellbeing.dc.html`) and round 34 (W1 to W4), with the figures read from Android's usage events (ADR 0020). Built differently from the mockups, or not drawn there:
@@ -433,7 +442,7 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 
 ## Review round 35: Screen time, a day picked (12 Dec 2026)
 
-**Approved by the owner on 12 Dec 2026.** Asked by the owner after trying Phase 9, parts 1 and 2 on the phone (12 Dec 2026): tapping a day's bar did nothing, the busiest day's time sat alone over its bar, "a day" was unclear, the hour numbers did not sit under their hours, and the unlocks should be at the top right. Changes to screen 11, and a new board, W5. Made-up apps and figures.
+**Approved by the owner and merged on 12 Dec 2026**, and built in Phase 9, part 3 ("Phase 9, part 3" above). Asked by the owner after trying Phase 9, parts 1 and 2 on the phone (12 Dec 2026): tapping a day's bar did nothing, the busiest day's time sat alone over its bar, "a day" was unclear, the hour numbers did not sit under their hours, and the unlocks should be at the top right. Changes to screen 11, and a new board, W5. Made-up apps and figures.
 
 - **Tap a day's bar (W5):** the top card shows that day: its name ("Wednesday 9 Dec"), its total, its unlocks and its hours. Most used shows that day's apps; the switch's first choice reads the day ("Wed"), with "Wednesday 9 Dec" under the heading. This week stays Monday to today. Tap Today's bar, or the picked bar again, to go back to today. A dashed day (no figures) can't be picked. Leaving Screen time forgets the pick.
 - **Only the picked day says its time** over its bar, in the bar's bright colour; the others are the soft colour with no label. It used to label today and the busiest day, so a busy Monday's "10h09" stood alone. The busiest day is still named in the line under the chart.

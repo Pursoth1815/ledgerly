@@ -11,11 +11,12 @@ import 'providers/screen_time_providers.dart';
 import 'screen_time_parts.dart';
 import 'usage_access_sheet.dart';
 
-/// Screen time (mockup 11, `Wellbeing.dc.html`; round 34, W1 to W4),
-/// opened from More's tile and Today's hourglass. Without usage access it
-/// asks for it first (W1, W2), and goes back if the sheet is closed without
-/// it. The figures are Android's, read when the page opens and when Loopd
-/// comes back to the screen.
+/// Screen time (mockup 11, `Wellbeing.dc.html`; round 34, W1 to W4; round
+/// 35, W5), opened from More's tile and Today's hourglass. Without usage
+/// access it asks for it first (W1, W2), and goes back if the sheet is
+/// closed without it. The figures are read when the page opens and when
+/// Loopd comes back to the screen. Tapping a day's bar shows that day at the
+/// top and in Most used, until today's bar is tapped or the page is left.
 class ScreenTimeScreen extends ConsumerStatefulWidget {
   const ScreenTimeScreen({super.key});
 
@@ -26,6 +27,9 @@ class ScreenTimeScreen extends ConsumerStatefulWidget {
 class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
   AppsSpan _span = AppsSpan.today;
   bool _asking = false;
+
+  /// The picked day's midnight; null for today (W5).
+  DateTime? _pickedOn;
 
   @override
   void initState() {
@@ -65,9 +69,21 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
   void _iconsFor(ScreenTime data) {
     final px = (36 * MediaQuery.devicePixelRatioOf(context)).round();
     ref.read(appLabelsProvider.notifier).ensure({
-      for (final a in data.appsToday) a.packageName,
+      for (final d in data.lastSeven)
+        for (final a in data.appsOn(d)) a.packageName,
       for (final a in data.appsThisWeek) a.packageName,
     }, px).ignore();
+  }
+
+  /// The day shown at the top: the picked one while it is still among the
+  /// seven days and has figures, otherwise today.
+  UsageDay _picked(ScreenTime data) {
+    final on = _pickedOn;
+    if (on == null) return data.today;
+    for (final d in data.lastSeven) {
+      if (d.day == on && data.isKnown(d)) return d;
+    }
+    return data.today;
   }
 
   @override
@@ -76,7 +92,11 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
     final async = ref.watch(screenTimeDataProvider);
     final data = async.value;
     final labels = ref.watch(appLabelsProvider);
-    final apps = data == null ? const <AppUse>[] : (_span == AppsSpan.today ? data.appsToday : data.appsThisWeek);
+    final picked = data == null ? null : _picked(data);
+    final isToday = data != null && identical(picked, data.today);
+    final apps = data == null || picked == null
+        ? const <AppUse>[]
+        : (_span == AppsSpan.today ? data.appsOn(picked) : data.appsThisWeek);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -101,10 +121,18 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
             const SizedBox(height: LoopdSpace.xl),
             if (async.hasError && data == null)
               const LoopdErrorNote('Screen time could not be read. Go back and open it again.')
-            else if (data != null) ...[
-              TodayPanel(day: data.today),
+            else if (data != null && picked != null) ...[
+              DayPanel(day: picked, isToday: isToday),
               const SizedBox(height: LoopdSpace.xl),
-              WeekPanel(data: data),
+              WeekPanel(
+                data: data,
+                picked: picked,
+                // Picking a day shows its apps, even from This week (owner).
+                onPick: (day) => setState(() {
+                  _pickedOn = identical(day, data.today) ? null : day.day;
+                  _span = AppsSpan.today;
+                }),
+              ),
               const SizedBox(height: LoopdSpace.xl),
               Row(
                 children: [
@@ -117,15 +145,20 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
                           child: Text('Most used', style: LoopdType.small.copyWith(color: c.textMuted)),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          _span == AppsSpan.today ? 'Since midnight' : '${screenTimeDay(data.weekStart)} to today',
-                          style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-                        ),
+                        Text(switch (_span) {
+                          AppsSpan.today when isToday => 'Since midnight',
+                          AppsSpan.today => screenTimeDayName(picked.day),
+                          AppsSpan.week => '${screenTimeDay(data.weekStart)} to today',
+                        }, style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
                   const SizedBox(width: LoopdSpace.md),
-                  AppsSpanSwitch(span: _span, onChanged: (span) => setState(() => _span = span)),
+                  AppsSpanSwitch(
+                    span: _span,
+                    dayLabel: isToday ? 'Today' : screenTimeWeekday(picked.day),
+                    onChanged: (span) => setState(() => _span = span),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),

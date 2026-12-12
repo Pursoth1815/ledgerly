@@ -28,6 +28,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
+| 15 · Screen time: setup and first days | W1 to W4 (round 34; screen 11 stays in group 13) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -107,7 +108,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 10m | App lock (sheet) | 11 | Lock Loopd switch; Lock after Now, 1, 5 or 15 min |
 | 10n-b | Loopd is locked, floating icons (chosen) | 11 | Unlock; the icons rise |
 | 10n | Loopd is locked, glow (the option not chosen) | 11 | Unlock |
-| 11 | Digital Wellbeing | 9 | |
+| 11 | Digital Wellbeing | 9 | Most used: Today or This week (W4, round 34); Tweaks: full history or the first days (W3) |
+| W1 | Screen time: allow usage access (sheet, round 34) | 9 | Open Usage access (Android's list) |
+| W2 | Screen time: usage access is still off (sheet, round 34) | 9 | Open app info, or Open Usage access |
+| W3 | Screen time, the first days (round 34) | 9 | Screen 11 with three days of figures |
+| W4 | Screen time: most used this week (round 34) | 9 | Screen 11 with This week picked |
 | 12 | Capture sheet with the command line | 10 | |
 | S1 | SMS setup: allow (sheet from More › SMS detection) | 5 | Allow SMS access |
 | S2 | SMS setup: restricted settings | 5 | Try again or Open app info |
@@ -413,6 +418,18 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **The PNR joins them:** when the journey-day SMS comes, its conductor's phone, bus number, route and platform are added to the saved ticket with the same PNR, as before; if the booking still waits in the Review Inbox, they are added to it instead of a second card.
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
+
+## Review round 34: Screen time, Phase 9 (12 Dec 2026)
+
+**Waiting for the owner's look.** Drawn for Phase 9 before the code, from proposal section 9 ("Digital Wellbeing"). Made-up apps and figures. The owner kept screen 11 and Today's Screen time card as they are, and asked for this round (12 Dec 2026).
+
+- **Allow usage access (W1):** the first time Screen time is opened (from More's tile or Today's hourglass) without usage access, this sheet shows over it. Usage access is not an Android question: **Open Usage access** opens Android's Usage access list, where Loopd is turned on (proposal section 9). Three lines say what Loopd does with it: the figures stay on this phone in the locked database; they are read only when Screen time or Today is opened, plus one small summary a day; and trends build up from today, because Android keeps only a few days.
+- **Still off (W2):** when you come back and usage access is still off. Loopd can't tell why, so the sheet covers the usual reason: for an app installed from a file, Android greys out the switch until "Allow restricted settings" is tapped in Loopd's app info, as for SMS (S2). **Open app info** and **Open Usage access**. If restricted settings were already allowed for SMS, Android doesn't ask again (step 3 straight away).
+- **The first days (W3):** screen 11 when Loopd has fewer than seven days. Days with no figures are dashed outlines, the average says over how many days ("3 h 26 m a day · 3 days"), and the line under the chart says the comparison with last week starts once Loopd has two weeks. On the first open, Loopd reads what Android still kept, so this shows only if Android kept less than a week.
+- **Most used: Today or This week (W4):** the apps list on screen 11 gets a **Today | This week** switch (proposal section 9: the week's most-used apps). This week is Monday to today, like Today's week strip, with each app's time and opens for those days. The heading says "Most used", with "Since midnight" or "Mon 7 Dec to today" under it.
+- **Screen 11's average** is now worked out from its bars: 3 h 47 m a day (it said 3 h 46 m).
+- **Not drawn:** Android's own Usage access list and app info page. Without usage access, Today shows no Screen time card (a card with nothing to say is not shown), and the More tile still opens Screen time, with W1.
+- **Not known yet:** how many days of usage HiOS keeps, and whether Android opens Loopd's own row in the Usage access list or the whole list. On the owner's phone, Loopd may already have usage access from the Phase 0B test (Loopd Spikes is part of the same app), so W1 may not show there.
 
 ## Review round 33: the Document Vault, Phase 8 (11 Dec 2026)
 

@@ -1180,6 +1180,7 @@
     },
     "Wellbeing.dc.html": {
       "h": 1240,
+      "is_interactive": true,
       "radius": 28,
       "title": "11 · Digital Wellbeing",
       "w": 390,
@@ -1188,6 +1189,7 @@
     },
     "WellbeingLight.dc.html": {
       "h": 1240,
+      "is_interactive": true,
       "radius": 28,
       "title": "11 · Digital Wellbeing (light)",
       "w": 390,
@@ -2237,6 +2239,78 @@
       "w": 390,
       "x": 6580,
       "y": 31450
+    },
+    "UsageSetup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W1 · Screen time: allow usage access",
+      "x": 0,
+      "y": 34734
+    },
+    "UsageSetupLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W1 · Screen time: allow usage access (light)",
+      "x": 3760,
+      "y": 34734
+    },
+    "UsageSetupBlocked.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W2 · Usage access is still off",
+      "x": 470,
+      "y": 34734
+    },
+    "UsageSetupBlockedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W2 · Usage access is still off (light)",
+      "x": 4230,
+      "y": 34734
+    },
+    "WellbeingNew.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W3 · Screen time, the first days",
+      "x": 940,
+      "y": 34734
+    },
+    "WellbeingNewLight.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W3 · Screen time, the first days (light)",
+      "x": 4700,
+      "y": 34734
+    },
+    "WellbeingWeek.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W4 · Screen time: most used this week",
+      "x": 1410,
+      "y": 34734
+    },
+    "WellbeingWeekLight.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W4 · Screen time: most used this week (light)",
+      "x": 5170,
+      "y": 34734
     }
   },
   "createdOnFiles": {
@@ -2519,6 +2593,22 @@
       "w": 250,
       "x": 3760,
       "y": 26170
+    },
+    "group15Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "15 · Screen time: setup and first days",
+      "w": 250,
+      "x": 0,
+      "y": 34454
+    },
+    "group15Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "15 · Screen time: setup and first days",
+      "w": 250,
+      "x": 3760,
+      "y": 34454
     }
   },
   "order": [
@@ -2775,7 +2865,15 @@
     "ShareFile.dc.html",
     "ShareFileLight.dc.html",
     "VaultExpiry.dc.html",
-    "VaultExpiryLight.dc.html"
+    "VaultExpiryLight.dc.html",
+    "UsageSetup.dc.html",
+    "UsageSetupLight.dc.html",
+    "UsageSetupBlocked.dc.html",
+    "UsageSetupBlockedLight.dc.html",
+    "WellbeingNew.dc.html",
+    "WellbeingNewLight.dc.html",
+    "WellbeingWeek.dc.html",
+    "WellbeingWeekLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

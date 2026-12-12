@@ -44,13 +44,13 @@
 <section aria-label="Last seven days" style="background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: baseline; justify-content: space-between">
 <h2 style="margin: 0; font-size: 15px; font-weight: 700">Last 7 days</h2>
-<span style="font-size: 13px; color: {{c.t2}}">3 h 46 m a day</span>
+<span style="font-size: 13px; color: {{c.t2}}">{{average}}</span>
 </div>
-<div role="img" aria-label="Daily screen time: Sun 3 h 30 m, Mon 4 h 5 m, Tue 3 h 50 m, Wed 4 h 50 m, Thu 3 h 25 m, Fri 3 h 40 m, today 3 h 12 m" style="height: 160px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid {{c.line}}">
+<div role="img" aria-label="{{chartLabel}}" style="height: 160px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid {{c.line}}">
 <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
 <div style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px">
 <span style="font-size: 11px; font-weight: 700; color: {{c.t2}}; visibility: {{d.labelVis}}">{{d.label}}</span>
-<span style="width: 100%; height: {{d.h}}; border-radius: 4px 4px 0 0; background: {{d.color}}"></span>
+<span style="width: 100%; height: {{d.h}}; box-sizing: border-box; border-radius: 4px 4px 0 0; border: {{d.border}}; background: {{d.color}}"></span>
 </div>
 </sc-for>
 </div>
@@ -59,11 +59,21 @@
 <span style="flex: 1; text-align: center; font-size: 12px; font-weight: {{d.weight}}; color: {{d.dayColor}}">{{d.day}}</span>
 </sc-for>
 </div>
-<p style="margin: 0; font-size: 13px; color: {{c.t2}}">9% less than last week. Heaviest day: Wednesday.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{summary}}</p>
 </section>
 
 <section aria-label="Apps" style="display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Most used today</h2>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Most used</h2>
+<span style="font-size: 12px; color: {{c.t3}}">{{appsSpan}}</span>
+</div>
+<div role="radiogroup" aria-label="Most used today or this week" style="display: flex; padding: 3px; border-radius: 22px; background: {{c.s2}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button onClick="{{t.pick}}" role="radio" aria-checked="{{t.checked}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 13px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
 <div style="background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px; padding: 6px 16px">
 <sc-for list="{{apps}}" as="a" hint-placeholder-count="5">
 <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: {{a.divider}}">
@@ -83,41 +93,80 @@
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"history":{"editor":"enum","options":["full","new"],"default":"full"},"apps":{"editor":"enum","options":["today","week"],"default":"today"},"$preview":{"width":390,"height":1240}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { apps: (props && props.apps) || 'today' };
+  }
   pal(t) {
-    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',well:'#0F766E',wellSoft:'#9ED9D0',wellT:'#DBF3EF'};
-    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',well:'#2DD4BF',wellSoft:'#1F6B63',wellT:'rgba(45,212,191,0.14)'};
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',lineStrong:'#AEB5C2',t1:'#11141B',t2:'#434A58',t3:'#5D6474',well:'#0F766E',wellSoft:'#9ED9D0',wellT:'#DBF3EF',onAccent:'#FFFFFF'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',lineStrong:'#4A5163',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',well:'#2DD4BF',wellSoft:'#1F6B63',wellT:'rgba(45,212,191,0.14)',onAccent:'#0D0F14'};
+  }
+  hm(m) {
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? h + ' h ' + r + ' m' : r + ' m';
   }
   renderVals() {
     const c = this.pal(this.props.theme);
+    const isNew = this.props.history === 'new';
+    const week = (this.state || {}).apps === 'week';
     const perHour = [2,0,0,0,0,0,4,9,12,6,8,10,14,9,6,5,8,11,10,12,16,28,24,9];
     const hours = perHour.map((m) => ({ h: Math.max(2, Math.round(m / 28 * 56)) + 'px' }));
+    // W3: Loopd has only three days so far (what Android still kept when usage access was turned on).
     const raw = [
       { day: 'Sun', mins: 210, label: '3h30' }, { day: 'Mon', mins: 245, label: '4h05' }, { day: 'Tue', mins: 230, label: '3h50' },
       { day: 'Wed', mins: 290, label: '4h50' }, { day: 'Thu', mins: 205, label: '3h25' }, { day: 'Fri', mins: 220, label: '3h40' },
       { day: 'Today', mins: 192, label: '3h12' }
-    ];
+    ].map((d, i) => (isNew && i < 4 ? { ...d, mins: 0, label: '' } : d));
+    const known = raw.filter((d) => d.mins > 0);
+    const top = Math.max(...known.map((d) => d.mins));
     const days = raw.map((d, i) => {
       const today = i === raw.length - 1;
-      const max = d.mins === 290;
+      const empty = d.mins === 0;
       return {
         ...d,
-        h: Math.round(d.mins / 290 * 130) + 'px',
-        color: today ? c.well : c.wellSoft,
-        labelVis: today || max ? 'visible' : 'hidden',
+        h: empty ? '18px' : Math.round(d.mins / top * 130) + 'px',
+        color: empty ? 'transparent' : (today ? c.well : c.wellSoft),
+        border: empty ? '1.5px dashed ' + c.lineStrong : '0',
+        labelVis: !empty && (today || d.mins === top) ? 'visible' : 'hidden',
         weight: today ? '800' : '600',
         dayColor: today ? c.t1 : c.t3
       };
     });
-    const apps = [
-      { name: 'YouTube', initial: 'Y', mins: 58, time: '58 m', opens: '14 opens' },
-      { name: 'WhatsApp', initial: 'W', mins: 46, time: '46 m', opens: '62 opens' },
-      { name: 'Instagram', initial: 'I', mins: 31, time: '31 m', opens: '28 opens' },
-      { name: 'Chrome', initial: 'C', mins: 22, time: '22 m', opens: '9 opens' },
-      { name: 'Loopd', initial: 'L', mins: 6, time: '6 m', opens: '11 opens' }
-    ].map((a, i, all) => ({ ...a, pct: Math.round(a.mins / 58 * 100) + '%', divider: i < all.length - 1 ? '1px solid ' + c.line : '0' }));
-    return { c, hours, days, apps };
+    const avg = Math.round(known.reduce((n, d) => n + d.mins, 0) / known.length);
+    const chartLabel = 'Daily screen time: ' + raw.map((d, i) => (i === raw.length - 1 ? 'today' : d.day) + ' ' + (d.mins ? this.hm(d.mins) : 'no figures yet')).join(', ');
+    const T = [
+      ['YouTube', 58, 14], ['WhatsApp', 46, 62], ['Instagram', 31, 28], ['Chrome', 22, 9], ['Loopd', 6, 11]
+    ];
+    // This week: Monday 7 Dec to today, Saturday 12 Dec (the days above from Mon).
+    const W = [
+      ['YouTube', 340, 86], ['WhatsApp', 295, 371], ['Instagram', 190, 160], ['Chrome', 130, 52], ['Loopd', 38, 64]
+    ];
+    // W3 has three days of the week: about half of the six days' figures.
+    const list = week ? (isNew ? W.map((a) => [a[0], Math.round(a[1] / 2), Math.round(a[2] / 2)]) : W) : T;
+    const most = list[0][1];
+    const apps = list.map((a, i) => ({
+      name: a[0], initial: a[0][0], time: this.hm(a[1]), opens: a[2] + ' opens',
+      pct: Math.round(a[1] / most * 100) + '%',
+      divider: i < list.length - 1 ? '1px solid ' + c.line : '0'
+    }));
+    const tabs = [['today', 'Today'], ['week', 'This week']].map((t) => {
+      const on = (week ? 'week' : 'today') === t[0];
+      return {
+        label: t[1], checked: on ? 'true' : 'false',
+        bg: on ? c.well : 'transparent', fg: on ? c.onAccent : c.t2,
+        pick: () => this.setState({ apps: t[0] })
+      };
+    });
+    return {
+      c, hours, days, apps, tabs, chartLabel,
+      average: this.hm(avg) + ' a day' + (isNew ? ' · ' + known.length + ' days' : ''),
+      summary: isNew
+        ? known.length + ' days so far. The comparison with last week starts once Loopd has two weeks.'
+        : '9% less than last week. Heaviest day: Wednesday.',
+      appsSpan: week ? (isNew ? 'Thu 10 Dec to today' : 'Mon 7 Dec to today') : 'Since midnight'
+    };
   }
 }
 </script>

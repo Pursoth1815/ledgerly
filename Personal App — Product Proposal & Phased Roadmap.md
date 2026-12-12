@@ -506,6 +506,7 @@ On Android the app can show screen-time figures much like the system's own, thro
 - Daily totals for the last seven days, and this week against last week.
 - An hour-by-hour pattern for today.
 - How many times each app was opened.
+- The most-used apps for today or this week, Monday to today (round 34, 12 December 2026).
 - A weekly summary: most-used apps and the heaviest day.
 - A card on Today with the total and the top three apps with their icons, and a tile in More.
 
@@ -1179,6 +1180,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Usage access is a restricted setting for sideloaded apps. Manufacturers differ in what they report. History starts on the day access is granted |
 | Tested on Android | A week of figures compared with the system's own screen-time view on your phone |
 | Needs an iPhone | Not built for iOS |
+| Status | **Started on 12 December 2026.** The screens not drawn yet come first (round 34: allowing usage access, the first days, and Today or This week for the most-used apps). Parts and progress are in `proposal-status.md` |
 
 ### Phase 10: Offline assistant (5 days), completes the core product
 

@@ -381,9 +381,9 @@ The owner checked the Notes mockups (8, 8b) again and kept them as they are (10 
 - Task reminders (part 3): the sound, Done while the phone is locked, Snooze, quiet hours holding a reminder to 07:00, the daily summary, and a reminder coming back after a restart on HiOS.
 - Save to Loopd (part 4): sharing text from another app, "Save to Loopd" in other apps' text-selection menus on HiOS, and Make a task in a note.
 
-## Phase 8: started (11 Dec 2026)
+## Phase 8: done (approved by the owner on 12 Dec 2026)
 
-The Document Vault and backup completion, started on 11 Dec 2026 when the owner said so.
+The Document Vault and backup completion, started on 11 Dec 2026 when the owner said so. Merged as #112 to #116. What is still to come from the owner's phone tests is listed under **Still open** at the end of this section.
 
 **The owner's answers (11 Dec 2026)**
 
@@ -404,7 +404,7 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 | 1 · `feat/vault` | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Approved by the owner and merged on 11 Dec 2026 (#113) |
 | 2 · `feat/vault-backup` | Vault files in the backup, and the full backup and restore round-trip test | Approved by the owner and merged on 11 Dec 2026 (#114) |
 | 3 · `feat/vault-share` | Sharing a file into the Vault (V9), Share (in place of Export, V8), expiry reminders (V10) | Approved by the owner and merged on 11 Dec 2026 (#115) |
-| 4 · `feat/weekly-backup` | The weekly automatic backup, while charging, resumable | Built 12 Dec 2026, waiting for the owner's phone test |
+| 4 · `feat/weekly-backup` | The weekly automatic backup, while charging, resumable | Approved by the owner and merged on 12 Dec 2026 (#116) |
 
 **Part 1, as built (11 Dec 2026, approved and merged by the owner the same day)**
 
@@ -428,7 +428,7 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 8, part 3".
 - Not Yet Verified: everything on the phone: sharing from another app, Share to other apps and the copy they get, and the reminder coming on time, after a restart, and while HiOS keeps Loopd frozen. iOS: Coming Soon (no sharing in or out, or reminders).
 
-**Part 4, built (12 Dec 2026), waiting for the owner's phone test**
+**Part 4, as built (12 Dec 2026, approved and merged by the owner the same day)**
 
 - **The weekly switch** on Backup & restore (10f) now works: "Once a week, while the phone is charging". It is off until the owner turns it on.
 - **When it runs:** Android checks about once a day, only while the phone is charging. A backup is made once the newest good backup (weekly or Back up now) is a week old by the calendar, so it comes on the same weekday each week.
@@ -437,3 +437,9 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - Not Yet Verified: everything on the phone: a run while charging with Loopd closed, a run stopped by unplugging and carrying on, HiOS letting the work start at all. iOS: Coming Soon (no backup).
 - **Open point for the owner:** ADR 0011 says a full folder or a failed read-back should notify. Only the red box on Backup & restore was built; a notification would need a design first.
 
+**Still open (Phase 8, from the owner's phone):** the owner approved each part after it was installed, but has not reported each test step.
+- The Vault (part 1): the camera on the Tecno, the Vault lock and the blocked screenshots, and the database update (version 25) on the owner's own data.
+- Backup with Vault files (part 2): a backup and restore with Vault documents on the phone.
+- Sharing and reminders (part 3): sharing a file in from another app, Share to other apps, and the expiry reminder coming on time, after a restart, and while HiOS keeps Loopd frozen.
+- The weekly backup (part 4): a run while charging with Loopd closed, a run carrying on after the charger is unplugged, and whether HiOS lets the work start at all.
+- Open point: a notification for a weekly backup that fails (a full folder or a failed read-back, ADR 0011). Only the red box on Backup & restore is built; a notification needs a design first.

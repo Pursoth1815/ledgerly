@@ -186,6 +186,27 @@ void main() {
     expect(find.text('3 h 12 m'), findsOneWidget);
   });
 
+  testWidgets("Today's Screen time card opens Screen time (Phase 9, part 4)", (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform());
+    expect(find.text('Screen time today'), findsOneWidget);
+    // Not something that needs attention: All clear still shows.
+    expect(find.textContaining('All clear'), findsOneWidget);
+    await tester.tap(find.text('Screen time today'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScreenTimeScreen), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: find.byType(ScreenTimeScreen), matching: find.byIcon(Icons.arrow_back_rounded)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ScreenTimeScreen), findsNothing);
+    expect(find.text('Screen time today'), findsOneWidget);
+  });
+
+  testWidgets('no Screen time card while usage access is off', (tester) async {
+    await pumpLoopdApp(tester);
+    expect(find.text('Screen time today'), findsNothing);
+  });
+
   testWidgets('the hourglass is hidden where Screen time cannot be read (iOS)', (tester) async {
     await pumpLoopdApp(tester, usage: FakeUsagePlatform(available: false));
     expect(find.bySemanticsLabel('Digital Wellbeing'), findsNothing);

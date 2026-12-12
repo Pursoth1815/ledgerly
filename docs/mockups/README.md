@@ -304,6 +304,15 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## Phase 9, part 4: Today's Screen time card (12 Dec 2026)
+
+Built from the Screen time card on Today (screen 1, `Main.dc.html`). Built differently from the mockup, or not drawn there:
+
+- **Where it sits:** after Tasks and before Lent to friends (the Phase 9 plan); the mockup draws it after Spending, with Lent to friends before Spending.
+- **Real app icons and names**, as on Screen time; an app with no icon shows its letter on a grey tile, not the mockup's coloured tiles.
+- **Shown only when it has something to say:** on Android, with usage access on, once an app was used for a minute today. It is not something that needs attention, so All clear can show below it.
+- **A screen reader** hears it as one button: "Screen time today, 3 h 12 m. YouTube 57 m, WhatsApp 46 m, Instagram 30 m".
+
 ## Phase 9, part 3: a day picked (12 Dec 2026)
 
 Built from round 35 (W5 and the changes to screen 11). Built differently from the mockups, or not drawn there:

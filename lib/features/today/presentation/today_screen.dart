@@ -34,7 +34,7 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 
 /// Today shows only what needs attention (proposal section 3), and hides a
 /// card that has nothing to say. So far the payments to confirm, card bills,
-/// Travel, Tasks, Lending, Spending and Backup feed it; the other cards
+/// Travel, Tasks, Screen time, Lending, Spending and Backup feed it; the other cards
 /// arrive with their modules. With nothing to show it is all clear.
 ///
 /// It moves to the new day by itself, at midnight and when Loopd is opened
@@ -47,6 +47,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.review,
     this.trips,
     this.tasks,
+    this.screenTime,
     this.lending,
     this.clock = DateTime.now,
     super.key,
@@ -76,6 +77,13 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// Today shows it after Spending (owner, 11 Dec 2026), while a task overdue or due today is
   /// still open.
   final Widget? tasks;
+
+  /// Screen time today (Phase 9, part 4). It belongs to Wellbeing, so
+  /// `app/` passes it in; Today puts it after Tasks and before Lent to
+  /// friends. The card hides itself when it has nothing to say, and brings
+  /// its own space below. It is not something that needs attention, so All
+  /// clear can show with it.
+  final Widget? screenTime;
 
   /// Lent to friends (Phase 4). It belongs to Lending, so `app/` passes it
   /// in; Today shows it last, while anyone owes money.
@@ -156,7 +164,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :tasks, :lending, :clock) = widget;
+    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :tasks, :screenTime, :lending, :clock) = widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
@@ -268,6 +276,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             // Spending before Tasks (owner, 11 Dec 2026).
             if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
             if (tasking) ...[tasks, const SizedBox(height: LoopdSpace.lg)],
+            if (ready && screenTime != null) screenTime,
             if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
             if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
             if (ready && bills.isEmpty && !reviewing && !travelling && !tasking && !owed && !spending && !backupDue)

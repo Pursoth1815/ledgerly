@@ -14,6 +14,7 @@ import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/platform/journey_platform.dart';
 import 'package:loopd/core/platform/shared_text.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
+import 'package:loopd/core/platform/usage_platform.dart';
 import 'package:loopd/core/platform/vault_files.dart';
 import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
@@ -29,6 +30,7 @@ import 'fake_mail_api.dart';
 import 'fake_notice_api.dart';
 import 'fake_share_api.dart';
 import 'fake_ticket_files.dart';
+import 'fake_usage_platform.dart';
 import 'fake_vault_files.dart';
 
 /// Pumps the whole app on an in-memory database. Returns the database so a
@@ -47,6 +49,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeVaultFiles? vaultFiles,
   FakeJourneyPlatform? journeys,
   FakeMailApi? mail,
+  FakeUsagePlatform? usage,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -68,6 +71,8 @@ Future<AppDatabase> pumpLoopdApp(
         ticketFilesProvider.overrideWithValue(files ?? FakeTicketFiles()),
         vaultFilesProvider.overrideWithValue(vaultFiles ?? FakeVaultFiles()),
         journeyPlatformProvider.overrideWithValue(journeys ?? FakeJourneyPlatform()),
+        // Screen time: usage access off unless a test turns it on.
+        usagePlatformProvider.overrideWithValue(usage ?? FakeUsagePlatform(access: false)),
         if (lockClock != null) appLockClockProvider.overrideWithValue(lockClock),
         // Bank emails from Gmail, as on Android's personal build (ADR 0019).
         if (mail != null) ...[

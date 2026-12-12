@@ -19,6 +19,9 @@
          (ADR 0008). Android 14 and later leave it off until the owner allows
          it (Allow alarms, T7); without it they come 10 minutes earlier. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Screen time (Phase 9, ADR 0020): usage access is not asked for. The
+         owner turns it on for Loopd in Android's Usage access list. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Sets the journey alarms again, and puts the ticket back, after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
@@ -142,6 +145,17 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Screen time (ADR 0020): the names and icons of apps in the app
+             drawer, and which apps are home screens, so they are left out.
+             Not the broad "see all installed apps" permission. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.HOME"/>
         </intent>
     </queries>
 </manifest>

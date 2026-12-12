@@ -14,6 +14,7 @@ import '../../features/tasks/tasks.dart';
 import '../../features/today/today.dart';
 import '../../features/travel/travel.dart';
 import '../../features/vault/vault.dart';
+import '../../features/wellbeing/wellbeing.dart';
 import '../shell/app_shell.dart';
 import '../shell/app_tab.dart';
 import '../shell/capture_button_visibility.dart';
@@ -146,6 +147,8 @@ GoRouter appRouter(Ref ref) {
           bankCode: state.uri.queryParameters['bank'],
         ),
       ),
+      // Phase 9: Screen time, over the tabs (mockup 11).
+      GoRoute(path: RoutePaths.screenTime, builder: (context, state) => const ScreenTimeScreen()),
       // Phase 5: Show ticket, full screen over the tabs (mockup T6).
       GoRoute(
         path: '/ticket/:trip',

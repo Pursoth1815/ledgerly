@@ -1,0 +1,99 @@
+@Tags(['golden'])
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/platform/usage_platform.dart';
+import 'package:loopd/design_system/loopd_theme.dart';
+import 'package:loopd/features/wellbeing/presentation/providers/screen_time_providers.dart';
+import 'package:loopd/features/wellbeing/presentation/screen_time_parts.dart';
+import 'package:loopd/features/wellbeing/presentation/usage_access_sheet.dart';
+import 'package:loopd/features/wellbeing/wellbeing.dart';
+
+import '../../support/fake_usage_platform.dart';
+import '../../support/golden_fonts.dart';
+
+/// Visual tests for Screen time (mockup 11, round 34: W1 to W4), in both
+/// themes (Mac only). Made-up apps and figures, as in the mockups; now is
+/// Saturday 12 Dec 2026, 23:30. App icons are letters here: the phone shows
+/// the apps' own.
+void main() {
+  setUpAll(loadGoldenFonts);
+
+  Future<void> pump(
+    WidgetTester tester,
+    Brightness brightness, {
+    FakeUsagePlatform? platform,
+    double height = 1400,
+  }) async {
+    tester.view.physicalSize = Size(1080, height * 2.75);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          usagePlatformProvider.overrideWithValue(platform ?? FakeUsagePlatform()),
+          screenTimeClockProvider.overrideWithValue(() => mockupNow),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: loopdTheme(brightness),
+          home: const ScreenTimeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> awayAndBack(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  for (final brightness in Brightness.values) {
+    final name = brightness.name;
+
+    testWidgets('11, Screen time, $name', (tester) async {
+      await pump(tester, brightness);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_$name.png'));
+    });
+
+    testWidgets('W1, allow usage access, $name', (tester) async {
+      await pump(tester, brightness, platform: FakeUsagePlatform(access: false), height: 844);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/usage_access_$name.png'));
+    });
+
+    testWidgets('W2, usage access still off, $name', (tester) async {
+      await pump(tester, brightness, platform: FakeUsagePlatform(access: false), height: 844);
+      await tester.tap(find.byKey(UsageAccessSheet.openKey));
+      await awayAndBack(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/usage_access_off_$name.png'));
+    });
+
+    testWidgets('W3, the first days, $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        platform: FakeUsagePlatform(report: mockupReport(firstDay: DateTime(2026, 12, 10))),
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_first_days_$name.png'));
+    });
+
+    testWidgets('W4, most used this week, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.tap(find.byKey(AppsSpanSwitch.keyOf(AppsSpan.week)));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_week_$name.png'));
+    });
+  }
+}

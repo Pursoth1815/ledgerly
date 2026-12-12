@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../core/capture_inbox/bank_emails.dart';
 import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/database/app_database.dart';
+import '../../core/platform/usage_platform.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/task_reminder_setting.dart';
 import '../../core/settings/theme_setting.dart';
 import '../../core/settings/vault_lock_setting.dart';
+import '../../core/wellbeing/screen_time.dart';
 import '../../design_system/components/loopd_button.dart';
 import '../../design_system/components/loopd_pressable.dart';
 import '../../design_system/components/loopd_switch.dart';
@@ -25,6 +27,7 @@ import '../../features/profile/profile.dart';
 import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
 import '../../features/vault/vault.dart';
+import '../../features/wellbeing/wellbeing.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
 import 'open_review.dart';
@@ -48,6 +51,8 @@ class MorePage extends ConsumerWidget {
     final trouble = mailboxes.any((view) => view.needsPassword);
     final reminders = ref.watch(taskReminderSettingsProvider).value;
     final appLockOn = ref.watch(appLockProvider.select((s) => s.settings.enabled));
+    // Screen time is Android only (proposal section 9).
+    final screenTime = ref.watch(usagePlatformProvider).isAvailable;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -76,17 +81,19 @@ class MorePage extends ConsumerWidget {
                     onTap: () => context.go(RoutePaths.vault),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _Tile(
-                    title: 'Screen time',
-                    subtitle: 'Phase 9',
-                    icon: Icons.hourglass_empty_rounded,
-                    backdrop: Icons.timer_outlined,
-                    color: const Color(0xFF0F766E),
-                    onTap: () => soon('Screen time', 'in Phase 9'),
+                if (screenTime) ...[
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _Tile(
+                      title: 'Screen time',
+                      subtitle: _screenTimeText(ref.watch(screenTimeDataProvider)),
+                      icon: Icons.hourglass_empty_rounded,
+                      backdrop: Icons.timer_outlined,
+                      color: const Color(0xFF0F766E),
+                      onTap: () => context.push(RoutePaths.screenTime),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
             _Group(
@@ -262,6 +269,14 @@ String _vaultText(VaultSummary? summary) => switch (summary) {
   (documents: final n, expiring: final soon) => '${n == 1 ? '1 document' : '$n documents'} · $soon expiring',
 };
 
+/// The Screen time tile's line: today's total (mockup 10), or what to do
+/// while usage access is off.
+String _screenTimeText(AsyncValue<ScreenTime?> data) => switch (data) {
+  AsyncData(value: null) => 'Tap to set up',
+  AsyncValue(value: final ScreenTime time) => '${screenTimeText(time.today.total)} today',
+  _ => '',
+};
+
 /// A solid colour tile with a large faint icon (review round 4).
 class _Tile extends StatelessWidget {
   const _Tile({
@@ -317,6 +332,8 @@ class _Tile extends StatelessWidget {
                     Text(title, style: LoopdType.heading.copyWith(color: _white)),
                     Text(
                       subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: LoopdType.caption.copyWith(color: _white, fontWeight: FontWeight.w600),
                     ),
                   ],

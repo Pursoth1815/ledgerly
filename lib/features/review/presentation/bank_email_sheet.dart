@@ -6,6 +6,7 @@ import '../../../core/ledger/ledger_types.dart';
 import '../../../core/settings/bank_mailbox_setting.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_setup_parts.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -13,7 +14,6 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
-import 'setup_parts.dart';
 
 /// Where to go once the Bank emails sheet closes.
 enum BankEmailResult {

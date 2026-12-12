@@ -13,8 +13,10 @@ import 'package:loopd/features/backup/backup.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/review.dart';
 import 'package:loopd/features/tasks/tasks.dart';
+import 'package:loopd/features/wellbeing/wellbeing.dart';
 
 import '../../support/fake_mail_api.dart';
+import '../../support/fake_usage_platform.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
@@ -145,12 +147,32 @@ void main() {
     expect(await ThemeSettingStore(database).load(), ThemeMode.light);
   });
 
-  testWidgets('a row not built yet says which phase builds it', (tester) async {
+  testWidgets('the Screen time tile shows today and opens Screen time (Phase 9)', (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform());
+    await openMore(tester);
+    expect(find.text('3 h 12 m today'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(MorePage), matching: find.text('Screen time')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScreenTimeScreen), findsOneWidget);
+    // Back returns to More.
+    await tester.tap(
+      find.descendant(of: find.byType(ScreenTimeScreen), matching: find.byIcon(Icons.arrow_back_rounded)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ScreenTimeScreen), findsNothing);
+    expect(find.byType(MorePage), findsOneWidget);
+  });
+
+  testWidgets('without usage access the tile says Tap to set up', (tester) async {
     await pumpLoopdApp(tester);
     await openMore(tester);
-    await tester.tap(find.descendant(of: find.byType(MorePage), matching: find.text('Screen time')));
-    await tester.pump();
-    expect(find.text('Screen time is built in Phase 9'), findsOneWidget);
+    expect(find.text('Tap to set up'), findsOneWidget);
+  });
+
+  testWidgets('Screen time is hidden where it cannot be read (iOS)', (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform(available: false));
+    await openMore(tester);
+    expect(find.descendant(of: find.byType(MorePage), matching: find.text('Screen time')), findsNothing);
   });
 
   testWidgets('Backup & restore opens as a sheet over the tab bar', (tester) async {

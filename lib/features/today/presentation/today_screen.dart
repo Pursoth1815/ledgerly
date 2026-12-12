@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
@@ -10,6 +11,8 @@ import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
+import '../../../core/platform/usage_platform.dart';
+import '../../../core/routing/route_paths.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../core/travel/travel_types.dart';
@@ -207,14 +210,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   ),
                 ),
                 const SizedBox(width: LoopdSpace.md),
-                LoopdRoundButton(
-                  icon: Icons.hourglass_empty_rounded,
-                  label: 'Digital Wellbeing',
-                  background: colors.wellbeingTint,
-                  foreground: colors.wellbeing,
-                  onTap: () => showLoopdToast(context, 'Digital Wellbeing is built in Phase 9'),
-                ),
-                const SizedBox(width: LoopdSpace.sm),
+                // Screen time is Android only (proposal section 9).
+                if (ref.watch(usagePlatformProvider).isAvailable) ...[
+                  LoopdRoundButton(
+                    icon: Icons.hourglass_empty_rounded,
+                    label: 'Digital Wellbeing',
+                    background: colors.wellbeingTint,
+                    foreground: colors.wellbeing,
+                    onTap: () => context.push(RoutePaths.screenTime),
+                  ),
+                  const SizedBox(width: LoopdSpace.sm),
+                ],
                 LoopdRoundButton(
                   icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                   label: isDark ? 'Switch to light theme' : 'Switch to dark theme',

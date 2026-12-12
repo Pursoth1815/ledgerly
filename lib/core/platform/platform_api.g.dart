@@ -1636,6 +1636,208 @@ class MailFetchResult {
   }
 }
 
+/// One app's use on one day (Phase 9, ADR 0020).
+class UsageAppDay {
+  UsageAppDay({required this.packageName, required this.millis, required this.opens});
+
+  String packageName;
+
+  /// Time on screen, counted from the app's activities coming to the front
+  /// until they leave it, the screen goes off or the phone shuts down.
+  int millis;
+
+  /// How many times it was opened: it came to the front after another app,
+  /// the home screen or a screen-off.
+  int opens;
+
+  List<Object?> _toList() {
+    return <Object?>[packageName, millis, opens];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageAppDay decode(Object result) {
+    result as List<Object?>;
+    return UsageAppDay(packageName: result[0]! as String, millis: result[1]! as int, opens: result[2]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageAppDay || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(packageName, other.packageName) &&
+        _deepEquals(millis, other.millis) &&
+        _deepEquals(opens, other.opens);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'UsageAppDay(packageName: $packageName, millis: $millis, opens: $opens)';
+  }
+}
+
+/// One day of screen time, from local midnight.
+class UsageDayReport {
+  UsageDayReport({required this.dayStart, required this.hourMillis, required this.unlocks, required this.apps});
+
+  /// Local midnight, in milliseconds since 1970 (UTC).
+  int dayStart;
+
+  /// Time on screen in each of the day's 24 hours, every counted app together.
+  List<int> hourMillis;
+
+  /// How many times the phone was unlocked.
+  int unlocks;
+
+  List<UsageAppDay> apps;
+
+  List<Object?> _toList() {
+    return <Object?>[dayStart, hourMillis, unlocks, apps];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageDayReport decode(Object result) {
+    result as List<Object?>;
+    return UsageDayReport(
+      dayStart: result[0]! as int,
+      hourMillis: (result[1]! as List<Object?>).cast<int>(),
+      unlocks: result[2]! as int,
+      apps: (result[3]! as List<Object?>).cast<UsageAppDay>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageDayReport || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(dayStart, other.dayStart) &&
+        _deepEquals(hourMillis, other.hourMillis) &&
+        _deepEquals(unlocks, other.unlocks) &&
+        _deepEquals(apps, other.apps);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'UsageDayReport(dayStart: $dayStart, hourMillis: $hourMillis, unlocks: $unlocks, apps: $apps)';
+  }
+}
+
+/// What Android still keeps about the last days, today last.
+class UsageReport {
+  UsageReport({this.firstEventAt, required this.days});
+
+  /// The oldest usage event Android still has, in milliseconds since 1970
+  /// (UTC); null when it has none. Days before it have no figures.
+  int? firstEventAt;
+
+  List<UsageDayReport> days;
+
+  List<Object?> _toList() {
+    return <Object?>[firstEventAt, days];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageReport decode(Object result) {
+    result as List<Object?>;
+    return UsageReport(firstEventAt: result[0] as int?, days: (result[1]! as List<Object?>).cast<UsageDayReport>());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageReport || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(firstEventAt, other.firstEventAt) && _deepEquals(days, other.days);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'UsageReport(firstEventAt: $firstEventAt, days: $days)';
+  }
+}
+
+/// An app's name and icon, as the phone's app drawer shows them.
+class UsageAppInfo {
+  UsageAppInfo({required this.packageName, required this.label, this.icon});
+
+  String packageName;
+
+  String label;
+
+  /// A square PNG; null when the app has no icon Loopd can read.
+  Uint8List? icon;
+
+  List<Object?> _toList() {
+    return <Object?>[packageName, label, icon];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageAppInfo decode(Object result) {
+    result as List<Object?>;
+    return UsageAppInfo(packageName: result[0]! as String, label: result[1]! as String, icon: result[2] as Uint8List?);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageAppInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(packageName, other.packageName) &&
+        _deepEquals(label, other.label) &&
+        _deepEquals(icon, other.icon);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'UsageAppInfo(packageName: $packageName, label: $label, icon: $icon)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -1727,6 +1929,18 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is MailFetchResult) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
+    } else if (value is UsageAppDay) {
+      buffer.putUint8(157);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageDayReport) {
+      buffer.putUint8(158);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageReport) {
+      buffer.putUint8(159);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageAppInfo) {
+      buffer.putUint8(160);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -1797,6 +2011,14 @@ class _PigeonCodec extends StandardMessageCodec {
         return MailMessage.decode(readValue(buffer)!);
       case 156:
         return MailFetchResult.decode(readValue(buffer)!);
+      case 157:
+        return UsageAppDay.decode(readValue(buffer)!);
+      case 158:
+        return UsageDayReport.decode(readValue(buffer)!);
+      case 159:
+        return UsageReport.decode(readValue(buffer)!);
+      case 160:
+        return UsageAppInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -3194,5 +3416,107 @@ class MailApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Screen time from Android's usage events (proposal section 9, ADR 0020).
+/// Usage access is not a permission question: it is switched on for Loopd
+/// in Android's Usage access list. Only apps in the app drawer count, and
+/// the home screen never does.
+class UsageApi {
+  /// Constructor for [UsageApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  UsageApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Whether usage access is on for Loopd.
+  Future<bool> hasAccess() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.hasAccess$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Opens Android's Usage access list (Loopd's own row where the phone
+  /// allows it).
+  Future<void> openUsageAccess() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.openUsageAccess$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens Loopd's page in the phone's Settings, where "Allow restricted
+  /// settings" is (W2).
+  Future<void> openAppInfo() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.openAppInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// The last [days] days, today last, read from Android's events up to now.
+  /// Empty days when usage access is off.
+  Future<UsageReport> read(int days) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.read$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[days]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as UsageReport;
+  }
+
+  /// The names and icons of [packages], with icons [iconPx] pixels square.
+  /// An app that is no longer on the phone is left out.
+  Future<List<UsageAppInfo>> appInfo(List<String> packages, int iconPx) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.appInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packages, iconPx]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<UsageAppInfo>();
   }
 }

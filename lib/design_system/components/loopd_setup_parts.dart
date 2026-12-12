@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../design_system/loopd_colors.dart';
-import '../../../design_system/loopd_spacing.dart';
-import '../../../design_system/loopd_typography.dart';
+import '../loopd_colors.dart';
+import '../loopd_spacing.dart';
+import '../loopd_typography.dart';
 
-// Parts shared by the SMS setup sheet (S1 to S4b) and the Bank emails sheet
-// (E7 to E11). Not exported from the feature.
+// Parts of the setup sheets: SMS (S1 to S4b), Bank emails (E7 to E11) and
+// Screen time's usage access (W1, W2).
 
 /// Rows in one rounded box with hairlines between them.
 class SetupBordered extends StatelessWidget {

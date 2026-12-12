@@ -507,6 +507,7 @@ On Android the app can show screen-time figures much like the system's own, thro
 - An hour-by-hour pattern for today.
 - How many times each app was opened.
 - The most-used apps for today or this week, Monday to today (round 34, 12 December 2026).
+- Any of the seven days: tap its bar to see that day's total, hours, unlocks and apps (round 35, 12 December 2026).
 - A weekly summary: most-used apps and the heaviest day.
 - A card on Today with the total and the top three apps with their icons, and a tile in More.
 

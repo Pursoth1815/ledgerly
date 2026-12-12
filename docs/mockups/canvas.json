@@ -2311,6 +2311,24 @@
       "title": "W4 · Screen time: most used this week (light)",
       "x": 5170,
       "y": 34734
+    },
+    "WellbeingDay.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W5 · Screen time: a day picked",
+      "x": 1880,
+      "y": 34734
+    },
+    "WellbeingDayLight.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "w": 390,
+      "title": "W5 · Screen time: a day picked (light)",
+      "x": 5640,
+      "y": 34734
     }
   },
   "createdOnFiles": {
@@ -2597,7 +2615,7 @@
     "group15Dark": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "15 · Screen time: setup and first days",
+      "text": "15 · Screen time: setup, first days and a picked day",
       "w": 250,
       "x": 0,
       "y": 34454
@@ -2605,7 +2623,7 @@
     "group15Light": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "15 · Screen time: setup and first days",
+      "text": "15 · Screen time: setup, first days and a picked day",
       "w": 250,
       "x": 3760,
       "y": 34454
@@ -2873,7 +2891,9 @@
     "WellbeingNew.dc.html",
     "WellbeingNewLight.dc.html",
     "WellbeingWeek.dc.html",
-    "WellbeingWeekLight.dc.html"
+    "WellbeingWeekLight.dc.html",
+    "WellbeingDay.dc.html",
+    "WellbeingDayLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

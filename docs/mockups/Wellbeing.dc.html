@@ -22,21 +22,23 @@
 </header>
 
 <section aria-label="Today" style="background: {{c.wellT}}; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; align-items: flex-end; justify-content: space-between">
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 13px; font-weight: 700; color: {{c.well}}">Today</span>
-<span style="font-size: 44px; font-weight: 800; letter-spacing: -1px">3 h 12 m</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.well}}">{{pickedName}}</span>
+<span style="font-size: 13px; color: {{c.t2}}">{{pickedUnlocks}}</span>
 </div>
-<span style="font-size: 13px; color: {{c.t2}}; text-align: right; padding-bottom: 8px">115 unlocks</span>
+<span style="font-size: 44px; font-weight: 800; letter-spacing: -1px">{{pickedTotal}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<div role="img" aria-label="Screen time by hour today, busiest between 21:00 and 23:00" style="height: 56px; display: flex; align-items: flex-end; gap: 2px">
+<div role="img" aria-label="{{hoursLabel}}" style="height: 56px; display: flex; align-items: flex-end; gap: 2px">
 <sc-for list="{{hours}}" as="h" hint-placeholder-count="24">
 <span style="flex: 1; height: {{h.h}}; border-radius: 2px 2px 0 0; background: {{c.well}}"></span>
 </sc-for>
 </div>
-<div style="display: flex; justify-content: space-between; font-size: 11px; color: {{c.t2}}">
-<span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
+<div aria-hidden="true" style="display: flex; gap: 2px; font-size: 11px; color: {{c.t2}}">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="24">
+<span style="flex: 1; min-width: 0; display: flex; justify-content: center; overflow: visible; white-space: nowrap">{{h.mark}}</span>
+</sc-for>
 </div>
 </div>
 </section>
@@ -48,10 +50,10 @@
 </div>
 <div role="img" aria-label="{{chartLabel}}" style="height: 160px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid {{c.line}}">
 <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
-<div style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px">
-<span style="font-size: 11px; font-weight: 700; color: {{c.t2}}; visibility: {{d.labelVis}}">{{d.label}}</span>
+<button onClick="{{d.pick}}" aria-disabled="{{d.disabled}}" aria-pressed="{{d.pressed}}" aria-label="{{d.aria}}" style="flex: 1; height: 100%; padding: 0; border: 0; background: transparent; font-family: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px">
+<span style="font-size: 11px; font-weight: 700; color: {{c.t1}}; visibility: {{d.labelVis}}">{{d.label}}</span>
 <span style="width: 100%; height: {{d.h}}; box-sizing: border-box; border-radius: 4px 4px 0 0; border: {{d.border}}; background: {{d.color}}"></span>
-</div>
+</button>
 </sc-for>
 </div>
 <div style="display: flex; gap: 10px">
@@ -93,11 +95,11 @@
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"history":{"editor":"enum","options":["full","new"],"default":"full"},"apps":{"editor":"enum","options":["today","week"],"default":"today"},"$preview":{"width":390,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"history":{"editor":"enum","options":["full","new"],"default":"full"},"apps":{"editor":"enum","options":["today","week"],"default":"today"},"day":{"editor":"enum","options":["today","Sun","Mon","Tue","Wed","Thu","Fri"],"default":"today"},"$preview":{"width":390,"height":1240}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { apps: (props && props.apps) || 'today' };
+    this.state = { apps: (props && props.apps) || 'today', day: (props && props.day) || 'today' };
   }
   pal(t) {
     if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',lineStrong:'#AEB5C2',t1:'#11141B',t2:'#434A58',t3:'#5D6474',well:'#0F766E',wellSoft:'#9ED9D0',wellT:'#DBF3EF',onAccent:'#FFFFFF'};
@@ -110,48 +112,78 @@ class Component extends DCLogic {
   renderVals() {
     const c = this.pal(this.props.theme);
     const isNew = this.props.history === 'new';
-    const week = (this.state || {}).apps === 'week';
-    const perHour = [2,0,0,0,0,0,4,9,12,6,8,10,14,9,6,5,8,11,10,12,16,28,24,9];
-    const hours = perHour.map((m) => ({ h: Math.max(2, Math.round(m / 28 * 56)) + 'px' }));
+    const st = this.state || {};
+    const week = st.apps === 'week';
     // W3: Loopd has only three days so far (what Android still kept when usage access was turned on).
     const raw = [
-      { day: 'Sun', mins: 210, label: '3h30' }, { day: 'Mon', mins: 245, label: '4h05' }, { day: 'Tue', mins: 230, label: '3h50' },
-      { day: 'Wed', mins: 290, label: '4h50' }, { day: 'Thu', mins: 205, label: '3h25' }, { day: 'Fri', mins: 220, label: '3h40' },
-      { day: 'Today', mins: 192, label: '3h12' }
-    ].map((d, i) => (isNew && i < 4 ? { ...d, mins: 0, label: '' } : d));
+      { day: 'Sun', name: 'Sunday 6 Dec', mins: 210, label: '3h30', unlocks: 104 },
+      { day: 'Mon', name: 'Monday 7 Dec', mins: 245, label: '4h05', unlocks: 121 },
+      { day: 'Tue', name: 'Tuesday 8 Dec', mins: 230, label: '3h50', unlocks: 98 },
+      { day: 'Wed', name: 'Wednesday 9 Dec', mins: 290, label: '4h50', unlocks: 133 },
+      { day: 'Thu', name: 'Thursday 10 Dec', mins: 205, label: '3h25', unlocks: 96 },
+      { day: 'Fri', name: 'Friday 11 Dec', mins: 220, label: '3h40', unlocks: 109 },
+      { day: 'Today', name: 'Today', mins: 192, label: '3h12', unlocks: 115 }
+    ].map((d, i) => (isNew && i < 4 ? { ...d, mins: 0, label: '', unlocks: 0 } : d));
+    const last = raw.length - 1;
+    // Round 35: a day with figures can be picked; today is picked at first.
+    let picked = raw.findIndex((d) => d.day === st.day);
+    if (picked < 0 || raw[picked].mins === 0) picked = last;
+    const pickedDay = raw[picked];
+    const isToday = picked === last;
+    // Today's hours (mockup 11); another day's follow a similar shape, to its own total.
+    const todayHours = [2,0,0,0,0,0,4,9,12,6,8,10,14,9,6,5,8,11,10,12,16,28,24,9];
+    const shift = [0, 3, 1, 4, 2, 5][picked] || 0;
+    const shape = isToday ? todayHours : todayHours.map((m, h) => (h < 6 ? m : todayHours[6 + ((h - 6 + shift) % 18)]));
+    const sum = shape.reduce((n, m) => n + m, 0);
+    const perHour = shape.map((m) => m * pickedDay.mins / sum);
+    const peak = Math.max(...perHour);
+    const marks = { 0: '00', 6: '06', 12: '12', 18: '18', 23: '23' };
+    // Each hour's number sits under its own bar.
+    const hours = perHour.map((m, h) => ({ h: Math.max(2, Math.round(m / peak * 56)) + 'px', mark: marks[h] || '' }));
+    const busiest = perHour.indexOf(peak);
     const known = raw.filter((d) => d.mins > 0);
     const top = Math.max(...known.map((d) => d.mins));
     const days = raw.map((d, i) => {
-      const today = i === raw.length - 1;
       const empty = d.mins === 0;
+      const on = i === picked;
       return {
         ...d,
         h: empty ? '18px' : Math.round(d.mins / top * 130) + 'px',
-        color: empty ? 'transparent' : (today ? c.well : c.wellSoft),
+        color: empty ? 'transparent' : (on ? c.well : c.wellSoft),
         border: empty ? '1.5px dashed ' + c.lineStrong : '0',
-        labelVis: !empty && (today || d.mins === top) ? 'visible' : 'hidden',
-        weight: today ? '800' : '600',
-        dayColor: today ? c.t1 : c.t3
+        // Only the picked day says its time.
+        labelVis: on ? 'visible' : 'hidden',
+        weight: on ? '800' : '600',
+        dayColor: on ? c.t1 : c.t3,
+        disabled: empty ? 'true' : 'false',
+        pressed: on ? 'true' : 'false',
+        aria: (i === last ? 'Today' : d.name) + ', ' + (empty ? 'no figures yet' : this.hm(d.mins)),
+        // Tapping the picked day again goes back to today.
+        pick: () => { if (!empty) this.setState({ day: on || i === last ? 'today' : d.day }); }
       };
     });
     const avg = Math.round(known.reduce((n, d) => n + d.mins, 0) / known.length);
-    const chartLabel = 'Daily screen time: ' + raw.map((d, i) => (i === raw.length - 1 ? 'today' : d.day) + ' ' + (d.mins ? this.hm(d.mins) : 'no figures yet')).join(', ');
+    const chartLabel = 'Daily screen time: ' + raw.map((d, i) => (i === last ? 'today' : d.day) + ' ' + (d.mins ? this.hm(d.mins) : 'no figures yet')).join(', ');
     const T = [
       ['YouTube', 58, 14], ['WhatsApp', 46, 62], ['Instagram', 31, 28], ['Chrome', 22, 9], ['Loopd', 6, 11]
     ];
+    // Another day's apps: the same apps, to that day's total.
+    const D = T.map((a, i) => [a[0], Math.round(a[1] * pickedDay.mins / 192 * (1 + ((picked + i) % 3 - 1) * 0.12)), Math.round(a[2] * pickedDay.unlocks / 115)]);
+    D.sort((x, y) => y[1] - x[1]);
     // This week: Monday 7 Dec to today, Saturday 12 Dec (the days above from Mon).
     const W = [
       ['YouTube', 340, 86], ['WhatsApp', 295, 371], ['Instagram', 190, 160], ['Chrome', 130, 52], ['Loopd', 38, 64]
     ];
     // W3 has three days of the week: about half of the six days' figures.
-    const list = week ? (isNew ? W.map((a) => [a[0], Math.round(a[1] / 2), Math.round(a[2] / 2)]) : W) : T;
+    const list = week ? (isNew ? W.map((a) => [a[0], Math.round(a[1] / 2), Math.round(a[2] / 2)]) : W) : (isToday ? T : D);
     const most = list[0][1];
     const apps = list.map((a, i) => ({
       name: a[0], initial: a[0][0], time: this.hm(a[1]), opens: a[2] + ' opens',
       pct: Math.round(a[1] / most * 100) + '%',
       divider: i < list.length - 1 ? '1px solid ' + c.line : '0'
     }));
-    const tabs = [['today', 'Today'], ['week', 'This week']].map((t) => {
+    // The first choice is the picked day.
+    const tabs = [['today', isToday ? 'Today' : pickedDay.day], ['week', 'This week']].map((t) => {
       const on = (week ? 'week' : 'today') === t[0];
       return {
         label: t[1], checked: on ? 'true' : 'false',
@@ -159,13 +191,18 @@ class Component extends DCLogic {
         pick: () => this.setState({ apps: t[0] })
       };
     });
+    const pad = (h) => String(h).padStart(2, '0') + ':00';
     return {
       c, hours, days, apps, tabs, chartLabel,
-      average: this.hm(avg) + ' a day' + (isNew ? ' · ' + known.length + ' days' : ''),
+      pickedName: pickedDay.name,
+      pickedTotal: this.hm(pickedDay.mins),
+      pickedUnlocks: pickedDay.unlocks + ' unlocks',
+      hoursLabel: 'Screen time by hour, ' + (isToday ? 'today' : pickedDay.name) + ', busiest from ' + pad(busiest) + ' to ' + pad((busiest + 1) % 24),
+      average: 'Average ' + this.hm(avg) + ' / day' + (isNew ? ' · ' + known.length + ' days' : ''),
       summary: isNew
         ? known.length + ' days so far. The comparison with last week starts once Loopd has two weeks.'
         : '9% less than last week. Heaviest day: Wednesday.',
-      appsSpan: week ? (isNew ? 'Thu 10 Dec to today' : 'Mon 7 Dec to today') : 'Since midnight'
+      appsSpan: week ? (isNew ? 'Thu 10 Dec to today' : 'Mon 7 Dec to today') : (isToday ? 'Since midnight' : pickedDay.name)
     };
   }
 }

@@ -28,7 +28,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
-| 15 · Screen time: setup and first days | W1 to W4 (round 34; screen 11 stays in group 13) |
+| 15 · Screen time: setup, first days and a picked day | W1 to W4 (round 34) and W5 (round 35); screen 11 stays in group 13 |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -108,11 +108,12 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 10m | App lock (sheet) | 11 | Lock Loopd switch; Lock after Now, 1, 5 or 15 min |
 | 10n-b | Loopd is locked, floating icons (chosen) | 11 | Unlock; the icons rise |
 | 10n | Loopd is locked, glow (the option not chosen) | 11 | Unlock |
-| 11 | Digital Wellbeing | 9 | Most used: Today or This week (W4, round 34); Tweaks: full history or the first days (W3) |
+| 11 | Digital Wellbeing | 9 | Tap a day's bar (W5, round 35); Most used: Today or This week (W4, round 34); Tweaks: full history or the first days (W3) |
 | W1 | Screen time: allow usage access (sheet, round 34) | 9 | Open Usage access (Android's list) |
 | W2 | Screen time: usage access is still off (sheet, round 34) | 9 | Open app info, or Open Usage access |
 | W3 | Screen time, the first days (round 34) | 9 | Screen 11 with three days of figures |
 | W4 | Screen time: most used this week (round 34) | 9 | Screen 11 with This week picked |
+| W5 | Screen time: a day picked (round 35) | 9 | Screen 11 with Wednesday picked; tap Today's bar to go back |
 | 12 | Capture sheet with the command line | 10 | |
 | S1 | SMS setup: allow (sheet from More › SMS detection) | 5 | Allow SMS access |
 | S2 | SMS setup: restricted settings | 5 | Try again or Open app info |
@@ -430,6 +431,16 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
 
+## Review round 35: Screen time, a day picked (12 Dec 2026)
+
+**Approved by the owner on 12 Dec 2026.** Asked by the owner after trying Phase 9, parts 1 and 2 on the phone (12 Dec 2026): tapping a day's bar did nothing, the busiest day's time sat alone over its bar, "a day" was unclear, the hour numbers did not sit under their hours, and the unlocks should be at the top right. Changes to screen 11, and a new board, W5. Made-up apps and figures.
+
+- **Tap a day's bar (W5):** the top card shows that day: its name ("Wednesday 9 Dec"), its total, its unlocks and its hours. Most used shows that day's apps; the switch's first choice reads the day ("Wed"), with "Wednesday 9 Dec" under the heading. This week stays Monday to today. Tap Today's bar, or the picked bar again, to go back to today. A dashed day (no figures) can't be picked. Leaving Screen time forgets the pick.
+- **Only the picked day says its time** over its bar, in the bar's bright colour; the others are the soft colour with no label. It used to label today and the busiest day, so a busy Monday's "10h09" stood alone. The busiest day is still named in the line under the chart.
+- **"Average 3 h 47 m / day"** at the top right of Last 7 days (it said "3 h 47 m a day"). W3: "Average 3 h 26 m / day · 3 days".
+- **Unlocks at the top right** of the top card, on the same line as "Today", over the total.
+- **Hour numbers under their own hours:** 00, 06, 12, 18 and 23 each sit centred under that hour's bar (they were spread evenly across the card).
+
 ## Review round 34: Screen time, Phase 9 (12 Dec 2026)
 
 **Approved by the owner and merged on 12 Dec 2026**, and built in Phase 9, part 1 ("Phase 9, part 1" above). Drawn for Phase 9 before the code, from proposal section 9 ("Digital Wellbeing"). Made-up apps and figures. The owner kept screen 11 and Today's Screen time card as they are, and asked for this round (12 Dec 2026).
@@ -438,7 +449,7 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Still off (W2):** when you come back and usage access is still off. Loopd can't tell why, so the sheet covers the usual reason: for an app installed from a file, Android greys out the switch until "Allow restricted settings" is tapped in Loopd's app info, as for SMS (S2). **Open app info** and **Open Usage access**. If restricted settings were already allowed for SMS, Android doesn't ask again (step 3 straight away).
 - **The first days (W3):** screen 11 when Loopd has fewer than seven days. Days with no figures are dashed outlines, the average says over how many days ("3 h 26 m a day · 3 days"), and the line under the chart says the comparison with last week starts once Loopd has two weeks. On the first open, Loopd reads what Android still kept, so this shows only if Android kept less than a week.
 - **Most used: Today or This week (W4):** the apps list on screen 11 gets a **Today | This week** switch (proposal section 9: the week's most-used apps). This week is Monday to today, like Today's week strip, with each app's time and opens for those days. The heading says "Most used", with "Since midnight" or "Mon 7 Dec to today" under it.
-- **Screen 11's average** is now worked out from its bars: 3 h 47 m a day (it said 3 h 46 m).
+- **Screen 11's average** is now worked out from its bars: 3 h 47 m a day (it said 3 h 46 m). Round 35 writes it "Average 3 h 47 m / day".
 - **Not drawn:** Android's own Usage access list and app info page. Without usage access, Today shows no Screen time card (a card with nothing to say is not shown), and the More tile still opens Screen time, with W1.
 - **Not known yet:** how many days of usage HiOS keeps, and whether Android opens Loopd's own row in the Usage access list or the whole list. On the owner's phone, Loopd may already have usage access from the Phase 0B test (Loopd Spikes is part of the same app), so W1 may not show there.
 

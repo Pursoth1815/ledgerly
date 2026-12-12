@@ -298,6 +298,13 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## Phase 8, part 4: the weekly automatic backup (12 Dec 2026)
+
+Built on Backup & restore (10f), with these changes:
+
+- **The weekly row** says "Once a week, while the phone is charging" (round 33). Its switch is **off until turned on**; the mockup draws it on.
+- **A weekly run that fails** is said in the page's red error box, the one Back up now uses: "The weekly backup didn’t finish." and the reason, such as "The backup folder is full. Free some space there, then back up again." It goes once a backup succeeds, the folder is changed, or the switch is turned. Nothing else on the page changes while a weekly run works in the background.
+
 ## Phase 8, part 3: sharing into the Vault, Share and expiry reminders (11 Dec 2026)
 
 Built from screens V7 to V10 (`VaultDoc.dc.html`, `VaultExport.dc.html`, `ShareFile.dc.html`, `VaultExpiry.dc.html`), round 33. Built differently from the mockups, or not drawn there:
@@ -860,7 +867,7 @@ Built from screens 10f (Backup & restore) and 10i (Set up backup), with these ch
 - **Back up now** steps through Copying your data, Encrypting it into the folder, Reading it back to check it and Keeping the last 3, then the card turns green: "Backed up just now". After seven days it is blue again with "A backup is due". A failure shows in the red error box, and a failed run leaves no files in the folder.
 - **What is inside** shows the last backup's size as "Money, notes and tasks" until the Vault and tickets arrive.
 - **One backup is two files** in the folder: the index (`.lpdb`) and its part (`.lpdp`); a large backup has more parts. With the last three kept, the folder holds at most six of Loopd's files, and Loopd never touches anything else there.
-- The weekly switch stays off with "Comes in Phase 8" (Phase 7 before 8 Dec 2026) (its battery and charging conditions are still to decide); Restore and Change passphrase say they come in the next update (parts 6b and 6c).
+- The weekly switch stays off with "Comes in Phase 8" (Phase 7 before 8 Dec 2026) (its battery and charging conditions are still to decide); Restore and Change passphrase say they come in the next update (parts 6b and 6c). **The weekly switch works from Phase 8, part 4:** see "Phase 8, part 4".
 
 ## Phase 2, part 4: expense categories (18 Nov 2026)
 

@@ -2079,6 +2079,106 @@ class BackupApi {
     return pigeonVar_replyValue! as BackupWritten;
   }
 
+  /// The weekly backup (ADR 0011): plans a run one part at a time, from the
+  /// same database copy, replacing any run in progress. Its
+  /// `databaseKeyHex` is left empty: the key is kept only by Dart, in the
+  /// encrypted database, until [finishRun]. Returns how many parts it has.
+  Future<int> startRun(BackupRequest request) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.startRun$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[request]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
+
+  /// Writes the next part of [runId]; returns how many are left. A part a
+  /// stopped execution left half written is written again. Fails with
+  /// `run_lost` when the run cannot carry on.
+  Future<int> writeNextPart(String runId) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.writeNextPart$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[runId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
+
+  /// Writes the run's index, last, with the database copy's key inside it.
+  Future<BackupWritten> finishRun(String runId, String databaseKeyHex) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.finishRun$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[runId, databaseKeyHex]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as BackupWritten;
+  }
+
+  /// Forgets the run's record once Dart has recorded the run.
+  Future<void> endRun() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.endRun$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Gives up the run [runId]: removes its files and its record. A record
+  /// of any other run is only forgotten, its files left alone.
+  Future<void> abandonRun(String runId) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.abandonRun$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[runId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Schedules the weekly backup's check (daily, only while the phone is
+  /// charging) when [on], or cancels it.
+  Future<void> scheduleWeekly(bool on) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.scheduleWeekly$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[on]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   /// Reads the backup in [indexName] back and checks every part.
   Future<void> verifyBackup(String folderUri, String indexName) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.BackupApi.verifyBackup$pigeonVar_messageChannelSuffix';

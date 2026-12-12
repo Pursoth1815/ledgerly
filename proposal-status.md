@@ -403,8 +403,8 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 | 0 · `docs/draw-vault` | Round 33: the Vault screens not drawn yet (V1 to V10), the Vault lock row in More, and the weekly backup's wording | Approved by the owner on 11 Dec 2026 |
 | 1 · `feat/vault` | The Vault: categories, adding from a file or the camera, opening, editing and deleting a document, the Vault lock | Approved by the owner and merged on 11 Dec 2026 (#113) |
 | 2 · `feat/vault-backup` | Vault files in the backup, and the full backup and restore round-trip test | Approved by the owner and merged on 11 Dec 2026 (#114) |
-| 3 · `feat/vault-share` | Sharing a file into the Vault (V9), Share (in place of Export, V8), expiry reminders (V10) | Built, waiting for the owner's phone test |
-| 4 | The weekly automatic backup, while charging, resumable | Not started |
+| 3 · `feat/vault-share` | Sharing a file into the Vault (V9), Share (in place of Export, V8), expiry reminders (V10) | Approved by the owner and merged on 11 Dec 2026 (#115) |
+| 4 · `feat/weekly-backup` | The weekly automatic backup, while charging, resumable | Built 12 Dec 2026, waiting for the owner's phone test |
 
 **Part 1, as built (11 Dec 2026, approved and merged by the owner the same day)**
 
@@ -419,7 +419,7 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - The round trip is tested on the computer: a ticket and a Vault document on one phone, backed up, opened on a phone with other keys using only the passphrase, and put back under the same ids, byte for byte.
 - Not Yet Verified: a backup and restore with Vault documents on the owner's phone. iOS: Coming Soon (no backup).
 
-**Part 3, built (11 Dec 2026), waiting for the owner's phone test**
+**Part 3, as built (11 Dec 2026, approved and merged by the owner the same day)**
 
 - A PDF or photo shared into Loopd asks **Ticket or Document** (V9). Ticket opens Add trip with the file, as before; Document opens Add a document with the file and its own name filled in.
 - **Other** replaces the Vault's Travel category (owner, 11 Dec 2026), last of the seven, with a dots icon; Travel's documents move to Other when Loopd starts.
@@ -427,4 +427,13 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - **The expiry reminder** (V10): one notification at 9:00 am, 14 days before the expiry date, or the next morning for a date fewer than 14 days away; none once expired. Its lock-screen version says only "A document expires soon", and a tap opens the document after the Vault lock (ADR 0008).
 - What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 8, part 3".
 - Not Yet Verified: everything on the phone: sharing from another app, Share to other apps and the copy they get, and the reminder coming on time, after a restart, and while HiOS keeps Loopd frozen. iOS: Coming Soon (no sharing in or out, or reminders).
+
+**Part 4, built (12 Dec 2026), waiting for the owner's phone test**
+
+- **The weekly switch** on Backup & restore (10f) now works: "Once a week, while the phone is charging". It is off until the owner turns it on.
+- **When it runs:** Android checks about once a day, only while the phone is charging. A backup is made once the newest good backup (weekly or Back up now) is a week old by the calendar, so it comes on the same weekday each week.
+- **Resumable (ADR 0011):** a run takes one encrypted database copy and writes it one part at a time. If Android stops it (the charger unplugged, its time limit, a restart, or Loopd opening), the part being written is discarded and the next try carries on from the last finished part, from the same copy. A run not finished in 7 days, or overtaken by a newer Back up now, is given up and its files removed. It is then read back and kept like Back up now (the last three good backups).
+- **A failed weekly run** is said in the page's red box ("The weekly backup didn’t finish. …") until a backup succeeds, the folder is changed, or the switch is turned. There is no notification for it: none is drawn in the mockups (open point below).
+- Not Yet Verified: everything on the phone: a run while charging with Loopd closed, a run stopped by unplugging and carrying on, HiOS letting the work start at all. iOS: Coming Soon (no backup).
+- **Open point for the owner:** ADR 0011 says a full folder or a failed read-back should notify. Only the red box on Backup & restore was built; a notification would need a design first.
 

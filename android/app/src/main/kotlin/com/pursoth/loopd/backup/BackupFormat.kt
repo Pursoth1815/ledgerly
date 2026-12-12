@@ -4,7 +4,9 @@ import com.google.crypto.tink.StreamingAead
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.Closeable
 import java.io.DataInputStream
+import java.io.EOFException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FilterInputStream
@@ -160,9 +162,111 @@ data class RunInfo(val runId: String, val createdAt: Long, val appVersion: Strin
 
 data class WrittenBackup(val indexName: String, val files: List<String>, val totalBytes: Long)
 
+/** One piece of entry number [entry] in a part: [size] bytes from [offset], as tar member [member]. */
+data class PlannedMember(val entry: Int, val member: String, val offset: Long, val size: Long)
+
 /**
- * Writes one backup run into [folder]: the parts first, the index last. Parts
- * hold whole entries up to about [maxPartBytes]; a larger entry is split.
+ * Which pieces of which entries go into which part, worked out from their
+ * names and sizes alone, before anything is written (ADR 0011). Parts hold
+ * whole entries up to about `maxPartBytes`; a larger entry is split into
+ * numbered members.
+ */
+object BackupPlan {
+    /** Below this, a new part is started instead of a sliver. */
+    const val MIN_PIECE = 64L * 1024
+
+    /** The parts, in order: each one's members. */
+    fun parts(entries: List<Pair<String, Long>>, maxPartBytes: Long): List<List<PlannedMember>> {
+        val parts = mutableListOf<List<PlannedMember>>()
+        var open: MutableList<PlannedMember>? = null
+        var plainBytes = 0L
+
+        fun closePart() {
+            open?.let { parts += it }
+            open = null
+            plainBytes = 0
+        }
+
+        entries.forEachIndexed { index, (name, total) ->
+            var left = total
+            var offset = 0L
+            var piece = 0
+            do {
+                if (open == null) open = mutableListOf()
+                var room = maxPartBytes - plainBytes - TarWriter.BLOCK
+                if (room < MIN_PIECE && plainBytes > 0) {
+                    closePart()
+                    open = mutableListOf()
+                    room = maxPartBytes - TarWriter.BLOCK
+                }
+                val size = minOf(left, room)
+                open!! += PlannedMember(index, "%s.%03d".format(name, piece++), offset, size)
+                plainBytes += TarWriter.memberBytes(size)
+                left -= size
+                offset += size
+            } while (left > 0)
+        }
+        closePart()
+        return parts
+    }
+
+    /** What the manifest says of each entry: where its pieces are. */
+    fun entryInfos(entries: List<Triple<String, Long, Map<String, String>>>, parts: List<List<PlannedMember>>): List<EntryInfo> {
+        val members = entries.indices.map { mutableListOf<MemberRef>() }
+        parts.forEachIndexed { i, part -> for (m in part) members[m.entry] += MemberRef(i + 1, m.member, m.size) }
+        return entries.mapIndexed { i, (name, size, meta) -> EntryInfo(name, size, members[i], meta) }
+    }
+}
+
+/**
+ * Reads entries piece by piece for the parts. One stream stays open, so the
+ * pieces of an entry that follow each other are read straight on; a piece
+ * further in (a run resumed in a later part) is reached by skipping.
+ */
+class EntryReader(private val sizes: List<Long>, private val open: (Int) -> InputStream) : Closeable {
+    private var entry = -1
+    private var position = 0L
+    private var stream: InputStream? = null
+
+    /** The stream for [m], at its offset. */
+    fun at(m: PlannedMember): InputStream {
+        if (entry != m.entry || position != m.offset) {
+            close()
+            val input = open(m.entry)
+            entry = m.entry
+            stream = input
+            try {
+                input.skipNBytes(m.offset)
+            } catch (e: EOFException) {
+                throw IOException("Entry ${m.entry} is shorter than it was", e)
+            }
+            position = m.offset
+        }
+        return stream!!
+    }
+
+    /** After [m] was read: at the entry's end, checks that nothing more follows. */
+    fun read(m: PlannedMember) {
+        position = m.offset + m.size
+        if (position == sizes[m.entry]) {
+            // More than it said: the entry changed while it was read.
+            if (stream!!.read() >= 0) throw IOException("${m.member} is longer than ${sizes[m.entry]} bytes")
+            close()
+        }
+    }
+
+    override fun close() {
+        stream?.let { runCatching { it.close() } }
+        stream = null
+        entry = -1
+        position = 0
+    }
+}
+
+/**
+ * Writes backups into [folder]: the parts first, the index last. [write] does
+ * a whole run at once (Back up now); [writePart] and [writeIndex] let the
+ * weekly backup write one part at a time ([ResumableBackup]).
  */
 class BackupWriter(
     private val aead: StreamingAead,
@@ -171,99 +275,59 @@ class BackupWriter(
 ) {
     /** Writes the run; if anything fails, removes the files it made and rethrows. */
     fun write(run: RunInfo, entries: List<SourceEntry>, wrap: PassphraseWrap): WrittenBackup {
-        created.clear()
+        val created = mutableListOf<String>()
         try {
-            return writeAll(run, entries, wrap)
+            val plan = BackupPlan.parts(entries.map { it.name to it.size }, maxPartBytes)
+            val parts = EntryReader(entries.map { it.size }) { entries[it].open() }.use { reader ->
+                plan.mapIndexed { i, members ->
+                    created += BackupNames.part(run.runId, i + 1)
+                    writePart(run.runId, i + 1, members, reader)
+                }
+            }
+            created += BackupNames.index(run.runId)
+            val infos = BackupPlan.entryInfos(entries.map { Triple(it.name, it.size, it.meta) }, plan)
+            return writeIndex(run, parts, infos, wrap)
         } catch (e: Throwable) {
             for (name in created) runCatching { folder.delete(name) }
             throw e
         }
     }
 
-    /** Every file this writer made, so a failed run leaves nothing behind. */
-    private val created = mutableListOf<String>()
-
-    private fun create(name: String): OutputStream = folder.create(name).also { created += name }
-
-    private fun writeAll(run: RunInfo, entries: List<SourceEntry>, wrap: PassphraseWrap): WrittenBackup {
-        val parts = mutableListOf<PartInfo>()
-        val infos = mutableListOf<EntryInfo>()
-        var open: OpenPart? = null
-
-        fun closePart() {
-            open?.let { parts += it.close() }
-            open = null
+    /** Writes part [number] of [runId], holding [members] read through [reader]. */
+    fun writePart(runId: String, number: Int, members: List<PlannedMember>, reader: EntryReader): PartInfo {
+        val name = BackupNames.part(runId, number)
+        val counter = CountingDigestOutputStream(folder.create(name))
+        val encrypting = try {
+            aead.newEncryptingStream(counter, BackupNames.partAd(runId, number))
+        } catch (e: GeneralSecurityException) {
+            counter.close()
+            throw BackupException(BackupFailure.WRITE_FAILED, "Encryption failed", e)
         }
-
-        fun part(): OpenPart = open ?: OpenPart(run.runId, parts.size + 1).also { open = it }
-
-        for (entry in entries) {
-            val total = entry.size
-            val members = mutableListOf<MemberRef>()
-            entry.open().use { source ->
-                var left = total
-                var piece = 0
-                do {
-                    var current = part()
-                    var room = maxPartBytes - current.plainBytes - TarWriter.BLOCK
-                    if (room < MIN_PIECE && current.plainBytes > 0) {
-                        closePart()
-                        current = part()
-                        room = maxPartBytes - TarWriter.BLOCK
-                    }
-                    val size = minOf(left, room)
-                    val member = "%s.%03d".format(entry.name, piece++)
-                    current.add(member, size, source)
-                    members += MemberRef(current.number, member, size)
-                    left -= size
-                } while (left > 0)
-                // More than it said: the entry changed while it was read.
-                if (source.read() >= 0) throw IOException("${entry.name} is longer than $total bytes")
+        encrypting.use {
+            val tar = TarWriter(it)
+            for (m in members) {
+                tar.add(m.member, m.size, reader.at(m))
+                reader.read(m)
             }
-            infos += EntryInfo(entry.name, total, members, entry.meta)
+            tar.finish()
         }
-        closePart()
+        return PartInfo(name, counter.count, counter.hex())
+    }
 
-        val manifest = Manifest(run.runId, run.createdAt, run.appVersion, run.schemaVersion, parts, infos)
+    /** Writes the index last: the header, then the encrypted manifest. */
+    fun writeIndex(run: RunInfo, parts: List<PartInfo>, entries: List<EntryInfo>, wrap: PassphraseWrap): WrittenBackup {
+        val manifest = Manifest(run.runId, run.createdAt, run.appVersion, run.schemaVersion, parts, entries)
         val header = BackupNames.header(wrap)
         val indexName = BackupNames.index(run.runId)
-        val counter = create(indexName).let(::CountingDigestOutputStream)
+        val counter = CountingDigestOutputStream(folder.create(indexName))
         counter.write(header)
         try {
             aead.newEncryptingStream(counter, header).use { it.write(manifest.toJson().toByteArray(Charsets.UTF_8)) }
         } catch (e: GeneralSecurityException) {
+            counter.close()
             throw BackupException(BackupFailure.WRITE_FAILED, "Encryption failed", e)
         }
         return WrittenBackup(indexName, parts.map { it.name } + indexName, parts.sumOf { it.size } + counter.count)
-    }
-
-    private inner class OpenPart(runId: String, val number: Int) {
-        val name = BackupNames.part(runId, number)
-        private val counter = CountingDigestOutputStream(create(name))
-        private val encrypting = try {
-            aead.newEncryptingStream(counter, BackupNames.partAd(runId, number))
-        } catch (e: GeneralSecurityException) {
-            throw BackupException(BackupFailure.WRITE_FAILED, "Encryption failed", e)
-        }
-        private val tar = TarWriter(encrypting)
-        var plainBytes = 0L
-            private set
-
-        fun add(member: String, size: Long, source: InputStream) {
-            tar.add(member, size, source)
-            plainBytes += TarWriter.memberBytes(size)
-        }
-
-        fun close(): PartInfo {
-            tar.finish()
-            encrypting.close()
-            return PartInfo(name, counter.count, counter.hex())
-        }
-    }
-
-    private companion object {
-        /** Below this, a new part is started instead of a sliver. */
-        const val MIN_PIECE = 64L * 1024
     }
 }
 

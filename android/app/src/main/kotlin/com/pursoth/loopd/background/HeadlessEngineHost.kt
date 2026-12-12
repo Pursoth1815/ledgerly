@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.pursoth.loopd.bridge.BackgroundHostApi
+import com.pursoth.loopd.bridge.BackupApi
+import com.pursoth.loopd.bridge.BackupApiImpl
 import com.pursoth.loopd.bridge.HeadlessBackgroundHostApi
 import com.pursoth.loopd.bridge.JourneyApi
 import com.pursoth.loopd.bridge.JourneyApiImpl
@@ -103,6 +105,8 @@ class HeadlessEngineHost(
         // A task reminder's Done ticks the task, then sets the reminders
         // again (Phase 7, part 3).
         JourneyApi.setUp(messenger, JourneyApiImpl.shared(context))
+        // The weekly backup runs here when Loopd is closed (ADR 0011).
+        BackupApi.setUp(messenger, BackupApiImpl.shared(context))
         connection = EngineConnection("headless", messenger)
         engine = flutter
         flutter.dartExecutor.executeDartEntrypoint(

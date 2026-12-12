@@ -5,11 +5,14 @@ import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
+import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -150,6 +153,30 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
             WorkManager.getInstance(context).enqueueUniqueWork(uniqueName, policy, request)
         }
 
+        /**
+         * Schedules the Dart job [kind] about once a day, kept across
+         * restarts by WorkManager; scheduling it again keeps the existing
+         * schedule. With [requiresCharging], it runs only while the phone is
+         * charging, and Android stops it when the charger is unplugged (it
+         * is retried, and carries on, once charging again). Normal work, so
+         * it waits for Android's maintenance windows (ADR 0011, 0013).
+         */
+        fun enqueueDaily(context: Context, kind: String, uniqueName: String = kind, requiresCharging: Boolean = false) {
+            val input = Data.Builder().putString(KEY_KIND, kind).build()
+            val request = PeriodicWorkRequest.Builder(BackgroundJobWorker::class.java, 1, TimeUnit.DAYS)
+                .setInputData(input)
+                .setConstraints(Constraints.Builder().setRequiresCharging(requiresCharging).build())
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.SECONDS)
+                .addTag(TAG)
+                .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(uniqueName, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+
+        /** Cancels the work scheduled under [uniqueName]. */
+        fun cancel(context: Context, uniqueName: String) {
+            WorkManager.getInstance(context).cancelUniqueWork(uniqueName)
+        }
+
         fun stopReasonName(reason: Int): String = when (reason) {
             WorkInfo.STOP_REASON_CANCELLED_BY_APP -> "cancelled_by_app"
             WorkInfo.STOP_REASON_PREEMPT -> "preempt"
@@ -159,6 +186,7 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
             WorkInfo.STOP_REASON_BACKGROUND_RESTRICTION -> "background_restriction"
             WorkInfo.STOP_REASON_APP_STANDBY -> "app_standby"
             WorkInfo.STOP_REASON_USER -> "user"
+            WorkInfo.STOP_REASON_CONSTRAINT_CHARGING -> "not_charging"
             WorkInfo.STOP_REASON_SYSTEM_PROCESSING -> "system_processing"
             else -> "code_$reason"
         }

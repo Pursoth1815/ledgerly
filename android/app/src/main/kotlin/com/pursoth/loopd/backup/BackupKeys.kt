@@ -26,6 +26,9 @@ enum class BackupFailure(val code: String) {
     WRITE_FAILED("write_failed"),
     VERIFY_FAILED("verify_failed"),
     NOT_A_BACKUP("not_a_backup"),
+
+    /** The weekly run in progress cannot carry on (its record, its copy or its key is gone); it starts again. */
+    RUN_LOST("run_lost"),
 }
 
 class BackupException(val failure: BackupFailure, message: String, cause: Throwable? = null) :
@@ -129,6 +132,13 @@ class BackupKeys(
             TinkProtoKeysetFormat.parseEncryptedKeyset(blob.copyOfRange(1 + 16, blob.size), keystoreAead(), LOCAL_AD)
         }
         return primitive(handle)
+    }
+
+    /** Which backup key is in use (hex): a new passphrase makes a new one. */
+    @Synchronized
+    fun keyId(): String {
+        if (!isSetUp()) throw BackupException(BackupFailure.NOT_SET_UP, "Backup is not set up")
+        return keysetFile.readBytes().copyOfRange(1, 1 + 16).joinToString("") { "%02x".format(it) }
     }
 
     /** What goes into each backup's header. */

@@ -190,6 +190,36 @@ abstract class BackupApi {
   @async
   BackupWritten writeBackup(BackupRequest request);
 
+  /// The weekly backup (ADR 0011): plans a run one part at a time, from the
+  /// same database copy, replacing any run in progress. Its
+  /// `databaseKeyHex` is left empty: the key is kept only by Dart, in the
+  /// encrypted database, until [finishRun]. Returns how many parts it has.
+  @async
+  int startRun(BackupRequest request);
+
+  /// Writes the next part of [runId]; returns how many are left. A part a
+  /// stopped execution left half written is written again. Fails with
+  /// `run_lost` when the run cannot carry on.
+  @async
+  int writeNextPart(String runId);
+
+  /// Writes the run's index, last, with the database copy's key inside it.
+  @async
+  BackupWritten finishRun(String runId, String databaseKeyHex);
+
+  /// Forgets the run's record once Dart has recorded the run.
+  @async
+  void endRun();
+
+  /// Gives up the run [runId]: removes its files and its record. A record
+  /// of any other run is only forgotten, its files left alone.
+  @async
+  void abandonRun(String runId);
+
+  /// Schedules the weekly backup's check (daily, only while the phone is
+  /// charging) when [on], or cancels it.
+  void scheduleWeekly(bool on);
+
   /// Reads the backup in [indexName] back and checks every part.
   @async
   void verifyBackup(String folderUri, String indexName);

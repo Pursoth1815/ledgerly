@@ -319,7 +319,11 @@ enum BackupFailure {
   cancelled('cancelled'),
 
   /// Another backup is already running.
-  busy('busy');
+  busy('busy'),
+
+  /// The weekly run in progress can't carry on (its record, its database
+  /// copy or its backup key is gone), so it starts again.
+  runLost('run_lost');
 
   const BackupFailure(this.code);
 

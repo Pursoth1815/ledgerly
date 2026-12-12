@@ -12,5 +12,6 @@ String backupFailureText(BackupFailure failure) => switch (failure) {
   BackupFailure.cancelled => 'Cancelled.',
   BackupFailure.wrongPassphrase ||
   BackupFailure.notABackup ||
+  BackupFailure.runLost ||
   BackupFailure.writeFailed => 'The backup couldn’t be written. Try again.',
 };

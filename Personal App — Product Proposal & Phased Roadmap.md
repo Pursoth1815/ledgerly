@@ -1167,6 +1167,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Memory use when decrypting large files. A forgotten backup passphrase cannot be recovered |
 | Tested on Android | Encryption round trips and a restore onto a clean install |
 | Needs an iPhone | Vault encryption is Coming Soon on iOS (needs iOS crypto work); file import Not Yet Verified |
+| Status | **Done and approved by you on 12 December 2026** (#112 to #116). The Vault screens drawn (round 33, #112); the Vault with its lock (#113); Vault files in the backup with the round-trip test (#114); sharing a file in as a ticket or a document, Share in place of Export, the Other category in place of Travel, and expiry reminders (#115); the weekly automatic backup, only while charging and resumable (#116). Details, and what is Not Yet Verified, are in `proposal-status.md` |
 
 ### Phase 9: Digital Wellbeing (6 days)
 

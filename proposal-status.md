@@ -457,9 +457,19 @@ Started when the owner said so (12 Dec 2026). Proposal section 9 and "Phase 9".
 
 | Part | What | State |
 | --- | --- | --- |
-| 0 · `docs/draw-wellbeing` | Round 34: W1 to W4 | Drawn, waiting for the owner's look |
-| 1 · `feat/usage-reader` | Reading usage on the phone from apps' foreground events (as in Phase 0B), unlocks, hours and opens; app names and icons; the usage access sheets; More's tile and Today's hourglass open Screen time | Not started |
-| 2 · `feat/wellbeing-screen` | A small summary saved each day (a new database version), the daily job and a catch-up when Loopd opens, and screen 11 | Not started |
+| 0 · `docs/draw-wellbeing` | Round 34: W1 to W4 | Approved by the owner and merged on 12 Dec 2026 |
+| 1 · `feat/usage-reader` | Reading usage on the phone from apps' foreground events (as in Phase 0B, ADR 0020), unlocks, hours and opens; app names and icons; the usage access sheets (W1, W2); screen 11 with W3 and W4, read from what Android keeps; More's tile and Today's hourglass open Screen time | Built 12 Dec 2026, waiting for the owner's test and approval |
+| 2 · `feat/wellbeing-days` | A small summary saved each day (a new database version), the daily job and a catch-up when Loopd opens, so the figures last longer than Android keeps them | Not started |
 | 3 · `feat/wellbeing-today` | Today's Screen time card, after Tasks and before Lent to friends | Not started |
+
+Screen 11 moved from part 2 to part 1, so part 1 can be tried on the phone; part 2 keeps only the daily summaries (12 Dec 2026).
+
+**Part 1, as built (12 Dec 2026, waiting for the owner's approval)**
+
+- Kotlin `usage/` counts screen time from Android's usage events, as the Phase 0B test did: apps in the app drawer only, never the home screen; an open is an app coming to the front; unlocks are the keyguard going away (ADR 0020). It reads the last 14 days when asked; nothing runs in the background and nothing is saved yet.
+- Screen time (11) shows today with its hours and unlocks, the last seven days (dashed where Android has no figures, W3), the comparison with last week once Android has 14 days, and the most-used apps for Today or This week (W4), with the apps' real icons and names.
+- The usage access sheet (W1) opens Android's Usage access list; coming back with access still off shows the restricted settings steps (W2). More's tile shows today's total or "Tap to set up"; Today's hourglass opens Screen time. Both are hidden on iOS.
+- What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 9, part 1".
+- Not Yet Verified: everything on the phone: how many days HiOS keeps, whether opens and unlocks match Digital Wellbeing, whether Android opens Loopd's own row in the Usage access list, and W2 on a phone where restricted settings were already allowed for SMS. iOS: not built, hidden.
 
 After part 3, the plan's test: a week of figures compared with Android's own Digital Wellbeing on the owner's phone. iOS: not built, and the Screen time entry is hidden there (proposal section 9).

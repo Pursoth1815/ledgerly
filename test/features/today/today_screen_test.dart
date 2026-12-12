@@ -15,7 +15,9 @@ import 'package:loopd/features/today/presentation/providers/today_providers.dart
 import 'package:loopd/features/today/presentation/today_date.dart';
 import 'package:loopd/features/today/presentation/today_screen.dart';
 import 'package:loopd/features/today/presentation/week_strip.dart';
+import 'package:loopd/features/wellbeing/wellbeing.dart';
 
+import '../../support/fake_usage_platform.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
@@ -176,10 +178,16 @@ void main() {
     expect(await ThemeSettingStore(database).load(), ThemeMode.dark);
   });
 
-  testWidgets('the hourglass says when Digital Wellbeing arrives', (tester) async {
-    await pumpLoopdApp(tester);
+  testWidgets('the hourglass opens Screen time (Phase 9)', (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform());
     await tester.tap(find.bySemanticsLabel('Digital Wellbeing'));
-    await tester.pump();
-    expect(find.text('Digital Wellbeing is built in Phase 9'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(ScreenTimeScreen), findsOneWidget);
+    expect(find.text('3 h 12 m'), findsOneWidget);
+  });
+
+  testWidgets('the hourglass is hidden where Screen time cannot be read (iOS)', (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform(available: false));
+    expect(find.bySemanticsLabel('Digital Wellbeing'), findsNothing);
   });
 }

@@ -37,6 +37,10 @@ abstract final class RoutePaths {
   /// Whether [path] is in the Vault.
   static bool inVault(String? path) => path != null && (path == vault || path.startsWith('$vault/'));
 
+  /// Screen time, over the tabs (mockup 11), from More's tile and Today's
+  /// hourglass. Android only.
+  static const screenTime = '/screen-time';
+
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`
   /// opens it on one bank.
   static const review = '/review';

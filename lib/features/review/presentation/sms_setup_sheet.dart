@@ -9,6 +9,7 @@ import '../../../core/ledger/rupees.dart';
 import '../../../core/platform/platform_api.g.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_setup_parts.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -18,7 +19,6 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import 'providers/review_providers.dart';
 import 'review_look.dart';
-import 'setup_parts.dart';
 
 /// Where to go once setup is done: the Review Inbox, filtered to one bank
 /// or showing all.

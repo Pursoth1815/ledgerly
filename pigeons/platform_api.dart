@@ -958,3 +958,82 @@ abstract class MailApi {
   /// Opens App passwords in the Google Account, in the browser.
   void openAppPasswords();
 }
+
+/// One app's use on one day (Phase 9, ADR 0020).
+class UsageAppDay {
+  UsageAppDay({required this.packageName, required this.millis, required this.opens});
+
+  String packageName;
+
+  /// Time on screen, counted from the app's activities coming to the front
+  /// until they leave it, the screen goes off or the phone shuts down.
+  int millis;
+
+  /// How many times it was opened: it came to the front after another app,
+  /// the home screen or a screen-off.
+  int opens;
+}
+
+/// One day of screen time, from local midnight.
+class UsageDayReport {
+  UsageDayReport({required this.dayStart, required this.hourMillis, required this.unlocks, required this.apps});
+
+  /// Local midnight, in milliseconds since 1970 (UTC).
+  int dayStart;
+
+  /// Time on screen in each of the day's 24 hours, every counted app together.
+  List<int> hourMillis;
+
+  /// How many times the phone was unlocked.
+  int unlocks;
+  List<UsageAppDay> apps;
+}
+
+/// What Android still keeps about the last days, today last.
+class UsageReport {
+  UsageReport({required this.days, this.firstEventAt});
+
+  /// The oldest usage event Android still has, in milliseconds since 1970
+  /// (UTC); null when it has none. Days before it have no figures.
+  int? firstEventAt;
+  List<UsageDayReport> days;
+}
+
+/// An app's name and icon, as the phone's app drawer shows them.
+class UsageAppInfo {
+  UsageAppInfo({required this.packageName, required this.label, this.icon});
+
+  String packageName;
+  String label;
+
+  /// A square PNG; null when the app has no icon Loopd can read.
+  Uint8List? icon;
+}
+
+/// Screen time from Android's usage events (proposal section 9, ADR 0020).
+/// Usage access is not a permission question: it is switched on for Loopd
+/// in Android's Usage access list. Only apps in the app drawer count, and
+/// the home screen never does.
+@HostApi()
+abstract class UsageApi {
+  /// Whether usage access is on for Loopd.
+  bool hasAccess();
+
+  /// Opens Android's Usage access list (Loopd's own row where the phone
+  /// allows it).
+  void openUsageAccess();
+
+  /// Opens Loopd's page in the phone's Settings, where "Allow restricted
+  /// settings" is (W2).
+  void openAppInfo();
+
+  /// The last [days] days, today last, read from Android's events up to now.
+  /// Empty days when usage access is off.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  UsageReport read(int days);
+
+  /// The names and icons of [packages], with icons [iconPx] pixels square.
+  /// An app that is no longer on the phone is left out.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  List<UsageAppInfo> appInfo(List<String> packages, int iconPx);
+}

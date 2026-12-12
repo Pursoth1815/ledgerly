@@ -27,6 +27,8 @@ import com.pursoth.loopd.bridge.ShareApi
 import com.pursoth.loopd.bridge.ShareApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
+import com.pursoth.loopd.bridge.UsageApi
+import com.pursoth.loopd.bridge.UsageApiImpl
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -72,6 +74,8 @@ class MainActivity : FlutterActivity() {
         JourneyApi.setUp(messenger, JourneyApiImpl.shared(applicationContext).also { it.attach(this) })
         // Bank emails from Gmail, personal build only (ADR 0019).
         MailApi.setUp(messenger, MailApiImpl.shared(applicationContext))
+        // Screen time: Usage access and app info open from here (ADR 0020).
+        UsageApi.setUp(messenger, UsageApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -107,6 +111,7 @@ class MainActivity : FlutterActivity() {
         ContactApiImpl.shared(applicationContext).attach(null)
         FileApiImpl.shared(applicationContext).attach(null)
         JourneyApiImpl.shared(applicationContext).attach(null)
+        UsageApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

@@ -1705,6 +1705,218 @@ data class MailFetchResult (
     return "MailFetchResult(problem=$problem, uidValidity=$uidValidity, lastUid=$lastUid, messages=$messages)"
   }
 }
+
+/**
+ * One app's use on one day (Phase 9, ADR 0020).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class UsageAppDay (
+  val packageName: String,
+  /**
+   * Time on screen, counted from the app's activities coming to the front
+   * until they leave it, the screen goes off or the phone shuts down.
+   */
+  val millis: Long,
+  /**
+   * How many times it was opened: it came to the front after another app,
+   * the home screen or a screen-off.
+   */
+  val opens: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageAppDay {
+      val packageName = pigeonVar_list[0] as String
+      val millis = pigeonVar_list[1] as Long
+      val opens = pigeonVar_list[2] as Long
+      return UsageAppDay(packageName, millis, opens)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      millis,
+      opens,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as UsageAppDay
+    return PlatformApiPigeonUtils.deepEquals(this.packageName, other.packageName) && PlatformApiPigeonUtils.deepEquals(this.millis, other.millis) && PlatformApiPigeonUtils.deepEquals(this.opens, other.opens)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.packageName)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.millis)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.opens)
+    return result
+  }
+  override fun toString(): String {
+    return "UsageAppDay(packageName=$packageName, millis=$millis, opens=$opens)"
+  }
+}
+
+/**
+ * One day of screen time, from local midnight.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class UsageDayReport (
+  /** Local midnight, in milliseconds since 1970 (UTC). */
+  val dayStart: Long,
+  /** Time on screen in each of the day's 24 hours, every counted app together. */
+  val hourMillis: List<Long>,
+  /** How many times the phone was unlocked. */
+  val unlocks: Long,
+  val apps: List<UsageAppDay>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageDayReport {
+      val dayStart = pigeonVar_list[0] as Long
+      val hourMillis = pigeonVar_list[1] as List<Long>
+      val unlocks = pigeonVar_list[2] as Long
+      val apps = pigeonVar_list[3] as List<UsageAppDay>
+      return UsageDayReport(dayStart, hourMillis, unlocks, apps)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      dayStart,
+      hourMillis,
+      unlocks,
+      apps,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as UsageDayReport
+    return PlatformApiPigeonUtils.deepEquals(this.dayStart, other.dayStart) && PlatformApiPigeonUtils.deepEquals(this.hourMillis, other.hourMillis) && PlatformApiPigeonUtils.deepEquals(this.unlocks, other.unlocks) && PlatformApiPigeonUtils.deepEquals(this.apps, other.apps)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.dayStart)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.hourMillis)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.unlocks)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.apps)
+    return result
+  }
+  override fun toString(): String {
+    return "UsageDayReport(dayStart=$dayStart, hourMillis=$hourMillis, unlocks=$unlocks, apps=$apps)"
+  }
+}
+
+/**
+ * What Android still keeps about the last days, today last.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class UsageReport (
+  /**
+   * The oldest usage event Android still has, in milliseconds since 1970
+   * (UTC); null when it has none. Days before it have no figures.
+   */
+  val firstEventAt: Long? = null,
+  val days: List<UsageDayReport>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageReport {
+      val firstEventAt = pigeonVar_list[0] as Long?
+      val days = pigeonVar_list[1] as List<UsageDayReport>
+      return UsageReport(firstEventAt, days)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      firstEventAt,
+      days,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as UsageReport
+    return PlatformApiPigeonUtils.deepEquals(this.firstEventAt, other.firstEventAt) && PlatformApiPigeonUtils.deepEquals(this.days, other.days)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.firstEventAt)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.days)
+    return result
+  }
+  override fun toString(): String {
+    return "UsageReport(firstEventAt=$firstEventAt, days=$days)"
+  }
+}
+
+/**
+ * An app's name and icon, as the phone's app drawer shows them.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class UsageAppInfo (
+  val packageName: String,
+  val label: String,
+  /** A square PNG; null when the app has no icon Loopd can read. */
+  val icon: ByteArray? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageAppInfo {
+      val packageName = pigeonVar_list[0] as String
+      val label = pigeonVar_list[1] as String
+      val icon = pigeonVar_list[2] as ByteArray?
+      return UsageAppInfo(packageName, label, icon)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      label,
+      icon,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as UsageAppInfo
+    return PlatformApiPigeonUtils.deepEquals(this.packageName, other.packageName) && PlatformApiPigeonUtils.deepEquals(this.label, other.label) && PlatformApiPigeonUtils.deepEquals(this.icon, other.icon)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.packageName)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.label)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.icon)
+    return result
+  }
+  override fun toString(): String {
+    return "UsageAppInfo(packageName=$packageName, label=$label, icon=${icon?.contentToString()})"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -1848,6 +2060,26 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
           MailFetchResult.fromList(it)
         }
       }
+      157.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          UsageAppDay.fromList(it)
+        }
+      }
+      158.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          UsageDayReport.fromList(it)
+        }
+      }
+      159.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          UsageReport.fromList(it)
+        }
+      }
+      160.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          UsageAppInfo.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -1963,6 +2195,22 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       is MailFetchResult -> {
         stream.write(156)
+        writeValue(stream, value.toList())
+      }
+      is UsageAppDay -> {
+        stream.write(157)
+        writeValue(stream, value.toList())
+      }
+      is UsageDayReport -> {
+        stream.write(158)
+        writeValue(stream, value.toList())
+      }
+      is UsageReport -> {
+        stream.write(159)
+        writeValue(stream, value.toList())
+      }
+      is UsageAppInfo -> {
+        stream.write(160)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -3729,6 +3977,133 @@ interface MailApi {
             val wrapped: List<Any?> = try {
               api.openAppPasswords()
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Screen time from Android's usage events (proposal section 9, ADR 0020).
+ * Usage access is not a permission question: it is switched on for Loopd
+ * in Android's Usage access list. Only apps in the app drawer count, and
+ * the home screen never does.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface UsageApi {
+  /** Whether usage access is on for Loopd. */
+  fun hasAccess(): Boolean
+  /**
+   * Opens Android's Usage access list (Loopd's own row where the phone
+   * allows it).
+   */
+  fun openUsageAccess()
+  /**
+   * Opens Loopd's page in the phone's Settings, where "Allow restricted
+   * settings" is (W2).
+   */
+  fun openAppInfo()
+  /**
+   * The last [days] days, today last, read from Android's events up to now.
+   * Empty days when usage access is off.
+   */
+  fun read(days: Long): UsageReport
+  /**
+   * The names and icons of [packages], with icons [iconPx] pixels square.
+   * An app that is no longer on the phone is left out.
+   */
+  fun appInfo(packages: List<String>, iconPx: Long): List<UsageAppInfo>
+
+  companion object {
+    /** The codec used by UsageApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `UsageApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: UsageApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      val taskQueue = binaryMessenger.makeBackgroundTaskQueue()
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.hasAccess$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.hasAccess())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.openUsageAccess$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openUsageAccess()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.openAppInfo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openAppInfo()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.read$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val daysArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.read(daysArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.appInfo$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packagesArg = args[0] as List<String>
+            val iconPxArg = args[1] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.appInfo(packagesArg, iconPxArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

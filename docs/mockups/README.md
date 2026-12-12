@@ -303,6 +303,17 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## Phase 9, part 1: Screen time (12 Dec 2026)
+
+Built from screen 11 (`Wellbeing.dc.html`) and round 34 (W1 to W4), with the figures read from Android's usage events (ADR 0020). Built differently from the mockups, or not drawn there:
+
+- **Real app icons and names** from the phone, where the mockups draw letters (owner, 12 Dec 2026). An app Android no longer knows shows its letter and the last part of its package name.
+- **Every app used for a minute or more** is listed, most used first; the mockup shows five. With none yet: "No app was used for a minute yet."
+- **Closing W1 or W2 without usage access goes back** to where Screen time was opened from. Nothing else is drawn for a Screen time without access.
+- **More's tile** says today's total ("3 h 12 m today", screen 10), or "Tap to set up" while usage access is off. It opens Screen time over the tabs, as Today's hourglass does; Back returns to where it was opened. On iOS both are hidden (proposal section 9).
+- **The line under the seven days:** "9% less than last week. Heaviest day: Wednesday." once Android has 14 days; with 7 to 13 days, the heaviest day and "The comparison with last week starts once Loopd has two weeks."; with fewer, W3's "3 days so far. …"; with none, "No figures yet. They fill in as you use your phone." The comparison is the last seven days against the seven before them, cut at the same time of day, so a morning is not compared with a whole day.
+- **Not saved yet:** the figures are what Android still keeps, read each time. The daily summary that keeps them longer is part 2.
+
 ## Phase 8, part 4: the weekly automatic backup (12 Dec 2026)
 
 Built on Backup & restore (10f), with these changes:
@@ -421,7 +432,7 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 
 ## Review round 34: Screen time, Phase 9 (12 Dec 2026)
 
-**Waiting for the owner's look.** Drawn for Phase 9 before the code, from proposal section 9 ("Digital Wellbeing"). Made-up apps and figures. The owner kept screen 11 and Today's Screen time card as they are, and asked for this round (12 Dec 2026).
+**Approved by the owner and merged on 12 Dec 2026**, and built in Phase 9, part 1 ("Phase 9, part 1" above). Drawn for Phase 9 before the code, from proposal section 9 ("Digital Wellbeing"). Made-up apps and figures. The owner kept screen 11 and Today's Screen time card as they are, and asked for this round (12 Dec 2026).
 
 - **Allow usage access (W1):** the first time Screen time is opened (from More's tile or Today's hourglass) without usage access, this sheet shows over it. Usage access is not an Android question: **Open Usage access** opens Android's Usage access list, where Loopd is turned on (proposal section 9). Three lines say what Loopd does with it: the figures stay on this phone in the locked database; they are read only when Screen time or Today is opened, plus one small summary a day; and trends build up from today, because Android keeps only a few days.
 - **Still off (W2):** when you come back and usage access is still off. Loopd can't tell why, so the sheet covers the usual reason: for an app installed from a file, Android greys out the switch until "Allow restricted settings" is tapped in Loopd's app info, as for SMS (S2). **Open app info** and **Open Usage access**. If restricted settings were already allowed for SMS, Android doesn't ask again (step 3 straight away).

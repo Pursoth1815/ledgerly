@@ -16,6 +16,12 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 /// "Mon 7 Dec".
 String screenTimeDay(DateTime day) => '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
 
+/// "Wednesday 9 Dec" (W5).
+String screenTimeDayName(DateTime day) => '${_weekdayNames[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+
+/// "Wed" (W5: the apps switch's first choice).
+String screenTimeWeekday(DateTime day) => _weekdays[day.weekday - 1];
+
 /// The line under the seven days (mockup 11, W3).
 String screenTimeSummary(ScreenTime data) {
   final known = data.knownDays;
@@ -36,17 +42,23 @@ String screenTimeSummary(ScreenTime data) {
   return [compared ?? '', heavy, if (compared == null) later].where((s) => s.isNotEmpty).join(' ');
 }
 
-/// Today's teal card: the total, unlocks and the hour bars (mockup 11).
-class TodayPanel extends StatelessWidget {
-  const TodayPanel({required this.day, super.key});
+/// The teal card at the top: the picked day's total, unlocks and hour bars
+/// (mockup 11; another day in W5).
+class DayPanel extends StatelessWidget {
+  const DayPanel({required this.day, required this.isToday, super.key});
 
   final UsageDay day;
+  final bool isToday;
+
+  /// The hours named under the bars, each under its own hour (round 35).
+  static const _marks = {0: '00', 6: '06', 12: '12', 18: '18', 23: '23'};
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final busiest = day.hours.fold(Duration.zero, (a, b) => b > a ? b : a);
     final busiestHour = busiest == Duration.zero ? null : day.hours.indexOf(busiest);
+    final when = isToday ? 'today' : screenTimeDayName(day.day);
     String two(int h) => h.toString().padLeft(2, '0');
     return Container(
       padding: const EdgeInsets.all(LoopdSpace.xl),
@@ -54,36 +66,34 @@ class TodayPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The unlocks sit at the top right, on the day's line (round 35).
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Today', style: LoopdType.small.copyWith(color: c.wellbeing)),
-                    const SizedBox(height: 2),
-                    Text(
-                      screenTimeText(day.total),
-                      style: LoopdType.amountLarge.copyWith(fontSize: 44, letterSpacing: -1, color: c.textPrimary),
-                    ),
-                  ],
+                child: Text(
+                  isToday ? 'Today' : screenTimeDayName(day.day),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LoopdType.small.copyWith(color: c.wellbeing),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: LoopdSpace.sm),
-                child: Text(
-                  '${day.unlocks} ${day.unlocks == 1 ? 'unlock' : 'unlocks'}',
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                ),
+              const SizedBox(width: LoopdSpace.md),
+              Text(
+                '${day.unlocks} ${day.unlocks == 1 ? 'unlock' : 'unlocks'}',
+                style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
               ),
             ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            screenTimeText(day.total),
+            style: LoopdType.amountLarge.copyWith(fontSize: 44, letterSpacing: -1, color: c.textPrimary),
           ),
           const SizedBox(height: 18),
           Semantics(
             label: busiestHour == null
-                ? 'Screen time by hour today: none yet'
-                : 'Screen time by hour today, busiest between ${two(busiestHour)}:00 and '
+                ? 'Screen time by hour $when: none'
+                : 'Screen time by hour $when, busiest between ${two(busiestHour)}:00 and '
                       '${two((busiestHour + 1) % 24)}:00',
             child: ExcludeSemantics(
               child: SizedBox(
@@ -111,13 +121,29 @@ class TodayPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
+          // The same 24 columns as the bars, so each number is centred under
+          // its own hour.
           ExcludeSemantics(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final hour in const ['00', '06', '12', '18', '23'])
-                  Text(hour, style: LoopdType.micro.copyWith(color: c.textSecondary)),
-              ],
+            child: SizedBox(
+              height: 14,
+              child: Row(
+                children: [
+                  for (var h = 0; h < 24; h++) ...[
+                    if (h > 0) const SizedBox(width: 2),
+                    Expanded(
+                      child: OverflowBox(
+                        maxWidth: double.infinity,
+                        child: Text(
+                          _marks[h] ?? '',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: LoopdType.micro.copyWith(color: c.textSecondary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ],
@@ -126,11 +152,19 @@ class TodayPanel extends StatelessWidget {
   }
 }
 
-/// The last seven days, with today last (mockup 11; dashed days in W3).
+/// The last seven days, with today last (mockup 11; dashed days in W3). A
+/// day with figures can be tapped to show it at the top (W5); tapping the
+/// picked day again, or today, goes back to today.
 class WeekPanel extends StatelessWidget {
-  const WeekPanel({required this.data, super.key});
+  const WeekPanel({required this.data, required this.picked, required this.onPick, super.key});
 
   final ScreenTime data;
+
+  /// The day shown at the top: one of [ScreenTime.lastSeven].
+  final UsageDay picked;
+  final ValueChanged<UsageDay> onPick;
+
+  static ValueKey<String> barKeyOf(DateTime day) => ValueKey('screen-time-day-${day.month}-${day.day}');
 
   @override
   Widget build(BuildContext context) {
@@ -138,14 +172,8 @@ class WeekPanel extends StatelessWidget {
     final days = data.lastSeven;
     final known = data.knownDays;
     final average = data.dailyAverage;
-    final heaviest = data.heaviest;
-    final top = heaviest?.total ?? Duration.zero;
+    final top = data.heaviest?.total ?? Duration.zero;
     String name(UsageDay d) => identical(d, data.today) ? 'Today' : _weekdays[d.day.weekday - 1];
-    final label = [
-      for (final d in days)
-        '${identical(d, data.today) ? 'today' : name(d)} '
-            '${data.isKnown(d) ? screenTimeText(d.total) : 'no figures yet'}',
-    ].join(', ');
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -160,46 +188,47 @@ class WeekPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text('Last 7 days', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                ),
+              Semantics(
+                header: true,
+                child: Text('Last 7 days', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
               ),
+              const SizedBox(width: LoopdSpace.md),
+              // Wraps under large text rather than running off the card.
               if (average != null)
-                Text(
-                  '${screenTimeText(average)} a day${known < 7 ? ' · $known ${known == 1 ? 'day' : 'days'}' : ''}',
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                Expanded(
+                  child: Text(
+                    'Average ${screenTimeText(average)} / day'
+                    '${known < 7 ? ' · $known ${known == 1 ? 'day' : 'days'}' : ''}',
+                    textAlign: TextAlign.right,
+                    style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 14),
-          Semantics(
-            label: 'Daily screen time: $label',
-            child: ExcludeSemantics(
-              child: Container(
-                height: 160,
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.line)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final (i, d) in days.indexed) ...[
-                      if (i > 0) const SizedBox(width: 10),
-                      Expanded(
-                        child: _DayBar(
-                          day: d,
-                          known: data.isKnown(d),
-                          isToday: identical(d, data.today),
-                          labelled: data.isKnown(d) && (identical(d, data.today) || identical(d, heaviest)),
-                          top: top,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+          Container(
+            height: 160,
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, d) in days.indexed) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: _DayBar(
+                      key: barKeyOf(d.day),
+                      day: d,
+                      name: identical(d, data.today) ? 'Today' : screenTimeDayName(d.day),
+                      known: data.isKnown(d),
+                      picked: identical(d, picked),
+                      top: top,
+                      onTap: () => onPick(identical(d, picked) ? data.today : d),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 14),
@@ -217,8 +246,8 @@ class WeekPanel extends StatelessWidget {
                         name(d),
                         maxLines: 1,
                         style: LoopdType.caption.copyWith(
-                          color: identical(d, data.today) ? c.textPrimary : c.textMuted,
-                          fontWeight: identical(d, data.today) ? FontWeight.w800 : FontWeight.w600,
+                          color: identical(d, picked) ? c.textPrimary : c.textMuted,
+                          fontWeight: identical(d, picked) ? FontWeight.w800 : FontWeight.w600,
                         ),
                       ),
                     ),
@@ -241,62 +270,83 @@ class WeekPanel extends StatelessWidget {
 class _DayBar extends StatelessWidget {
   const _DayBar({
     required this.day,
+    required this.name,
     required this.known,
-    required this.isToday,
-    required this.labelled,
+    required this.picked,
     required this.top,
+    required this.onTap,
+    super.key,
   });
 
   final UsageDay day;
+
+  /// "Today" or "Wednesday 9 Dec", for screen readers.
+  final String name;
   final bool known;
-  final bool isToday;
-  final bool labelled;
+  final bool picked;
   final Duration top;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     const radius = BorderRadius.vertical(top: Radius.circular(4));
-    final Widget bar = known
-        ? Container(
-            height: top == Duration.zero
-                ? 2
-                : (day.total.inMilliseconds / top.inMilliseconds * 130).clamp(2, 130).toDouble(),
-            decoration: BoxDecoration(color: isToday ? c.wellbeing : c.wellbeingSoft, borderRadius: radius),
-          )
-        : SizedBox(
+    if (!known) {
+      // No figures: a dashed outline that can't be picked (W3).
+      return Semantics(
+        label: '$name, no figures yet',
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
             height: 18,
             width: double.infinity,
             child: CustomPaint(painter: LoopdDashedBorder(c.textMuted, 4)),
-          );
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (labelled) ...[
-          Text(
-            screenTimeBarLabel(day.total),
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.visible,
-            style: LoopdType.micro.copyWith(color: c.textSecondary, fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 6),
+        ),
+      );
+    }
+    return LoopdPressable(
+      onTap: onTap,
+      selected: picked,
+      label: '$name, ${screenTimeText(day.total)}',
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // Only the picked day says its time (round 35).
+          if (picked) ...[
+            Text(
+              screenTimeBarLabel(day.total),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              style: LoopdType.micro.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+          ],
+          Container(
+            width: double.infinity,
+            height: top == Duration.zero
+                ? 2
+                : (day.total.inMilliseconds / top.inMilliseconds * 130).clamp(2, 130).toDouble(),
+            decoration: BoxDecoration(color: picked ? c.wellbeing : c.wellbeingSoft, borderRadius: radius),
+          ),
         ],
-        SizedBox(width: double.infinity, child: bar),
-      ],
+      ),
     );
   }
 }
 
-/// Today or This week, for the apps list (W4).
+/// The picked day or This week, for the apps list (W4, W5).
 enum AppsSpan { today, week }
 
-/// The Today | This week pill (W4).
+/// The day | This week pill (W4). The first choice reads "Today", or the
+/// picked day's short name, such as "Wed" (W5).
 class AppsSpanSwitch extends StatelessWidget {
-  const AppsSpanSwitch({required this.span, required this.onChanged, super.key});
+  const AppsSpanSwitch({required this.span, required this.onChanged, this.dayLabel = 'Today', super.key});
 
   final AppsSpan span;
   final ValueChanged<AppsSpan> onChanged;
+  final String dayLabel;
 
   static ValueKey<String> keyOf(AppsSpan span) => ValueKey('screen-time-span-${span.name}');
 
@@ -309,7 +359,7 @@ class AppsSpanSwitch extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (value, text) in const [(AppsSpan.today, 'Today'), (AppsSpan.week, 'This week')])
+          for (final (value, text) in [(AppsSpan.today, dayLabel), (AppsSpan.week, 'This week')])
             LoopdPressable(
               key: keyOf(value),
               selected: span == value,

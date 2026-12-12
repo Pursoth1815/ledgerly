@@ -72,6 +72,16 @@ void main() {
     }
   });
 
+  test("a picked day's apps are that day's, ranked (W5)", () {
+    final data = from(mockupReport());
+    final wednesday = data.lastSeven[3];
+    expect(wednesday.day, DateTime(2026, 12, 9));
+    final apps = data.appsOn(wednesday);
+    expect(apps.first.packageName, 'test.video');
+    expect(apps.first.time.inMinutes, 87);
+    expect(data.appsOn(data.today).first.time, data.appsToday.first.time);
+  });
+
   test('this week runs from Monday to today (W4)', () {
     final data = from(mockupReport());
     expect(data.weekStart, DateTime(2026, 12, 7));

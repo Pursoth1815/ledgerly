@@ -11,6 +11,7 @@ import 'tables/planner.dart';
 import 'tables/settings.dart';
 import 'tables/travel.dart';
 import 'tables/vault.dart';
+import 'tables/wellbeing.dart';
 
 part 'app_database.g.dart';
 
@@ -47,13 +48,15 @@ part 'app_database.g.dart';
     Tasks,
     VaultCategories,
     VaultDocuments,
+    UsageDays,
+    UsageAppDays,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -199,6 +202,11 @@ class AppDatabase extends _$AppDatabase {
       from24To25: (migrator, schema) async {
         await migrator.createTable(schema.vaultCategories);
         await migrator.createTable(schema.vaultDocuments);
+      },
+      // Phase 9, part 2: Screen time's daily summaries (proposal section 9).
+      from25To26: (migrator, schema) async {
+        await migrator.createTable(schema.usageDays);
+        await migrator.createTable(schema.usageAppDays);
       },
     ),
     beforeOpen: (details) async {

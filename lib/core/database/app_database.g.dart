@@ -11181,6 +11181,553 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
   }
 }
 
+class $UsageDaysTable extends UsageDays with TableInfo<$UsageDaysTable, UsageDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsageDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hoursMeta = const VerificationMeta('hours');
+  @override
+  late final GeneratedColumn<String> hours = GeneratedColumn<String>(
+    'hours',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlocksMeta = const VerificationMeta('unlocks');
+  @override
+  late final GeneratedColumn<int> unlocks = GeneratedColumn<int>(
+    'unlocks',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta('savedAt');
+  @override
+  late final GeneratedColumn<int> savedAt = GeneratedColumn<int>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, hours, unlocks, savedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'usage_days';
+  @override
+  VerificationContext validateIntegrity(Insertable<UsageDayRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('hours')) {
+      context.handle(_hoursMeta, hours.isAcceptableOrUnknown(data['hours']!, _hoursMeta));
+    } else if (isInserting) {
+      context.missing(_hoursMeta);
+    }
+    if (data.containsKey('unlocks')) {
+      context.handle(_unlocksMeta, unlocks.isAcceptableOrUnknown(data['unlocks']!, _unlocksMeta));
+    } else if (isInserting) {
+      context.missing(_unlocksMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(_savedAtMeta, savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta));
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  UsageDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UsageDayRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      hours: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}hours'])!,
+      unlocks: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}unlocks'])!,
+      savedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}saved_at'])!,
+    );
+  }
+
+  @override
+  $UsageDaysTable createAlias(String alias) {
+    return $UsageDaysTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class UsageDayRow extends DataClass implements Insertable<UsageDayRow> {
+  /// The day, yyyy-mm-dd.
+  final String day;
+
+  /// Milliseconds on screen in each of the 24 hours, comma-separated.
+  final String hours;
+
+  /// How many times the phone was unlocked.
+  final int unlocks;
+
+  /// UTC milliseconds.
+  final int savedAt;
+  const UsageDayRow({required this.day, required this.hours, required this.unlocks, required this.savedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['hours'] = Variable<String>(hours);
+    map['unlocks'] = Variable<int>(unlocks);
+    map['saved_at'] = Variable<int>(savedAt);
+    return map;
+  }
+
+  UsageDaysCompanion toCompanion(bool nullToAbsent) {
+    return UsageDaysCompanion(day: Value(day), hours: Value(hours), unlocks: Value(unlocks), savedAt: Value(savedAt));
+  }
+
+  factory UsageDayRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UsageDayRow(
+      day: serializer.fromJson<String>(json['day']),
+      hours: serializer.fromJson<String>(json['hours']),
+      unlocks: serializer.fromJson<int>(json['unlocks']),
+      savedAt: serializer.fromJson<int>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'hours': serializer.toJson<String>(hours),
+      'unlocks': serializer.toJson<int>(unlocks),
+      'savedAt': serializer.toJson<int>(savedAt),
+    };
+  }
+
+  UsageDayRow copyWith({String? day, String? hours, int? unlocks, int? savedAt}) => UsageDayRow(
+    day: day ?? this.day,
+    hours: hours ?? this.hours,
+    unlocks: unlocks ?? this.unlocks,
+    savedAt: savedAt ?? this.savedAt,
+  );
+  UsageDayRow copyWithCompanion(UsageDaysCompanion data) {
+    return UsageDayRow(
+      day: data.day.present ? data.day.value : this.day,
+      hours: data.hours.present ? data.hours.value : this.hours,
+      unlocks: data.unlocks.present ? data.unlocks.value : this.unlocks,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageDayRow(')
+          ..write('day: $day, ')
+          ..write('hours: $hours, ')
+          ..write('unlocks: $unlocks, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, hours, unlocks, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UsageDayRow &&
+          other.day == this.day &&
+          other.hours == this.hours &&
+          other.unlocks == this.unlocks &&
+          other.savedAt == this.savedAt);
+}
+
+class UsageDaysCompanion extends UpdateCompanion<UsageDayRow> {
+  final Value<String> day;
+  final Value<String> hours;
+  final Value<int> unlocks;
+  final Value<int> savedAt;
+  final Value<int> rowid;
+  const UsageDaysCompanion({
+    this.day = const Value.absent(),
+    this.hours = const Value.absent(),
+    this.unlocks = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UsageDaysCompanion.insert({
+    required String day,
+    required String hours,
+    required int unlocks,
+    required int savedAt,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       hours = Value(hours),
+       unlocks = Value(unlocks),
+       savedAt = Value(savedAt);
+  static Insertable<UsageDayRow> custom({
+    Expression<String>? day,
+    Expression<String>? hours,
+    Expression<int>? unlocks,
+    Expression<int>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (hours != null) 'hours': hours,
+      if (unlocks != null) 'unlocks': unlocks,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UsageDaysCompanion copyWith({
+    Value<String>? day,
+    Value<String>? hours,
+    Value<int>? unlocks,
+    Value<int>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return UsageDaysCompanion(
+      day: day ?? this.day,
+      hours: hours ?? this.hours,
+      unlocks: unlocks ?? this.unlocks,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (hours.present) {
+      map['hours'] = Variable<String>(hours.value);
+    }
+    if (unlocks.present) {
+      map['unlocks'] = Variable<int>(unlocks.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<int>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageDaysCompanion(')
+          ..write('day: $day, ')
+          ..write('hours: $hours, ')
+          ..write('unlocks: $unlocks, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UsageAppDaysTable extends UsageAppDays with TableInfo<$UsageAppDaysTable, UsageAppDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsageAppDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES usage_days (day) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _packageNameMeta = const VerificationMeta('packageName');
+  @override
+  late final GeneratedColumn<String> packageName = GeneratedColumn<String>(
+    'package_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _millisMeta = const VerificationMeta('millis');
+  @override
+  late final GeneratedColumn<int> millis = GeneratedColumn<int>(
+    'millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _opensMeta = const VerificationMeta('opens');
+  @override
+  late final GeneratedColumn<int> opens = GeneratedColumn<int>(
+    'opens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, packageName, millis, opens];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'usage_app_days';
+  @override
+  VerificationContext validateIntegrity(Insertable<UsageAppDayRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('package_name')) {
+      context.handle(_packageNameMeta, packageName.isAcceptableOrUnknown(data['package_name']!, _packageNameMeta));
+    } else if (isInserting) {
+      context.missing(_packageNameMeta);
+    }
+    if (data.containsKey('millis')) {
+      context.handle(_millisMeta, millis.isAcceptableOrUnknown(data['millis']!, _millisMeta));
+    } else if (isInserting) {
+      context.missing(_millisMeta);
+    }
+    if (data.containsKey('opens')) {
+      context.handle(_opensMeta, opens.isAcceptableOrUnknown(data['opens']!, _opensMeta));
+    } else if (isInserting) {
+      context.missing(_opensMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day, packageName};
+  @override
+  UsageAppDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UsageAppDayRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      packageName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}package_name'])!,
+      millis: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}millis'])!,
+      opens: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}opens'])!,
+    );
+  }
+
+  @override
+  $UsageAppDaysTable createAlias(String alias) {
+    return $UsageAppDaysTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class UsageAppDayRow extends DataClass implements Insertable<UsageAppDayRow> {
+  final String day;
+
+  /// The app's package name, such as `com.example.app`.
+  final String packageName;
+
+  /// Milliseconds on screen.
+  final int millis;
+
+  /// How many times it came to the front.
+  final int opens;
+  const UsageAppDayRow({required this.day, required this.packageName, required this.millis, required this.opens});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['package_name'] = Variable<String>(packageName);
+    map['millis'] = Variable<int>(millis);
+    map['opens'] = Variable<int>(opens);
+    return map;
+  }
+
+  UsageAppDaysCompanion toCompanion(bool nullToAbsent) {
+    return UsageAppDaysCompanion(
+      day: Value(day),
+      packageName: Value(packageName),
+      millis: Value(millis),
+      opens: Value(opens),
+    );
+  }
+
+  factory UsageAppDayRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UsageAppDayRow(
+      day: serializer.fromJson<String>(json['day']),
+      packageName: serializer.fromJson<String>(json['packageName']),
+      millis: serializer.fromJson<int>(json['millis']),
+      opens: serializer.fromJson<int>(json['opens']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'packageName': serializer.toJson<String>(packageName),
+      'millis': serializer.toJson<int>(millis),
+      'opens': serializer.toJson<int>(opens),
+    };
+  }
+
+  UsageAppDayRow copyWith({String? day, String? packageName, int? millis, int? opens}) => UsageAppDayRow(
+    day: day ?? this.day,
+    packageName: packageName ?? this.packageName,
+    millis: millis ?? this.millis,
+    opens: opens ?? this.opens,
+  );
+  UsageAppDayRow copyWithCompanion(UsageAppDaysCompanion data) {
+    return UsageAppDayRow(
+      day: data.day.present ? data.day.value : this.day,
+      packageName: data.packageName.present ? data.packageName.value : this.packageName,
+      millis: data.millis.present ? data.millis.value : this.millis,
+      opens: data.opens.present ? data.opens.value : this.opens,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageAppDayRow(')
+          ..write('day: $day, ')
+          ..write('packageName: $packageName, ')
+          ..write('millis: $millis, ')
+          ..write('opens: $opens')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, packageName, millis, opens);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UsageAppDayRow &&
+          other.day == this.day &&
+          other.packageName == this.packageName &&
+          other.millis == this.millis &&
+          other.opens == this.opens);
+}
+
+class UsageAppDaysCompanion extends UpdateCompanion<UsageAppDayRow> {
+  final Value<String> day;
+  final Value<String> packageName;
+  final Value<int> millis;
+  final Value<int> opens;
+  final Value<int> rowid;
+  const UsageAppDaysCompanion({
+    this.day = const Value.absent(),
+    this.packageName = const Value.absent(),
+    this.millis = const Value.absent(),
+    this.opens = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UsageAppDaysCompanion.insert({
+    required String day,
+    required String packageName,
+    required int millis,
+    required int opens,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       packageName = Value(packageName),
+       millis = Value(millis),
+       opens = Value(opens);
+  static Insertable<UsageAppDayRow> custom({
+    Expression<String>? day,
+    Expression<String>? packageName,
+    Expression<int>? millis,
+    Expression<int>? opens,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (packageName != null) 'package_name': packageName,
+      if (millis != null) 'millis': millis,
+      if (opens != null) 'opens': opens,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UsageAppDaysCompanion copyWith({
+    Value<String>? day,
+    Value<String>? packageName,
+    Value<int>? millis,
+    Value<int>? opens,
+    Value<int>? rowid,
+  }) {
+    return UsageAppDaysCompanion(
+      day: day ?? this.day,
+      packageName: packageName ?? this.packageName,
+      millis: millis ?? this.millis,
+      opens: opens ?? this.opens,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (packageName.present) {
+      map['package_name'] = Variable<String>(packageName.value);
+    }
+    if (millis.present) {
+      map['millis'] = Variable<int>(millis.value);
+    }
+    if (opens.present) {
+      map['opens'] = Variable<int>(opens.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsageAppDaysCompanion(')
+          ..write('day: $day, ')
+          ..write('packageName: $packageName, ')
+          ..write('millis: $millis, ')
+          ..write('opens: $opens, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11208,6 +11755,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TasksTable tasks = $TasksTable(this);
   late final $VaultCategoriesTable vaultCategories = $VaultCategoriesTable(this);
   late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
+  late final $UsageDaysTable usageDays = $UsageDaysTable(this);
+  late final $UsageAppDaysTable usageAppDays = $UsageAppDaysTable(this);
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -11240,6 +11789,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tasks,
     vaultCategories,
     vaultDocuments,
+    usageDays,
+    usageAppDays,
     transactionSourcesOneRole,
   ];
   @override
@@ -11247,6 +11798,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('notes', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('note_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('usage_days', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('usage_app_days', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -18259,6 +18814,457 @@ typedef $$VaultDocumentsTableProcessedTableManager =
       VaultDocumentRow,
       PrefetchHooks Function({bool categoryId})
     >;
+typedef $$UsageDaysTableCreateCompanionBuilder = UsageDaysCompanion Function({
+  required String day,
+  required String hours,
+  required int unlocks,
+  required int savedAt,
+  Value<int> rowid,
+});
+typedef $$UsageDaysTableUpdateCompanionBuilder = UsageDaysCompanion Function({
+  Value<String> day,
+  Value<String> hours,
+  Value<int> unlocks,
+  Value<int> savedAt,
+  Value<int> rowid,
+});
+
+final class $$UsageDaysTableReferences extends BaseReferences<_$AppDatabase, $UsageDaysTable, UsageDayRow> {
+  $$UsageDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$UsageAppDaysTable, List<UsageAppDayRow>> _usageAppDaysRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.usageAppDays, aliasName: 'usage_days__day__usage_app_days__day');
+
+  $$UsageAppDaysTableProcessedTableManager get usageAppDaysRefs {
+    final manager = $$UsageAppDaysTableTableManager(
+      $_db,
+      $_db.usageAppDays,
+    ).filter((f) => f.day.day.sqlEquals($_itemColumn<String>('day')!));
+
+    final cache = $_typedResult.readTableOrNull(_usageAppDaysRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$UsageDaysTableFilterComposer extends Composer<_$AppDatabase, $UsageDaysTable> {
+  $$UsageDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get hours =>
+      $composableBuilder(column: $table.hours, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get unlocks =>
+      $composableBuilder(column: $table.unlocks, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> usageAppDaysRefs(Expression<bool> Function($$UsageAppDaysTableFilterComposer f) f) {
+    final $$UsageAppDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.day,
+      referencedTable: $db.usageAppDays,
+      getReferencedColumn: (t) => t.day,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UsageAppDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.usageAppDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsageDaysTableOrderingComposer extends Composer<_$AppDatabase, $UsageDaysTable> {
+  $$UsageDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get hours =>
+      $composableBuilder(column: $table.hours, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get unlocks =>
+      $composableBuilder(column: $table.unlocks, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UsageDaysTableAnnotationComposer extends Composer<_$AppDatabase, $UsageDaysTable> {
+  $$UsageDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get hours => $composableBuilder(column: $table.hours, builder: (column) => column);
+
+  GeneratedColumn<int> get unlocks => $composableBuilder(column: $table.unlocks, builder: (column) => column);
+
+  GeneratedColumn<int> get savedAt => $composableBuilder(column: $table.savedAt, builder: (column) => column);
+
+  Expression<T> usageAppDaysRefs<T extends Object>(Expression<T> Function($$UsageAppDaysTableAnnotationComposer a) f) {
+    final $$UsageAppDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.day,
+      referencedTable: $db.usageAppDays,
+      getReferencedColumn: (t) => t.day,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UsageAppDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usageAppDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsageDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UsageDaysTable,
+          UsageDayRow,
+          $$UsageDaysTableFilterComposer,
+          $$UsageDaysTableOrderingComposer,
+          $$UsageDaysTableAnnotationComposer,
+          $$UsageDaysTableCreateCompanionBuilder,
+          $$UsageDaysTableUpdateCompanionBuilder,
+          (UsageDayRow, $$UsageDaysTableReferences),
+          UsageDayRow,
+          PrefetchHooks Function({bool usageAppDaysRefs})
+        > {
+  $$UsageDaysTableTableManager(_$AppDatabase db, $UsageDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$UsageDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$UsageDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$UsageDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> day = const Value.absent(),
+            Value<String> hours = const Value.absent(),
+            Value<int> unlocks = const Value.absent(),
+            Value<int> savedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => UsageDaysCompanion(day: day, hours: hours, unlocks: unlocks, savedAt: savedAt, rowid: rowid),
+          createCompanionCallback: ({
+            required String day,
+            required String hours,
+            required int unlocks,
+            required int savedAt,
+            Value<int> rowid = const Value.absent(),
+          }) => UsageDaysCompanion.insert(day: day, hours: hours, unlocks: unlocks, savedAt: savedAt, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$UsageDaysTable, UsageDayRow>(table), $$UsageDaysTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({usageAppDaysRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (usageAppDaysRefs) db.usageAppDays],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (usageAppDaysRefs)
+                    await $_getPrefetchedDataByColumns<
+                      UsageDayRow,
+                      $UsageDaysTable,
+                      UsageAppDayRow,
+                      $UsageAppDaysTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$UsageDaysTableReferences._usageAppDaysRefsTable(db),
+                      managerFromTypedResult: (p0) => $$UsageDaysTableReferences(db, table, p0).usageAppDaysRefs,
+                      currentColumn: 'day',
+                      referencedColumn: 'day',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UsageDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UsageDaysTable,
+      UsageDayRow,
+      $$UsageDaysTableFilterComposer,
+      $$UsageDaysTableOrderingComposer,
+      $$UsageDaysTableAnnotationComposer,
+      $$UsageDaysTableCreateCompanionBuilder,
+      $$UsageDaysTableUpdateCompanionBuilder,
+      (UsageDayRow, $$UsageDaysTableReferences),
+      UsageDayRow,
+      PrefetchHooks Function({bool usageAppDaysRefs})
+    >;
+typedef $$UsageAppDaysTableCreateCompanionBuilder = UsageAppDaysCompanion Function({
+  required String day,
+  required String packageName,
+  required int millis,
+  required int opens,
+  Value<int> rowid,
+});
+typedef $$UsageAppDaysTableUpdateCompanionBuilder = UsageAppDaysCompanion Function({
+  Value<String> day,
+  Value<String> packageName,
+  Value<int> millis,
+  Value<int> opens,
+  Value<int> rowid,
+});
+
+final class $$UsageAppDaysTableReferences extends BaseReferences<_$AppDatabase, $UsageAppDaysTable, UsageAppDayRow> {
+  $$UsageAppDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsageDaysTable _dayTable(_$AppDatabase db) =>
+      db.usageDays.createAlias('usage_app_days__day__usage_days__day');
+
+  $$UsageDaysTableProcessedTableManager get day {
+    final $_column = $_itemColumn<String>('day')!;
+
+    final manager = $$UsageDaysTableTableManager($_db, $_db.usageDays).filter((f) => f.day.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$UsageAppDaysTableFilterComposer extends Composer<_$AppDatabase, $UsageAppDaysTable> {
+  $$UsageAppDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get packageName =>
+      $composableBuilder(column: $table.packageName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get millis =>
+      $composableBuilder(column: $table.millis, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get opens => $composableBuilder(column: $table.opens, builder: (column) => ColumnFilters(column));
+
+  $$UsageDaysTableFilterComposer get day {
+    final $$UsageDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.day,
+      referencedTable: $db.usageDays,
+      getReferencedColumn: (t) => t.day,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UsageDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.usageDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UsageAppDaysTableOrderingComposer extends Composer<_$AppDatabase, $UsageAppDaysTable> {
+  $$UsageAppDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get packageName =>
+      $composableBuilder(column: $table.packageName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get millis =>
+      $composableBuilder(column: $table.millis, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get opens =>
+      $composableBuilder(column: $table.opens, builder: (column) => ColumnOrderings(column));
+
+  $$UsageDaysTableOrderingComposer get day {
+    final $$UsageDaysTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.day,
+      referencedTable: $db.usageDays,
+      getReferencedColumn: (t) => t.day,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UsageDaysTableOrderingComposer(
+            $db: $db,
+            $table: $db.usageDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UsageAppDaysTableAnnotationComposer extends Composer<_$AppDatabase, $UsageAppDaysTable> {
+  $$UsageAppDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get packageName =>
+      $composableBuilder(column: $table.packageName, builder: (column) => column);
+
+  GeneratedColumn<int> get millis => $composableBuilder(column: $table.millis, builder: (column) => column);
+
+  GeneratedColumn<int> get opens => $composableBuilder(column: $table.opens, builder: (column) => column);
+
+  $$UsageDaysTableAnnotationComposer get day {
+    final $$UsageDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.day,
+      referencedTable: $db.usageDays,
+      getReferencedColumn: (t) => t.day,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UsageDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usageDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UsageAppDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UsageAppDaysTable,
+          UsageAppDayRow,
+          $$UsageAppDaysTableFilterComposer,
+          $$UsageAppDaysTableOrderingComposer,
+          $$UsageAppDaysTableAnnotationComposer,
+          $$UsageAppDaysTableCreateCompanionBuilder,
+          $$UsageAppDaysTableUpdateCompanionBuilder,
+          (UsageAppDayRow, $$UsageAppDaysTableReferences),
+          UsageAppDayRow,
+          PrefetchHooks Function({bool day})
+        > {
+  $$UsageAppDaysTableTableManager(_$AppDatabase db, $UsageAppDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$UsageAppDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$UsageAppDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$UsageAppDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> day = const Value.absent(),
+            Value<String> packageName = const Value.absent(),
+            Value<int> millis = const Value.absent(),
+            Value<int> opens = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => UsageAppDaysCompanion(day: day, packageName: packageName, millis: millis, opens: opens, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String packageName,
+                required int millis,
+                required int opens,
+                Value<int> rowid = const Value.absent(),
+              }) => UsageAppDaysCompanion.insert(
+                day: day,
+                packageName: packageName,
+                millis: millis,
+                opens: opens,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UsageAppDaysTable, UsageAppDayRow>(table),
+                  $$UsageAppDaysTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({day = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (day) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.day,
+                        referencedTable: $$UsageAppDaysTableReferences._dayTable(db),
+                        referencedColumn: $$UsageAppDaysTableReferences._dayTable(db).day,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UsageAppDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UsageAppDaysTable,
+      UsageAppDayRow,
+      $$UsageAppDaysTableFilterComposer,
+      $$UsageAppDaysTableOrderingComposer,
+      $$UsageAppDaysTableAnnotationComposer,
+      $$UsageAppDaysTableCreateCompanionBuilder,
+      $$UsageAppDaysTableUpdateCompanionBuilder,
+      (UsageAppDayRow, $$UsageAppDaysTableReferences),
+      UsageAppDayRow,
+      PrefetchHooks Function({bool day})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -18293,6 +19299,8 @@ class $AppDatabaseManager {
   $$VaultCategoriesTableTableManager get vaultCategories =>
       $$VaultCategoriesTableTableManager(_db, _db.vaultCategories);
   $$VaultDocumentsTableTableManager get vaultDocuments => $$VaultDocumentsTableTableManager(_db, _db.vaultDocuments);
+  $$UsageDaysTableTableManager get usageDays => $$UsageDaysTableTableManager(_db, _db.usageDays);
+  $$UsageAppDaysTableTableManager get usageAppDays => $$UsageAppDaysTableTableManager(_db, _db.usageAppDays);
 }
 
 // **************************************************************************

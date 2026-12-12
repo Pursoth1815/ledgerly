@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/platform/platform_api.g.dart';
 import '../../../../core/platform/usage_platform.dart';
 import '../../../../core/wellbeing/screen_time.dart';
+import '../../../../core/wellbeing/wellbeing_engine.dart';
 
 part 'screen_time_providers.g.dart';
 
@@ -12,9 +13,10 @@ part 'screen_time_providers.g.dart';
 @Riverpod(keepAlive: true)
 DateTime Function() screenTimeClock(Ref ref) => DateTime.now;
 
-/// Screen time for the last 14 days, read from Android (mockup 11); null
-/// while usage access is off, and on iOS. Read again when Loopd comes back
-/// to the screen, at most every 30 seconds, and by [ScreenTimeData.refresh].
+/// Screen time for the last 14 days (mockup 11): read from Android, with the
+/// finished days Loopd saved (Phase 9, part 2); null while usage access is
+/// off, and on iOS. Read again when Loopd comes back to the screen, at most
+/// every 30 seconds, and by [ScreenTimeData.refresh].
 @Riverpod(keepAlive: true)
 class ScreenTimeData extends _$ScreenTimeData {
   static const _quiet = Duration(seconds: 30);
@@ -28,12 +30,10 @@ class ScreenTimeData extends _$ScreenTimeData {
     return _read();
   }
 
-  Future<ScreenTime?> _read() async {
-    final platform = ref.read(usagePlatformProvider);
+  Future<ScreenTime?> _read() {
     final now = ref.read(screenTimeClockProvider)();
     _readAt = now;
-    if (!await platform.hasAccess()) return null;
-    return ScreenTime.fromReport(await platform.read(ScreenTime.comparisonDays), now);
+    return ref.read(wellbeingEngineProvider).read(now);
   }
 
   /// Reads again, keeping what is shown until the new figures come.

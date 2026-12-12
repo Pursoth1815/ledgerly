@@ -3519,4 +3519,19 @@ class UsageApi {
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<UsageAppInfo>();
   }
+
+  /// Starts or stops the daily job that saves the finished days
+  /// (`wellbeing.daily`, Phase 9, part 2), about once a day, kept by
+  /// WorkManager. Starting it again keeps the one already set.
+  Future<void> keepDailySave(bool on) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.UsageApi.keepDailySave$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[on]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
 }

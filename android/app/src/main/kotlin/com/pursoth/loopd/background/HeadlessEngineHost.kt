@@ -15,6 +15,8 @@ import com.pursoth.loopd.bridge.NoticeApi
 import com.pursoth.loopd.bridge.NoticeApiImpl
 import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
+import com.pursoth.loopd.bridge.UsageApi
+import com.pursoth.loopd.bridge.UsageApiImpl
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -107,6 +109,8 @@ class HeadlessEngineHost(
         JourneyApi.setUp(messenger, JourneyApiImpl.shared(context))
         // The weekly backup runs here when Loopd is closed (ADR 0011).
         BackupApi.setUp(messenger, BackupApiImpl.shared(context))
+        // The daily job saves the finished days of screen time (Phase 9, part 2).
+        UsageApi.setUp(messenger, UsageApiImpl.shared(context))
         connection = EngineConnection("headless", messenger)
         engine = flutter
         flutter.dartExecutor.executeDartEntrypoint(

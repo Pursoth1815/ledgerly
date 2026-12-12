@@ -11,7 +11,13 @@ class AppUse {
 
 /// One day of screen time, from local midnight.
 class UsageDay {
-  const UsageDay({required this.day, required this.hours, required this.unlocks, required this.apps});
+  const UsageDay({
+    required this.day,
+    required this.hours,
+    required this.unlocks,
+    required this.apps,
+    this.known = true,
+  });
 
   /// Local midnight.
   final DateTime day;
@@ -21,37 +27,57 @@ class UsageDay {
   final int unlocks;
   final List<AppUse> apps;
 
+  /// Whether there are figures for it: Android still keeps them, or the day
+  /// was saved (dashed in W3 when not).
+  final bool known;
+
   Duration get total => hours.fold(Duration.zero, (a, b) => a + b);
 }
 
-/// Screen time for the last 14 days, as Android still keeps it (proposal
-/// section 9, mockup 11 and W3, W4). Worked out when read, never saved:
-/// daily summaries come in Phase 9, part 2.
-class ScreenTime {
-  ScreenTime({required this.days, required this.firstDay, required this.now})
-    : assert(days.length >= 7, 'the screen shows seven days');
+/// The days in [report], oldest first, as Android counted them. Days before
+/// Android's first event have no figures.
+List<UsageDay> usageDaysOf(UsageReport report) {
+  final first = report.firstEventAt;
+  final firstAt = first == null ? null : DateTime.fromMillisecondsSinceEpoch(first);
+  final firstDay = firstAt == null ? null : DateTime(firstAt.year, firstAt.month, firstAt.day);
+  return [for (final d in report.days) _usageDay(DateTime.fromMillisecondsSinceEpoch(d.dayStart), d, firstDay)];
+}
 
-  factory ScreenTime.fromReport(UsageReport report, DateTime now) {
-    final first = report.firstEventAt;
-    final firstAt = first == null ? null : DateTime.fromMillisecondsSinceEpoch(first);
+UsageDay _usageDay(DateTime start, UsageDayReport d, DateTime? firstDay) {
+  final day = DateTime(start.year, start.month, start.day);
+  return UsageDay(
+    day: day,
+    hours: [for (final ms in d.hourMillis) Duration(milliseconds: ms)],
+    unlocks: d.unlocks,
+    apps: [
+      for (final a in d.apps)
+        AppUse(
+          packageName: a.packageName,
+          time: Duration(milliseconds: a.millis),
+          opens: a.opens,
+        ),
+    ],
+    known: firstDay != null && !day.isBefore(firstDay),
+  );
+}
+
+/// Screen time for the last 14 days (proposal section 9, mockup 11 and W3,
+/// W4): what Android still keeps, with the finished days Loopd saved in
+/// their place (Phase 9, part 2), so a day lasts longer than Android keeps
+/// it.
+class ScreenTime {
+  ScreenTime({required this.days, required this.now}) : assert(days.length >= 7, 'the screen shows seven days');
+
+  /// [report]'s days, each finished day in [saved] taking the place of
+  /// Android's. Today is always Android's.
+  factory ScreenTime.fromReport(UsageReport report, DateTime now, {Iterable<UsageDay> saved = const []}) {
+    final kept = {for (final d in saved) d.day: d};
+    final read = usageDaysOf(report);
     return ScreenTime(
       now: now,
-      firstDay: firstAt == null ? null : DateTime(firstAt.year, firstAt.month, firstAt.day),
       days: [
-        for (final d in report.days)
-          UsageDay(
-            day: _midnight(DateTime.fromMillisecondsSinceEpoch(d.dayStart)),
-            hours: [for (final ms in d.hourMillis) Duration(milliseconds: ms)],
-            unlocks: d.unlocks,
-            apps: [
-              for (final a in d.apps)
-                AppUse(
-                  packageName: a.packageName,
-                  time: Duration(milliseconds: a.millis),
-                  opens: a.opens,
-                ),
-            ],
-          ),
+        for (final (i, d) in read.indexed)
+          if (i < read.length - 1 && kept[d.day] != null) kept[d.day]! else d,
       ],
     );
   }
@@ -59,9 +85,15 @@ class ScreenTime {
   /// Oldest first; the last is today.
   final List<UsageDay> days;
 
-  /// The first day Android still has figures for; null when it has none.
-  final DateTime? firstDay;
   final DateTime now;
+
+  /// The first of [days] with figures; null when none has.
+  DateTime? get firstDay {
+    for (final d in days) {
+      if (d.known) return d.day;
+    }
+    return null;
+  }
 
   /// How many days the comparison with last week needs.
   static const comparisonDays = 14;
@@ -74,8 +106,8 @@ class ScreenTime {
   /// The chart's seven days, today last.
   List<UsageDay> get lastSeven => days.sublist(days.length - 7);
 
-  /// Whether Android still had figures for [day] (dashed in W3 when not).
-  bool isKnown(UsageDay day) => firstDay != null && !day.day.isBefore(firstDay!);
+  /// Whether there are figures for [day] (dashed in W3 when not).
+  bool isKnown(UsageDay day) => day.known;
 
   List<UsageDay> get _knownSeven => [
     for (final d in lastSeven)
@@ -103,12 +135,12 @@ class ScreenTime {
   }
 
   /// The last seven days against the seven before them, cut at the same time
-  /// of day, in whole percent (negative is less). Null until Android has
-  /// figures for all 14 days, or when the week before had none.
+  /// of day, in whole percent (negative is less). Null until all 14 days
+  /// have figures, or when the week before had none.
   int? get changeOnLastWeek {
     if (days.length < comparisonDays) return null;
     final span = days.sublist(days.length - comparisonDays);
-    if (!isKnown(span.first)) return null;
+    if (!span.every(isKnown)) return null;
     final thisWeek = span.sublist(7).fold(Duration.zero, (sum, d) => sum + d.total);
     // The same weekday last week counts only up to this time of day.
     final sameDay = span[6];

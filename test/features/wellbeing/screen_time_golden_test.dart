@@ -1,9 +1,12 @@
 @Tags(['golden'])
 library;
 
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/platform/usage_platform.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/wellbeing/presentation/providers/screen_time_providers.dart';
@@ -30,9 +33,13 @@ void main() {
     tester.view.physicalSize = Size(1080, height * 2.75);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    addTearDown(database.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(database),
           usagePlatformProvider.overrideWithValue(platform ?? FakeUsagePlatform()),
           screenTimeClockProvider.overrideWithValue(() => mockupNow),
         ],

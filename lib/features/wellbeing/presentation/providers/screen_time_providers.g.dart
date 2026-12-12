@@ -50,20 +50,23 @@ final class ScreenTimeClockProvider
 
 String _$screenTimeClockHash() => r'668136bcb2d7724ddc0731c4a668d03d516a8ac2';
 
-/// Screen time for the last 14 days, read from Android (mockup 11); null
-/// while usage access is off, and on iOS. Read again when Loopd comes back
-/// to the screen, at most every 30 seconds, and by [ScreenTimeData.refresh].
+/// Screen time for the last 14 days (mockup 11): read from Android, with the
+/// finished days Loopd saved (Phase 9, part 2); null while usage access is
+/// off, and on iOS. Read again when Loopd comes back to the screen, at most
+/// every 30 seconds, and by [ScreenTimeData.refresh].
 
 @ProviderFor(ScreenTimeData)
 final screenTimeDataProvider = ScreenTimeDataProvider._();
 
-/// Screen time for the last 14 days, read from Android (mockup 11); null
-/// while usage access is off, and on iOS. Read again when Loopd comes back
-/// to the screen, at most every 30 seconds, and by [ScreenTimeData.refresh].
+/// Screen time for the last 14 days (mockup 11): read from Android, with the
+/// finished days Loopd saved (Phase 9, part 2); null while usage access is
+/// off, and on iOS. Read again when Loopd comes back to the screen, at most
+/// every 30 seconds, and by [ScreenTimeData.refresh].
 final class ScreenTimeDataProvider extends $AsyncNotifierProvider<ScreenTimeData, ScreenTime?> {
-  /// Screen time for the last 14 days, read from Android (mockup 11); null
-  /// while usage access is off, and on iOS. Read again when Loopd comes back
-  /// to the screen, at most every 30 seconds, and by [ScreenTimeData.refresh].
+  /// Screen time for the last 14 days (mockup 11): read from Android, with the
+  /// finished days Loopd saved (Phase 9, part 2); null while usage access is
+  /// off, and on iOS. Read again when Loopd comes back to the screen, at most
+  /// every 30 seconds, and by [ScreenTimeData.refresh].
   ScreenTimeDataProvider._()
     : super(
         from: null,
@@ -83,11 +86,12 @@ final class ScreenTimeDataProvider extends $AsyncNotifierProvider<ScreenTimeData
   ScreenTimeData create() => ScreenTimeData();
 }
 
-String _$screenTimeDataHash() => r'c92249927bb638ae6ce5831c33bc2f2dd5d34104';
+String _$screenTimeDataHash() => r'eacd1b573d9fdda9783790d7a0af9ec4dbeb6c39';
 
-/// Screen time for the last 14 days, read from Android (mockup 11); null
-/// while usage access is off, and on iOS. Read again when Loopd comes back
-/// to the screen, at most every 30 seconds, and by [ScreenTimeData.refresh].
+/// Screen time for the last 14 days (mockup 11): read from Android, with the
+/// finished days Loopd saved (Phase 9, part 2); null while usage access is
+/// off, and on iOS. Read again when Loopd comes back to the screen, at most
+/// every 30 seconds, and by [ScreenTimeData.refresh].
 
 abstract class _$ScreenTimeData extends $AsyncNotifier<ScreenTime?> {
   FutureOr<ScreenTime?> build();

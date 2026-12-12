@@ -20,6 +20,12 @@ class FakeUsagePlatform extends UsagePlatform {
   int openedAppInfo = 0;
   int reads = 0;
 
+  /// How many days each read asked for.
+  final readDays = <int>[];
+
+  /// Whether the daily job is set; null until Loopd says.
+  bool? dailySave;
+
   @override
   bool get isAvailable => available;
 
@@ -35,8 +41,12 @@ class FakeUsagePlatform extends UsagePlatform {
   @override
   Future<UsageReport> read(int days) async {
     reads++;
+    readDays.add(days);
     return report;
   }
+
+  @override
+  Future<void> keepDailySave({required bool on}) async => dailySave = on;
 
   @override
   Future<List<UsageAppInfo>> appInfo(List<String> packages, int iconPx) async => [

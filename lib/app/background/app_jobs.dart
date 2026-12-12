@@ -9,6 +9,7 @@ import '../../core/capture_inbox/sms_scanner.dart';
 import '../../core/card_bills/card_bills.dart';
 import '../../core/database/app_database.dart';
 import '../../core/reminders/task_reminders.dart';
+import '../../core/wellbeing/wellbeing_daily_job.dart';
 
 /// Every background job the app can run (ADR 0013). Engines and features
 /// add theirs here as they are built.
@@ -30,6 +31,8 @@ List<BackgroundJob> appJobs(AppDatabase database) {
     taskActionJobFor(database),
     // The weekly automatic backup, while charging (Phase 8, part 4).
     weeklyBackupJobFor(database),
+    // Screen time's finished days, saved about once a day (Phase 9, part 2).
+    wellbeingDailyJobFor(database),
     // The Phase 0B spike lab only exists in profile builds.
     if (kProfileMode) ...selfTestJobs(database),
   ];

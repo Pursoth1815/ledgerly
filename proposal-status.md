@@ -458,18 +458,26 @@ Started when the owner said so (12 Dec 2026). Proposal section 9 and "Phase 9".
 | Part | What | State |
 | --- | --- | --- |
 | 0 · `docs/draw-wellbeing` | Round 34: W1 to W4 | Approved by the owner and merged on 12 Dec 2026 |
-| 1 · `feat/usage-reader` | Reading usage on the phone from apps' foreground events (as in Phase 0B, ADR 0020), unlocks, hours and opens; app names and icons; the usage access sheets (W1, W2); screen 11 with W3 and W4, read from what Android keeps; More's tile and Today's hourglass open Screen time | Built 12 Dec 2026, waiting for the owner's test and approval |
-| 2 · `feat/wellbeing-days` | A small summary saved each day (a new database version), the daily job and a catch-up when Loopd opens, so the figures last longer than Android keeps them | Not started |
+| 1 · `feat/usage-reader` | Reading usage on the phone from apps' foreground events (as in Phase 0B, ADR 0020), unlocks, hours and opens; app names and icons; the usage access sheets (W1, W2); screen 11 with W3 and W4, read from what Android keeps; More's tile and Today's hourglass open Screen time | Approved by the owner and merged on 12 Dec 2026 |
+| 2 · `feat/wellbeing-days` | A small summary saved each day (a new database version), the daily job and a catch-up when Loopd opens, so the figures last longer than Android keeps them | Built 12 Dec 2026, waiting for the owner's test and approval |
 | 3 · `feat/wellbeing-today` | Today's Screen time card, after Tasks and before Lent to friends | Not started |
 
 Screen 11 moved from part 2 to part 1, so part 1 can be tried on the phone; part 2 keeps only the daily summaries (12 Dec 2026).
 
-**Part 1, as built (12 Dec 2026, waiting for the owner's approval)**
+**Part 1, as built (12 Dec 2026, approved and merged by the owner the same day)**
 
 - Kotlin `usage/` counts screen time from Android's usage events, as the Phase 0B test did: apps in the app drawer only, never the home screen; an open is an app coming to the front; unlocks are the keyguard going away (ADR 0020). It reads the last 14 days when asked; nothing runs in the background and nothing is saved yet.
 - Screen time (11) shows today with its hours and unlocks, the last seven days (dashed where Android has no figures, W3), the comparison with last week once Android has 14 days, and the most-used apps for Today or This week (W4), with the apps' real icons and names.
 - The usage access sheet (W1) opens Android's Usage access list; coming back with access still off shows the restricted settings steps (W2). More's tile shows today's total or "Tap to set up"; Today's hourglass opens Screen time. Both are hidden on iOS.
 - What was built differently from the mockups is in `docs/mockups/README.md`, "Phase 9, part 1".
 - Not Yet Verified: everything on the phone: how many days HiOS keeps, whether opens and unlocks match Digital Wellbeing, whether Android opens Loopd's own row in the Usage access list, and W2 on a phone where restricted settings were already allowed for SMS. iOS: not built, hidden.
+
+**Part 2, as built (12 Dec 2026, waiting for the owner's approval)**
+
+- Each finished day is saved once, in two new tables (schema 26): its 24 hours, its unlocks, and each app's time and opens. Today is never saved, and a saved day is never changed. Screen time shows a saved day in place of Android's, so a day stays after Android forgets it, and the comparison with last week works once 14 days are saved, however few days Android keeps (ADR 0020).
+- Saved each time Loopd opens or comes back to the screen: only the days since the newest saved one, or all that Android keeps (up to 31 days) the first time. Nothing is read again once yesterday is saved.
+- A daily job (`wellbeing.daily`, ADR 0013) does the same when Loopd is not opened. It is set while usage access is on and stopped when it is off. Nothing on screen changed.
+- Saved days are kept; nothing deletes them yet. They are about 30 small rows a day and go into backups with the rest of the database.
+- Not Yet Verified: on the phone: the database update (version 26) on the owner's own data; whether HiOS runs the daily job while Loopd is closed (the run log shows `wellbeing.daily`); a day still shown after Android forgets it. iOS: not built, hidden.
 
 After part 3, the plan's test: a week of figures compared with Android's own Digital Wellbeing on the owner's phone. iOS: not built, and the Screen time entry is hidden there (proposal section 9).

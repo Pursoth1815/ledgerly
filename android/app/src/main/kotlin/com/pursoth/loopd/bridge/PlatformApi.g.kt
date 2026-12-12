@@ -4020,6 +4020,12 @@ interface UsageApi {
    * An app that is no longer on the phone is left out.
    */
   fun appInfo(packages: List<String>, iconPx: Long): List<UsageAppInfo>
+  /**
+   * Starts or stops the daily job that saves the finished days
+   * (`wellbeing.daily`, Phase 9, part 2), about once a day, kept by
+   * WorkManager. Starting it again keeps the one already set.
+   */
+  fun keepDailySave(on: Boolean)
 
   companion object {
     /** The codec used by UsageApi. */
@@ -4104,6 +4110,24 @@ interface UsageApi {
             val iconPxArg = args[1] as Long
             val wrapped: List<Any?> = try {
               listOf(api.appInfo(packagesArg, iconPxArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.UsageApi.keepDailySave$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.keepDailySave(onArg)
+              listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

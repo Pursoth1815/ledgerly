@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.usage.UsageReader
 
 /**
@@ -42,6 +43,11 @@ class UsageApiImpl private constructor(private val context: Context) : UsageApi 
     override fun appInfo(packages: List<String>, iconPx: Long): List<UsageAppInfo> =
         reader.appInfo(packages, iconPx.toInt())
 
+    override fun keepDailySave(on: Boolean) {
+        if (on) BackgroundJobWorker.enqueueDaily(context, DAILY_KIND)
+        else BackgroundJobWorker.cancel(context, DAILY_KIND)
+    }
+
     private fun start(intent: Intent) {
         val host = activity
         if (host != null) {
@@ -52,6 +58,9 @@ class UsageApiImpl private constructor(private val context: Context) : UsageApi 
     }
 
     companion object {
+        /** The Dart job that saves the finished days (`WellbeingDailyJob.jobKind`). */
+        const val DAILY_KIND = "wellbeing.daily"
+
         @Volatile
         private var instance: UsageApiImpl? = null
 

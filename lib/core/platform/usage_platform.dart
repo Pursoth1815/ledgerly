@@ -38,6 +38,10 @@ class UsagePlatform {
 
   /// The names and icons of [packages], icons [iconPx] pixels square.
   Future<List<UsageAppInfo>> appInfo(List<String> packages, int iconPx) => _api.appInfo(packages, iconPx);
+
+  /// Starts or stops the daily job that saves the finished days (Phase 9,
+  /// part 2).
+  Future<void> keepDailySave({required bool on}) => _api.keepDailySave(on);
 }
 
 @Riverpod(keepAlive: true)

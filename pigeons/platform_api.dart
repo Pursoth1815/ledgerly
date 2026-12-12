@@ -1036,4 +1036,9 @@ abstract class UsageApi {
   /// An app that is no longer on the phone is left out.
   @TaskQueue(type: TaskQueueType.serialBackgroundThread)
   List<UsageAppInfo> appInfo(List<String> packages, int iconPx);
+
+  /// Starts or stops the daily job that saves the finished days
+  /// (`wellbeing.daily`, Phase 9, part 2), about once a day, kept by
+  /// WorkManager. Starting it again keeps the one already set.
+  void keepDailySave(bool on);
 }

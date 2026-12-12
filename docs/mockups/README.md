@@ -312,7 +312,7 @@ Built from screen 11 (`Wellbeing.dc.html`) and round 34 (W1 to W4), with the fig
 - **Closing W1 or W2 without usage access goes back** to where Screen time was opened from. Nothing else is drawn for a Screen time without access.
 - **More's tile** says today's total ("3 h 12 m today", screen 10), or "Tap to set up" while usage access is off. It opens Screen time over the tabs, as Today's hourglass does; Back returns to where it was opened. On iOS both are hidden (proposal section 9).
 - **The line under the seven days:** "9% less than last week. Heaviest day: Wednesday." once Android has 14 days; with 7 to 13 days, the heaviest day and "The comparison with last week starts once Loopd has two weeks."; with fewer, W3's "3 days so far. …"; with none, "No figures yet. They fill in as you use your phone." The comparison is the last seven days against the seven before them, cut at the same time of day, so a morning is not compared with a whole day.
-- **Not saved yet:** the figures are what Android still keeps, read each time. The daily summary that keeps them longer is part 2.
+- **Saved days (part 2):** each finished day is saved once, so the figures last longer than Android keeps them. Nothing on screen changed for this.
 
 ## Phase 8, part 4: the weekly automatic backup (12 Dec 2026)
 

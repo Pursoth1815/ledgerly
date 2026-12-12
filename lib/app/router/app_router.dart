@@ -65,6 +65,7 @@ GoRouter appRouter(Ref ref) {
                         },
                       ),
                       trips: const TripsWeekCard(),
+                      screenTime: ScreenTimeTodayCard(onOpen: (context) => context.push(RoutePaths.screenTime)),
                       tasks: TodayTasksCard(
                         onOpenAll: (context) {
                           ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);

@@ -29,6 +29,7 @@ void main() {
     Brightness brightness, {
     FakeUsagePlatform? platform,
     double height = 1400,
+    Widget home = const ScreenTimeScreen(),
   }) async {
     tester.view.physicalSize = Size(1080, height * 2.75);
     tester.view.devicePixelRatio = 2.75;
@@ -43,11 +44,7 @@ void main() {
           usagePlatformProvider.overrideWithValue(platform ?? FakeUsagePlatform()),
           screenTimeClockProvider.overrideWithValue(() => mockupNow),
         ],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: loopdTheme(brightness),
-          home: const ScreenTimeScreen(),
-        ),
+        child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: home),
       ),
     );
     await tester.pumpAndSettle();
@@ -101,6 +98,22 @@ void main() {
       await tester.tap(find.byKey(AppsSpanSwitch.keyOf(AppsSpan.week)));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_week_$name.png'));
+    });
+
+    testWidgets("1, Today's Screen time card, $name", (tester) async {
+      await pump(
+        tester,
+        brightness,
+        height: 300,
+        // Today's margins.
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [ScreenTimeTodayCard(onOpen: (_) {})],
+          ),
+        ),
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_today_card_$name.png'));
     });
 
     testWidgets('W5, a day picked, $name', (tester) async {

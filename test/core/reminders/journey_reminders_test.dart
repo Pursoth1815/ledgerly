@@ -45,27 +45,21 @@ void main() {
     reference: 'T00000000',
   );
 
-  group('journeyTimes', () {
-    test('the reminder comes 2 hours before and the ticket 15 minutes before', () {
-      final times = journeyTimes(train(), exact: true)!;
-      expect(times.reminder, DateTime(2026, 11, 19, 21, 30));
-      expect(times.ticket, DateTime(2026, 11, 19, 23, 15));
+  group('ticketTime', () {
+    test('the ticket comes 15 minutes before; there is no reminder 2 hours before (owner, 12 Dec 2026)', () {
+      expect(ticketTime(train(), exact: true), DateTime(2026, 11, 19, 23, 15));
     });
 
-    test('without exact alarms both come 10 minutes earlier', () {
-      final times = journeyTimes(train(), exact: false)!;
-      expect(times.reminder, DateTime(2026, 11, 19, 21, 20));
-      expect(times.ticket, DateTime(2026, 11, 19, 23, 5));
+    test('without exact alarms it comes 10 minutes earlier', () {
+      expect(ticketTime(train(), exact: false), DateTime(2026, 11, 19, 23, 5));
     });
 
-    test('a trip just after midnight is reminded the evening before', () {
-      final times = journeyTimes(train(minute: 30), exact: true)!;
-      expect(times.reminder, DateTime(2026, 11, 18, 22, 30));
-      expect(times.ticket, DateTime(2026, 11, 19, 0, 15));
+    test('a trip just after midnight', () {
+      expect(ticketTime(train(minute: 30), exact: true), DateTime(2026, 11, 19, 0, 15));
     });
 
     test('a planned trip has none', () {
-      expect(journeyTimes(train(planned: true), exact: true), isNull);
+      expect(ticketTime(train(planned: true), exact: true), isNull);
     });
   });
 

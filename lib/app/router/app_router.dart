@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,6 +23,7 @@ import '../shell/more_page.dart';
 import '../shell/open_accounts.dart';
 import '../shell/open_planner.dart';
 import '../shell/open_review.dart';
+import '../shell/tab_reset.dart';
 
 part 'app_router.g.dart';
 
@@ -32,7 +34,9 @@ GoRouter appRouter(Ref ref) {
   // Every navigator reports its sheets and dialogs, so the capture button
   // can step aside (capture_button_visibility.dart).
   final overlays = ref.read(openOverlaysProvider.notifier);
+  final root = GlobalKey<NavigatorState>(debugLabel: 'root');
   final router = GoRouter(
+    navigatorKey: root,
     initialLocation: RoutePaths.today,
     observers: [overlays.observer()],
     routes: [
@@ -45,82 +49,99 @@ GoRouter appRouter(Ref ref) {
               routes: [
                 GoRoute(
                   path: tab.path,
-                  builder: (context, state) => switch (tab) {
-                    AppTab.today => TodayScreen(
-                      onBackUp: (context) => showBackupSheet(context, startNow: true),
-                      onViewBillExpenses: (context, {required accountId, required from, required last}) =>
-                          showBillExpensesSheet(
-                            context,
-                            accountId: accountId,
-                            from: from,
-                            last: last,
-                            onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
-                          ),
-                      onReviewBillAdjustment: openReviewItem,
-                      review: const ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
-                      lending: LentCard(
-                        onOpen: (context) {
-                          ref.read(moneyShowsLendingProvider.notifier).set(lending: true);
-                          context.go(RoutePaths.money);
-                        },
+                  // Drawn afresh each time the tab is left (owner, 12 Dec 2026).
+                  builder: (context, state) => FreshTab(
+                    tab: tab,
+                    child: switch (tab) {
+                      AppTab.today => TodayScreen(
+                        onBackUp: (context) => showBackupSheet(context, startNow: true),
+                        onViewBillExpenses: (context, {required accountId, required from, required last}) =>
+                            showBillExpensesSheet(
+                              context,
+                              accountId: accountId,
+                              from: from,
+                              last: last,
+                              onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
+                            ),
+                        onReviewBillAdjustment: openReviewItem,
+                        review: const ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
+                        lending: LentCard(
+                          onOpen: (context) {
+                            ref.read(moneyShowsLendingProvider.notifier).set(lending: true);
+                            context.go(RoutePaths.money);
+                          },
+                        ),
+                        trips: const TripsWeekCard(),
+                        screenTime: ScreenTimeTodayCard(onOpen: (context) => context.push(RoutePaths.screenTime)),
+                        tasks: TodayTasksCard(
+                          onOpenAll: (context) {
+                            ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
+                            context.go(RoutePaths.planner);
+                          },
+                        ),
                       ),
-                      trips: const TripsWeekCard(),
-                      screenTime: ScreenTimeTodayCard(onOpen: (context) => context.push(RoutePaths.screenTime)),
-                      tasks: TodayTasksCard(
-                        onOpenAll: (context) {
-                          ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
-                          context.go(RoutePaths.planner);
-                        },
+                      // The Accounts and Add account sheets write, so they
+                      // are passed in here (architecture rule 3).
+                      AppTab.money => MoneyScreen(
+                        onOpenAccounts: openAccountsSheet,
+                        lending: const LendingView(),
+                        onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                       ),
-                    ),
-                    // The Accounts and Add account sheets write, so they
-                    // are passed in here (architecture rule 3).
-                    AppTab.money => MoneyScreen(
-                      onOpenAccounts: openAccountsSheet,
-                      lending: const LendingView(),
-                      onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
-                    ),
-                    AppTab.travel => const TravelScreen(),
-                    AppTab.planner => PlannerScreen(
-                      tasks: const TasksView(),
-                      onAddTask: showTaskSheet,
-                      onMakeTask: makeTaskFromNote,
-                    ),
-                    AppTab.more => const MorePage(),
-                  },
+                      AppTab.travel => const TravelScreen(),
+                      AppTab.planner => PlannerScreen(tasks: const TasksView(), onMakeTask: makeTaskFromNote),
+                      AppTab.more => const MorePage(),
+                    },
+                  ),
                   routes: [
                     if (tab == AppTab.money)
                       GoRoute(
                         path: 'lending/:person',
-                        builder: (context, state) => PersonPage(personId: state.pathParameters['person']!),
+                        pageBuilder: (context, state) => TabPage(
+                          key: state.pageKey,
+                          name: state.path,
+                          child: PersonPage(personId: state.pathParameters['person']!),
+                        ),
                       ),
                     if (tab == AppTab.travel)
                       GoRoute(
                         path: 'planned/:trip',
-                        builder: (context, state) => PlannedTripPage(
-                          tripId: state.pathParameters['trip']!,
-                          addTicket: state.uri.queryParameters.containsKey(RoutePaths.addTicketQuery),
+                        pageBuilder: (context, state) => TabPage(
+                          key: state.pageKey,
+                          name: state.path,
+                          child: PlannedTripPage(
+                            tripId: state.pathParameters['trip']!,
+                            addTicket: state.uri.queryParameters.containsKey(RoutePaths.addTicketQuery),
+                          ),
                         ),
                       ),
                     if (tab == AppTab.travel)
                       GoRoute(
                         path: 'ticket/:trip',
-                        builder: (context, state) => TicketPage(tripId: state.pathParameters['trip']!),
+                        pageBuilder: (context, state) => TabPage(
+                          key: state.pageKey,
+                          name: state.path,
+                          child: TicketPage(tripId: state.pathParameters['trip']!),
+                        ),
                       ),
                     // Phase 8: the Document Vault, with its categories and
-                    // documents inside it.
+                    // documents inside it. Over the tabs, like Screen time,
+                    // so no tab can be switched to from inside it (owner,
+                    // 12 Dec 2026).
                     if (tab == AppTab.more)
                       GoRoute(
                         path: 'vault',
+                        parentNavigatorKey: root,
                         builder: (context, state) => const VaultScreen(),
                         routes: [
                           GoRoute(
                             path: 'category/:category',
+                            parentNavigatorKey: root,
                             builder: (context, state) =>
                                 VaultCategoryScreen(categoryId: state.pathParameters['category']!),
                             routes: [
                               GoRoute(
                                 path: 'document/:document',
+                                parentNavigatorKey: root,
                                 builder: (context, state) =>
                                     DocumentScreen(documentId: state.pathParameters['document']!),
                               ),
@@ -128,6 +149,7 @@ GoRouter appRouter(Ref ref) {
                           ),
                           GoRoute(
                             path: 'document/:document',
+                            parentNavigatorKey: root,
                             builder: (context, state) => DocumentScreen(documentId: state.pathParameters['document']!),
                           ),
                         ],
@@ -172,8 +194,28 @@ GoRouter appRouter(Ref ref) {
     final inside = RoutePaths.inVault(now);
     if (inside != RoutePaths.inVault(was)) ref.read(vaultUnlockProvider.notifier).setInside(inside: inside);
   });
+  // Leaving a tab starts it afresh for next time, while it is hidden: its
+  // pages close without their slide, and its first page is drawn again
+  // (owner, 12 Dec 2026). Planner goes back to Notes, as Money goes back to
+  // Expenses above.
   final location = ref.read(shellLocationProvider.notifier);
-  void track() => location.update(router.routerDelegate.currentConfiguration.uri.path);
+  final visits = ref.read(tabVisitsProvider.notifier);
+  var lastTab = tabOf(RoutePaths.today);
+  void track() {
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    final tab = tabOf(path);
+    if (tab != null && tab != lastTab) {
+      QuietPops.forNextFrame();
+      if (lastTab case final left?) {
+        visits.left(left);
+        if (left == AppTab.planner) ref.read(plannerShowsTasksProvider.notifier).set(tasks: false);
+        if (left == AppTab.travel) ref.read(travelShowsProvider.notifier).set(null);
+      }
+    }
+    if (tab != null) lastTab = tab;
+    location.update(path);
+  }
+
   router.routerDelegate.addListener(track);
   ref.onDispose(() {
     router.routerDelegate.removeListener(track);

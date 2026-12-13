@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -207,6 +207,11 @@ class AppDatabase extends _$AppDatabase {
       from25To26: (migrator, schema) async {
         await migrator.createTable(schema.usageDays);
         await migrator.createTable(schema.usageAppDays);
+      },
+      // A credit card's due date, as days after its billing date (owner,
+      // 13 Dec 2026).
+      from26To27: (migrator, schema) async {
+        await migrator.addColumn(schema.accounts, schema.accounts.billPayDays);
       },
     ),
     beforeOpen: (details) async {

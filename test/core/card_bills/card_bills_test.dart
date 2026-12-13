@@ -6,6 +6,7 @@ import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/capture_inbox/payment_notices.dart';
 import 'package:loopd/core/card_bills/card_bills.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_defaults.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
@@ -338,6 +339,86 @@ void main() {
       await bills.markPaid(seen.last.single.bill);
       await pumpEventQueue();
       expect(seen.last, isEmpty, reason: 'marked as paid');
+    });
+  });
+
+  group('a card with a due date (round 39, owner, 13 Dec 2026)', () {
+    Future<List<TodayBill>> shown() => bills.todayBills();
+
+    setUp(() async {
+      // Billing date the 18th; due 18 days later, so the 18 Dec bill is due 5 Jan.
+      await ledger.saveAccountDetails(kiwi, nickname: 'Kiwi', isDefault: false, billDueDay: 18, payDays: (days: 18));
+      await spend(1540, DateTime(2026, 12, 1, 10));
+    });
+
+    test('its bill shows from the day after the billing date, due on the due date', () async {
+      now = DateTime(2026, 12, 17, 8);
+      expect(await shown(), isEmpty, reason: 'not made yet');
+      now = DateTime(2026, 12, 18, 8);
+      expect(await shown(), isEmpty, reason: 'made tonight');
+      now = DateTime(2026, 12, 19, 8);
+      final ready = (await shown()).single;
+      expect((ready.state, ready.daysLeft), (TodayBillState.billed, 17));
+      expect(
+        (ready.bill.from, ready.bill.lastDay, ready.bill.payBy),
+        (DateTime(2026, 11, 19), DateTime(2026, 12, 18), DateTime(2027, 1, 5)),
+      );
+      expect(ready.bill.totalPaise, 154000);
+      now = DateTime(2027, 1, 4, 8);
+      expect((await shown()).single.state, TodayBillState.dueTomorrow);
+      now = DateTime(2027, 1, 5, 8);
+      expect((await shown()).single.state, TodayBillState.dueToday);
+    });
+
+    test('it is overdue only after the due date', () async {
+      now = DateTime(2027, 1, 6, 8);
+      final late = (await shown()).single;
+      expect((late.state, late.daysLeft, late.bill.leftPaise), (TodayBillState.overdue, -1, 154000));
+    });
+
+    test('a payment after the billing date pays it: part, then all', () async {
+      now = DateTime(2026, 12, 22, 8);
+      await cardSays(1060, DateTime(2026, 12, 22, 7));
+      final part = (await shown()).single;
+      expect((part.state, part.bill.paidPaise, part.bill.leftPaise), (TodayBillState.partPaid, 106000, 48000));
+      await cardSays(480, DateTime(2026, 12, 22, 7, 30));
+      expect(await shown(), isEmpty);
+    });
+
+    test('its notification comes on the due date, then moves to the next bill once it is paid', () async {
+      now = DateTime(2026, 12, 19, 8);
+      final due = (await bills.nextBills()).single;
+      expect(due.due, DateTime(2026, 12, 18));
+      final notice = billNotice(due)!;
+      expect((notice.date, notice.title), ('2027-01-05', 'Kiwi bill is due today · ₹1,540'));
+      expect(notice.text, 'Your expenses on YES BANK ••4417 from 19 Nov to 18 Dec. Pay it in your bank or card app.');
+      await cardSays(1540, DateTime(2026, 12, 19, 7));
+      expect((await bills.nextBills()).single.due, DateTime(2027, 1, 18));
+    });
+
+    test('before its billing date the notification is for the bill running now, on its due date', () async {
+      await spend(200, DateTime(2026, 11, 10, 10));
+      await cardSays(200, DateTime(2026, 11, 20, 10));
+      now = DateTime(2026, 12, 10, 8);
+      final notice = billNotice((await bills.nextBills()).single)!;
+      expect((notice.date, notice.title), ('2027-01-05', 'Kiwi bill is due today · ₹1,540'));
+    });
+
+    test('the ledger keeps it within 1 to 27 days, for cards only, and clears it with the billing date', () async {
+      Future<int?> payDays() async => (await ledger.accounts(AccountKind.creditCard)).single.billPayDays;
+      expect(await payDays(), 18);
+      await ledger.saveAccountDetails(kiwi, nickname: 'Kiwi', isDefault: false, billDueDay: 18);
+      expect(await payDays(), 18, reason: 'left out, it stays');
+      await expectLater(
+        ledger.saveAccountDetails(kiwi, nickname: 'Kiwi', isDefault: false, billDueDay: 18, payDays: (days: 28)),
+        throwsA(isA<LedgerException>()),
+      );
+      await expectLater(
+        ledger.saveAccountDetails(primary, nickname: 'Primary', isDefault: false, payDays: (days: 5)),
+        throwsA(isA<LedgerException>()),
+      );
+      await ledger.saveAccountDetails(kiwi, nickname: 'Kiwi', isDefault: false);
+      expect(await payDays(), isNull, reason: 'no billing date, no due date');
     });
   });
 

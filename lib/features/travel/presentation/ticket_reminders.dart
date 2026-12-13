@@ -8,9 +8,9 @@ import '../../../design_system/loopd_typography.dart';
 import 'travel_parts.dart';
 
 /// The Reminders list on a ticket's page (mockup `Ticket.dc.html`, 6b and
-/// 6c; round 23): the reminder with a countdown 2 hours before, then the
-/// ticket on the lock screen 15 minutes before. Without exact alarms both
-/// come 10 minutes earlier, and it says so.
+/// 6c; round 23): the ticket on the lock screen 15 minutes before. The
+/// reminder with a countdown 2 hours before was removed (owner, 12 Dec 2026).
+/// Without exact alarms it comes 10 minutes earlier, and it says so.
 class TicketReminders extends StatelessWidget {
   const TicketReminders({required this.trip, required this.exact, super.key});
 
@@ -22,19 +22,13 @@ class TicketReminders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final times = journeyTimes(trip, exact: exact);
-    if (times == null) return const SizedBox.shrink();
+    final time = ticketTime(trip, exact: exact);
+    if (time == null) return const SizedBox.shrink();
     final rows = [
-      (
-        title: 'Reminder with a countdown',
-        sub: exact ? '2 hours before departure' : '2 hours 10 minutes before departure',
-        time: weekdayTime(times.reminder),
-        last: false,
-      ),
       (
         title: 'Ticket on lock screen',
         sub: '${exact ? 15 : 25} minutes before · stays until Done',
-        time: weekdayTime(times.ticket),
+        time: weekdayTime(time),
         last: true,
       ),
     ];
@@ -68,13 +62,7 @@ class TicketReminders extends StatelessWidget {
                           height: 30,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(color: row.last ? c.travel : c.travelTint, shape: BoxShape.circle),
-                          child: Text(
-                            '${index + 1}',
-                            style: LoopdType.small.copyWith(
-                              color: row.last ? c.onAccent : c.travel,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                          child: Icon(Icons.notifications_active_outlined, size: 16, color: c.onAccent),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -109,7 +97,7 @@ class TicketReminders extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'The final notice stays on the lock screen until you press Done.',
+            'The ticket stays on the lock screen until you press Done.',
             style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
           ),
         ],

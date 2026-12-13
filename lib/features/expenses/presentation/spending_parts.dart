@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_metal_card.dart';
+import '../../../design_system/components/loopd_ocean_card.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import 'category_sheet.dart';
 import 'spending_period.dart';
+import 'when_text.dart';
 
 // The parts the Money tab and its Show all sheet share (mockups
 // `Money.dc.html` and `MoneyAll.dc.html`).
@@ -295,11 +297,6 @@ class _EntryRow extends StatelessWidget {
       PaymentMethod.cash => c.cash,
       _ => c.money,
     };
-    final how = switch (e.method) {
-      PaymentMethod.cash => 'Cash',
-      PaymentMethod.creditCard => e.channel == 'upi_qr' ? '${e.accountName} · UPI QR' : e.accountName,
-      _ => 'UPI · ${e.accountName}',
-    };
     final String title;
     final String sub;
     final String amount;
@@ -319,7 +316,9 @@ class _EntryRow extends StatelessWidget {
       }
     } else {
       title = e.merchant ?? category.name;
-      sub = '${category.name} · $how';
+      // The category and the time; the dot's colour says how it was paid
+      // (owner, 13 Dec 2026: no method or account names).
+      sub = '${category.name} · ${clockText(e.occurredAt.toLocal())}';
       amount = formatRupees(e.amountPaise);
       if (e.refundedPaise > 0) tag = '${formatRupees(e.refundedPaise)} refunded';
     }
@@ -432,11 +431,11 @@ class SpendSourceCard extends StatelessWidget {
   /// leaving out a method with nothing.
   final List<(PaymentMethod, int)> methods;
 
-  /// The methods' own colours, as they read on the dark card.
+  /// The methods' dots on the ocean card.
   static Color methodColour(PaymentMethod method) => switch (method) {
-    PaymentMethod.creditCard => LoopdMetalCard.creditCard,
-    PaymentMethod.cash => LoopdMetalCard.cash,
-    _ => LoopdMetalCard.upi,
+    PaymentMethod.creditCard => LoopdOceanCard.creditCard,
+    PaymentMethod.cash => LoopdOceanCard.cash,
+    _ => LoopdOceanCard.upi,
   };
 
   /// "spent in November": only the first letter changes.
@@ -459,25 +458,33 @@ class SpendSourceCard extends StatelessWidget {
       style: LoopdType.amountLarge.copyWith(color: LoopdMetalCard.white, fontSize: 36, letterSpacing: -0.8),
     );
     if (s == null) {
-      return LoopdMetalCard(
+      // The ocean card, as on Today (round 42, R, owner, 13 Dec 2026): the
+      // period on top, no chip or waves.
+      return LoopdOceanCard(
         label: [
           caption,
           amount,
           for (final (method, p) in methods) '${_methodName(method)} ${formatRupees(p)}',
         ].join(', '),
         children: [
-          // No words on top, as on a real card and on Today: the chip on
-          // the left, the tap-to-pay waves on the right (owner, 7 Dec 2026).
-          // The period is above the card, and a screen reader still hears
-          // the caption.
-          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [LoopdCardChip(), LoopdContactless()]),
-          amountText,
+          Text(
+            caption,
+            style: LoopdType.bodyStrong.copyWith(color: LoopdOceanCard.white, fontWeight: FontWeight.w800),
+          ),
+          FittedBox(
+            alignment: Alignment.centerLeft,
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: LoopdType.amountLarge.copyWith(color: LoopdOceanCard.white, fontSize: 42, letterSpacing: -0.9),
+            ),
+          ),
           Wrap(
-            spacing: LoopdSpace.sm,
-            runSpacing: LoopdSpace.sm,
+            spacing: LoopdOceanPill.gap,
+            runSpacing: LoopdOceanPill.gap,
             children: [
               for (final (method, p) in methods)
-                LoopdMetalPill(text: '${_methodName(method)} ${formatRupees(p)}', colour: methodColour(method)),
+                LoopdOceanPill(text: '${_methodName(method)} ${formatRupees(p)}', dot: methodColour(method)),
             ],
           ),
         ],

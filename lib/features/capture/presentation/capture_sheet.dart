@@ -53,7 +53,8 @@ class _CaptureSheetState extends State<_CaptureSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    void soon(String what, int phase) => showLoopdToast(context, '$what is built in Phase $phase');
+    void soon(String what, int phase) =>
+        showLoopdToast(context, '$what is built in Phase $phase', kind: LoopdToastKind.info);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

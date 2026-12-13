@@ -28,10 +28,12 @@ Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
   try {
     await inbox.confirm(item.id);
   } on InboxException {
-    if (context.mounted) showLoopdToast(context, 'This payment was already dealt with');
+    if (context.mounted) showLoopdToast(context, 'This payment was already dealt with', kind: LoopdToastKind.problem);
     return;
   } on LedgerException {
-    if (context.mounted) showLoopdToast(context, 'Could not save this one. Open it with Review.');
+    if (context.mounted) {
+      showLoopdToast(context, 'Could not save this one. Open it with Review.', kind: LoopdToastKind.problem);
+    }
     return;
   }
   if (!context.mounted) return;
@@ -49,7 +51,7 @@ Future<void> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) as
   try {
     await inbox.dismiss(item.id);
   } on InboxException {
-    if (context.mounted) showLoopdToast(context, 'This one was already dealt with');
+    if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
     return;
   }
   if (!context.mounted) return;
@@ -58,6 +60,7 @@ Future<void> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) as
     'Dismissed · not spending',
     action: 'Undo',
     onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
+    kind: LoopdToastKind.deleted,
   );
 }
 
@@ -81,7 +84,9 @@ Future<void> looksGoodAll(
   try {
     saved = await inbox.confirmAll([for (final item in ready) item.id], categoryId: category?.id);
   } on Exception {
-    if (context.mounted) showLoopdToast(context, 'Could not save them. Try them one by one.');
+    if (context.mounted) {
+      showLoopdToast(context, 'Could not save them. Try them one by one.', kind: LoopdToastKind.problem);
+    }
     return;
   }
   if (!context.mounted) return;
@@ -101,7 +106,7 @@ Future<void> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item
   try {
     await inbox.deleteItem(item.id);
   } on InboxException {
-    if (context.mounted) showLoopdToast(context, 'This one was already dealt with');
+    if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
     return;
   }
   if (!context.mounted) return;
@@ -110,6 +115,7 @@ Future<void> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item
     'Deleted from inbox',
     action: 'Undo',
     onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
+    kind: LoopdToastKind.deleted,
   );
 }
 
@@ -118,7 +124,7 @@ Future<void> undoInboxAction(BuildContext context, Future<void> Function() undo)
   try {
     await undo();
   } on Exception {
-    if (context.mounted) showLoopdToast(context, 'Could not undo that');
+    if (context.mounted) showLoopdToast(context, 'Could not undo that', kind: LoopdToastKind.problem);
   }
 }
 

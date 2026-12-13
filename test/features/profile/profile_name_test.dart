@@ -8,6 +8,7 @@ import 'package:loopd/design_system/components/loopd_logo.dart';
 import 'package:loopd/design_system/components/loopd_sheet.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 import 'package:loopd/features/profile/presentation/name_form.dart';
+import 'package:loopd/features/profile/presentation/profile_sheet.dart';
 import 'package:loopd/features/profile/profile.dart';
 
 import '../../support/fake_device_auth.dart';
@@ -87,13 +88,14 @@ void main() {
     expect(find.byKey(NameForm.fieldKey).hitTestable(), findsNothing);
   });
 
-  testWidgets('More changes it, and Today follows', (tester) async {
+  testWidgets('More › Profile changes it, and Today follows', (tester) async {
     final database = await pumpLoopdApp(tester);
     Finder tab(String name) => find.descendant(of: find.byType(LoopdTabBar), matching: find.text(name));
     await tester.tap(tab('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Your name'));
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.byKey(ProfileSheet.photoKey), findsOneWidget);
     await tester.enterText(find.byKey(NameForm.fieldKey), 'Meera Nair');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));

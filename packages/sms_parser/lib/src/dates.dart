@@ -16,7 +16,7 @@ DateTime? readMessageTime(String text, DateTime receivedAt) {
   final time = _readTime(text, end);
   final DateTime at;
   if (time != null) {
-    at = DateTime(day.year, day.month, day.day, time.$1, time.$2, time.$3);
+    at = _clockReading(day, time, receivedAt);
   } else if (_sameDay(day, receivedAt)) {
     at = receivedAt;
   } else {
@@ -28,6 +28,22 @@ DateTime? readMessageTime(String text, DateTime receivedAt) {
   if (at.isAfter(receivedAt.add(const Duration(days: 1)))) return null;
   if (at.isBefore(receivedAt.subtract(const Duration(days: 400)))) return null;
   return at;
+}
+
+/// The time on [day]. A time with no am or pm, such as ICICI's card emails
+/// ("Dec 12, 2026 at 02:19:04" for 2:19 pm), can be either half of the day:
+/// on the day the message came, the later reading that is not after it came
+/// is taken. 13:00 and later, or an am or pm, is read as written.
+DateTime _clockReading(DateTime day, (int, int, int, bool) time, DateTime receivedAt) {
+  final (hour, minute, second, plain) = time;
+  final written = DateTime(day.year, day.month, day.day, hour, minute, second);
+  if (!plain || hour < 1 || hour > 12 || !_sameDay(day, receivedAt)) return written;
+  final morning = DateTime(day.year, day.month, day.day, hour % 12, minute, second);
+  final afternoon = morning.add(const Duration(hours: 12));
+  final latest = receivedAt.add(const Duration(minutes: 15));
+  if (!afternoon.isAfter(latest)) return afternoon;
+  if (!morning.isAfter(latest)) return morning;
+  return written;
 }
 
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
@@ -99,7 +115,7 @@ final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|hrs
 
 /// The first time of day at or after [from], or anywhere when there is none
 /// after the date.
-(int, int, int)? _readTime(String text, int from) {
+(int, int, int, bool)? _readTime(String text, int from) {
   // Searched from the end of the date, so "2026-11-04:20:15:30" reads
   // 20:15:30 and not the 04 of the date.
   final after = _time.allMatches(text, from);
@@ -112,5 +128,6 @@ final _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|hrs
   if (half == 'pm' && hour < 12) hour += 12;
   if (half == 'am' && hour == 12) hour = 0;
   if (hour > 23 || minute > 59 || second > 59) return null;
-  return (hour, minute, second);
+  // Plain: no am, pm or hrs, so a time up to 12 can be either half of the day.
+  return (hour, minute, second, half == null);
 }

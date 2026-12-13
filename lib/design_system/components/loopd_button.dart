@@ -42,7 +42,9 @@ class LoopdButton extends StatelessWidget {
   final Color? accent;
 
   /// The label's colour on [accent], when the accent is a solid one that
-  /// needs white text in both themes, such as the Vault's blue (V8).
+  /// needs white text in both themes, such as the Vault's blue (V8). For
+  /// [LoopdButtonStyle.outlined], the label's colour on a coloured
+  /// background, such as a bill's violet sleeve.
   final Color? foreground;
 
   /// Shown before the label, such as a cloud on "Back up now".
@@ -62,7 +64,7 @@ class LoopdButton extends StatelessWidget {
     final (ownFill, ownForeground, ownBorder) = switch (style) {
       LoopdButtonStyle.accent => (accent ?? colors.money, this.foreground ?? colors.onAccent, null as Color?),
       LoopdButtonStyle.solid => (colors.buttonFill, colors.onButton, null as Color?),
-      LoopdButtonStyle.outlined => (null as Color?, colors.textPrimary, accent ?? colors.line),
+      LoopdButtonStyle.outlined => (null as Color?, this.foreground ?? colors.textPrimary, accent ?? colors.line),
       LoopdButtonStyle.danger => (null as Color?, colors.danger, colors.danger),
     };
     // A disabled button keeps its own colours, faded (owner's choice, 17 Nov 2026).

@@ -14,6 +14,7 @@ import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
 import '../../../design_system/components/loopd_sheet.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -84,9 +85,11 @@ class _LendInstead {
 void showDoneToast(BuildContext context, LedgerEngine ledger, ExpenseDone done) => showLoopdToast(
   context,
   done.message,
+  kind: done.message.startsWith('Deleted') ? LoopdToastKind.deleted : LoopdToastKind.done,
   action: 'Undo',
   onAction: () async {
     String result;
+    var kind = LoopdToastKind.done;
     try {
       final undo = done.undo;
       if (undo != null) {
@@ -99,10 +102,12 @@ void showDoneToast(BuildContext context, LedgerEngine ledger, ExpenseDone done) 
       result = error.failure == LedgerFailure.changedSince
           ? 'It has changed since, so it cannot be undone'
           : 'Could not undo that';
+      kind = LoopdToastKind.problem;
     } on InboxException {
       result = 'Could not undo that';
+      kind = LoopdToastKind.problem;
     }
-    if (context.mounted) showLoopdToast(context, result);
+    if (context.mounted) showLoopdToast(context, result, kind: kind);
   },
 );
 
@@ -549,7 +554,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       );
     } else if (!ready) {
       body = _error == null
-          ? const SizedBox.expand()
+          ? const _FormLoading()
           : Align(alignment: Alignment.topCenter, child: LoopdErrorNote(_error!));
     } else {
       final list = _method == PaymentMethod.creditCard ? cardsAsync.requireValue : banksAsync.requireValue;
@@ -632,7 +637,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               _error = null;
             }),
             onNew: categories.length >= LedgerEngine.categoryMax
-                ? () => showLoopdToast(context, CategorySheet.fullMessage)
+                ? () => showLoopdToast(context, CategorySheet.fullMessage, kind: LoopdToastKind.problem)
                 : _newCategory,
           ),
           if (_reviewItem != null) ...[
@@ -725,6 +730,87 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 : null,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The form's own shape while it loads (owner, 12 Dec 2026): the amount, the
+/// details card, Paid with and its accounts, then the category tiles,
+/// filling the sheet as the form will.
+class _FormLoading extends StatelessWidget {
+  const _FormLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget label(double width) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LoopdSkeleton.line(width: width, height: 12),
+    );
+    Widget detailRow(double width) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Row(
+        children: [
+          const LoopdSkeleton.circle(size: 22),
+          const SizedBox(width: 14),
+          LoopdSkeleton.line(width: width, height: 14),
+        ],
+      ),
+    );
+    return LoopdShimmer(
+      label: 'Loading the form',
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: LoopdSpace.md),
+            const Center(child: LoopdSkeleton(width: 170, height: 52, radius: 14)),
+            const SizedBox(height: 26),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: c.line),
+                borderRadius: BorderRadius.circular(LoopdRadius.section),
+              ),
+              child: Column(
+                children: [
+                  detailRow(130),
+                  Divider(height: 1, color: c.line),
+                  detailRow(90),
+                  Divider(height: 1, color: c.line),
+                  detailRow(150),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            label(76),
+            const SizedBox(height: 10),
+            const LoopdSkeleton(height: 48, radius: 24),
+            const SizedBox(height: 12),
+            const Row(
+              children: [
+                Expanded(child: LoopdSkeleton(height: 56, radius: LoopdRadius.inner)),
+                SizedBox(width: 10),
+                Expanded(child: LoopdSkeleton(height: 56, radius: LoopdRadius.inner)),
+              ],
+            ),
+            const SizedBox(height: 22),
+            label(70),
+            const SizedBox(height: 10),
+            for (var row = 0; row < 2; row++) ...[
+              if (row > 0) const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    const Expanded(child: LoopdSkeleton(height: 78, radius: 18)),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -108,6 +108,7 @@ class LedgerAccount {
     this.bankCode,
     this.last4,
     this.billDueDay,
+    this.billPayDays,
     this.alertEmail,
   });
 
@@ -124,8 +125,23 @@ class LedgerAccount {
   final String? last4;
   final bool isDefault;
 
-  /// A credit card's bill due day, 1 to 31; null when not set.
+  /// A credit card's billing date, the day of the month its bill is made,
+  /// 1 to 31; null when not set. (Named before the due date came.)
   final int? billDueDay;
+
+  /// How many days after the billing date the bill must be paid by, 1 to
+  /// 27 (owner, 13 Dec 2026); null when not set: the bill is due on its
+  /// billing date.
+  final int? billPayDays;
+
+  /// The highest [billPayDays]: the next billing date always comes after
+  /// the last bill's due date.
+  static const mostPayDays = 27;
+
+  /// The day the bill made on [billingDate] must be paid by: [billPayDays]
+  /// after it, or the billing date itself when not set.
+  DateTime payBy(DateTime billingDate) =>
+      DateTime(billingDate.year, billingDate.month, billingDate.day + (billPayDays ?? 0));
 
   /// The address the bank sends this account's alert emails to, in lower
   /// case; null when not set (Phase 6).

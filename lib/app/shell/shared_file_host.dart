@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
+import '../../core/database/app_database.dart';
 import '../../core/platform/ticket_files.dart';
 import '../../core/routing/route_paths.dart';
+import '../../core/settings/profile_photo_setting.dart';
 import '../../core/travel/travel_engine.dart';
 import '../../core/vault/vault_engine.dart';
 import '../../design_system/components/loopd_toast.dart';
@@ -52,8 +54,8 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
   }
 
   /// Once per start, before a shared file is taken: Kotlin keeps the one
-  /// still waiting. Tickets and the Vault share the file store (ADR 0010),
-  /// so both keep their files; if either list cannot be read, nothing is
+  /// still waiting. Tickets, the Vault and the profile picture share the
+  /// file store (ADR 0010), so all keep their files; if either list cannot be read, nothing is
   /// deleted.
   Future<void> _sweep() async {
     final files = ref.read(ticketFilesProvider);
@@ -61,7 +63,8 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
     try {
       final tickets = await ref.read(travelEngineProvider).fileIds();
       final vault = await ref.read(vaultEngineProvider).fileIds();
-      await files.keepOnly({...tickets, ...vault});
+      final photo = await ProfilePhotoStore(ref.read(appDatabaseProvider)).load();
+      await files.keepOnly({...tickets, ...vault, ?photo?.id});
     } on Object catch (error) {
       _log.warning('sweep_failed type=${error.runtimeType}');
     }
@@ -82,7 +85,7 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
     }
     if (shared == null || !mounted) return;
     if (shared.failure case final failure?) {
-      showLoopdToast(context, ticketFileFailureText(failure));
+      showLoopdToast(context, ticketFileFailureText(failure), kind: LoopdToastKind.problem);
       return;
     }
     final file = shared.file;

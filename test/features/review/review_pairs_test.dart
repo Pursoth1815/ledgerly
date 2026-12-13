@@ -14,9 +14,11 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/review.dart';
 
+import '../../support/find_toast.dart';
+
 /// Pairs (mockup `ReviewPairs.dc.html`, S7 to S9), and Lent this to
 /// someone? in Transaction details (round 31).
-/// Messages, names and digits are made up.
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -108,7 +110,7 @@ void main() {
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
     expect(find.text('All caught up'), findsOneWidget);
-    expect(find.text('Card bill · not spending'), findsOneWidget);
+    expect(findToast('Card bill · not spending'), findsOneWidget);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect((await inbox.view()).pairs, hasLength(1));
@@ -164,7 +166,7 @@ void main() {
       expect(find.textContaining('••2210'), findsNothing);
       await tester.tap(find.text('Yes, a self transfer'));
       await tester.pumpAndSettle();
-      expect(find.text('Self transfer · not spending'), findsOneWidget);
+      expect(findToast('Self transfer · not spending'), findsOneWidget);
       expect(await inbox.pending(), isEmpty);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -188,7 +190,8 @@ void main() {
       await tester.tap(find.text('No, I lent it'));
       await tester.pumpAndSettle();
       // The toast, and the card's heading.
-      expect(find.text('Lent · not spending'), findsNWidgets(2));
+      expect(findToast('Lent · not spending'), findsOneWidget);
+      expect(find.text('Lent · not spending'), findsOneWidget);
       expect(find.text('Add to Lending'), findsOneWidget);
       expect(find.text('All caught up'), findsNothing);
       expect(find.text('Looks Good'), findsNothing);
@@ -235,7 +238,7 @@ void main() {
     expect(find.textContaining('••4417'), findsNothing);
     await tester.tap(find.text('Yes, a card bill'));
     await tester.pumpAndSettle();
-    expect(find.text('Card bill · not spending'), findsOneWidget);
+    expect(findToast('Card bill · not spending'), findsOneWidget);
     expect(await inbox.pending(), isEmpty);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -262,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Looks Good all 2'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved 2 · ₹825'), findsOneWidget);
+    expect(findToast('Saved 2 · ₹825'), findsOneWidget);
     expect((await inbox.view()).pairs, hasLength(2));
   });
 
@@ -350,7 +353,9 @@ void main() {
       expect(find.text('Category'), findsNothing);
       await tester.tap(find.text('Dismiss'));
       await tester.pumpAndSettle();
-      expect(find.text('Self transfer'), findsNothing);
+      // Only the toast's title says it now.
+      expect(findToast('Self transfer · not spending'), findsOneWidget);
+      expect(find.text('Self transfer'), findsOneWidget);
       expect(find.text('STATE TRANSPORT CO'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();

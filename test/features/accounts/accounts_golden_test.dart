@@ -152,6 +152,19 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/bill_due_$name.png'));
     });
 
+    testWidgets('The Due date sheet (round 39, D2), $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Kiwi, ₹'))) + const Offset(120, 24));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Card details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not set ›'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('One day more'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/bill_pay_$name.png'));
+    });
+
     testWidgets('Card details with an alert email, and the Alert email sheet, $name', (tester) async {
       await pump(tester, brightness, bankEmails: true);
       await tester.tapAt(tester.getTopLeft(find.bySemanticsLabel(RegExp(r'^Kiwi, ₹'))) + const Offset(120, 24));

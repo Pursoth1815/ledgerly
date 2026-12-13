@@ -148,9 +148,11 @@ class _DeleteButton extends ConsumerWidget {
                     await ref.read(vaultEngineProvider).deleteCategory(category.id);
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
-                    showLoopdToast(context, 'Deleted ${category.name}');
+                    showLoopdToast(context, 'Deleted ${category.name}', kind: LoopdToastKind.deleted);
                   } on VaultException {
-                    if (context.mounted) showLoopdToast(context, 'Move or delete its documents first.');
+                    if (context.mounted) {
+                      showLoopdToast(context, 'Move or delete its documents first.', kind: LoopdToastKind.problem);
+                    }
                   }
                 }
               : null,

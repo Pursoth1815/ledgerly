@@ -269,7 +269,8 @@ class _DueTile extends StatelessWidget {
                   Text('Billing date ${shortDay(due)}', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
-                    'Every month on the ${dayOrdinal(item.account!.billDueDay!)}',
+                    'Every month on the ${dayOrdinal(item.account!.billDueDay!)}'
+                    '${item.account!.billPayDays == null ? '' : ' · due ${billPayText(item.account!.billPayDays!)}'}',
                     style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
                   ),
                 ],

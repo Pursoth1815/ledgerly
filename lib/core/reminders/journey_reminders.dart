@@ -12,22 +12,21 @@ part 'journey_reminders.g.dart';
 
 final _log = Logger('core.journey_reminders');
 
-/// How long before departure the reminder (with its countdown) and the
-/// ticket come (proposal section 7, owner, 7 Dec 2026). Kotlin's
-/// `JourneyKeeper` uses the same times.
-const reminderBefore = Duration(hours: 2);
+/// How long before departure the ticket comes (proposal section 7). It is
+/// the only journey notification: the reminder with a countdown 2 hours
+/// before was removed (owner, 12 Dec 2026). Kotlin's `JourneyKeeper` uses the
+/// same time.
 const ticketBefore = Duration(minutes: 15);
 
-/// Without exact alarms both come this much earlier, so they are never late
+/// Without exact alarms it comes this much earlier, so it is never late
 /// (owner, 17 Nov 2026).
 const notExactEarlier = Duration(minutes: 10);
 
-/// When a ticket's two notifications come; null for a planned trip.
-({DateTime reminder, DateTime ticket})? journeyTimes(Trip trip, {required bool exact}) {
+/// When a ticket's notification comes; null for a planned trip.
+DateTime? ticketTime(Trip trip, {required bool exact}) {
   final departsAt = trip.departsAt;
   if (trip.planned || departsAt == null) return null;
-  final early = exact ? Duration.zero : notExactEarlier;
-  return (reminder: departsAt.subtract(reminderBefore + early), ticket: departsAt.subtract(ticketBefore + early));
+  return departsAt.subtract(ticketBefore + (exact ? Duration.zero : notExactEarlier));
 }
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -44,8 +43,8 @@ String _clock(int minute) {
 
 String _day(DateTime date) => '${_weekdays[date.weekday - 1]} ${date.day} ${_months[date.month - 1]}';
 
-/// What the two notifications of every saved ticket show (mockup T8). A
-/// planned trip has none.
+/// What the notification of every saved ticket shows (mockup T8). A planned
+/// trip has none.
 ///
 /// - The top line: "TRAIN 12653", or "BUS · TNSTC 700A".
 /// - The route with the time, and the day with the class under it.

@@ -12,6 +12,7 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
 
 import '../../support/fake_sms_api.dart';
+import '../../support/find_toast.dart';
 
 /// The Review Inbox by bank (mockup `ReviewImport.dc.html`, S5). Messages,
 /// names and digits are made up.
@@ -106,7 +107,7 @@ void main() {
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
     expect((await inbox.pending()).map((i) => i.kind), isNot(contains(InboxKind.atm)));
-    expect(find.text('Dismissed · not spending'), findsOneWidget);
+    expect(findToast('Dismissed · not spending'), findsOneWidget);
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
     expect(opened, hasLength(1));
@@ -133,7 +134,7 @@ void main() {
     expect(find.textContaining('Looks Good all'), findsOneWidget);
     await tester.tap(find.text('Looks Good all 2'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved 2 · ₹1,005'), findsOneWidget);
+    expect(findToast('Saved 2 · ₹1,005'), findsOneWidget);
     // The unclear one stays.
     expect(await inbox.pending(), hasLength(3));
     await tester.tap(find.text('Undo'));
@@ -159,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Travel'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved 2 · Travel · ₹825'), findsOneWidget);
+    expect(findToast('Saved 2 · Travel · ₹825'), findsOneWidget);
     expect((await inbox.pending()).where((i) => i.payee == 'STATE TRANSPORT CO'), isEmpty);
     expect(find.text('No shop has more than one payment waiting.'), findsOneWidget);
   });

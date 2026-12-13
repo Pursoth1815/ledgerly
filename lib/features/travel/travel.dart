@@ -10,6 +10,7 @@ library;
 
 export 'presentation/alarm_sheet.dart' show AllowAlarmsSheet, showAllowAlarmsSheet;
 export 'presentation/planned_trip_page.dart' show PlannedTripPage;
+export 'presentation/providers/travel_providers.dart' show travelShowsProvider;
 export 'presentation/show_ticket_page.dart' show ShowTicketPage;
 export 'presentation/ticket_page.dart' show TicketPage;
 export 'presentation/travel_parts.dart'

@@ -7,10 +7,12 @@ import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_category_form.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
+import '../../../design_system/components/loopd_page_header.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import 'document_sheet.dart';
+import 'new_document_screen.dart';
 import 'providers/vault_providers.dart';
 import 'vault_category_sheet.dart';
 import 'vault_parts.dart';
@@ -53,25 +55,27 @@ class _Body extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 120),
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const VaultBackButton(label: 'Back to the Vault'),
-                if (category != null)
-                  VaultHeaderButton(
-                    key: VaultCategoryScreen.editKey,
-                    label: 'Edit',
-                    icon: Icons.edit_outlined,
-                    onTap: () => showVaultCategorySheet(context, editing: category),
-                  ),
-              ],
+            // Back, the name and Edit on one line (owner, 12 Dec 2026).
+            LoopdPageHeader(
+              title: category?.name ?? '',
+              backLabel: 'Back to the Vault',
+              trailing: category == null
+                  ? null
+                  : VaultHeaderButton(
+                      key: VaultCategoryScreen.editKey,
+                      label: 'Edit',
+                      icon: Icons.edit_outlined,
+                      onTap: () => showVaultCategorySheet(context, editing: category),
+                    ),
             ),
             const SizedBox(height: 14),
             if (categoriesAsync.hasError || documentsAsync.hasError)
               const LoopdErrorNote('This category could not be loaded. Go back and open it again.')
-            else if (category == null && loaded)
+            else if (!loaded)
+              const LoopdSkeletonRows(label: 'Loading documents')
+            else if (category == null)
               Text('This category was deleted.', style: LoopdType.body.copyWith(color: c.textSecondary))
-            else if (category != null) ...[
+            else ...[
               Row(
                 children: [
                   LoopdCategoryTile(
@@ -82,20 +86,11 @@ class _Body extends ConsumerWidget {
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(category.name, style: LoopdType.pageTitle.copyWith(color: c.textPrimary)),
-                        ),
-                        Text(switch (documents.length) {
-                          0 => 'No documents yet',
-                          1 => '1 document',
-                          final n => '$n documents',
-                        }, style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500)),
-                      ],
-                    ),
+                    child: Text(switch (documents.length) {
+                      0 => 'No documents yet',
+                      1 => '1 document',
+                      final n => '$n documents',
+                    }, style: LoopdType.heading.copyWith(color: c.textSecondary)),
                   ),
                 ],
               ),
@@ -122,7 +117,7 @@ class _Body extends ConsumerWidget {
                 color: c.vault,
                 height: 56,
                 radius: LoopdRadius.card,
-                onTap: () => showAddDocumentSheet(context, categoryId: category.id),
+                onTap: () => addDocumentTo(context, category),
               ),
               const SizedBox(height: LoopdSpace.xl),
               Text(

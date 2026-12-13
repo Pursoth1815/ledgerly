@@ -9,6 +9,7 @@ import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../design_system/components/loopd_button.dart';
+import '../../../design_system/components/loopd_card_chip.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
@@ -343,11 +344,7 @@ class _CardPreview extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Container(
-                width: 30,
-                height: 22,
-                decoration: BoxDecoration(color: const Color(0xFFFCD34D), borderRadius: BorderRadius.circular(5)),
-              ),
+              const LoopdCardChip(width: 30),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

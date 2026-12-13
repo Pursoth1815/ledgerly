@@ -548,6 +548,21 @@ void main() {
     });
   });
 
+  // Owner, 12 Dec 2026: the pension's monthly message is a payment, kept as
+  // an investment. Scrambled: the digits and the link are made up.
+  test('an APY contribution is an auto-debit of the month', () {
+    final at = DateTime(2026, 12, 3, 10, 4);
+    final s = parseSms(
+      address: 'VM-PENSON-S',
+      body:
+          'APY(PRANXX0001) Contribution of Rs.210.00 for Dec-2026 credited to your PRAN. '
+          'More details at https://example.com/x -Protean',
+      receivedAt: at,
+    )!;
+    expect((s.kind, s.amountPaise, s.method, s.channel), (SmsKind.spend, 21000, SmsMethod.upi, 'auto_debit'));
+    expect((s.payee, s.digits, s.occurredAt), (apyPayee, null, at));
+  });
+
   test('a shop called APY is still spending', () {
     final s = parseSms(
       address: 'AD-FEDBNK-S',

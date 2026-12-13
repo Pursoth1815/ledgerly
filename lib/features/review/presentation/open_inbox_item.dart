@@ -26,6 +26,6 @@ Future<void> openInboxItem(BuildContext context, String id, {required OpenReview
   if (view.items.any((item) => item.id == id)) {
     await onReview(context, id);
   } else {
-    showLoopdToast(context, 'This one was already dealt with');
+    showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
   }
 }

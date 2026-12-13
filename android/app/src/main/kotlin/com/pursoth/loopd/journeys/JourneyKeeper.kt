@@ -25,13 +25,14 @@ interface JourneyOutput {
 }
 
 /**
- * The two journey notifications (proposal section 7, mockup T8, ADR 0008):
+ * The journey notification (proposal section 7, mockup T8, ADR 0008):
  *
- * - The reminder comes 2 hours before departure, with a countdown.
- * - The ticket comes 15 minutes before, in the reminder's place, and stays
- *   until Done.
+ * - The ticket comes 15 minutes before departure, and stays until Done.
+ * - The reminder with a countdown 2 hours before was removed (owner,
+ *   12 Dec 2026): a reminder still waiting, or showing, from before is
+ *   dropped.
  * - At departure the countdown stops: the ticket says "Left at 23:30".
- * - Without exact alarms both come 10 minutes earlier, so they are never late.
+ * - Without exact alarms it comes 10 minutes earlier, so it is never late.
  * - One whose time has passed when the ticket is added is skipped.
  * - One swiped away stays gone (owner, 17 Nov 2026, kept 7 Dec 2026). After a
  *   restart, what was showing is put back quietly.
@@ -99,10 +100,10 @@ class JourneyKeeper(
 
     /** A ticket seen for the first time: anything already past is skipped. */
     private fun fresh(record: JourneyRecord): JourneyRecord {
-        val (remindAt, ticketAt) = times(record.departAt(zone()))
+        val (_, ticketAt) = times(record.departAt(zone()))
         val at = now()
         return record.copy(
-            reminder = if (remindAt <= at) Stage.GONE else Stage.WAITING,
+            reminder = Stage.GONE,
             ticket = if (ticketAt <= at) Stage.GONE else Stage.WAITING,
             shownBoot = -1,
             drawnLeft = false,
@@ -116,6 +117,11 @@ class JourneyKeeper(
         val showing = output.showing()
         val kept = records.mapNotNull { start ->
             var record = start
+            if (record.reminder != Stage.GONE) {
+                // Kept from before the reminder was removed.
+                if (record.reminder == Stage.SHOWN && record.ticket != Stage.SHOWN) output.remove(record.tripId)
+                record = record.copy(reminder = Stage.GONE)
+            }
             val departAt = record.departAt(zone())
             val (remindAt, ticketAt) = times(departAt, isExact)
             var draw: Boolean? = null // true sounds, false is quiet

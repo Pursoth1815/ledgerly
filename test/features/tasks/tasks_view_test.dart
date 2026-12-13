@@ -15,8 +15,12 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
 import 'package:loopd/features/tasks/tasks.dart';
 
+import '../../support/find_toast.dart';
+
 /// The Planner's Tasks (mockups 9, 9b and 9c) over an in-memory database.
 /// Titles and places are made up. Today is Tue 15 Dec 2026.
+const addTaskKey = ValueKey('test-add-task');
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 12, 15, 9);
@@ -47,10 +51,20 @@ void main() {
         ],
         child: MaterialApp(
           theme: loopdTheme(Brightness.dark),
-          home: PlannerScreen(
-            tasks: TasksView(clock: () => now),
-            onAddTask: (context) => showTaskSheet(context, clock: () => now),
-            clock: () => now,
+          // The app's floating button adds a task on Tasks (owner, 12 Dec
+          // 2026); this stands in for it.
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: PlannerScreen(
+                tasks: TasksView(clock: () => now),
+                clock: () => now,
+              ),
+              floatingActionButton: FloatingActionButton(
+                key: addTaskKey,
+                onPressed: () => showTaskSheet(context, clock: () => now),
+                child: const Icon(Icons.add),
+              ),
+            ),
           ),
         ),
       ),
@@ -83,11 +97,13 @@ void main() {
     return texts.last.data!;
   }
 
-  testWidgets('Tasks starts empty; + Task opens New task, with Add task faded until a title', (tester) async {
+  testWidgets('Tasks starts empty; tapping the empty box opens New task, with Add task faded until a title', (
+    tester,
+  ) async {
     await pumpPlanner(tester);
-    expect(find.text('Nothing due today. Tap + Task to add one.'), findsOneWidget);
+    expect(find.text('Nothing due today. Tap here to add a task.'), findsOneWidget);
     expect(find.byKey(PlannerScreen.newNoteKey), findsNothing);
-    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tap(tester, find.byKey(TasksView.emptyKey));
     expect(find.text('New task'), findsOneWidget);
     expect(button(tester, 'Add task').onTap, isNull);
     await tester.enterText(find.byKey(TaskSheet.titleKey), '   ');
@@ -100,7 +116,7 @@ void main() {
 
   testWidgets('a task added for today, with no time, says any time today', (tester) async {
     final tasks = await pumpPlanner(tester);
-    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tap(tester, find.byKey(addTaskKey));
     await tester.enterText(find.byKey(TaskSheet.titleKey), 'Renew bike insurance');
     await tester.enterText(find.byKey(TaskSheet.detailsKey), 'Policy ends Friday');
     await tap(tester, find.text('Add task'));
@@ -117,7 +133,7 @@ void main() {
 
   testWidgets('choosing a reminder asks for a time; a time turns on At the time; Tomorrow and Weekly', (tester) async {
     final tasks = await pumpPlanner(tester);
-    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tap(tester, find.byKey(addTaskKey));
     await tester.enterText(find.byKey(TaskSheet.titleKey), 'Call electrician');
 
     // A reminder without a time: the time picker opens; cancelled, nothing
@@ -145,7 +161,7 @@ void main() {
     expect(saved.minute, 9 * 60);
     expect(saved.remind, TaskRemind.atTime);
     expect(saved.repeat, TaskRepeat.weekly);
-    expect(find.text('Nothing due today. Tap + Task to add one.'), findsOneWidget);
+    expect(find.text('Nothing due today. Tap here to add a task.'), findsOneWidget);
     await tap(tester, find.text('Upcoming'));
     expect(find.text('Tomorrow · Wed 16 Dec'), findsOneWidget);
     expect(lineOf(tester, 'Call electrician'), '09:00 · reminder set · weekly');
@@ -155,7 +171,7 @@ void main() {
     await pumpPlanner(tester, seed: (tasks, _) async {});
     await TaskReminderSettingStore(database).save(const TaskReminderSettings(lead: TaskRemind.oneHour));
     await tester.pumpAndSettle();
-    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tap(tester, find.byKey(addTaskKey));
     await tester.enterText(find.byKey(TaskSheet.titleKey), 'Call electrician');
     await tap(tester, find.byKey(TaskSheet.timeKey));
     await tap(tester, find.text('OK'));
@@ -170,7 +186,7 @@ void main() {
     expect(settings.summaryMinute, 21 * 60);
     expect(settings.summaryAsked, isTrue);
 
-    await tap(tester, find.byKey(PlannerScreen.newTaskKey));
+    await tap(tester, find.byKey(addTaskKey));
     await tester.enterText(find.byKey(TaskSheet.titleKey), 'Pay rent');
     await tap(tester, find.byKey(TaskSheet.timeKey));
     await tap(tester, find.text('OK'));
@@ -236,10 +252,11 @@ void main() {
       seed: (tasks, _) => tasks.add(TaskInput(title: 'Renew bike insurance', due: today)),
     );
     await tap(tester, find.bySemanticsLabel('Mark done: Renew bike insurance'));
-    expect(find.text('Done · Renew bike insurance'), findsOneWidget);
+    expect(findToast('Done · Renew bike insurance'), findsOneWidget);
     expect((await tasks.tasks()).single.isDone, isTrue);
     expect(
-      DefaultTextStyle.of(tester.element(find.text('Renew bike insurance'))).style.decoration,
+      // The row's title; the toast's detail line says it too.
+      DefaultTextStyle.of(tester.element(find.text('Renew bike insurance').first)).style.decoration,
       TextDecoration.lineThrough,
     );
     await clearToast(tester);
@@ -257,7 +274,7 @@ void main() {
       seed: (tasks, _) => tasks.add(TaskInput(title: 'Water the plants', due: today, repeat: TaskRepeat.daily)),
     );
     await tap(tester, find.bySemanticsLabel('Mark done: Water the plants'));
-    expect(find.text('Done · next on Wed 16 Dec'), findsOneWidget);
+    expect(findToast('Done · next on Wed 16 Dec'), findsOneWidget);
     // This time stays in Today, done; the task itself is due tomorrow.
     expect(find.bySemanticsLabel('Mark not done: Water the plants'), findsOneWidget);
     expect((await tasks.tasks()).where((t) => !t.isDone).single.due, day(1));
@@ -284,11 +301,10 @@ void main() {
     expect(await tasks.tasks(), hasLength(1));
   });
 
-  testWidgets('Notes is still one tap away, with + Note', (tester) async {
+  testWidgets('Notes is still one tap away, and its empty box adds a note', (tester) async {
     await pumpPlanner(tester);
     await tap(tester, find.text('Notes'));
     expect(find.byKey(PlannerScreen.newNoteKey), findsOneWidget);
-    expect(find.byKey(PlannerScreen.newTaskKey), findsNothing);
     expect(find.text('No notes yet'), findsOneWidget);
   });
 }

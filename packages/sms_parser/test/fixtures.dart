@@ -182,13 +182,8 @@ final ignored = <Fixture>[
   Fixture('phone', '+919876500000', 'Sent you Rs 500 for lunch', nov),
   Fixture('due', 'AX-YESBNK-S', 'Your YES BANK Credit Card bill of INR 8,450.00 is due on 20-11-2026.', nov),
   Fixture('request', 'VM-FEDBNK-S', 'Arun has requested money Rs 300 from you on UPI.', nov),
-  // The owner does not want APY in Loopd (30 Nov 2026).
-  Fixture(
-    'apy_contribution',
-    'VM-PENSON-S',
-    'APY(PRANXX0001) Contribution of Rs.210.00 for Nov-2026 credited to your PRAN. -Protean',
-    nov,
-  ),
+  // A bank's own APY debit: the pension's message is read instead (owner,
+  // 12 Dec 2026).
   Fixture('apy_debit', 'AD-FEDBNK-S', 'Rs 210.00 debited from A/c XX2210 towards APY contribution.', nov),
   Fixture('apy_full_name', 'AD-FEDBNK-S', 'Rs 210.00 debited from A/c XX2210 for Atal Pension Yojana.', nov),
   Fixture('balance', 'AD-HDFCBK-S', 'Your A/c XX8124 balance is Rs 9,876.00 as on 12-11-26.', nov),

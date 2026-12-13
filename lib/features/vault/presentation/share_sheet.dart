@@ -30,9 +30,11 @@ Future<void> shareVaultDocument(BuildContext context, WidgetRef ref, VaultDocume
   }
   try {
     final opened = await files.share(document.file, document.name);
-    if (!opened && context.mounted) showLoopdToast(context, 'Sharing could not open. Try again.');
+    if (!opened && context.mounted) {
+      showLoopdToast(context, 'Sharing could not open. Try again.', kind: LoopdToastKind.problem);
+    }
   } on FileException catch (error) {
-    if (context.mounted) showLoopdToast(context, vaultFileFailureText(error.failure));
+    if (context.mounted) showLoopdToast(context, vaultFileFailureText(error.failure), kind: LoopdToastKind.problem);
   }
 }
 

@@ -37,3 +37,12 @@ String noteStatus(NoteKind kind, List<NoteItem> items, {required String when}) {
   final left = rows.where((item) => !item.done).length;
   return 'Checklist · $left of ${rows.length} left';
 }
+
+/// A checklist's rows with the ticked ones last, each part in its own order
+/// (owner, 12 Dec 2026): a row ticked goes to the bottom.
+List<NoteItem> tickedLast(Iterable<NoteItem> items) => [
+  for (final item in items)
+    if (!item.done) item,
+  for (final item in items)
+    if (item.done) item,
+];

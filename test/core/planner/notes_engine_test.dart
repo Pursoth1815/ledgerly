@@ -81,6 +81,39 @@ void main() {
     expect(list.first.items, const [NoteItem('B', done: true), NoteItem('C')]);
   });
 
+  test('ticking a row is not an edit: the note keeps its place (owner, 12 Dec 2026)', () async {
+    final list = await later(
+      const NoteInput(title: 'Packing', kind: NoteKind.checklist, items: [NoteItem('Charger'), NoteItem('Towel')]),
+    );
+    await later(const NoteInput(title: 'Newer'));
+    final before = (await notes.note(list))!.updatedAt;
+
+    now = now.add(const Duration(hours: 1));
+    await notes.edit(
+      list,
+      const NoteInput(
+        title: 'Packing',
+        kind: NoteKind.checklist,
+        items: [NoteItem('Charger', done: true), NoteItem('Towel')],
+      ),
+    );
+    expect([for (final n in await notes.notes()) n.title], ['Newer', 'Packing']);
+    expect((await notes.note(list))!.updatedAt, before);
+    expect((await notes.note(list))!.items.first.done, isTrue);
+
+    // A changed row is an edit, and moves it up.
+    now = now.add(const Duration(minutes: 1));
+    await notes.edit(
+      list,
+      const NoteInput(
+        title: 'Packing',
+        kind: NoteKind.checklist,
+        items: [NoteItem('Charger', done: true), NoteItem('Beach towel')],
+      ),
+    );
+    expect([for (final n in await notes.notes()) n.title], ['Packing', 'Newer']);
+  });
+
   test('pinned notes come first; pinning is not an edit', () async {
     final old = await later(const NoteInput(title: 'Old'));
     await later(const NoteInput(title: 'Middle'));

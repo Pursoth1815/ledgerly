@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/routing/route_paths.dart';
+import '../../core/travel/travel_types.dart';
+import '../../design_system/components/loopd_edge_glow.dart';
 import '../../design_system/components/loopd_pressable.dart';
 import '../../design_system/loopd_colors.dart';
 import '../../design_system/loopd_motion.dart';
@@ -10,8 +13,10 @@ import '../../features/accounts/accounts.dart';
 import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
+import '../../features/notes/notes.dart';
 import '../../features/tasks/tasks.dart';
 import '../../features/travel/travel.dart';
+import 'app_tab.dart';
 import 'capture_button_visibility.dart';
 import 'journey_host.dart';
 import 'loopd_tab_bar.dart';
@@ -20,6 +25,7 @@ import 'open_review.dart';
 import 'payment_notice_host.dart';
 import 'shared_file_host.dart';
 import 'shared_text_host.dart';
+import 'tab_reset.dart';
 
 /// The five-tab shell (ADR 0003). Each tab keeps its own navigator and history.
 ///
@@ -32,26 +38,44 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Stack(
-      children: [
-        PaymentNoticeHost(
-          child: SharedTextHost(
-            child: SharedFileHost(child: JourneyHost(child: navigationShell)),
-          ),
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Scaffold(
+        body: Stack(
+          children: [
+            PaymentNoticeHost(
+              child: SharedTextHost(
+                child: SharedFileHost(child: JourneyHost(child: navigationShell)),
+              ),
+            ),
+            const Positioned(right: 20, bottom: 20, child: _CaptureButtonSlot()),
+          ],
         ),
-        const Positioned(right: 20, bottom: 20, child: _CaptureButtonSlot()),
-      ],
-    ),
-    bottomNavigationBar: LoopdTabBar(
-      currentIndex: navigationShell.currentIndex,
-      onSelected: (index) => navigationShell.goBranch(
-        index,
-        // Tapping the current tab again returns to its first page.
-        initialLocation: index == navigationShell.currentIndex,
+        bottomNavigationBar: LoopdTabBar(
+          currentIndex: navigationShell.currentIndex,
+          // A tab always opens on its first page: tapping the current tab
+          // again returns to it, and a tab left on an inner page starts afresh
+          // (owner, 12 Dec 2026; tab_reset.dart).
+          onSelected: (index) => navigationShell.goBranch(index, initialLocation: true),
+        ),
       ),
-    ),
+      // Round the whole screen, over the tab bar too.
+      const Positioned.fill(child: _PaymentsGlow()),
+    ],
   );
+}
+
+/// On Today, while new payments are fetched from the bank emails, a light
+/// in Loopd's colours runs along the screen's bottom edge (owner, 12 and 13 Dec 2026), in
+/// place of a shimmer on the cards.
+class _PaymentsGlow extends ConsumerWidget {
+  const _PaymentsGlow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final onToday = tabOf(ref.watch(shellLocationProvider)) == AppTab.today;
+    return LoopdEdgeGlow(on: onToday && ref.watch(mailCheckingProvider));
+  }
 }
 
 /// Shows or hides the capture button with a short fade and shrink. Hidden,
@@ -83,13 +107,15 @@ class _CaptureButtonSlot extends ConsumerWidget {
 }
 
 /// What the capture button does where it is (owner, 6 Dec 2026): on Money
-/// and Travel it adds what that tab holds; on Today, Planner and More it
+/// and Travel it adds what that tab holds; on Planner it adds a note or a
+/// task, as its switch shows (owner, 12 Dec 2026); on Today and More it
 /// opens the capture sheet with every choice.
 sealed class CaptureTarget {
   const CaptureTarget();
 
-  /// For the page at [path]. [lending] is Money showing Lending.
-  factory CaptureTarget.at(String path, {required bool lending}) {
+  /// For the page at [path]. [lending] is Money showing Lending; [tasks] is
+  /// the Planner showing Tasks; [trips] is what Travel shows.
+  factory CaptureTarget.at(String path, {required bool lending, bool tasks = false, TripKind? trips}) {
     bool under(String tab) => path == tab || path.startsWith('$tab/');
     if (under(RoutePaths.money)) {
       // A person's page lends to that person.
@@ -97,7 +123,8 @@ sealed class CaptureTarget {
       if (person != null) return CaptureLend(personId: person);
       return lending ? const CaptureLend() : const CaptureExpense();
     }
-    if (under(RoutePaths.travel)) return const CaptureTrip();
+    if (under(RoutePaths.travel)) return CaptureTrip(kind: trips);
+    if (under(RoutePaths.planner)) return tasks ? const CaptureTask() : const CaptureNote();
     return const CaptureAnything();
   }
 
@@ -129,10 +156,27 @@ final class CaptureLend extends CaptureTarget {
 }
 
 final class CaptureTrip extends CaptureTarget {
-  const CaptureTrip();
+  const CaptureTrip({this.kind});
+
+  /// Train or Bus, as the Travel tab shows (owner, 12 Dec 2026).
+  final TripKind? kind;
 
   @override
   String get label => 'Add trip';
+}
+
+final class CaptureNote extends CaptureTarget {
+  const CaptureNote();
+
+  @override
+  String get label => 'New note';
+}
+
+final class CaptureTask extends CaptureTarget {
+  const CaptureTask();
+
+  @override
+  String get label => 'New task';
 }
 
 /// The round capture button from the mockups: 60 px, the strongest neutral,
@@ -146,12 +190,19 @@ class CaptureButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final target = CaptureTarget.at(ref.watch(shellLocationProvider), lending: ref.watch(moneyShowsLendingProvider));
+    final target = CaptureTarget.at(
+      ref.watch(shellLocationProvider),
+      lending: ref.watch(moneyShowsLendingProvider),
+      tasks: ref.watch(plannerShowsTasksProvider),
+      trips: ref.watch(travelShowsProvider),
+    );
     return LoopdPressable(
       onTap: () => switch (target) {
         CaptureExpense() => _addExpense(context),
         CaptureLend(:final personId) => showLendSheet(context, personId: personId),
-        CaptureTrip() => showTripSheet(context),
+        CaptureTrip(:final kind) => showTripSheet(context, kind: kind),
+        CaptureNote() => openNewNote(context),
+        CaptureTask() => showTaskSheet(context),
         CaptureAnything() => showCaptureSheet(
           context,
           onPaste: () => openPasteSheet(context),

@@ -8,6 +8,62 @@ part of 'travel_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Which trips the Travel tab shows: all (null), trains or buses. The +
+/// button adds a ticket of that kind (owner, 12 Dec 2026). Back to all when
+/// the tab is left.
+
+@ProviderFor(TravelShows)
+final travelShowsProvider = TravelShowsProvider._();
+
+/// Which trips the Travel tab shows: all (null), trains or buses. The +
+/// button adds a ticket of that kind (owner, 12 Dec 2026). Back to all when
+/// the tab is left.
+final class TravelShowsProvider extends $NotifierProvider<TravelShows, TripKind?> {
+  /// Which trips the Travel tab shows: all (null), trains or buses. The +
+  /// button adds a ticket of that kind (owner, 12 Dec 2026). Back to all when
+  /// the tab is left.
+  TravelShowsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'travelShowsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$travelShowsHash();
+
+  @$internal
+  @override
+  TravelShows create() => TravelShows();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TripKind? value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<TripKind?>(value));
+  }
+}
+
+String _$travelShowsHash() => r'47edaf84ea23ede787078ace86c55f34bfe2476f';
+
+/// Which trips the Travel tab shows: all (null), trains or buses. The +
+/// button adds a ticket of that kind (owner, 12 Dec 2026). Back to all when
+/// the tab is left.
+
+abstract class _$TravelShows extends $Notifier<TripKind?> {
+  TripKind? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<TripKind?, TripKind?>;
+    final element =
+        ref.element as $ClassProviderElement<AnyNotifier<TripKind?, TripKind?>, TripKind?, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Every trip, as it changes.
 
 @ProviderFor(trips)

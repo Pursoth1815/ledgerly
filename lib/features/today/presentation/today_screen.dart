@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/capture_inbox/bank_emails.dart';
+import '../../../core/capture_inbox/bank_mailboxes.dart';
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/own_name.dart';
@@ -13,15 +15,21 @@ import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/platform/usage_platform.dart';
 import '../../../core/routing/route_paths.dart';
+import '../../../core/settings/bank_mailbox_setting.dart';
 import '../../../core/settings/profile_name_setting.dart';
+import '../../../core/settings/profile_photo_setting.dart';
 import '../../../core/settings/theme_setting.dart';
 import '../../../core/travel/travel_types.dart';
+import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_card.dart';
+import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_pull_to_check.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../../profile/profile.dart';
 import 'backup_card.dart';
 import 'bill_card.dart';
 import 'providers/today_providers.dart';
@@ -52,6 +60,9 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.clock = DateTime.now,
     super.key,
   });
+
+  /// The profile picture beside the greeting, once one is set.
+  static const pictureKey = ValueKey('today-profile-picture');
 
   /// The Backup card opens Backup & restore and starts a backup.
   final OpenBackup onBackUp;
@@ -117,7 +128,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     try {
       await inbox.confirm(item.id);
     } on InboxException {
-      if (mounted) showLoopdToast(context, 'This one was already dealt with');
+      if (mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
       return;
     }
     if (!mounted) return;
@@ -201,90 +212,172 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          // Room at the bottom for the capture button.
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
-          children: [
-            // The name is the title, because the tab bar already says Today
-            // (owner, 30 Nov 2026).
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: name == null
-                        ? Text('Today', style: LoopdType.display.copyWith(color: colors.textPrimary))
-                        : _Greeting(name: greetingName(name)),
+        child: _MailPull(
+          now: now,
+          child: ListView(
+            // Pulled down to check the bank emails, short or not.
+            physics: const AlwaysScrollableScrollPhysics(),
+            // Room at the bottom for the capture button.
+            padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+            children: [
+              // The name is the title, because the tab bar already says Today
+              // (owner, 30 Nov 2026).
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: name == null
+                          ? Text('Today', style: LoopdType.display.copyWith(color: colors.textPrimary))
+                          : switch (ref.watch(profilePhotoProvider).value) {
+                              final photo? => _PictureGreeting(name: greetingName(name), photo: photo),
+                              null => _Greeting(name: greetingName(name)),
+                            },
+                    ),
                   ),
-                ),
-                const SizedBox(width: LoopdSpace.md),
-                // Screen time is Android only (proposal section 9).
-                if (ref.watch(usagePlatformProvider).isAvailable) ...[
+                  const SizedBox(width: LoopdSpace.md),
+                  // Screen time is Android only (proposal section 9).
+                  if (ref.watch(usagePlatformProvider).isAvailable) ...[
+                    LoopdRoundButton(
+                      icon: Icons.hourglass_empty_rounded,
+                      label: 'Digital Wellbeing',
+                      background: colors.wellbeingTint,
+                      foreground: colors.wellbeing,
+                      onTap: () => context.push(RoutePaths.screenTime),
+                    ),
+                    const SizedBox(width: LoopdSpace.sm),
+                  ],
                   LoopdRoundButton(
-                    icon: Icons.hourglass_empty_rounded,
-                    label: 'Digital Wellbeing',
-                    background: colors.wellbeingTint,
-                    foreground: colors.wellbeing,
-                    onTap: () => context.push(RoutePaths.screenTime),
+                    icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                    label: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+                    background: colors.surfaceRaised,
+                    foreground: colors.textPrimary,
+                    onTap: () => ref.read(themeSettingProvider.notifier).setDark(dark: !isDark),
                   ),
-                  const SizedBox(width: LoopdSpace.sm),
                 ],
-                LoopdRoundButton(
-                  icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                  label: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-                  background: colors.surfaceRaised,
-                  foreground: colors.textPrimary,
-                  onTap: () => ref.read(themeSettingProvider.notifier).setDark(dark: !isDark),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: name == null
-                      ? const SizedBox.shrink()
-                      : Text('Today', style: LoopdType.heading.copyWith(color: colors.textSecondary)),
-                ),
-                ExcludeSemantics(
-                  child: Text(
-                    monthName(now),
-                    style: LoopdType.small.copyWith(color: colors.textMuted, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: LoopdSpace.sm),
-            WeekStrip(today: now),
-            const SizedBox(height: LoopdSpace.xl),
-            // In the order of proposal section 3: Lent to friends, then the
-            // Backup nudge last (owner, 8 Dec 2026).
-            if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
-            // A card bill comes next: it has a due date (round 29).
-            // Several are one stack (owner, 9 Dec 2026).
-            if (bills.isNotEmpty) ...[
-              BillStack(
-                bills: bills,
-                onViewExpenses: onViewBillExpenses!,
-                onMarkPaid: (bill) => _markPaid(bill.bill),
-                onReviewAdjustment: widget.onReviewBillAdjustment,
-                onLooksGood: _saveAdjustment,
               ),
-              const SizedBox(height: LoopdSpace.lg),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: name == null
+                        ? const SizedBox.shrink()
+                        : Text('Today', style: LoopdType.heading.copyWith(color: colors.textSecondary)),
+                  ),
+                  ExcludeSemantics(
+                    child: Text(
+                      monthName(now),
+                      style: LoopdType.small.copyWith(color: colors.textMuted, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: LoopdSpace.sm),
+              WeekStrip(today: now),
+              const SizedBox(height: LoopdSpace.xl),
+              // In the order of proposal section 3: Lent to friends, then the
+              // Backup nudge last (owner, 8 Dec 2026).
+              if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
+              // A card bill comes next: it has a due date (round 29).
+              // Several are one stack (owner, 9 Dec 2026).
+              if (bills.isNotEmpty) ...[
+                BillStack(
+                  bills: bills,
+                  onViewExpenses: onViewBillExpenses!,
+                  onMarkPaid: (bill) => _markPaid(bill.bill),
+                  onReviewAdjustment: widget.onReviewBillAdjustment,
+                  onLooksGood: _saveAdjustment,
+                ),
+                const SizedBox(height: LoopdSpace.lg),
+              ],
+              if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],
+              // Spending before Tasks (owner, 11 Dec 2026).
+              if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
+              if (tasking) ...[tasks, const SizedBox(height: LoopdSpace.lg)],
+              if (ready && screenTime != null) screenTime,
+              if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
+              if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
+              if (ready && bills.isEmpty && !reviewing && !travelling && !tasking && !owed && !spending && !backupDue)
+                const _AllClear(),
             ],
-            if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],
-            // Spending before Tasks (owner, 11 Dec 2026).
-            if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
-            if (tasking) ...[tasks, const SizedBox(height: LoopdSpace.lg)],
-            if (ready && screenTime != null) screenTime,
-            if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
-            if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-            if (ready && bills.isEmpty && !reviewing && !travelling && !tasking && !owed && !spending && !backupDue)
-              const _AllClear(),
-          ],
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Pull Today down to check the bank emails (owner, 13 Dec 2026: option H
+/// of round 38). Besides the check when Loopd starts, they are checked only
+/// this way or with Check now. Android's personal build only; elsewhere the
+/// page is not pulled.
+class _MailPull extends ConsumerWidget {
+  const _MailPull({required this.child, required this.now});
+
+  final Widget child;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(bankEmailsAvailableProvider)) return child;
+    const checking = PullText('Reading bank emails…', 'Read-only, from your Gmail');
+    final views = ref.watch(mailboxViewsProvider).value ?? const <MailboxView>[];
+    final usable = [
+      for (final view in views)
+        if (view.connected && !view.needsPassword) view,
+    ];
+    if (usable.isEmpty) {
+      final idle = PullText(
+        views.any((view) => view.connected) ? 'Gmail needs a new app password' : 'Gmail isn’t connected',
+        'Set it up in More › Bank emails',
+      );
+      return LoopdPullToCheck(idle: idle, ready: idle, checking: checking, child: child);
+    }
+    DateTime? last;
+    for (final view in usable) {
+      if (view.mailbox!.checkedAt case final at? when last == null || at.isAfter(last)) last = at;
+    }
+    return LoopdPullToCheck(
+      idle: PullText('Pull to check bank emails', last == null ? null : 'Last checked ${_checkedText(last, now)}'),
+      ready: PullText('Let go to check', usable.length == 1 ? '1 mailbox' : '${usable.length} mailboxes'),
+      checking: checking,
+      onCheck: () async {
+        final report = await ref.read(mailboxViewsProvider.notifier).check();
+        final after = await ref.read(mailboxViewsProvider.future);
+        final troubles = {for (final view in after) ?view.mailbox?.trouble};
+        if (report.added > 0) {
+          final n = report.added;
+          return PullOutcome(
+            n == 1 ? '1 new payment to confirm' : '$n new payments to confirm',
+            detail: 'Checked just now',
+          );
+        }
+        if (troubles.contains(MailboxTrouble.offline)) {
+          return const PullOutcome('Couldn’t reach Gmail', detail: 'Check the internet and try again', good: false);
+        }
+        if (troubles.contains(MailboxTrouble.password)) {
+          return const PullOutcome('Gmail needs a new app password', detail: 'More › Bank emails', good: false);
+        }
+        if (troubles.isNotEmpty) {
+          return const PullOutcome('A mailbox couldn’t be checked', detail: 'More › Bank emails', good: false);
+        }
+        return const PullOutcome('No new bank emails', detail: 'Checked just now');
+      },
+      child: child,
+    );
+  }
+
+  /// "9:12 am" today, "yesterday", or "12 Dec".
+  static String _checkedText(DateTime at, DateTime now) {
+    final day = DateTime(at.year, at.month, at.day);
+    final today = DateTime(now.year, now.month, now.day);
+    if (day == today) {
+      final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
+      return '$hour:${at.minute.toString().padLeft(2, '0')} ${at.hour < 12 ? 'am' : 'pm'}';
+    }
+    if (today.difference(day).inDays == 1) return 'yesterday';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${at.day} ${months[at.month - 1]}';
   }
 }
 
@@ -347,6 +440,63 @@ class _Greeting extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,
+    );
+  }
+}
+
+/// The greeting once a profile picture is set (owner, 13 Dec 2026, option F
+/// of round 37, without its ring: owner, 13 Dec 2026): the round picture
+/// beside "Hi" and the hand in small type over the name in large type. A tap
+/// on the picture opens Profile. A screen reader hears "Hi" and the name, then a
+/// Profile button.
+class _PictureGreeting extends StatelessWidget {
+  const _PictureGreeting({required this.name, required this.photo});
+
+  final String name;
+  final VaultFile photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final small = LoopdType.heading.copyWith(color: c.textSecondary);
+    final large = LoopdType.display.copyWith(color: c.textPrimary, fontSize: 30, height: 1.2);
+    return Row(
+      children: [
+        LoopdPressable(
+          key: TodayScreen.pictureKey,
+          label: 'Profile',
+          onTap: () => showProfileSheet(context),
+          child: ProfileAvatar(photo: photo, size: 56),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Semantics(
+            container: true,
+            header: true,
+            label: 'Hi $name',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Hi '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(Icons.waving_hand_rounded, size: 16, color: small.color),
+                      ),
+                    ],
+                  ),
+                  style: small,
+                ),
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: large),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -41,20 +41,27 @@ Future<void> showTripSheet(
   Trip? trip,
   bool addTicket = false,
   TicketFile? file,
+  TripKind? kind,
   DateTime Function() clock = DateTime.now,
 }) async {
   final travel = ProviderScope.containerOf(context, listen: false).read(travelEngineProvider);
   final done = await showLoopdSheet<_TripDone>(
     context: context,
     tall: true,
-    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, file: file, clock: clock),
+    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, file: file, kind: kind, clock: clock),
   );
   if (done == null || !context.mounted) return;
   final deleted = done.deleted;
   if (deleted == null) {
     showLoopdToast(context, done.message);
   } else {
-    showLoopdToast(context, done.message, action: 'Undo', onAction: () => travel.restore(deleted));
+    showLoopdToast(
+      context,
+      done.message,
+      kind: LoopdToastKind.deleted,
+      action: 'Undo',
+      onAction: () => travel.restore(deleted),
+    );
   }
 }
 
@@ -82,7 +89,15 @@ Future<void> showTicketReview(
 /// the date and, for a ticket, the time are needed; the rest is optional.
 /// Nothing is saved until Save.
 class TripSheet extends ConsumerStatefulWidget {
-  const TripSheet({this.trip, this.addTicket = false, this.file, this.review, this.clock = DateTime.now, super.key});
+  const TripSheet({
+    this.trip,
+    this.addTicket = false,
+    this.file,
+    this.review,
+    this.kind,
+    this.clock = DateTime.now,
+    super.key,
+  });
 
   final Trip? trip;
   final bool addTicket;
@@ -94,6 +109,9 @@ class TripSheet extends ConsumerStatefulWidget {
 
   /// A file shared into Loopd, already kept encrypted, for a new ticket.
   final TicketFile? file;
+
+  /// Train or Bus to start on, for a new trip: the Travel tab's filter.
+  final TripKind? kind;
   final DateTime Function() clock;
 
   static const fromKey = ValueKey('trip-from');
@@ -194,6 +212,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     super.initState();
     _date = _today;
     _file = widget.file;
+    if (widget.kind case final kind?) _kind = kind;
     final trip = _trip;
     if (trip != null) {
       _kind = trip.kind;

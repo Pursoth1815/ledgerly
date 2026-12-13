@@ -95,7 +95,7 @@ class _AccountExampleBoxState extends ConsumerState<AccountExampleBox> {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
     if (!mounted || turn != _turn) return;
     if (text == null || text.trim().isEmpty) {
-      showLoopdToast(context, 'Nothing to paste. Copy a message first.');
+      showLoopdToast(context, 'Nothing to paste. Copy a message first.', kind: LoopdToastKind.problem);
       return;
     }
     final example = checkPastedExample(text, widget.digits, bankCode: widget.bank.code, now: DateTime.now());

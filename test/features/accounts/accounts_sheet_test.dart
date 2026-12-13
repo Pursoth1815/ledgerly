@@ -300,7 +300,7 @@ void main() {
     await pumpAccounts(tester, seed: seedWallet);
     expect(find.bySemanticsLabel('Accounts and cards, ₹10,000 spent in November'), findsOneWidget);
     expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent since 6 Nov, due 5 Dec'), findsOneWidget);
-    expect(find.text('Since 6 Nov'), findsOneWidget, reason: 'the tag says when the bill started');
+    expect(find.text('6 Nov – 5 Dec'), findsOneWidget, reason: 'the tag says the bill\'s days');
     expect(find.bySemanticsLabel('Primary, bank account ending 2210'), findsOneWidget);
     expect(find.text('₹1,500'), findsNothing, reason: 'a bank account shows no amount');
     expect(find.bySemanticsLabel('Cash, ₹500 spent this month'), findsOneWidget);
@@ -379,9 +379,7 @@ void main() {
       }
     }
 
-    testWidgets('is not there until the cards have finished, then rises from the bottom, fast then slow', (
-      tester,
-    ) async {
+    testWidgets('waits for most of the deal, then rises quickly from the bottom, fast then slow', (tester) async {
       await pumpAccounts(tester, seed: seedMany);
       add = find.bySemanticsLabel('Add account or card');
       final place = tester.getRect(add);
@@ -393,13 +391,14 @@ void main() {
 
       unawaited(showAccountsSheet(tester.element(find.byType(Scaffold)), clock: () => DateTime(2026, 11, 17, 9)));
       await tester.pump();
-      // The cards take a second to deal in.
-      for (var ms = 0; ms < 900; ms += 100) {
+      // The cards take a second to deal in; Add waits for just over half of
+      // it (owner, 12 Dec 2026: a little faster).
+      for (var ms = 0; ms < 500; ms += 100) {
         await tester.pump(const Duration(milliseconds: 100));
-        expect(add, findsNothing, reason: 'at $ms ms the cards are still moving');
+        expect(add, findsNothing, reason: 'at $ms ms the cards have only begun');
       }
       final tops = <double>[];
-      for (var frame = 0; frame < 80; frame++) {
+      for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         if (add.evaluate().isEmpty) continue;
         tops.add(tester.getTopLeft(add).dy);
@@ -410,8 +409,11 @@ void main() {
       for (var i = 1; i < tops.length; i++) {
         expect(tops[i], lessThanOrEqualTo(tops[i - 1]), reason: 'it never goes back down');
       }
+      // In place well before the cards finish: the rise takes under 300 ms.
+      expect(tops.length, greaterThan(18));
+      expect(tops[18], closeTo(place.top, 0.5));
       // Most of the way in the first part, and the rest slowly.
-      final third = tops[10];
+      final third = tops[6];
       expect(tops.first - third, greaterThan(third - place.top));
       await tester.pumpAndSettle();
     });
@@ -560,6 +562,33 @@ void main() {
     final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
     expect((saved.nickname, saved.billDueDay, saved.isDefault, saved.last4), ('My Kiwi', 20, false, '4417'));
     expect(find.bySemanticsLabel('Billing date 20 Nov, 3 days left'), findsOneWidget, reason: 'the open card follows');
+  });
+
+  testWidgets('Details set a due date as days after the billing date (round 39, D1 and D2)', (tester) async {
+    final ledger = await pumpAccounts(tester, seed: seedWallet);
+    await openCard(tester, 'Kiwi');
+    await tester.tap(find.text('Card details'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Not set ›');
+    // 17 Nov. Not set, the bill made on 5 Nov was due that day: the next is shown.
+    expect(find.bySemanticsLabel('Due date not set'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bill of 6 Nov to 5 Dec, due 5 Dec'), findsOneWidget);
+    // From 18 days, the bill made on 5 Nov is still to pay by its due date.
+    await tester.tap(find.bySemanticsLabel('One day more'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('19 days later than the billing date'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bill of 6 Oct to 5 Nov, due 24 Nov'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('One day fewer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('18 days later ›'), findsOneWidget);
+    await tapText(tester, 'Save changes');
+
+    final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
+    expect((saved.billDueDay, saved.billPayDays), (5, 18));
+    expect(find.bySemanticsLabel('Billing date 5 Dec, 18 days left'), findsOneWidget);
+    expect(find.text('Every month on the 5th · due 18 days later'), findsOneWidget);
   });
 
   testWidgets('Details change the bank and digits; the same account keeps its expenses', (tester) async {

@@ -9,9 +9,9 @@ This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Tasks) and More (Vault, Screen time and settings).
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
-- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so the personal build fetches their alert emails from your Gmail, read-only, when you open Loopd (Phase 6, added 8 December 2026; changed to fetching in revision 3.5).
+- **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so the personal build fetches their alert emails from your Gmail, read-only, when Loopd starts and when you pull Today down (Phase 6, added 8 December 2026; changed to fetching in revision 3.5).
 - **Lending.** Money lent to friends, with no due dates or overdue state.
-- **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and two notifications counted from departure: a reminder with a live countdown 2 hours before, then a lock-screen ticket 15 minutes before departure that replaces it and stays until you press Done.
+- **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and one notification counted from departure: a lock-screen ticket 15 minutes before departure that stays until you press Done (owner, 12 December 2026; the reminder 2 hours before is removed).
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
@@ -27,7 +27,7 @@ This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December
 | Area | Revision 3.4 | Revision 3.5 (owner, 8 December 2026) |
 | --- | --- | --- |
 | Why | | Reading Gmail's notification (ADR 0018), built as Phase 6, part 2 (#94), was not reliable on your phone: with the phone locked, after Gmail was swiped away, or with another account open in Gmail, no notification came, so there was nothing to read |
-| Bank emails | Read from the mail app's notification | Fetched by Loopd from your Gmail over IMAP, read-only, each time Loopd opens and when you tap Check now. Only emails from your banks' alert addresses, and only those that arrive after you connect the mailbox (ADR 0019) |
+| Bank emails | Read from the mail app's notification | Fetched by Loopd from your Gmail over IMAP, read-only, when Loopd starts, when you pull Today down and when you tap Check now (owner, 13 December 2026; until then also each time Loopd came back). Only emails from your banks' alert addresses, and only those that arrive after you connect the mailbox (ADR 0019) |
 | Sign-in | None | A Gmail app password for each alert email, made in your Google Account (it needs 2-Step Verification) and kept encrypted on the phone, never in a backup |
 | Network | None | The personal build asks for the internet permission, and connects only to `imap.gmail.com`. The store build stays offline. Dart still has no networking package |
 | Notification reading | Allowed for bank alert emails | Removed again, with its setup sheet (E1 to E5) and the Bank emails switch |
@@ -75,7 +75,7 @@ This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December
 | Area | Revision 3 | Revision 3.1 |
 | --- | --- | --- |
 | Cash | Not recorded | A third method, **Cash**, spending from one **Cash in hand** balance. An ATM withdrawal moves money from a bank account to Cash in hand after you confirm it. "Update cash" corrects the balance |
-| Travel reminder times | Stages 1 and 2 at 19:00 the evening before and 07:00 | Two notifications, counted from departure: a reminder with a countdown 2 hours before and the ticket 15 minutes before (owner, 7 December 2026; until then four stages at 24 hours, 12 hours, 3 hours and 15 minutes). No travel time setting |
+| Travel reminder times | Stages 1 and 2 at 19:00 the evening before and 07:00 | One notification, counted from departure: the ticket 15 minutes before (owner, 12 December 2026; from 7 December 2026 also a reminder with a countdown 2 hours before, and until then four stages at 24 hours, 12 hours, 3 hours and 15 minutes). No travel time setting |
 | Task reminders | Morning summary at 08:00 | A daily summary of overdue and today's tasks at a time you choose. Quiet hours apply to tasks only |
 | Capture sheet | Open point | Stays on every tab, to be confirmed once the sheet is designed and tested |
 | On-device AI text features | Open point | Not built |
@@ -163,7 +163,7 @@ Today is the home screen and shows only what needs your attention, in this order
 | Card | Shows | Fed by |
 | --- | --- | --- |
 | Waiting for confirmation | The newest detected item in full, with the others stacked behind it. The badge reads "N New", or "New" for one. Tapping the stack opens the Review Inbox | Review Inbox |
-| Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, what is left, or Check bill). Tapping it shows the details, View expenses and Mark as paid (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026). Paid more than its expenses: the difference waits as a card bill adjustment, saved as a spend on that card only with Looks Good, and a notification asks to check the bill (B5, B6, 10 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
+| Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, what is left, or Check bill). Tapping it shows the details, then View expenses and Mark as paid as two equal buttons (round 40, P3) (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026). A card can also have a due date, as days after its billing date: its bill then shows from the day after the billing date ("Bill ready"), is due on the due date and overdue only after it, and its 9:00 am reminder moves to the due date (round 39, owner, 13 December 2026). Paid more than its expenses: the difference waits as a card bill adjustment, saved as a spend on that card only with Looks Good, and a notification asks to check the bill (B5, B6, 10 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
 | Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
 | Tasks | Due today and overdue, ticked in place with a small circle that fills green. Shown only while one is still open | Tasks. After Spending (owner, 11 December 2026) |
@@ -307,7 +307,7 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | A card bill whose SMS does not say which card | When no card SMS matches it, you pick one of your saved cards before saying yes. It is not spending, and the pick is not saved (owner, 30 November 2026) |
 | Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS names the sender, it says "From" and that name. When it doesn't, it says "From Unknown", never a bank code, a branch or another word (30 November 2026) |
 | A card bill "paid via Kiwi" | Not spending, for any bank and whoever sends it. The bank, the card and Kiwi can each send a message about one bill. When they match one to one, they show as one card bill, and Dismiss and Undo cover all of them (30 November 2026) |
-| APY contribution | Never included: neither the pension's message nor a bank debit that says it is for APY (30 November 2026) |
+| APY contribution | The pension's monthly contribution message is read again (owner, 12 December 2026, reversing 30 November 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with the Investments category and Looks Good. It names no account, so the account is the one picked for the last APY, or the only bank account; otherwise Review asks. A bank debit that says it is for APY stays ignored, so it is not counted twice |
 | ATM withdrawal | A Review Inbox card. It is not spending, so you dismiss it, or correct it into an expense if it was one |
 | Money from someone who owes you | The card offers "Record as repayment" |
 | Reinstall or restore | Each message has an identity hash, so nothing is imported twice |
@@ -414,12 +414,14 @@ A trip can also be saved as **Planned** before a ticket exists, with a "book by"
 
 Changed on 7 December 2026 (owner): each trip has two notifications, not four stages. The reminders at 24, 12 and 3 hours are gone.
 
+Changed again on 12 December 2026 (owner): the reminder 2 hours before is removed. Only the ticket notification remains; a reminder scheduled before the update is dropped.
+
 | # | When | What it is |
 | --- | --- | --- |
-| 1 | 2 hours before departure | The reminder. A coloured card for a train or a bus, with the round train or bus icon, the route, the departure time and a live countdown. No ticket details and no Show ticket (owner, 7 December 2026); a bus has Call conductor once its travel-day SMS has come. It sounds once |
-| 2 | 15 minutes before departure | The ticket notification. The reminder is removed and this takes its place, in the same look, with Show ticket and Done. It stays until Done |
+| ~~1~~ | ~~2 hours before departure~~ | Removed (owner, 12 December 2026). It was the reminder. A coloured card for a train or a bus, with the round train or bus icon, the route, the departure time and a live countdown. No ticket details and no Show ticket (owner, 7 December 2026); a bus has Call conductor once its travel-day SMS has come. It sounds once |
+| 2 | 15 minutes before departure | The ticket notification, with Show ticket and Done. It stays until Done |
 
-A trip can leave at any hour, so both are counted from the departure time. There are no fixed clock times and no travel time setting, and quiet hours do not apply to travel. A notification whose time has already passed when the ticket is added is skipped. Editing a ticket reschedules both and cancelling it removes them.
+A trip can leave at any hour, so it is counted from the departure time. There are no fixed clock times and no travel time setting, and quiet hours do not apply to travel. A notification whose time has already passed when the ticket is added is skipped. Editing a ticket reschedules it and cancelling the ticket removes it.
 
 **The look (mockups T8 and 7):** Android draws the top row of every notification (the app icon, Loopd, Travel and the time), so the coloured card fills the space below it, not the whole notification. A train is deep indigo and violet with a rail pattern; a bus is deep blue and indigo with a road pattern. The countdown is Android's own timer (1:59:42, then 14:48), so it keeps ticking while HiOS has Loopd frozen. At departure the countdown stops and the card says "Left at 23:30", from an alarm at departure; the ticket notification still stays until Done.
 
@@ -658,7 +660,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | "Choose" pickers and a disabled Looks Good on unclear cards | Replaced by a single Review button |
 | On-device AI text features (ML Kit GenAI proofreading, rewriting, summarising) | Your decision on 16 November |
 | Fixed clock times for travel reminders | Every stage is counted from departure |
-| Travel reminders at 24, 12 and 3 hours before departure | Replaced by one reminder with a countdown 2 hours before (owner, 7 December 2026) |
+| Travel reminders at 24, 12 and 3 hours before departure | Replaced by one reminder with a countdown 2 hours before (owner, 7 December 2026), itself removed on 12 December 2026: only the ticket 15 minutes before remains |
 
 ### Postponed in TO-DO.md
 
@@ -1128,7 +1130,7 @@ docs/architecture.md, docs/adr/
 | Item | Detail |
 | --- | --- |
 | Objective | Tickets are stored, and the final ticket is on your lock screen 15 minutes before departure |
-| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the two journey notifications, counted from departure (a reminder with a countdown 2 hours before, then the ticket 15 minutes before); the final notification with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026; on hold until the owner says, 8 December 2026) |
+| Features | The Travel list with All, Train and Bus tabs; manual tickets and planned trips; train and bus ticket details; ticket documents; ticket detection from IRCTC and TNSTC SMS, with the journey-day bus message updating the same ticket; call conductor; share to app; the journey notification, counted from departure (the ticket 15 minutes before; the reminder 2 hours before was removed on 12 December 2026), with Show Ticket and Done; re-posting after a restart; the exact-alarm permission flow; the card bill reminder at 9:00 am on the due date, every month (owner, 23 November 2026; on hold until the owner says, 8 December 2026) |
 | Technical dependencies | The notification spike; the SMS pipeline. The reminder engine and the encrypted file store are built here and reused by Planner and the Vault |
 | Risks and platform restrictions | Refusal of exact alarms. Manufacturer battery policies. Ticket SMS wording varies far more than bank SMS. What shows on the lock screen depends on your phone's settings |
 | Tested on Android | Stage timing with a fake clock in tests, then real trips on your phone and one other brand |
@@ -1141,7 +1143,7 @@ docs/architecture.md, docs/adr/
 | Status | **Changed on 8 December 2026 (revision 3.5, ADR 0019).** The spike (ADR 0018) and part 2 read Gmail's notifications, which was not reliable on your phone. Loopd now fetches bank emails from Gmail itself, over IMAP with an app password, read-only, when it opens. The notification reader is removed. The sign-in screens (round 30, E7 to E11) were approved on 8 December 2026; the build is next |
 | Objective | Payments that send only an email, because the bank no longer sends an SMS for them, still arrive as cards that you confirm |
 | Step 1: the spike, done | A notification reader in Loopd Spikes (ADR 0018). Superseded: reading worked, but Gmail's notifications were not dependable |
-| Features | The optional alert email on each bank account and credit card; connecting each alert email's Gmail with an app password, kept encrypted on the phone; fetching new bank emails, read-only, when Loopd opens and on Check now, only from the banks' alert addresses and only after the mailbox was connected; email templates for your banks; one card when the SMS and the email describe the same payment; paste or share of the email text as the fallback. No live notification for an email, and nothing in the background. Design in section 5, "Bank emails" |
+| Features | The optional alert email on each bank account and credit card; connecting each alert email's Gmail with an app password, kept encrypted on the phone; fetching new bank emails, read-only, when Loopd starts and on Check now (owner, 13 December 2026: and by pulling Today down; no longer each time Loopd comes back), only from the banks' alert addresses and only after the mailbox was connected; email templates for your banks; one card when the SMS and the email describe the same payment; paste or share of the email text as the fallback. No live notification for an email, and nothing in the background. Design in section 5, "Bank emails" |
 | Technical dependencies | The Phase 3 parser, capture inbox and matching; the Keystore key store (ADR 0009); a Kotlin IMAP client in the personal flavour only; your bank alert emails, kept only in `private-sms/` on your Mac |
 | Risks and platform restrictions | The personal build needs the internet permission for the first time; the store build must stay offline, checked on every build. Google may stop app passwords for IMAP. A bank may change its alert address. Not for Google Play, as for SMS |
 | Tested on Android | A replay over your bank emails; on your phone, connecting each mailbox, real payments under ₹500 from each bank you use, a wrong app password, no internet, and a payment SMS still arriving live after a check |
@@ -1233,7 +1235,7 @@ docs/architecture.md, docs/adr/
 | --- | --- |
 | Objective | Keep investments apart from spending, in a section of their own |
 | Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
-| Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY is left out (30 November 2026) |
+| Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY contributions are read since 12 December 2026, with the Investments category (see the ignore list) |
 | Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
 | Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
 | Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd uses only for bank emails. Fund houses and brokers word their messages differently, so each needs a template |

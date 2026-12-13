@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/routing/route_paths.dart';
 import '../../../core/vault/vault_engine.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_rising_background.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_swipe_action.dart';
 import '../../../design_system/components/loopd_toast.dart';
@@ -13,6 +16,7 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'providers/vault_providers.dart';
+import 'vault_lock_sheet.dart';
 
 /// A Vault category's deep colour (white icon on it).
 Color vaultColour(int colour) => LoopdCategoryColours.vaultAt(colour);
@@ -176,7 +180,13 @@ Future<void> deleteVaultDocument(BuildContext context, WidgetRef ref, VaultDocum
     return;
   }
   if (!context.mounted) return;
-  showLoopdToast(context, 'Deleted ${deleted.name}', action: 'Undo', onAction: () => vault.restoreDocument(deleted));
+  showLoopdToast(
+    context,
+    'Deleted ${deleted.name}',
+    action: 'Undo',
+    onAction: () => vault.restoreDocument(deleted),
+    kind: LoopdToastKind.deleted,
+  );
 }
 
 /// A list of rows on a card (10b's Recent, V3).
@@ -254,95 +264,43 @@ class VaultHeaderButton extends StatelessWidget {
   }
 }
 
-/// Shows a Vault page's content only once the Vault is open; until then,
-/// V1: the Vault is locked, with Unlock. Opening the Vault asks at once.
+/// Shows a Vault page's content only once the Vault is open. Until then the
+/// page is Loopd's rising icons, with the lock sheet over it (V1; owner,
+/// 12 Dec 2026), as when a reminder opens a document. Closing the sheet
+/// without unlocking goes back to More.
 class VaultGate extends ConsumerStatefulWidget {
   const VaultGate({required this.child, super.key});
 
   final Widget child;
-
-  static const unlockKey = ValueKey('vault-unlock');
 
   @override
   ConsumerState<VaultGate> createState() => _VaultGateState();
 }
 
 class _VaultGateState extends ConsumerState<VaultGate> {
+  bool _asking = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !ref.read(vaultOpenProvider)) ref.read(vaultUnlockProvider.notifier).unlock().ignore();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+  }
+
+  Future<void> _ask() async {
+    if (!mounted || _asking || ref.read(vaultOpenProvider)) return;
+    _asking = true;
+    final open = await showVaultLockSheet(context);
+    _asking = false;
+    if (!open && mounted) context.go(RoutePaths.more);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Locked again while it shows, such as after Loopd left the screen.
+    ref.listen(vaultOpenProvider, (_, open) {
+      if (!open) WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+    });
     if (ref.watch(vaultOpenProvider)) return widget.child;
-    final c = context.colors;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 116),
-          children: [
-            const Align(alignment: Alignment.centerLeft, child: VaultBackButton()),
-            const SizedBox(height: LoopdSpace.lg),
-            Text('Vault', style: LoopdType.display.copyWith(color: c.textPrimary)),
-            Text(
-              'Locked',
-              style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 72),
-            Center(
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(color: c.vaultSolid, borderRadius: BorderRadius.circular(32)),
-                child: const Icon(Icons.shield_outlined, size: 46, color: Color(0xFFFFFFFF)),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Semantics(
-              header: true,
-              child: Text(
-                'The Vault is locked',
-                textAlign: TextAlign.center,
-                style: LoopdType.title.copyWith(color: c.textPrimary),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Confirm it’s you with your fingerprint, face or PIN to see your documents.',
-              textAlign: TextAlign.center,
-              style: LoopdType.body.copyWith(color: c.textSecondary, fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 18),
-            LoopdPressable(
-              key: VaultGate.unlockKey,
-              label: 'Unlock',
-              onTap: () => ref.read(vaultUnlockProvider.notifier).unlock().ignore(),
-              child: Container(
-                height: 56,
-                decoration: BoxDecoration(color: c.vaultSolid, borderRadius: BorderRadius.circular(28)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.fingerprint_rounded, size: 20, color: Color(0xFFFFFFFF)),
-                    const SizedBox(width: LoopdSpace.sm),
-                    Text('Unlock', style: LoopdType.heading.copyWith(color: const Color(0xFFFFFFFF))),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'It asks each time you open the Vault. Change it in More › Vault lock.',
-              textAlign: TextAlign.center,
-              style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
-      ),
-    );
+    return const LoopdRisingBackground(child: SizedBox.expand());
   }
 }

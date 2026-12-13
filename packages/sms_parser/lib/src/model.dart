@@ -34,6 +34,11 @@ enum SmsMethod {
 /// as Kiwi. It is about the card, like the card's own "payment received".
 const billAppChannel = 'bill_app';
 
+/// The [ParsedSms.payee] of an Atal Pension Yojana contribution, told by the
+/// pension's record keeper and not by the bank (owner, 12 Dec 2026: kept as an
+/// investment, paid by auto-debit).
+const apyPayee = 'APY contribution';
+
 /// The details read from one transaction SMS. Amounts are in paise.
 class ParsedSms {
   const ParsedSms({

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
+import '../../../design_system/components/loopd_metal_card.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -101,7 +103,27 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       body.add(_padded(widget.lending));
     } else if (failed) {
       body.add(_padded(const LoopdErrorNote('Spending could not be loaded. Switch tabs and come back.')));
-    } else if (ready) {
+    } else if (!ready) {
+      // The card and the list shimmer in place until they are read (owner,
+      // 12 Dec 2026).
+      body.add(
+        _padded(
+          LoopdShimmer(
+            label: 'Loading spending',
+            child: Column(
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) =>
+                      LoopdSkeleton.card(height: constraints.maxWidth / LoopdMetalCard.aspect),
+                ),
+                const SizedBox(height: 22),
+                const LoopdSkeletonRows(rows: 4),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else {
       final report = _shown!;
       final sources = SpendSource.all(banks: banksAsync.requireValue, cards: cardsAsync.requireValue, report: report);
       final spentFrom = SpendWallet.shown(sources, report.byAccount);

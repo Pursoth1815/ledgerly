@@ -14,6 +14,7 @@ import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_sheet.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -395,7 +396,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final report = _report;
-    if (report == null) return const SizedBox.shrink();
+    if (report == null) return const LoopdSkeletonForm(fields: 3, label: 'Loading');
     final (entry, item, person) = (_entry, _item, _person);
     final paise = parseRupees(_amount.text);
     final valid = paise != null && paise > 0;

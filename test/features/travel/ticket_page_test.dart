@@ -139,21 +139,17 @@ void main() {
     expect((await saved(tester, travel, id)).arriveMinute, 23 * 60 + 30);
   });
 
-  testWidgets('the Reminders list shows the two journey notifications', (tester) async {
+  testWidgets('the Reminders list shows the ticket notification only', (tester) async {
     await pumpTicket(tester, TripKind.train);
     await tester.scrollUntilVisible(find.text('Ticket on lock screen'), 200);
-    expect(find.text('Reminder with a countdown'), findsOneWidget);
-    expect(find.text('2 hours before departure'), findsOneWidget);
-    expect(find.text('Thu 21:30'), findsOneWidget);
+    expect(find.text('Reminder with a countdown'), findsNothing);
     expect(find.text('15 minutes before · stays until Done'), findsOneWidget);
     expect(find.text('Thu 23:15'), findsOneWidget);
   });
 
-  testWidgets('without exact alarms the Reminders list says both come 10 minutes earlier', (tester) async {
+  testWidgets('without exact alarms the Reminders list says it comes 10 minutes earlier', (tester) async {
     await pumpTicket(tester, TripKind.bus, journeys: FakeJourneyPlatform(exact: false));
     await tester.scrollUntilVisible(find.text('Ticket on lock screen'), 200);
-    expect(find.text('2 hours 10 minutes before departure'), findsOneWidget);
-    expect(find.text('Thu 21:20'), findsOneWidget);
     expect(find.text('25 minutes before · stays until Done'), findsOneWidget);
     expect(find.text('Thu 23:05'), findsOneWidget);
   });
@@ -268,6 +264,9 @@ void main() {
   });
 
   Future<void> openEdit(WidgetTester tester) async {
+    // A toast from the last save covers the top of the page for a moment.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(TicketPage.editKey));
     await tester.pumpAndSettle();
   }

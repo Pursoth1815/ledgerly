@@ -7,7 +7,9 @@ import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_category_form.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
+import '../../../design_system/components/loopd_page_header.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -68,27 +70,43 @@ class _VaultBody extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 120),
           children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: VaultBackButton(label: 'Back to More'),
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              header: true,
-              child: Text(
-                'Vault',
-                style: LoopdType.display.copyWith(color: c.textPrimary, height: 40 / 34),
-              ),
-            ),
-            const SizedBox(height: LoopdSpace.xs),
+            // Back and the title on one line (owner, 12 Dec 2026).
+            const LoopdPageHeader(title: 'Vault', backLabel: 'Back to More'),
+            const SizedBox(height: LoopdSpace.sm),
             Text(
               subtitle,
+              textAlign: TextAlign.center,
               style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: LoopdSpace.xl),
             if (failed)
               const LoopdErrorNote('The Vault could not be loaded. Go back and open it again.')
-            else if (categories != null && documents != null) ...[
+            else if (categories == null || documents == null)
+              const LoopdShimmer(
+                label: 'Loading the Vault',
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: LoopdSkeleton.card(height: 76, radius: LoopdRadius.card)),
+                        SizedBox(width: 10),
+                        Expanded(child: LoopdSkeleton.card(height: 76, radius: LoopdRadius.card)),
+                      ],
+                    ),
+                    SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: LoopdSkeleton.card(height: 76, radius: LoopdRadius.card)),
+                        SizedBox(width: 10),
+                        Expanded(child: LoopdSkeleton.card(height: 76, radius: LoopdRadius.card)),
+                      ],
+                    ),
+                    SizedBox(height: LoopdSpace.xl),
+                    LoopdSkeletonRows(),
+                  ],
+                ),
+              )
+            else ...[
               _CategoryGrid(
                 categories: categories,
                 onOpen: (k) => context.go(RoutePaths.vaultCategory(k.id)),

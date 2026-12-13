@@ -76,7 +76,7 @@ Future<void> openPasteSheet(BuildContext context, {String text = ''}) async {
     case PasteResult.added:
       openReviewInbox(context);
     case PasteResult.matched:
-      showLoopdToast(context, 'You already added this payment');
+      showLoopdToast(context, 'You already added this payment', kind: LoopdToastKind.problem);
     case PasteResult.addExpense:
       await showExpenseSheet(context, onAddAccount: addAccountFromReview);
     case PasteResult.ticketUpdated:

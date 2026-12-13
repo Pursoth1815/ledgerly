@@ -4,14 +4,14 @@ import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
-import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'note_look.dart';
 
 /// One note in the Planner's two columns (mockup 8): its colour, title, the
 /// first lines or checklist rows, and when it was last edited. Tapping it
 /// presses it in with a ring in its colour and shows Pin, Edit and Delete
-/// below; tapping again puts them away.
+/// below; tapping again puts them away. A long press shows all of it to
+/// read ([onLongPress]), never the note to edit (owner, 12 Dec 2026).
 class NoteCard extends StatelessWidget {
   const NoteCard({
     required this.note,
@@ -21,6 +21,8 @@ class NoteCard extends StatelessWidget {
     required this.onPin,
     required this.onEdit,
     required this.onDelete,
+    this.onShare,
+    this.onLongPress,
     super.key,
   });
 
@@ -37,6 +39,10 @@ class NoteCard extends StatelessWidget {
   final VoidCallback onPin;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// Share, beside Pin, Edit and Delete (owner, 12 Dec 2026).
+  final VoidCallback? onShare;
+  final VoidCallback? onLongPress;
 
   String get _label {
     final parts = [
@@ -77,10 +83,11 @@ class NoteCard extends StatelessWidget {
               expanded: selected,
               child: LoopdPressable(
                 onTap: onTap,
+                onLongPress: onLongPress,
                 label: _label,
                 pressedScale: 0.98,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -95,8 +102,9 @@ class NoteCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: LoopdType.bodyStrong.copyWith(
                                   color: c.textPrimary,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  height: 1.25,
+                                  height: 1.3,
                                 ),
                               ),
                             ),
@@ -109,12 +117,17 @@ class NoteCard extends StatelessWidget {
                             ],
                           ],
                         ),
-                        const SizedBox(height: LoopdSpace.sm),
+                        const SizedBox(height: 10),
                       ],
                       ..._preview(c, look),
-                      Text(
-                        noteDay(note.updatedAt, now),
-                        style: LoopdType.micro.copyWith(color: look.accent, fontWeight: FontWeight.w700),
+                      // The day it was edited, at the bottom right (owner,
+                      // 12 Dec 2026).
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          noteDay(note.updatedAt, now),
+                          style: LoopdType.caption.copyWith(color: look.accent, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   ),
@@ -141,6 +154,14 @@ class NoteCard extends StatelessWidget {
                           fill: actionFill,
                           onTap: onPin,
                         ),
+                        if (onShare case final share?)
+                          _Action(
+                            icon: Icons.share_outlined,
+                            label: 'Share note',
+                            colour: c.textPrimary,
+                            fill: actionFill,
+                            onTap: share,
+                          ),
                         _Action(
                           icon: Icons.edit_outlined,
                           label: 'Edit note',
@@ -169,35 +190,36 @@ class NoteCard extends StatelessWidget {
 
   /// The first rows of a checklist, or the first lines of a text note.
   List<Widget> _preview(LoopdColors c, LoopdNoteColour look) {
-    final line = LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500, height: 1.4);
+    final line = LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500, height: 1.45);
     if (!note.isChecklist) {
       final body = note.body.trim();
       if (body.isEmpty) return const [];
       return [
         Text(body, maxLines: linesShown, overflow: TextOverflow.ellipsis, style: line),
-        const SizedBox(height: LoopdSpace.sm),
+        const SizedBox(height: 10),
       ];
     }
     if (note.items.isEmpty) return const [];
     final more = note.items.length - rowsShown;
     return [
-      for (final item in note.items.take(rowsShown))
+      // Ticked rows last, as in the note (owner, 12 Dec 2026).
+      for (final item in tickedLast(note.items).take(rowsShown))
         Padding(
-          padding: const EdgeInsets.only(bottom: 5),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 14,
-                height: 14,
-                margin: const EdgeInsets.only(top: 2),
+                width: 16,
+                height: 16,
+                margin: const EdgeInsets.only(top: 3),
                 decoration: BoxDecoration(
                   color: item.done ? look.accent : Colors.transparent,
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: look.accent, width: 1.5),
                 ),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 9),
               Expanded(
                 child: Text(
                   item.text,
@@ -217,7 +239,7 @@ class NoteCard extends StatelessWidget {
         ),
       if (more > 0)
         Padding(
-          padding: const EdgeInsets.only(bottom: 5),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Text('+ $more more', style: line.copyWith(color: c.textMuted)),
         ),
       const SizedBox(height: 3),

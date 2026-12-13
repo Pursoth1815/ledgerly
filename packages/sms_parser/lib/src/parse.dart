@@ -29,6 +29,7 @@ ParsedSms? parseEmail({required String body, required DateTime now}) => _parse(n
 
 ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (_apyContribution(code, text, receivedAt) case final apy?) return apy;
   if (text.isEmpty || _ignore.hasMatch(text)) return null;
 
   final kind = _kind(text);
@@ -82,6 +83,34 @@ ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   );
 }
 
+// --- APY --------------------------------------------------------------------
+
+/// An Atal Pension Yojana contribution: "APY(PRANXX1234) Contribution of
+/// Rs.210.00 for Dec-2026 credited to your PRAN" (owner, 12 Dec 2026). The
+/// pension credits it, but it is the month's auto-debit from the owner's
+/// bank, so it is read as a payment. It names no account and no day.
+ParsedSms? _apyContribution(String? code, String text, DateTime receivedAt) {
+  final m = _apy.firstMatch(text);
+  if (m == null) return null;
+  final amount = _amount('Rs ${m[1]}');
+  if (amount == null || amount <= 0) return null;
+  return ParsedSms(
+    senderCode: code,
+    kind: SmsKind.spend,
+    amountPaise: amount,
+    method: SmsMethod.upi,
+    channel: 'auto_debit',
+    payee: apyPayee,
+    occurredAt: receivedAt,
+    dateFromMessage: false,
+  );
+}
+
+final _apy = RegExp(
+  r'\bAPY\s*\(\s*PRAN[\w*]*\s*\)\s*Contribution of (?:Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?) for [a-z]{3}[- ]?\d{2,4} credited to your PRAN\b',
+  caseSensitive: false,
+);
+
 // --- What is never read ---------------------------------------------------
 
 final _ignore = RegExp(
@@ -104,8 +133,10 @@ final _ignore = RegExp(
     r'\bpre-?approved\b',
     r'\boffer\b',
     r'mandate .*(registered|created|set up)',
-    // Atal Pension Yojana is never included (owner, 30 Nov 2026). A shop
-    // called APY is.
+    // A bank's own debit for Atal Pension Yojana is not read: the pension's
+    // message tells the same contribution, and is read instead (owner,
+    // 12 Dec 2026; it was left out completely on 30 Nov 2026). A shop called
+    // APY is read.
     r'\bapy\b.{0,40}\b(contribution|pran|pension)',
     r'\b(contribution|pension)\b.{0,20}\bapy\b',
     r'\batal pension\b',

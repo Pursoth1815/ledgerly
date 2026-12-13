@@ -24,6 +24,10 @@ const defaultCategories = <(String id, String name, int colour, String icon)>[
 /// be added like any other.
 const formerDefaultCategoryIds = {'category-gifts'};
 
+/// The default Investments category: an APY contribution comes with it
+/// (owner, 12 Dec 2026).
+const investmentsCategoryId = 'category-investments';
+
 /// Defaults whose icon changed, and the icon they had: Fun's star, now
 /// Movies' film (owner, 8 Dec 2026). The old icon moves to the new one when
 /// that is free.

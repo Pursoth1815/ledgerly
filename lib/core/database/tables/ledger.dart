@@ -48,6 +48,11 @@ class Accounts extends Table {
   /// month uses its last day (owner, 23 Nov 2026). Null when not set.
   IntColumn get billDueDay => integer().nullable().check(billDueDay.isBetweenValues(1, 31))();
 
+  /// How many days after the billing date a credit card's bill must be
+  /// paid by, 1 to 27, as the bank's statement says (owner, 13 Dec 2026).
+  /// Null when not set: the bill is due on its billing date.
+  IntColumn get billPayDays => integer().nullable().check(billPayDays.isBetweenValues(1, 27))();
+
   /// The address the bank sends its alert emails to, in lower case (banks
   /// and cards; Phase 6, owner, 8 Dec 2026). Optional. Only bank emails sent
   /// to a saved address are read.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_sheet.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -116,7 +117,10 @@ class SpendingSheet extends ConsumerWidget {
         child: LoopdErrorNote('This could not be loaded. Close it and try again.'),
       );
     } else if (!all.every((a) => a.hasValue)) {
-      body = const SizedBox.expand();
+      body = const Align(
+        alignment: Alignment.topCenter,
+        child: LoopdSkeletonRows(rows: 6, label: 'Loading expenses'),
+      );
     } else {
       final everything = reportAsync.requireValue;
       final sources = SpendSource.all(

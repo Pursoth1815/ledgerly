@@ -78,6 +78,8 @@ Future<void> showWriteOffSheet(BuildContext context, LendingPerson person, {Lend
     }
     if (context.mounted) showDoneToast(context, ledger, done);
   } on LedgerException {
-    if (context.mounted) showLoopdToast(context, 'It has changed since. Please check again.');
+    if (context.mounted) {
+      showLoopdToast(context, 'It has changed since. Please check again.', kind: LoopdToastKind.problem);
+    }
   }
 }

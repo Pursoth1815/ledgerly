@@ -14,8 +14,10 @@ import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 
+import '../../support/find_toast.dart';
+
 /// The expense form on a phone-sized screen, over an in-memory database.
-/// Names and digits are made up.
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 11, 17, 9);
@@ -138,7 +140,7 @@ void main() {
 
     await tapText(tester, 'Save ₹250');
     expect(find.text('Add expense'), findsNothing, reason: 'the sheet closes');
-    expect(find.text('Saved ₹250 · Food'), findsOneWidget);
+    expect(findToast('Saved ₹250 · Food'), findsOneWidget);
     expect(await spentIn(ledger, primary), 25000);
 
     await tester.tap(find.text('Undo'));

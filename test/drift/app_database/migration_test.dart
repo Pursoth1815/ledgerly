@@ -204,6 +204,35 @@ void main() {
     await db.close();
   });
 
+  test(
+    '26 to 27 keeps every card and its billing date, with no due date',
+    () async {
+      final schema = await verifier.schemaAt(26);
+      schema.rawDatabase.execute(
+        'INSERT INTO accounts (id, kind, name, bank_name, bank_code, last4, bill_due_day, is_default, created_at) '
+        "VALUES ('card-1', 'credit_card', 'Kiwi', 'YES BANK', 'YESBNK', '4417', 18, 0, 0)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 27);
+      final rows = await db
+          .customSelect('SELECT id, bill_due_day, bill_pay_days FROM accounts')
+          .get();
+      expect(
+        [for (final row in rows) row.data],
+        [
+          {'id': 'card-1', 'bill_due_day': 18, 'bill_pay_days': null},
+        ],
+      );
+      await expectLater(
+        db.customStatement(
+          "UPDATE accounts SET bill_pay_days = 28 WHERE id = 'card-1'",
+        ),
+        throwsA(anything),
+      );
+      await db.close();
+    },
+  );
+
   test('21 to 22 keeps every payment and its sources, and allows card bill adjustments', () async {
     final schema = await verifier.schemaAt(21);
     schema.rawDatabase.execute(

@@ -44,6 +44,19 @@ void main() {
     expect(card.occurredAt, DateTime(2026, 12, 5, 11, 22, 7));
   });
 
+  // Owner, 12 Dec 2026: ICICI's card email gave 02:19:04 for a payment made
+  // at 2:19 pm, with no am or pm, so its SMS (at 2:19 pm) was not its twin.
+  test('ICICI card: a time with no am or pm is the half of the day it came in', () {
+    final body = emailFixtures
+        .firstWhere((f) => f.name == 'icici_card')
+        .body
+        .replaceFirst('Dec 05, 2026 at 11:22:07', 'Dec 05, 2026 at 02:19:04');
+    DateTime? at(DateTime now) => parseEmail(body: body, now: now)!.occurredAt;
+    expect(at(DateTime(2026, 12, 5, 14, 20)), DateTime(2026, 12, 5, 14, 19, 4));
+    expect(at(DateTime(2026, 12, 5, 2, 21)), DateTime(2026, 12, 5, 2, 19, 4));
+    expect(at(DateTime(2026, 12, 6, 9)), DateTime(2026, 12, 5, 2, 19, 4), reason: 'another day: as written');
+  });
+
   test('HDFC: the name shown for the UPI id, and the reference on its own line', () {
     final upi = read('hdfc_upi');
     expect((upi.amountPaise, upi.method, upi.digits), (64000, SmsMethod.upi, '5520'));

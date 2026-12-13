@@ -16,7 +16,8 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/today/presentation/bill_card.dart';
 import 'package:loopd/features/today/today.dart';
 
-/// Today's card bill (round 29, B1 to B4). Made-up card, shops and amounts.
+import '../../support/find_toast.dart';
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -230,7 +231,7 @@ void main() {
 
     await tester.tap(shown('Looks Good'));
     await settle(tester);
-    expect(find.text('Saved ₹310 · Kiwi card bill adjustment'), findsOneWidget);
+    expect(findToast('Saved ₹310 · Kiwi card bill adjustment'), findsOneWidget);
     expect(find.byType(BillCard), findsNothing);
     await tester.tap(find.text('Undo'));
     await settle(tester);

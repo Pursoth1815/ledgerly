@@ -150,17 +150,17 @@ void main() {
     expect(find.byType(BillCard), findsOneWidget);
     expect(shown('₹11,740'), findsOneWidget);
     expect(shown('Due tomorrow'), findsOneWidget, reason: 'the badge only');
-    expect(shown('19 Nov – 18 Dec'), findsOneWidget);
+    expect(shown('18 Nov – 17 Dec'), findsOneWidget);
     expect(shown('Tap the card for details'), findsOneWidget);
     expect(shown('View expenses'), findsNothing, reason: 'the sleeve is hidden at first');
 
     await tester.tap(find.bySemanticsLabel(RegExp('^Kiwi bill due tomorrow, 11,740 rupees')));
     await tester.pumpAndSettle();
-    expect(shown('2 expenses on Kiwi, 19 Nov to 18 Dec.'), findsOneWidget);
+    expect(shown('2 expenses on Kiwi, 18 Nov to 17 Dec.'), findsOneWidget);
     expect(shown('Hide'), findsOneWidget);
     await tester.tap(shown('View expenses'));
     await tester.pumpAndSettle();
-    expect(opened, [(kiwi, DateTime(2026, 11, 19), DateTime(2026, 12, 18))]);
+    expect(opened, [(kiwi, DateTime(2026, 11, 18), DateTime(2026, 12, 17))]);
 
     await tester.tap(find.byKey(BillCard.hintKey));
     await tester.pumpAndSettle();

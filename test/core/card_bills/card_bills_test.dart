@@ -88,10 +88,10 @@ void main() {
   });
 
   group('the bill', () {
-    test('is the card\'s expenses from the day after the last billing date to this one, refunds taken off', () async {
+    test('is the card\'s expenses from the last billing date to the day before this one, refunds taken off', () async {
       await spend(999, DateTime(2026, 11, 17, 21)); // the bill before
-      await spend(777, DateTime(2026, 11, 18, 10)); // the bill before's billing date
-      await spend(500, DateTime(2026, 11, 19, 10)); // the first day
+      await spend(777, DateTime(2026, 11, 18, 10)); // the last billing date, the first day
+      await spend(500, DateTime(2026, 11, 19, 10));
       final returned = await spend(1070, DateTime(2026, 11, 30, 13));
       await ledger.recordRefund(
         originalId: returned,
@@ -100,29 +100,42 @@ void main() {
         destinationAccountId: kiwi,
         occurredAt: DateTime(2026, 12, 2, 11),
       );
-      await spend(260, DateTime(2026, 12, 18, 7)); // the billing date, the last day
+      await spend(260, DateTime(2026, 12, 18, 7)); // the billing date: the next bill's
       await spend(650, DateTime(2026, 12, 1, 9), on: primary); // another account
 
       final b = await bill();
       expect(b.due, DateTime(2026, 12, 18));
-      expect(b.from, DateTime(2026, 11, 19));
-      expect(b.lastDay, DateTime(2026, 12, 18));
-      expect(b.totalPaise, 163000);
+      expect(b.from, DateTime(2026, 11, 18));
+      expect(b.lastDay, DateTime(2026, 12, 17));
+      expect(b.totalPaise, 214700);
       expect(b.paidPaise, 0);
       expect(b.isPaid, isFalse);
     });
 
-    test('is paid by the card\'s "payment received" messages since the last due date, each counted once', () async {
+    test('is paid by the card\'s "payment received" messages from the last billing date, each counted once', () async {
       await spend(1540, DateTime(2026, 12, 1, 10));
-      await cardSays(300, DateTime(2026, 11, 18, 12)); // paid the bill before, on its due date
+      // On the last billing date: not on that day's statement, so this bill's
+      // (owner, 13 Dec 2026).
+      await cardSays(315, DateTime(2026, 11, 18, 12));
       await cardSays(1060, DateTime(2026, 12, 10, 19));
       await appSays(1060, DateTime(2026, 12, 10, 19, 1)); // the same payment, from the app
       final b = await bill();
-      expect(b.paidPaise, 106000);
-      expect(b.leftPaise, 48000);
+      expect(b.paidPaise, 137500);
+      expect(b.leftPaise, 16500);
 
-      await cardSays(480, DateTime(2026, 12, 17, 9));
+      await cardSays(165, DateTime(2026, 12, 17, 9));
       expect((await bill()).isPaid, isTrue);
+    });
+
+    test("a payment on the billing date is the next bill's, as on the bank's statement (owner, 13 Dec 2026)", () async {
+      await spend(1540, DateTime(2026, 12, 1, 10));
+      await cardSays(1540, DateTime(2026, 12, 18, 7));
+      final made = await bills.billDue((await ledger.accounts(AccountKind.creditCard)).single, DateTime(2026, 12, 18));
+      expect(made!.paidPaise, 0, reason: 'the bill of 18 Dec does not count it');
+      now = DateTime(2026, 12, 19, 8);
+      final next = await bills.billDue((await ledger.accounts(AccountKind.creditCard)).single, DateTime(2027, 1, 18));
+      expect(next!.paidPaise, 0, reason: 'it pays what the bill of 18 Dec left first');
+      expect(await bills.todayBills(), isEmpty, reason: 'so the bill of 18 Dec is paid, not overdue');
     });
 
     test('counts a payment dismissed in the Review Inbox, but not one deleted', () async {
@@ -136,17 +149,19 @@ void main() {
       expect((await bill()).paidPaise, 0);
     });
 
-    test("a spend on the billing date is that bill's; the next day's is the next bill's (owner, 9 Dec 2026)", () async {
+    test("a spend on the billing date is the next bill's, as on the bank's statement (owner, 13 Dec 2026)", () async {
       now = DateTime(2026, 12, 19, 8);
-      await spend(1030, DateTime(2026, 12, 18, 21));
+      await spend(350, DateTime(2026, 12, 17, 21));
+      await spend(1030, DateTime(2026, 12, 18, 14));
       await spend(400, DateTime(2026, 12, 19, 7));
-      expect((await bill()).totalPaise, 40000, reason: 'the bill of 18 Jan: 19 Dec to 18 Jan');
+      expect((await bill()).totalPaise, 143000, reason: 'the bill of 18 Jan: 18 Dec to 17 Jan');
       expect(
         (await bills.billDue(
           (await ledger.accounts(AccountKind.creditCard)).single,
           DateTime(2026, 12, 18),
         ))!.totalPaise,
-        103000,
+        35000,
+        reason: 'the bill of 18 Dec: 18 Nov to 17 Dec',
       );
     });
 
@@ -159,7 +174,7 @@ void main() {
       now = DateTime(2026, 12, 19, 8);
       final b = await bill();
       expect(b.due, DateTime(2027, 1, 18));
-      expect(b.from, DateTime(2026, 12, 19));
+      expect(b.from, DateTime(2026, 12, 18));
     });
   });
 
@@ -171,7 +186,7 @@ void main() {
       expect(notice.date, '2026-12-18');
       expect(notice.minute, 9 * 60);
       expect(notice.title, 'Kiwi bill is due today · ₹11,740');
-      expect(notice.text, 'Your expenses on YES BANK ••4417 from 19 Nov to 18 Dec. Pay it in your bank or card app.');
+      expect(notice.text, 'Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app.');
     });
 
     test('says what is left when part is paid', () async {
@@ -179,7 +194,7 @@ void main() {
       await cardSays(1060, DateTime(2026, 12, 10, 19));
       final notice = billNotice(await bill())!;
       expect(notice.title, 'Kiwi bill is due today · ₹480 left');
-      expect(notice.text, 'You paid ₹1,060 of ₹1,540, your expenses on YES BANK ••4417 from 19 Nov to 18 Dec.');
+      expect(notice.text, 'You paid ₹1,060 of ₹1,540, your expenses on YES BANK ••4417 from 18 Nov to 17 Dec.');
     });
 
     test('none when paid, or with nothing to pay', () async {
@@ -361,7 +376,7 @@ void main() {
       expect((ready.state, ready.daysLeft), (TodayBillState.billed, 17));
       expect(
         (ready.bill.from, ready.bill.lastDay, ready.bill.payBy),
-        (DateTime(2026, 11, 19), DateTime(2026, 12, 18), DateTime(2027, 1, 5)),
+        (DateTime(2026, 11, 18), DateTime(2026, 12, 17), DateTime(2027, 1, 5)),
       );
       expect(ready.bill.totalPaise, 154000);
       now = DateTime(2027, 1, 4, 8);
@@ -391,7 +406,7 @@ void main() {
       expect(due.due, DateTime(2026, 12, 18));
       final notice = billNotice(due)!;
       expect((notice.date, notice.title), ('2027-01-05', 'Kiwi bill is due today · ₹1,540'));
-      expect(notice.text, 'Your expenses on YES BANK ••4417 from 19 Nov to 18 Dec. Pay it in your bank or card app.');
+      expect(notice.text, 'Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app.');
       await cardSays(1540, DateTime(2026, 12, 19, 7));
       expect((await bills.nextBills()).single.due, DateTime(2027, 1, 18));
     });
@@ -437,7 +452,7 @@ void main() {
         (item.payee, item.categoryId, item.state),
         ('Kiwi card bill adjustment', billsCategoryId, InboxState.ready),
       );
-      expect(item.body, 'You paid ₹12,050; your expenses from 19 Nov to 18 Dec come to ₹11,740.');
+      expect(item.body, 'You paid ₹12,050; your expenses from 18 Nov to 17 Dec come to ₹11,740.');
       expect(await bills.syncAdjustments(), isFalse, reason: 'kept once');
 
       final shown = (await bills.todayBills()).single;
@@ -457,7 +472,7 @@ void main() {
       await bills.syncAdjustments();
       final item = (await waiting(DateTime(2026, 12, 18)))!;
       expect(item.amountPaise, 6000);
-      expect(item.occurredAt, DateTime(2026, 12, 18, 23, 59), reason: 'within the bill');
+      expect(item.occurredAt, DateTime(2026, 12, 17, 23, 59), reason: 'on the bill\'s last day, within it');
       expect(await waiting(DateTime(2027, 1, 18)), isNull);
       expect((await bill()).paidPaise, 0, reason: 'the next bill is not part paid');
       expect((await bills.todayBills()).single.state, TodayBillState.paidMore);
@@ -521,7 +536,7 @@ void main() {
         categories: const {},
       ).singleWhere((notice) => notice.itemIds.contains(item.id)).notice;
       expect(notice.title, 'Kiwi bill paid: ₹310 more than your expenses');
-      expect(notice.text, 'You paid ₹12,050; your expenses from 19 Nov to 18 Dec come to ₹11,740.');
+      expect(notice.text, 'You paid ₹12,050; your expenses from 18 Nov to 17 Dec come to ₹11,740.');
       expect(notice.status, 'Check your bill for GST, a fee or a missed expense.');
       expect((notice.tone, notice.answer), (NoticeTone.review, NoticeAction.dismiss));
     });

@@ -38,8 +38,14 @@ final _advice = RegExp(
     r'\bthis is a system generated\b',
     r'\bimportant note\b',
     r'\breport unauthori[sz]ed\b',
-    // ICICI's card emails explain the limits after the payment.
-    r'\bthe available credit limit\b',
+    // ICICI's and RBL's card emails explain the limits after the payment.
+    r'\b(?:the )?available credit limit\b',
+    // RBL's payment email: "Payment is subject to realization."
+    r'\bpayment is subject to reali[sz]ation\b',
+    // ICICI's card email: "Looking forward to more opportunities to be of
+    // service to you." (owner, 13 Dec 2026: "be of service to you" was taken
+    // for who was paid).
+    r'\blooking forward to more opportunities\b',
   ].join('|'),
   caseSensitive: false,
 );

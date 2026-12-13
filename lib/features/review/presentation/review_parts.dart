@@ -223,8 +223,11 @@ class InboxSourceStrip extends StatelessWidget {
       PaymentMethod.upi => ('UPI', c.money, c.moneyTint),
       _ => (null, c.textMuted, c.surfaceRaised),
     };
+    // A card or account not saved yet: its bank, in the bank's colour, when
+    // the message names it (owner, 13 Dec 2026: not a grey card).
+    final bank = account != null || item.senderCode == null ? null : groupByBank([item]).single;
     final title = account == null
-        ? (item.senderCode == null ? 'Account not known' : groupByBank([item]).single.name)
+        ? (bank?.name ?? 'Account not known')
         // A blank nickname falls back to the bank's name; say it once.
         : [account.nickname, if (account.bankName case final bank? when bank != account.nickname) bank].join(' · ');
     final line = item.state != InboxState.ready
@@ -238,7 +241,12 @@ class InboxSourceStrip extends StatelessWidget {
           ].join(' · ');
     return LoopdSourceStrip(
       leading: account == null
-          ? LoopdMiniCard(color: c.cardBlank)
+          ? LoopdMiniCard(
+              color: switch (bank?.colour) {
+                final argb? => Color(argb),
+                null => c.cardBlank,
+              },
+            )
           : LoopdMiniCard(color: bankColour(account.bankName, c), lastFour: account.last4),
       title: title,
       subtitle: line,

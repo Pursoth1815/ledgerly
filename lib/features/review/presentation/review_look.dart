@@ -178,13 +178,15 @@ String itemLine(InboxItem item, {LedgerAccount? account, String? categoryName}) 
   }
   final where = account == null ? null : '${account.nickname}${account.last4 == null ? '' : ' ••${account.last4}'}';
   if (item.state == InboxState.notSpending) {
+    // A card bill says no more: its title says it was paid (owner, 13 Dec
+    // 2026).
     final what = switch (item.kind) {
-      InboxKind.atm => 'cash taken out',
-      InboxKind.moneyIn => 'money in',
+      InboxKind.atm => 'cash taken out, not spending',
+      InboxKind.moneyIn => 'money in, not spending',
       InboxKind.cardPayment => 'card bill',
-      InboxKind.spend => 'payment',
+      InboxKind.spend => 'payment, not spending',
     };
-    return [?where, '$what, not spending'].join(' · ');
+    return [?where, what].join(' · ');
   }
   return [shortDay(item.occurredAt), categoryName ?? 'Misc', ?account?.nickname].join(' · ');
 }

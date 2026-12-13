@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
-import '../../../design_system/components/loopd_metal_card.dart';
 import '../../../design_system/components/loopd_ocean_card.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -19,7 +18,14 @@ import 'when_text.dart';
 /// Where money is spent from: a bank account, a card or Cash, as the
 /// "Spent from" row and the sheet's top card show it.
 class SpendSource {
-  const SpendSource({required this.id, required this.name, required this.kind, required this.tail, this.bankName});
+  const SpendSource({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.tail,
+    this.bankName,
+    this.account,
+  });
 
   final String id;
   final String name;
@@ -28,6 +34,9 @@ class SpendSource {
   /// "••2210" for a bank account, "•••• 4417" for a card, "Paid in cash".
   final String tail;
   final String? bankName;
+
+  /// The saved account or card; null for Cash and a removed one.
+  final LedgerAccount? account;
 
   /// "UPI", "CARD" or "CASH", in the card's corner.
   String get kindLabel => switch (kind) {
@@ -51,6 +60,7 @@ class SpendSource {
       name: a.nickname,
       kind: a.kind,
       bankName: a.bankName,
+      account: a,
       tail: a.last4 == null
           ? (a.bankName ?? '')
           : (a.kind == AccountKind.creditCard ? '•••• ${a.last4}' : '••${a.last4}'),
@@ -452,11 +462,6 @@ class SpendSourceCard extends StatelessWidget {
     final c = context.colors;
     final s = source;
     final amount = formatRupees(paise);
-    const soft = LoopdMetalCard.soft;
-    final amountText = Text(
-      amount,
-      style: LoopdType.amountLarge.copyWith(color: LoopdMetalCard.white, fontSize: 36, letterSpacing: -0.8),
-    );
     if (s == null) {
       // The ocean card, as on Today (round 42, R, owner, 13 Dec 2026): the
       // period on top, no chip or waves.
@@ -490,47 +495,36 @@ class SpendSourceCard extends StatelessWidget {
         ],
       );
     }
-    final base = s.kind == AccountKind.cash ? const Color(0xFF0369A1) : bankColour(s.bankName, c);
-    return LoopdMetalCard(
-      colours: LoopdMetalCard.tinted(base),
-      label: '${s.name}, $amount, ${_lowerFirst(caption)}',
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                s.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: LoopdType.bodyStrong.copyWith(color: LoopdMetalCard.white, fontWeight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(width: LoopdSpace.sm),
-            Text(
-              (s.bankName ?? s.kindLabel).toUpperCase(),
-              style: LoopdType.micro.copyWith(color: soft, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        amountText,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(
-              child: Text(
-                s.tail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: s.kind == AccountKind.cash
-                    ? LoopdType.caption.copyWith(color: soft)
-                    : LoopdType.code.copyWith(color: soft, fontSize: 14),
-              ),
-            ),
-            Text(_lowerFirst(caption), style: LoopdType.caption.copyWith(color: soft)),
-          ],
-        ),
-      ],
+    // One account's card is the card from Accounts and cards (owner,
+    // 13 Dec 2026): what it spent in the period bottom right, with the
+    // period under it.
+    final last4 = s.account?.last4;
+    final item = WalletItem(
+      id: s.id,
+      kind: s.kind,
+      name: s.name,
+      bankLine: s.kind == AccountKind.cash ? s.tail : (s.bankName ?? ''),
+      digits: switch (s.kind) {
+        AccountKind.cash => '',
+        _ when last4 == null => s.account == null ? s.tail : '',
+        AccountKind.creditCard => '•••• $last4',
+        _ => 'A/C •• $last4',
+      },
+      spentPaise: paise,
+      expenses: 0,
+      share: 0,
+      account: s.account,
+    );
+    return SizedBox(
+      height: WalletCard.height,
+      child: WalletCard(
+        item: item,
+        onTap: null,
+        overlaps: false,
+        showSpent: true,
+        badge: WalletBadge(text: caption, colour: s.foreground(c)),
+        label: '${s.name}, $amount, ${_lowerFirst(caption)}',
+      ),
     );
   }
 }

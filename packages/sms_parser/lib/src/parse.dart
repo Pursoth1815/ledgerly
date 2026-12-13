@@ -275,6 +275,9 @@ SmsMethod _method(String text) {
 // --- The account or card --------------------------------------------------
 
 final _last4Patterns = [
+  // ICICI's card email: "account 4000 XXXX XXXX 4417", the whole number with
+  // its middle masked; the first four are not the last (owner, 13 Dec 2026).
+  RegExp(r'(?:^|[\s(])\d{4}(?:[\s-]+[x*•]{4}){1,3}[\s-]+(\d{4})\b', caseSensitive: false),
   RegExp(
     r'\b(?:card|a/c|ac|acct?|account)(?:\s*(?:no\.?|number))?\s*(?:ending(?:\s*(?:with|in))?\s*)?[:\-]?\s*[x*#•.]{0,12}\s*(\d{4})\b',
     caseSensitive: false,
@@ -297,6 +300,10 @@ const _shortMask =
 final _shortAccount = RegExp(r'\b(?:a/c|ac|acct?|account)' + _shortMask, caseSensitive: false);
 final _shortAccountOrCard = RegExp(r'\b(?:card|a/c|ac|acct?|account)' + _shortMask, caseSensitive: false);
 
+// A card "ending with 86" (RBL's payment email): two or three digits, not
+// masked, but said to be the card's last ones.
+final _cardEnding = RegExp(r'\bcard\s+ending\s+(?:with|in)\s+(\d{2,3})(?!\w|[.,]\d)', caseSensitive: false);
+
 // Right before an account: it is the other side's, "from HDFC Bank A/c".
 final _fromOther = RegExp(r'\b(?:from|by)\s+(?:(?!(?:in|into|to|on|your)\b)[a-z]+\s+){0,3}$', caseSensitive: false);
 final _toOther = RegExp(r'\bto\s+(?:(?!(?:from|via|using|on|your)\b)[a-z]+\s+){0,3}$', caseSensitive: false);
@@ -313,7 +320,9 @@ final _toOther = RegExp(r'\bto\s+(?:(?!(?:from|via|using|on|your)\b)[a-z]+\s+){0
   // A bank account's message can name a card too, such as the one it paid.
   final pattern = method == SmsMethod.upi ? _shortAccount : _shortAccountOrCard;
   final other = kind == SmsKind.moneyIn ? _fromOther : _toOther;
-  final short = pattern.allMatches(text).where((m) => !other.hasMatch(text.substring(0, m.start))).firstOrNull;
+  final short =
+      pattern.allMatches(text).where((m) => !other.hasMatch(text.substring(0, m.start))).firstOrNull ??
+      (method == SmsMethod.card ? _cardEnding.firstMatch(text) : null);
   final found = short != null && (four == null || short.start < four.start) ? short : four;
   if (found == null) return (null, null);
   return (found[1], found[0]!.replaceFirst(RegExp(r'^[\s(]+'), ''));

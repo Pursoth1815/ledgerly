@@ -83,6 +83,27 @@ void main() {
     expect((card.amountPaise, card.digits, card.payee), (127500, '5566', 'LAKE VIEW MEALS'));
   });
 
+  test("RBL card: the email of a bill's payment is its SMS (owner, 13 Dec 2026)", () {
+    // It came on the day it says.
+    final paid = parseEmail(body: rblPaymentEmail, now: DateTime(2026, 12, 11, 18))!;
+    expect(
+      (paid.kind, paid.amountPaise, paid.method, paid.digits),
+      (SmsKind.cardPayment, 238000, SmsMethod.card, '42'),
+    );
+    expect(paid.payee, isNull, reason: 'not "realization", from "subject to realization"');
+    expect((paid.occurredAt.year, paid.occurredAt.month, paid.occurredAt.day), (2026, 12, 11));
+    expect(paid.dateFromMessage, isTrue);
+  });
+
+  test("ICICI card: a bill's payment names the card's last four, not its first (owner, 13 Dec 2026)", () {
+    final paid = parseEmail(body: iciciCardPaymentEmail, now: DateTime(2026, 12, 7, 18))!;
+    expect(
+      (paid.kind, paid.amountPaise, paid.method, paid.last4),
+      (SmsKind.cardPayment, 520000, SmsMethod.card, '7781'),
+    );
+    expect(paid.payee, isNull, reason: 'not "be of service to you", from its closing line');
+  });
+
   test("YES Bank card: the UPI shop's name, without UPI_", () {
     final card = read('yes_card');
     expect((card.amountPaise, card.channel, card.digits), (18500, 'upi_qr', '4417'));

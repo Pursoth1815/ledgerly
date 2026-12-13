@@ -299,15 +299,15 @@ void main() {
   ) async {
     await pumpAccounts(tester, seed: seedWallet);
     expect(find.bySemanticsLabel('Accounts and cards, ₹10,000 spent in November'), findsOneWidget);
-    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent since 6 Nov, due 5 Dec'), findsOneWidget);
-    expect(find.text('6 Nov – 5 Dec'), findsOneWidget, reason: 'the tag says the bill\'s days');
+    expect(find.bySemanticsLabel('Kiwi, ₹8,000 spent since 5 Nov, due 5 Dec'), findsOneWidget);
+    expect(find.text('5 Nov – 4 Dec'), findsOneWidget, reason: 'the tag says the bill\'s days');
     expect(find.bySemanticsLabel('Primary, bank account ending 2210'), findsOneWidget);
     expect(find.text('₹1,500'), findsNothing, reason: 'a bank account shows no amount');
     expect(find.bySemanticsLabel('Cash, ₹500 spent this month'), findsOneWidget);
     expect(find.textContaining('balance'), findsNothing);
   });
 
-  group('a card with a billing date counts from the day after the last one', () {
+  group('a card with a billing date counts from the last one', () {
     Future<String> seedBill(LedgerEngine ledger, {int? billDueDay = 5}) async {
       final kiwi = await ledger.addAccount(
         kind: AccountKind.creditCard,
@@ -323,8 +323,8 @@ void main() {
         categoryId: 'category-food',
         occurredAt: at,
       );
-      await spend(700, DateTime(2026, 11, 5, 20)); // the last billing date: the bill before
-      await spend(300, DateTime(2026, 11, 6, 9)); // the bill's first day
+      await spend(700, DateTime(2026, 11, 5, 20)); // the last billing date: the bill's first day
+      await spend(300, DateTime(2026, 11, 6, 9));
       await spend(900, DateTime(2026, 10, 28, 9)); // last month, also the bill before
       await spend(400, DateTime(2026, 11, 16, 9));
       return kiwi;
@@ -333,14 +333,14 @@ void main() {
     testWidgets('the card and its details show the bill; the banner the month', (tester) async {
       await pumpAccounts(tester, seed: seedBill);
       expect(find.bySemanticsLabel('Accounts and cards, ₹1,400 spent in November'), findsOneWidget);
-      expect(find.bySemanticsLabel('Kiwi, ₹700 spent since 6 Nov, due 5 Dec'), findsOneWidget);
+      expect(find.bySemanticsLabel('Kiwi, ₹1,400 spent since 5 Nov, due 5 Dec'), findsOneWidget);
       await openCard(tester, 'Kiwi');
-      expect(find.bySemanticsLabel('Spent since 6 Nov, ₹700, 2 expenses, 100% of your spending'), findsOneWidget);
+      expect(find.bySemanticsLabel('Spent since 5 Nov, ₹1,400, 3 expenses, 100% of your spending'), findsOneWidget);
     });
 
-    testWidgets('on the billing date the bill still includes it', (tester) async {
+    testWidgets("on the billing date a new bill starts: the day's spending is the next bill's", (tester) async {
       await pumpAccounts(tester, seed: (ledger) => seedBill(ledger, billDueDay: 17));
-      expect(find.bySemanticsLabel('Kiwi, ₹2,300 spent since 18 Oct, due today'), findsOneWidget);
+      expect(find.bySemanticsLabel('Kiwi, ₹0 spent since 17 Nov, due today'), findsOneWidget);
     });
 
     testWidgets('without a billing date the card shows the month', (tester) async {
@@ -349,7 +349,7 @@ void main() {
       expect(find.text('Credit card'), findsOneWidget);
     });
 
-    testWidgets('View expenses opens the bill, first day to billing date', (tester) async {
+    testWidgets('View expenses opens the bill, its billing date to the day before the next', (tester) async {
       final viewed = <(String, DateTime?, DateTime?)>[];
       String? id;
       await pumpAccounts(
@@ -360,7 +360,7 @@ void main() {
       await openCard(tester, 'Kiwi');
       await tester.tap(find.text('View expenses'));
       await tester.pumpAndSettle();
-      expect(viewed, [(id!, DateTime(2026, 11, 6), DateTime(2026, 12, 5))]);
+      expect(viewed, [(id!, DateTime(2026, 11, 5), DateTime(2026, 12, 4))]);
     });
   });
 
@@ -472,7 +472,7 @@ void main() {
   testWidgets('a card opens with its details and no other card; Back returns the stack', (tester) async {
     await pumpAccounts(tester, seed: seedWallet);
     await openCard(tester, 'Kiwi');
-    expect(find.bySemanticsLabel('Spent since 6 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spent since 5 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
     expect(find.bySemanticsLabel('Billing date 5 Dec, 18 days left'), findsOneWidget);
     expect(find.text('View expenses'), findsOneWidget);
     expect(find.text('Card details'), findsOneWidget);
@@ -572,12 +572,12 @@ void main() {
     await tapText(tester, 'Not set ›');
     // 17 Nov. Not set, the bill made on 5 Nov was due that day: the next is shown.
     expect(find.bySemanticsLabel('Due date not set'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bill of 6 Nov to 5 Dec, due 5 Dec'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bill of 5 Nov to 4 Dec, due 5 Dec'), findsOneWidget);
     // From 18 days, the bill made on 5 Nov is still to pay by its due date.
     await tester.tap(find.bySemanticsLabel('One day more'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('19 days later than the billing date'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bill of 6 Oct to 5 Nov, due 24 Nov'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bill of 5 Oct to 4 Nov, due 24 Nov'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('One day fewer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -618,7 +618,7 @@ void main() {
 
     final saved = (await tester.runAsync(() => ledger.watchAccounts(AccountKind.creditCard).first))!.single;
     expect((saved.nickname, saved.bankName, saved.bankCode, saved.last4), ('Kiwi', 'Federal Bank', 'FEDBNK', '7781'));
-    expect(find.bySemanticsLabel('Spent since 6 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
+    expect(find.bySemanticsLabel('Spent since 5 Nov, ₹8,000, 2 expenses, 80% of your spending'), findsOneWidget);
   });
 
   testWidgets('Details block digits another account of the same kind uses', (tester) async {

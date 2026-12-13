@@ -3,11 +3,12 @@ import 'package:flutter/widgets.dart';
 import '../loopd_colors.dart';
 import '../loopd_motion.dart';
 
-/// A thin light in Loopd's module colours along the bottom edge of the screen,
-/// its colours drifting sideways, while Loopd fetches something the owner is
-/// waiting for (owner, 12 Dec 2026: on Today, while new payments are fetched
-/// from the bank emails, in place of a shimmer; 13 Dec 2026: the bottom
-/// edge only, not round the whole screen). It fades in when [on] and out when done.
+/// A thin light in Loopd's module colours round the edges of the screen, its
+/// colours flowing round, while Loopd fetches something the owner is waiting
+/// for (owner, 12 Dec 2026: on Today, while new payments are fetched from the
+/// bank emails, in place of a shimmer). The top and bottom edges are bright,
+/// the left and right ones lighter (owner, 13 Dec 2026, after a first try at
+/// the bottom edge only). It fades in when [on] and out when done.
 ///
 /// It takes no taps. With the phone's animations turned off, or in tests,
 /// the colours stand still.
@@ -26,8 +27,11 @@ class LoopdEdgeGlow extends StatefulWidget {
   /// The colours move one full width across in this time.
   static const period = Duration(milliseconds: 2600);
 
-  /// How far the soft light reaches up from the bottom edge.
+  /// How far the soft light reaches in from the top and bottom edges.
   static const depth = 22.0;
+
+  /// How bright the left and right edges are, next to the top and bottom.
+  static const sideStrength = 0.4;
 
   @override
   State<LoopdEdgeGlow> createState() => _LoopdEdgeGlowState();
@@ -122,41 +126,69 @@ class _GlowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final width = size.width;
-    final bottom = size.height;
+    final height = size.height;
     const depth = LoopdEdgeGlow.depth;
-    // The colours repeat every screen width and slide one width a period,
-    // so the band moves without a seam.
-    final shader = LinearGradient(
+    // The colours repeat every screen width (or height) and slide one a
+    // period, so each edge moves without a seam: right along the top, down
+    // the right, left along the bottom and up the left, as if round the
+    // screen.
+    Shader across(double sign) => LinearGradient(
       colors: [...colours, colours.first],
       tileMode: TileMode.repeated,
-      transform: _Slide(turn * width),
-    ).createShader(Rect.fromLTWH(0, bottom - depth, width, depth));
-    // A soft glow over the edge, a little see-through, then the line.
+      transform: _Slide(sign * turn * width, 0),
+    ).createShader(Rect.fromLTWH(0, 0, width, depth));
+    Shader down(double sign) => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [...colours, colours.first],
+      tileMode: TileMode.repeated,
+      transform: _Slide(0, sign * turn * height),
+    ).createShader(Rect.fromLTWH(0, 0, depth, height));
+    final full = Offset.zero & size;
+    // The sides first and lighter, so the corners show the top and bottom.
+    canvas.saveLayer(full, Paint()..color = const Color.fromRGBO(0, 0, 0, LoopdEdgeGlow.sideStrength));
+    _edge(canvas, down(-1), glow: Rect.fromLTWH(-depth / 2, 0, depth, height), line: Rect.fromLTWH(0, 0, 3, height));
+    _edge(
+      canvas,
+      down(1),
+      glow: Rect.fromLTWH(width - depth / 2, 0, depth, height),
+      line: Rect.fromLTWH(width - 3, 0, 3, height),
+    );
+    canvas.restore();
+    _edge(canvas, across(1), glow: Rect.fromLTWH(0, -depth / 2, width, depth), line: Rect.fromLTWH(0, 0, width, 3));
+    _edge(
+      canvas,
+      across(-1),
+      glow: Rect.fromLTWH(0, height - depth / 2, width, depth),
+      line: Rect.fromLTWH(0, height - 3, width, 3),
+    );
+  }
+
+  /// A soft glow over one edge, a little see-through, then its line.
+  static void _edge(Canvas canvas, Shader shader, {required Rect glow, required Rect line}) {
     canvas
-      ..saveLayer(
-        Rect.fromLTWH(0, bottom - depth * 2, width, depth * 2),
-        Paint()..color = const Color.fromRGBO(0, 0, 0, 0.55),
-      )
+      ..saveLayer(glow.inflate(glow.shortestSide), Paint()..color = const Color.fromRGBO(0, 0, 0, 0.55))
       ..drawRect(
-        Rect.fromLTWH(0, bottom - depth / 2, width, depth),
+        glow,
         Paint()
           ..shader = shader
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
       )
       ..restore()
-      ..drawRect(Rect.fromLTWH(0, bottom - 3, width, 3), Paint()..shader = shader);
+      ..drawRect(line, Paint()..shader = shader);
   }
 
   @override
   bool shouldRepaint(_GlowPainter old) => old.turn != turn || old.colours != colours;
 }
 
-/// Moves a gradient sideways by [dx].
+/// Moves a gradient by [dx] and [dy].
 class _Slide extends GradientTransform {
-  const _Slide(this.dx);
+  const _Slide(this.dx, this.dy);
 
   final double dx;
+  final double dy;
 
   @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(dx, 0, 0);
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(dx, dy, 0);
 }

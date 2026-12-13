@@ -19,6 +19,7 @@ import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 
 import '../../support/fill_categories.dart';
+import '../../support/find_toast.dart';
 
 /// Expense categories on a phone-sized screen, over an in-memory database.
 void main() {
@@ -246,7 +247,7 @@ void main() {
     expect(find.text('1 expense will move to Groceries.'), findsOneWidget);
     await tapText(tester, 'Delete');
 
-    expect(find.text('Deleted 2 categories · expenses moved to Groceries'), findsOneWidget);
+    expect(findToast('Deleted 2 categories · expenses moved to Groceries'), findsOneWidget);
     expect(find.text('Expense categories'), findsOneWidget, reason: 'back on the list');
     final left = await read(tester, () => ledger.watchCategories().first);
     expect(left, hasLength(14));

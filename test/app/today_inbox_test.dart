@@ -4,6 +4,7 @@ import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 
+import '../support/find_toast.dart';
 import '../support/pump_loopd_app.dart';
 
 /// Today in the whole app, where its cards watch the ledger and the inbox at
@@ -28,7 +29,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
-    expect(find.text('Dismissed · not spending'), findsOneWidget);
+    expect(findToast('Dismissed · not spending'), findsOneWidget);
     expect(find.text('Waiting for confirmation'), findsNothing);
   });
 }

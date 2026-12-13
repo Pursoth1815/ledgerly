@@ -208,12 +208,15 @@ class LedgerEngine {
   /// [addAccount], because they link each SMS. A new bank is checked too: its
   /// other accounts may have the same ending. [alertEmail], when given, sets
   /// the alert email, or clears it when its address is null; left out, the
-  /// alert email stays as it is.
+  /// alert email stays as it is. [payDays], when given, sets a card's due
+  /// date as days after its billing date, or clears it when null; left out,
+  /// it stays, unless the billing date is cleared, which clears it too.
   Future<void> saveAccountDetails(
     String accountId, {
     required String nickname,
     required bool isDefault,
     int? billDueDay,
+    ({int? days})? payDays,
     ({String name, String? code})? bank,
     String? last4,
     ({String? address})? alertEmail,
@@ -227,6 +230,7 @@ class LedgerEngine {
     final name = nickname.trim();
     if (name.isEmpty) throw const LedgerException(LedgerFailure.invalidAccount);
     _checkBillDueDay(kind, billDueDay);
+    _checkPayDays(kind, payDays?.days);
     final email = alertEmail == null ? null : _checkAlertEmail(alertEmail.address);
     final bankName = bank?.name.trim();
     if (bankName != null && bankName.isEmpty) throw const LedgerException(LedgerFailure.invalidAccount);
@@ -247,6 +251,9 @@ class LedgerEngine {
         name: Value(name),
         isDefault: Value(isDefault),
         billDueDay: Value(billDueDay),
+        billPayDays: billDueDay == null
+            ? const Value(null)
+            : (payDays == null ? const Value.absent() : Value(payDays.days)),
         bankName: bank == null ? const Value.absent() : Value(bankName),
         bankCode: bank == null ? const Value.absent() : Value(bank.code),
         last4: last4 == null ? const Value.absent() : Value(last4),
@@ -263,6 +270,12 @@ class LedgerEngine {
   }
 
   /// Only a credit card has a due day, from 1 to 31.
+  static void _checkPayDays(AccountKind kind, int? days) {
+    if (days != null && (kind != AccountKind.creditCard || days < 1 || days > LedgerAccount.mostPayDays)) {
+      throw const LedgerException(LedgerFailure.invalidAccount);
+    }
+  }
+
   static void _checkBillDueDay(AccountKind kind, int? day) {
     if (day != null && (kind != AccountKind.creditCard || day < 1 || day > 31)) {
       throw const LedgerException(LedgerFailure.invalidAccount);
@@ -834,6 +847,7 @@ class LedgerEngine {
         bankCode: row.bankCode,
         last4: row.last4,
         billDueDay: row.billDueDay,
+        billPayDays: row.billPayDays,
         alertEmail: row.alertEmail,
         isDefault: row.isDefault,
       ),
@@ -936,6 +950,7 @@ class LedgerEngine {
       bankCode: row.bankCode,
       last4: row.last4,
       billDueDay: row.billDueDay,
+      billPayDays: row.billPayDays,
       alertEmail: row.alertEmail,
       isDefault: row.isDefault,
     );

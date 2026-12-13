@@ -68,7 +68,13 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
     final travel = ref.read(travelEngineProvider);
     final gone = await travel.delete(trip.id);
     if (!mounted) return;
-    showLoopdToast(context, 'Deleted planned trip', action: 'Undo', onAction: () => travel.restore(gone));
+    showLoopdToast(
+      context,
+      'Deleted planned trip',
+      action: 'Undo',
+      onAction: () => travel.restore(gone),
+      kind: LoopdToastKind.deleted,
+    );
   }
 
   @override

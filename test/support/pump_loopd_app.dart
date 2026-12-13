@@ -49,6 +49,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeVaultFiles? vaultFiles,
   FakeJourneyPlatform? journeys,
   FakeMailApi? mail,
+  DateTime Function()? mailClock,
   FakeUsagePlatform? usage,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
@@ -83,6 +84,7 @@ Future<AppDatabase> pumpLoopdApp(
               BankMailboxStore(database),
               ref.watch(captureInboxEngineProvider),
               ref.watch(ledgerEngineProvider),
+              clock: mailClock,
             ),
           ),
         ],

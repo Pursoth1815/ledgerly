@@ -9,9 +9,10 @@ import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_error_note.dart';
+import '../../../design_system/components/loopd_page_header.dart';
 import '../../../design_system/components/loopd_pressable.dart';
-import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -89,34 +90,17 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     final shown = bank == null ? groups : groups.where((g) => g.code == bank).toList();
 
     final children = <Widget>[
-      Row(
-        children: [
-          LoopdRoundButton(
-            icon: Icons.arrow_back_rounded,
-            label: 'Back',
-            background: c.surfaceRaised,
-            foreground: c.textPrimary,
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text('Review Inbox', style: LoopdType.pageTitle.copyWith(color: c.textPrimary)),
-            ),
-          ),
-          if (view != null)
-            LoopdBadge(label: view.isEmpty ? 'Done' : '${view.count} New', color: c.review, tint: c.reviewTint),
-        ],
+      // Back, the title and the count on one line (owner, 12 Dec 2026).
+      LoopdPageHeader(
+        title: 'Review Inbox',
+        trailing: view == null
+            ? null
+            : LoopdBadge(label: view.isEmpty ? 'Done' : '${view.count} New', color: c.review, tint: c.reviewTint),
       ),
       const SizedBox(height: LoopdSpace.sm),
       Text(
         'Nothing is saved until you confirm it.',
+        textAlign: TextAlign.center,
         style: LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 18),
@@ -125,7 +109,12 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     if (viewAsync.hasError) {
       children.add(const LoopdErrorNote('The Review Inbox could not be read. Close it and open it again.'));
     } else if (view == null) {
-      // Nothing until it has loaded, so the list never fills in in steps.
+      // A shimmer until it has loaded, so the list never fills in in steps.
+      children.addAll(const [
+        LoopdSkeletonCard(height: 236, label: 'Loading the Review Inbox'),
+        SizedBox(height: LoopdSpace.lg),
+        LoopdSkeletonCard(height: 236, label: 'Loading the Review Inbox'),
+      ]);
     } else if (view.isEmpty) {
       if (view.lent.isEmpty) children.add(const _AllCaughtUp());
     } else if (items!.isNotEmpty) {

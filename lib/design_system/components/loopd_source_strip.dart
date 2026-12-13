@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../loopd_colors.dart';
 import '../loopd_spacing.dart';
 import '../loopd_typography.dart';
+import 'loopd_card_chip.dart';
 
 /// The payment-source strip from the Today and Review mockups: a mini card in
 /// the bank's colour, the account name, how it was paid, and a method badge
@@ -80,15 +81,7 @@ class LoopdMiniCard extends StatelessWidget {
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
       child: Stack(
         children: [
-          Positioned(
-            left: 6,
-            top: 7,
-            child: Container(
-              width: 10,
-              height: 8,
-              decoration: BoxDecoration(color: const Color(0xFFFCD34D), borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
+          Positioned(left: 6, top: 7, child: const LoopdCardChip(width: 11)),
           if (lastFour != null)
             Positioned(
               right: 5,

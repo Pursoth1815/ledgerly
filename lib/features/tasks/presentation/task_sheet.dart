@@ -50,7 +50,13 @@ Future<void> showTaskSheet(
   );
   if (closed == null || !context.mounted) return;
   if (closed.deleted case final deleted?) {
-    showLoopdToast(context, 'Task deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+    showLoopdToast(
+      context,
+      'Task deleted',
+      action: 'Undo',
+      onAction: () => unawaited(engine.restore(deleted)),
+      kind: LoopdToastKind.deleted,
+    );
     return;
   }
   if (!closed.reminder) return;

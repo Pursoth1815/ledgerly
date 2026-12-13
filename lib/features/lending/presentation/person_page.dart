@@ -12,6 +12,7 @@ import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -78,7 +79,9 @@ class PersonPage extends ConsumerWidget {
               const LoopdErrorNote('This could not be loaded. Go back and open it again.')
             else if (person != null)
               ..._body(context, ref, person)
-            else if (reportAsync.hasValue)
+            else if (!reportAsync.hasValue)
+              const LoopdSkeletonCard(height: 220, label: 'Loading')
+            else
               Text(
                 'Nothing is recorded for this person any more.',
                 style: LoopdType.body.copyWith(color: c.textSecondary),
@@ -238,7 +241,7 @@ class PersonPage extends ConsumerWidget {
     try {
       await ref.read(shareApiProvider).shareText(lendingStatement(person, now: clock()));
     } on PlatformException {
-      if (context.mounted) showLoopdToast(context, 'Could not open the share screen');
+      if (context.mounted) showLoopdToast(context, 'Could not open the share screen', kind: LoopdToastKind.problem);
     }
   }
 }

@@ -113,7 +113,7 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
     if (!mounted) return;
     if (text == null || text.trim().isEmpty) {
-      showLoopdToast(context, 'Nothing to paste. Copy a message first.');
+      showLoopdToast(context, 'Nothing to paste. Copy a message first.', kind: LoopdToastKind.problem);
       return;
     }
     _input.text = text;
@@ -142,7 +142,7 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
     } on Exception {
       if (!mounted) return;
       setState(() => _adding = false);
-      showLoopdToast(context, 'Could not add it. Try again.');
+      showLoopdToast(context, 'Could not add it. Try again.', kind: LoopdToastKind.problem);
     }
   }
 

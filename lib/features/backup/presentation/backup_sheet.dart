@@ -89,7 +89,9 @@ class _BackupSheetState extends ConsumerState<BackupSheet> {
     try {
       await ref.read(backupEngineProvider).setWeekly(on: on);
     } on AppException {
-      if (mounted) showLoopdToast(context, 'The weekly backup couldn’t be changed. Try again.');
+      if (mounted) {
+        showLoopdToast(context, 'The weekly backup couldn’t be changed. Try again.', kind: LoopdToastKind.problem);
+      }
     }
   }
 

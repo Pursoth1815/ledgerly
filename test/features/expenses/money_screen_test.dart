@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
-import 'package:loopd/design_system/components/loopd_metal_card.dart';
+import 'package:loopd/design_system/components/loopd_card_chip.dart';
+import 'package:loopd/design_system/components/loopd_ocean_card.dart';
 import 'package:loopd/design_system/components/loopd_segmented.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
@@ -56,8 +57,9 @@ void main() {
   testWidgets("the month's total, split by method; a method with nothing is left out", (tester) async {
     await pumpMoney(tester);
     expect(find.bySemanticsLabel(RegExp(r'^Spent in November, ₹')), findsOneWidget);
-    expect(find.text('Spent in November'), findsNothing, reason: 'no words on top of the card (owner, 7 Dec 2026)');
-    expect(find.byType(LoopdContactless), findsOneWidget);
+    expect(find.text('Spent in November'), findsOneWidget, reason: 'the period on top of the card (round 42, R)');
+    expect(find.byType(LoopdOceanCard), findsOneWidget);
+    expect(find.byType(LoopdContactless), findsNothing, reason: 'no chip or waves (round 42, R)');
     expect(find.text('November 2026'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Spent in November, ₹9,140, UPI ₹2,140, Card ₹7,000'),

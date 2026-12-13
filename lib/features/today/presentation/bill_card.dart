@@ -533,7 +533,7 @@ class _Look {
         iconForeground: c.onAccent,
       ),
       TodayBillState.overdue => _Look(
-        badge: WalletBadge(text: 'Due ${_day(bill.due)}', calendar: true),
+        badge: WalletBadge(text: 'Due ${_day(bill.payBy)}', calendar: true),
         label:
             '$name bill overdue by ${_plural(-today.daysLeft, 'day')}, '
             '${spoken(bill.leftPaise)} not paid',
@@ -553,6 +553,21 @@ class _Look {
         sub: c.overdueSub,
         iconBackground: c.danger,
         iconForeground: c.onAccent,
+      ),
+      // A card with a due date: the bill is made and waits to be paid
+      // (round 39, D3).
+      TodayBillState.billed => _Look(
+        badge: WalletBadge(text: 'Due ${_day(bill.payBy)}', calendar: true, solid: true),
+        label: '$name bill ready, ${spoken(bill.totalPaise)}, due ${_day(bill.payBy)}',
+        title: 'Bill ready',
+        text: 'Pay $total by ${_day(bill.payBy)}: ${_plural(today.daysLeft, 'day')} left.',
+        icon: Icons.receipt_long_rounded,
+        background: plain.background,
+        border: plain.border,
+        foreground: c.textPrimary,
+        sub: c.textMuted,
+        iconBackground: c.creditCardTint,
+        iconForeground: c.creditCard,
       ),
       TodayBillState.paidMore => _Look(
         badge: WalletBadge(text: 'Check bill', solid: true, dot: c.review),
@@ -607,56 +622,6 @@ class _Look {
 
 /// The sleeve under the card. It is outside the card, so its colour reads
 /// the same on every card colour.
-/// Mark as paid (owner, 9 Dec 2026): a green ringed tick at the top right
-/// of the sleeve, as for Save and Looks Good, with "Paid" under it.
-class _PaidTick extends StatelessWidget {
-  const _PaidTick({required this.onTap, required this.label});
-
-  /// The word's colour: the sleeve's own, so it reads on each.
-  final Color label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      label: 'Mark as paid',
-      excludeSemantics: true,
-      child: InkResponse(
-        key: BillCard.markPaidKey,
-        onTap: onTap,
-        radius: 28,
-        highlightColor: c.money.withValues(alpha: 0.1),
-        splashColor: c.money.withValues(alpha: 0.2),
-        child: SizedBox(
-          width: LoopdSize.minTouch + 4,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: c.money, width: 2),
-                ),
-                child: Icon(Icons.check_rounded, size: 20, color: c.money),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Paid',
-                maxLines: 1,
-                style: LoopdType.caption.copyWith(color: label, fontWeight: FontWeight.w800, height: 1),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Sleeve extends StatelessWidget {
   const _Sleeve({
     required this.bill,
@@ -716,10 +681,6 @@ class _Sleeve extends StatelessWidget {
             ],
           ),
         ),
-        if (onMarkPaid case final onMarkPaid?) ...[
-          const SizedBox(width: LoopdSpace.sm),
-          _PaidTick(onTap: onMarkPaid, label: look.foreground),
-        ],
       ],
     );
     final link = TextButton(
@@ -736,8 +697,8 @@ class _Sleeve extends StatelessWidget {
         children: [Text('View expenses'), SizedBox(width: 4), Icon(Icons.chevron_right_rounded, size: 18)],
       ),
     );
-    // Mark as paid (owner, 9 Dec 2026): for a bill paid where Loopd could
-    // not see it.
+    // Mark as paid (owner, 9 Dec 2026) is for a bill paid where Loopd
+    // could not see it.
     Widget slideIn(Widget child, double from) => pop
         ? child
         : Opacity(
@@ -775,6 +736,34 @@ class _Sleeve extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: LoopdSpace.xs),
+        ] else if (onMarkPaid case final onMarkPaid?) ...[
+          // View expenses and Mark as paid as two equal buttons (round 40,
+          // P3, owner, 13 Dec 2026): a ticked circle had read as paid
+          // already. Mark as paid is green, as for Save and Looks Good.
+          const SizedBox(height: 14),
+          slideIn(
+            Row(
+              children: [
+                Expanded(
+                  child: LoopdButton(
+                    key: BillCard.viewExpensesKey,
+                    label: 'View expenses',
+                    style: LoopdButtonStyle.outlined,
+                    accent: look.foreground.withValues(alpha: 0.35),
+                    foreground: look.foreground,
+                    tight: true,
+                    onTap: onViewExpenses,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: LoopdButton(key: BillCard.markPaidKey, label: 'Mark as paid', tight: true, onTap: onMarkPaid),
+                ),
+              ],
+            ),
+            40,
           ),
           const SizedBox(height: LoopdSpace.xs),
         ] else ...[
@@ -947,7 +936,7 @@ class _PaidTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final due = bill.due;
+    final due = bill.payBy;
     Widget tile({
       required Widget heading,
       required String amount,

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/wellbeing/screen_time.dart';
 import '../../../design_system/components/loopd_error_note.dart';
-import '../../../design_system/components/loopd_round_button.dart';
+import '../../../design_system/components/loopd_page_header.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -20,6 +23,9 @@ import 'usage_access_sheet.dart';
 class ScreenTimeScreen extends ConsumerStatefulWidget {
   const ScreenTimeScreen({super.key});
 
+  /// The shimmer while the figures are read.
+  static const loadingKey = ValueKey('screen-time-loading');
+
   @override
   ConsumerState<ScreenTimeScreen> createState() => _ScreenTimeScreenState();
 }
@@ -30,6 +36,13 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
 
   /// The picked day's midnight; null for today (W5).
   DateTime? _pickedOn;
+
+  /// The apps' names and icons have been asked for: until then the page
+  /// shimmers, so it never fills in in steps (owner, 12 Dec 2026).
+  bool _labelsAsked = false;
+
+  /// How long the names and icons are waited for at most.
+  static const _labelsWait = Duration(milliseconds: 1500);
 
   @override
   void initState() {
@@ -61,18 +74,26 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
       });
     } else if (data != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _iconsFor(data);
+        if (mounted) _iconsFor(data).ignore();
       });
     }
   }
 
-  void _iconsFor(ScreenTime data) {
+  Future<void> _iconsFor(ScreenTime data) async {
     final px = (36 * MediaQuery.devicePixelRatioOf(context)).round();
-    ref.read(appLabelsProvider.notifier).ensure({
-      for (final d in data.lastSeven)
-        for (final a in data.appsOn(d)) a.packageName,
-      for (final a in data.appsThisWeek) a.packageName,
-    }, px).ignore();
+    try {
+      await ref
+          .read(appLabelsProvider.notifier)
+          .ensure({
+            for (final d in data.lastSeven)
+              for (final a in data.appsOn(d)) a.packageName,
+            for (final a in data.appsThisWeek) a.packageName,
+          }, px)
+          .timeout(_labelsWait);
+    } on TimeoutException {
+      // The names come in later; the figures show now.
+    }
+    if (mounted && !_labelsAsked) setState(() => _labelsAsked = true);
   }
 
   /// The day shown at the top: the picked one while it is still among the
@@ -103,25 +124,14 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 120),
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: LoopdRoundButton(
-                icon: Icons.arrow_back_rounded,
-                label: 'Back',
-                background: c.surfaceRaised,
-                foreground: c.textPrimary,
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              header: true,
-              child: Text('Screen time', style: LoopdType.pageTitle.copyWith(color: c.textPrimary)),
-            ),
+            const LoopdPageHeader(title: 'Screen time'),
             const SizedBox(height: LoopdSpace.xl),
             if (async.hasError && data == null)
               const LoopdErrorNote('Screen time could not be read. Go back and open it again.')
-            else if (data != null && picked != null) ...[
+            else if (data == null || !_labelsAsked)
+              // Shimmers until the figures and the apps' names are read.
+              const _Loading()
+            else if (picked != null) ...[
               DayPanel(day: picked, isToday: isToday),
               const SizedBox(height: LoopdSpace.xl),
               WeekPanel(
@@ -174,4 +184,32 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
       ),
     );
   }
+}
+
+/// Screen time while it reads: the day's total, the week's bars and the
+/// apps, as grey shapes.
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => const LoopdShimmer(
+    key: ScreenTimeScreen.loadingKey,
+    label: 'Loading screen time',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LoopdSkeleton.line(width: 90, height: 12),
+        SizedBox(height: LoopdSpace.md),
+        LoopdSkeleton.line(width: 180, height: 34),
+        SizedBox(height: LoopdSpace.sm),
+        LoopdSkeleton.line(width: 140, height: 12),
+        SizedBox(height: LoopdSpace.xl),
+        LoopdSkeleton.card(height: 210),
+        SizedBox(height: LoopdSpace.xl),
+        LoopdSkeleton.line(width: 100, height: 12),
+        SizedBox(height: LoopdSpace.md),
+        LoopdSkeletonRows(rows: 4),
+      ],
+    ),
+  );
 }

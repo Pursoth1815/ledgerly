@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
-import 'package:loopd/design_system/components/loopd_metal_card.dart';
+import 'package:loopd/design_system/components/loopd_card_chip.dart';
+import 'package:loopd/design_system/components/loopd_ocean_card.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/today/today.dart';
 
@@ -54,8 +55,11 @@ void main() {
     await pumpToday(tester, seed: seedNovember);
     expect(find.text('All clear'), findsNothing);
     expect(find.bySemanticsLabel('Spending'), findsOneWidget, reason: 'a screen reader still hears its name');
-    expect(find.text('Spending'), findsNothing, reason: 'no words on top of the card (owner, 7 Dec 2026)');
-    expect(find.byType(LoopdContactless), findsOneWidget);
+    expect(find.text('Spending'), findsNothing);
+    expect(find.byType(LoopdOceanCard), findsOneWidget);
+    expect(find.byType(LoopdContactless), findsNothing, reason: 'no chip or waves (round 42, R)');
+    expect(find.text('November so far'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ expenses?$')), findsOneWidget);
     expect(find.bySemanticsLabel('Today, ₹320'), findsOneWidget);
     expect(find.bySemanticsLabel('November so far, ₹9,140'), findsOneWidget);
     expect(find.bySemanticsLabel('UPI ₹2,140, Credit Card ₹7,000'), findsOneWidget, reason: 'no cash spent');

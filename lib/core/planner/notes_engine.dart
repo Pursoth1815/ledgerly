@@ -67,15 +67,41 @@ class NotesEngine {
   }
 
   /// Changes note [id]. An empty one is refused: delete it instead.
+  ///
+  /// Ticking or unticking checklist rows is not an edit, as pinning is not:
+  /// the note keeps its place in the Planner (owner, 12 Dec 2026).
   Future<void> edit(String id, NoteInput input) async {
     if (input.isEmpty) throw const PlannerException(PlannerFailure.emptyNote);
     final existing = await _dao.noteById(id);
     if (existing == null) throw const PlannerException(PlannerFailure.notFound);
+    final before = await note(id);
+    final onlyTicks = before != null && _sameButTicks(before.input, input);
     await _dao.put(
-      _row(input, id: id, createdAt: existing.createdAt, updatedAt: _now),
+      _row(input, id: id, createdAt: existing.createdAt, updatedAt: onlyTicks ? existing.updatedAt : _now),
       _items(id, input),
       isNew: false,
     );
+  }
+
+  /// Whether [after] differs from [before] only in which rows are ticked,
+  /// and so in their order.
+  static bool _sameButTicks(NoteInput before, NoteInput after) {
+    if (before.kind != NoteKind.checklist || after.kind != NoteKind.checklist) return false;
+    if (before.title.trim() != after.title.trim() || before.colour != after.colour || before.pinned != after.pinned) {
+      return false;
+    }
+    // In any order: a ticked row moves to the bottom (owner, 12 Dec 2026).
+    List<String> rows(NoteInput input) => [
+      for (final item in input.items)
+        if (item.text.trim().isNotEmpty) item.text.trim(),
+    ]..sort();
+    final a = rows(before);
+    final b = rows(after);
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   /// Pins or unpins note [id]; its last edit stays as it was.

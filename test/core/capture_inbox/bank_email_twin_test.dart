@@ -165,4 +165,161 @@ HDFC Bank''';
     expect((await inbox.addPasted(hdfcEmail)).outcome, isNot(PasteOutcome.added));
     expect(await inbox.pending(), hasLength(1));
   });
+
+  // Owner, 12 Dec 2026: a transfer's SMS pair was dealt with, and the bank's
+  // email of the money arriving came back as a new card.
+  test('the email of a self transfer already answered by its SMS pair is kept closed', () async {
+    await ledger.addAccount(kind: AccountKind.bank, name: 'Spare', bankCode: 'ICICIT', last4: '864');
+    await inbox.ingest([
+      IncomingSms(
+        address: 'AD-ICICIT-S',
+        body: 'ICICI Bank Acc XX864 debited Rs. 7,350.00 on 07-Dec-26 InfoBIL*NEFT*IN12.Avl Bal Rs. 8,615.40.',
+        receivedAt: at,
+      ),
+      IncomingSms(
+        address: 'AD-HDFCBK-S',
+        body:
+            'Update! INR 7,350.00 deposited in HDFC Bank A/c XX5520 on 07-DEC-26 for '
+            'NEFT Cr-ABCD0EF0001-ASHA KUMAR-Asha Kumar-INXXXXXXXXXX0000.Avl bal INR 9,615.40.',
+        receivedAt: at.add(const Duration(minutes: 1)),
+      ),
+    ]);
+    await inbox.dismissPair((await inbox.view()).pairs.single);
+    await inbox.ingestEmails([
+      email(
+        'Dear Customer,\n\nUpdate! INR 7,350.00 deposited in HDFC Bank A/c XX5520 on 07-DEC-26 for '
+        'NEFT Cr-ABCD0EF0001-ASHA KUMAR-Asha Kumar-INXXXXXXXXXX0000.\n\nWarm regards,\nHDFC Bank',
+      ),
+    ]);
+    final view = await inbox.view();
+    expect(view.items, isEmpty);
+    expect(view.pairs, isEmpty);
+    expect((await drafts('email')).single.status, 'dismissed');
+  });
+
+  // Owner, 12 Dec 2026: a card tap was shown twice, once from its SMS and
+  // once from its email.
+  test('an SMS that names no card is still the twin of its card\'s email', () async {
+    const icici = 'icici.alerts@example.com';
+    final card = await ledger.addAccount(
+      kind: AccountKind.creditCard,
+      name: 'Amazon',
+      bankCode: 'ICICIT',
+      last4: '3861',
+      alertEmail: icici,
+    );
+    await ledger.addAccount(kind: AccountKind.creditCard, name: 'Coral', bankCode: 'ICICIT', last4: '9902');
+    await inbox.ingest([
+      IncomingSms(
+        address: 'AX-ICICIB-S',
+        body: 'INR 340.00 spent using ICICI Bank Card on 07-Dec-26 on LAKE VIEW HOTEL. Avl Limit: INR 1,23,456.00.',
+        receivedAt: at,
+      ),
+    ]);
+    await inbox.ingestEmails([
+      IncomingEmail(
+        address: icici,
+        text:
+            'Dear Customer,\n\nYour ICICI Bank Credit Card XX3861 has been used for a transaction of INR 340.00 on '
+            'Dec 07, 2026 at 13:12:39. Info: LAKE VIEW HOTEL.\n\nSincerely,\n\nTeam ICICI Bank',
+        postedAt: at.add(const Duration(minutes: 2)),
+      ),
+    ]);
+    final waiting = await inbox.pending();
+    expect(waiting, hasLength(1));
+    expect((await drafts('email')).single.accountId, card);
+  });
+
+  // Owner, 12 Dec 2026, with the bank's own wording (scrambled here): a self
+  // transfer's arriving half by SMS, then the same credit by email.
+  group('HDFC\'s credit alert by SMS and by email', () {
+    const creditSms =
+        'Credit Alert!\nRs.18250.00 credited to HDFC Bank A/c XX5520 on 07-12-26 from VPA *9081@hdfc (UPI 634500112233)';
+    const creditMail = """
+Dear Customer,
+
+Greetings from HDFC Bank!
+
+We're writing to inform you that Rs.18250.00 has been successfully credited to your HDFC Bank account ending in 5520.
+
+Transaction Details:
+a. Date: 07-12-26
+b. Sender: Mr ASHA K (VPA: ****9081@hdfc)
+c. UPI Reference No.: 634500112233
+
+Thank you for banking with HDFC Bank.
+
+Warm Regards,
+HDFC Bank""";
+
+    Future<void> transfer() async {
+      await ledger.addAccount(kind: AccountKind.bank, name: 'Indian', bankCode: 'INDBNK', last4: '6630');
+      await inbox.ingest([
+        IncomingSms(
+          address: 'AD-INDBNK-S',
+          body: 'A/c *6630 debited Rs. 18250.00 on 07-12-26 to ASHA K. UPI:634500112233.',
+          receivedAt: at,
+        ),
+        IncomingSms(address: 'AD-HDFCBK-S', body: creditSms, receivedAt: at.add(const Duration(minutes: 1))),
+      ]);
+      expect((await inbox.view()).pairs, hasLength(1));
+    }
+
+    test('after the self transfer was answered, the email stays closed', () async {
+      await transfer();
+      await inbox.dismissPair((await inbox.view()).pairs.single);
+      await inbox.ingestEmails([email(creditMail, when: at.add(const Duration(minutes: 30)))]);
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      expect(view.pairs, isEmpty);
+      expect((await drafts('email')).single.status, 'dismissed');
+    });
+
+    test('while the self transfer still waits, the email does not add a card', () async {
+      await transfer();
+      await inbox.ingestEmails([email(creditMail, when: at.add(const Duration(minutes: 30)))]);
+      final view = await inbox.view();
+      expect(view.items, isEmpty);
+      expect(view.pairs, hasLength(1));
+    });
+  });
+
+  // Owner, 12 Dec 2026: ICICI's card email writes 2:19 pm as 02:19:04.
+  for (final emailFirst in [false, true]) {
+    test('an ICICI card tap by SMS and by email waits once (email first: $emailFirst)', () async {
+      const icici = 'icici.alerts@example.com';
+      final card = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Amazon',
+        bankCode: 'ICICIT',
+        last4: '3861',
+        alertEmail: icici,
+      );
+      final tapped = DateTime(2026, 12, 7, 14, 19, 30);
+      final text = IncomingSms(
+        address: 'AX-ICICIT-S',
+        body:
+            'INR 340.00 spent using ICICI Bank Card XX3861 on 07-Dec-26 on LAKE VIEW HOT. Avl Limit: INR 1,23,456.78. '
+            'If not you, call the bank/SMS BLOCK 3861 to 9876500000.',
+        receivedAt: tapped,
+      );
+      final mail = IncomingEmail(
+        address: icici,
+        text:
+            'Dear Customer,\n\nYour ICICI Bank Credit Card XX3861 has been used for a transaction of INR 340.00 on '
+            'Dec 07, 2026 at 02:19:04. Info: LAKE VIEW HOTEL.\n\nSincerely,\n\nTeam ICICI Bank',
+        postedAt: tapped.add(const Duration(minutes: 1)),
+      );
+      if (emailFirst) {
+        await inbox.ingestEmails([mail]);
+        await inbox.ingest([text]);
+      } else {
+        await inbox.ingest([text]);
+        await inbox.ingestEmails([mail]);
+      }
+      final waiting = await inbox.pending();
+      expect(waiting, hasLength(1));
+      expect(waiting.single.accountId, card);
+    });
+  }
 }

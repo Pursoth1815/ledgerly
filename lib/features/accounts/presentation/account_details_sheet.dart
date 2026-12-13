@@ -34,7 +34,13 @@ Future<void> showAccountDetailsSheet(
     context: context,
     builder: (_) => AccountDetailsSheet(account: account, clock: clock),
   );
-  if (message != null && context.mounted) showLoopdToast(context, message);
+  if (message != null && context.mounted) {
+    showLoopdToast(
+      context,
+      message,
+      kind: message.startsWith('Removed') ? LoopdToastKind.deleted : LoopdToastKind.done,
+    );
+  }
 }
 
 /// The nickname, bank, last digits, the alert email (personal build), a
@@ -66,6 +72,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
   bool _bankOpen = false;
   late bool _isDefault = widget.account.isDefault;
   late int? _dueDay = widget.account.billDueDay;
+  late int? _payDays = widget.account.billPayDays;
   late String? _alertEmail = widget.account.alertEmail;
   bool _confirmRemove = false;
   bool _saving = false;
@@ -81,6 +88,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
       _nickname.text.trim() != _account.nickname ||
       _isDefault != _account.isDefault ||
       _dueDay != _account.billDueDay ||
+      (_dueDay != null && _payDays != _account.billPayDays) ||
       _alertEmail != _account.alertEmail ||
       _bankChanged ||
       _digitsChanged;
@@ -136,6 +144,20 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
     if (picked != null && mounted) setState(() => _dueDay = picked.day);
   }
 
+  Future<void> _pickPayDays() async {
+    final day = _dueDay;
+    if (day == null) return;
+    FocusScope.of(context).unfocus();
+    final picked = await showBillPaySheet(
+      context,
+      card: _account,
+      billingDay: day,
+      days: _payDays,
+      clock: widget.clock,
+    );
+    if (picked != null && mounted) setState(() => _payDays = picked.days);
+  }
+
   Future<void> _pickAlertEmail() async {
     FocusScope.of(context).unfocus();
     final picked = await showAlertEmailSheet(
@@ -159,6 +181,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
             nickname: _nickname.text,
             isDefault: _isDefault,
             billDueDay: _dueDay,
+            payDays: (days: _dueDay == null ? null : _payDays),
             bank: _bankChanged && _bankName != null ? (name: _bankName!, code: _bankCode) : null,
             last4: _digitsChanged ? _last4.text : null,
             alertEmail: _alertEmail != _account.alertEmail ? (address: _alertEmail) : null,
@@ -363,6 +386,8 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
                         divider,
                       ],
                       if (_isCard) ...[BillDueRow(day: _dueDay, onTap: _pickDueDay, bordered: false), divider],
+                      // Under the billing date it counts from (round 39, D1).
+                      if (_isCard && _dueDay != null) ...[BillPayRow(days: _payDays, onTap: _pickPayDays), divider],
                       row(
                         Row(
                           children: [

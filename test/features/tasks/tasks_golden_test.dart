@@ -1,6 +1,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -69,7 +71,6 @@ void main() {
 
   Widget planner() => PlannerScreen(
     tasks: TasksView(clock: () => now),
-    onAddTask: (context) => showTaskSheet(context, clock: () => now),
     clock: () => now,
   );
 
@@ -104,7 +105,8 @@ void main() {
     testWidgets('New task, $name', (tester) async {
       await pump(tester, brightness, planner, seeded: false);
       await openTasks(tester);
-      await tester.tap(find.byKey(PlannerScreen.newTaskKey));
+      // The shell's round button opens it on Tasks (owner, 12 Dec 2026).
+      unawaited(showTaskSheet(tester.element(find.byType(PlannerScreen)), clock: () => now));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(TaskSheet.titleKey), 'Call electrician');
       FocusManager.instance.primaryFocus?.unfocus();

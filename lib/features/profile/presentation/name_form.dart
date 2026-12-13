@@ -16,10 +16,14 @@ final _log = Logger('profile.name');
 /// The name field, the note about using a real name, and the button. The
 /// first open and More use the same one.
 class NameForm extends ConsumerStatefulWidget {
-  const NameForm({required this.buttonLabel, this.onSaved, super.key});
+  const NameForm({required this.buttonLabel, this.onSaved, this.beforeSaved, super.key});
 
   final String buttonLabel;
   final VoidCallback? onSaved;
+
+  /// Saves what else the form's sheet holds, such as the profile picture,
+  /// once the name is saved.
+  final Future<void> Function()? beforeSaved;
 
   static const fieldKey = ValueKey('profile-name');
   static const maxLength = 60;
@@ -50,6 +54,7 @@ class _NameFormState extends ConsumerState<NameForm> {
     setState(() => _saving = true);
     try {
       await ref.read(profileNameProvider.notifier).save(_name.text);
+      await widget.beforeSaved?.call();
     } on Exception catch (error) {
       _log.warning('name_save_failed ${error.runtimeType}');
       if (mounted) {
@@ -119,9 +124,7 @@ class _NameFormState extends ConsumerState<NameForm> {
         ),
         if (wrong || _failed) ...[
           const SizedBox(height: LoopdSpace.md),
-          LoopdErrorNote(
-            _failed ? 'Your name could not be saved. Try again.' : 'Use English letters, as in your bank SMS.',
-          ),
+          LoopdErrorNote(_failed ? 'This could not be saved. Try again.' : 'Use English letters, as in your bank SMS.'),
         ],
         const SizedBox(height: LoopdSpace.lg),
         LoopdButton(label: widget.buttonLabel, onTap: usable && !_saving ? _save : null),

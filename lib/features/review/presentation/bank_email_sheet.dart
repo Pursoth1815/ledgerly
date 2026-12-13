@@ -117,7 +117,7 @@ class _BankEmailSheetState extends ConsumerState<BankEmailSheet> {
     setState(() => _busy = false);
     if (outcome == ConnectOutcome.connected) {
       _go(const _List());
-      showLoopdToast(context, 'Connected. New bank emails come when you open Loopd');
+      showLoopdToast(context, 'Connected. Pull Today down to check for new bank emails');
       return;
     }
     setState(() {
@@ -138,14 +138,14 @@ class _BankEmailSheetState extends ConsumerState<BankEmailSheet> {
       0 => 'No new bank emails',
       1 => '1 new card in the Review Inbox',
       final n => '$n new cards in the Review Inbox',
-    });
+    }, kind: LoopdToastKind.problem);
   }
 
   Future<void> _disconnect(String address) async {
     await ref.read(mailboxViewsProvider.notifier).disconnect(address);
     if (!mounted) return;
     _go(const _List());
-    showLoopdToast(context, 'Disconnected $address');
+    showLoopdToast(context, 'Disconnected $address', kind: LoopdToastKind.deleted);
   }
 
   @override

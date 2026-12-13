@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
+import 'package:loopd/features/notes/presentation/note_preview.dart';
 
 /// The Planner's Notes (mockups 8 and 8b) over an in-memory database.
 /// Titles and lines are made up.
@@ -104,7 +107,10 @@ void main() {
     await tester.pumpAndSettle();
     expect([for (final n in await notes.notes()) n.body], ['Buy stamps']);
 
-    await openNew(tester);
+    // With a note there, the shell's round button opens a new one.
+    unawaited(showNoteSheet(tester.element(find.byType(PlannerScreen))));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteSheet), findsOneWidget);
     await tap(tester, find.bySemanticsLabel('Close'));
     expect(await notes.notes(), hasLength(1));
   });
@@ -125,7 +131,8 @@ void main() {
 
     final note = (await notes.notes()).single;
     expect(note.kind, NoteKind.checklist);
-    expect(note.items, const [NoteItem('Rice', done: true), NoteItem('Curd')]);
+    // Ticked, Rice went to the bottom (owner, 12 Dec 2026).
+    expect(note.items, const [NoteItem('Curd'), NoteItem('Rice', done: true)]);
     expect(card('Groceries'), findsOneWidget);
     expect(find.text('Rice'), findsOneWidget);
   });
@@ -235,5 +242,64 @@ void main() {
     await tester.pumpAndSettle();
     expect((await notes.notes()).single.title, 'Old');
     await clearToast(tester);
+  });
+
+  // Owner, 12 Dec 2026: a long press shows the whole note, where rows can be
+  // ticked, with Pin, Share, Edit and Delete at the bottom.
+  group('a long press', () {
+    Future<NotesEngine> pumpList(WidgetTester tester) => pumpPlanner(
+      tester,
+      seed: (notes) async {
+        await notes.add(
+          const NoteInput(
+            title: 'Packing',
+            kind: NoteKind.checklist,
+            items: [NoteItem('Charger'), NoteItem('Towel'), NoteItem('Umbrella')],
+          ),
+        );
+      },
+    );
+
+    Future<void> longPress(WidgetTester tester) async {
+      await tester.longPress(card('Packing'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NotePreview.previewKey), findsOneWidget);
+      expect(find.byType(NoteSheet), findsNothing, reason: 'never opens it to edit');
+    }
+
+    testWidgets('ticks a row there, and the ticked row goes last', (tester) async {
+      final notes = await pumpList(tester);
+      await longPress(tester);
+      await tap(tester, find.bySemanticsLabel('Tick Charger'));
+      final note = (await notes.notes()).single;
+      expect(note.items, const [NoteItem('Towel'), NoteItem('Umbrella'), NoteItem('Charger', done: true)]);
+      expect(find.bySemanticsLabel('Untick Charger'), findsOneWidget, reason: 'it stays open, up to date');
+      await tap(tester, find.bySemanticsLabel('Untick Charger'));
+      expect((await notes.notes()).single.items.where((item) => item.done), isEmpty);
+    });
+
+    testWidgets('pins it, opens it to edit, and deletes it with Undo', (tester) async {
+      final notes = await pumpList(tester);
+      await longPress(tester);
+      await tap(tester, find.byKey(NotePreview.pinKey));
+      expect((await notes.notes()).single.pinned, isTrue);
+      await tap(tester, find.byKey(NotePreview.editKey));
+      expect(find.byKey(NotePreview.previewKey), findsNothing);
+      expect(find.byType(NoteSheet), findsOneWidget);
+      await tap(tester, find.bySemanticsLabel('Close'));
+
+      await longPress(tester);
+      await tap(tester, find.byKey(NotePreview.deleteKey));
+      expect(await notes.notes(), isEmpty);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('a tap outside closes it', (tester) async {
+      await pumpList(tester);
+      await longPress(tester);
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NotePreview.previewKey), findsNothing);
+    });
   });
 }

@@ -247,6 +247,7 @@ class TicketCard extends ConsumerWidget {
       'Deleted the ticket SMS',
       action: 'Undo',
       onAction: () => undoInboxAction(context, () => tickets.restore(ticket.id)),
+      kind: LoopdToastKind.deleted,
     );
   }
 }

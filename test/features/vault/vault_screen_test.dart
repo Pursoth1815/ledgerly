@@ -14,9 +14,11 @@ import 'package:loopd/core/vault/vault_types.dart';
 import 'package:loopd/design_system/components/loopd_category_form.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/features/vault/presentation/document_sheet.dart';
+import 'package:loopd/features/vault/presentation/new_document_screen.dart';
 import 'package:loopd/features/vault/presentation/providers/vault_providers.dart' show documentNameFrom, reminderText;
 import 'package:loopd/features/vault/presentation/share_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_category_sheet.dart';
+import 'package:loopd/features/vault/presentation/vault_lock_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_parts.dart';
 import 'package:loopd/features/vault/vault.dart';
 
@@ -125,7 +127,7 @@ void main() {
       expect(find.text('The Vault is locked'), findsOneWidget);
       expect(find.text('Identity'), findsNothing);
       device.passes = true;
-      await tester.tap(find.byKey(VaultGate.unlockKey));
+      await tester.tap(find.byKey(VaultLockSheet.unlockKey));
       await tester.pumpAndSettle();
       expect(device.calls, ['check', 'check']);
       expect(find.text('Identity'), findsOneWidget);
@@ -294,22 +296,43 @@ void main() {
   });
 
   group('a category (V3)', () {
-    testWidgets('Add to Identity takes a photo already in Identity', (tester) async {
+    testWidgets('Add to Identity takes a photo already in Identity, then shows it', (tester) async {
       final db = await pump(tester);
       await openVault(tester);
       await tester.tap(find.text('Identity'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(VaultCategoryScreen.addKey));
       await tester.pumpAndSettle();
+      // A small sheet asks only where the file comes from (owner, 12 Dec 2026).
+      expect(find.text('Add a document'), findsNothing);
       await tester.tap(find.byKey(DocumentSheet.takePhotoKey));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(DocumentSheet.nameKey), 'PAN card');
+      // The new document's page: its name can be changed, Details and Share
+      // wait until it is saved, and the expiry date sits in Share's place.
+      expect(find.byType(NewDocumentScreen), findsOneWidget);
+      expect(find.text('Details'), findsNothing);
+      expect(find.text('Share'), findsNothing);
+      expect(find.byKey(NewDocumentScreen.expiryKey), findsOneWidget);
+      // The pencil puts the cursor in the name; a tap elsewhere takes it out.
+      EditableTextState name() => tester.state<EditableTextState>(
+        find.descendant(of: find.byKey(NewDocumentScreen.nameKey), matching: find.byType(EditableText)),
+      );
+      await tester.tap(find.byKey(NewDocumentScreen.editNameKey));
       await tester.pump();
-      await tester.tap(find.byKey(DocumentSheet.saveKey));
+      expect(name().widget.focusNode.hasFocus, isTrue);
+      await tester.tapAt(tester.getCenter(find.byType(NewDocumentScreen)));
+      await tester.pump();
+      expect(name().widget.focusNode.hasFocus, isFalse);
+      await tester.enterText(find.byKey(NewDocumentScreen.nameKey), 'PAN card');
+      await tester.pump();
+      await tester.tap(find.byKey(NewDocumentScreen.saveKey));
       await tester.pumpAndSettle();
       expect((await VaultEngine(db).documents()).single.categoryId, 'vault-identity');
-      expect(find.text('1 document'), findsOneWidget);
-      expect(find.textContaining('Photo · added'), findsOneWidget);
+      // Saved, it is the document as it shows from now on.
+      expect(find.byType(NewDocumentScreen), findsNothing);
+      expect(find.byType(DocumentScreen), findsOneWidget);
+      expect(find.text('PAN card'), findsWidgets);
+      expect(find.text('Details'), findsOneWidget);
     });
 
     testWidgets('swiping a document left deletes it, and Undo puts it back', (tester) async {

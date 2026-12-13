@@ -34,6 +34,8 @@ void main() {
     'overdue': (DateTime(2026, 12, 20, 9), 'ICICI Bank', 'ICICIB', [2500], 0),
     'part_paid': (DateTime(2026, 12, 16, 9), 'YES BANK', 'YESBNK', [11740], 9600),
     'paid_more': (DateTime(2026, 12, 16, 9), 'YES BANK', 'YESBNK', [11740], 12050),
+    // A card due 18 days after its billing date (round 39, D3).
+    'billed': (DateTime(2026, 12, 20, 9), 'YES BANK', 'YESBNK', [11740], 0),
   };
 
   Future<void> pump(
@@ -60,6 +62,9 @@ void main() {
         last4: code == 'ICICIB' ? '7781' : '4417',
         billDueDay: 18,
       );
+      if (state == 'billed') {
+        await ledger.saveAccountDetails(card, nickname: 'Kiwi', isDefault: false, billDueDay: 18, payDays: (days: 18));
+      }
       if (twoCards) {
         final amber = await ledger.addAccount(
           kind: AccountKind.creditCard,

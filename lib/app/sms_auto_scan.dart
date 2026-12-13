@@ -23,7 +23,9 @@ final _log = Logger('app.sms');
 ///
 /// Then it fetches new bank emails from each connected Gmail mailbox
 /// (Phase 6, ADR 0019), after the SMS so a payment told by both waits once,
-/// as the SMS's card.
+/// as the SMS's card. The mail is fetched by itself only when Loopd starts;
+/// after that the owner pulls Today down to fetch it, or taps Check now
+/// (owner, 13 Dec 2026: coming back to Loopd fetched it too often).
 ///
 /// It also matches the waiting payments again whenever an account or card is
 /// added, changed or removed (owner, 29 Nov 2026), so a payment read before
@@ -43,11 +45,11 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _scan);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scan());
+    _lifecycle = AppLifecycleListener(onResume: () => _scan(mail: false));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scan(mail: true));
   }
 
-  Future<void> _scan() async {
+  Future<void> _scan({required bool mail}) async {
     if (ref.read(appConfigProvider).distribution != Distribution.personal) return;
     try {
       await ref.read(smsScannerProvider).scan();
@@ -66,7 +68,7 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
       }
     }
     if (mounted) await _rematch();
-    if (mounted) await _checkMail();
+    if (mounted && mail) await _checkMail();
   }
 
   Future<void> _checkMail() async {

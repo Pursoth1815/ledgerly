@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/app/shell/app_shell.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
+import 'package:loopd/core/capture_inbox/bank_mailboxes.dart';
+import 'package:loopd/design_system/components/loopd_edge_glow.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
@@ -77,9 +80,9 @@ void main() {
     expect(find.text('Nothing spent in this period.'), findsOneWidget);
   });
 
-  testWidgets('the capture button opens the capture sheet on Today, Planner and More', (tester) async {
+  testWidgets('the capture button opens the capture sheet on Today and More', (tester) async {
     await pumpLoopdApp(tester);
-    for (final tab in ['Today', 'Planner', 'More']) {
+    for (final tab in ['Today', 'More']) {
       await tester.tap(tabButton(tab));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(CaptureButton));
@@ -121,12 +124,21 @@ void main() {
     await tester.pumpAndSettle();
     await press('Add trip');
     expect(find.byType(TripSheet), findsOneWidget);
+    await close();
+    // On the Planner: a note on Notes, a task on Tasks (owner, 12 Dec 2026).
+    await tester.tap(tabButton('Planner'));
+    await tester.pumpAndSettle();
+    await press('New note');
+    expect(find.byType(NoteSheet), findsOneWidget);
   });
 
   test('which page gets which action', () {
-    CaptureTarget at(String path, {bool lending = false}) => CaptureTarget.at(path, lending: lending);
+    CaptureTarget at(String path, {bool lending = false, bool tasks = false}) =>
+        CaptureTarget.at(path, lending: lending, tasks: tasks);
     expect(at('/today'), isA<CaptureAnything>());
-    expect(at('/planner'), isA<CaptureAnything>());
+    // The Planner adds what its switch shows (owner, 12 Dec 2026).
+    expect(at('/planner'), isA<CaptureNote>());
+    expect(at('/planner', tasks: true), isA<CaptureTask>());
     expect(at('/more'), isA<CaptureAnything>());
     expect(at('/review'), isA<CaptureAnything>());
     expect(at('/money'), isA<CaptureExpense>());
@@ -135,6 +147,61 @@ void main() {
     expect(at('/travel'), isA<CaptureTrip>());
     expect(at('/travel/planned/t-1'), isA<CaptureTrip>());
     expect(at('/moneybox'), isA<CaptureAnything>());
+  });
+
+  // Owner, 12 Dec 2026: a tab left on Tasks, Completed was still there on
+  // coming back. It starts afresh, reset while it was hidden.
+  testWidgets('a tab left starts afresh when you come back', (tester) async {
+    await pumpLoopdApp(tester);
+    await tester.tap(tabButton('Planner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Completed'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tick a task to see it in Completed'), findsOneWidget);
+    await tester.tap(tabButton('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(tabButton('Planner'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(PlannerScreen.newNoteKey), findsOneWidget, reason: 'back on Notes');
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tick a task to see it in Completed'), findsNothing, reason: 'back on Today');
+  });
+
+  // Owner, 12 Dec 2026: on Today, a light runs along the bottom while new
+  // payments are fetched from the bank emails, in place of shimmers.
+  testWidgets('the edge glow shows on Today while bank emails are fetched, and nowhere else', (tester) async {
+    await pumpLoopdApp(tester);
+    bool glowing() => tester.widget<LoopdEdgeGlow>(find.byType(LoopdEdgeGlow)).on;
+    expect(glowing(), isFalse);
+    ProviderScope.containerOf(tester.element(find.byType(AppShell))).read(mailCheckingProvider.notifier).set(on: true);
+    await tester.pumpAndSettle();
+    expect(glowing(), isTrue);
+    await tester.tap(tabButton('Money'));
+    await tester.pumpAndSettle();
+    expect(glowing(), isFalse);
+    await tester.tap(tabButton('Today'));
+    await tester.pumpAndSettle();
+    expect(glowing(), isTrue);
+    ProviderScope.containerOf(tester.element(find.byType(AppShell))).read(mailCheckingProvider.notifier).set(on: false);
+    await tester.pumpAndSettle();
+    expect(glowing(), isFalse);
+  });
+
+  // Owner, 12 Dec 2026: on Bus, the round button adds a bus ticket.
+  testWidgets('on Travel, the round button starts the trip on the kind showing', (tester) async {
+    await pumpLoopdApp(tester);
+    await tester.tap(tabButton('Travel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Add trip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TripSheet), findsOneWidget);
+    expect(find.text('Bus stand'), findsWidgets, reason: 'the sheet starts on Bus');
+    expect(find.text('Station code'), findsNothing);
   });
 
   testWidgets("the capture sheet's Expense shortcut opens the expense form in its place", (tester) async {

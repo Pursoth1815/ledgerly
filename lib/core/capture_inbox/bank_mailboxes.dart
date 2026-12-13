@@ -40,9 +40,9 @@ class MailboxView {
 }
 
 /// Bank alert emails fetched from the owner's Gmail (Phase 6, ADR 0019): each
-/// alert email is a mailbox, connected once with a Gmail app password. Each
-/// time Loopd opens or comes back, and on Check now, every connected mailbox
-/// is read from where the last check stopped, read-only, and each bank email
+/// alert email is a mailbox, connected once with a Gmail app password. When
+/// Loopd starts, and when the owner asks (owner, 13 Dec 2026), every
+/// connected mailbox is read from where the last check stopped, read-only, and each bank email
 /// goes to the Review Inbox ([CaptureInboxEngine.ingestEmails]). Only
 /// Android's personal build; the store build has no internet.
 class BankMailboxes {
@@ -123,7 +123,13 @@ class BankMailboxes {
 
   Future<void> openAppPasswords() => _api.openAppPasswords();
 
-  /// The check when Loopd opens or comes back: skipped within [autoGap] of
+  /// Whether the check on open would read now, not skip.
+  bool get dueOnOpen {
+    final last = _lastAuto;
+    return last == null || _clock().difference(last) >= autoGap;
+  }
+
+  /// The check when Loopd starts: skipped within [autoGap] of
   /// the last.
   Future<IngestReport> checkOnOpen() {
     final now = _clock();
@@ -227,11 +233,31 @@ class MailboxViews extends _$MailboxViews {
     ref.invalidateSelf();
   }
 
-  /// Check now, or the check on open.
+  /// Check now, or the check on open. While a connected mailbox is read,
+  /// [mailCheckingProvider] is true.
   Future<IngestReport> check({bool onOpen = false}) async {
     final mailboxes = ref.read(bankMailboxesProvider);
-    final report = onOpen ? await mailboxes.checkOnOpen() : await mailboxes.checkAll();
-    ref.invalidateSelf();
-    return report;
+    final views = await future.catchError((Object _) => const <MailboxView>[]);
+    final checking = ref.read(mailCheckingProvider.notifier);
+    final reading = (!onOpen || mailboxes.dueOnOpen) && views.any((view) => view.connected && !view.needsPassword);
+    if (reading) checking.set(on: true);
+    try {
+      final report = onOpen ? await mailboxes.checkOnOpen() : await mailboxes.checkAll();
+      ref.invalidateSelf();
+      return report;
+    } finally {
+      if (reading) checking.set(on: false);
+    }
   }
+}
+
+/// Whether bank emails are being read from Gmail now. Today shows a
+/// shimmer where the payments to confirm go meanwhile, so a card found in
+/// an email does not appear from nowhere (owner, 12 Dec 2026).
+@Riverpod(keepAlive: true)
+class MailChecking extends _$MailChecking {
+  @override
+  bool build() => false;
+
+  void set({required bool on}) => state = on;
 }

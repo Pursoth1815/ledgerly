@@ -34,8 +34,9 @@ DateTime billDueIn(int day, int year, int month) {
 /// card's expenses from 19 Nov to 18 Dec, both included, refunds taken off
 /// (owner, 9 Dec 2026). The card's own "payment received" messages in those
 /// days pay it, and it is overdue from the day after; there is no Paid
-/// button (owner, 8 Dec 2026). In the code, [due] is the billing date: the
-/// owner pays by it.
+/// button (owner, 8 Dec 2026). In the code, [due] is the billing date. A
+/// card with a due date (owner, 13 Dec 2026: days after the billing date)
+/// is paid by [payBy] instead, and overdue only after it.
 class CardBill {
   const CardBill({
     required this.card,
@@ -59,6 +60,10 @@ class CardBill {
 
   /// The bill's last day: the billing date itself.
   DateTime get lastDay => due;
+
+  /// The day to pay it by: the card's due date, or the billing date when
+  /// the card has none.
+  DateTime get payBy => card.payBy(due);
 
   /// The card's expenses from [from] to [lastDay], refunds taken off.
   final int totalPaise;
@@ -180,14 +185,40 @@ class CardBills {
     );
   }
 
-  /// Each card's next bill, today's included, in the order the cards are
-  /// listed; a card without a due day has none.
+  /// Each card's next bill to pay, in the order the cards are listed; a
+  /// card without a billing date has none. Without a due date, the bill
+  /// made on the next billing date, today's included. With one, the last
+  /// bill made while it is still to pay and its due date has not passed,
+  /// else the next.
   Future<List<CardBill>> nextBills() async {
     final now = _clock();
-    return [
-      for (final card in await _ledger.accounts(AccountKind.creditCard))
-        if (card.nextBillDue(now) case final due?) ?await billDue(card, due),
-    ];
+    final today = DateTime(now.year, now.month, now.day);
+    final bills = <CardBill>[];
+    for (final card in await _ledger.accounts(AccountKind.creditCard)) {
+      if (card.billPayDays == null) {
+        if (card.nextBillDue(now) case final due?) {
+          if (await billDue(card, due) case final bill?) bills.add(bill);
+        }
+      } else if (await _bothBills(card, now) case final both?) {
+        bills.add(both.lastOwes > 0 && !today.isAfter(both.last.payBy) ? _owing(both) : both.next);
+      }
+    }
+    return bills;
+  }
+
+  /// The last bill, with what it still owes after the payments that came
+  /// since its billing date.
+  static CardBill _owing(({CardBill last, CardBill next, int lastOwes, DateTime? lastPaidLateAt}) both) {
+    final last = both.last;
+    return CardBill(
+      card: last.card,
+      due: last.due,
+      from: last.from,
+      totalPaise: last.totalPaise,
+      paidPaise: last.totalPaise - both.lastOwes,
+      expenses: last.expenses,
+      lastPaidAt: both.lastPaidLateAt ?? last.lastPaidAt,
+    );
   }
 
   /// [card]'s last bill (made on the last billing date) and next one, with
@@ -264,6 +295,10 @@ class CardBills {
   /// stays, overdue, until a payment pays it or the next bill takes its
   /// place, or it is marked as paid. A bill paid more than its expenses
   /// shows while its adjustment waits (B5).
+  ///
+  /// A card with a due date (round 39, D3) shows its bill from the day
+  /// after the billing date, when the bank has made it, until it is paid:
+  /// due on its due date, and overdue only after it.
   Future<List<TodayBill>> todayBills() async {
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
@@ -271,7 +306,7 @@ class CardBills {
     for (final card in await _ledger.accounts(AccountKind.creditCard)) {
       final both = await _bothBills(card, now);
       if (both == null) continue;
-      final (:last, :next, :lastOwes, :lastPaidLateAt) = both;
+      final (:last, :next, :lastOwes, lastPaidLateAt: _) = both;
       // Paid more: while its adjustment waits.
       final adjusted = [
         for (final bill in [last, next])
@@ -280,6 +315,19 @@ class CardBills {
       ].firstOrNull;
       if (adjusted case (final bill, final item)) {
         shown.add(TodayBill(bill, TodayBillState.paidMore, today: today, adjustment: item));
+        continue;
+      }
+      if (card.billPayDays != null) {
+        if (lastOwes <= 0) continue;
+        final owing = _owing(both);
+        final state = switch (_daysBetween(today, owing.payBy)) {
+          < 0 => TodayBillState.overdue,
+          _ when owing.paidPaise > 0 => TodayBillState.partPaid,
+          0 => TodayBillState.dueToday,
+          1 => TodayBillState.dueTomorrow,
+          _ => TodayBillState.billed,
+        };
+        shown.add(TodayBill(owing, state, today: today));
         continue;
       }
       final daysLeft = _daysBetween(today, next.due);
@@ -297,21 +345,7 @@ class CardBills {
       }
       // The last bill, when it is still not paid.
       if (lastOwes <= 0) continue;
-      shown.add(
-        TodayBill(
-          CardBill(
-            card: card,
-            due: last.due,
-            from: last.from,
-            totalPaise: last.totalPaise,
-            paidPaise: last.totalPaise - lastOwes,
-            expenses: last.expenses,
-            lastPaidAt: lastPaidLateAt ?? last.lastPaidAt,
-          ),
-          TodayBillState.overdue,
-          today: today,
-        ),
-      );
+      shown.add(TodayBill(_owing(both), TodayBillState.overdue, today: today));
     }
     return shown;
   }
@@ -360,6 +394,10 @@ enum TodayBillState {
 
   /// B5: paid more than its expenses; its adjustment waits.
   paidMore,
+
+  /// D3: made on its billing date, nothing paid yet, and its due date more
+  /// than a day away (a card with a due date only).
+  billed,
 }
 
 /// A bill on Today (mockups B1 to B4).
@@ -375,8 +413,8 @@ class TodayBill {
   /// The day it was worked out for.
   final DateTime today;
 
-  /// Days until the due date; below 0 once it has passed.
-  int get daysLeft => CardBills._daysBetween(today, bill.due);
+  /// Days until the day to pay it by; below 0 once it has passed.
+  int get daysLeft => CardBills._daysBetween(today, bill.payBy);
 }
 
 /// When the due-day notification comes: 9:00 am (owner, 23 Nov 2026).
@@ -395,8 +433,8 @@ String _cardLine(LedgerAccount card) {
   return parts.isEmpty ? card.nickname : parts.join(' ');
 }
 
-/// The due-day notification for [bill] (mockup A8, `CardBillReminder.dc.html`);
-/// null when there is nothing to pay.
+/// The due-day notification for [bill] (mockup A8, `CardBillReminder.dc.html`),
+/// on the day to pay it by; null when there is nothing to pay.
 BillNotice? billNotice(CardBill bill) {
   if (bill.isPaid) return null;
   final name = bill.card.nickname;
@@ -413,7 +451,7 @@ BillNotice? billNotice(CardBill bill) {
         );
   return BillNotice(
     accountId: bill.card.id,
-    date: _date(bill.due),
+    date: _date(bill.payBy),
     minute: billNoticeMinute,
     title: title,
     text: text,

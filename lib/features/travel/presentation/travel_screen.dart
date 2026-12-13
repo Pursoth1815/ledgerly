@@ -9,6 +9,7 @@ import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_swipe_action.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -16,8 +17,6 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'providers/travel_providers.dart';
 import 'travel_parts.dart';
-
-enum _Filter { all, train, bus }
 
 /// The Travel tab (mockup `Travel.dc.html`, 6): upcoming trips as passes,
 /// soonest first, with planned trips dashed; then earlier trips in a short
@@ -33,8 +32,6 @@ class TravelScreen extends ConsumerStatefulWidget {
 }
 
 class _TravelScreenState extends ConsumerState<TravelScreen> {
-  _Filter _filter = _Filter.all;
-
   void _open(Trip trip) {
     context.push(trip.planned ? RoutePaths.plannedTrip(trip.id) : RoutePaths.ticket(trip.id));
   }
@@ -48,6 +45,7 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
       gone.planned ? 'Deleted planned trip' : 'Deleted ticket',
       action: 'Undo',
       onAction: () => travel.restore(gone),
+      kind: LoopdToastKind.deleted,
     );
   }
 
@@ -56,14 +54,10 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
     final c = context.colors;
     final now = widget.clock();
     final tripsAsync = ref.watch(tripsProvider);
+    final filter = ref.watch(travelShowsProvider);
     final shown = [
       for (final trip in tripsAsync.value ?? const <Trip>[])
-        if (switch (_filter) {
-          _Filter.all => true,
-          _Filter.train => trip.kind == TripKind.train,
-          _Filter.bus => trip.kind == TripKind.bus,
-        })
-          trip,
+        if (filter == null || trip.kind == filter) trip,
     ];
     final (:upcoming, :earlier) = splitTrips(shown, now);
     Widget heading(String text) => Semantics(
@@ -86,23 +80,30 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
               child: Text('Travel', style: LoopdType.display.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 14),
-            LoopdSegmented<_Filter>(
+            LoopdSegmented<TripKind?>(
               segments: [
-                LoopdSegment(value: _Filter.all, label: 'All', color: c.travel),
-                LoopdSegment(value: _Filter.train, label: 'Train', color: c.travel),
-                LoopdSegment(value: _Filter.bus, label: 'Bus', color: c.travel),
+                LoopdSegment(value: null, label: 'All', color: c.travel),
+                LoopdSegment(value: TripKind.train, label: 'Train', color: c.travel),
+                LoopdSegment(value: TripKind.bus, label: 'Bus', color: c.travel),
               ],
-              selected: _filter,
-              onChanged: (filter) => setState(() => _filter = filter),
+              selected: filter,
+              onChanged: (kind) => ref.read(travelShowsProvider.notifier).set(kind),
             ),
             const SizedBox(height: 18),
             if (tripsAsync.hasError)
               const LoopdErrorNote('Trips could not be loaded. Switch tabs and come back.')
-            else if (tripsAsync.hasValue) ...[
+            else if (!tripsAsync.hasValue)
+              const LoopdShimmer(
+                label: 'Loading trips',
+                child: Column(
+                  children: [LoopdSkeleton.card(height: 150), SizedBox(height: 10), LoopdSkeleton.card(height: 150)],
+                ),
+              )
+            else ...[
               heading('Upcoming'),
               const SizedBox(height: 10),
               if (upcoming.isEmpty)
-                _Empty(filter: _filter)
+                _Empty(filter: filter)
               else
                 for (final (i, trip) in upcoming.indexed) ...[
                   if (i > 0) const SizedBox(height: 10),
@@ -131,15 +132,15 @@ class _TravelScreenState extends ConsumerState<TravelScreen> {
 class _Empty extends StatelessWidget {
   const _Empty({required this.filter});
 
-  final _Filter filter;
+  final TripKind? filter;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final what = switch (filter) {
-      _Filter.all => 'trips',
-      _Filter.train => 'train trips',
-      _Filter.bus => 'bus trips',
+      null => 'trips',
+      TripKind.train => 'train trips',
+      TripKind.bus => 'bus trips',
     };
     return Container(
       padding: const EdgeInsets.all(LoopdSpace.xl),

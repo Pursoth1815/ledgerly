@@ -11,6 +11,7 @@ import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -42,7 +43,7 @@ class _LendingViewState extends ConsumerState<LendingView> {
     if (reportAsync.hasError) {
       return const LoopdErrorNote('Lending could not be loaded. Switch tabs and come back.');
     }
-    if (report == null) return const SizedBox.shrink();
+    if (report == null) return const LoopdSkeletonRows(label: 'Loading lending');
     final (owing, settled) = (report.owing, report.settled);
     final now = widget.clock();
     Widget box(List<Widget> rows) => Container(

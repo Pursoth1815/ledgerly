@@ -8,29 +8,31 @@ import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_segmented.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'note_card.dart';
+import 'note_preview.dart';
 import 'note_sheet.dart';
 import 'providers/notes_providers.dart';
 
-/// The Planner tab (mockups 8 and 9): the title with + Note or + Task, the
-/// Notes and Tasks switch, and the notes in two columns, pinned first.
-/// Tasks belong to their own feature, so `app/` passes in their view as
-/// [tasks], the task sheet as [onAddTask], and Make a task for a note's line
-/// (8d) as [onMakeTask].
+/// The Planner tab (mockups 8 and 9): the title, the Notes and Tasks switch,
+/// and the notes in two columns, pinned first. The floating button adds a
+/// note or a task, as the switch shows, and an empty list can be tapped to
+/// add one (owner, 12 Dec 2026: no + Note or + Task in the header). Tasks
+/// belong to their own feature, so `app/` passes in their view as [tasks],
+/// and Make a task for a note's line (8d) as [onMakeTask].
 class PlannerScreen extends ConsumerStatefulWidget {
-  const PlannerScreen({this.tasks, this.onAddTask, this.onMakeTask, this.clock = DateTime.now, super.key});
+  const PlannerScreen({this.tasks, this.onMakeTask, this.clock = DateTime.now, super.key});
 
   final Widget? tasks;
-  final void Function(BuildContext context)? onAddTask;
   final MakeTask? onMakeTask;
   final DateTime Function() clock;
 
+  /// The empty Notes placeholder, which opens a new note.
   static const newNoteKey = ValueKey('planner-new-note');
-  static const newTaskKey = ValueKey('planner-new-task');
 
   @override
   ConsumerState<PlannerScreen> createState() => _PlannerScreenState();
@@ -54,14 +56,19 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final engine = _engine;
     final deleted = await engine.delete(note.id);
     if (!mounted) return;
-    showLoopdToast(context, 'Note deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+    showLoopdToast(
+      context,
+      'Note deleted',
+      action: 'Undo',
+      onAction: () => unawaited(engine.restore(deleted)),
+      kind: LoopdToastKind.deleted,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final notes = !ref.watch(plannerShowsTasksProvider) || widget.tasks == null;
-    final onAddTask = widget.onAddTask;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -69,20 +76,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           // Room at the bottom for the capture button.
           padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    container: true,
-                    header: true,
-                    child: Text('Planner', style: LoopdType.display.copyWith(color: c.textPrimary)),
-                  ),
-                ),
-                if (notes)
-                  _AddButton(key: PlannerScreen.newNoteKey, label: 'Note', onTap: () => _edit(null))
-                else if (onAddTask != null)
-                  _AddButton(key: PlannerScreen.newTaskKey, label: 'Task', onTap: () => onAddTask(context)),
-              ],
+            Semantics(
+              container: true,
+              header: true,
+              child: Text('Planner', style: LoopdType.display.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 14),
             LoopdSegmented<bool>(
@@ -108,8 +105,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final notesAsync = ref.watch(notesProvider);
     if (notesAsync.hasError) return const LoopdErrorNote('Notes could not be loaded. Switch tabs and come back.');
     final notes = notesAsync.value;
-    if (notes == null) return const SizedBox.shrink();
-    if (notes.isEmpty) return const _Empty();
+    if (notes == null) return const _Loading();
+    if (notes.isEmpty) return _Empty(onTap: () => _edit(null));
     final now = widget.clock();
     Widget card(Note note) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -119,6 +116,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         now: now,
         selected: _selected == note.id,
         onTap: () => _tap(note),
+        onLongPress: () => unawaited(showNotePreview(context, note, now: now, onEdit: _edit, onDelete: _delete)),
+        onShare: () {
+          setState(() => _selected = null);
+          unawaited(shareNote(context, ref, note.input));
+        },
         onPin: () => unawaited(_engine.setPinned(note.id, pinned: !note.pinned)),
         onEdit: () => _edit(note),
         onDelete: () => _delete(note),
@@ -144,46 +146,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   }
 }
 
+/// No notes yet: the whole box opens a new note.
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.onTap});
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(LoopdSpace.lg),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(c.notesTint, c.background),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.sticky_note_2_outlined, size: 28, color: c.notes),
-          const SizedBox(width: LoopdSpace.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('No notes yet', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                const SizedBox(height: 2),
-                Text(
-                  'Tap + Note to keep a thought or a checklist.',
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// + Note or + Task, in the notes colour (mockups 8 and 9).
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.label, required this.onTap, super.key});
-
-  final String label;
   final VoidCallback onTap;
 
   @override
@@ -192,19 +158,71 @@ class _AddButton extends StatelessWidget {
     return Semantics(
       container: true,
       child: LoopdPressable(
+        key: PlannerScreen.newNoteKey,
         onTap: onTap,
-        label: 'New ${label.toLowerCase()}',
+        label: 'No notes yet. New note',
+        pressedScale: 0.98,
         child: Container(
-          height: LoopdSize.minTouch,
-          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: c.notes, borderRadius: BorderRadius.circular(22)),
-          child: Text(
-            '+ $label',
-            style: LoopdType.label.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
+          padding: const EdgeInsets.all(LoopdSpace.lg),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(c.notesTint, c.background),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.sticky_note_2_outlined, size: 28, color: c.notes),
+              const SizedBox(width: LoopdSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('No notes yet', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tap here to keep a thought or a checklist.',
+                      style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The notes while they load: two columns of note-shaped boxes.
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => const LoopdShimmer(
+    label: 'Loading notes',
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            children: [
+              LoopdSkeleton.card(height: 150, radius: 20),
+              SizedBox(height: 10),
+              LoopdSkeleton.card(height: 96, radius: 20),
+            ],
+          ),
+        ),
+        SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            children: [
+              LoopdSkeleton.card(height: 110, radius: 20),
+              SizedBox(height: 10),
+              LoopdSkeleton.card(height: 136, radius: 20),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

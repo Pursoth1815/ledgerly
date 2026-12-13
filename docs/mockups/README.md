@@ -29,6 +29,11 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 | 15 · Screen time: setup, first days and a picked day | W1 to W4 (round 34) and W5 (round 35); screen 11 stays in group 13 |
+| 16 · Today: your picture in the header | P1, three options (round 37; it held round 36's three before) |
+| 17 · Today: pull down to check bank emails | R1, three options; H chosen (round 38) |
+| 18 · Credit card: an optional due date | D1 to D3; approved (round 39) |
+| 19 · Dark card, toast and marking a bill as paid | three boards of options; P3 and T1 chosen, J, K and L turned down (round 40) |
+| 20 · The spending card in colour | M, N, O and Q (round 41); M without the chip beside R, S, U and V; R chosen (round 42) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -304,6 +309,38 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
+## The owner's fixes before Phase 10 (12 Dec 2026)
+
+Fifteen points the owner listed after trying Phase 9, built on one branch, `fix/owner-reported-bugs`, at their request. These change the mockups; the canvas is not redrawn for them unless the owner asks.
+
+- **Loading:** every screen and sheet that reads data shows a shimmer shaped like what is coming, per card rather than one for the page: Money, Lending, a friend's page, Travel, the Review Inbox, Planner, the Vault and its pages, Screen time, and the expense, category, spending, accounts, lend and Profile sheets. Today has no shimmers (changed in the second round below). Screen time waits for the app names before it shows, so the page no longer flashes empty.
+- **Page titles** sit on the first line, centred beside the back button, on Screen time, the Review Inbox, the Vault and a Vault category; a short line under the title is centred too. The ticket and planned trip pages already had this.
+- **Tabs keep their place** while you move between them: a tab you leave is put back to its start while it is hidden, so coming back never shows it jump. The Vault and its pages now cover the tab bar, like Screen time.
+- **Vault lock (V1)** is a sheet over More, on Loopd's rising icons from the start screen, and asks for the fingerprint at once. Closing it without unlocking stays on More. A reminder that opens a document asks with the same sheet.
+- **Adding a document** no longer uses the Add a document sheet from a category: a small sheet asks Take a photo or Choose a file, then the document's own page opens with its name editable, the expiry date in Share's place, no Details and no round button, and Save to the category. Once saved, it opens as any document does. The empty Vault and a file shared into Loopd still use the Add a document sheet.
+- **Planner:** no + Note and + Task buttons; Loopd's round button adds a note on Notes and a task on Tasks. "No notes yet" and an empty Today or Upcoming are dashed boxes that open the sheet when tapped, without a + in the words. Ticking a checklist row no longer counts as an edit, so the note keeps its place in the list.
+- **Notes:** a long press shows the whole note in a window as wide as the screen, and never opens it for editing; a tap closes it. The note sheet has a Share button beside Close, more room inside the card and between checklist rows, and larger text (changed in the second round below).
+- **Accounts and cards:** the round Add button rises sooner and faster (280 ms, once the cards are just over half dealt).
+- **More › Profile** replaces Your name. It opens a sheet with a round picture (Take a photo, Choose a photo or Remove picture), the name under it, and Save. The first run still asks only for the name. The picture is kept encrypted with the Vault's files, and is not in the backup yet.
+- **Portrait only**, for the whole app.
+
+The owner tried these on the phone (12 Dec 2026) and asked for a second round, on the same branch:
+
+- **Today's loading:** the card shimmers on Today are gone; they showed for too long each time Loopd opened. While Loopd fetches bank emails from Gmail, a thin light in the modules' colours runs along the bottom edge of the screen, its colours drifting sideways, on Today only (the owner chose the bottom edge alone over the whole border, 13 Dec 2026). Not drawn on the canvas.
+- **Editing an expense:** while it loads, the shimmer has the form's shape and fills the sheet: the amount, the details card, Paid with, two accounts and the category tiles. It was a short block.
+- **A new document's name:** the pencil beside the name now starts editing it, like a tap on the name; a tap anywhere else on the page closes the keyboard.
+- **More:** the Profile row is just "Profile", without the name under it. Each row has its own icon where it had a dot: a person for Profile, a wallet for Accounts and cards, shapes for Expense categories, a message for SMS detection, a letter for Bank emails, a bell for Task reminders, a lock for App lock, a fingerprint for Vault lock, a restore arrow for Backup, a receipt for Export logs and a moon for Dark theme.
+- **Your picture on Today:** drawn first, as round 36 above. The owner chose none of the three (13 Dec 2026), and it was redrawn as round 37. The owner chose F, without the ring (13 Dec 2026): with a picture, Today's greeting is the round picture, beside "Hi" and the hand in small type over the name in large type; a tap on the picture opens Profile. With no picture, the greeting is as before.
+- **The profile picture after a start:** Loopd's start-up tidy-up of its file store no longer deletes a copy being opened at that moment, and a picture that cannot be opened is tried again, so Today never keeps showing the empty person (owner, 13 Dec 2026). The same race could have hit a ticket or Vault file opened right at the start.
+- **Bank emails are fetched by themselves only when Loopd starts** (owner, 13 Dec 2026): coming back to Loopd, even from the notification panel, fetched them too often. After that, pulling Today down fetches them (round 38, option H), and so does Check now in More › Bank emails.
+- **A long-pressed note:** its checklist rows can be ticked and unticked in the window. Under the note sit Pin (or Unpin), Share, Edit and Delete; Delete offers Undo. A tap on the note no longer closes the window; a tap outside it does.
+- **Ticked rows go last:** ticking a checklist row moves it to the end of the list, under the rows still to do, in the note sheet, the window and the cards; unticking moves it back above the ticked ones. A reorder from ticking does not change the note's edited day.
+- **Note text:** 18 in the note sheet and the window, with a 28 title in the sheet; the Planner cards have more room inside and 15 text. The edited day sits at the bottom right of each card.
+- **Travel:** Loopd's round button adds a bus ticket when the Bus filter is showing, and a train ticket when Train is showing.
+- **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
+- **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
+- **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
 ## Phase 9, part 4: Today's Screen time card (12 Dec 2026)
 
 Built from the Screen time card on Today (screen 1, `Main.dc.html`). Built differently from the mockup, or not drawn there:
@@ -449,6 +486,78 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
 
+## Review round 42: the spending card without a chip (13 Dec 2026)
+
+**Chosen (owner, 13 Dec 2026): R · Ocean, built.** The card for all spending on Today and Money (and Show all, which shares it) is `LoopdOceanCard` (`lib/design_system/components/loopd_ocean_card.dart`): teal into blue, three soft waves rolling along the bottom (still with reduced motion), no chip or waves, the same in both themes. Today: the month so far and how many expenses top left, Today's amount as a pill top right, the total, and UPI, Card and Cash as pills on one line. Money: the period ("Spent in November") on top, the total and the pills. One account's card on Money keeps the bank's colour (`LoopdMetalCard`). This replaces the graphite card with the chip and waves (rounds 24 and 26).
+
+Earlier: The owner kept M from round 41, without the chip and waves, and asked for other styles beside it to choose from, all without them. `SpendingCardNoChip.dc.html` in group 20, next to round 41's board. Made-up amounts.
+
+- **M · Indigo aurora, no chip (the owner's pick so far):** as in round 41, with a slightly bigger amount.
+- **R · Ocean:** teal into blue, three soft waves rolling along the bottom, the methods as pills.
+- **S · Two parts:** orange into rose into purple with the amount, and a frosted band along the bottom with the methods as three columns.
+- **U · Berry with a big ₹:** deep pink into rose, a large faint ₹ behind the amount.
+- **V · Your month in colour:** diagonal stripes in UPI green, Card violet and Cash blue, each as wide as its share of the month.
+
+## Review round 41: the spending card in colour (13 Dec 2026)
+
+**M chosen, without the chip and waves (owner, 13 Dec 2026); compared again in round 42.** The owner turned down all three dark cards of round 40: "no need to be in black try diffrent". `SpendingCardColour.dc.html` in group 20 has four colourful ones; the card looks the same in both themes, and Money uses it with the period's total and no Today pill. Made-up amounts.
+
+- **M · Indigo aurora (recommended):** indigo into violet with teal and pink light drifting through it and a fine grain; the chip just left of the waves, as on every card; one thin UPI, Card and Cash bar with the amounts under it.
+- **N · Pearl:** a pale iridescent pearl that shifts colour slowly, with dark text; chip and waves; the methods as three pills.
+- **O · Emerald and gold:** Money's green, deep, with two thin gold lines, a gold amount and gold waves beside the chip.
+- **Q · Sunrise, no chip:** orange into pink into violet, a bigger amount, and the methods as three tiles.
+
+## Review round 40: the dark card, the toast and marking a bill as paid (13 Dec 2026)
+
+**Chosen (owner, 13 Dec 2026): P3 and T1, built. J, K and L turned down** ("no need to be in black"), redrawn in round 41. Three boards in group 19, each with three options; made-up amounts.
+
+- **Built, P3:** the bill's ringed "Paid" tick is gone. The sleeve ends in two equal buttons, View expenses (outlined) and Mark as paid (green).
+- **Built, T1:** the toast is frosted glass at the top, as before, with a disc by kind (green tick for saved or done, red cross for deleted or removed, orange "!" when something went wrong, blue "i" for news), the message in bold, the part after " · " as a quieter detail line, Undo as a pill, and a line along the bottom that runs out with the time left. Swipe it up or tap it to dismiss it.
+
+- **`DarkCardOptions.dc.html`, the dark card on Today and Money:** J · brushed metal, with the chip just left of the waves as on every card and one thin UPI, Card and Cash bar (recommended); K · aurora glass with no chip, the methods as three glass tiles; L · titanium with the chip and waves top left and a ring of each method's share.
+- **`ToastOptions.dc.html`, the toast:** T1 · frosted glass from the top, a coloured disc, a detail line, Undo as a pill and a line that drains with the time left (recommended); T2 · a black island growing from under the camera; T3 · a card with a colour edge. The board also plays T1 at the bottom for comparison. Recommended place: the top, as now (owner, 18 Nov 2026), clear of the tab bar, the + button and the sheets' Save buttons.
+- **`BillPaidOptions.dc.html`, Today's bill:** the green ringed tick at the top right read as "already paid". P1 · an outlined "I've paid this" button with an empty circle beside View expenses (recommended); P2 · a dashed empty circle with "Not paid"; P3 · View expenses and Mark as paid as two equal buttons. In every option the green tick shows only once it is done, with Undo.
+
+Also changed on the owner's word (13 Dec 2026), built: each expense in Money's lists shows its category and time under it ("Food · 9:12 am"), with the dot's colour for how it was paid; the method and account names are gone.
+
+## Review round 39: a credit card's optional due date (13 Dec 2026)
+
+**Approved by the owner (13 Dec 2026) and built.** Asked by the owner (13 Dec 2026): a card's bill was shown as overdue the day after its billing date, while the bank gives until its own due date, 18 days later. This changes the decision of 9 Dec 2026 ("Billing date, not due date", below) for cards that have a due date. One new board, `CardDueDate.dc.html`. Made-up card, dates and amounts.
+
+- **D1 · A Due date row** in the card's details, under Billing date: optional, "Not set" until it is set.
+- **D2 · The Due date sheet:** how many days after the billing date the bill is due, with − and +, the next bill's due date shown, Clear and Save. Banks set it this way, so it stays right in February. A first drawing also offered "Day of the month"; the owner found it confusing and it was taken out (13 Dec 2026).
+- **D3 · The bill on Today:** between the billing date and the due date the badge says "Due 5 Jan" and the bill is not overdue; after the due date, unpaid, it is overdue.
+- **The card's new face (owner, 13 Dec 2026), built:** wherever a credit card is drawn with its chip and tap-to-pay waves (Today's bill card, the wallet in Accounts and cards, the card's details), the name and bank stay top left, the bill's days move from bottom right to top right, the amount moves to bottom right with the due date under it, and the last four digits stay bottom left. The chip moves from beside the name to just left of the tap-to-pay waves (owner, 13 Dec 2026), and the waves move up, clear of the amount. Cash follows the same layout; a bank account keeps its seal top right and UPI bottom right. Then, the same day (owner): a card's running bill shows its days in full, "17 Nov – 16 Dec", in place of "Since 17 Nov"; in the Cards stack each card behind shows only its top row (name, bank and days), with the chip and waves hidden, and the last card in full; a bank account shows its bank in bold on top and what it is for (Primary, Savings) under it. The chip and the tap-to-pay waves are one shared piece of the design system (`loopd_card_chip.dart`), the gold chip of Today's dark card, used on every card Loopd draws: the dark cards on Today and Money, the wallet, Today's bill, the Add card preview, the Accounts banner and the small cards beside a payment. The older boards (A1, B1 to B6) still draw the earlier face.
+- **What changes:** overdue from the day after the due date; without one, from the day after the billing date, as now. The bill still covers the days up to the billing date. It comes on Today the day after the billing date and stays until paid. The 9:00 am reminder moves to the due date.
+
+## Review round 38: pull down to check bank emails (13 Dec 2026)
+
+**Option H chosen by the owner (13 Dec 2026) and built.** When nothing can be checked, the pull shows why instead ("Gmail isn’t connected" or "Gmail needs a new app password", with "Set it up in More › Bank emails"); when a mailbox can’t be read, the answer is an orange mark in place of the green tick. Asked by the owner (13 Dec 2026): bank emails are no longer checked each time Loopd comes back; the owner pulls Today down to check them, with a refresh that feels premium rather than a turning arrow. One new board, R1 (`PullRefresh.dc.html`), with three options, each playing the whole pull on a loop: pull, let go, the check, and the result. A light vibration tick says the pull went far enough. Made-up times and counts.
+
+- **G · Colour ring (recommended):** a ring draws itself in the modules' colours as you pull, like the ring round the profile picture; it spins as a bright comet while the mail is read, then turns into a green tick.
+- **H · Envelope scan:** an envelope grows as you pull; its flap opens and a beam of light scans it while the mail is read; then a green tick.
+- **I · Orbit:** the six module colours swing out as you pull, orbit fast while the mail is read, then fold into a green tick.
+
+Beside it, the words follow the pull: "Pull to check bank emails" with the last check's time, "Let go to check", "Reading bank emails…", then what was found ("2 new payments to confirm" or "No new bank emails").
+
+## Review round 37: your picture on Today, redrawn (13 Dec 2026)
+
+**Option F chosen by the owner (13 Dec 2026), and built without the ring round the picture (owner, 13 Dec 2026); the board still draws the ring.** None of round 36's options was chosen, and the owner asked for a new design. P1 (`TodayProfileOptions.dc.html`) now holds three new options in place of A to C, each with and without a picture. The picture sits in a thin ring in the modules' colours, like the loading light on Today. Drawn stand-in picture, made-up name.
+
+- **D · In place of the waving hand:** "Hi", your picture the size of the words, then your name. With no picture, the hand stays.
+- **E · A larger picture above the greeting:** your picture on its own line at the top, beside the Screen time and theme buttons, and the greeting under it. With no picture, the header is as now.
+- **F · Beside a two-line greeting:** "Hi" with the hand in small type over your name in large type, your picture on the left. With no picture, the header is as now.
+
+A tap on the picture opens the Profile sheet in each.
+
+## Review round 36: your picture on Today (13 Dec 2026)
+
+**None chosen (owner, 13 Dec 2026); redrawn as round 37.** Asked by the owner after trying the fixes before Phase 10: once a picture is set in More › Profile, Today should show it, with a design to approve first. One new board, P1 (`TodayProfileOptions.dc.html`), with three options, each drawn with and without a picture. The picture is a drawn stand-in and the name is made up.
+
+- **A · Before the greeting (recommended):** the picture sits left of "Hi, Asha"; a tap opens the Profile sheet. With no picture, the header is as it is now.
+- **B · At the right end:** after the Screen time and theme buttons; a tap opens the Profile sheet. With no picture, nothing is added.
+- **C · In place of the theme button:** the theme is switched from More › Dark theme. With no picture, the initial shows there in a dashed circle, and a tap opens Profile to add one.
+
 ## Review round 35: Screen time, a day picked (12 Dec 2026)
 
 **Approved by the owner and merged on 12 Dec 2026**, and built in Phase 9, part 3 ("Phase 9, part 3" above). Asked by the owner after trying Phase 9, parts 1 and 2 on the phone (12 Dec 2026): tapping a day's bar did nothing, the busiest day's time sat alone over its bar, "a day" was unclear, the hour numbers did not sit under their hours, and the unlocks should be at the top right. Changes to screen 11, and a new board, W5. Made-up apps and figures.
@@ -535,7 +644,7 @@ Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, be
 - On a small phone with large text the card's amount and badge are scaled down so the name still shows; this also applies to the wallet.
 
 **Changed after the owner's phone test (9 Dec 2026):**
-- **Billing date, not due date:** the card's date is renamed **Billing date** everywhere (4b, 4c, A5, A6 and its sheet, 4e). Each bank has its own due date, so Loopd does not keep one: the owner pays by the billing date, and the bill is **overdue from the day after it**. With a billing date on the 18th, a bill is the card's expenses from 19 Nov to 18 Dec, both included: a spend on 18 Nov belongs to the bill of 18 Nov, one on 19 Nov to the bill of 18 Dec (owner). The notification and Today's badges keep the words "due today" and "due tomorrow".
+- **Billing date, not due date** (changed by round 39, 13 Dec 2026: a card can now also have a due date)**:** the card's date is renamed **Billing date** everywhere (4b, 4c, A5, A6 and its sheet, 4e). Each bank has its own due date, so Loopd does not keep one: the owner pays by the billing date, and the bill is **overdue from the day after it**. With a billing date on the 18th, a bill is the card's expenses from 19 Nov to 18 Dec, both included: a spend on 18 Nov belongs to the bill of 18 Nov, one on 19 Nov to the bill of 18 Dec (owner). The notification and Today's badges keep the words "due today" and "due tomorrow".
 - **Mark as paid (owner, 9 Dec 2026):** the bill's sleeve has a round tick at its top right, beside the title, a green ring with a green tick, not filled (green, as for Save and Looks Good; owner, 9 Dec 2026), with "Paid" under it in the sleeve's own text colour (the owner chose it, 9 Dec 2026, over two equal buttons or a text line). Screen readers hear "Mark as paid". It is for a bill paid where Loopd could not see it, such as the owner's ICICI card, which showed a November bill as overdue because Loopd did not have its 13 Nov payment. The bill then counts as paid: it leaves Today, its due-day notification is taken away, and nothing of it carries into the next bill. A toast says "Kiwi bill marked as paid" with Undo. It records no money. This replaced a first fix that never showed bills from before Loopd began watching as overdue. Not drawn on the canvas.
 - **Several bills are one stack (owner):** two or more bills on Today are one stack, like the payments to confirm: the next cards peek out below the top one, with no dots (owner, 9 Dec 2026). Dragged, the top card follows the finger, tilting, and the cards behind stay as they are. Past 78% of the card's width it goes to the back by itself in one smooth arc: it carries on out a little, shrinking, until it is clear of the stack, then slides in behind it to the back place, while the next card comes forward and grows to the top place. Let go sooner, it slides back (owner, 9 Dec 2026). The line under it reads "Tap for details · swipe for more". Not drawn on the canvas.
 - **The wallet's badge (A1)** says "Due today" or "Due tomorrow" on those days, and the date otherwise (owner).

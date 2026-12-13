@@ -104,11 +104,14 @@ class FileStoreTest {
         // From an earlier run: swept.
         File(folder, "${unused.id}.bin").setLastModified(0)
         File(folder, "${used.id}.bin").setLastModified(0)
-        File(temp.also { it.mkdirs() }, "left-over").writeText("x")
+        File(temp.also { it.mkdirs() }, "left-over").apply { writeText("x") }.setLastModified(0)
+        // A copy being read right now, as the sweep runs at the start.
+        val reading = File(temp, "being-read").apply { writeText("x") }
         store.keepOnly(setOf(used.id))
         assertFalse(File(folder, "${unused.id}.bin").exists())
         assertTrue(File(folder, "${used.id}.bin").exists())
-        assertTrue(temp.listFiles().isNullOrEmpty())
+        assertFalse(File(temp, "left-over").exists())
+        assertTrue(reading.exists())
     }
 
     @Test

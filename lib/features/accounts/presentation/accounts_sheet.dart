@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../design_system/components/loopd_card_chip.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
@@ -68,6 +70,11 @@ class AccountsSheet extends ConsumerStatefulWidget {
 class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProviderStateMixin {
   static const _step = 76.0;
 
+  /// How much of each credit card shows above the next: only its top row,
+  /// the name, bank and the bill's days, not the chip and waves below it
+  /// (owner, 13 Dec 2026). The last card shows in full.
+  static const _cardStep = 56.0;
+
   /// A section's title over its stack, and the space after a stack (owner,
   /// 7 Dec 2026: cards and accounts apart).
   static const _titleHeight = 34.0;
@@ -88,7 +95,8 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   static const _addMargin = 30.0;
   static const _addRight = 15.0;
   static const _addTravel = _addSize + _addMargin + 28 + LoopdSpace.sm;
-  static const _addTime = Duration(milliseconds: 520);
+  // Faster than before (owner, 12 Dec 2026: it was slow).
+  static const _addTime = Duration(milliseconds: 280);
   static const _easeIn = Curves.easeOutCubic;
 
   /// 0 is the stack and 1 is one card open. Reversing it is the Back motion.
@@ -117,7 +125,9 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
         _showAdd();
       }
     });
-    _deal.addStatusListener((_) => _showAdd());
+    _deal
+      ..addStatusListener((_) => _showAdd())
+      ..addListener(_showAdd);
   }
 
   @override
@@ -188,7 +198,20 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
         child: LoopdErrorNote('Accounts could not be loaded. Close this and open it again.'),
       );
     }
-    if (!all.every((a) => a.hasValue)) return const SizedBox.expand();
+    if (!all.every((a) => a.hasValue)) {
+      return const Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(top: 72),
+          child: LoopdShimmer(
+            label: 'Loading accounts and cards',
+            child: Column(
+              children: [LoopdSkeleton.card(height: 180), SizedBox(height: 14), LoopdSkeleton.card(height: 180)],
+            ),
+          ),
+        ),
+      );
+    }
 
     final report = reportAsync.requireValue;
     final items = WalletItem.all(
@@ -283,10 +306,15 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     ),
   );
 
-  /// Brings Add in once nothing else is moving.
+  /// Brings Add in once the cards have mostly dealt in and no card is open.
+  /// It no longer waits for the last card to settle (owner, 12 Dec 2026).
   void _showAdd() {
-    if (mounted && _deal.isCompleted && _open.isDismissed) _add.forward();
+    if (!mounted || _add.status.isForwardOrCompleted) return;
+    if (_deal.value >= _addAfterDeal && _open.isDismissed) _add.forward();
   }
+
+  /// How far the deal has gone when Add starts to rise.
+  static const _addAfterDeal = 0.55;
 
   /// Where each card rests, and each section title: Cards, Accounts (bank
   /// accounts), then Cash, each its own stack (owner, 7 Dec 2026). A section
@@ -308,11 +336,12 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
       if (titles.isNotEmpty) y += _sectionGap;
       titles.add((title, y));
       y += _titleHeight;
+      final step = section.first.isCard ? _cardStep : _step;
       for (final (k, _) in section.indexed) {
-        tops.add(y + k * _step);
+        tops.add(y + k * step);
         first.add(k == 0);
       }
-      y += (section.length - 1) * _step + WalletCard.height;
+      y += (section.length - 1) * step + WalletCard.height;
     }
     return (tops: tops, first: first, titles: titles, height: y);
   }
@@ -387,7 +416,11 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                       // now: with nothing in it, a toast says so instead of
                       // an empty sheet (owner, 9 Dec 2026).
                       : () => opened.expenses == 0
-                            ? showLoopdToast(context, 'No expenses on ${opened.name} ${opened.spentWhen}')
+                            ? showLoopdToast(
+                                context,
+                                'No expenses on ${opened.name} ${opened.spentWhen}',
+                                kind: LoopdToastKind.info,
+                              )
                             : widget.onViewExpenses!(context, opened.id, bill: _billOf(opened)),
                   onDetails: opened.account == null
                       ? null
@@ -497,15 +530,7 @@ class _Header extends StatelessWidget {
               child: chip
                   ? Align(
                       alignment: Alignment.topLeft,
-                      child: Container(
-                        margin: const EdgeInsets.only(left: 8, top: 10),
-                        width: 15,
-                        height: 11,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFCD34D),
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
+                      child: const Padding(padding: EdgeInsets.only(left: 8, top: 10), child: LoopdCardChip(width: 15)),
                     )
                   : null,
             ),

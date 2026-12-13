@@ -75,7 +75,7 @@ final class MailboxViewsProvider extends $AsyncNotifierProvider<MailboxViews, Li
   MailboxViews create() => MailboxViews();
 }
 
-String _$mailboxViewsHash() => r'a10141c3385c3b537be31689ae6951aec2bd2dee';
+String _$mailboxViewsHash() => r'da6d45a2518c3996cf6430feef4ede5069d52712';
 
 /// The mailboxes as the Bank emails sheet and More show them. Refreshed
 /// after each change and each check.
@@ -94,6 +94,61 @@ abstract class _$MailboxViews extends $AsyncNotifier<List<MailboxView>> {
               Object?,
               Object?
             >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Whether bank emails are being read from Gmail now. Today shows a
+/// shimmer where the payments to confirm go meanwhile, so a card found in
+/// an email does not appear from nowhere (owner, 12 Dec 2026).
+
+@ProviderFor(MailChecking)
+final mailCheckingProvider = MailCheckingProvider._();
+
+/// Whether bank emails are being read from Gmail now. Today shows a
+/// shimmer where the payments to confirm go meanwhile, so a card found in
+/// an email does not appear from nowhere (owner, 12 Dec 2026).
+final class MailCheckingProvider extends $NotifierProvider<MailChecking, bool> {
+  /// Whether bank emails are being read from Gmail now. Today shows a
+  /// shimmer where the payments to confirm go meanwhile, so a card found in
+  /// an email does not appear from nowhere (owner, 12 Dec 2026).
+  MailCheckingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mailCheckingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mailCheckingHash();
+
+  @$internal
+  @override
+  MailChecking create() => MailChecking();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+}
+
+String _$mailCheckingHash() => r'e5bfb94ee6dc36108b034b7a4f78301ddecde13d';
+
+/// Whether bank emails are being read from Gmail now. Today shows a
+/// shimmer where the payments to confirm go meanwhile, so a card found in
+/// an email does not appear from nowhere (owner, 12 Dec 2026).
+
+abstract class _$MailChecking extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }

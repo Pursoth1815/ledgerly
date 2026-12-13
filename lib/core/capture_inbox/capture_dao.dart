@@ -120,8 +120,9 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   )..where((row) => _isCardBill(row) & row.status.isIn(const ['dismissed', 'confirmed']))).get();
 
   /// Items of [kind] and [amountPaise] from [sources] that happened between
-  /// [from] and [to] (UTC milliseconds), and are not a copy of another: the
-  /// ones an SMS or an email of the same payment may repeat.
+  /// [from] and [to] (UTC milliseconds), answered or not: the ones an SMS or
+  /// an email of the same payment may repeat. The engine passes over the
+  /// ones that are copies themselves.
   Future<List<CaptureDraft>> sameAmountAround({
     required String kind,
     required int amountPaise,
@@ -134,8 +135,7 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
                 row.kind.equals(kind) &
                 row.amountPaise.equals(amountPaise) &
                 row.source.isIn(sources) &
-                row.occurredAt.isBetweenValues(from, to) &
-                row.settledWith.isNull(),
+                row.occurredAt.isBetweenValues(from, to),
           ))
           .get();
 
@@ -290,6 +290,15 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
 
   Future<void> removeSource(String draftId) =>
       (delete(transactionSources)..where((row) => row.draftId.equals(draftId))).go();
+
+  /// What the last saved payment to [payee] was saved as, newest first.
+  Future<String?> lastConfirmedTransaction(String payee) async =>
+      (await (select(captureDrafts)
+                ..where((row) => row.payee.equals(payee) & row.status.equals('confirmed'))
+                ..orderBy([(row) => OrderingTerm.desc(row.updatedAt)])
+                ..limit(1))
+              .getSingleOrNull())
+          ?.transactionId;
 
   Future<String?> rememberedCategory(String merchantKey) async => (await (select(
     merchantMemory,

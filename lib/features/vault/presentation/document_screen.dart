@@ -7,6 +7,7 @@ import '../../../core/platform/vault_files.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
@@ -250,10 +251,12 @@ class _DocumentFileViewState extends ConsumerState<DocumentFileView> {
             }
             final pages = snapshot.data;
             if (pages == null) {
-              return Center(
-                child: Text(
-                  'Opening the document…',
-                  style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+              // The page's shape shimmers while it opens (owner, 12 Dec 2026).
+              return LoopdShimmer(
+                label: 'Opening the document',
+                child: LoopdSkeleton.card(
+                  height: constraints.maxHeight.isFinite ? constraints.maxHeight : 420,
+                  radius: LoopdRadius.card,
                 ),
               );
             }

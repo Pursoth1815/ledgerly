@@ -28,6 +28,7 @@ import 'ticket_page_test.dart' show FakeScreenBrightness;
 /// mockups.
 void main() {
   setUpAll(loadGoldenFonts);
+
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 11, 15, 10);
 
@@ -36,6 +37,20 @@ void main() {
   late String trainId;
   late String busId;
   late FakeTicketFiles files;
+
+  /// Show ticket reads its page in the background: wait until the page is
+  /// on screen and drawn, however busy the machine is, before the picture.
+  Future<void> waitForPage(WidgetTester tester) async {
+    final page = find.byType(Image);
+    for (var i = 0; i < 100 && page.evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect(page, findsOneWidget, reason: 'the ticket page never came');
+    // The page's own image, at the width it is drawn.
+    await tester.runAsync(() => precacheImage(tester.widget<Image>(page).image, tester.element(page)));
+    await tester.pumpAndSettle();
+  }
 
   /// A made-up ticket page: grey lines and a block that only looks like a
   /// code. It says nothing.
@@ -254,12 +269,9 @@ void main() {
       await matches('ticket_train_arrival');
     });
 
-    testWidgets('6b, the two reminders of a train ticket, $name', (tester) async {
+    testWidgets('6b, a train ticket on the lock screen, $name', (tester) async {
       await pump(tester, train, brightness: brightness);
-      await tester.scrollUntilVisible(
-        find.text('The final notice stays on the lock screen until you press Done.'),
-        200,
-      );
+      await tester.scrollUntilVisible(find.text('The ticket stays on the lock screen until you press Done.'), 200);
       await tester.pumpAndSettle();
       await matches('ticket_train_reminders');
     });
@@ -313,10 +325,7 @@ void main() {
 
     testWidgets('T6, Show ticket, the ticket PDF, $name', (tester) async {
       await pump(tester, show, brightness: brightness, trainFile: true);
-      await tester.runAsync(
-        () => precacheImage(MemoryImage(files.pages.single), tester.element(find.byType(Scaffold))),
-      );
-      await tester.pumpAndSettle();
+      await waitForPage(tester);
       await matches('show_ticket');
     });
   }
@@ -349,8 +358,7 @@ void main() {
     await pump(tester, train, small: true);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ticket_train_small.png'));
     await pump(tester, show, small: true, trainFile: true);
-    await tester.runAsync(() => precacheImage(MemoryImage(files.pages.single), tester.element(find.byType(Scaffold))));
-    await tester.pumpAndSettle();
+    await waitForPage(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/show_ticket_small.png'));
   });
 }

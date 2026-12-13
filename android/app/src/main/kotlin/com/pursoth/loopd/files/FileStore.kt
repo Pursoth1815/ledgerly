@@ -170,15 +170,18 @@ class FileStore(
     }
 
     /**
-     * Deletes every stored file but [ids], and every temporary copy. A file
-     * written since Loopd started is kept: it may be attached to a sheet that
-     * is not saved yet.
+     * Deletes every stored file but [ids], and every temporary copy left from
+     * an earlier run. A file written since Loopd started is kept: it may be
+     * attached to a sheet that is not saved yet. So is a temporary copy made
+     * since: a file may be open now, such as the profile picture on Today
+     * while this sweep runs at the start (owner, 13 Dec 2026: the picture
+     * showed as the empty person after a start).
      */
     fun keepOnly(ids: Set<String>) {
         folder.listFiles()?.forEach { file ->
             if (file.name.substringBefore('.') !in ids && file.lastModified() < startedAt) file.delete()
         }
-        clearTemp()
+        temp.listFiles()?.forEach { if (it.lastModified() < startedAt) it.delete() }
     }
 
     fun clearTemp() {

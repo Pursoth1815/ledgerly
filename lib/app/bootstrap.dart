@@ -39,6 +39,9 @@ final _log = Logger('app.bootstrap');
 /// continues in this engine.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only, on every screen (owner, 12 Dec 2026). The manifest says
+  // so too, so Android never turns the first frame sideways.
+  await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   configureLogging();
   final config = AppConfig.fromFlavor(appFlavor);
   registerFontLicenses();

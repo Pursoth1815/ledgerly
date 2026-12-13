@@ -263,8 +263,11 @@ class CaptureInboxEngine {
     bool isPasted = false,
     bool isEmail = false,
   }) async {
-    final account = _match(sender, parsed.digits, parsed.method, accounts, isPasted: isPasted);
+    final apy = parsed.payee == apyPayee;
+    var account = _match(sender, parsed.digits, parsed.method, accounts, isPasted: isPasted);
+    if (apy) account ??= await _apyAccount(accounts);
     final merchantKey = _merchantKey(parsed.payee);
+    final remembered = merchantKey == null ? null : await _dao.rememberedCategory(merchantKey);
     return _Found(
       parsed: parsed,
       sender: sender,
@@ -273,10 +276,34 @@ class CaptureInboxEngine {
       receivedAt: receivedAt,
       account: account,
       method: _methodOf(parsed, account),
-      categoryId: merchantKey == null ? null : await _dao.rememberedCategory(merchantKey),
+      categoryId: remembered ?? (apy ? await _investments() : null),
       isPasted: isPasted,
       isEmail: isEmail,
     );
+  }
+
+  /// The account an APY contribution comes from: its message names none, so
+  /// the one the last contribution was saved from, or the only bank account
+  /// (owner, 12 Dec 2026). Otherwise the owner picks it once, on Review.
+  Future<LedgerAccount?> _apyAccount(List<LedgerAccount> accounts) async {
+    final banks = [
+      for (final account in accounts)
+        if (account.kind == AccountKind.bank) account,
+    ];
+    final last = await _dao.lastConfirmedTransaction(apyPayee);
+    final paidFrom = last == null ? null : (await _ledger.getExpense(last))?.fundingAccountId;
+    for (final account in banks) {
+      if (account.id == paidFrom) return account;
+    }
+    return banks.length == 1 ? banks.single : null;
+  }
+
+  /// The Investments category, unless it is gone.
+  Future<String?> _investments() async {
+    for (final category in await _ledger.categories()) {
+      if (category.id == investmentsCategoryId) return category.id;
+    }
+    return null;
   }
 
   /// Whether this payment is kept already, by its bank reference.
@@ -376,15 +403,20 @@ class CaptureInboxEngine {
 
   /// The item that told of [found]'s payment already, from another source:
   /// its SMS for a bank email, its email for an SMS, either for something
-  /// pasted. The same kind and amount, the same saved account or card (or,
-  /// before one is saved, the same bank and four digits), and within
+  /// pasted. The same kind and amount, the same account or card, and within
   /// [twinWindow]. An item has one copy at most, and when more than one could
   /// be the one, none is chosen: both stay for the owner, as for card bills.
   /// A card bill has its own copies ([billCopies]).
+  ///
+  /// An item already answered counts too, whether it was saved, dismissed,
+  /// or dismissed as one half of a self transfer (owner, 12 Dec 2026: a
+  /// transfer's bank email came back as a new card after its SMS pair was
+  /// dealt with). Only an item that is itself a copy is passed over.
   Future<String?> _twinOf(_Found found) async {
     if (found.kind == InboxKind.cardPayment) return null;
     final at = found.parsed.occurredAt.toUtc().millisecondsSinceEpoch;
     final window = twinWindow.inMilliseconds;
+    final accounts = {for (final account in await _accounts()) account.id: account};
     final candidates = <CaptureDraft>[];
     for (final row in await _dao.sameAmountAround(
       kind: found.kind.db,
@@ -393,23 +425,51 @@ class CaptureInboxEngine {
       from: at - window,
       to: at + window,
     )) {
-      if (!_sameAccount(found, row) || await _dao.hasCopy(row.id, row.kind)) continue;
+      if (await _isCopy(row)) continue;
+      if (!_sameAccount(found, row, accounts) || await _dao.hasCopy(row.id, row.kind)) continue;
       candidates.add(row);
     }
     return candidates.length == 1 ? candidates.single.id : null;
   }
 
-  static bool _sameAccount(_Found found, CaptureDraft row) {
+  /// Whether [row] is the copy of another item of its own kind (its SMS or
+  /// email twin, or a card bill told twice). A self transfer's arriving half
+  /// points at the money that left, of another kind: that is not a copy.
+  Future<bool> _isCopy(CaptureDraft row) async {
+    final first = row.settledWith;
+    if (first == null) return false;
+    final other = await _dao.getDraft(first);
+    return other == null || other.kind == row.kind;
+  }
+
+  /// Whether [found] and [row] are about the same account or card: the same
+  /// saved one, or the same bank and four digits. When only one of them was
+  /// matched to a saved account (an SMS whose digits the bank leaves out, an
+  /// email naming the bank in other words), the other one's bank and digits
+  /// must fit that account (owner, 12 Dec 2026: a card tap was shown twice).
+  static bool _sameAccount(_Found found, CaptureDraft row, Map<String, LedgerAccount> accounts) {
     final account = found.account?.id;
-    if (account != null || row.accountId != null) return account == row.accountId;
+    final other = row.accountId;
+    if (account != null && other != null) return account == other;
     final digits = found.parsed.digits;
     final sender = found.sender;
-    final other = row.senderCode;
-    return digits?.length == 4 &&
-        digits == row.last4 &&
-        sender != null &&
-        other != null &&
-        bankCodeOfSender(sender) == bankCodeOfSender(other);
+    final otherSender = row.senderCode;
+    if (account == null && other == null) {
+      return digits?.length == 4 &&
+          digits == row.last4 &&
+          sender != null &&
+          otherSender != null &&
+          bankCodeOfSender(sender) == bankCodeOfSender(otherSender);
+    }
+    // One side has a saved account: the other must be of its bank, with no
+    // digits that say otherwise.
+    final saved = account != null ? found.account : accounts[other];
+    final (unmatchedSender, unmatchedDigits) = account != null ? (otherSender, row.last4) : (sender, digits);
+    if (saved == null || unmatchedSender == null || saved.bankCode == null) return false;
+    if (bankCodeOfSender(unmatchedSender) != bankCodeOfSender(saved.bankCode!)) return false;
+    final savedDigits = saved.last4;
+    if (unmatchedDigits == null || savedDigits == null) return true;
+    return sameEnding(savedDigits, unmatchedDigits);
   }
 
   /// The saved account or card the message is about: the same bank by its
@@ -482,7 +542,8 @@ class CaptureInboxEngine {
       // Loopd made it, for a saved card: there is nothing to read again.
       if (row.source == 'bill') continue;
       final digits = _digitsAgain(row);
-      final account = _match(row.senderCode, digits, _methodOfRow(row), accounts, isPasted: row.source == 'paste');
+      var account = _match(row.senderCode, digits, _methodOfRow(row), accounts, isPasted: row.source == 'paste');
+      if (row.payee == apyPayee) account ??= await _apyAccount(accounts);
       final method =
           row.method ??
           switch (account?.kind) {

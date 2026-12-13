@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The two journey notifications (proposal section 7, mockup T8), on a fake clock. */
+/** The journey notification (proposal section 7, mockup T8), on a fake clock. */
 class JourneyKeeperTest {
     private val zone = ZoneId.of("Asia/Kolkata")
 
@@ -46,17 +46,16 @@ class JourneyKeeperTest {
     }
 
     @Test
-    fun `the reminder comes 2 hours before and the ticket 15 minutes before, in its place`() {
+    fun `only the ticket comes, 15 minutes before, with no reminder 2 hours before`() {
         keeper.sync(listOf(journey()))
-        assertEquals(at(10, 21, 30), output.alarms["t1"])
+        assertEquals(at(10, 23, 15), output.alarms["t1"])
         assertTrue(output.drawn.isEmpty())
 
         fireAt(at(10, 21, 30))
-        assertEquals(listOf("t1 reminder alert"), output.drawn)
-        assertEquals(at(10, 23, 15), output.alarms["t1"])
+        assertTrue(output.drawn.isEmpty())
 
         fireAt(at(10, 23, 15))
-        assertEquals("t1 ticket alert", output.drawn.last())
+        assertEquals(listOf("t1 ticket alert"), output.drawn)
         // Then once more, at departure, to say "Left at".
         assertEquals(departAt, output.alarms["t1"])
     }
@@ -77,13 +76,20 @@ class JourneyKeeperTest {
     }
 
     @Test
-    fun `without exact alarms both come 10 minutes earlier`() {
+    fun `without exact alarms it comes 10 minutes earlier`() {
         exact = false
         keeper.sync(listOf(journey()))
-        assertEquals(at(10, 21, 20), output.alarms["t1"])
-        assertEquals(false, output.exactAlarms["t1"])
-        fireAt(at(10, 21, 20))
         assertEquals(at(10, 23, 5), output.alarms["t1"])
+        assertEquals(false, output.exactAlarms["t1"])
+    }
+
+    @Test
+    fun `a reminder kept from before it was removed is dropped`() {
+        store.records += journey().copy(reminder = Stage.WAITING, ticket = Stage.WAITING)
+        fireAt(at(10, 21, 30))
+        assertTrue(output.drawn.isEmpty())
+        assertEquals(Stage.GONE, store.records.single().reminder)
+        assertEquals(at(10, 23, 15), output.alarms["t1"])
     }
 
     @Test
@@ -127,17 +133,6 @@ class JourneyKeeperTest {
     }
 
     @Test
-    fun `a swiped reminder stays gone, and the ticket still comes`() {
-        keeper.sync(listOf(journey()))
-        fireAt(at(10, 21, 30))
-        output.swipe("t1")
-        fireAt(at(10, 22, 0))
-        assertFalse("t1" in output.showing())
-        fireAt(at(10, 23, 15))
-        assertEquals("t1 ticket alert", output.drawn.last())
-    }
-
-    @Test
     fun `after a restart the ticket is put back quietly`() {
         keeper.sync(listOf(journey()))
         fireAt(at(10, 23, 15))
@@ -160,15 +155,15 @@ class JourneyKeeperTest {
     }
 
     @Test
-    fun `a new departure time works both out again`() {
+    fun `a new departure time works the ticket out again`() {
         keeper.sync(listOf(journey()))
-        fireAt(at(10, 21, 30))
-        // Delayed to 23:50 while the reminder shows.
-        now = at(10, 21, 40)
+        fireAt(at(10, 23, 15))
+        // Delayed to 23:50 while the ticket shows.
+        now = at(10, 23, 20)
         keeper.sync(listOf(journey(minute = 23 * 60 + 50, version = "v2")))
         assertFalse("t1" in output.showing())
-        // The reminder comes again, 2 hours before the new time.
-        assertEquals(at(10, 21, 50), output.alarms["t1"])
+        // The ticket comes again, 15 minutes before the new time.
+        assertEquals(at(10, 23, 35), output.alarms["t1"])
     }
 
     @Test
@@ -183,7 +178,7 @@ class JourneyKeeperTest {
     @Test
     fun `a deleted ticket loses its notification and alarm`() {
         keeper.sync(listOf(journey(), journey(id = "t2")))
-        fireAt(at(10, 21, 30))
+        fireAt(at(10, 23, 15))
         keeper.sync(listOf(journey(id = "t2")))
         assertFalse("t1" in output.showing())
         assertNull(output.alarms["t1"])

@@ -13,6 +13,10 @@ class LoopdRisingBackground extends StatelessWidget {
 
   final Widget child;
 
+  /// False in widget tests (`test/flutter_test_config.dart`): the icons stand
+  /// still, so `pumpAndSettle` is not kept waiting by their endless rise.
+  static bool animate = true;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -95,7 +99,7 @@ class _RisingIconsState extends State<_RisingIcons> with SingleTickerProviderSta
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (LoopdMotion.of(context).reduced) {
+    if (LoopdMotion.of(context).reduced || !LoopdRisingBackground.animate) {
       _clock.stop();
     } else if (!_clock.isAnimating) {
       _clock.repeat();

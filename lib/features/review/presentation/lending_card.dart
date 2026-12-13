@@ -288,7 +288,7 @@ class LendingCard extends ConsumerWidget {
     try {
       await inbox.unmarkLent(item.id);
     } on InboxException {
-      if (context.mounted) showLoopdToast(context, 'This one was already dealt with');
+      if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
       return;
     }
     if (!context.mounted) return;
@@ -297,6 +297,7 @@ class LendingCard extends ConsumerWidget {
       'Not lent · check it again',
       action: 'Undo',
       onAction: () => undoInboxAction(context, () => inbox.markLent(item.id)),
+      kind: LoopdToastKind.problem,
     );
   }
 }

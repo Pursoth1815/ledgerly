@@ -231,7 +231,7 @@ Future<void> _act(
   try {
     await action();
   } on InboxException {
-    if (context.mounted) showLoopdToast(context, 'This one was already dealt with');
+    if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
     return;
   }
   if (!context.mounted) return;

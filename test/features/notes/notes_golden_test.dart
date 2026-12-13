@@ -1,6 +1,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -130,7 +132,8 @@ void main() {
 
     testWidgets('New note, text, $name', (tester) async {
       await pump(tester, brightness);
-      await tester.tap(find.byKey(PlannerScreen.newNoteKey));
+      // The shell's round button opens it on Notes (owner, 12 Dec 2026).
+      unawaited(showNoteSheet(tester.element(find.byType(PlannerScreen))));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(NoteSheet.titleKey), 'Trichy trip');
       await tester.enterText(find.byKey(NoteSheet.bodyKey), 'Leave by 9 pm. Charge the power bank tonight.');

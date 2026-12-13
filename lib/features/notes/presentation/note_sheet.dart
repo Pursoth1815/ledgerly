@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'note_look.dart';
+import 'note_preview.dart';
 
 final _log = Logger('features.notes');
 
@@ -50,7 +52,13 @@ Future<void> showNoteSheet(
   try {
     final deleted = await engine.delete(id);
     if (context.mounted) {
-      showLoopdToast(context, 'Note deleted', action: 'Undo', onAction: () => unawaited(engine.restore(deleted)));
+      showLoopdToast(
+        context,
+        'Note deleted',
+        action: 'Undo',
+        onAction: () => unawaited(engine.restore(deleted)),
+        kind: LoopdToastKind.deleted,
+      );
     }
   } on PlannerException catch (error) {
     _log.warning('empty_note_delete_failed code=${error.code}');
@@ -147,6 +155,7 @@ class NoteSheet extends ConsumerStatefulWidget {
   static const titleKey = ValueKey('note-title');
   static const bodyKey = ValueKey('note-body');
   static const addItemKey = ValueKey('note-add-item');
+  static const shareKey = ValueKey('note-share');
 
   /// How long typing pauses before it is saved.
   static const saveAfter = Duration(milliseconds: 600);
@@ -182,8 +191,26 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
   late NoteColour _colour = widget.note?.colour ?? NoteColour.sand;
   late bool _pinned = widget.note?.pinned ?? false;
   late final List<_Row> _rows = [
-    for (final item in widget.note?.items ?? const <NoteItem>[]) _Row(item.text, done: item.done),
+    for (final item in tickedLast(widget.note?.items ?? const <NoteItem>[])) _Row(item.text, done: item.done),
   ];
+
+  /// Where the ticked rows start: they stay at the bottom.
+  int get _firstTicked {
+    final at = _rows.indexWhere((row) => row.done);
+    return at < 0 ? _rows.length : at;
+  }
+
+  /// Ticks or unticks [row]: ticked, it goes to the bottom; unticked, back to
+  /// the end of the rows still to do (owner, 12 Dec 2026).
+  void _toggle(_Row row) => _changed(() {
+    row.done = !row.done;
+    _rows.remove(row);
+    if (row.done) {
+      _rows.add(row);
+    } else {
+      _rows.insert(_firstTicked, row);
+    }
+  });
 
   /// Changed since the sheet opened: the status line says "just now".
   bool _edited = false;
@@ -280,6 +307,9 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     Navigator.of(context).pop();
   }
 
+  /// Opens Android's share sheet with the note as text.
+  Future<void> _share() => shareNote(context, ref, _input);
+
   /// Save note keeps the given text too.
   void _keep() {
     if (_onlyGiven) {
@@ -314,10 +344,12 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     });
   }
 
-  /// A new row after [after], or at the end, ready to type in.
+  /// A new row after [after], or after the last one still to do, ready to
+  /// type in. It never goes among the ticked rows.
   void _addRow({int? after}) {
     final row = _Row('');
-    _changed(() => _rows.insert(after == null ? _rows.length : after + 1, row));
+    final at = after == null ? _firstTicked : min(after + 1, _firstTicked);
+    _changed(() => _rows.insert(at, row));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) row.focus.requestFocus();
     });
@@ -354,6 +386,21 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                   child: Text(isNew ? 'New note' : 'Edit note', style: LoopdType.title.copyWith(color: c.textPrimary)),
                 ),
               ),
+              // Share the note as text (owner, 12 Dec 2026).
+              Semantics(
+                container: true,
+                child: LoopdRoundButton(
+                  key: NoteSheet.shareKey,
+                  icon: Icons.share_outlined,
+                  iconSize: 18,
+                  size: 40,
+                  label: 'Share note',
+                  background: c.surfaceRaised,
+                  foreground: c.textPrimary,
+                  onTap: _share,
+                ),
+              ),
+              const SizedBox(width: LoopdSpace.sm),
               Semantics(
                 container: true,
                 child: LoopdRoundButton(
@@ -389,7 +436,8 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
         children: [
           Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(color: look.accent)),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            // Roomier than before, with larger words (owner, 12 Dec 2026).
+            padding: const EdgeInsets.fromLTRB(24, 26, 20, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -406,11 +454,11 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.next,
                         onChanged: (_) => _changed(),
-                        style: LoopdType.title.copyWith(color: c.textPrimary, fontSize: 24, letterSpacing: -0.3),
+                        style: LoopdType.title.copyWith(color: c.textPrimary, fontSize: 28, letterSpacing: -0.3),
                         cursorColor: look.accent,
                         decoration: InputDecoration.collapsed(
                           hintText: 'Give it a title',
-                          hintStyle: LoopdType.title.copyWith(color: c.textMuted, fontSize: 24, letterSpacing: -0.3),
+                          hintStyle: LoopdType.title.copyWith(color: c.textMuted, fontSize: 28, letterSpacing: -0.3),
                         ),
                       ),
                     ),
@@ -420,12 +468,12 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                     ],
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: LoopdSpace.sm),
                 Text(
                   noteStatus(_kind, _input.items, when: when),
                   style: LoopdType.caption.copyWith(color: look.accent, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: LoopdSpace.md),
+                const SizedBox(height: LoopdSpace.xl),
                 Expanded(child: _kind == NoteKind.text ? _textBody(c, look) : _checklist(c, look)),
               ],
             ),
@@ -445,11 +493,11 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     textAlignVertical: TextAlignVertical.top,
     contextMenuBuilder: noteTextMenu(_body, widget.onMakeTask),
     onChanged: (_) => _changed(),
-    style: LoopdType.body.copyWith(color: c.textSecondary, fontSize: 16, fontWeight: FontWeight.w500, height: 1.6),
+    style: LoopdType.body.copyWith(color: c.textSecondary, fontSize: 18, fontWeight: FontWeight.w500, height: 1.65),
     cursorColor: look.accent,
     decoration: InputDecoration.collapsed(
       hintText: 'Start typing…',
-      hintStyle: LoopdType.body.copyWith(color: c.textMuted, fontSize: 16, fontWeight: FontWeight.w500, height: 1.6),
+      hintStyle: LoopdType.body.copyWith(color: c.textMuted, fontSize: 18, fontWeight: FontWeight.w500, height: 1.65),
     ),
   );
 
@@ -461,7 +509,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
           key: row.key,
           row: row,
           look: look,
-          onToggle: () => _changed(() => row.done = !row.done),
+          onToggle: () => _toggle(row),
           onChanged: _changed,
           onNext: () => _addRow(after: index),
           onRemove: _rows.length > 1 || row.text.text.isNotEmpty ? () => _removeRow(row) : null,
@@ -482,7 +530,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                 const SizedBox(width: 10),
                 Text(
                   'Add item',
-                  style: LoopdType.body.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                  style: LoopdType.body.copyWith(color: c.textMuted, fontSize: 18, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -600,91 +648,95 @@ class _ChecklistRow extends StatelessWidget {
     final c = context.colors;
     final motion = LoopdMotion.of(context);
     final name = row.text.text.trim().isEmpty ? 'this row' : row.text.text.trim();
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
-      child: Row(
-        children: [
-          Transform.translate(
-            offset: const Offset(-10, 0),
-            child: Semantics(
-              container: true,
-              child: LoopdPressable(
-                onTap: onToggle,
-                label: row.done ? 'Untick $name' : 'Tick $name',
-                selected: row.done,
-                pressedScale: 0.9,
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: motion.standard,
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: row.done ? look.accent : Colors.transparent,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: look.accent, width: 1.8),
-                      ),
-                      child: AnimatedScale(
-                        scale: row.done ? 1 : 0,
-                        duration: motion.emphasis,
-                        curve: LoopdMotion.spring,
-                        child: Icon(Icons.check_rounded, size: 14, color: c.onAccent),
+    // A little space between rows (owner, 12 Dec 2026).
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
+        child: Row(
+          children: [
+            Transform.translate(
+              offset: const Offset(-10, 0),
+              child: Semantics(
+                container: true,
+                child: LoopdPressable(
+                  onTap: onToggle,
+                  label: row.done ? 'Untick $name' : 'Tick $name',
+                  selected: row.done,
+                  pressedScale: 0.9,
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: motion.standard,
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: row.done ? look.accent : Colors.transparent,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: look.accent, width: 1.8),
+                        ),
+                        child: AnimatedScale(
+                          scale: row.done ? 1 : 0,
+                          duration: motion.emphasis,
+                          curve: LoopdMotion.spring,
+                          child: Icon(Icons.check_rounded, size: 14, color: c.onAccent),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Transform.translate(
-              offset: const Offset(-6, 0),
-              child: TextField(
-                controller: row.text,
-                focusNode: row.focus,
-                maxLines: null,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => onChanged(),
-                onSubmitted: (_) => onNext(),
-                contextMenuBuilder: noteTextMenu(row.text, onMakeTask),
-                style: LoopdType.body.copyWith(
-                  color: row.done ? c.textMuted : c.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  decoration: row.done ? TextDecoration.lineThrough : null,
-                  decorationColor: c.textMuted,
-                ),
-                cursorColor: look.accent,
-                decoration: InputDecoration.collapsed(
-                  hintText: 'List item',
-                  hintStyle: LoopdType.body.copyWith(color: c.textMuted, fontSize: 16, fontWeight: FontWeight.w500),
+            Expanded(
+              child: Transform.translate(
+                offset: const Offset(-6, 0),
+                child: TextField(
+                  controller: row.text,
+                  focusNode: row.focus,
+                  maxLines: null,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => onChanged(),
+                  onSubmitted: (_) => onNext(),
+                  contextMenuBuilder: noteTextMenu(row.text, onMakeTask),
+                  style: LoopdType.body.copyWith(
+                    color: row.done ? c.textMuted : c.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    decoration: row.done ? TextDecoration.lineThrough : null,
+                    decorationColor: c.textMuted,
+                  ),
+                  cursorColor: look.accent,
+                  decoration: InputDecoration.collapsed(
+                    hintText: 'List item',
+                    hintStyle: LoopdType.body.copyWith(color: c.textMuted, fontSize: 18, fontWeight: FontWeight.w500),
+                  ),
                 ),
               ),
             ),
-          ),
-          // Remove shows on the row being typed in. It counts as part of
-          // the field, so tapping it does not close the keyboard first and
-          // take the button away mid-tap.
-          ListenableBuilder(
-            listenable: row.focus,
-            builder: (context, _) => row.focus.hasFocus && onRemove != null
-                ? TextFieldTapRegion(
-                    child: LoopdRoundButton(
-                      icon: Icons.close_rounded,
-                      iconSize: 16,
-                      size: 36,
-                      label: 'Remove $name',
-                      background: Colors.transparent,
-                      foreground: c.textMuted,
-                      onTap: onRemove,
-                    ),
-                  )
-                : const SizedBox(width: 36),
-          ),
-        ],
+            // Remove shows on the row being typed in. It counts as part of
+            // the field, so tapping it does not close the keyboard first and
+            // take the button away mid-tap.
+            ListenableBuilder(
+              listenable: row.focus,
+              builder: (context, _) => row.focus.hasFocus && onRemove != null
+                  ? TextFieldTapRegion(
+                      child: LoopdRoundButton(
+                        icon: Icons.close_rounded,
+                        iconSize: 16,
+                        size: 36,
+                        label: 'Remove $name',
+                        background: Colors.transparent,
+                        foreground: c.textMuted,
+                        onTap: onRemove,
+                      ),
+                    )
+                  : const SizedBox(width: 36),
+            ),
+          ],
+        ),
       ),
     );
   }

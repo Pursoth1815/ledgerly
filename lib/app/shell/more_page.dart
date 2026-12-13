@@ -8,7 +8,6 @@ import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/database/app_database.dart';
 import '../../core/platform/usage_platform.dart';
 import '../../core/routing/route_paths.dart';
-import '../../core/settings/profile_name_setting.dart';
 import '../../core/settings/task_reminder_setting.dart';
 import '../../core/settings/theme_setting.dart';
 import '../../core/settings/vault_lock_setting.dart';
@@ -43,7 +42,7 @@ class MorePage extends ConsumerWidget {
     final c = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final personal = ref.watch(appConfigProvider).distribution == Distribution.personal;
-    void soon(String what, String when) => showLoopdToast(context, '$what is built $when');
+    void soon(String what, String when) => showLoopdToast(context, '$what is built $when', kind: LoopdToastKind.info);
     final mailboxes = ref.watch(bankEmailsAvailableProvider)
         ? ref.watch(mailboxViewsProvider).value ?? const <MailboxView>[]
         : const <MailboxView>[];
@@ -78,7 +77,7 @@ class MorePage extends ConsumerWidget {
                     icon: Icons.folder_special_outlined,
                     backdrop: Icons.shield_outlined,
                     color: c.vaultSolid,
-                    onTap: () => context.go(RoutePaths.vault),
+                    onTap: () => openVault(context),
                   ),
                 ),
                 if (screenTime) ...[
@@ -99,12 +98,13 @@ class MorePage extends ConsumerWidget {
             _Group(
               name: 'You',
               rows: [
+                // The name and an optional picture (owner, 12 Dec 2026).
                 _LinkRow(
-                  label: 'Your name',
-                  hint: ref.watch(profileNameProvider),
+                  label: 'Profile',
+                  icon: Icons.person_outline_rounded,
                   dot: c.vault,
                   tint: c.vaultTint,
-                  onTap: () => showNameSheet(context),
+                  onTap: () => showProfileSheet(context),
                 ),
               ],
             ),
@@ -114,12 +114,14 @@ class MorePage extends ConsumerWidget {
                 _LinkRow(
                   // No count on the right (owner's choice, 18 Nov 2026).
                   label: 'Accounts and cards',
+                  icon: Icons.account_balance_wallet_outlined,
                   dot: c.money,
                   tint: c.moneyTint,
                   onTap: () => openAccountsSheet(context),
                 ),
                 _LinkRow(
                   label: 'Expense categories',
+                  icon: Icons.category_outlined,
                   hint: 'Food, Travel, Shopping and your own',
                   dot: c.money,
                   tint: c.moneyTint,
@@ -129,6 +131,7 @@ class MorePage extends ConsumerWidget {
                 if (personal)
                   _SwitchRow(
                     label: 'SMS detection',
+                    icon: Icons.sms_outlined,
                     hint: 'Turns bank messages into cards to confirm',
                     dot: c.review,
                     tint: c.reviewTint,
@@ -138,12 +141,12 @@ class MorePage extends ConsumerWidget {
                       final capture = ref.read(smsCaptureOnProvider.notifier);
                       if (!on) {
                         await capture.turnOff();
-                        if (context.mounted) showLoopdToast(context, 'SMS detection is off');
+                        if (context.mounted) showLoopdToast(context, 'SMS detection is off', kind: LoopdToastKind.info);
                         return;
                       }
                       // Set up once; after that it carries on from where it stopped.
                       if (await capture.turnOnAgain()) {
-                        if (context.mounted) showLoopdToast(context, 'SMS detection is on');
+                        if (context.mounted) showLoopdToast(context, 'SMS detection is on', kind: LoopdToastKind.info);
                         return;
                       }
                       if (context.mounted) await openSmsSetup(context);
@@ -153,10 +156,11 @@ class MorePage extends ConsumerWidget {
                 if (ref.watch(bankEmailsAvailableProvider))
                   _LinkRow(
                     label: 'Bank emails',
+                    icon: Icons.mail_outline_rounded,
                     value: on ? 'On' : null,
                     hint: trouble
                         ? 'A mailbox needs your attention'
-                        : 'Checks Gmail for bank alerts when you open Loopd',
+                        : 'Checks Gmail when Loopd starts and when you pull Today down',
                     dot: c.money,
                     tint: c.moneyTint,
                     onTap: () => openBankEmails(context),
@@ -170,6 +174,7 @@ class MorePage extends ConsumerWidget {
                 // all on or off (proposal section 9).
                 _SwitchRow(
                   label: 'Task reminders',
+                  icon: Icons.notifications_active_outlined,
                   hint: reminders == null ? null : taskRemindersState(reminders),
                   dot: c.notes,
                   tint: c.notesTint,
@@ -188,6 +193,7 @@ class MorePage extends ConsumerWidget {
               rows: [
                 _LinkRow(
                   label: 'App lock',
+                  icon: Icons.lock_outline_rounded,
                   value: appLockOn ? 'On' : 'Off',
                   dot: c.vault,
                   tint: c.vaultTint,
@@ -197,6 +203,7 @@ class MorePage extends ConsumerWidget {
                 // left without a lock (owner, 11 Dec 2026).
                 _SwitchRow(
                   label: 'Vault lock',
+                  icon: Icons.fingerprint_rounded,
                   hint: 'Fingerprint, face or PIN each time you open the Vault',
                   dot: c.vault,
                   tint: c.vaultTint,
@@ -204,7 +211,11 @@ class MorePage extends ConsumerWidget {
                   activeColor: c.vault,
                   onChanged: (on) async {
                     if (!on && !appLockOn) {
-                      showLoopdToast(context, 'Turn on App lock first. Without it, the Vault always asks.');
+                      showLoopdToast(
+                        context,
+                        'Turn on App lock first. Without it, the Vault always asks.',
+                        kind: LoopdToastKind.problem,
+                      );
                       return;
                     }
                     await VaultLockSettingStore(ref.read(appDatabaseProvider)).save(on: on);
@@ -212,12 +223,14 @@ class MorePage extends ConsumerWidget {
                 ),
                 _LinkRow(
                   label: 'Backup & restore',
+                  icon: Icons.settings_backup_restore_rounded,
                   dot: c.vault,
                   tint: c.vaultTint,
                   onTap: () => showBackupSheet(context),
                 ),
                 _LinkRow(
                   label: 'Export logs',
+                  icon: Icons.receipt_long_outlined,
                   value: 'Phase 12',
                   dot: c.textMuted,
                   tint: c.surfaceRaised,
@@ -230,6 +243,7 @@ class MorePage extends ConsumerWidget {
               rows: [
                 _SwitchRow(
                   label: 'Dark theme',
+                  icon: Icons.dark_mode_outlined,
                   dot: c.themeSwitch,
                   tint: c.creditCardTint,
                   value: isDark,
@@ -391,12 +405,14 @@ class _Group extends StatelessWidget {
   }
 }
 
-/// The coloured dot and the label, shared by both kinds of row.
+/// The coloured icon and the label, shared by both kinds of row. Each row
+/// has its own icon (owner, 12 Dec 2026: no longer a dot).
 class _RowStart extends StatelessWidget {
-  const _RowStart({required this.label, required this.dot, required this.tint, this.hint});
+  const _RowStart({required this.label, required this.icon, required this.dot, required this.tint, this.hint});
 
   final String label;
   final String? hint;
+  final IconData icon;
   final Color dot;
   final Color tint;
 
@@ -410,13 +426,7 @@ class _RowStart extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
-            child: Center(
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-              ),
-            ),
+            child: Center(child: Icon(icon, size: 18, color: dot)),
           ),
           const SizedBox(width: LoopdSpace.md),
           Expanded(
@@ -442,6 +452,7 @@ class _RowStart extends StatelessWidget {
 class _LinkRow extends StatelessWidget {
   const _LinkRow({
     required this.label,
+    required this.icon,
     required this.dot,
     required this.tint,
     required this.onTap,
@@ -454,6 +465,7 @@ class _LinkRow extends StatelessWidget {
   /// Muted text before the chevron, such as the phase that builds the row.
   final String? value;
   final String? hint;
+  final IconData icon;
   final Color dot;
   final Color tint;
   final VoidCallback onTap;
@@ -469,7 +481,7 @@ class _LinkRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 58),
         child: Row(
           children: [
-            _RowStart(label: label, hint: hint, dot: dot, tint: tint),
+            _RowStart(label: label, hint: hint, icon: icon, dot: dot, tint: tint),
             if (value != null)
               Text(
                 value!,
@@ -487,6 +499,7 @@ class _LinkRow extends StatelessWidget {
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.label,
+    required this.icon,
     required this.dot,
     required this.tint,
     required this.value,
@@ -501,6 +514,7 @@ class _SwitchRow extends StatelessWidget {
 
   final String label;
   final String? hint;
+  final IconData icon;
   final Color dot;
   final Color tint;
   final bool value;
@@ -523,13 +537,13 @@ class _SwitchRow extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 58),
                 child: Row(
-                  children: [_RowStart(label: label, hint: hint, dot: dot, tint: tint)],
+                  children: [_RowStart(label: label, hint: hint, icon: icon, dot: dot, tint: tint)],
                 ),
               ),
             ),
           )
         else
-          _RowStart(label: label, hint: hint, dot: dot, tint: tint),
+          _RowStart(label: label, hint: hint, icon: icon, dot: dot, tint: tint),
         Opacity(
           opacity: onChanged == null ? 0.4 : 1,
           child: LoopdSwitch(label: label, value: value, activeColor: activeColor, onChanged: onChanged),

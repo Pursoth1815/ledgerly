@@ -7,6 +7,17 @@ import '../../../../core/travel/travel_types.dart';
 
 part 'travel_providers.g.dart';
 
+/// Which trips the Travel tab shows: all (null), trains or buses. The +
+/// button adds a ticket of that kind (owner, 12 Dec 2026). Back to all when
+/// the tab is left.
+@Riverpod(keepAlive: true)
+class TravelShows extends _$TravelShows {
+  @override
+  TripKind? build() => null;
+
+  void set(TripKind? kind) => state = kind;
+}
+
 /// Every trip, as it changes.
 @riverpod
 Stream<List<Trip>> trips(Ref ref) => ref.watch(travelEngineProvider).watchTrips();

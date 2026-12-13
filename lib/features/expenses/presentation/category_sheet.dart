@@ -15,6 +15,7 @@ import '../../../design_system/components/loopd_glyph.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
@@ -118,13 +119,17 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
     try {
       await ledger.deleteCategories(ids, moveTo: moveTo);
     } on LedgerException {
-      if (mounted) showLoopdToast(context, 'Could not delete. Try again.');
+      if (mounted) showLoopdToast(context, 'Could not delete. Try again.', kind: LoopdToastKind.problem);
       return;
     }
     if (!mounted) return;
     final what = doomed.length == 1 ? doomed.single.name : '${doomed.length} categories';
     final target = all.firstWhere((k) => k.id == moveTo).name;
-    showLoopdToast(context, count == 0 ? 'Deleted $what' : 'Deleted $what · expenses moved to $target');
+    showLoopdToast(
+      context,
+      count == 0 ? 'Deleted $what' : 'Deleted $what · expenses moved to $target',
+      kind: LoopdToastKind.deleted,
+    );
     _backToList();
   }
 
@@ -149,7 +154,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
         child: LoopdErrorNote('Categories could not be loaded. Close this and open it again.'),
       );
     } else if (!ready) {
-      body = const SizedBox.expand();
+      body = const LoopdSkeletonRows(rows: 6, label: 'Loading categories');
     } else if (_view == _View.form) {
       body = _CategoryForm(
         key: ValueKey(_editing?.id ?? 'new'),

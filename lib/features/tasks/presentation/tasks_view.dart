@@ -10,6 +10,7 @@ import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -26,6 +27,9 @@ import 'task_text.dart';
 /// Book by days from Travel (owner, 10 Dec 2026).
 class TasksView extends ConsumerStatefulWidget {
   const TasksView({this.clock = DateTime.now, super.key});
+
+  /// The empty Today or Upcoming box, which adds a task.
+  static const emptyKey = ValueKey('tasks-empty');
 
   final DateTime Function() clock;
 
@@ -128,11 +132,15 @@ class _TasksViewState extends ConsumerState<TasksView> {
       // Without the trips, the tasks still show.
       final groups = _groups(tasks, tripsAsync.value ?? const [], now);
       body = groups.isEmpty
-          ? _Empty(switch (_view) {
-              _View.today => 'Nothing due today. Tap + Task to add one.',
-              _View.upcoming => 'Nothing coming up.',
-              _View.completed => 'Nothing here yet. Tick a task to see it in Completed.',
-            })
+          ? _Empty(
+              switch (_view) {
+                _View.today => 'Nothing due today. Tap here to add a task.',
+                _View.upcoming => 'Nothing coming up. Tap here to add a task.',
+                _View.completed => 'Nothing here yet. Tick a task to see it in Completed.',
+              },
+              // Tapping the empty box adds a task (owner, 12 Dec 2026).
+              onTap: _view == _View.completed ? null : () => unawaited(showTaskSheet(context, clock: widget.clock)),
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -143,7 +151,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
               ],
             );
     } else {
-      body = const SizedBox.shrink();
+      body = const LoopdSkeletonRows(label: 'Loading tasks');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -249,17 +257,19 @@ class _GroupCard extends StatelessWidget {
   }
 }
 
-/// A view with nothing in it: a dashed box (mockup 9).
+/// A view with nothing in it: a dashed box (mockup 9). With [onTap], the
+/// box adds a task.
 class _Empty extends StatelessWidget {
-  const _Empty(this.text);
+  const _Empty(this.text, {this.onTap});
 
   final String text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return CustomPaint(
-      painter: LoopdDashedBorder(c.line, 22),
+    final box = CustomPaint(
+      painter: LoopdDashedBorder(onTap == null ? c.line : c.notes, 22),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.xl, vertical: 44),
         child: Text(
@@ -267,6 +277,18 @@ class _Empty extends StatelessWidget {
           textAlign: TextAlign.center,
           style: LoopdType.label.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
         ),
+      ),
+    );
+    final tap = onTap;
+    if (tap == null) return box;
+    return Semantics(
+      container: true,
+      child: LoopdPressable(
+        key: TasksView.emptyKey,
+        onTap: tap,
+        label: '$text New task',
+        pressedScale: 0.98,
+        child: box,
       ),
     );
   }

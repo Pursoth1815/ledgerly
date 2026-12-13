@@ -77,7 +77,7 @@ void main() {
     await openMore(tester);
     final row = find.descendant(of: find.byType(MorePage), matching: find.text('Bank emails'));
     expect(row, findsOneWidget);
-    expect(find.text('Checks Gmail for bank alerts when you open Loopd'), findsOneWidget);
+    expect(find.text('Checks Gmail when Loopd starts and when you pull Today down'), findsOneWidget);
     expect(find.descendant(of: find.byType(MorePage), matching: find.text('On')), findsNothing);
 
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));

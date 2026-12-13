@@ -31,6 +31,7 @@ class WalletItem {
     this.nextDue,
     this.payBy,
     this.spentFrom,
+    this.spentLast,
     this.dueToday = false,
     this.dueTomorrow = false,
   });
@@ -73,12 +74,13 @@ class WalletItem {
     WalletItem item(String id, AccountKind kind, String name, String bank, String digits, {LedgerAccount? account}) {
       final due = account?.nextBillDue(now);
       final start = account?.billStart(now);
+      final last = account?.billLast(now);
       final payBy = due == null ? null : account!.payBy(due);
-      // A card on a bill counts that bill's days, billing date included;
-      // the rest count this month.
-      final period = start == null || due == null
+      // A card on a bill counts the days of the bill running now, from its
+      // billing date to the day before the next; the rest count this month.
+      final period = start == null || last == null
           ? month
-          : _between(spending, start, DateTime(due.year, due.month, due.day + 1));
+          : _between(spending, start, DateTime(last.year, last.month, last.day + 1));
       final own = period.only(id);
       final total = period.totalPaise;
       final paise = own.totalPaise;
@@ -95,6 +97,7 @@ class WalletItem {
         nextDue: due,
         payBy: payBy,
         spentFrom: start,
+        spentLast: last,
         dueToday: payBy != null && payBy == today,
         dueTomorrow: payBy != null && payBy == DateTime(today.year, today.month, today.day + 1),
       );
@@ -149,6 +152,10 @@ class WalletItem {
   /// The first day of the bill running now: [spentPaise] counts from it.
   /// Null when the amount is this month's.
   final DateTime? spentFrom;
+
+  /// The last day of the bill running now, the day before the next billing
+  /// date; null with [spentFrom].
+  final DateTime? spentLast;
 
   /// [payBy] is today, or tomorrow: the badge says so instead of the date
   /// (owner, 9 Dec 2026).
@@ -207,6 +214,7 @@ class WalletCard extends StatelessWidget {
     this.tag,
     this.stamp,
     this.label,
+    this.showSpent = false,
     super.key,
   });
 
@@ -235,12 +243,16 @@ class WalletCard extends StatelessWidget {
   /// What a screen reader says, in place of the item's own.
   final String? label;
 
-  /// The bill's days, "19 Nov – 18 Dec", on a bill or a card's running
+  /// A bank account shows what it spent bottom right, in place of UPI, as
+  /// on top of Money's sheet for one account (owner, 13 Dec 2026).
+  final bool showSpent;
+
+  /// The bill's days, "18 Nov – 17 Dec", on a bill or a card's running
   /// bill (owner, 13 Dec 2026), or what the item is.
   String get _tagText =>
       tag ??
       (item.isCard
-          ? (switch ((item.spentFrom, item.nextDue)) {
+          ? (switch ((item.spentFrom, item.spentLast)) {
               (final from?, final last?) => '${shortDay(from)} – ${shortDay(last)}',
               _ => 'Credit card',
             })
@@ -333,7 +345,7 @@ class WalletCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: LoopdSpace.sm),
-                          if (item.isBank)
+                          if (item.isBank && !showSpent)
                             _Tag(text: _tagText, cash: false, maxWidth: width * 0.5)
                           else
                             // The amount and, under it, the due date, bottom

@@ -173,7 +173,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
 
   /// The days of a card's bill running now, first and last; null for a
   /// month's spending.
-  static ({DateTime from, DateTime last})? _billOf(WalletItem item) => switch ((item.spentFrom, item.nextDue)) {
+  static ({DateTime from, DateTime last})? _billOf(WalletItem item) => switch ((item.spentFrom, item.spentLast)) {
     (final from?, final last?) => (from: from, last: last),
     _ => null,
   };

@@ -162,17 +162,34 @@ class LedgerAccount {
     return thisMonth.isBefore(today) ? inMonth(now.month + 1) : thisMonth;
   }
 
-  /// The first day of the bill running now: the day after the last billing
-  /// date, so with the billing date on the 18th, 19 Nov until 18 Dec (owner,
-  /// 9 Dec 2026). Null when no billing date is set.
-  DateTime? billStart(DateTime now) {
+  /// The first day of the bill made on [billingDate]: the billing date a
+  /// month before. Null when no billing date is set.
+  DateTime? billFrom(DateTime billingDate) {
     final day = billDueDay;
-    final due = nextBillDue(now);
-    if (day == null || due == null) return null;
-    final last = DateTime(due.year, due.month, 0).day;
-    final previous = DateTime(due.year, due.month - 1, day > last ? last : day);
-    return DateTime(previous.year, previous.month, previous.day + 1);
+    if (day == null) return null;
+    final last = DateTime(billingDate.year, billingDate.month, 0).day;
+    return DateTime(billingDate.year, billingDate.month - 1, day > last ? last : day);
   }
+
+  /// The first day of the bill running now: the last billing date, today
+  /// included, so with the billing date on the 18th, 18 Nov until 17 Dec. As
+  /// on the bank's statement, a billing date's expenses are the next bill's
+  /// (owner, 13 Dec 2026, reversing 9 Dec 2026). Null when no billing date
+  /// is set.
+  DateTime? billStart(DateTime now) {
+    final made = _billMadeAfter(now);
+    return made == null ? null : billFrom(made);
+  }
+
+  /// The last day of the bill running now: the day before the next billing
+  /// date after today. Null when no billing date is set.
+  DateTime? billLast(DateTime now) {
+    final made = _billMadeAfter(now);
+    return made == null ? null : DateTime(made.year, made.month, made.day - 1);
+  }
+
+  /// The next billing date after today, today not included.
+  DateTime? _billMadeAfter(DateTime now) => nextBillDue(DateTime(now.year, now.month, now.day + 1));
 }
 
 /// An expense category as screens show it: its name, a colour index into

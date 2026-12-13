@@ -322,4 +322,111 @@ HDFC Bank""";
       expect(waiting.single.accountId, card);
     });
   }
+
+  // Owner, 13 Dec 2026: an RBL card bill paid through Kiwi came as Kiwi's
+  // SMS, RBL's SMS and RBL's email; the email waited as a card of its own.
+  for (final emailFirst in [false, true]) {
+    test('a card bill told by the app, the card\'s SMS and its email waits once (email first: $emailFirst)', () async {
+      const rbl = 'rbl.alerts@example.com';
+      final card = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Movies',
+        bankCode: 'RBLBNK',
+        last4: '6642',
+        alertEmail: rbl,
+      );
+      final paid = DateTime(2026, 12, 7, 11, 4);
+      final app = IncomingSms(
+        address: 'AX-KIWIAP-S',
+        body: 'Your RBL Bank Credit Card XXXX-6642 bill of Rs. 2380.0 has been successfully paid via Kiwi.',
+        receivedAt: paid,
+      );
+      final text = IncomingSms(
+        address: 'AX-RBLBNK-S',
+        body:
+            'Payment of INR 2380.00 received on RBL Bank Credit Card XX42 on 07-12-2026, Avl Limit INR 54000.75. '
+            'View - https://example.com/x',
+        receivedAt: paid.add(const Duration(minutes: 1)),
+      );
+      final mail = IncomingEmail(
+        address: rbl,
+        text: '''
+Dear ASHA K,
+
+A payment of Rs.2380.00 has been received towards your RBL Bank Credit Card ending with 42 on 07-12-2026 through BBPS. Payment is subject to realization.
+
+Available Credit Limit on your Card is Rs. 54000.75. Please find the payment details pertaining to your Credit Card Account below:
+
+Payment received: Rs. 2380.00
+Date of receipt: 07-12-2026
+Payment reference no. : HGANP0ABC12345678901
+Payment made towards Card no. : XXXX XXXX XXXX XX42
+
+Sincerely,
+
+RBL Bank''',
+        postedAt: paid.add(Duration(minutes: emailFirst ? -1 : 3)),
+      );
+      if (emailFirst) {
+        await inbox.ingestEmails([mail]);
+        await inbox.ingest([app, text]);
+      } else {
+        await inbox.ingest([app, text]);
+        await inbox.ingestEmails([mail]);
+      }
+      final view = await inbox.view();
+      expect(view.count, 1, reason: 'one card bill, not an expense from the email');
+      final shown = [...view.items, for (final pair in view.pairs) pair.into ?? pair.out].single;
+      expect(shown.kind, InboxKind.cardPayment);
+      expect(shown.accountId, card);
+      final counted = await inbox.cardBillPayments(card, DateTime(2026, 12), DateTime(2026, 12, 31));
+      expect(counted.paise, 238000, reason: 'the payment counts once');
+    });
+  }
+
+  // Owner, 13 Dec 2026: ICICI's "payment received" email for a card bill
+  // came hours after its SMS, which was already dismissed, and waited as a
+  // card of its own.
+  for (final dismissed in [false, true]) {
+    test('a card bill\'s email hours after its SMS is the same bill (SMS dismissed: $dismissed)', () async {
+      const icici = 'icici.cards@example.com';
+      final card = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Shop',
+        bankCode: 'ICICIT',
+        last4: '7781',
+        alertEmail: icici,
+      );
+      final paid = DateTime(2026, 12, 7, 11, 4);
+      await inbox.ingest([
+        IncomingSms(
+          address: 'AX-ICICIT-S',
+          body:
+              'Dear Customer, Payment of INR 5,200.00 has been received on your ICICI Bank Credit Card Account '
+              '4xxx7781 on 07-DEC-26.Thank you.',
+          receivedAt: paid,
+        ),
+      ]);
+      if (dismissed) await inbox.dismiss((await inbox.view()).items.single.id);
+      await inbox.ingestEmails([
+        IncomingEmail(
+          address: icici,
+          text: '''
+Dear Customer,
+
+Greetings from ICICI Bank!
+
+We have received payment of INR 5,200.00 on your ICICI Bank Credit Card account 4000 XXXX XXXX 7781 on 07-Dec-2026.
+
+Sincerely,
+ICICI Bank Credit Cards Team.''',
+          postedAt: paid.add(const Duration(hours: 3)),
+        ),
+      ]);
+      final view = await inbox.view();
+      expect(view.count, dismissed ? 0 : 1, reason: 'the email is the SMS told again');
+      final counted = await inbox.cardBillPayments(card, DateTime(2026, 12), DateTime(2026, 12, 31));
+      expect(counted.paise, 520000, reason: 'the payment counts once');
+    });
+  }
 }

@@ -31,9 +31,12 @@ DateTime billDueIn(int day, int year, int month) {
 /// `docs/mockups/README.md`).
 ///
 /// With the billing date on the 18th, the bill made on 18 Dec is that
-/// card's expenses from 19 Nov to 18 Dec, both included, refunds taken off
-/// (owner, 9 Dec 2026). The card's own "payment received" messages in those
-/// days pay it, and it is overdue from the day after; there is no Paid
+/// card's expenses from 18 Nov to 17 Dec, both included, refunds taken off,
+/// and the card's own "payment received" messages in those days pay it. As
+/// on the bank's statement, what happens on a billing date belongs to the
+/// next bill (owner, 13 Dec 2026, reversing 9 Dec 2026: the bank left a
+/// spend on its billing date out of that day's statement). It is overdue
+/// from the day after; there is no Paid
 /// button (owner, 8 Dec 2026). In the code, [due] is the billing date. A
 /// card with a due date (owner, 13 Dec 2026: days after the billing date)
 /// is paid by [payBy] instead, and overdue only after it.
@@ -51,15 +54,15 @@ class CardBill {
 
   final LedgerAccount card;
 
-  /// The billing date, at local midnight: the bill's last day, and the day
-  /// to pay it by.
+  /// The billing date, at local midnight: the day after the bill's last
+  /// day, and the day to pay it by.
   final DateTime due;
 
-  /// The bill's first day: the day after the last billing date.
+  /// The bill's first day: the last billing date.
   final DateTime from;
 
-  /// The bill's last day: the billing date itself.
-  DateTime get lastDay => due;
+  /// The bill's last day: the day before the billing date.
+  DateTime get lastDay => DateTime(due.year, due.month, due.day - 1);
 
   /// The day to pay it by: the card's due date, or the billing date when
   /// the card has none.
@@ -68,7 +71,8 @@ class CardBill {
   /// The card's expenses from [from] to [lastDay], refunds taken off.
   final int totalPaise;
 
-  /// What its "payment received" messages from [from] to [due] add up to.
+  /// What its "payment received" messages from [from] to [lastDay] add up
+  /// to.
   final int paidPaise;
 
   /// How many expenses it has, refunds not counted.
@@ -121,8 +125,9 @@ class CardBills {
   /// last billing date pays what was left of that bill first, and what the
   /// payment that clears it adds beyond that is the last bill's extra (B5:
   /// the owner pays the statement, fees and all, just after the billing
-  /// date). Only what comes after counts towards this bill. What came in
-  /// after [due]'s day is not counted towards it.
+  /// date). Only what comes after counts towards this bill. What came in on
+  /// [due]'s day or later counts towards the next one, as on the bank's
+  /// statement (owner, 13 Dec 2026).
   Future<CardBill?> billDue(LedgerAccount card, DateTime due) async {
     final day = card.billDueDay;
     if (day == null) return null;
@@ -141,23 +146,24 @@ class CardBills {
     );
   }
 
-  /// [card]'s bill made on [billed], settled against the payments that came
-  /// from its first day to the end of [billed]'s day. [depth] is how many
+  /// [card]'s bill made on [billed]: its expenses and the payments that came
+  /// from the last billing date to the day before [billed], as on the bank's
+  /// statement, which leaves out the billing date's. [depth] is how many
   /// bills before it are settled first, for what they left to pay.
   Future<_Settled> _settle(LedgerAccount card, int day, DateTime billed, {int depth = 2}) async {
     final last = billDueIn(day, billed.year, billed.month - 1);
-    final from = _nextDay(last);
-    final spending = (await _ledger.spending(from, _nextDay(billed))).only(card.id);
+    final from = last;
+    final spending = (await _ledger.spending(from, billed)).only(card.id);
     final expenses = spending.entries.where((entry) => !entry.isRefund).length;
     final before = depth > 0 && !await _isMarked(card, last) ? await _settle(card, day, last, depth: depth - 1) : null;
-    // What the last bill still owed at the end of its billing date.
+    // What the last bill still owed at the end of its last day.
     var owed = before == null ? 0 : math.max(0, before.total - before.paid);
     var paid = 0;
     var lateExtra = 0;
     DateTime? lastPaidAt;
     DateTime? lateExtraAt;
     DateTime? latePaidAt;
-    for (final payment in await _inbox.cardBillPaymentList(card.id, from, _nextDay(billed))) {
+    for (final payment in await _inbox.cardBillPaymentList(card.id, last, billed)) {
       if (owed > 0) {
         latePaidAt = payment.at;
         if (payment.paise <= owed) {
@@ -272,7 +278,8 @@ class CardBills {
         final extra = bill.totalPaise > 0 ? bill.extraPaise : 0;
         final paidAt = at ?? bill.lastPaidAt ?? now;
         // Dated within the bill, so once saved it is one of its expenses.
-        final lastMoment = DateTime(bill.due.year, bill.due.month, bill.due.day, 23, 59);
+        // On the bill's last day at the latest, so it stays this bill's.
+        final lastMoment = DateTime(bill.lastDay.year, bill.lastDay.month, bill.lastDay.day, 23, 59);
         changed |= await _inbox.keepBillAdjustment(
           accountId: card.id,
           billingDate: bill.due,
@@ -371,8 +378,6 @@ class CardBills {
       };
     return changes.stream.asyncMap((_) => todayBills());
   }
-
-  static DateTime _nextDay(DateTime day) => DateTime(day.year, day.month, day.day + 1);
 
   static int _daysBetween(DateTime from, DateTime to) =>
       DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;

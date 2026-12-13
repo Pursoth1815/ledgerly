@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
-import '../../../design_system/components/loopd_metal_card.dart';
+import '../../../design_system/components/loopd_ocean_card.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_segmented.dart';
@@ -114,7 +114,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
               children: [
                 LayoutBuilder(
                   builder: (context, constraints) =>
-                      LoopdSkeleton.card(height: constraints.maxWidth / LoopdMetalCard.aspect),
+                      LoopdSkeleton.card(height: constraints.maxWidth / LoopdOceanCard.aspect),
                 ),
                 const SizedBox(height: 22),
                 const LoopdSkeletonRows(rows: 4),

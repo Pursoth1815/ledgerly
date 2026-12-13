@@ -77,7 +77,7 @@ class _BillDueSheetState extends State<BillDueSheet> {
         ),
         const SizedBox(height: LoopdSpace.sm),
         Text(
-          'The day $whose bill is made every month. Its expenses are from the day after the last billing date up to this day.',
+          'The day $whose bill is made every month. Its expenses are from the last billing date up to the day before this one.',
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),
@@ -280,10 +280,13 @@ class _BillPaySheetState extends State<BillPaySheet> {
     );
     final now = widget.clock();
     final today = DateTime(now.year, now.month, now.day);
-    final start = card.billStart(now)!;
-    final lastMade = DateTime(start.year, start.month, start.day - 1);
+    final lastMade = card.billStart(now)!;
     final billing = today.isAfter(lastMade) && !today.isAfter(card.payBy(lastMade)) ? lastMade : card.nextBillDue(now)!;
-    return (from: card.billStart(billing)!, last: billing, payBy: card.payBy(billing));
+    return (
+      from: card.billFrom(billing)!,
+      last: DateTime(billing.year, billing.month, billing.day - 1),
+      payBy: card.payBy(billing),
+    );
   }
 
   @override

@@ -406,7 +406,7 @@ class CaptureInboxEngine {
   /// pasted. The same kind and amount, the same account or card, and within
   /// [twinWindow]. An item has one copy at most, and when more than one could
   /// be the one, none is chosen: both stay for the owner, as for card bills.
-  /// A card bill has its own copies ([billCopies]).
+  /// A card bill has its own copies, its SMS and email included ([billCopies]).
   ///
   /// An item already answered counts too, whether it was saved, dismissed,
   /// or dismissed as one half of a self transfer (owner, 12 Dec 2026: a

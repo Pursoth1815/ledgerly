@@ -129,3 +129,48 @@ This is a system generated message. Please do not reply to this mail.
 Sincerely,
 YES BANK'''),
 ];
+
+/// A card's "payment received" email (RBL, owner, 13 Dec 2026): the bill paid
+/// through BBPS, as its SMS also tells. Not a spend, so it is kept apart from
+/// [emailFixtures]. Scrambled as above.
+const rblPaymentEmail = '''
+Dear ASHA R,
+
+A payment of Rs.2380.00 has been received towards your RBL Bank Credit Card ending with 42 on 11-12-2026 through BBPS. Payment is subject to realization.
+
+Available Credit Limit on your Card is Rs. 54000.75. Please find the payment details pertaining to your Credit Card Account below:
+
+Payment received: Rs. 2380.00
+Date of receipt: 11-12-2026
+Payment reference no. : HGANP0ABC12345678901
+Payment made towards Card no. : XXXX XXXX XXXX XX42
+
+The payment will take upto 3 working days to be credited to your Card account. You will receive a confirmation once credited. Thank you for making a payment.
+
+Now make a payment via RBL MyCard Mobile App in few simple steps. To know more, visit www.example.com. To Download, give a Missed call on 9000 000 001 or SMS MyCard to 5600000
+
+You can also pay your Card outstanding using NEFT from your Bank account.
+Use the following Payee details while making the payment:
+Payee Name: Name as on your RBL Bank Credit Card
+Payee Account Number: RBL Bank Credit Card number
+Bank Name: RBL Bank
+IFSC Code: RATN0CRCARD
+Branch Location: NOC Goregaon, Mumbai
+(Please Note: Payment will reflect on your Credit Card account in 2 working days via NEFT).
+Sincerely,
+
+RBL Bank''';
+
+/// ICICI's card email of a bill's payment, with the whole card number, its
+/// middle masked (owner, 13 Dec 2026). Scrambled digits.
+const iciciCardPaymentEmail = '''
+Dear Customer,	Dec 07,2026
+
+Greetings from ICICI Bank!
+
+We have received payment of INR 5,200.00 on your ICICI Bank Credit Card account 4000 XXXX XXXX 7781 on 07-Dec-2026.
+
+Looking forward to more opportunities to be of service to you.
+
+Sincerely,
+ICICI Bank Credit Cards Team.''';

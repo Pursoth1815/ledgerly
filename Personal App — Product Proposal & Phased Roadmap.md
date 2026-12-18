@@ -544,7 +544,7 @@ The assistant is a command line inside the capture sheet. It understands a fixed
 | One button | Its label and colour follow the type: green "Add expense · ₹250", amber "Record loan", teal "Add task", sand "Save note". It creates a draft you confirm |
 | Answers in place | A question ("who owes me") shows its answer inside the input card instead of a button |
 | Start from | Five round shortcuts (Expense, Loan, Trip, Note, Task) that open each form |
-| Ask | Three ready questions with a preview of the answer. Tapping one fills it in |
+| Ask | Removed (owner, 19 Dec 2026): the three ready questions with a preview were not needed. A question is typed in the input instead |
 
 How it reads a line, in order: the amount (a number, with "k" for thousand), the type from the first word, the category from keyword lists and from shops you have named before, the account from your own banks, nicknames and last four digits, and the method from "upi", "card", "cash" or the account's type. Each step is a few lines of plain Dart and runs in well under a millisecond.
 
@@ -1190,7 +1190,7 @@ docs/architecture.md, docs/adr/
 | Item | Detail |
 | --- | --- |
 | Objective | Type one line to create or look up anything in the app |
-| Features | Everything in section 10: the capture sheet with live chips, create commands, the Ask questions, text tools, local summaries, examples for unknown input |
+| Features | Everything in section 10: the capture sheet with live chips, create commands, typed questions (the Ask rows were removed on 19 Dec 2026), text tools, local summaries, examples for unknown input |
 | Technical dependencies | All earlier modules, because commands create drafts in them and read from them |
 | Risks and platform restrictions | People phrase things in many ways. The grammar stays small and the app shows what it understands |
 | Tested on Android | A fixture file of phrases with expected results |

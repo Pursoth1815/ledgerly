@@ -3,7 +3,7 @@ import 'package:command_parser/command_parser.dart';
 import '../../../core/ledger/rupees.dart';
 
 /// Whose colour a chip or the button takes: one accent per module.
-enum CaptureTone { money, card, cash, lending, task, notes }
+enum CaptureTone { money, card, cash, lending, travel, task, notes, wellbeing }
 
 /// One labelled chip under the line, such as AMOUNT ₹250.
 class CaptureChip {
@@ -27,7 +27,8 @@ class CaptureChip {
 /// What the capture sheet shows for a typed line (mockups 12 and 12e): the
 /// chips, a line under them, and the button with the draft it opens. The
 /// button is null when there is nothing to open, such as money back from
-/// someone who owes nothing.
+/// someone who owes nothing, or a question: its answer is shown in place
+/// (Phase 10, part 2).
 class CaptureReading {
   const CaptureReading({required this.tone, required this.chips, this.line, this.button, this.draft});
 
@@ -46,12 +47,22 @@ class CaptureReading {
     LoanCommand() => _loan(command, words),
     RepaymentCommand() => _repayment(command, words),
     TaskCommand() => _task(command, now),
+    Question() => CaptureReading(tone: toneOf(command), chips: const []),
     NoteCommand(:final text) => CaptureReading(
       tone: CaptureTone.notes,
       chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],
       button: 'Save note',
       draft: command,
     ),
+  };
+
+  /// A question takes the colour of the module it asks about.
+  static CaptureTone toneOf(Question question) => switch (question) {
+    OwedQuestion() || SummaryQuestion(summary: Summary.lendingByPerson) => CaptureTone.lending,
+    NextTripQuestion() || SummaryQuestion(summary: Summary.weekAhead) => CaptureTone.travel,
+    SpendQuestion() || SummaryQuestion(summary: Summary.monthSoFar) => CaptureTone.money,
+    TasksTodayQuestion() => CaptureTone.task,
+    ScreenTimeQuestion() => CaptureTone.wellbeing,
   };
 
   static CaptureReading _expense(ExpenseCommand e, CommandWords words) {

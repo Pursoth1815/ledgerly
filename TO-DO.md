@@ -82,6 +82,7 @@ These are out of scope and must not come back under another name:
 - Bank and card balances, opening and verified balances, and Cash in hand with Update cash (spend only, 23 Nov 2026)
 - Income, own-transfer, ATM and card bill entries (spend only, 23 Nov 2026)
 - "Not a payment · ignore messages like this" in Transaction details, and its sheet (S10), replaced by Lent this? (owner, 10 Dec 2026)
+- The Ask section on the + sheet: three ready questions with a preview of the answer (owner, 19 Dec 2026). Questions are typed in the line instead
 
 ## Optional enhancements that are in the roadmap
 

@@ -14,6 +14,9 @@ const _weekdays = {
   'thurs': 4, 'thursday': 4, 'fri': 5, 'friday': 5, 'sat': 6, 'saturday': 6, 'sun': 7, 'sunday': 7,
 };
 
+/// The month [word] names, 1 to 12, or null: "oct", "october".
+int? monthNumber(String word) => _months[word];
+
 /// A day found at [at] in [words] (lower case): the day at midnight and how
 /// many words it used. A date without a year is the next one, today
 /// included; a weekday is the next one after today.

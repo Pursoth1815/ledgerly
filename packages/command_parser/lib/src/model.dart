@@ -219,3 +219,129 @@ class NoteCommand extends Command {
   @override
   String toString() => 'NoteCommand($text)';
 }
+
+// --- Questions (Phase 10, part 2) --------------------------------------------
+
+/// A question answered in place from the owner's own data. It creates
+/// nothing.
+sealed class Question extends Command {
+  const Question();
+}
+
+/// "who owes me", or one friend: "what does Arun owe".
+class OwedQuestion extends Question {
+  const OwedQuestion({this.personId, this.name});
+
+  /// Someone in Lending; null for everyone.
+  final String? personId;
+  final String? name;
+
+  @override
+  bool operator ==(Object other) => other is OwedQuestion && other.personId == personId && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(OwedQuestion, personId, name);
+
+  @override
+  String toString() => 'OwedQuestion(person: $personId)';
+}
+
+/// "next trip": the next ticket or planned trip.
+class NextTripQuestion extends Question {
+  const NextTripQuestion();
+
+  @override
+  bool operator ==(Object other) => other is NextTripQuestion;
+
+  @override
+  int get hashCode => (NextTripQuestion).hashCode;
+
+  @override
+  String toString() => 'NextTripQuestion()';
+}
+
+/// "how much did I spend on food this month", "spend on HDFC card in
+/// October": spending from [from] up to [to] (end excluded), local days.
+class SpendQuestion extends Question {
+  const SpendQuestion({
+    required this.from,
+    required this.to,
+    required this.period,
+    this.categoryId,
+    this.accountId,
+    this.method,
+  });
+
+  final DateTime from;
+  final DateTime to;
+
+  /// How the answer names the period: "in November", "today", "this week".
+  final String period;
+  final String? categoryId;
+  final String? accountId;
+  final PayMethod? method;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SpendQuestion &&
+      other.from == from &&
+      other.to == to &&
+      other.period == period &&
+      other.categoryId == categoryId &&
+      other.accountId == accountId &&
+      other.method == method;
+
+  @override
+  int get hashCode => Object.hash(from, to, period, categoryId, accountId, method);
+
+  @override
+  String toString() =>
+      'SpendQuestion($from to $to, $period, category: $categoryId, account: $accountId, method: $method)';
+}
+
+/// "tasks today".
+class TasksTodayQuestion extends Question {
+  const TasksTodayQuestion();
+
+  @override
+  bool operator ==(Object other) => other is TasksTodayQuestion;
+
+  @override
+  int get hashCode => (TasksTodayQuestion).hashCode;
+
+  @override
+  String toString() => 'TasksTodayQuestion()';
+}
+
+/// "screen time today".
+class ScreenTimeQuestion extends Question {
+  const ScreenTimeQuestion();
+
+  @override
+  bool operator ==(Object other) => other is ScreenTimeQuestion;
+
+  @override
+  int get hashCode => (ScreenTimeQuestion).hashCode;
+
+  @override
+  String toString() => 'ScreenTimeQuestion()';
+}
+
+/// The three local summaries (mockup 12c): fixed templates filled from the
+/// owner's data.
+enum Summary { weekAhead, monthSoFar, lendingByPerson }
+
+class SummaryQuestion extends Question {
+  const SummaryQuestion(this.summary);
+
+  final Summary summary;
+
+  @override
+  bool operator ==(Object other) => other is SummaryQuestion && other.summary == summary;
+
+  @override
+  int get hashCode => Object.hash(SummaryQuestion, summary);
+
+  @override
+  String toString() => 'SummaryQuestion($summary)';
+}

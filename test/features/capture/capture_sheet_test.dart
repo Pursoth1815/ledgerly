@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
-import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
@@ -47,26 +46,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The button inside the line, by what a screen reader says.
   Future<void> press(WidgetTester tester, String label) async {
-    await tester.tap(find.widgetWithText(LoopdButton, label));
+    await tester.tap(find.bySemanticsLabel(label));
     await tester.pumpAndSettle();
   }
+
+  /// The button inside the line is grey: there is nothing to open.
+  void expectNoDraft({String? reason}) => expect(find.bySemanticsLabel('Add'), findsOneWidget, reason: reason);
 
   String fieldText(WidgetTester tester, Key key) => tester
       .widget<EditableText>(find.descendant(of: find.byKey(key), matching: find.byType(EditableText)).first)
       .controller
       .text;
 
-  testWidgets('has the input and five shortcuts, and no Ask rows', (tester) async {
+  testWidgets('has six tiles and the line at the bottom, and no Ask rows (round 44)', (tester) async {
     await openSheet(tester);
-    expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
-    for (final label in ['Expense', 'Lent', 'Trip', 'Note', 'Task']) {
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget);
+    for (final (label, hint) in [
+      ('Expense', 'UPI, card, cash'),
+      ('Lent', 'Money you gave'),
+      ('Trip', 'Ticket or plan'),
+      ('Note', 'Text or a list'),
+      ('Task', 'With a reminder'),
+      ('Paste', 'Bank message'),
+    ]) {
       expect(find.text(label), findsOneWidget, reason: label);
+      expect(find.text(hint), findsOneWidget, reason: hint);
     }
+    expect(
+      tester.getTopLeft(find.byType(TextField)).dy,
+      greaterThan(tester.getTopLeft(find.text('Paste')).dy),
+      reason: 'the line is below the tiles',
+    );
     // The Ask rows were taken out (owner, 19 Dec 2026); a question is typed.
     expect(find.text('Ask'), findsNothing);
     expect(find.text('Who owes me?'), findsNothing);
-    expect(find.byType(LoopdButton), findsNothing, reason: 'no button until a line is understood');
+    expectNoDraft(reason: 'nothing to open until a line is understood');
   });
 
   testWidgets('Note and Task open their sheets (Phase 7, part 4)', (tester) async {
@@ -103,6 +119,7 @@ void main() {
     await type(tester, 'spent 250 on lunch kiwi');
     expect(find.bySemanticsLabel('Paid with Credit Card'), findsOneWidget);
     expect(find.bySemanticsLabel('From Kiwi card'), findsOneWidget);
+    expect(find.text('Add ₹250'), findsOneWidget, reason: 'the short label inside the line');
 
     await press(tester, 'Add expense · ₹250');
     expect(find.text('Add anything'), findsNothing);
@@ -113,14 +130,27 @@ void main() {
     expect(expenses.entries, isEmpty, reason: 'nothing is saved from the line itself');
   });
 
-  testWidgets('a clear button empties the line', (tester) async {
+  testWidgets('a day and who was paid go into Add expense (owner, 19 Dec 2026)', (tester) async {
+    await openSheet(tester, seed: wallet);
+    await type(tester, 'spent 305 on Swiggy yesterday to Swiggy');
+    for (final chip in ['Amount ₹305', 'Category Food', 'To Swiggy', 'Date Yesterday']) {
+      expect(find.bySemanticsLabel(chip), findsOneWidget, reason: chip);
+    }
+    await press(tester, 'Add expense · ₹305');
+    expect(find.byType(ExpenseSheet), findsOneWidget);
+    expect(fieldText(tester, ExpenseSheet.merchantFieldKey), 'Swiggy');
+    expect(fieldText(tester, ExpenseSheet.noteFieldKey), isEmpty, reason: 'the shop is not said twice');
+    expect(find.textContaining('Yesterday, '), findsOneWidget);
+  });
+
+  testWidgets('an emptied line greys the button again', (tester) async {
     await openSheet(tester);
     await type(tester, 'note buy bulbs');
     expect(find.bySemanticsLabel('Note buy bulbs'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Clear'));
-    await tester.pumpAndSettle();
-    expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
-    expect(find.byType(LoopdButton), findsNothing);
+    expect(find.text('Save note'), findsOneWidget);
+    await type(tester, '');
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget);
+    expectNoDraft();
   });
 
   testWidgets('a loan opens the lend sheet with the friend, amount and what for', (tester) async {
@@ -169,7 +199,7 @@ void main() {
       find.text('Ravi owes you nothing in Lending. To record money you gave, type “lent 450 to Ravi”.'),
       findsOneWidget,
     );
-    expect(find.byType(LoopdButton), findsNothing);
+    expectNoDraft();
   });
 
   testWidgets('a task opens Add task with its title, day and time', (tester) async {
@@ -197,8 +227,8 @@ void main() {
     await type(tester, 'who owes me');
     expect(find.text('₹3,500 with 1 friend'), findsOneWidget);
     expect(find.text('Arun ₹3,500'), findsOneWidget);
-    expect(find.text('Type a payment, a loan, a task or a question.'), findsNothing);
-    expect(find.byType(LoopdButton), findsNothing, reason: 'an answer creates nothing');
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing);
+    expectNoDraft(reason: 'an answer creates nothing');
   });
 
   testWidgets('a summary lists its rows', (tester) async {
@@ -218,9 +248,9 @@ void main() {
   });
 }
 
-/// [finder] inside the input card, not on the screen behind the sheet.
+/// [finder] in the sheet, not on the screen behind it.
 Finder _inCard(Finder finder) => find.descendant(
-  of: find.ancestor(of: find.byType(TextField), matching: find.byType(AnimatedContainer)).first,
+  of: find.ancestor(of: find.byType(TextField), matching: find.byType(SingleChildScrollView)).first,
   matching: finder,
 );
 

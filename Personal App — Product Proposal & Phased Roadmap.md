@@ -546,7 +546,7 @@ The assistant is a command line inside the capture sheet. It understands a fixed
 | Start from | Five round shortcuts (Expense, Loan, Trip, Note, Task) that open each form |
 | Ask | Removed (owner, 19 Dec 2026): the three ready questions with a preview were not needed. A question is typed in the input instead |
 
-How it reads a line, in order: the amount (a number, with "k" for thousand), the type from the first word, the category from keyword lists and from shops you have named before, the account from your own banks, nicknames and last four digits, and the method from "upi", "card", "cash" or the account's type. Each step is a few lines of plain Dart and runs in well under a millisecond.
+How it reads a line, in order: for a payment, the day it was paid after "on" ("24th November", "24 nov", "24/11", "yesterday"; never a day still to come) and who was paid after "to" (owner, 19 December 2026); the amount (a number, with "k" for thousand), the type from the first word, the category from keyword lists and from shops you have named before, the account from your own banks, nicknames and last four digits, and the method from "upi", "card", "cash" or the account's type. Each step is a few lines of plain Dart and runs in well under a millisecond.
 
 Your section 8 is applied in full: no Claude API, no Claude Pro integration, no OpenAI, no other AI service, no free-tier cloud API and no subscription. The proxy, key handling, usage metering and cost tracking are removed from the architecture, the phases and the estimates.
 
@@ -1195,7 +1195,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | People phrase things in many ways. The grammar stays small and the app shows what it understands |
 | Tested on Android | A fixture file of phrases with expected results |
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
-| Status | **Next.** It starts when you say so. Any of its screens not drawn yet come first, as in Phase 9 |
+| Status | **In progress since 18 December 2026.** Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built next. Still to come: part 3, the text tools and the examples for a line it doesn't understand. Details are in `proposal-status.md` |
 
 ### Phase 11: Optional enhancements (6 days)
 

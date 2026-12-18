@@ -345,6 +345,25 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 10: the day and who was paid (19 Dec 2026)
+
+After trying the line, the owner asked for "spent 305 on Swiggy on 24th November to Swiggy" to be read fully (19 Dec 2026). A payment now reads:
+
+- **The day after "on":** "24th November", "24 nov", "nov 24", "24/11", "24-11-26", "24/11/2026", "yesterday", "monday" or "2 days ago". It is never a day still to come, so 24 Nov typed in December 2026 is 24 Nov 2026, and typed on 17 Nov 2026 it is 24 Nov 2025. It shows as a **Date** chip, and Add expense opens on that day at the time it opened.
+- **Who was paid after "to":** the words up to the next "on", "from", "via" and the like, as typed. It shows as a **To** chip and fills who was paid in Add expense.
+- **The account** is still found by its nickname, bank or last digits, with or without "from".
+- **The category**, in order: the one used last time for who was paid, else its everyday words ("Swiggy" is Food); else a shop named before anywhere in the line; else a category's name typed ("food"); else everyday words in the rest of the line ("lunch", "tea"). Nothing found leaves it for the form.
+
+## Phase 10: the + sheet as round 44 (19 Dec 2026)
+
+Built from round 44's A with B's line (`CaptureSheetNew.dc.html`). Built differently from the drawing, or not drawn there:
+
+- **Paste's hint is "Bank message"**, not "A bank message", so it stays on one line and the six tiles are the same height.
+- **The button inside the line** says a few words: "Add ₹250", "Lend ₹600", "Received ₹2,000", "Add task" or "Save note". A screen reader still hears the whole label, such as "Add expense · ₹250". With nothing to open (an empty line, a question, money back from someone who owes nothing) it is a grey arrow that does nothing.
+- **No Clear button,** as drawn: the keyboard's delete empties the line.
+- **A summary's rows** sit on a raised card, now that the answer is no longer inside a box. A long answer makes the sheet scroll, and the line stays at its bottom.
+- **The keyboard** pushes the whole sheet up, so the line stays just above it.
+
 ## Phase 10, part 2: answers and summaries (18 Dec 2026)
 
 Built from screens 12 and 12c (`Capture.dc.html` and `CaptureSummary.dc.html`, round 43). Questions are worked out on the phone from the owner's data by fixed rules; nothing is saved and no button shows. Built differently from the mockups, or not drawn there:

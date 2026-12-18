@@ -30,12 +30,17 @@ class CaptureChip {
 /// someone who owes nothing, or a question: its answer is shown in place
 /// (Phase 10, part 2).
 class CaptureReading {
-  const CaptureReading({required this.tone, required this.chips, this.line, this.button, this.draft});
+  const CaptureReading({required this.tone, required this.chips, this.line, this.button, this.short, this.draft});
 
   final CaptureTone tone;
   final List<CaptureChip> chips;
   final String? line;
+
+  /// What the button does, in full, as a screen reader says it.
   final String? button;
+
+  /// The few words on the button inside the line (round 44): "Add ₹250".
+  final String? short;
 
   /// What the button opens, ready for its form.
   final Command? draft;
@@ -43,7 +48,7 @@ class CaptureReading {
   /// Reads [command] for the sheet. Anything the line did not say falls
   /// back to the owner's defaults, as the form will.
   static CaptureReading of(Command command, CommandWords words, {required DateTime now}) => switch (command) {
-    ExpenseCommand() => _expense(command, words),
+    ExpenseCommand() => _expense(command, words, now),
     LoanCommand() => _loan(command, words),
     RepaymentCommand() => _repayment(command, words),
     TaskCommand() => _task(command, now),
@@ -52,6 +57,7 @@ class CaptureReading {
       tone: CaptureTone.notes,
       chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],
       button: 'Save note',
+      short: 'Save note',
       draft: command,
     ),
   };
@@ -65,7 +71,7 @@ class CaptureReading {
     ScreenTimeQuestion() => CaptureTone.wellbeing,
   };
 
-  static CaptureReading _expense(ExpenseCommand e, CommandWords words) {
+  static CaptureReading _expense(ExpenseCommand e, CommandWords words, DateTime now) {
     final method = e.method ?? PayMethod.upi;
     final account = switch (method) {
       PayMethod.cash => null,
@@ -84,10 +90,13 @@ class CaptureReading {
         if (amount != null) CaptureChip('Amount', formatRupees(amount), CaptureTone.money),
         if (words.category(e.categoryId) case final category?)
           CaptureChip('Category', category.name, CaptureTone.money),
+        if (e.shop case final shop?) CaptureChip('To', _short(shop), CaptureTone.money),
+        if (e.date case final date?) CaptureChip('Date', _pastDayName(date, now), CaptureTone.money),
         CaptureChip('Paid with', _methodName(method), tone),
         if (account != null) CaptureChip('From', account.nickname, tone),
       ],
       button: amount == null ? 'Add expense' : 'Add expense · ${formatRupees(amount)}',
+      short: amount == null ? 'Add' : 'Add ${formatRupees(amount)}',
       draft: e,
     );
   }
@@ -103,6 +112,7 @@ class CaptureReading {
         if (_accountName(loan.accountId, words) case final from?) CaptureChip('From', from, CaptureTone.lending),
       ],
       button: amount == null ? 'Record loan' : 'Record loan · ${formatRupees(amount)}',
+      short: amount == null ? 'Lend' : 'Lend ${formatRupees(amount)}',
       draft: loan,
     );
   }
@@ -133,6 +143,7 @@ class CaptureReading {
           : '${person.name} owes ${formatRupees(owed)}. After this, ${formatRupees(owed - paid)} is left. '
                 'The oldest loan is paid first.',
       button: 'Mark received · ${formatRupees(paid)}',
+      short: 'Received ${formatRupees(paid)}',
       draft: RepaymentCommand(name: back.name, amountPaise: paid, personId: back.personId, accountId: back.accountId),
     );
   }
@@ -144,6 +155,7 @@ class CaptureReading {
       if (task.minute case final minute?) CaptureChip('Time', _time(minute), CaptureTone.task),
     ],
     button: 'Add task',
+    short: 'Add task',
     draft: task,
   );
 
@@ -168,6 +180,14 @@ class CaptureReading {
     if (day == today) return 'Today';
     if (day == DateTime(today.year, today.month, today.day + 1)) return 'Tomorrow';
     return '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+  }
+
+  /// "Yesterday", "Tue 24 Nov", or "Mon 24 Nov 2025" in another year.
+  static String _pastDayName(DateTime day, DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    if (day == DateTime(today.year, today.month, today.day - 1)) return 'Yesterday';
+    final name = '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+    return day.year == now.year ? name : '$name ${day.year}';
   }
 
   /// "18:00": tasks use the 24-hour clock, as in Travel.

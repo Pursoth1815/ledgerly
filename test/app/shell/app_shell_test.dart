@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('New Trip'));
     await tester.pumpAndSettle();
-    expect(find.text('Or start from'), findsNothing);
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing);
     expect(find.byType(TripSheet), findsOneWidget);
   });
 
@@ -87,10 +87,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(CaptureButton));
       await tester.pumpAndSettle();
-      expect(find.text('Or start from'), findsOneWidget, reason: tab);
+      expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget, reason: tab);
       await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
-      expect(find.text('Or start from'), findsNothing);
+      expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing);
     }
   });
 
@@ -100,7 +100,7 @@ void main() {
       expect(find.descendant(of: find.byType(CaptureButton), matching: find.bySemanticsLabel(label)), findsOneWidget);
       await tester.tap(find.byType(CaptureButton));
       await tester.pumpAndSettle();
-      expect(find.text('Or start from'), findsNothing, reason: label);
+      expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing, reason: label);
     }
 
     Future<void> close() async {
@@ -210,7 +210,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('New Expense'));
     await tester.pumpAndSettle();
-    expect(find.text('Or start from'), findsNothing, reason: 'the capture sheet closes');
+    expect(
+      find.text('Or type a payment, a loan, a task or a question.'),
+      findsNothing,
+      reason: 'the capture sheet closes',
+    );
     expect(find.text('Add expense'), findsOneWidget);
     expect(find.byKey(ExpenseSheet.formKey), findsOneWidget, reason: 'loaded by the time it is up');
     expect(find.text('No bank accounts yet. UPI is paid from one.'), findsOneWidget);

@@ -31,6 +31,7 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
       categoryId: draft.categoryId,
       merchant: draft.shop,
       note: draft.note,
+      date: draft.date,
     ),
   ),
   LoanCommand() => showLendSheet(

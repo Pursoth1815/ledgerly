@@ -183,6 +183,54 @@ final phrases = <(String, Command?)>[
   ('note gate code is 4471', const NoteCommand('gate code is 4471')),
   ('Note: Wi-Fi name Loopd-Home', const NoteCommand('Wi-Fi name Loopd-Home')),
   ('notes', const NoteCommand('')),
+  // The day it was paid and who was paid (owner, 19 Dec 2026): "on" a date,
+  // "to" someone, "from" an account. A date is never after today.
+  (
+    'spent 305 on Swiggy on 24th November to Swiggy',
+    ExpenseCommand(amountPaise: 30500, categoryId: 'category-food', shop: 'Swiggy', date: DateTime(2025, 11, 24)),
+  ),
+  (
+    'spent 460 on 12th nov to Star Bakery from kiwi card',
+    ExpenseCommand(
+      amountPaise: 46000,
+      method: PayMethod.card,
+      accountId: 'kiwi',
+      categoryId: 'category-snacks',
+      shop: 'Star Bakery',
+      date: DateTime(2026, 11, 12),
+    ),
+  ),
+  (
+    'paid 1240 to Kumar Stores 15/11 hdfc',
+    ExpenseCommand(
+      amountPaise: 124000,
+      method: PayMethod.upi,
+      accountId: 'hdfc',
+      categoryId: 'category-groceries',
+      shop: 'Kumar Stores',
+      date: DateTime(2026, 11, 15),
+    ),
+  ),
+  (
+    'spent 80 on tea yesterday',
+    ExpenseCommand(amountPaise: 8000, categoryId: 'category-snacks', date: DateTime(2026, 11, 16), note: 'Tea'),
+  ),
+  (
+    'spent 640 to Meena on 10-11-26 via upi',
+    ExpenseCommand(amountPaise: 64000, method: PayMethod.upi, shop: 'Meena', date: DateTime(2026, 11, 10)),
+  ),
+  (
+    'spent 250 on lunch on monday',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2026, 11, 16), note: 'Lunch'),
+  ),
+  (
+    'spent 250 on lunch on 24 dec',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2025, 12, 24), note: 'Lunch'),
+  ),
+  (
+    'spent 250 on lunch on 17/11/2026',
+    const ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', note: 'Lunch'),
+  ),
   // Questions (Phase 10, part 2): the Ask rows, the proposal's table and
   // the summaries of mockup 12c.
   ('who owes me', const OwedQuestion()),

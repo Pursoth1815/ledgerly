@@ -2,7 +2,6 @@ import 'package:command_parser/command_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_toast.dart';
@@ -13,14 +12,16 @@ import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
 import 'providers/capture_providers.dart';
 
-/// Opens the capture sheet, reachable from every tab (mockups 12 and 12e).
+/// Opens the capture sheet, reachable from every tab (round 44, A with B's
+/// line: six tiles, then the line at the bottom).
 ///
 /// The line is read on every keystroke by the offline assistant's rules
 /// (`packages/command_parser`, never called AI), which show what they
-/// understood as chips. The button closes the sheet and hands the draft to
-/// [onDraft], which opens its form filled in: nothing is saved from the line
-/// itself. A question or a summary is answered inside the input card from
-/// the owner's data (part 2, mockup 12c); text tools come in part 3.
+/// understood as chips above it (mockups 12 and 12e). The button inside the
+/// line closes the sheet and hands the draft to [onDraft], which opens its
+/// form filled in: nothing is saved from the line itself. A question or a
+/// summary is answered above the line from the owner's data (mockup 12c);
+/// text tools come in part 3.
 ///
 /// [shortcuts] says what each shortcut opens and [onDraft] what each draft
 /// opens. `app/` passes them in, because the forms belong to other features
@@ -36,7 +37,7 @@ Future<void> showCaptureSheet(
   builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft),
 );
 
-/// The five "Or start from" shortcuts, in the mockup's order.
+/// The five shortcut tiles before Paste, in the mockup's order.
 enum CaptureShortcut { expense, lent, trip, note, task }
 
 class _CaptureSheet extends ConsumerStatefulWidget {
@@ -86,6 +87,37 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
     final accent = reading == null ? null : _toneColors(reading.tone, c).$1;
     final draft = reading?.draft;
     final onDraft = widget.onDraft;
+    void open(VoidCallback? opens, String label, int phase) {
+      if (opens == null) return soon(label, phase);
+      Navigator.of(context).pop();
+      opens();
+    }
+
+    final tiles = [
+      for (final (shortcut, label, hint, tone, icon, phase) in [
+        (CaptureShortcut.expense, 'Expense', 'UPI, card, cash', CaptureTone.money, Icons.currency_rupee_rounded, 2),
+        (CaptureShortcut.lent, 'Lent', 'Money you gave', CaptureTone.lending, Icons.handshake_outlined, 4),
+        (CaptureShortcut.trip, 'Trip', 'Ticket or plan', CaptureTone.travel, Icons.confirmation_number_outlined, 5),
+        (CaptureShortcut.note, 'Note', 'Text or a list', CaptureTone.notes, Icons.sticky_note_2_outlined, 7),
+        (CaptureShortcut.task, 'Task', 'With a reminder', CaptureTone.task, Icons.check_circle_outline_rounded, 7),
+      ])
+        _Tile(
+          label: label,
+          hint: hint,
+          semantics: 'New $label',
+          tone: tone,
+          icon: icon,
+          onTap: () => open(widget.shortcuts[shortcut], label, phase),
+        ),
+      _Tile(
+        label: 'Paste',
+        hint: 'Bank message',
+        semantics: 'Paste a bank message',
+        tone: CaptureTone.money,
+        icon: Icons.content_paste_rounded,
+        onTap: () => open(widget.onPaste, 'Paste', 3),
+      ),
+    ];
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,61 +141,32 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
             ],
           ),
           const SizedBox(height: 18),
-          _CommandBox(controller: _input, accent: accent, reading: reading, answer: _shown),
-          if (reading?.button case final label?) ...[
-            const SizedBox(height: LoopdSpace.md),
-            LoopdButton(
-              label: label,
-              accent: accent,
-              onTap: draft == null || onDraft == null
-                  ? null
-                  : () {
-                      Navigator.of(context).pop();
-                      onDraft(draft);
-                    },
+          for (var row = 0; row < tiles.length; row += 2) ...[
+            if (row > 0) const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tiles[row]),
+                  const SizedBox(width: 10),
+                  Expanded(child: tiles[row + 1]),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 18),
-          Text('Or start from', style: LoopdType.caption.copyWith(color: c.textMuted)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final (shortcut, label, color, icon, phase) in [
-                (CaptureShortcut.expense, 'Expense', c.money, Icons.currency_rupee_rounded, 2),
-                (CaptureShortcut.lent, 'Lent', c.lending, Icons.handshake_outlined, 4),
-                (CaptureShortcut.trip, 'Trip', c.travel, Icons.confirmation_number_outlined, 5),
-                (CaptureShortcut.note, 'Note', c.notes, Icons.sticky_note_2_outlined, 7),
-                (CaptureShortcut.task, 'Task', c.task, Icons.check_circle_outline_rounded, 7),
-              ])
-                Expanded(
-                  child: _Shortcut(
-                    label: label,
-                    color: color,
-                    icon: icon,
-                    onTap: () {
-                      final open = widget.shortcuts[shortcut];
-                      if (open == null) return soon(label, phase);
-                      Navigator.of(context).pop();
-                      open();
-                    },
-                  ),
-                ),
-            ],
-          ),
+          _Understood(reading: reading, answer: _shown),
           const SizedBox(height: 18),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(LoopdRadius.card),
-              border: Border.all(color: c.line),
-            ),
-            child: _SheetRow(
-              label: 'Paste a bank message',
-              leading: Icon(Icons.content_paste_rounded, size: 20, color: c.money),
-              onTap: () {
-                Navigator.of(context).pop();
-                widget.onPaste();
-              },
-            ),
+          _LineBar(
+            controller: _input,
+            accent: accent,
+            reading: reading,
+            onGo: draft == null || onDraft == null
+                ? null
+                : () {
+                    Navigator.of(context).pop();
+                    onDraft(draft);
+                  },
           ),
         ],
       ),
@@ -183,83 +186,126 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   CaptureTone.wellbeing => (c.wellbeing, c.wellbeingTint),
 };
 
-/// The one input, on a raised surface whose border and pen take the colour
-/// of what was understood, with its chips and line underneath (mockup 12),
-/// or a question's answer (mockup 12c).
-class _CommandBox extends StatelessWidget {
-  const _CommandBox({required this.controller, required this.accent, required this.reading, required this.answer});
+/// What the line was read as, above it (mockups 12, 12c and 12e): its
+/// chips and a line under them, a question's answer, or the hint while
+/// nothing is understood.
+class _Understood extends StatelessWidget {
+  const _Understood({required this.reading, required this.answer});
 
-  final TextEditingController controller;
-  final Color? accent;
   final CaptureReading? reading;
   final CaptureAnswer? answer;
-
-  static const clearKey = ValueKey('capture-clear');
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final reading = this.reading;
+    final answer = this.answer;
+    if (reading == null) {
+      return Text(
+        'Or type a payment, a loan, a task or a question.',
+        style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (reading.chips.isNotEmpty)
+          Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
+        if (answer != null) _Answer(answer),
+        if (reading.line case final line?) ...[
+          if (reading.chips.isNotEmpty || answer != null) const SizedBox(height: LoopdSpace.md),
+          Text(
+            line,
+            style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The one input, at the bottom of the sheet near the thumb (round 44), on
+/// a raised pill whose border takes the colour of what was understood, with
+/// the button inside it: "Add ₹250 →". The button is grey and does nothing
+/// until there is a draft to open.
+class _LineBar extends StatelessWidget {
+  const _LineBar({required this.controller, required this.accent, required this.reading, required this.onGo});
+
+  final TextEditingController controller;
+  final Color? accent;
+  final CaptureReading? reading;
+  final VoidCallback? onGo;
+
+  static const goKey = ValueKey('capture-go');
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final onGo = this.onGo;
+    final short = onGo == null ? null : reading?.short;
+    final fill = onGo == null ? c.line : (accent ?? c.line);
+    final ink = onGo == null ? c.textMuted : c.onAccent;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.all(14),
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.only(left: 18, right: 8),
       decoration: BoxDecoration(
         color: c.surfaceRaised,
-        borderRadius: BorderRadius.circular(LoopdRadius.section),
+        borderRadius: BorderRadius.circular(30),
         border: Border.all(color: accent ?? c.line, width: 1.5),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(Icons.edit_outlined, size: 20, color: accent ?? c.textMuted),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  style: LoopdType.heading.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
-                  cursorColor: c.textPrimary,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration.collapsed(
-                    hintText: 'spent 250 on lunch hdfc upi',
-                    hintStyle: LoopdType.heading.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
-                  ),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              style: LoopdType.body.copyWith(color: c.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+              cursorColor: c.textPrimary,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration.collapsed(
+                hintText: 'spent 250 on lunch hdfc upi',
+                hintStyle: LoopdType.body.copyWith(color: c.textMuted, fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Semantics(
+            button: true,
+            enabled: onGo != null,
+            label: onGo == null ? 'Add' : reading?.button,
+            excludeSemantics: true,
+            onTap: onGo,
+            child: GestureDetector(
+              key: goKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: onGo,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 44,
+                constraints: const BoxConstraints(minWidth: 44),
+                padding: EdgeInsets.symmetric(horizontal: short == null ? 0 : 14),
+                decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(22)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (short != null) ...[
+                      Text(
+                        short,
+                        style: LoopdType.label.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
+                  ],
                 ),
               ),
-              if (controller.text.isNotEmpty) ...[
-                const SizedBox(width: LoopdSpace.sm),
-                LoopdRoundButton(
-                  key: clearKey,
-                  icon: Icons.close_rounded,
-                  label: 'Clear',
-                  size: 32,
-                  background: c.line,
-                  foreground: c.textSecondary,
-                  onTap: controller.clear,
-                ),
-              ],
-            ],
+            ),
           ),
-          if (reading != null && reading.chips.isNotEmpty) ...[
-            const SizedBox(height: LoopdSpace.md),
-            Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
-          ],
-          if (answer case final answer?) ...[const SizedBox(height: LoopdSpace.md), _Answer(answer)],
-          if (reading?.line case final line?) ...[
-            const SizedBox(height: LoopdSpace.md),
-            Text(
-              line,
-              style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-            ),
-          ],
-          if (reading == null) ...[
-            const SizedBox(height: LoopdSpace.md),
-            Text(
-              'Type a payment, a loan, a task or a question.',
-              style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-            ),
-          ],
         ],
       ),
     );
@@ -308,7 +354,8 @@ class _Answer extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(LoopdRadius.inner),
             child: ColoredBox(
-              color: c.surface,
+              // Raised off the sheet, now that the answer is not in a box.
+              color: c.surfaceRaised,
               child: Column(
                 children: [
                   for (final (index, row) in answer.rows.indexed) ...[
@@ -417,78 +464,68 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _Shortcut extends StatelessWidget {
-  const _Shortcut({required this.label, required this.color, required this.icon, required this.onTap});
+/// One of the six tiles (round 44): tinted in its module's colour, with its
+/// icon on a solid square, its name and what it is for.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.label,
+    required this.hint,
+    required this.semantics,
+    required this.tone,
+    required this.icon,
+    required this.onTap,
+  });
 
   final String label;
-  final Color color;
+  final String hint;
+  final String semantics;
+  final CaptureTone tone;
   final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final (color, tint) = _toneColors(tone, c);
     return Semantics(
       button: true,
-      label: 'New $label',
+      label: semantics,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(icon, size: 22, color: c.onAccent),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w400),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A row that opens something: the paste sheet.
-class _SheetRow extends StatelessWidget {
-  const _SheetRow({required this.label, required this.leading, required this.onTap});
-
-  final String label;
-  final Widget leading;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                leading,
-                const SizedBox(width: LoopdSpace.md),
-                Expanded(
-                  child: Text(label, style: LoopdType.body.copyWith(color: c.textPrimary)),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(LoopdRadius.card)),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(LoopdRadius.tile)),
+                child: Icon(icon, size: 20, color: c.onAccent),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hint,
+                      style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ),
-                Icon(Icons.chevron_right_rounded, size: 20, color: c.textMuted),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

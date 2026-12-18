@@ -50,7 +50,15 @@ typedef LendAction = Future<void> Function(BuildContext context, String itemId);
 /// What a new expense starts with, from a line typed in the capture sheet
 /// (Phase 10). Anything null keeps the form's own default.
 class ExpenseDraft {
-  const ExpenseDraft({this.amountPaise, this.method, this.accountId, this.categoryId, this.merchant, this.note});
+  const ExpenseDraft({
+    this.amountPaise,
+    this.method,
+    this.accountId,
+    this.categoryId,
+    this.merchant,
+    this.note,
+    this.date,
+  });
 
   final int? amountPaise;
   final PaymentMethod? method;
@@ -60,6 +68,10 @@ class ExpenseDraft {
   final String? categoryId;
   final String? merchant;
   final String? note;
+
+  /// The day it was paid; the form keeps the time it opened at. Null for
+  /// now.
+  final DateTime? date;
 }
 
 Future<void> showExpenseSheet(
@@ -243,6 +255,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       _method = draft.method ?? _method;
       _accountId = draft.accountId;
       _categoryId = draft.categoryId;
+      if (draft.date case final day?) _when = DateTime(day.year, day.month, day.day, _when.hour, _when.minute);
     }
   }
 

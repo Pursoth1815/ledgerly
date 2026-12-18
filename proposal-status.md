@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-12. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, started on 12 Dec 2026**; see "Phase 9" at the end.
+As of 2026-12-13. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, is done** (approved by the owner on 12 Dec 2026; the week-long comparison with Android's Digital Wellbeing is still to come); see "Phase 9" at the end. **The owner's fixes before Phase 10 are merged** (#124, 13 Dec 2026); see "Fixes before Phase 10" at the end. **Phase 10, the offline assistant, is next**, when the owner says so.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -446,9 +446,9 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - The weekly backup (part 4): a run while charging with Loopd closed, a run carrying on after the charger is unplugged, and whether HiOS lets the work start at all.
 - Open point: a notification for a weekly backup that fails (a full folder or a failed read-back, ADR 0011). Only the red box on Backup & restore is built; a notification needs a design first.
 
-## Phase 9: Digital Wellbeing (started 12 Dec 2026)
+## Phase 9: done (approved by the owner on 12 Dec 2026)
 
-Started when the owner said so (12 Dec 2026). Proposal section 9 and "Phase 9".
+Digital Wellbeing, started and finished on 12 Dec 2026 when the owner said so. Proposal section 9 and "Phase 9". Two drawing rounds and four parts, each merged on its own. What is still to come from the owner's phone is listed under **Still open** at the end of this section.
 
 **The owner's answers (12 Dec 2026)**
 
@@ -465,7 +465,7 @@ Started when the owner said so (12 Dec 2026). Proposal section 9 and "Phase 9".
 | 1 · `feat/usage-reader` | Reading usage on the phone from apps' foreground events (as in Phase 0B, ADR 0020), unlocks, hours and opens; app names and icons; the usage access sheets (W1, W2); screen 11 with W3 and W4, read from what Android keeps; More's tile and Today's hourglass open Screen time | Approved by the owner and merged on 12 Dec 2026 |
 | 2 · `feat/wellbeing-days` | A small summary saved each day (a new database version), the daily job and a catch-up when Loopd opens, so the figures last longer than Android keeps them | Approved by the owner and merged on 12 Dec 2026 |
 | 3 · `feat/wellbeing-day` | Round 35: tap a day's bar to see that day (W5), and screen 11's fixes | Approved by the owner and merged on 12 Dec 2026 |
-| 4 · `feat/wellbeing-today` | Today's Screen time card, after Tasks and before Lent to friends | Approved by the owner on 12 Dec 2026 |
+| 4 · `feat/wellbeing-today` | Today's Screen time card, after Tasks and before Lent to friends | Approved by the owner and merged on 12 Dec 2026 |
 
 Screen 11 moved from part 2 to part 1, so part 1 can be tried on the phone; part 2 keeps only the daily summaries (12 Dec 2026).
 
@@ -492,13 +492,32 @@ Screen 11 moved from part 2 to part 1, so part 1 can be tried on the phone; part
 - Built differently from the mockups: `docs/mockups/README.md`, "Phase 9, part 3".
 - Not Yet Verified: on the phone. iOS: not built, hidden.
 
-**Part 4, as built (12 Dec 2026, approved by the owner the same day)**
+**Part 4, as built (12 Dec 2026, approved and merged by the owner the same day)**
 
 - Today's Screen time card (mockup 1): "Screen time today" with today's total, and the three most-used apps with their real icons, times and bars. Tapping it opens Screen time; Back returns to Today.
 - It sits after Tasks and before Lent to friends, and shows only on Android, with usage access on, once an app was used for a minute today. It is not something that needs attention, so All clear can show with it.
 - Built differently from the mockups: `docs/mockups/README.md`, "Phase 9, part 4".
 - Not Yet Verified: on the phone. iOS: not built, hidden.
 
-With part 4, everything in Phase 9 is built. What is left is the plan's test, below, and then closing the phase.
+**Still open (Phase 9, from the owner's phone):** the owner closed the phase on 12 Dec 2026, before the plan's test.
+- **The plan's test:** a week of figures compared with Android's own Digital Wellbeing on the owner's phone: each day's total and the top apps, and the opens and unlocks.
+- How many days of usage HiOS keeps, and whether a saved day still shows after Android forgets it (part 2).
+- Whether HiOS runs the daily job `wellbeing.daily` while Loopd is closed (part 2).
+- Whether Android opens Loopd's own row in the Usage access list, and W2 on a phone where restricted settings were already allowed for SMS (part 1).
+- The steps of parts 3 and 4 were tried by the owner (the fix for picking a day from This week came from that), but not reported one by one.
+- iOS: not built, and the Screen time entry is hidden there (proposal section 9).
 
-After part 4, the plan's test: a week of figures compared with Android's own Digital Wellbeing on the owner's phone. iOS: not built, and the Screen time entry is hidden there (proposal section 9).
+## Fixes before Phase 10: done (merged as #124 on 13 Dec 2026)
+
+After trying Phase 9, the owner listed their fixes and asked for them as one pull request (12 Dec 2026). Two rounds of fixes and six drawing rounds went on one branch, `fix/owner-reported-bugs`; the owner tried them on the phone, and they were merged as #124 on 13 Dec 2026. Each fix is listed in `docs/mockups/README.md`, "The owner's fixes before Phase 10", and each round under its own heading there.
+
+- **First round:** shimmers shaped like what is loading; page titles beside the back button; tabs keep their place; the Vault lock as a sheet; adding a document on its own page; Planner without + buttons; the long-pressed note window; More › Profile with a picture; portrait only.
+- **Second round:** the bottom edge glow on Today while bank emails are fetched; the expense form's loading shape; More's icons; the note window's actions; ticked rows last; larger note text; the Bus tab adds a bus ticket; one journey notification; the APY message read again; two duplicate fixes for bank emails.
+- **Drawing rounds:** your picture on Today (round 37, F without the ring); pull Today down to check bank emails, which are otherwise fetched only when Loopd starts (round 38, H); a card's optional due date, as days after the billing date (round 39, database version 27); the new card face with the chip beside the tap-to-pay waves; the bill's View expenses and Mark as paid buttons (round 40, P3); the frosted toast at the top (round 40, T1); and the ocean spending card on Today and Money, with no chip (rounds 41 and 42, R). Money's expense rows show only the category and the time.
+
+**Not Yet Verified**
+
+- A card's due date reminder at 9:00 am on a real due date, and "Bill ready" from the day after a real billing date.
+- The APY message in its next month, and the email time fix on the next card email without am or pm.
+- iOS: not tested, as always.
+

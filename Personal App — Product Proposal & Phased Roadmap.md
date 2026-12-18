@@ -1195,7 +1195,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | People phrase things in many ways. The grammar stays small and the app shows what it understands |
 | Tested on Android | A fixture file of phrases with expected results |
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
-| Status | **In progress since 18 December 2026.** Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built with a payment's day and who was paid (#131). Part 3 adds the text tools and the examples for a line it doesn't understand, waiting for your test. Details are in `proposal-status.md` |
+| Status | **Done and approved by you on 19 December 2026** (#126 to #131, and part 3). Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built with a payment's day and who was paid (#131). Part 3 added the text tools on the copied text and the examples for a line it doesn't understand, tested on your phone. Details are in `proposal-status.md` |
 
 ### Phase 11: Optional enhancements (6 days)
 
@@ -1207,6 +1207,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Chart polish can absorb unlimited time, so it is capped at three chart types. Text recognition is unreliable on photos of paper tickets |
 | Tested on Android | Everything |
 | Needs an iPhone | Not Yet Verified |
+| Status | **Next, from 20 December 2026, when you say.** Its screens are drawn first and approved before code, as in Phases 9 and 10 |
 
 ### Phase 12: Hardening and release (7 days)
 

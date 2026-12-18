@@ -2473,6 +2473,78 @@
       "y": 45434,
       "title": "20 · Today and Money: the spending card without a chip, five options (light)",
       "x": 4230
+    },
+    "CaptureUnknown.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12b · Capture: a line it doesn’t understand",
+      "w": 390,
+      "x": 1880,
+      "y": 1444
+    },
+    "CaptureUnknownLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12b · Capture: a line it doesn’t understand (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 1444
+    },
+    "CaptureSummary.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12c · Capture: a summary (week ahead)",
+      "w": 390,
+      "x": 2350,
+      "y": 1444
+    },
+    "CaptureSummaryLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12c · Capture: a summary (week ahead) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 1444
+    },
+    "CaptureTool.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12d · Capture: a text tool",
+      "w": 390,
+      "x": 2820,
+      "y": 1444
+    },
+    "CaptureToolLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12d · Capture: a text tool (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 1444
+    },
+    "CaptureRepay.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12e · Capture: a friend pays back",
+      "w": 390,
+      "x": 3290,
+      "y": 1444
+    },
+    "CaptureRepayLight.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12e · Capture: a friend pays back (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 1444
     }
   },
   "createdOnFiles": {
@@ -3133,7 +3205,15 @@
     "SpendingCardColour.dc.html",
     "SpendingCardColourLight.dc.html",
     "SpendingCardNoChip.dc.html",
-    "SpendingCardNoChipLight.dc.html"
+    "SpendingCardNoChipLight.dc.html",
+    "CaptureUnknown.dc.html",
+    "CaptureUnknownLight.dc.html",
+    "CaptureSummary.dc.html",
+    "CaptureSummaryLight.dc.html",
+    "CaptureTool.dc.html",
+    "CaptureToolLight.dc.html",
+    "CaptureRepay.dc.html",
+    "CaptureRepayLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups"

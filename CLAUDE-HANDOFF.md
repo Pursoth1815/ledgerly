@@ -2,7 +2,18 @@
 
 Notes for Claude between chats: read the newest START HERE first. It is in git at the owner's request (12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount.
 
-## START HERE (12 Dec 2026, latest): Phase 9 PART 4 APPROVED, committed and pushed on `feat/wellbeing-today` (from develop 4d03264, part 3 merged as #122); the owner opens and merges the PR
+## START HERE (13 Dec 2026, latest): Phase 9 closed and the fixes before Phase 10 merged (#124). `docs/phase9-and-fixes-done` (from develop 7ccbd87), UNCOMMITTED, waiting for "approved"
+
+- This branch carries the Phase 9 closing docs (first written on `docs/phase9-done`, never committed; that branch is left behind) and the record of #124.
+- Changes: CLAUDE.md stage; proposal: Phase 9 Status row (done), a "Your fixes before Phase 10" item in section 1, and a Status row for Phase 10 (next); proposal-status: line 3, the "Phase 9: done" section with its Still open list, and a new "Fixes before Phase 10" section at the end; the mockups README heading of the fixes says merged as #124.
+- #124 brought database version 27 (a card's optional due date), `loopd_card_chip.dart`, `loopd_ocean_card.dart` (the spending card on Today and Money), the frosted toast with `LoopdToastKind`, and `test/support/find_toast.dart` for toasts whose " · " splits into two lines.
+- On "approved": commit "docs: close Phase 9 and record the fixes before Phase 10" with this file, push, compare link.
+- Next: Phase 10, the offline assistant (proposal "### Phase 10" and section 10), only when the owner says. Draw any screens not drawn yet first. A problem found in #124 gets a new `fix/` branch. The `owner-bugs` worktree is no longer needed once this merges.
+
+## Earlier (12 Dec 2026): Phase 9 CLOSED by the owner on `docs/phase9-done`, never committed (carried onto the branch above)
+- Next: Phase 10, the offline assistant (proposal "### Phase 10" and section 10), only when the owner says. Check for screens not drawn yet and draw them first, as in Phase 9. When the owner reports the week of Screen time figures, record it in proposal-status "Phase 9" Still open.
+
+## Earlier (12 Dec 2026): Phase 9 PART 4 APPROVED, committed and pushed on `feat/wellbeing-today` (from develop 4d03264, part 3 merged as #122); the owner opens and merges the PR
 
 - Built: `ScreenTimeTodayCard` (features/wellbeing, exported; hides itself and brings its own bottom space; icons asked at 36 px like Screen time), `TodayScreen.screenTime` slot after Tasks and before Lent to friends (does not block All clear), passed in by `app_router` with `context.push(RoutePaths.screenTime)`.
 - Tests: card 5, Today 2 more, goldens `screen_time_today_card_{dark,light}`. Docs: README "Phase 9, part 4", proposal-status part 3 merged + part 4 row and section, architecture.

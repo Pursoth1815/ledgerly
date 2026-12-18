@@ -313,9 +313,9 @@ Built from screens 8c and 8d (`SaveToLoopd.dc.html`, `NoteLineTask.dc.html`), ro
 - **Bank message** opens the paste sheet filled in, as sharing did before (round 15). Its "payment found" line comes from the same reading as the paste sheet, and other finds say what they are, such as "Found · ATM withdrawal · ₹500". A message already in Loopd is not marked as found. The paste sheet's hint now says to share a message's text to Loopd and choose Bank message.
 - **The + sheet's Note and Task** open New note (with Make a task) and New task.
 
-## The owner's fixes before Phase 10 (12 Dec 2026)
+## The owner's fixes before Phase 10 (12 Dec 2026; merged as #124 on 13 Dec 2026)
 
-Fifteen points the owner listed after trying Phase 9, built on one branch, `fix/owner-reported-bugs`, at their request. These change the mockups; the canvas is not redrawn for them unless the owner asks.
+Fifteen points the owner listed after trying Phase 9, built on one branch, `fix/owner-reported-bugs`, at their request. With the second round below and review rounds 37 to 42, they were merged as #124 on 13 Dec 2026, after the owner tried them on the phone. These change the mockups; the canvas is not redrawn for them unless the owner asks.
 
 - **Loading:** every screen and sheet that reads data shows a shimmer shaped like what is coming, per card rather than one for the page: Money, Lending, a friend's page, Travel, the Review Inbox, Planner, the Vault and its pages, Screen time, and the expense, category, spending, accounts, lend and Profile sheets. Today has no shimmers (changed in the second round below). Screen time waits for the app names before it shows, so the page no longer flashes empty.
 - **Page titles** sit on the first line, centred beside the back button, on Screen time, the Review Inbox, the Vault and a Vault category; a short line under the title is centred too. The ticket and planned trip pages already had this.

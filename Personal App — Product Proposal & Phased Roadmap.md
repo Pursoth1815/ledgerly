@@ -1183,7 +1183,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | Usage access is a restricted setting for sideloaded apps. Manufacturers differ in what they report. History starts on the day access is granted |
 | Tested on Android | A week of figures compared with the system's own screen-time view on your phone |
 | Needs an iPhone | Not built for iOS |
-| Status | **Started on 12 December 2026.** The screens not drawn yet come first (round 34: allowing usage access, the first days, and Today or This week for the most-used apps). Parts and progress are in `proposal-status.md` |
+| Status | **Done and approved by you on 12 December 2026.** The screens drawn first (round 34: allowing usage access, the first days, most used this week; round 35: a day picked); screen time counted from Android's usage events, with real app icons, More's tile and Today's hourglass (part 1); each finished day saved, with a daily job and a catch-up when Loopd opens (part 2); tapping a day's bar to see that day (part 3); and Today's Screen time card (part 4). Still to come: a week of figures compared with Android's own Digital Wellbeing on your phone. Details, and what is Not Yet Verified, are in `proposal-status.md` |
 
 ### Phase 10: Offline assistant (5 days), completes the core product
 
@@ -1195,6 +1195,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | People phrase things in many ways. The grammar stays small and the app shows what it understands |
 | Tested on Android | A fixture file of phrases with expected results |
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
+| Status | **Next.** It starts when you say so. Any of its screens not drawn yet come first, as in Phase 9 |
 
 ### Phase 11: Optional enhancements (6 days)
 
@@ -1383,6 +1384,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6). **Changed again the same day (revision 3.5):** the notifications were not reliable, so the personal build fetches the emails from Gmail, read-only (ADR 0019).
 - [x] **Text tools.** Commands typed in the capture line, working on the text you copied, in the sand colour. A repayment typed there ("Arun paid 2000") goes into your default account, which the form lets you change (18 December 2026; drawing round 43, screens 12b to 12e).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
+- [x] **Your fixes before Phase 10.** Two rounds of fixes after Phase 9 and drawing rounds 37 to 42 (your picture on Today, pulling Today down to check bank emails, a card's optional due date, the new card face, the bill's buttons, the toast and the ocean spending card) were merged as #124 on 13 December 2026, before Phase 10. Details are in `proposal-status.md`, "Fixes before Phase 10".
 
 ### Still open
 

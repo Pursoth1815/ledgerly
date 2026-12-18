@@ -2,7 +2,18 @@
 
 Notes for Claude between chats: read the newest START HERE first. It is in git at the owner's request (12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount.
 
-## START HERE (13 Dec 2026, latest): Phase 9 closed and the fixes before Phase 10 merged (#124). `docs/phase9-and-fixes-done` (from develop 7ccbd87), UNCOMMITTED, waiting for "approved"
+## START HERE (19 Dec 2026, latest): Phase 10 in progress. `feat/capture-sheet-tiles` (from develop 634f049), tested and APPROVED by the owner, committed and pushed; the owner opens and merges the PR
+
+- Merged so far: round 43 (#126), part 1 the capture line (#127), part 2 typed questions and summaries (#128), round 44 (#129), the Phase 9 docs (#130).
+- The owner removed the Ask rows after trying part 2 (TO-DO.md, removed list). Typed questions stay.
+- This branch builds round 44 (A with B's line): six tiles in two columns (`_Tile`), then what was understood (`_Understood`: chips, an answer, or the hint), then `_LineBar` at the bottom with the button inside it, showing `CaptureReading.short` ("Add ₹250", "Lend ₹600", "Received ₹2,000", "Add task", "Save note"); grey with an arrow when there is nothing to open. No Clear button, as drawn. Paste's hint is "Bank message" (the drawing's "A bank message" wrapped).
+- Also on this branch (owner's test, 19 Dec 2026): a payment's day after "on" (`pastDayAt` in when.dart, never after today) and who was paid after "to" (`_payee`), both read before the amount and the account; `ExpenseCommand.date`, `ExpenseDraft.date`, and the Date and To chips. The category comes first from who was paid.
+- Also on this branch: the Phase 10 status (proposal Status row, proposal-status "Phase 10", CLAUDE.md stage) and this note.
+- Checks use Flutter 3.47.9 (`~/fvm/versions/3.47.9/bin`), not the Mac's default. After build_runner, format the `.g.dart` files at width 120.
+- On "approved": commit "feat: the + sheet with tiles and the line at the bottom (Phase 10)" with this file, push, compare link.
+- Next: part 3, `feat/assistant-tools`: text tools on the copied text (12d, sand colour) and the examples for a line it doesn't understand (12b).
+
+## Earlier (13 Dec 2026): Phase 9 closed and the fixes before Phase 10 merged (#124). `docs/phase9-and-fixes-done` (from develop 7ccbd87), UNCOMMITTED, waiting for "approved"
 
 - This branch carries the Phase 9 closing docs (first written on `docs/phase9-done`, never committed; that branch is left behind) and the record of #124.
 - Changes: CLAUDE.md stage; proposal: Phase 9 Status row (done), a "Your fixes before Phase 10" item in section 1, and a Status row for Phase 10 (next); proposal-status: line 3, the "Phase 9: done" section with its Still open list, and a new "Fixes before Phase 10" section at the end; the mockups README heading of the fixes says merged as #124.

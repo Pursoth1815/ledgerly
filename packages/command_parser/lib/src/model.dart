@@ -86,7 +86,15 @@ sealed class Command {
 }
 
 class ExpenseCommand extends Command {
-  const ExpenseCommand({this.amountPaise, this.method, this.accountId, this.categoryId, this.shop, this.note});
+  const ExpenseCommand({
+    this.amountPaise,
+    this.method,
+    this.accountId,
+    this.categoryId,
+    this.shop,
+    this.date,
+    this.note,
+  });
 
   final int? amountPaise;
 
@@ -97,8 +105,13 @@ class ExpenseCommand extends Command {
   final String? accountId;
   final String? categoryId;
 
-  /// A shop named before, as it was saved.
+  /// Who was paid: the words after "to" as typed, or a shop named before,
+  /// as it was saved.
   final String? shop;
+
+  /// The day it was paid, at midnight, when the line says one ("on 24th
+  /// November", "yesterday"); null for today, the form's default.
+  final DateTime? date;
 
   /// The rest of the line, such as "Lunch".
   final String? note;
@@ -111,15 +124,16 @@ class ExpenseCommand extends Command {
       other.accountId == accountId &&
       other.categoryId == categoryId &&
       other.shop == shop &&
+      other.date == date &&
       other.note == note;
 
   @override
-  int get hashCode => Object.hash(amountPaise, method, accountId, categoryId, shop, note);
+  int get hashCode => Object.hash(amountPaise, method, accountId, categoryId, shop, date, note);
 
   @override
   String toString() =>
       'ExpenseCommand(amount: $amountPaise, method: $method, account: $accountId, category: $categoryId, '
-      'shop: $shop, note: $note)';
+      'shop: $shop, date: $date, note: $note)';
 }
 
 /// Money lent to someone.

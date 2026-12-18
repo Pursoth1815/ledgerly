@@ -28,7 +28,7 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   if (_task(_Line(text), now) case final task?) return task;
   if (_question(_Line(text), words, now) case final question?) return question;
   if (_isQuestion(l, text)) return null;
-  return _loan(_Line(text), words) ?? _repayment(_Line(text), words) ?? _expense(_Line(text), words);
+  return _loan(_Line(text), words) ?? _repayment(_Line(text), words) ?? _expense(_Line(text), words, now);
 }
 
 bool _isQuestion(_Line l, String text) =>
@@ -206,8 +206,12 @@ String? _moneyInAccount(_Line l, CommandWords words) {
 
 const _spendVerbs = {'spent', 'spend', 'paid', 'pay', 'bought', 'buy', 'expense', 'purchased'};
 
-ExpenseCommand? _expense(_Line l, CommandWords words) {
+ExpenseCommand? _expense(_Line l, CommandWords words, DateTime now) {
   if (_spendVerbs.contains(l.low[0])) l.use(0);
+  // The day and who was paid come out first, so "24" in "on 24 nov" is not
+  // the amount and "to Swiggy" is not an account.
+  final date = _paidOn(l, now);
+  final payee = _payee(l);
   final saidMethod = _method(l);
   final candidates = switch (saidMethod) {
     PayMethod.cash => const <KnownAccount>[],
@@ -230,17 +234,73 @@ ExpenseCommand? _expense(_Line l, CommandWords words) {
         AccountType.bank => PayMethod.upi,
         null => null,
       };
-  final shop = _shop(l, words);
-  final categoryId = shop?.categoryId ?? _categoryByName(l, words) ?? _categoryByKeyword(l, words);
+  final shop = payee == null ? _shop(l, words) : null;
+  final categoryId =
+      (payee == null ? null : _payeeCategory(payee, words)) ??
+      shop?.categoryId ??
+      _categoryByName(l, words) ??
+      _categoryByKeyword(l, words);
   final note = _sentence(l.rest());
+  final today = DateTime(now.year, now.month, now.day);
   return ExpenseCommand(
     amountPaise: amount,
     method: method,
     accountId: method == PayMethod.cash ? null : found?.account.id,
     categoryId: categoryId,
-    shop: shop?.name,
-    note: note.isEmpty ? null : note,
+    shop: payee ?? shop?.name,
+    date: date == today ? null : date,
+    // "spent 305 on Swiggy to Swiggy" says the shop twice.
+    note: note.isEmpty || note.toLowerCase() == payee?.toLowerCase() ? null : note,
   );
+}
+
+/// The day the line says it was paid: "on 24th November", "24/11",
+/// "yesterday". Null when it says none.
+DateTime? _paidOn(_Line l, DateTime now) {
+  for (var i = 0; i < l.length; i++) {
+    if (l.used.contains(i)) continue;
+    final found = pastDayAt(l.low, i, now);
+    if (found == null || [for (var j = i; j < i + found.used; j++) l.used.contains(j)].contains(true)) continue;
+    l.useRange(i, i + found.used);
+    if (i > 0 && const {'on', 'dated', 'date'}.contains(l.low[i - 1])) l.use(i - 1);
+    return found.day;
+  }
+  return null;
+}
+
+/// Who was paid: the words after "to", up to the next word that starts
+/// another part ("on", "from", "via"…), as typed. "to" with nothing after
+/// it is left alone.
+String? _payee(_Line l) {
+  const ends = {'on', 'from', 'via', 'using', 'with', 'by', 'for', 'through', 'in', 'to'};
+  for (var i = 1; i < l.length; i++) {
+    if (l.used.contains(i) || l.low[i] != 'to') continue;
+    var end = i + 1;
+    while (end < l.length && !l.used.contains(end) && !ends.contains(l.low[end])) {
+      end++;
+    }
+    if (end == i + 1) continue;
+    l.useRange(i, end);
+    return l.raw.sublist(i + 1, end).join(' ');
+  }
+  return null;
+}
+
+/// The category for who was paid: the one used last time for that shop,
+/// else from its everyday words ("Swiggy" is Food).
+String? _payeeCategory(String payee, CommandWords words) {
+  final low = payee.toLowerCase();
+  for (final MapEntry(key: shop, value: categoryId) in words.shops.entries) {
+    if (shop.toLowerCase() == low) return categoryId;
+  }
+  final parts = _words(payee);
+  for (var i = 0; i < parts.length; i++) {
+    final name = categoryNameFor(parts[i], i + 1 < parts.length ? parts[i + 1] : null);
+    if (name == null) continue;
+    final category = words.categories.where((category) => category.name.toLowerCase() == name).firstOrNull;
+    if (category != null) return category.id;
+  }
+  return null;
 }
 
 PayMethod? _method(_Line l) {

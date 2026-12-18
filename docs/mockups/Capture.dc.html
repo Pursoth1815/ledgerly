@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<div style="width: 390px; height: {{height}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
 
 <div aria-hidden="true" style="padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
 <span style="font-size: 34px; font-weight: 800">Today</span>
@@ -50,6 +50,46 @@
 <div style="display: flex; flex-direction: column; gap: 4px; padding: 4px 2px 2px">
 <span style="font-size: 24px; font-weight: 800">{{answerBig}}</span>
 <span style="font-size: 13px; color: {{c.t2}}">{{answerSmall}}</span>
+</div>
+</sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; border-radius: 16px; background: {{c.s1}}; overflow: hidden">
+<sc-for list="{{rows}}" as="w" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border-bottom: {{w.divider}}">
+<span style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 4px; background: {{w.dot}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 14px; font-weight: 700">{{w.left}}</span>
+<span style="font-size: 12px; color: {{c.t2}}">{{w.sub}}</span>
+</span>
+<span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{w.right}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">{{resultLabel}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; background: {{c.s1}}">
+<sc-for list="{{result}}" as="l" hint-placeholder-count="5">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: pre-wrap">{{l.t}}</span>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; line-height: 18px; color: {{c.t2}}">{{note}}</span>
+</sc-if>
+<sc-if value="{{isUnknown}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 2px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 17px; font-weight: 800">Not sure what that is</span>
+<span style="font-size: 13px; color: {{c.t2}}">Try one of these. Tap one to fill it in.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{examples}}" as="x" hint-placeholder-count="8">
+<button onClick="{{x.pick}}" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid {{c.line}}; background: {{c.s1}}; color: {{x.fg}}; font-family: inherit; font-size: 13px; font-weight: 700">{{x.t}}</button>
+</sc-for>
+</div>
 </div>
 </sc-if>
 <sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
@@ -99,32 +139,142 @@
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["typing","unknown","summary","tool","repay"],"default":"typing"},"clip":{"editor":"enum","options":["copied","empty"],"default":"copied"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { q: 'spent 250 on lunch hdfc upi' };
+    const starts = { typing: 'spent 250 on lunch hdfc upi', unknown: 'pizza with the team', summary: 'week ahead', tool: 'sort lines', repay: 'Arun paid 2000' };
+    this.state = { q: starts[props.state] || starts.typing };
   }
   pal(t) {
     if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',cardT:'#EFE7FD',lend:'#A14A06',lendT:'#FDF0D8',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',task:'#1D4ED8',taskT:'#DBEAFE',neutral:'#5D6474',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
     return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.16)',card:'#C4A5FF',cardT:'rgba(196,165,255,0.16)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.15)',travel:'#8F98FF',travelT:'rgba(143,152,255,0.18)',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.16)',task:'#60A5FA',taskT:'rgba(96,165,250,0.16)',neutral:'#8F96A6',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
   }
-  parse(q, c) {
+  // The text copied in another app, made up. Text tools work on it.
+  copied() {
+    return ['  Tickets ₹2,400 by 20 Dec', 'snacks   ₹350', 'Hotel ₹4,500 on 24 Dec', 'snacks   ₹350', 'cab ₹1,200 ·  call 98765 43210'];
+  }
+  tool(text) {
+    const lines = this.copied();
+    const tidy = lines.map((l) => l.replace(/\s+/g, ' ').trim());
+    const title = (s) => s.toLowerCase().replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    const found = (re) => tidy.join('\n').match(re) || [];
+    if (/^count/.test(text)) {
+      const all = tidy.join(' ');
+      return { name: 'Count words', count: [all.split(' ').length + ' words', lines.length + ' lines · ' + lines.join('\n').length + ' characters'] };
+    }
+    if (/^sort/.test(text)) return { name: 'Sort lines', out: tidy.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())) };
+    if (/^(dedupe|remove (duplicates|repeats)|unique)/.test(text)) {
+      const seen = new Set(); const out = tidy.filter((l) => { const k = l.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      return { name: 'Remove repeats', out, note: (tidy.length - out.length) + ' repeated line taken out.' };
+    }
+    if (/^number/.test(text)) return { name: 'Numbered list', out: tidy.map((l, i) => (i + 1) + '. ' + l) };
+    if (/^bullet/.test(text)) return { name: 'Bulleted list', out: tidy.map((l) => '•  ' + l) };
+    if (/^(tidy|clean)/.test(text)) return { name: 'Tidy spacing', out: tidy };
+    if (/^(upper|caps)/.test(text)) return { name: 'UPPER CASE', out: tidy.map((l) => l.toUpperCase()) };
+    if (/^lower/.test(text)) return { name: 'lower case', out: tidy.map((l) => l.toLowerCase()) };
+    if (/^title/.test(text)) return { name: 'Title Case', out: tidy.map(title) };
+    if (/^(pull |find )?amounts\b/.test(text)) {
+      const a = found(/₹\s?[\d,]+/g);
+      const total = a.reduce((s, x) => s + parseFloat(x.replace(/[₹,\s]/g, '')), 0);
+      return { name: 'Pull amounts', out: a, note: a.length + ' amounts · total ' + fmt(total) };
+    }
+    if (/^(pull |find )?dates\b/.test(text)) return { name: 'Pull dates', out: found(/\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi) };
+    if (/^(pull |find )?phone/.test(text)) return { name: 'Pull phone numbers', out: found(/\b\d{5} ?\d{5}\b/g) };
+    return null;
+  }
+  parse(q, c, clip) {
     const text = (q || '').toLowerCase().trim();
-    const out = { tokens: [], intent: null, action: '', accent: c.neutral, answer: null };
+    const out = { tokens: [], intent: null, action: '', accent: c.neutral, answer: null, rows: null, result: null, note: '', unknown: false };
     if (!text) return out;
     const tok = (k, v, fg, bg) => out.tokens.push({ k, v, fg, bg });
     const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
     const m = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/);
     const amount = m ? parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1) : null;
+    const owed = { arun: 3500, karthik: 2000, divya: 700 };
+    // One word may still be half typed: keep the hint until there are two.
+    const unknown = () => { if (!/\s/.test(text)) return out; out.intent = 'unknown'; out.unknown = true; out.accent = c.t3; return out; };
+
+    // Local summaries: fixed templates filled from the owner's data.
+    if (/^(week ahead|the week|my week|this week)/.test(text)) {
+      out.intent = 'ask'; out.accent = c.travel;
+      out.answer = ['Your week ahead', 'Tue 17 to Mon 23 Nov · 4 things'];
+      out.rows = [
+        ['Call electrician', 'Today · task', '18:00', c.task],
+        ['Train 12653 · MS → TPJ', 'Thu 19 Nov · S7 / 80', '23:30', c.travel],
+        ['Renew insurance', 'Sat 21 Nov · task', 'Any time', c.task],
+        ['Kiwi card bill', 'Sun 22 Nov · due', '₹14,240', c.card]
+      ];
+      return out;
+    }
+    if (/^(month so far|the month|my month)/.test(text)) {
+      out.intent = 'ask'; out.accent = c.money;
+      out.answer = ['₹18,420 in November', '17 days so far · UPI ₹4,180 · Credit Card ₹14,240'];
+      out.rows = [
+        ['Shopping', '6 expenses', '₹9,860', c.money],
+        ['Food', '14 expenses', '₹4,120', c.money],
+        ['Travel', '5 expenses', '₹2,680', c.money],
+        ['Everything else', '9 expenses', '₹1,760', c.money]
+      ];
+      return out;
+    }
+    if (/^(lending by person|lent by person|lending)$/.test(text)) {
+      out.intent = 'ask'; out.accent = c.lend;
+      out.answer = ['₹6,200 with 3 friends', '4 loans still open'];
+      out.rows = [
+        ['Arun', '2 loans · last paid 10 Nov', '₹3,500', c.lend],
+        ['Karthik', 'Lent 2 Nov · nothing back yet', '₹2,000', c.lend],
+        ['Divya', 'Paid back ₹800 of ₹1,500', '₹700', c.lend]
+      ];
+      return out;
+    }
+
+    // Text tools work on the text copied in another app.
+    const t = this.tool(text);
+    if (t) {
+      out.intent = 'tool'; out.accent = c.notes;
+      tok('Tool', t.name, c.notes, c.notesT);
+      if (clip === 'empty') {
+        out.note = 'Nothing is copied. Copy some text in another app, then come back and type “' + text + '” again.';
+        return out;
+      }
+      tok('Text', 'Copied · ' + this.copied().length + ' lines', c.notes, c.notesT);
+      if (t.count) { out.answer = t.count; return out; }
+      out.result = t.out;
+      out.note = t.note || '';
+      out.action = 'Copy result';
+      return out;
+    }
+
     if (/^(who|how|what|next|when|spent this)/.test(text) || text.endsWith('?')) {
       out.intent = 'ask'; out.accent = c.travel;
       if (/owe/.test(text)) out.answer = ['₹6,200 with 3 friends', 'Arun ₹3,500 · Karthik ₹2,000 · Divya ₹700'];
       else if (/trip|train|bus/.test(text)) out.answer = ['Thu 19 Nov · 23:30', 'Train 12653 · MS → TPJ · S7 / 80'];
       else if (/spen|spent/.test(text)) out.answer = ['₹18,420 in November', 'UPI ₹4,180 · Credit Card ₹14,240'];
-      else out.answer = ['Not sure yet', 'Try “who owes me” or “next trip”'];
+      else return unknown();
       return out;
     }
+
+    // A friend paying back: "<name> paid 2000", "<name> gave back 450".
+    const rp = text.match(/^([a-z]+) (paid|paid back|gave back|returned|sent)\b/);
+    if (rp && amount) {
+      const name = rp[1][0].toUpperCase() + rp[1].slice(1);
+      out.intent = 'repay'; out.accent = c.lend;
+      tok('Friend', name, c.lend, c.lendT);
+      tok('Amount', fmt(amount), c.lend, c.lendT);
+      const has = owed[rp[1]];
+      if (!has) {
+        out.note = name + ' owes you nothing in Lending. To record money you gave, type “lent ' + Math.round(amount) + ' to ' + name + '”.';
+        return out;
+      }
+      tok('Into', 'Federal Primary', c.lend, c.lendT);
+      const paid = Math.min(amount, has);
+      out.note = amount > has ? name + ' owes only ' + fmt(has) + ', so that much is received and nothing is left.' : name + ' owes ' + fmt(has) + '. After this, ' + fmt(has - paid) + ' is left. The oldest loan is paid first.';
+      out.action = 'Mark received · ' + fmt(paid);
+      return out;
+    }
+
     if (/^(lent|lend|gave)/.test(text)) {
       out.intent = 'loan'; out.accent = c.lend;
       if (amount) tok('Amount', fmt(amount), c.lend, c.lendT);
@@ -137,14 +287,14 @@ class Component extends DCLogic {
       out.intent = 'task'; out.accent = c.task;
       if (/tomorrow/.test(text)) tok('Due', 'Tomorrow', c.task, c.taskT);
       else if (/today/.test(text)) tok('Due', 'Today', c.task, c.taskT);
-      const t = text.match(/(\d{1,2})\s*(am|pm)/);
-      if (t) tok('Time', t[1] + ' ' + t[2], c.task, c.taskT);
+      const tm = text.match(/(\d{1,2})\s*(am|pm)/);
+      if (tm) tok('Time', tm[1] + ' ' + tm[2], c.task, c.taskT);
       out.action = 'Add task';
       return out;
     }
     if (/^note/.test(text)) {
       out.intent = 'note'; out.accent = c.notes;
-      tok('Note', (q.slice(4).trim() || 'Empty').slice(0, 24), c.notes, c.notesT);
+      tok('Note', (q.trim().slice(4).trim() || 'Empty').slice(0, 24), c.notes, c.notesT);
       out.action = 'Save note';
       return out;
     }
@@ -160,21 +310,29 @@ class Component extends DCLogic {
       tok('Paid with', card ? 'Credit Card' : 'UPI', card ? c.card : c.money, card ? c.cardT : c.moneyT);
       tok('From', acct ? acct[1] : (card ? 'Kiwi card' : 'Federal Primary'), card ? c.card : c.money, card ? c.cardT : c.moneyT);
       out.action = 'Add expense · ' + fmt(amount);
+      return out;
     }
-    return out;
+    return unknown();
   }
   renderVals() {
     const c = this.pal(this.props.theme);
     const s = this.state || {};
-    const r = this.parse(s.q, c);
+    const r = this.parse(s.q, c, this.props.clip);
+    const fill = (q) => () => this.setState({ q });
     const asks = [
       ['Who owes me?', '₹6,200', c.lend],
       ['Next trip', 'Thu 19 Nov', c.travel],
       ['Spent this month', '₹18,420', c.money]
-    ].map((a, i, all) => ({ q: a[0], peek: a[1], dot: a[2], pick: () => this.setState({ q: a[0] }), divider: i < all.length - 1 ? '1px solid ' + c.line : '0' }));
+    ].map((a, i, all) => ({ q: a[0], peek: a[1], dot: a[2], pick: fill(a[0]), divider: i < all.length - 1 ? '1px solid ' + c.line : '0' }));
+    const examples = [
+      ['spent 250 on lunch', c.money], ['lent 600 to Arun', c.lend], ['Arun paid 2000', c.lend], ['task call plumber 6pm', c.task],
+      ['note gate code 4471', c.notes], ['who owes me', c.travel], ['week ahead', c.travel], ['sort lines', c.notes]
+    ].map((x) => ({ t: x[0], fg: x[1], pick: fill(x[0]) }));
+    const rows = (r.rows || []).map((w, i, all) => ({ left: w[0], sub: w[1], right: w[2], dot: w[3], divider: i < all.length - 1 ? '1px solid ' + c.line : '0' }));
     const sc = (label, color, href, key) => ({ label, color, href, isExp: key === 'exp', isLoan: key === 'loan', isTrip: key === 'trip', isNote: key === 'note', isTask: key === 'task' });
     return {
       c,
+      height: this.props.state && this.props.state !== 'typing' ? '980px' : '844px',
       q: s.q,
       setQ: (e) => this.setState({ q: e.target.value }),
       clear: () => this.setState({ q: '' }),
@@ -185,6 +343,15 @@ class Component extends DCLogic {
       hasAnswer: !!r.answer,
       answerBig: r.answer ? r.answer[0] : '',
       answerSmall: r.answer ? r.answer[1] : '',
+      hasRows: rows.length > 0,
+      rows,
+      hasResult: !!r.result,
+      resultLabel: 'Result',
+      result: (r.result || []).map((t) => ({ t })),
+      hasNote: !!r.note,
+      note: r.note,
+      isUnknown: r.unknown,
+      examples,
       showHint: !r.intent,
       hasAction: !!r.action,
       actionText: r.action,

@@ -75,7 +75,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 
 ## Open points awaiting the user
 
-1. Text tools in section 10 have no screen: commands in the capture line (default), or drop them.
+1. Decided on 18 Dec 2026: the text tools in section 10 are commands typed in the capture line, working on the copied text (drawing round 43).
 2. Decided on 1 Dec 2026: a loan and a repayment show the bank or Cash, only as a label. Loopd never tracks or works out a bank balance.
 3. Architecture choices still pending (listed in section 19 of the proposal): exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
 4. How the personal build is installed (found in Phase 0B, 17 Nov 2026): Google Play Protect blocks installing it from a file (Files app, browser, messaging app) because it asks for SMS permissions. In India this is Google's anti-fraud rule for sideloaded apps. Installing from the Mac over USB (`adb`) works. Options: install and update over USB, or turn Play Protect scanning off while installing.

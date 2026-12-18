@@ -18,7 +18,7 @@ This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December
 - **Plan.** Fifteen phases: bank email alerts became Phase 6 on 8 December 2026, and investments (now Phase 14) were added on 29 November 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, Android v1.0 at day 104, widgets and the floating bubble at day 111. Investments are not sized yet. There are no deadlines; the days only size the work.
 - **Postponed.** Multi-device sync and nine other ideas are listed in TO-DO.md and have no time in the roadmap.
 - **Architecture.** Feature-first Flutter with Riverpod and go_router, a double-entry ledger in Drift on SQLCipher, Tink encryption with Keystore-protected keys, Kotlin in the app's own Android project, and a resumable encrypted backup (section 13).
-- **From you.** Open points in section 19: the text tools and the architecture choices still pending.
+- **From you.** Open points in section 19: the architecture choices still pending.
 
 ## 1. What changed
 
@@ -568,7 +568,7 @@ Your section 8 is applied in full: no Claude API, no Claude Pro integration, no 
 
 Every command that creates something produces a draft you confirm.
 
-- **Text tools.** Clean up spacing, change case, turn lines into a bulleted or numbered list, sort or de-duplicate lines, count words, and pull amounts, dates or phone numbers out of pasted text.
+- **Text tools.** Clean up spacing, change case, turn lines into a bulleted or numbered list, sort or de-duplicate lines, count words, and pull amounts, dates or phone numbers out of text. They are commands typed in the capture line and work on the text you copied in another app; the result shows in the card with Copy result, in the sand colour (you, 18 December 2026; screen 12d).
 - **Local summaries.** Fixed templates filled from your data: the month so far, lending by person, and the week ahead. These are calculations, not text written by a model.
 - **Unknown input.** The assistant says it did not understand and shows examples it does understand.
 
@@ -1381,14 +1381,12 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
 - [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, planned for Phase 5 (23 November 2026). Phase 5 closed with this reminder on hold until the owner says (8 December 2026).
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6). **Changed again the same day (revision 3.5):** the notifications were not reliable, so the personal build fetches the emails from Gmail, read-only (ADR 0019).
+- [x] **Text tools.** Commands typed in the capture line, working on the text you copied, in the sand colour. A repayment typed there ("Arun paid 2000") goes into your default account, which the form lets you change (18 December 2026; drawing round 43, screens 12b to 12e).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 
 ### Still open
 
 - [ ] **Investments (Phase 14, added 29 Nov 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
-
-- [ ] **Text tools** in section 10 (tidy spacing, sort lines, count words, pull out amounts) have no screen in the mockups. Should they be commands typed in the capture line, or be dropped?
-  If you say nothing: commands in the capture line, built in Phase 10.
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 

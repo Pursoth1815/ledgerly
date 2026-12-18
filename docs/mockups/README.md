@@ -13,7 +13,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | Group | Screens |
 | --- | --- |
 | 1 · Start and lock | Logo, 10o, 10m, 10n-b, 10n (not chosen) |
-| 2 · Today and capture | 1, S11, 12 |
+| 2 · Today and capture | 1, S11, 12; 12b to 12e (round 43) |
 | 3 · SMS and bank email setup | S1, S2, S3, S4b, S4a (not chosen); second row E7 to E11 |
 | 4 · Review Inbox | 2, 2b, S5, S6, S10, S15 to S17 |
 | 5 · Self transfers, card bills and Lent | S7, S8, S9, S12, S13, S14 |
@@ -119,7 +119,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | W3 | Screen time, the first days (round 34) | 9 | Screen 11 with three days of figures |
 | W4 | Screen time: most used this week (round 34) | 9 | Screen 11 with This week picked |
 | W5 | Screen time: a day picked (round 35) | 9 | Screen 11 with Wednesday picked; tap Today's bar to go back |
-| 12 | Capture sheet with the command line | 10 | |
+| 12 | Capture sheet with the command line | 10 | Type a line; tap a question under Ask. Tweaks: the state (typing, a line it doesn't understand, a summary, a text tool, a friend pays back) and whether text is copied |
+| 12b | Capture: a line it doesn't understand (round 43) | 10 | Examples to tap, which fill the line |
+| 12c | Capture: a summary, the week ahead (round 43) | 10 | Also type "month so far" or "lending by person" |
+| 12d | Capture: a text tool, Sort lines (round 43) | 10 | Type another tool, such as "count words" or "pull amounts"; Tweaks: nothing copied |
+| 12e | Capture: a friend pays back (round 43) | 10 | Try "Arun paid 9000" or "Ravi paid 450" |
 | S1 | SMS setup: allow (sheet from More › SMS detection) | 5 | Allow SMS access |
 | S2 | SMS setup: restricted settings | 5 | Try again or Open app info |
 | S3 | SMS setup: bring in recent payments | 5 | Pick a range; Bring them in reads with a progress bar |
@@ -485,6 +489,18 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **The PNR joins them:** when the journey-day SMS comes, its conductor's phone, bus number, route and platform are added to the saved ticket with the same PNR, as before; if the booking still waits in the Review Inbox, they are added to it instead of a second card.
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
+
+## Review round 43: the offline assistant's missing screens (18 Dec 2026)
+
+**Approved (owner, 18 Dec 2026):** text tools work on the copied text, in the sand colour, and Mark received goes into the default account, which the form lets you change.
+
+Drawn before Phase 10 is built, as in Phase 9. Screen 12 already showed the chips, the button and the three Ask answers; these four states were not drawn. They are one component, `Capture.dc.html`, with a `state` of `unknown`, `summary`, `tool` or `repay` (12b to 12e, at the end of group 2). Each is 980 px tall, because the sheet scrolls in the app. Made-up names, amounts and digits only.
+
+- **12b · A line it doesn't understand:** "Not sure what that is", then eight examples in their module's colour. Tapping one fills the line. It shows once the line has a second word, so a half-typed first word still shows the hint. A question it can't answer shows the same examples instead of "Not sure yet".
+- **12c · A summary:** typing "week ahead" shows the week's tasks, trips and card bills as rows, each with its module's dot. "month so far" shows the month's total and its top categories, and "lending by person" shows each friend's balance. These are fixed templates filled from your data, not written text.
+- **12d · A text tool:** it works on the text you copied in another app. A one-line box can't take several pasted lines. Type the tool's name: sort lines, remove repeats, numbered list, bullets, tidy spacing, upper, lower or title case, pull amounts, dates or phone numbers. The card shows the result, and the sand button says **Copy result**. "count words" answers in place, with no button. If nothing is copied, it says so and shows no button (Tweaks: nothing copied). Android shows its own small notice when Loopd reads what was copied.
+- **12e · A friend pays back:** "Arun paid 2000" shows Friend, Amount and Into (your default account), what Arun still owes after this, and the amber **Mark received · ₹2,000**, the words Lending already uses. The oldest loan is paid first. Paying more than is owed marks only what is owed. A name with nothing owed says so and suggests "lent … to …".
+- **Confirming:** every button opens the form that already exists, filled in: Add expense (3), the Lent or Mark received sheet, New task (9c) or New note (8b). Nothing is saved from the line itself, so those forms are not drawn again.
 
 ## Review round 42: the spending card without a chip (13 Dec 2026)
 

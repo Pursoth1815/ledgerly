@@ -1,0 +1,88 @@
+@Tags(['golden'])
+library;
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/app/config/app_config.dart';
+import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/design_system/loopd_theme.dart';
+import 'package:loopd/features/capture/capture.dart';
+
+import '../../support/golden_fonts.dart';
+
+/// Visual tests for the capture sheet with a line typed (mockups 12 and
+/// 12e), in both themes (Mac only), with made-up accounts and a friend.
+void main() {
+  setUpAll(loadGoldenFonts);
+
+  Future<void> pumpTyped(WidgetTester tester, String line, Brightness brightness) async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    addTearDown(database.close);
+    await tester.runAsync(() async {
+      final ledger = LedgerEngine(database);
+      await ledger.ensureDefaults();
+      final federal = await ledger.addAccount(
+        kind: AccountKind.bank,
+        name: 'Federal Primary',
+        bankName: 'Federal Bank',
+        last4: '208',
+        makeDefault: true,
+      );
+      await ledger.addAccount(kind: AccountKind.bank, name: 'HDFC Savings', bankName: 'HDFC Bank', last4: '6603');
+      await ledger.recordLoan(
+        person: 'Arun',
+        amountPaise: 350000,
+        fromAccountId: federal,
+        occurredAt: DateTime(2026, 11, 2),
+      );
+    });
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(const AppConfig(distribution: Distribution.personal)),
+          appDatabaseProvider.overrideWithValue(database),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: loopdTheme(brightness),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => showCaptureSheet(context, onPaste: () {}, onDraft: (_) {}),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), line);
+    await tester.pumpAndSettle();
+    // The keyboard's cursor blinks; the picture is taken without focus.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+  }
+
+  for (final brightness in Brightness.values) {
+    final name = brightness.name;
+    for (final (state, line) in [('expense', 'spent 250 on lunch hdfc upi'), ('repay', 'Arun paid 2000')]) {
+      testWidgets('Capture sheet, $state, $name', (tester) async {
+        await pumpTyped(tester, line, brightness);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/capture_${state}_$name.png'));
+      });
+    }
+  }
+}

@@ -37,6 +37,9 @@ jobs:
       - name: Get the SMS parser's packages
         working-directory: packages/sms_parser
         run: dart pub get
+      - name: Get the command parser's packages
+        working-directory: packages/command_parser
+        run: dart pub get
       - name: Generated code is up to date
         run: |
           dart run pigeon --input pigeons/platform_api.dart
@@ -51,6 +54,9 @@ jobs:
       - run: flutter test --exclude-tags golden
       - name: SMS parser tests
         working-directory: packages/sms_parser
+        run: dart test
+      - name: Command parser tests
+        working-directory: packages/command_parser
         run: dart test
 
   android:

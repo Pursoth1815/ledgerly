@@ -1,0 +1,165 @@
+import 'package:command_parser/command_parser.dart';
+
+import '../../../core/ledger/rupees.dart';
+
+/// Whose colour a chip or the button takes: one accent per module.
+enum CaptureTone { money, card, cash, lending, task, notes }
+
+/// One labelled chip under the line, such as AMOUNT ₹250.
+class CaptureChip {
+  const CaptureChip(this.label, this.value, this.tone);
+
+  final String label;
+  final String value;
+  final CaptureTone tone;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CaptureChip && other.label == label && other.value == value && other.tone == tone;
+
+  @override
+  int get hashCode => Object.hash(label, value, tone);
+
+  @override
+  String toString() => '$label $value';
+}
+
+/// What the capture sheet shows for a typed line (mockups 12 and 12e): the
+/// chips, a line under them, and the button with the draft it opens. The
+/// button is null when there is nothing to open, such as money back from
+/// someone who owes nothing.
+class CaptureReading {
+  const CaptureReading({required this.tone, required this.chips, this.line, this.button, this.draft});
+
+  final CaptureTone tone;
+  final List<CaptureChip> chips;
+  final String? line;
+  final String? button;
+
+  /// What the button opens, ready for its form.
+  final Command? draft;
+
+  /// Reads [command] for the sheet. Anything the line did not say falls
+  /// back to the owner's defaults, as the form will.
+  static CaptureReading of(Command command, CommandWords words, {required DateTime now}) => switch (command) {
+    ExpenseCommand() => _expense(command, words),
+    LoanCommand() => _loan(command, words),
+    RepaymentCommand() => _repayment(command, words),
+    TaskCommand() => _task(command, now),
+    NoteCommand(:final text) => CaptureReading(
+      tone: CaptureTone.notes,
+      chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],
+      button: 'Save note',
+      draft: command,
+    ),
+  };
+
+  static CaptureReading _expense(ExpenseCommand e, CommandWords words) {
+    final method = e.method ?? PayMethod.upi;
+    final account = switch (method) {
+      PayMethod.cash => null,
+      PayMethod.card => words.account(e.accountId) ?? words.defaultCard,
+      PayMethod.upi => words.account(e.accountId) ?? words.defaultBank,
+    };
+    final tone = switch (method) {
+      PayMethod.upi => CaptureTone.money,
+      PayMethod.card => CaptureTone.card,
+      PayMethod.cash => CaptureTone.cash,
+    };
+    final amount = e.amountPaise;
+    return CaptureReading(
+      tone: CaptureTone.money,
+      chips: [
+        if (amount != null) CaptureChip('Amount', formatRupees(amount), CaptureTone.money),
+        if (words.category(e.categoryId) case final category?)
+          CaptureChip('Category', category.name, CaptureTone.money),
+        CaptureChip('Paid with', _methodName(method), tone),
+        if (account != null) CaptureChip('From', account.nickname, tone),
+      ],
+      button: amount == null ? 'Add expense' : 'Add expense · ${formatRupees(amount)}',
+      draft: e,
+    );
+  }
+
+  static CaptureReading _loan(LoanCommand loan, CommandWords words) {
+    final amount = loan.amountPaise;
+    return CaptureReading(
+      tone: CaptureTone.lending,
+      chips: [
+        if (amount != null) CaptureChip('Amount', formatRupees(amount), CaptureTone.lending),
+        if (loan.name case final name?) CaptureChip('Friend', name, CaptureTone.lending),
+        if (loan.about case final about?) CaptureChip('For', _short(about), CaptureTone.lending),
+        if (_accountName(loan.accountId, words) case final from?) CaptureChip('From', from, CaptureTone.lending),
+      ],
+      button: amount == null ? 'Record loan' : 'Record loan · ${formatRupees(amount)}',
+      draft: loan,
+    );
+  }
+
+  static CaptureReading _repayment(RepaymentCommand back, CommandWords words) {
+    final person = words.person(back.personId);
+    final chips = [
+      CaptureChip('Friend', back.name, CaptureTone.lending),
+      CaptureChip('Amount', formatRupees(back.amountPaise), CaptureTone.lending),
+    ];
+    final owed = person?.owedPaise ?? 0;
+    if (person == null || owed == 0) {
+      final rupees = formatRupees(back.amountPaise).substring(1).replaceAll(',', '');
+      return CaptureReading(
+        tone: CaptureTone.lending,
+        chips: chips,
+        line:
+            '${back.name} owes you nothing in Lending. To record money you gave, type “lent $rupees to ${back.name}”.',
+      );
+    }
+    final into = _accountName(back.accountId, words) ?? words.defaultBank?.nickname ?? 'Cash';
+    final paid = back.amountPaise > owed ? owed : back.amountPaise;
+    return CaptureReading(
+      tone: CaptureTone.lending,
+      chips: [...chips, CaptureChip('Into', into, CaptureTone.lending)],
+      line: back.amountPaise > owed
+          ? '${person.name} owes only ${formatRupees(owed)}, so that much is received and nothing is left.'
+          : '${person.name} owes ${formatRupees(owed)}. After this, ${formatRupees(owed - paid)} is left. '
+                'The oldest loan is paid first.',
+      button: 'Mark received · ${formatRupees(paid)}',
+      draft: RepaymentCommand(name: back.name, amountPaise: paid, personId: back.personId, accountId: back.accountId),
+    );
+  }
+
+  static CaptureReading _task(TaskCommand task, DateTime now) => CaptureReading(
+    tone: CaptureTone.task,
+    chips: [
+      if (task.due case final due?) CaptureChip('Due', _dayName(due, now), CaptureTone.task),
+      if (task.minute case final minute?) CaptureChip('Time', _time(minute), CaptureTone.task),
+    ],
+    button: 'Add task',
+    draft: task,
+  );
+
+  static String? _accountName(String? id, CommandWords words) =>
+      id == cashAccountId ? 'Cash' : words.account(id)?.nickname;
+
+  static String _methodName(PayMethod method) => switch (method) {
+    PayMethod.upi => 'UPI',
+    PayMethod.card => 'Credit Card',
+    PayMethod.cash => 'Cash',
+  };
+
+  /// A chip stays short: 24 characters, then "…".
+  static String _short(String text) => text.length <= 24 ? text : '${text.substring(0, 23).trimRight()}…';
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  /// "Today", "Tomorrow" or "Sat 5 Dec".
+  static String _dayName(DateTime day, DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    if (day == today) return 'Today';
+    if (day == DateTime(today.year, today.month, today.day + 1)) return 'Tomorrow';
+    return '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+  }
+
+  /// "18:00": tasks use the 24-hour clock, as in Travel.
+  static String _time(int minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+}

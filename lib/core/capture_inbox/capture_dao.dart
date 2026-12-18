@@ -304,6 +304,11 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
     merchantMemory,
   )..where((row) => row.merchantKey.equals(merchantKey))).getSingleOrNull())?.categoryId;
 
+  /// Every shop with the category last chosen for it.
+  Future<Map<String, String>> rememberedShops() async => {
+    for (final row in await select(merchantMemory).get()) row.merchantKey: row.categoryId,
+  };
+
   Future<void> remember(String merchantKey, String categoryId, int now) => into(merchantMemory).insertOnConflictUpdate(
     MerchantMemoryCompanion.insert(merchantKey: merchantKey, categoryId: categoryId, updatedAt: now),
   );

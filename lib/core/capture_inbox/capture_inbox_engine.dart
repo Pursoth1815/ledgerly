@@ -847,6 +847,11 @@ class CaptureInboxEngine {
     );
   }
 
+  /// Every shop named in a saved payment, in lower case with spaces tidied,
+  /// with the category last chosen for it. The capture line uses them to
+  /// pick a category (proposal section 10).
+  Future<Map<String, String>> shopCategories() => _dao.rememberedShops();
+
   Future<InboxItem?> getItem(String id) async {
     final row = await _dao.getDraft(id);
     return row == null ? null : _item(row, await _accounts());

@@ -1,4 +1,6 @@
+import 'package:command_parser/command_parser.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -7,42 +9,56 @@ import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../domain/capture_reading.dart';
+import 'providers/capture_providers.dart';
 
-/// Opens the capture sheet, reachable from every tab.
+/// Opens the capture sheet, reachable from every tab (mockups 12 and 12e).
 ///
-/// Phase 1 builds its shell, drawn to the mockup (`Capture.dc.html`): one
-/// input, five shortcuts and three ready questions. Understanding what is
-/// typed (the offline assistant's rules, never called AI) arrives in
-/// Phase 10; the shortcuts open their forms as those are built.
+/// The line is read on every keystroke by the offline assistant's rules
+/// (`packages/command_parser`, never called AI), which show what they
+/// understood as chips. The button closes the sheet and hands the draft to
+/// [onDraft], which opens its form filled in: nothing is saved from the line
+/// itself. Questions, summaries and text tools come in later parts of
+/// Phase 10.
 ///
-/// [shortcuts] says what each built shortcut opens. `app/` passes them in,
-/// because the forms belong to other features (architecture rule 3). A
-/// shortcut closes this sheet and then runs; one without an entry says which
-/// phase builds it. [onPaste] does the same for "Paste a bank message".
+/// [shortcuts] says what each shortcut opens and [onDraft] what each draft
+/// opens. `app/` passes them in, because the forms belong to other features
+/// (architecture rule 3). [onPaste] does the same for "Paste a bank
+/// message".
 Future<void> showCaptureSheet(
   BuildContext context, {
   required VoidCallback onPaste,
   Map<CaptureShortcut, VoidCallback> shortcuts = const {},
+  ValueChanged<Command>? onDraft,
+  DateTime Function() clock = DateTime.now,
 }) => showLoopdSheet<void>(
   context: context,
-  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste),
+  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft, clock: clock),
 );
 
 /// The five "Or start from" shortcuts, in the mockup's order.
 enum CaptureShortcut { expense, lent, trip, note, task }
 
-class _CaptureSheet extends StatefulWidget {
-  const _CaptureSheet({required this.shortcuts, required this.onPaste});
+class _CaptureSheet extends ConsumerStatefulWidget {
+  const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft, required this.clock});
 
   final Map<CaptureShortcut, VoidCallback> shortcuts;
   final VoidCallback onPaste;
+  final ValueChanged<Command>? onDraft;
+  final DateTime Function() clock;
 
   @override
-  State<_CaptureSheet> createState() => _CaptureSheetState();
+  ConsumerState<_CaptureSheet> createState() => _CaptureSheetState();
 }
 
-class _CaptureSheetState extends State<_CaptureSheet> {
+class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   final _input = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _input.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -55,6 +71,13 @@ class _CaptureSheetState extends State<_CaptureSheet> {
     final c = context.colors;
     void soon(String what, int phase) =>
         showLoopdToast(context, '$what is built in Phase $phase', kind: LoopdToastKind.info);
+    final words = ref.watch(commandWordsProvider).value ?? const CommandWords();
+    final now = widget.clock();
+    final command = parseCommand(_input.text, words, now: now);
+    final reading = command == null ? null : CaptureReading.of(command, words, now: now);
+    final accent = reading == null ? null : _toneColors(reading.tone, c).$1;
+    final draft = reading?.draft;
+    final onDraft = widget.onDraft;
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,11 +101,20 @@ class _CaptureSheetState extends State<_CaptureSheet> {
             ],
           ),
           const SizedBox(height: 18),
-          _CommandBox(controller: _input),
-          const SizedBox(height: LoopdSpace.md),
-          // The save button from the mockup. It works once typed text is
-          // understood (Phase 10); until then it is shown faded.
-          const LoopdButton(label: 'Save', icon: Icons.check_rounded, onTap: null),
+          _CommandBox(controller: _input, accent: accent, reading: reading),
+          if (reading?.button case final label?) ...[
+            const SizedBox(height: LoopdSpace.md),
+            LoopdButton(
+              label: label,
+              accent: accent,
+              onTap: draft == null || onDraft == null
+                  ? null
+                  : () {
+                      Navigator.of(context).pop();
+                      onDraft(draft);
+                    },
+            ),
+          ],
           const SizedBox(height: 18),
           Text('Or start from', style: LoopdType.caption.copyWith(color: c.textMuted)),
           const SizedBox(height: 10),
@@ -160,31 +192,45 @@ class _CaptureSheetState extends State<_CaptureSheet> {
   }
 }
 
-/// The one input, on a raised surface with a hairline border that will take
-/// the colour of what was understood (Phase 10).
+/// A tone's colour and its tint.
+(Color, Color) _toneColors(CaptureTone tone, LoopdColors c) => switch (tone) {
+  CaptureTone.money => (c.money, c.moneyTint),
+  CaptureTone.card => (c.creditCard, c.creditCardTint),
+  CaptureTone.cash => (c.cash, c.cashTint),
+  CaptureTone.lending => (c.lending, c.lendingTint),
+  CaptureTone.task => (c.task, c.taskTint),
+  CaptureTone.notes => (c.notes, c.notesTint),
+};
+
+/// The one input, on a raised surface whose border and pen take the colour
+/// of what was understood, with its chips and line underneath (mockup 12).
 class _CommandBox extends StatelessWidget {
-  const _CommandBox({required this.controller});
+  const _CommandBox({required this.controller, required this.accent, required this.reading});
 
   final TextEditingController controller;
+  final Color? accent;
+  final CaptureReading? reading;
+
+  static const clearKey = ValueKey('capture-clear');
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
+    final reading = this.reading;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: c.surfaceRaised,
         borderRadius: BorderRadius.circular(LoopdRadius.section),
-        // Green as in the mockup, which shows an expense being typed. From
-        // Phase 10 it takes the colour of what was understood.
-        border: Border.all(color: c.money, width: 1.5),
+        border: Border.all(color: accent ?? c.line, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.edit_outlined, size: 20, color: c.textMuted),
+              Icon(Icons.edit_outlined, size: 20, color: accent ?? c.textMuted),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -198,14 +244,84 @@ class _CommandBox extends StatelessWidget {
                   ),
                 ),
               ),
+              if (controller.text.isNotEmpty) ...[
+                const SizedBox(width: LoopdSpace.sm),
+                LoopdRoundButton(
+                  key: clearKey,
+                  icon: Icons.close_rounded,
+                  label: 'Clear',
+                  size: 32,
+                  background: c.line,
+                  foreground: c.textSecondary,
+                  onTap: controller.clear,
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: LoopdSpace.md),
-          Text(
-            'Type a payment, a loan, a task or a question.',
-            style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-          ),
+          if (reading != null && reading.chips.isNotEmpty) ...[
+            const SizedBox(height: LoopdSpace.md),
+            Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
+          ],
+          if (reading?.line case final line?) ...[
+            const SizedBox(height: LoopdSpace.md),
+            Text(
+              line,
+              style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+            ),
+          ],
+          if (reading == null) ...[
+            const SizedBox(height: LoopdSpace.md),
+            Text(
+              'Type a payment, a loan, a task or a question.',
+              style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// AMOUNT ₹250: a small capital label and the value, in the module's colour
+/// on its tint.
+class _Chip extends StatelessWidget {
+  const _Chip(this.chip);
+
+  final CaptureChip chip;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, tint) = _toneColors(chip.tone, context.colors);
+    return Semantics(
+      label: '${chip.label} ${chip.value}',
+      excludeSemantics: true,
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(15)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              chip.label.toUpperCase(),
+              style: LoopdType.micro.copyWith(
+                color: color.withValues(alpha: 0.8),
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                chip.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LoopdType.small.copyWith(color: color, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

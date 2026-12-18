@@ -39,6 +39,8 @@ Future<void> showTaskSheet(
   Task? task,
   String? title,
   String? details,
+  DateTime? due,
+  int? minute,
   DateTime Function() clock = DateTime.now,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -46,7 +48,7 @@ Future<void> showTaskSheet(
   final closed = await showLoopdSheet<_Closed>(
     context: context,
     tall: true,
-    builder: (_) => TaskSheet(task: task, title: title, details: details, clock: clock),
+    builder: (_) => TaskSheet(task: task, title: title, details: details, due: due, minute: minute, clock: clock),
   );
   if (closed == null || !context.mounted) return;
   if (closed.deleted case final deleted?) {
@@ -71,13 +73,18 @@ Future<void> showTaskSheet(
 /// picked; a reminder needs a time, so choosing one asks for it. Picking a
 /// time turns on the default reminder from Task reminders (10g).
 class TaskSheet extends ConsumerStatefulWidget {
-  const TaskSheet({this.task, this.title, this.details, this.clock = DateTime.now, super.key});
+  const TaskSheet({this.task, this.title, this.details, this.due, this.minute, this.clock = DateTime.now, super.key});
 
   final Task? task;
 
   /// What a new task starts with.
   final String? title;
   final String? details;
+
+  /// The day a new task is due, today when null, and its time in minutes
+  /// after midnight, from a line typed in the capture sheet (Phase 10).
+  final DateTime? due;
+  final int? minute;
   final DateTime Function() clock;
 
   static const titleKey = ValueKey('task-title');
@@ -96,9 +103,16 @@ enum _Due { today, tomorrow, other }
 class _TaskSheetState extends ConsumerState<TaskSheet> {
   late final _title = TextEditingController(text: widget.task?.title ?? widget.title ?? '');
   late final _details = TextEditingController(text: widget.task?.details ?? widget.details ?? '');
-  late DateTime _due = widget.task?.due ?? taskDay(widget.clock());
-  late int? _minute = widget.task?.minute;
-  late TaskRemind? _remind = widget.task?.remind;
+  late DateTime _due = widget.task?.due ?? taskDay(widget.due ?? widget.clock());
+  late int? _minute = widget.task?.minute ?? widget.minute;
+
+  /// A time typed for a new task turns on the default reminder, as picking
+  /// one does.
+  late TaskRemind? _remind =
+      widget.task?.remind ??
+      (widget.task == null && widget.minute != null
+          ? ref.read(taskReminderSettingsProvider).value?.lead ?? TaskRemind.atTime
+          : null);
   late TaskRepeat _repeat = widget.task?.repeat ?? TaskRepeat.none;
 
   /// A reminder was chosen, so picking a time keeps it as it is.

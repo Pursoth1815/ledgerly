@@ -515,6 +515,16 @@ Asked for by the owner after a pasted TNSTC booking SMS was not read as a bus ti
 - **Paste (S15):** a pasted ticket message shows its ticket card, with **Add to Review Inbox** in the Travel colour (new Tweaks mode `ticket` in `PasteSms.dc.html`). A pasted journey-day message for a saved ticket says which ticket it adds to, and its button reads **Add to my ticket**. One already read says Already in Loopd; one for a day already over says "This journey is over" and adds nothing.
 - **The pass (6c):** a bus with no operator still waits for the journey-day SMS when its PNR looks like TNSTC's (a letter and digits).
 
+## Review round 44: the + sheet without Ask (19 Dec 2026)
+
+**Approved (owner, 19 Dec 2026): A, with B's line at the bottom.** The six tiles stay on top, and the line moves to the bottom of the sheet as in B, with its button inside it ("Add ₹250 →"); what was understood (the chips, or a question's answer) shows just above the line. The owner took the box at the top out on the canvas, which C also used, so C now shows only its button when an expense is typed.
+
+Earlier: after trying Phase 10, part 2, the owner took out the Ask section (the three ready questions with a preview) and asked for a different look for the sheet (owner, 19 Dec 2026). A question is still typed in the line and answered there (12, 12c). `CaptureSheetNew.dc.html` draws three layouts, with a `line` tweak (empty, or an expense typed) and both themes, in group 2 under the capture boards. Every layout keeps the same parts: the line, its chips or answer, the button, the five shortcuts and Paste a bank message. Made-up amounts and names only.
+
+- **A · Tiles:** the line on top, then six tiles in two columns, each in its module's colour with what it is for: Expense (UPI, card, cash), Lent, Trip, Note, Task, and Paste (a bank message). The sheet is about half the screen.
+- **B · Line at the bottom:** the shortcuts on top as coloured pills, Paste a bank message as the sixth, then the line at the bottom, near the thumb, with its button inside it ("Add ₹250 →"); the chips show just above it.
+- **C · Compact:** the line, then one row of six round buttons with short names. The sheet is short and most of Today stays in view.
+
 ## Review round 43: the offline assistant's missing screens (18 Dec 2026)
 
 **Approved (owner, 18 Dec 2026):** text tools work on the copied text, in the sand colour, and Mark received goes into the default account, which the form lets you change.

@@ -2545,6 +2545,60 @@
       "w": 390,
       "x": 7050,
       "y": 1444
+    },
+    "CaptureSheetNew.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · A · Tiles, line at the bottom (chosen)",
+      "w": 390,
+      "x": 1880,
+      "y": 2830
+    },
+    "CaptureSheetNewLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · A · Tiles, line at the bottom (chosen, light)",
+      "w": 390,
+      "x": 5640,
+      "y": 2830
+    },
+    "CaptureSheetNewB.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · B · Line at the bottom",
+      "w": 390,
+      "x": 2350,
+      "y": 2830
+    },
+    "CaptureSheetNewBLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · B · Line at the bottom (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 2830
+    },
+    "CaptureSheetNewC.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · C · Compact",
+      "w": 390,
+      "x": 2820,
+      "y": 2830
+    },
+    "CaptureSheetNewCLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "R44 · C · Compact (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 2830
     }
   },
   "createdOnFiles": {
@@ -2923,6 +2977,22 @@
       "w": 250,
       "x": 3760,
       "y": 45154
+    },
+    "round44Dark": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Round 44 · the + sheet without Ask",
+      "w": 240,
+      "x": 1880,
+      "y": 2584
+    },
+    "round44Light": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Round 44 · the + sheet without Ask",
+      "w": 240,
+      "x": 5640,
+      "y": 2584
     }
   },
   "order": [
@@ -3213,8 +3283,64 @@
     "CaptureTool.dc.html",
     "CaptureToolLight.dc.html",
     "CaptureRepay.dc.html",
-    "CaptureRepayLight.dc.html"
+    "CaptureRepayLight.dc.html",
+    "CaptureSheetNew.dc.html",
+    "CaptureSheetNewLight.dc.html",
+    "CaptureSheetNewB.dc.html",
+    "CaptureSheetNewBLight.dc.html",
+    "CaptureSheetNewC.dc.html",
+    "CaptureSheetNewCLight.dc.html"
   ],
   "pages": [],
-  "title": "Loopd Mockups"
+  "title": "Loopd Mockups",
+  "noteOrder": [
+    "darkTitle",
+    "lightTitle",
+    "group01Dark",
+    "group01Light",
+    "group02Dark",
+    "group02Light",
+    "group03Dark",
+    "group03Light",
+    "group04Dark",
+    "group04Light",
+    "group05Dark",
+    "group05Light",
+    "group06Dark",
+    "group06Light",
+    "group07Dark",
+    "group07Light",
+    "group08Dark",
+    "group08Light",
+    "group09Dark",
+    "group09Light",
+    "group10Dark",
+    "group10Light",
+    "group11Dark",
+    "group11Light",
+    "group12Dark",
+    "group12Light",
+    "group13Dark",
+    "group13Light",
+    "group14Dark",
+    "group14Light",
+    "group07bDark",
+    "group07bLight",
+    "group11bDark",
+    "group11bLight",
+    "group15Dark",
+    "group15Light",
+    "group16Dark",
+    "group16Light",
+    "group17Dark",
+    "group17Light",
+    "group18Dark",
+    "group18Light",
+    "group19Dark",
+    "group19Light",
+    "group20Dark",
+    "group20Light",
+    "round44Dark",
+    "round44Light"
+  ]
 }

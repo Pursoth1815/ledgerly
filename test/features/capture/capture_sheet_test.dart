@@ -57,15 +57,15 @@ void main() {
       .controller
       .text;
 
-  testWidgets('has the input, five shortcuts and three questions', (tester) async {
+  testWidgets('has the input and five shortcuts, and no Ask rows', (tester) async {
     await openSheet(tester);
     expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
     for (final label in ['Expense', 'Lent', 'Trip', 'Note', 'Task']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    for (final question in ['Who owes me?', 'Next trip', 'Spent this month']) {
-      expect(find.text(question), findsOneWidget, reason: question);
-    }
+    // The Ask rows were taken out (owner, 19 Dec 2026); a question is typed.
+    expect(find.text('Ask'), findsNothing);
+    expect(find.text('Who owes me?'), findsNothing);
     expect(find.byType(LoopdButton), findsNothing, reason: 'no button until a line is understood');
   });
 
@@ -192,10 +192,49 @@ void main() {
     expect(find.text('Gate code is 4471'), findsOneWidget);
   });
 
-  testWidgets('a question shows the hint until answers come', (tester) async {
-    await openSheet(tester);
+  testWidgets('a question is answered in place, with no button (Phase 10, part 2)', (tester) async {
+    await openSheet(tester, seed: (ledger) async => _lend(ledger, 'Arun', 3500));
     await type(tester, 'who owes me');
-    expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
-    expect(find.byType(LoopdButton), findsNothing);
+    expect(find.text('₹3,500 with 1 friend'), findsOneWidget);
+    expect(find.text('Arun ₹3,500'), findsOneWidget);
+    expect(find.text('Type a payment, a loan, a task or a question.'), findsNothing);
+    expect(find.byType(LoopdButton), findsNothing, reason: 'an answer creates nothing');
   });
+
+  testWidgets('a summary lists its rows', (tester) async {
+    await openSheet(
+      tester,
+      seed: (ledger) async {
+        await _lend(ledger, 'Arun', 3500);
+        await _lend(ledger, 'Divya', 700);
+      },
+    );
+    await type(tester, 'lending by person');
+    expect(find.text('₹4,200 with 2 friends'), findsOneWidget);
+    expect(find.text('2 loans still open'), findsOneWidget);
+    expect(_inCard(find.text('Arun')), findsOneWidget);
+    expect(_inCard(find.text('Divya')), findsOneWidget);
+    expect(_inCard(find.text('₹700')), findsOneWidget);
+  });
+}
+
+/// [finder] inside the input card, not on the screen behind the sheet.
+Finder _inCard(Finder finder) => find.descendant(
+  of: find.ancestor(of: find.byType(TextField), matching: find.byType(AnimatedContainer)).first,
+  matching: finder,
+);
+
+/// A loan from a new bank account, made this month so no year shows.
+Future<void> _lend(LedgerEngine ledger, String person, int rupees) async {
+  final banks = await ledger.accounts(AccountKind.bank);
+  final from = banks.isEmpty
+      ? await ledger.addAccount(kind: AccountKind.bank, name: 'Federal Primary', makeDefault: true)
+      : banks.first.id;
+  final now = DateTime.now();
+  await ledger.recordLoan(
+    person: person,
+    amountPaise: rupees * 100,
+    fromAccountId: from,
+    occurredAt: DateTime(now.year, now.month, now.day),
+  );
 }

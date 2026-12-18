@@ -8,11 +8,13 @@ import 'keywords.dart';
 import 'model.dart';
 import 'when.dart';
 
+part 'ask.dart';
+
 /// The id Cash has in the ledger: a loan or repayment typed with "cash".
 const cashAccountId = 'cash';
 
-/// Reads [line] into a draft, or null when it is not one this part knows:
-/// a question, or words with no amount and no type.
+/// Reads [line] into a draft or a [Question], or null when it is neither:
+/// a question this part can't answer, or words with no amount and no type.
 Command? parseCommand(String line, CommandWords words, {required DateTime now}) {
   final text = line.trim();
   if (text.isEmpty) return null;
@@ -20,12 +22,13 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   if (note != null) return NoteCommand(text.substring(note.end).trim());
 
   final l = _Line(text);
-  if (l.length == 0 || _isQuestion(l, text)) return null;
+  if (l.length == 0) return null;
   // Each kind reads its own copy, so words one tried are free for the next.
-  return _task(_Line(text), now) ??
-      _loan(_Line(text), words) ??
-      _repayment(_Line(text), words) ??
-      _expense(_Line(text), words);
+  // A task comes first: "task check screen time" makes a task.
+  if (_task(_Line(text), now) case final task?) return task;
+  if (_question(_Line(text), words, now) case final question?) return question;
+  if (_isQuestion(l, text)) return null;
+  return _loan(_Line(text), words) ?? _repayment(_Line(text), words) ?? _expense(_Line(text), words);
 }
 
 bool _isQuestion(_Line l, String text) =>

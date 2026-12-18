@@ -9,6 +9,7 @@ import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
 import 'providers/capture_providers.dart';
 
@@ -18,8 +19,8 @@ import 'providers/capture_providers.dart';
 /// (`packages/command_parser`, never called AI), which show what they
 /// understood as chips. The button closes the sheet and hands the draft to
 /// [onDraft], which opens its form filled in: nothing is saved from the line
-/// itself. Questions, summaries and text tools come in later parts of
-/// Phase 10.
+/// itself. A question or a summary is answered inside the input card from
+/// the owner's data (part 2, mockup 12c); text tools come in part 3.
 ///
 /// [shortcuts] says what each shortcut opens and [onDraft] what each draft
 /// opens. `app/` passes them in, because the forms belong to other features
@@ -30,22 +31,20 @@ Future<void> showCaptureSheet(
   required VoidCallback onPaste,
   Map<CaptureShortcut, VoidCallback> shortcuts = const {},
   ValueChanged<Command>? onDraft,
-  DateTime Function() clock = DateTime.now,
 }) => showLoopdSheet<void>(
   context: context,
-  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft, clock: clock),
+  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft),
 );
 
 /// The five "Or start from" shortcuts, in the mockup's order.
 enum CaptureShortcut { expense, lent, trip, note, task }
 
 class _CaptureSheet extends ConsumerStatefulWidget {
-  const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft, required this.clock});
+  const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft});
 
   final Map<CaptureShortcut, VoidCallback> shortcuts;
   final VoidCallback onPaste;
   final ValueChanged<Command>? onDraft;
-  final DateTime Function() clock;
 
   @override
   ConsumerState<_CaptureSheet> createState() => _CaptureSheetState();
@@ -53,6 +52,10 @@ class _CaptureSheet extends ConsumerStatefulWidget {
 
 class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   final _input = TextEditingController();
+
+  /// The last answer shown, kept while the next one is worked out, so it
+  /// doesn't flash away on every key.
+  CaptureAnswer? _shown;
 
   @override
   void initState() {
@@ -72,9 +75,14 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
     void soon(String what, int phase) =>
         showLoopdToast(context, '$what is built in Phase $phase', kind: LoopdToastKind.info);
     final words = ref.watch(commandWordsProvider).value ?? const CommandWords();
-    final now = widget.clock();
+    final now = ref.watch(captureClockProvider)();
     final command = parseCommand(_input.text, words, now: now);
     final reading = command == null ? null : CaptureReading.of(command, words, now: now);
+    if (command is Question) {
+      _shown = ref.watch(captureAnswerProvider(command)).value ?? _shown;
+    } else {
+      _shown = null;
+    }
     final accent = reading == null ? null : _toneColors(reading.tone, c).$1;
     final draft = reading?.draft;
     final onDraft = widget.onDraft;
@@ -101,7 +109,7 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
             ],
           ),
           const SizedBox(height: 18),
-          _CommandBox(controller: _input, accent: accent, reading: reading),
+          _CommandBox(controller: _input, accent: accent, reading: reading, answer: _shown),
           if (reading?.button case final label?) ...[
             const SizedBox(height: LoopdSpace.md),
             LoopdButton(
@@ -157,35 +165,6 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
               },
             ),
           ),
-          const SizedBox(height: 18),
-          Text('Ask', style: LoopdType.caption.copyWith(color: c.textMuted)),
-          const SizedBox(height: LoopdSpace.sm),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(LoopdRadius.card),
-              border: Border.all(color: c.line),
-            ),
-            child: Column(
-              children: [
-                for (final (index, (question, dot)) in [
-                  ('Who owes me?', c.lending),
-                  ('Next trip', c.travel),
-                  ('Spent this month', c.money),
-                ].indexed) ...[
-                  if (index > 0) Divider(height: 1, thickness: 1, color: c.line),
-                  _SheetRow(
-                    label: question,
-                    leading: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                    ),
-                    onTap: () => soon('Answers', 10),
-                  ),
-                ],
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -198,18 +177,22 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   CaptureTone.card => (c.creditCard, c.creditCardTint),
   CaptureTone.cash => (c.cash, c.cashTint),
   CaptureTone.lending => (c.lending, c.lendingTint),
+  CaptureTone.travel => (c.travel, c.travelTint),
   CaptureTone.task => (c.task, c.taskTint),
   CaptureTone.notes => (c.notes, c.notesTint),
+  CaptureTone.wellbeing => (c.wellbeing, c.wellbeingTint),
 };
 
 /// The one input, on a raised surface whose border and pen take the colour
-/// of what was understood, with its chips and line underneath (mockup 12).
+/// of what was understood, with its chips and line underneath (mockup 12),
+/// or a question's answer (mockup 12c).
 class _CommandBox extends StatelessWidget {
-  const _CommandBox({required this.controller, required this.accent, required this.reading});
+  const _CommandBox({required this.controller, required this.accent, required this.reading, required this.answer});
 
   final TextEditingController controller;
   final Color? accent;
   final CaptureReading? reading;
+  final CaptureAnswer? answer;
 
   static const clearKey = ValueKey('capture-clear');
 
@@ -262,6 +245,7 @@ class _CommandBox extends StatelessWidget {
             const SizedBox(height: LoopdSpace.md),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
           ],
+          if (answer case final answer?) ...[const SizedBox(height: LoopdSpace.md), _Answer(answer)],
           if (reading?.line case final line?) ...[
             const SizedBox(height: LoopdSpace.md),
             Text(
@@ -277,6 +261,112 @@ class _CommandBox extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A question's answer: a big line and a small one, and for a summary its
+/// rows on a card (mockup 12c).
+class _Answer extends StatelessWidget {
+  const _Answer(this.answer);
+
+  final CaptureAnswer answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  answer.big,
+                  style: LoopdType.title.copyWith(
+                    color: c.textPrimary,
+                    fontSize: 24,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: LoopdSpace.xs),
+                Text(
+                  answer.small,
+                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (answer.rows.isNotEmpty) ...[
+          const SizedBox(height: LoopdSpace.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(LoopdRadius.inner),
+            child: ColoredBox(
+              color: c.surface,
+              child: Column(
+                children: [
+                  for (final (index, row) in answer.rows.indexed) ...[
+                    if (index > 0) Divider(height: 1, thickness: 1, color: c.line),
+                    _AnswerRow(row),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One of a summary's rows: a dot, a title over a line, and a figure.
+class _AnswerRow extends StatelessWidget {
+  const _AnswerRow(this.row);
+
+  final CaptureAnswerRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      label: '${row.left}, ${row.sub}, ${row.right}',
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: _toneColors(row.tone, c).$1, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(row.left, style: LoopdType.label.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: 1),
+                    Text(
+                      row.sub,
+                      style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(row.right, style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 14)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -366,7 +456,7 @@ class _Shortcut extends StatelessWidget {
   }
 }
 
-/// A row that opens something: the paste sheet, or a question's answer.
+/// A row that opens something: the paste sheet.
 class _SheetRow extends StatelessWidget {
   const _SheetRow({required this.label, required this.leading, required this.onTap});
 

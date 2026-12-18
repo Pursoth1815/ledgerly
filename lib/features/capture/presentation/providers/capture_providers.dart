@@ -2,8 +2,13 @@ import 'package:command_parser/command_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/capture_inbox/capture_inbox_engine.dart';
+import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/planner/tasks_engine.dart';
+import '../../../../core/travel/travel_engine.dart';
+import '../../../wellbeing/wellbeing.dart';
+import '../../domain/capture_answer.dart';
 
 part 'capture_providers.g.dart';
 
@@ -37,4 +42,44 @@ Future<CommandWords> commandWords(Ref ref) async {
     ],
     shops: shops,
   );
+}
+
+/// The time the capture line reads against; fixed in tests.
+@Riverpod(keepAlive: true)
+DateTime Function() captureClock(Ref ref) => DateTime.now;
+
+/// The answer to a question typed on the capture line (Phase 10, part 2),
+/// worked out from the owner's data when asked; nothing is saved.
+@riverpod
+Future<CaptureAnswer> captureAnswer(Ref ref, Question question) async {
+  final now = ref.watch(captureClockProvider)();
+  final ledger = ref.watch(ledgerEngineProvider);
+  final tasks = ref.watch(tasksEngineProvider);
+  final travel = ref.watch(travelEngineProvider);
+  return switch (question) {
+    OwedQuestion() => CaptureAnswer.owed(await ledger.lending(), question, now: now),
+    NextTripQuestion() => CaptureAnswer.nextTrip(await travel.trips(), now: now),
+    SpendQuestion(:final from, :final to) => CaptureAnswer.spend(
+      await ledger.spending(from, to),
+      question,
+      await ref.watch(commandWordsProvider.future),
+    ),
+    TasksTodayQuestion() => CaptureAnswer.tasksToday(await tasks.tasks(), now: now),
+    ScreenTimeQuestion() => CaptureAnswer.screenTime(await ref.watch(screenTimeDataProvider.future)),
+    SummaryQuestion(summary: Summary.weekAhead) => CaptureAnswer.weekAhead(
+      tasks: await tasks.tasks(),
+      trips: await travel.trips(),
+      bills: await ref.watch(cardBillsProvider).nextBills(),
+      now: now,
+    ),
+    SummaryQuestion(summary: Summary.monthSoFar) => CaptureAnswer.monthSoFar(
+      await ledger.spending(DateTime(now.year, now.month), DateTime(now.year, now.month, now.day + 1)),
+      await ref.watch(commandWordsProvider.future),
+      now: now,
+    ),
+    SummaryQuestion(summary: Summary.lendingByPerson) => CaptureAnswer.lendingByPerson(
+      await ledger.lending(),
+      now: now,
+    ),
+  };
 }

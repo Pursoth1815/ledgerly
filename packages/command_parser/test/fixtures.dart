@@ -183,11 +183,61 @@ final phrases = <(String, Command?)>[
   ('note gate code is 4471', const NoteCommand('gate code is 4471')),
   ('Note: Wi-Fi name Loopd-Home', const NoteCommand('Wi-Fi name Loopd-Home')),
   ('notes', const NoteCommand('')),
-  // Not drafts in this part: questions, and words with no amount.
-  ('who owes me', null),
-  ('how much did I spend on food this month', null),
-  ('next trip?', null),
-  ('spent on lunch', null),
+  // Questions (Phase 10, part 2): the Ask rows, the proposal's table and
+  // the summaries of mockup 12c.
+  ('who owes me', const OwedQuestion()),
+  ('Who owes me?', const OwedQuestion()),
+  ('what does arun owe', const OwedQuestion(personId: 'arun', name: 'Arun')),
+  ('how much does Karthik Raj owe me?', const OwedQuestion(personId: 'karthik', name: 'Karthik Raj')),
+  ('Next trip', const NextTripQuestion()),
+  ('when is my train?', const NextTripQuestion()),
+  ('Spent this month', SpendQuestion(from: DateTime(2026, 11), to: DateTime(2026, 12), period: 'in November')),
+  (
+    'how much did I spend on food this month',
+    SpendQuestion(from: DateTime(2026, 11), to: DateTime(2026, 12), period: 'in November', categoryId: 'category-food'),
+  ),
+  (
+    'spend on HDFC card in October',
+    SpendQuestion(from: DateTime(2026, 10), to: DateTime(2026, 11), period: 'in October', accountId: 'hdfc-card'),
+  ),
+  ('spent today', SpendQuestion(from: DateTime(2026, 11, 17), to: DateTime(2026, 11, 18), period: 'today')),
+  (
+    'spent cash yesterday',
+    SpendQuestion(
+      from: DateTime(2026, 11, 16),
+      to: DateTime(2026, 11, 17),
+      period: 'yesterday',
+      method: PayMethod.cash,
+    ),
+  ),
+  (
+    'spending this week by upi',
+    SpendQuestion(from: DateTime(2026, 11, 16), to: DateTime(2026, 11, 18), period: 'this week', method: PayMethod.upi),
+  ),
+  ('expenses last month', SpendQuestion(from: DateTime(2026, 10), to: DateTime(2026, 11), period: 'in October')),
+  ('spent in december', SpendQuestion(from: DateTime(2025, 12), to: DateTime(2026), period: 'in December 2025')),
+  (
+    'spent on travel in march 2026',
+    SpendQuestion(from: DateTime(2026, 3), to: DateTime(2026, 4), period: 'in March', categoryId: 'category-travel'),
+  ),
+  (
+    'spent on lunch',
+    SpendQuestion(from: DateTime(2026, 11), to: DateTime(2026, 12), period: 'in November', categoryId: 'category-food'),
+  ),
+  ('tasks today', const TasksTodayQuestion()),
+  ("what's due today", const TasksTodayQuestion()),
+  ('screen time today', const ScreenTimeQuestion()),
+  ('week ahead', const SummaryQuestion(Summary.weekAhead)),
+  ('my week', const SummaryQuestion(Summary.weekAhead)),
+  ('month so far', const SummaryQuestion(Summary.monthSoFar)),
+  ('lending by person', const SummaryQuestion(Summary.lendingByPerson)),
+  ('lending', const SummaryQuestion(Summary.lendingByPerson)),
+  // A task about a question is still a task; a line with an amount is
+  // never a question.
+  ('task check screen time', const TaskCommand(title: 'Check screen time')),
+  ('spent 300 this month', const ExpenseCommand(amountPaise: 30000, note: 'This month')),
+  // Nothing this part knows.
+  ('what is love', null),
   ('pizza with the team', null),
   ('', null),
 ];

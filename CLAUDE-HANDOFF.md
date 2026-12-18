@@ -2,14 +2,20 @@
 
 Notes for Claude between chats: read the newest START HERE first. It is in git at the owner's request (12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount.
 
-## START HERE (19 Dec 2026, latest): Phase 10 PART 3 built on `feat/assistant-tools` (from develop beb2bea, #131), UNCOMMITTED, waiting for the owner's test
+## START HERE (19 Dec 2026, latest): PHASE 10 DONE. Part 3 committed and pushed on `feat/assistant-tools`; the closing docs on `docs/phase10-done` (branched from it). The owner merges part 3 first, then the docs
+
+- Phase 10 approved by the owner on 19 Dec 2026 after testing part 3 on the phone. Docs: proposal Phase 10 Status row (done) and a Phase 11 Status row (next), proposal-status line 3 and "Phase 10: done" with Still open, CLAUDE.md stage, this note.
+- Next: Phase 11, optional enhancements (proposal "### Phase 11"): budgets with alerts, spending trends (three chart types at most), recurring items, upcoming debits, ticket text recognition. The owner starts it on 20 Dec 2026. Ask which items first (any can be dropped), check mockups and decisions, and draw the screens on the canvas for approval before code.
+- Checks use Flutter 3.47.9 (`~/fvm/versions/3.47.9/bin`).
+
+## Earlier (19 Dec 2026): Phase 10 PART 3 built on `feat/assistant-tools` (from develop beb2bea, #131); approved and committed as ea2c91d
 
 - Merged so far: round 43 (#126), part 1 (#127), part 2 (#128), round 44 (#129), Phase 9 docs (#130), the + sheet as round 44 with the day and who was paid (#131).
 - Package: `TextTool` and `ToolCommand` (model.dart), `tools.dart` (`toolOf` matches the whole line; `runTool`, `tidyLines`, `TextToolResult`), parseCommand checks tools after tasks and before questions. Tests: `tools_test.dart` and tool fixtures.
 - App: `CaptureReading.of(..., copied:)` gives the tool chips, `answer` (count words), `result`, `copy` and the line under it; `captureExamples` (12b). The sheet reads the clipboard only once a tool is typed, and again on resume (`AppLifecycleListener`); Copy result sets the clipboard, toasts "Result copied" and closes. `_Result` and `_Examples` in capture_sheet.dart. `openDraft` ignores `ToolCommand`.
 - Tests: sheet tests for tools, nothing copied, resume, examples; goldens `capture_{tool,words,unknown}_{dark,light}`.
 - Docs: README "Phase 10, part 3", proposal-status Phase 10 table, proposal Status row, CLAUDE.md stage, this note.
-- On "approved": commit "feat: text tools and examples in the + sheet (Phase 10, part 3)" with this file, push, compare link. Then close Phase 10 when the owner says (proposal Phase 10 Status row, section 10 items, proposal-status).
+- Committed as "feat: text tools and examples in the + sheet (Phase 10, part 3)" and pushed.
 
 ## Earlier (19 Dec 2026): Phase 10 in progress. `feat/capture-sheet-tiles` (from develop 634f049), tested and APPROVED by the owner, committed and pushed; the owner opens and merges the PR
 

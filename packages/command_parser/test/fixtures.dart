@@ -231,6 +231,14 @@ final phrases = <(String, Command?)>[
     'spent 250 on lunch on 17/11/2026',
     const ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', note: 'Lunch'),
   ),
+  // Text tools (Phase 10, part 3): the whole line is the tool's name.
+  ('sort lines', const ToolCommand(TextTool.sortLines)),
+  ('Remove duplicates', const ToolCommand(TextTool.removeRepeats)),
+  ('count words', const ToolCommand(TextTool.countWords)),
+  ('pull amounts', const ToolCommand(TextTool.pullAmounts)),
+  ('phone numbers', const ToolCommand(TextTool.pullPhones)),
+  ('title case.', const ToolCommand(TextTool.titleCase)),
+  ('sort out the bills', null),
   // Questions (Phase 10, part 2): the Ask rows, the proposal's table and
   // the summaries of mockup 12c.
   ('who owes me', const OwedQuestion()),

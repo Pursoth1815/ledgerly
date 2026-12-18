@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/features/capture/domain/capture_reading.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
@@ -245,6 +247,106 @@ void main() {
     expect(_inCard(find.text('Arun')), findsOneWidget);
     expect(_inCard(find.text('Divya')), findsOneWidget);
     expect(_inCard(find.text('₹700')), findsOneWidget);
+  });
+
+  /// Fakes the text copied in another app; returns what Loopd copies back.
+  List<String> clipboard(WidgetTester tester, {String? copied, List<int>? reads}) {
+    final copiedBack = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      switch (call.method) {
+        case 'Clipboard.getData':
+          reads?.add(1);
+          return copied == null ? null : {'text': copied};
+        case 'Clipboard.setData':
+          copiedBack.add((call.arguments as Map)['text'] as String);
+      }
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    return copiedBack;
+  }
+
+  const copied = 'Tickets  ₹2,400\nsnacks ₹350\n\nhotel ₹4,500\nsnacks ₹350';
+
+  testWidgets('a text tool works on the copied text and copies its result (Phase 10, part 3)', (tester) async {
+    await openSheet(tester);
+    final reads = <int>[];
+    final copiedBack = clipboard(tester, copied: copied, reads: reads);
+    await type(tester, 'spent 250 on lunch');
+    expect(reads, isEmpty, reason: 'the clipboard is read only for a text tool');
+    await type(tester, 'remove repeats');
+    expect(reads, hasLength(1));
+    expect(_inCard(find.text('Remove repeats')), findsOneWidget);
+    expect(_inCard(find.text('Copied · 4 lines')), findsOneWidget);
+    expect(_inCard(find.text('Result')), findsOneWidget);
+    expect(_inCard(find.text('Tickets ₹2,400')), findsOneWidget);
+    expect(_inCard(find.text('snacks ₹350')), findsOneWidget);
+    expect(find.text('1 repeated line taken out.'), findsOneWidget);
+    await type(tester, 'pull amounts');
+    expect(reads, hasLength(1), reason: 'read once while the sheet is open');
+    expect(find.text('4 amounts · total ₹7,600'), findsOneWidget);
+    await press(tester, 'Copy result');
+    expect(copiedBack, ['₹2,400\n₹350\n₹4,500\n₹350']);
+    expect(find.text('Result copied'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing, reason: 'the sheet closes');
+  });
+
+  testWidgets('count words answers in place, with no button', (tester) async {
+    await openSheet(tester);
+    clipboard(tester, copied: copied);
+    await type(tester, 'count words');
+    expect(find.text('8 words'), findsOneWidget);
+    expect(find.text('4 lines · 53 characters'), findsOneWidget);
+    expectNoDraft();
+  });
+
+  testWidgets('with nothing copied a text tool says so, and reads again on coming back', (tester) async {
+    await openSheet(tester);
+    clipboard(tester);
+    await type(tester, 'sort lines');
+    expect(find.textContaining('Nothing is copied.'), findsOneWidget);
+    expect(find.text('Result'), findsNothing);
+    expectNoDraft();
+    // The owner copies a list in another app and comes back to Loopd.
+    clipboard(tester, copied: 'Towel\nTickets');
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nothing is copied.'), findsNothing);
+    expect(_inCard(find.text('Copied · 2 lines')), findsOneWidget);
+    expect(find.bySemanticsLabel('Copy result'), findsOneWidget);
+  });
+
+  testWidgets('a line it does not understand shows examples to tap (mockup 12b)', (tester) async {
+    await openSheet(tester);
+    await type(tester, 'blue');
+    expect(find.text('Not sure what that is'), findsNothing, reason: 'one word may still be typed');
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget);
+    await type(tester, 'blue sky');
+    expect(find.text('Not sure what that is'), findsOneWidget);
+    expect(find.text('Try one of these. Tap one to fill it in.'), findsOneWidget);
+    for (final (example, _) in captureExamples) {
+      expect(find.bySemanticsLabel(example), findsOneWidget, reason: example);
+    }
+    await tester.tap(find.bySemanticsLabel('lent 600 to Arun'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'lent 600 to Arun');
+    expect(find.text('Not sure what that is'), findsNothing);
+    expect(find.bySemanticsLabel('Record loan · ₹600'), findsOneWidget);
+  });
+
+  testWidgets('a question it cannot answer shows the examples too', (tester) async {
+    await openSheet(tester);
+    await type(tester, 'what is the weather');
+    expect(find.text('Not sure what that is'), findsOneWidget);
   });
 }
 

@@ -359,3 +359,43 @@ class SummaryQuestion extends Question {
   @override
   String toString() => 'SummaryQuestion($summary)';
 }
+
+// --- Text tools (Phase 10, part 3) ------------------------------------------
+
+/// A tool for text copied in another app (proposal section 10, mockup 12d).
+enum TextTool {
+  countWords('Count words'),
+  sortLines('Sort lines'),
+  removeRepeats('Remove repeats'),
+  numberedList('Numbered list'),
+  bullets('Bulleted list'),
+  tidySpacing('Tidy spacing'),
+  upperCase('UPPER CASE'),
+  lowerCase('lower case'),
+  titleCase('Title Case'),
+  pullAmounts('Pull amounts'),
+  pullDates('Pull dates'),
+  pullPhones('Pull phone numbers');
+
+  const TextTool(this.label);
+
+  /// Its name as the sheet shows it.
+  final String label;
+}
+
+/// A text tool typed on the line, such as "sort lines". It works on the
+/// copied text and saves nothing.
+class ToolCommand extends Command {
+  const ToolCommand(this.tool);
+
+  final TextTool tool;
+
+  @override
+  bool operator ==(Object other) => other is ToolCommand && other.tool == tool;
+
+  @override
+  int get hashCode => tool.hashCode;
+
+  @override
+  String toString() => 'ToolCommand(${tool.name})';
+}

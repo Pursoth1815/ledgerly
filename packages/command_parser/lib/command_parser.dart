@@ -6,3 +6,4 @@ library;
 
 export 'src/model.dart';
 export 'src/parse.dart' show cashAccountId, parseCommand;
+export 'src/tools.dart' show TextToolResult, runTool, tidyLines;

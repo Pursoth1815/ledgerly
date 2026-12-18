@@ -4,6 +4,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
@@ -22,9 +23,9 @@ import 'package:loopd/features/capture/presentation/providers/capture_providers.
 
 import '../../support/golden_fonts.dart';
 
-/// Visual tests for the capture sheet with a line typed (mockups 12, 12c
-/// and 12e), in both themes (Mac only), on Tue 17 Nov 2026 as in the
-/// mockups, with made-up accounts, friends, a ticket and tasks.
+/// Visual tests for the capture sheet with a line typed (mockups 12 to
+/// 12e), in both themes (Mac only), on Tue 17 Nov 2026 as in the mockups,
+/// with made-up accounts, friends, a ticket, tasks and copied text.
 void main() {
   setUpAll(loadGoldenFonts);
   final now = DateTime(2026, 11, 17, 10);
@@ -89,6 +90,14 @@ void main() {
         ),
       );
     });
+    // A made-up packing list copied in another app, for the text tools.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => call.method == 'Clipboard.getData'
+          ? {'text': 'Tickets\nPhone charger\nSnacks for the train\nPhone charger\nTowel'}
+          : null,
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -134,6 +143,9 @@ void main() {
       ('repay', 'Arun paid 2000'),
       ('owed', 'who owes me'),
       ('summary', 'week ahead'),
+      ('tool', 'remove repeats'),
+      ('words', 'count words'),
+      ('unknown', 'blue sky please'),
     ]) {
       testWidgets('Capture sheet, $state, $name', (tester) async {
         await pumpTyped(tester, line, brightness);

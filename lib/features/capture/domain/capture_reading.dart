@@ -1,6 +1,7 @@
 import 'package:command_parser/command_parser.dart';
 
 import '../../../core/ledger/rupees.dart';
+import 'capture_answer.dart';
 
 /// Whose colour a chip or the button takes: one accent per module.
 enum CaptureTone { money, card, cash, lending, travel, task, notes, wellbeing }
@@ -24,13 +25,37 @@ class CaptureChip {
   String toString() => '$label $value';
 }
 
-/// What the capture sheet shows for a typed line (mockups 12 and 12e): the
-/// chips, a line under them, and the button with the draft it opens. The
-/// button is null when there is nothing to open, such as money back from
-/// someone who owes nothing, or a question: its answer is shown in place
-/// (Phase 10, part 2).
+/// The examples a line it doesn't understand shows (mockup 12b), each in
+/// the colour its reading takes. Tapping one fills the line.
+const captureExamples = [
+  ('spent 250 on lunch', CaptureTone.money),
+  ('lent 600 to Arun', CaptureTone.lending),
+  ('Arun paid 2000', CaptureTone.lending),
+  ('task call plumber 6pm', CaptureTone.task),
+  ('note gate code 4471', CaptureTone.notes),
+  ('who owes me', CaptureTone.lending),
+  ('week ahead', CaptureTone.travel),
+  ('sort lines', CaptureTone.notes),
+];
+
+/// What the capture sheet shows for a typed line (mockups 12, 12d and
+/// 12e): the chips, a line under them, and the button with the draft it
+/// opens. The button is null when there is nothing to open, such as money
+/// back from someone who owes nothing, or a question: its answer is shown
+/// in place (Phase 10, part 2). A text tool shows its result and copies it
+/// (part 3).
 class CaptureReading {
-  const CaptureReading({required this.tone, required this.chips, this.line, this.button, this.short, this.draft});
+  const CaptureReading({
+    required this.tone,
+    required this.chips,
+    this.line,
+    this.button,
+    this.short,
+    this.draft,
+    this.answer,
+    this.result,
+    this.copy,
+  });
 
   final CaptureTone tone;
   final List<CaptureChip> chips;
@@ -45,22 +70,86 @@ class CaptureReading {
   /// What the button opens, ready for its form.
   final Command? draft;
 
+  /// An answer given in place, such as Count words'.
+  final CaptureAnswer? answer;
+
+  /// A text tool's result, a line each (mockup 12d).
+  final List<String>? result;
+
+  /// What Copy result puts on the clipboard.
+  final String? copy;
+
   /// Reads [command] for the sheet. Anything the line did not say falls
-  /// back to the owner's defaults, as the form will.
-  static CaptureReading of(Command command, CommandWords words, {required DateTime now}) => switch (command) {
-    ExpenseCommand() => _expense(command, words, now),
-    LoanCommand() => _loan(command, words),
-    RepaymentCommand() => _repayment(command, words),
-    TaskCommand() => _task(command, now),
-    Question() => CaptureReading(tone: toneOf(command), chips: const []),
-    NoteCommand(:final text) => CaptureReading(
+  /// back to the owner's defaults, as the form will. [copied] is the text
+  /// copied in another app, for a text tool: null until it is read, empty
+  /// when nothing is copied.
+  static CaptureReading of(Command command, CommandWords words, {required DateTime now, String? copied}) =>
+      switch (command) {
+        ExpenseCommand() => _expense(command, words, now),
+        LoanCommand() => _loan(command, words),
+        RepaymentCommand() => _repayment(command, words),
+        TaskCommand() => _task(command, now),
+        Question() => CaptureReading(tone: toneOf(command), chips: const []),
+        ToolCommand(:final tool) => _tool(tool, copied),
+        NoteCommand(:final text) => CaptureReading(
+          tone: CaptureTone.notes,
+          chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],
+          button: 'Save note',
+          short: 'Save note',
+          draft: command,
+        ),
+      };
+
+  /// A text tool on the copied text (mockup 12d), in the notes' sand colour
+  /// (owner, 18 Dec 2026).
+  static CaptureReading _tool(TextTool tool, String? copied) {
+    final chip = CaptureChip('Tool', tool.label, CaptureTone.notes);
+    if (copied == null) return CaptureReading(tone: CaptureTone.notes, chips: [chip]);
+    final lines = tidyLines(copied);
+    if (lines.isEmpty) {
+      return CaptureReading(
+        tone: CaptureTone.notes,
+        chips: [chip],
+        line:
+            'Nothing is copied. Copy some text in another app, then come back and type '
+            '“${tool.label.toLowerCase()}” again.',
+      );
+    }
+    final chips = [chip, CaptureChip('Text', 'Copied · ${_count(lines.length, 'line')}', CaptureTone.notes)];
+    final run = runTool(tool, copied);
+    if (tool == TextTool.countWords) {
+      return CaptureReading(
+        tone: CaptureTone.notes,
+        chips: chips,
+        answer: CaptureAnswer(
+          big: _count(run.words, 'word'),
+          small: '${_count(run.lineCount, 'line')} · ${_count(run.characters, 'character')}',
+        ),
+      );
+    }
+    final note = switch (tool) {
+      TextTool.removeRepeats =>
+        run.repeats == 0 ? 'No line was repeated.' : '${_count(run.repeats, 'repeated line')} taken out.',
+      TextTool.pullAmounts when run.lines.isNotEmpty =>
+        '${_count(run.lines.length, 'amount')} · total ${formatRupees(run.totalPaise)}',
+      TextTool.pullAmounts ||
+      TextTool.pullDates ||
+      TextTool.pullPhones when run.lines.isEmpty => 'None found in the copied text.',
+      _ => null,
+    };
+    if (run.lines.isEmpty) return CaptureReading(tone: CaptureTone.notes, chips: chips, line: note);
+    return CaptureReading(
       tone: CaptureTone.notes,
-      chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],
-      button: 'Save note',
-      short: 'Save note',
-      draft: command,
-    ),
-  };
+      chips: chips,
+      result: run.lines,
+      line: note,
+      button: 'Copy result',
+      short: 'Copy result',
+      copy: run.lines.join('\n'),
+    );
+  }
+
+  static String _count(int count, String thing) => '$count $thing${count == 1 ? '' : 's'}';
 
   /// A question takes the colour of the module it asks about.
   static CaptureTone toneOf(Question question) => switch (question) {

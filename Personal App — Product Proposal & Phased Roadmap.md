@@ -1195,7 +1195,7 @@ docs/architecture.md, docs/adr/
 | Risks and platform restrictions | People phrase things in many ways. The grammar stays small and the app shows what it understands |
 | Tested on Android | A fixture file of phrases with expected results |
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
-| Status | **In progress since 18 December 2026.** Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built next. Still to come: part 3, the text tools and the examples for a line it doesn't understand. Details are in `proposal-status.md` |
+| Status | **In progress since 18 December 2026.** Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built with a payment's day and who was paid (#131). Part 3 adds the text tools and the examples for a line it doesn't understand, waiting for your test. Details are in `proposal-status.md` |
 
 ### Phase 11: Optional enhancements (6 days)
 

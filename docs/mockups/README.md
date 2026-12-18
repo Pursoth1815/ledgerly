@@ -345,6 +345,18 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 10, part 3: text tools and examples (19 Dec 2026)
+
+Built from screens 12b and 12d (`Capture.dc.html`, round 43) on the sheet as round 44. The tools are fixed rules in `packages/command_parser` (`tools.dart`); nothing is sent anywhere. Built differently from the mockups, or not drawn there:
+
+- **A tool is the whole line:** "sort lines", "remove repeats" (or "remove duplicates"), "numbered list", "bullets", "tidy spacing", "upper case", "lower case", "title case", "pull amounts", "pull dates", "pull phone numbers" and "count words", each with a few other names. "sort out the bills" is not a tool.
+- **The copied text is read only when a tool is typed,** then kept while the sheet is open, and read again when Loopd comes back to the front, so copying something after "Nothing is copied" works without closing the sheet.
+- **Every tool tidies first:** spaces are collapsed and empty lines are left out, so "Copied · N lines" counts the lines with words on them.
+- **The notes under the result:** "N repeated lines taken out." (or "No line was repeated."), "N amounts · total ₹X", and "None found in the copied text." when nothing is pulled out, with no button.
+- **Copy result** copies the whole result, shows "Result copied" and closes the sheet. A long result shows its first 30 lines and "and N more".
+- **Count words** counts the copied text as it is: words, lines with words, and every character.
+- **The examples (12b)** are tappable chips in their module's colour; "who owes me" is lending yellow, as its answer is (part 2), not the travel colour drawn.
+
 ## Phase 10: the day and who was paid (19 Dec 2026)
 
 After trying the line, the owner asked for "spent 305 on Swiggy on 24th November to Swiggy" to be read fully (19 Dec 2026). A payment now reads:
@@ -374,7 +386,7 @@ Built from screens 12 and 12c (`Capture.dc.html` and `CaptureSummary.dc.html`, r
 - **The week ahead** lists open tasks, tickets and card bills still to pay from today to six days on, by day and time; a summary shows at most six rows, and the small line counts them all.
 - **The month so far** lists the three largest categories and Everything else; with four categories or fewer, each is listed by name.
 - **A task comes first:** "task check screen time" is a task, not a question. A line with an amount ("spent 300 this month") is an expense, never a question.
-- **Not yet:** a line not understood still shows the hint; the examples (12b) and the text tools come in part 3.
+- **Then:** the examples (12b) and the text tools came in part 3.
 
 ## Phase 10, part 1: the capture line (18 Dec 2026)
 

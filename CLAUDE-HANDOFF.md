@@ -2,7 +2,16 @@
 
 Notes for Claude between chats: read the newest START HERE first. It is in git at the owner's request (12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount.
 
-## START HERE (19 Dec 2026, latest): Phase 10 in progress. `feat/capture-sheet-tiles` (from develop 634f049), tested and APPROVED by the owner, committed and pushed; the owner opens and merges the PR
+## START HERE (19 Dec 2026, latest): Phase 10 PART 3 built on `feat/assistant-tools` (from develop beb2bea, #131), UNCOMMITTED, waiting for the owner's test
+
+- Merged so far: round 43 (#126), part 1 (#127), part 2 (#128), round 44 (#129), Phase 9 docs (#130), the + sheet as round 44 with the day and who was paid (#131).
+- Package: `TextTool` and `ToolCommand` (model.dart), `tools.dart` (`toolOf` matches the whole line; `runTool`, `tidyLines`, `TextToolResult`), parseCommand checks tools after tasks and before questions. Tests: `tools_test.dart` and tool fixtures.
+- App: `CaptureReading.of(..., copied:)` gives the tool chips, `answer` (count words), `result`, `copy` and the line under it; `captureExamples` (12b). The sheet reads the clipboard only once a tool is typed, and again on resume (`AppLifecycleListener`); Copy result sets the clipboard, toasts "Result copied" and closes. `_Result` and `_Examples` in capture_sheet.dart. `openDraft` ignores `ToolCommand`.
+- Tests: sheet tests for tools, nothing copied, resume, examples; goldens `capture_{tool,words,unknown}_{dark,light}`.
+- Docs: README "Phase 10, part 3", proposal-status Phase 10 table, proposal Status row, CLAUDE.md stage, this note.
+- On "approved": commit "feat: text tools and examples in the + sheet (Phase 10, part 3)" with this file, push, compare link. Then close Phase 10 when the owner says (proposal Phase 10 Status row, section 10 items, proposal-status).
+
+## Earlier (19 Dec 2026): Phase 10 in progress. `feat/capture-sheet-tiles` (from develop 634f049), tested and APPROVED by the owner, committed and pushed; the owner opens and merges the PR
 
 - Merged so far: round 43 (#126), part 1 the capture line (#127), part 2 typed questions and summaries (#128), round 44 (#129), the Phase 9 docs (#130).
 - The owner removed the Ask rows after trying part 2 (TO-DO.md, removed list). Typed questions stay.

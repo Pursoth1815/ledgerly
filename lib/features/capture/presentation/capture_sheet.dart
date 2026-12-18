@@ -1,5 +1,6 @@
 import 'package:command_parser/command_parser.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/components/loopd_round_button.dart';
@@ -20,8 +21,10 @@ import 'providers/capture_providers.dart';
 /// understood as chips above it (mockups 12 and 12e). The button inside the
 /// line closes the sheet and hands the draft to [onDraft], which opens its
 /// form filled in: nothing is saved from the line itself. A question or a
-/// summary is answered above the line from the owner's data (mockup 12c);
-/// text tools come in part 3.
+/// summary is answered above the line from the owner's data (mockup 12c).
+/// A text tool works on the text copied in another app, read only once a
+/// tool is typed, and Copy result puts its result back (mockup 12d). A line
+/// it doesn't understand shows examples to tap (mockup 12b).
 ///
 /// [shortcuts] says what each shortcut opens and [onDraft] what each draft
 /// opens. `app/` passes them in, because the forms belong to other features
@@ -58,15 +61,46 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   /// doesn't flash away on every key.
   CaptureAnswer? _shown;
 
+  /// The text copied in another app: null until a text tool asks for it,
+  /// then read once, and again when Loopd comes back to the front, as the
+  /// owner may have copied something new. Android shows its own notice
+  /// when it is read.
+  String? _copied;
+  bool _askedCopied = false;
+  late final AppLifecycleListener _lifecycle;
+
+  void _readCopied() {
+    _askedCopied = true;
+    Clipboard.getData(Clipboard.kTextPlain).then((data) {
+      if (mounted) setState(() => _copied = data?.text ?? '');
+    });
+  }
+
+  /// Fills the line with [line], as if typed.
+  void _fill(String line) => _input.value = TextEditingValue(
+    text: line,
+    selection: TextSelection.collapsed(offset: line.length),
+  );
+
   @override
   void initState() {
     super.initState();
     _input.addListener(() => setState(() {}));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (!_askedCopied) return;
+        setState(() {
+          _askedCopied = false;
+          _copied = null;
+        });
+      },
+    );
   }
 
   @override
   void dispose() {
     _input.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -78,7 +112,8 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
     final words = ref.watch(commandWordsProvider).value ?? const CommandWords();
     final now = ref.watch(captureClockProvider)();
     final command = parseCommand(_input.text, words, now: now);
-    final reading = command == null ? null : CaptureReading.of(command, words, now: now);
+    if (command is ToolCommand && !_askedCopied) _readCopied();
+    final reading = command == null ? null : CaptureReading.of(command, words, now: now, copied: _copied);
     if (command is Question) {
       _shown = ref.watch(captureAnswerProvider(command)).value ?? _shown;
     } else {
@@ -155,18 +190,32 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
             ),
           ],
           const SizedBox(height: 18),
-          _Understood(reading: reading, answer: _shown),
+          _Understood(
+            reading: reading,
+            answer: reading?.answer ?? _shown,
+            // Once a second word is typed; a half-typed first word keeps the
+            // hint.
+            notUnderstood: reading == null && _input.text.trim().contains(RegExp(r'\s')),
+            onExample: _fill,
+          ),
           const SizedBox(height: 18),
           _LineBar(
             controller: _input,
             accent: accent,
             reading: reading,
-            onGo: draft == null || onDraft == null
-                ? null
-                : () {
-                    Navigator.of(context).pop();
-                    onDraft(draft);
-                  },
+            onGo: switch (reading?.copy) {
+              final copy? => () async {
+                await Clipboard.setData(ClipboardData(text: copy));
+                if (!context.mounted) return;
+                showLoopdToast(context, 'Result copied');
+                Navigator.of(context).pop();
+              },
+              null when draft == null || onDraft == null => null,
+              null => () {
+                Navigator.of(context).pop();
+                onDraft!(draft!);
+              },
+            },
           ),
         ],
       ),
@@ -186,20 +235,28 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   CaptureTone.wellbeing => (c.wellbeing, c.wellbeingTint),
 };
 
-/// What the line was read as, above it (mockups 12, 12c and 12e): its
-/// chips and a line under them, a question's answer, or the hint while
-/// nothing is understood.
+/// What the line was read as, above it (mockups 12 to 12e): its chips and
+/// a line under them, a question's answer, a text tool's result, examples
+/// for a line it doesn't understand, or the hint.
 class _Understood extends StatelessWidget {
-  const _Understood({required this.reading, required this.answer});
+  const _Understood({
+    required this.reading,
+    required this.answer,
+    required this.notUnderstood,
+    required this.onExample,
+  });
 
   final CaptureReading? reading;
   final CaptureAnswer? answer;
+  final bool notUnderstood;
+  final ValueChanged<String> onExample;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final reading = this.reading;
     final answer = this.answer;
+    if (reading == null && notUnderstood) return _Examples(onPick: onExample);
     if (reading == null) {
       return Text(
         'Or type a payment, a loan, a task or a question.',
@@ -211,14 +268,121 @@ class _Understood extends StatelessWidget {
       children: [
         if (reading.chips.isNotEmpty)
           Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
-        if (answer != null) _Answer(answer),
+        if (answer != null) ...[if (reading.chips.isNotEmpty) const SizedBox(height: LoopdSpace.md), _Answer(answer)],
+        if (reading.result case final result?) ...[
+          if (reading.chips.isNotEmpty) const SizedBox(height: LoopdSpace.md),
+          _Result(result),
+        ],
         if (reading.line case final line?) ...[
-          if (reading.chips.isNotEmpty || answer != null) const SizedBox(height: LoopdSpace.md),
+          if (reading.chips.isNotEmpty || answer != null || reading.result != null)
+            const SizedBox(height: LoopdSpace.md),
           Text(
             line,
             style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// A text tool's result (mockup 12d): "Result" over a raised card, a line
+/// each. A long one shows its first lines; Copy result copies them all.
+class _Result extends StatelessWidget {
+  const _Result(this.lines);
+
+  final List<String> lines;
+
+  static const shown = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final style = LoopdType.label.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600, height: 20 / 14);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Result', style: LoopdType.caption.copyWith(color: c.textMuted)),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final line in lines.take(shown)) ...[
+                Text(line, style: style),
+                const SizedBox(height: LoopdSpace.xs),
+              ],
+              if (lines.length > shown)
+                Text(
+                  'and ${lines.length - shown} more',
+                  style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A line it doesn't understand (mockup 12b): examples in their module's
+/// colour; tapping one fills the line.
+class _Examples extends StatelessWidget {
+  const _Examples({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Not sure what that is', style: LoopdType.heading.copyWith(color: c.textPrimary)),
+        const SizedBox(height: 2),
+        Text(
+          'Try one of these. Tap one to fill it in.',
+          style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final (example, tone) in captureExamples)
+              Semantics(
+                button: true,
+                label: example,
+                excludeSemantics: true,
+                onTap: () => onPick(example),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onPick(example),
+                  // 44 high to tap, 36 drawn.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: c.surfaceRaised,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: c.line),
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          example,
+                          style: LoopdType.small.copyWith(color: _toneColors(tone, c).$1, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

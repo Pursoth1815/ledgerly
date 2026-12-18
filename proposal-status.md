@@ -531,7 +531,7 @@ The offline assistant (proposal section 10), built in parts, one pull request ea
 | 1 | The capture line read on every key, with chips, and each form opened filled in: expense, loan, money back, task, note | Approved, merged (#127) |
 | 2 | Typed questions answered in place: who owes me (or one friend), next trip, spending over a period by category, account or method, tasks today, screen time, and the summaries week ahead, month so far and lending by person | Merged (#128). The owner removed the Ask rows after trying it (19 Dec 2026) |
 | Round 44 | The + sheet again without Ask: A (six tiles) chosen, with B's line at the bottom | Approved, merged (#129) |
-| 2b | The + sheet built as round 44, and a payment's day ("on") and who was paid ("to") read from the line | Tested and approved by the owner (19 Dec 2026) |
-| 3 | Text tools on the copied text (12d) and the examples for a line it doesn't understand (12b) | Next |
+| 2b | The + sheet built as round 44, and a payment's day ("on") and who was paid ("to") read from the line | Approved, merged (#131) |
+| 3 | Text tools on the copied text (12d) and the examples for a line it doesn't understand (12b) | Built on `feat/assistant-tools`, waiting for the owner's test |
 
 Not Yet Verified: everything on iOS.

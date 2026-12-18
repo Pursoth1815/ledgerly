@@ -6,6 +6,7 @@ library;
 
 import 'keywords.dart';
 import 'model.dart';
+import 'tools.dart';
 import 'when.dart';
 
 part 'ask.dart';
@@ -26,6 +27,7 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   // Each kind reads its own copy, so words one tried are free for the next.
   // A task comes first: "task check screen time" makes a task.
   if (_task(_Line(text), now) case final task?) return task;
+  if (toolOf(text) case final tool?) return ToolCommand(tool);
   if (_question(_Line(text), words, now) case final question?) return question;
   if (_isQuestion(l, text)) return null;
   return _loan(_Line(text), words) ?? _repayment(_Line(text), words) ?? _expense(_Line(text), words, now);

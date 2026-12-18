@@ -136,6 +136,8 @@ void main() {
       sms('AX-YESBNK-S', 'INR 300.00 spent on YES BANK Card X4417 @UPI_STATE TRANSPORT CO 15-11-2026 09:00:00 am.'),
     ]);
     expect((await pending()).single.categoryId, 'category-travel');
+    // The capture line (Phase 10) finds it by the same name.
+    expect(await inbox.shopCategories(), {'state transport co': 'category-travel'});
   });
 
   group('what a shop remembers (30 Nov 2026)', () {

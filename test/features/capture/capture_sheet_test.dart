@@ -1,17 +1,61 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/design_system/components/loopd_button.dart';
+import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
 import 'package:loopd/features/review/review.dart';
 import 'package:loopd/features/tasks/tasks.dart';
 
 import '../../support/pump_loopd_app.dart';
 
+/// The capture sheet (mockups 12 and 12e) with the offline assistant's
+/// rules (Phase 10, part 1). Made-up names, accounts and amounts.
 void main() {
-  Future<void> openSheet(WidgetTester tester) async {
-    await pumpLoopdApp(tester);
+  Future<AppDatabase> openSheet(WidgetTester tester, {Future<void> Function(LedgerEngine ledger)? seed}) async {
+    final database = await pumpLoopdApp(
+      tester,
+      seed: seed == null
+          ? null
+          : (database) async {
+              final ledger = LedgerEngine(database);
+              await ledger.ensureDefaults();
+              await seed(ledger);
+            },
+    );
     await tester.tap(find.bySemanticsLabel('Add anything'));
     await tester.pumpAndSettle();
+    return database;
   }
+
+  Future<void> wallet(LedgerEngine ledger) async {
+    await ledger.addAccount(
+      kind: AccountKind.bank,
+      name: 'Federal Primary',
+      bankName: 'Federal Bank',
+      last4: '208',
+      makeDefault: true,
+    );
+    await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi card', bankName: 'YES Bank', last4: '7781');
+  }
+
+  Future<void> type(WidgetTester tester, String line) async {
+    await tester.enterText(find.byType(TextField), line);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(LoopdButton, label));
+    await tester.pumpAndSettle();
+  }
+
+  String fieldText(WidgetTester tester, Key key) => tester
+      .widget<EditableText>(find.descendant(of: find.byKey(key), matching: find.byType(EditableText)).first)
+      .controller
+      .text;
 
   testWidgets('has the input, five shortcuts and three questions', (tester) async {
     await openSheet(tester);
@@ -22,6 +66,7 @@ void main() {
     for (final question in ['Who owes me?', 'Next trip', 'Spent this month']) {
       expect(find.text(question), findsOneWidget, reason: question);
     }
+    expect(find.byType(LoopdButton), findsNothing, reason: 'no button until a line is understood');
   });
 
   testWidgets('Note and Task open their sheets (Phase 7, part 4)', (tester) async {
@@ -49,9 +94,108 @@ void main() {
     expect(find.text('Paste one whole message here'), findsOneWidget);
   });
 
-  testWidgets('typing works, though nothing is understood until Phase 10', (tester) async {
+  testWidgets('an expense shows its chips and opens Add expense filled in, saved only there', (tester) async {
+    final database = await openSheet(tester, seed: wallet);
+    await type(tester, 'spent 250 on lunch');
+    for (final chip in ['Amount ₹250', 'Category Food', 'Paid with UPI', 'From Federal Primary']) {
+      expect(find.bySemanticsLabel(chip), findsOneWidget, reason: chip);
+    }
+    await type(tester, 'spent 250 on lunch kiwi');
+    expect(find.bySemanticsLabel('Paid with Credit Card'), findsOneWidget);
+    expect(find.bySemanticsLabel('From Kiwi card'), findsOneWidget);
+
+    await press(tester, 'Add expense · ₹250');
+    expect(find.text('Add anything'), findsNothing);
+    expect(find.byType(ExpenseSheet), findsOneWidget);
+    expect(fieldText(tester, ExpenseSheet.amountFieldKey), '250');
+    expect(fieldText(tester, ExpenseSheet.noteFieldKey), 'Lunch');
+    final expenses = await LedgerEngine(database).watchSpending(DateTime(2000), DateTime(2100)).first;
+    expect(expenses.entries, isEmpty, reason: 'nothing is saved from the line itself');
+  });
+
+  testWidgets('a clear button empties the line', (tester) async {
     await openSheet(tester);
-    await tester.enterText(find.byType(TextField), 'spent 250 on lunch');
-    expect(find.text('spent 250 on lunch'), findsOneWidget);
+    await type(tester, 'note buy bulbs');
+    expect(find.bySemanticsLabel('Note buy bulbs'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
+    expect(find.byType(LoopdButton), findsNothing);
+  });
+
+  testWidgets('a loan opens the lend sheet with the friend, amount and what for', (tester) async {
+    await openSheet(tester, seed: wallet);
+    await type(tester, 'lent 5000 to Arun for bike repair');
+    expect(find.bySemanticsLabel('Amount ₹5,000'), findsOneWidget);
+    expect(find.bySemanticsLabel('Friend Arun'), findsOneWidget);
+    expect(find.bySemanticsLabel('For Bike repair'), findsOneWidget);
+    await press(tester, 'Record loan · ₹5,000');
+    expect(find.byType(LendSheet), findsOneWidget);
+    expect(fieldText(tester, LendSheet.amountKey), '5,000');
+    expect(fieldText(tester, LendSheet.aboutKey), 'Bike repair');
+    expect(find.text('Arun'), findsWidgets);
+    expect(find.text('Save loan ₹5,000'), findsOneWidget);
+  });
+
+  testWidgets('money back from a friend opens Mark received, oldest loan first', (tester) async {
+    await openSheet(
+      tester,
+      seed: (ledger) async {
+        await wallet(ledger);
+        final federal = (await ledger.accounts(AccountKind.bank)).single.id;
+        await ledger.recordLoan(
+          person: 'Arun',
+          amountPaise: 350000,
+          fromAccountId: federal,
+          occurredAt: DateTime(2026, 11, 2),
+        );
+      },
+    );
+    await type(tester, 'Arun paid 2000');
+    expect(find.bySemanticsLabel('Into Federal Primary'), findsOneWidget);
+    expect(find.text('Arun owes ₹3,500. After this, ₹1,500 is left. The oldest loan is paid first.'), findsOneWidget);
+    await type(tester, 'Arun paid 9000');
+    expect(find.text('Arun owes only ₹3,500, so that much is received and nothing is left.'), findsOneWidget);
+    await press(tester, 'Mark received · ₹3,500');
+    expect(find.byType(LendSheet), findsOneWidget);
+    expect(fieldText(tester, LendSheet.amountKey), '3,500');
+    expect(find.text('Save repayment ₹3,500'), findsOneWidget);
+  });
+
+  testWidgets('money back from someone who owes nothing has no button', (tester) async {
+    await openSheet(tester, seed: wallet);
+    await type(tester, 'Ravi paid 450');
+    expect(
+      find.text('Ravi owes you nothing in Lending. To record money you gave, type “lent 450 to Ravi”.'),
+      findsOneWidget,
+    );
+    expect(find.byType(LoopdButton), findsNothing);
+  });
+
+  testWidgets('a task opens Add task with its title, day and time', (tester) async {
+    await openSheet(tester);
+    await type(tester, 'task call electrician tomorrow 6pm');
+    expect(find.bySemanticsLabel('Due Tomorrow'), findsOneWidget);
+    expect(find.bySemanticsLabel('Time 18:00'), findsOneWidget);
+    await press(tester, 'Add task');
+    expect(find.byType(TaskSheet), findsOneWidget);
+    expect(fieldText(tester, TaskSheet.titleKey), 'Call electrician');
+    expect(find.text('18:00 ›'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsWidgets);
+  });
+
+  testWidgets('a note opens New note with the words as typed', (tester) async {
+    await openSheet(tester);
+    await type(tester, 'note Gate code is 4471');
+    await press(tester, 'Save note');
+    expect(find.byType(NoteSheet), findsOneWidget);
+    expect(find.text('Gate code is 4471'), findsOneWidget);
+  });
+
+  testWidgets('a question shows the hint until answers come', (tester) async {
+    await openSheet(tester);
+    await type(tester, 'who owes me');
+    expect(find.text('Type a payment, a loan, a task or a question.'), findsOneWidget);
+    expect(find.byType(LoopdButton), findsNothing);
   });
 }

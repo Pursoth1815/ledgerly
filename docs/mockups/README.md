@@ -345,6 +345,19 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 10, part 1: the capture line (18 Dec 2026)
+
+Built from screens 12 and 12e (`Capture.dc.html`, round 43). The rules are `packages/command_parser`, plain Dart with a fixture file of phrases. Built differently from the mockups, or not drawn there:
+
+- **Every button opens its form filled in:** Add expense (3), Lend money or Mark received (L2, L3), New task (9c) and New note (8b). Nothing is saved from the line; the form's Save does that, with its usual toast and Undo.
+- **The expense form:** a shop named in an earlier payment goes into who was paid. The rest of the line, such as "Lunch", goes into the note. Nothing typed for the account means the default account or card, as the form already does.
+- **Chips take the method's colour:** Paid with and From are violet for a card and sky blue for Cash, as drawn for a card; the button stays green. Cash has no From chip.
+- **A loan's chips** add For ("for bike repair") and From (a bank or Cash) when the line says them.
+- **Money back** goes into the account the line names, or the default account, or Cash when there is no bank account. Mark received never asks for more than the friend owes.
+- **Tasks:** the time chip is 24-hour ("18:00"), as everywhere in Tasks, not "6 pm". A typed time turns on the default reminder, as picking a time does. A time already past today is tomorrow's.
+- **Not yet:** a question ("who owes me") or a line not understood shows the hint, with no button, until parts 2 and 3 bring the answers (12c) and the examples (12b). The Ask rows still say answers come in Phase 10.
+- **Clear:** the × in the line empties it, as drawn.
+
 ## Phase 9, part 4: Today's Screen time card (12 Dec 2026)
 
 Built from the Screen time card on Today (screen 1, `Main.dc.html`). Built differently from the mockup, or not drawn there:

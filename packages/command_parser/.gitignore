@@ -1,0 +1,2 @@
+# A path package: the app's pubspec.lock pins its dependencies.
+pubspec.lock

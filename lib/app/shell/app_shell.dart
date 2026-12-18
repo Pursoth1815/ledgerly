@@ -20,6 +20,7 @@ import 'app_tab.dart';
 import 'capture_button_visibility.dart';
 import 'journey_host.dart';
 import 'loopd_tab_bar.dart';
+import 'open_draft.dart';
 import 'open_planner.dart';
 import 'open_review.dart';
 import 'payment_notice_host.dart';
@@ -213,6 +214,7 @@ class CaptureButton extends ConsumerWidget {
             CaptureShortcut.note: () => openNewNote(context),
             CaptureShortcut.task: () => showTaskSheet(context),
           },
+          onDraft: (draft) => openDraft(context, draft),
         ),
       },
       label: target.label,

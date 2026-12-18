@@ -5,7 +5,7 @@
 /// Review Inbox and the + sheet (architecture rule 3).
 library;
 
-export 'presentation/lend_sheet.dart' show LendMode, LendSheet, showLendSheet;
+export 'presentation/lend_sheet.dart' show LendDraft, LendMode, LendSheet, showLendSheet;
 export 'presentation/lending_view.dart' show LendingView;
 export 'presentation/lent_card.dart' show LentCard;
 export 'presentation/person_page.dart' show PersonPage;

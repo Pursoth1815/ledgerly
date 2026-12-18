@@ -36,27 +36,53 @@ Future<void> showLendSheet(
   String? personId,
   String? itemId,
   LendingEntry? entry,
+  LendDraft? draft,
   DateTime Function() clock = DateTime.now,
 }) async {
   final ledger = ProviderScope.containerOf(context, listen: false).read(ledgerEngineProvider);
   final done = await showLoopdSheet<ExpenseDone>(
     context: context,
     tall: true,
-    builder: (_) => LendSheet(mode: mode, personId: personId, itemId: itemId, entry: entry, clock: clock),
+    builder: (_) => LendSheet(mode: mode, personId: personId, itemId: itemId, entry: entry, draft: draft, clock: clock),
   );
   if (done != null && context.mounted) showDoneToast(context, ledger, done);
+}
+
+/// What a new loan or repayment starts with, from a line typed in the
+/// capture sheet (Phase 10). Anything null keeps the sheet's own default.
+class LendDraft {
+  const LendDraft({this.name, this.amountPaise, this.about, this.accountId});
+
+  /// Who was lent to, as typed; someone in Lending when the name is theirs.
+  final String? name;
+  final int? amountPaise;
+  final String? about;
+
+  /// A bank account, or Cash's id; null for the default.
+  final String? accountId;
 }
 
 /// One form for lending money and for what came back. The bank or Cash is
 /// only a label: Loopd keeps no balances (owner, 1 Dec 2026). Nothing is
 /// saved until Save.
 class LendSheet extends ConsumerStatefulWidget {
-  const LendSheet({required this.mode, this.personId, this.itemId, this.entry, this.clock = DateTime.now, super.key});
+  const LendSheet({
+    required this.mode,
+    this.personId,
+    this.itemId,
+    this.entry,
+    this.draft,
+    this.clock = DateTime.now,
+    super.key,
+  });
 
   final LendMode mode;
   final String? personId;
   final String? itemId;
   final LendingEntry? entry;
+
+  /// What a new entry starts with; nothing is saved until Save.
+  final LendDraft? draft;
   final DateTime Function() clock;
 
   static const amountKey = ValueKey('lend-amount');
@@ -158,6 +184,15 @@ class _LendSheetState extends ConsumerState<LendSheet> {
         }
       } else {
         _accountId = banks.isEmpty ? SystemAccounts.cash : banks.where((bank) => bank.isDefault).firstOrNull?.id;
+        if (widget.draft case final draft?) {
+          if (draft.name case final name? when _isLend && personId == null) {
+            _name = _known(report, name)?.name ?? name;
+          }
+          if (draft.amountPaise case final paise?) _amount.text = amountFieldText(paise);
+          _about.text = draft.about ?? '';
+          final account = draft.accountId;
+          if (account == SystemAccounts.cash || banks.any((bank) => bank.id == account)) _accountId = account;
+        }
       }
       _error = itemId != null && item == null ? 'This payment no longer exists.' : null;
     });

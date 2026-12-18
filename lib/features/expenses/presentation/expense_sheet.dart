@@ -47,10 +47,26 @@ typedef LendAction = Future<void> Function(BuildContext context, String itemId);
 /// Delete. With a [reviewItemId] it is the Review Inbox's Transaction
 /// details (screen 2b): the detected payment, to correct and save, or to
 /// delete from the inbox. After a save or a delete, a toast offers Undo.
+/// What a new expense starts with, from a line typed in the capture sheet
+/// (Phase 10). Anything null keeps the form's own default.
+class ExpenseDraft {
+  const ExpenseDraft({this.amountPaise, this.method, this.accountId, this.categoryId, this.merchant, this.note});
+
+  final int? amountPaise;
+  final PaymentMethod? method;
+
+  /// Null for the default account or card of [method].
+  final String? accountId;
+  final String? categoryId;
+  final String? merchant;
+  final String? note;
+}
+
 Future<void> showExpenseSheet(
   BuildContext context, {
   String? expenseId,
   String? reviewItemId,
+  ExpenseDraft? draft,
   AddAccountAction? onAddAccount,
   LendAction? onLent,
   DateTime Function() clock = DateTime.now,
@@ -62,6 +78,7 @@ Future<void> showExpenseSheet(
     builder: (_) => ExpenseSheet(
       expenseId: expenseId,
       reviewItemId: reviewItemId,
+      draft: draft,
       onAddAccount: onAddAccount,
       canLend: onLent != null,
       clock: clock,
@@ -143,6 +160,7 @@ class ExpenseSheet extends ConsumerStatefulWidget {
   const ExpenseSheet({
     this.expenseId,
     this.reviewItemId,
+    this.draft,
     this.onAddAccount,
     this.canLend = false,
     this.clock = DateTime.now,
@@ -153,6 +171,9 @@ class ExpenseSheet extends ConsumerStatefulWidget {
 
   /// A detected payment in the Review Inbox, to check and save.
   final String? reviewItemId;
+
+  /// What a new expense starts with; nothing is saved until Save.
+  final ExpenseDraft? draft;
   final AddAccountAction? onAddAccount;
 
   /// Shows "Lent this to someone?" on a detected payment out (round 31).
@@ -215,6 +236,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     }
     if (_editing) _load();
     if (_reviewing) _loadReview();
+    if (widget.draft case final draft? when !_editing && !_reviewing) {
+      if (draft.amountPaise case final paise?) _amount.text = amountFieldText(paise);
+      _merchant.text = draft.merchant ?? '';
+      _note.text = draft.note ?? '';
+      _method = draft.method ?? _method;
+      _accountId = draft.accountId;
+      _categoryId = draft.categoryId;
+    }
   }
 
   /// Fills the form with what the message said. Whatever it did not say

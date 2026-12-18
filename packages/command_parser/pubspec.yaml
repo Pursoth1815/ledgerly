@@ -1,0 +1,11 @@
+name: command_parser
+description: "Reads one typed line of the capture sheet into a draft to confirm. Pure Dart, no Flutter, no network."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.7
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0

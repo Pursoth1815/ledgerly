@@ -166,8 +166,9 @@ class TravelEngine {
         travelClass: train ? clean(input.travelClass)?.toUpperCase() : null,
         coach: train ? clean(input.coach)?.toUpperCase() : null,
         seat: clean(input.seat),
-        berth: train ? clean(input.berth) : null,
+        berth: train ? clean(input.berth)?.toUpperCase() : null,
         reference: clean(input.reference),
+        boardingPoint: train ? null : clean(input.boardingPoint),
         file: input.file,
       );
     }
@@ -206,6 +207,9 @@ class TravelEngine {
         seat: Value(trip.seat),
         berth: Value(trip.berth),
         reference: Value(trip.reference),
+        // A bus's boarding point shares the column a train's SMS boarding
+        // station uses; a train's is left to its SMS.
+        boardingFrom: trip.kind == TripKind.bus ? Value(trip.boardingPoint) : const Value.absent(),
         bookBy: Value(switch (trip.bookBy) {
           final day? => dayKey(day),
           null => null,
@@ -237,6 +241,7 @@ class TravelEngine {
     seat: row.seat,
     berth: row.berth,
     reference: row.reference,
+    boardingPoint: row.kind == TripKind.bus.db ? row.boardingFrom : null,
     bookBy: switch (row.bookBy) {
       final key? => dayFromKey(key),
       null => null,

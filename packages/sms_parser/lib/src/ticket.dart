@@ -19,12 +19,19 @@ enum TicketSmsKind {
   busBooking,
 }
 
-/// One passenger's place on a train: a coach and berth, such as S7 and 80,
-/// or only a status, such as `WL 12` or `RAC 5`, until it is confirmed.
+/// One passenger's place: a coach and seat, such as S7 and 80, or only a
+/// status, such as `WL 12` or `RAC 5`, until it is confirmed. A bus has
+/// only a seat, such as 5LB. The SMS never says the berth (LB, MB, UB, SL or
+/// SU): the number is the seat (owner, 19 Dec 2026).
 class TrainSeat {
-  const TrainSeat({this.coach, this.berth, this.status});
+  const TrainSeat({this.coach, this.seat, this.berth, this.status});
 
   final String? coach;
+
+  /// The seat number: 80 on a train, 5LB on a bus.
+  final String? seat;
+
+  /// A train's berth, LB, MB, UB, SL or SU, when the message says it.
   final String? berth;
 
   /// The status as written, when there is no coach and berth yet.
@@ -32,13 +39,17 @@ class TrainSeat {
 
   @override
   bool operator ==(Object other) =>
-      other is TrainSeat && other.coach == coach && other.berth == berth && other.status == status;
+      other is TrainSeat &&
+      other.coach == coach &&
+      other.seat == seat &&
+      other.berth == berth &&
+      other.status == status;
 
   @override
-  int get hashCode => Object.hash(coach, berth, status);
+  int get hashCode => Object.hash(coach, seat, berth, status);
 
   @override
-  String toString() => status ?? '$coach,$berth';
+  String toString() => status ?? [?coach, ?seat, ?berth].join(',');
 }
 
 /// What a ticket SMS says. Only what the message has is set.
@@ -168,7 +179,7 @@ ParsedTicket? _train(String? code, String body) {
     seats: [
       for (final m in _passenger.allMatches(body))
         if (_coachBerth.firstMatch(m[2]!.trim()) case final seat?)
-          TrainSeat(coach: seat[1]!.toUpperCase(), berth: seat[2])
+          TrainSeat(coach: seat[1]!.toUpperCase(), seat: seat[2])
         else
           TrainSeat(status: m[2]!.trim().replaceAll(RegExp(r'\s+'), ' ')),
     ],
@@ -235,7 +246,7 @@ ParsedTicket? _bus(String? code, String body) {
       final m? => _place(m[1]!),
       null => null,
     },
-    seats: [if (seat != null) TrainSeat(berth: seat)],
+    seats: [if (seat != null) TrainSeat(seat: seat)],
   );
 }
 

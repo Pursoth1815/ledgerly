@@ -16,8 +16,15 @@
 <span aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
 <header style="display: flex; flex-direction: column; gap: 4px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 800">{{title}}</h1>
-<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: {{c.t2}}">{{fromLine}}</p></sc-if>
+<sc-if value="{{showFromLine}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: {{c.t2}}">{{fromLine}}</p></sc-if>
 </header>
+
+<sc-if value="{{showBanner}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; background: {{bannerBg}}">
+<span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; background: {{bannerFg}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{bannerMark}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">{{bannerTitle}}</span><span style="font-size: 13px; line-height: 1.45; color: {{c.t2}}">{{bannerText}}</span></span>
+</div>
+</sc-if>
 
 <div role="radiogroup" aria-label="Train or bus" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 20px; background: {{c.s2}}">
 <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2"><button role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}" style="height: 40px; border-radius: 16px; border: 0; background: {{k.bg}}; color: {{k.fg}}; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px">
@@ -51,7 +58,8 @@
 
 <div style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
 <button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="font-size: 14px; color: {{c.t2}}">{{dateLabel}}</span><span style="font-size: 15px; font-weight: 700">{{dateText}} ›</span></button>
-<sc-if value="{{isTicket}}" hint-placeholder-val="{{ true }}"><button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; background: {{timeBg}}; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {{timeLabelFg}}; font-weight: {{timeLabelW}}">Departure time</span><sc-if value="{{timeMissing}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.review}}">The SMS doesn’t say</span></sc-if></span><span style="font-size: 15px; font-weight: 700; color: {{timeFg}}">{{timeText}} ›</span></button></sc-if>
+<sc-if value="{{isTicket}}" hint-placeholder-val="{{ true }}"><button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; border-bottom: {{timeBorder}}; background: {{timeBg}}; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {{timeLabelFg}}; font-weight: {{timeLabelW}}">Departure time</span><sc-if value="{{timeMissing}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.review}}">The SMS doesn’t say</span></sc-if></span><span style="font-size: 15px; font-weight: 700; color: {{timeFg}}">{{timeText}} ›</span></button></sc-if>
+<sc-if value="{{showArrival}}" hint-placeholder-val="{{ false }}"><button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {{c.t2}}">Arrival time</span><sc-if value="{{arriveNext}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.t3}}">The next day</span></sc-if></span><span style="font-size: 15px; font-weight: 700">{{arriveText}} ›</span></button></sc-if>
 <sc-if value="{{isPlanned}}" hint-placeholder-val="{{ false }}"><button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {{c.t2}}">Book by</span><sc-if value="{{isTatkal}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.t3}}">Tatkal opens the day before travel</span></sc-if></span><span style="font-size: 15px; font-weight: 700">{{bookText}} ›</span></button>
 <button style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {{c.t2}}">Remind me at</span><span style="font-size: 12px; color: {{c.t3}}">{{opensText}}</span></span><span style="font-size: 15px; font-weight: 700">{{remindText}} ›</span></button></sc-if>
 </div>
@@ -66,7 +74,7 @@
 <sc-if value="{{hasFile}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: {{c.travelT}}">
 <span aria-hidden="true" style="width: 36px; height: 44px; flex-shrink: 0; border-radius: 6px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: {{c.travel}}">PDF</span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Ticket PDF · 1 page</span><span style="font-size: 12px; color: {{c.t3}}">Kept encrypted on this phone</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{fileName}}</span><span style="font-size: 12px; color: {{c.t3}}">Kept encrypted on this phone</span></span>
 <button aria-label="Remove the file" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: transparent; color: {{c.t2}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 </sc-if>
@@ -83,13 +91,14 @@
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["ticket","planned","review"],"default":"ticket"},"kind":{"editor":"enum","options":["train","bus"],"default":"train"},"quota":{"editor":"enum","options":["general","tatkal"],"default":"general"},"cls":{"editor":"enum","options":["ac","nonac"],"default":"ac"},"$preview":{"width":390,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["ticket","planned","review","pdf"],"default":"ticket"},"pdf":{"editor":"enum","options":["read","saved","unread"],"default":"read"},"kind":{"editor":"enum","options":["train","bus"],"default":"train"},"quota":{"editor":"enum","options":["general","tatkal"],"default":"general"},"cls":{"editor":"enum","options":["ac","nonac"],"default":"ac"},"$preview":{"width":390,"height":960}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     const mode = (props && props.mode) || 'ticket';
     this.state = {
       kind: mode === 'review' ? 'bus' : (props && props.kind) || 'train',
+      pdf: (props && props.pdf) || 'read',
       planned: mode === 'planned',
       quota: (props && props.quota) || 'general',
       cls: (props && props.cls) || 'ac'
@@ -103,8 +112,15 @@ class Component extends DCLogic {
     const c = this.pal(this.props.theme);
     const s = this.state || {};
     const light = this.props.theme === 'light';
+    // A ticket PDF shared into Loopd, or attached here, is read on the phone
+    // and fills the sheet (Phase 11, part 1): read, a ticket already saved
+    // with the same PNR, or a PDF it could not read (a scan).
+    const pdf = this.props.mode === 'pdf';
+    const pdfState = pdf ? this.props.pdf || s.pdf || 'read' : null;
+    const unread = pdfState === 'unread';
+    const saved = pdfState === 'saved';
     const review = this.props.mode === 'review';
-    const planned = !review && !!s.planned;
+    const planned = !review && !pdf && !!s.planned;
     const bus = s.kind === 'bus';
     const kinds = [['train', 'Train'], ['bus', 'Bus']].map((k) => {
       const on = s.kind === k[0];
@@ -129,39 +145,62 @@ class Component extends DCLogic {
     // in the journey-day SMS, joined by the PNR (owner, 9 Dec 2026).
     const mono = "'JetBrains Mono', monospace";
     const sans = 'inherit';
-    const fields = review
+    const fields = pdf && unread
+      ? (bus ? [{ k: 'Seat', v: '' }, { k: 'PNR', v: '', span: 'span 2', font: mono }, { k: 'Operator', v: '', span: 'span 3' }, { k: 'Boarding point', v: '', span: 'span 3' }]
+        : [{ k: 'Train no.', v: '' }, { k: 'Class', v: '' }, { k: 'Coach', v: '' }, { k: 'Berth', v: '' }, { k: 'Seat no.', v: '' }, { k: 'PNR', v: '', span: 'span 3', font: mono }])
+      : pdf
+      // A train's berth is LB, MB, UB, SL or SU and its seat is the number:
+      // "S7/80/UPPER" is coach S7, seat 80, berth UB (owner, 19 Dec 2026).
+      // A bus PDF also gives the operator and the boarding point.
+      ? (bus ? [{ k: 'Seat', v: '5LB' }, { k: 'PNR', v: 'T00000000', span: 'span 2', font: mono }, { k: 'Operator', v: 'SETC', span: 'span 3' }, { k: 'Boarding point', v: 'Central bus stand, bay 4', span: 'span 3' }]
+        : [{ k: 'Train no.', v: '12653' }, { k: 'Class', v: 'SL' }, { k: 'Coach', v: 'S7' }, { k: 'Berth', v: 'UB' }, { k: 'Seat no.', v: '80' }, { k: 'PNR', v: '4100000001', span: 'span 3', font: mono }])
+      : review
       ? [{ k: 'Seat', v: '5LB' }, { k: 'PNR', v: 'T00000000', span: 'span 2', font: mono }]
       : bus
       ? [{ k: 'Seat', v: '' }, { k: 'PNR', v: '', span: 'span 2', font: mono }]
       : [{ k: 'Train no.', v: '12653' }, { k: 'Class', v: 'SL' }, { k: 'Coach', v: 'S7' }, { k: 'Berth', v: '80' }, { k: 'PNR', v: '4100000001', span: 'span 2', font: mono }];
     const timeMissing = review;
-    const title = review ? 'Check this ticket' : planned ? 'Plan a trip' : 'Add trip';
+    const title = review || (pdf && !unread) ? 'Check this ticket' : planned ? 'Plan a trip' : 'Add trip';
     return {
       c, kinds, haves, title, quotas, classes, remindText, opensText,
       showQuota: planned && !bus, isTatkal: tatkal,
       bookText: tatkal ? 'Thu 26 Nov' : 'Fri 20 Nov',
       fields: fields.map((f) => ({ span: 'span 1', font: sans, ...f })),
       scrim: light ? '#9CA3AF' : '#05060A',
-      rootH: planned ? '900px' : '960px',
-      isReview: review, isPlanned: planned, isTicket: !planned, showHave: !review,
-      fromLine: 'From an SMS · 14 Nov, 8:05 pm · nothing is saved until you confirm',
-      from: review ? 'Trichy' : bus ? '' : planned ? 'MAS' : 'MS',
-      to: review ? 'Chennai' : bus ? '' : planned ? 'CBE' : 'TPJ',
+      rootH: planned ? '900px' : pdf ? (bus ? '1180px' : '1100px') : '960px',
+      isReview: review, isPlanned: planned, isTicket: !planned, showHave: !review && !pdf,
+      showFromLine: review || (pdf && !unread),
+      fromLine: pdf ? 'From the ticket PDF · nothing is saved until you tap Save' : 'From an SMS · 14 Nov, 8:05 pm · nothing is saved until you confirm',
+      showBanner: saved || unread,
+      bannerBg: unread ? c.reviewT : c.travelT,
+      bannerFg: unread ? c.review : c.travel,
+      bannerMark: unread ? '!' : '✓',
+      bannerTitle: unread ? 'Couldn’t read this PDF' : 'This ticket is already saved',
+      bannerText: unread
+        ? 'It may be a scan or a photo saved as a PDF. Type the details; the PDF stays attached.'
+        : 'The SMS saved PNR T00000000 on 14 Nov. Save adds this PDF to it and fills in what it was missing.',
+      showArrival: pdf,
+      arriveNext: pdf && !unread && !bus,
+      arriveText: unread ? 'Add' : bus ? '04:50' : '05:10',
+      timeBorder: pdf ? '1px solid ' + c.line : '0',
+      fileName: pdf ? (bus ? 'Bus ticket PDF · 1 page' : 'IRCTC e-ticket PDF · 2 pages') : 'Ticket PDF · 1 page',
+      from: unread ? '' : pdf ? (bus ? 'Trichy' : 'MS') : review ? 'Trichy' : bus ? '' : planned ? 'MAS' : 'MS',
+      to: unread ? '' : pdf ? (bus ? 'Chennai' : 'TPJ') : review ? 'Chennai' : bus ? '' : planned ? 'CBE' : 'TPJ',
       fromHint: bus ? 'Bus stand' : 'Station code', toHint: bus ? 'Bus stand' : 'Station code',
       dateLabel: planned ? 'Travel date' : 'Date',
-      dateText: review ? 'Sat 21 Nov' : planned ? 'Fri 27 Nov' : 'Thu 19 Nov',
+      dateText: unread ? 'Add' : pdf && bus ? 'Sat 21 Nov' : review ? 'Sat 21 Nov' : planned ? 'Fri 27 Nov' : 'Thu 19 Nov',
       timeMissing,
-      timeText: timeMissing ? 'Add' : '23:30',
+      timeText: timeMissing || unread ? 'Add' : pdf && bus ? '22:00' : '23:30',
       timeBg: timeMissing ? c.reviewT : 'transparent',
       timeFg: timeMissing ? c.review : c.t1,
       timeLabelFg: timeMissing ? c.t1 : c.t2,
       timeLabelW: timeMissing ? '700' : '400',
       detailsLabel: 'Details',
-      detailsNote: review ? 'Filled in from the SMS' : 'Optional',
-      hasFile: !review && !bus, noFile: review || bus,
-      saveLabel: review ? 'Save ticket' : planned ? 'Save planned trip' : 'Save ticket',
-      saveDisabled: timeMissing ? 'true' : null,
-      saveOpacity: timeMissing ? '0.4' : '1'
+      detailsNote: review ? 'Filled in from the SMS' : pdf && !unread ? 'Filled in from the PDF' : 'Optional',
+      hasFile: pdf || (!review && !bus), noFile: !pdf && (review || bus),
+      saveLabel: saved ? 'Add the PDF to this ticket' : review ? 'Save ticket' : planned ? 'Save planned trip' : 'Save ticket',
+      saveDisabled: timeMissing || unread ? 'true' : null,
+      saveOpacity: timeMissing || unread ? '0.4' : '1'
     };
   }
 }

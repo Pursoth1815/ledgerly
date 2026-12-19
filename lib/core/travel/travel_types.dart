@@ -92,6 +92,7 @@ class TripInput {
     this.seat,
     this.berth,
     this.reference,
+    this.boardingPoint,
     this.bookBy,
     this.quota,
     this.tatkalClass,
@@ -128,6 +129,10 @@ class TripInput {
 
   /// The PNR, or the bus ticket reference.
   final String? reference;
+
+  /// Where a bus picks you up, from its PDF or typed (owner, 19 Dec 2026).
+  /// A train's boarding station comes only from its SMS, in [Trip.extras].
+  final String? boardingPoint;
   final DateTime? bookBy;
   final TripQuota? quota;
   final TatkalClass? tatkalClass;
@@ -201,6 +206,7 @@ class Trip extends TripInput {
     super.seat,
     super.berth,
     super.reference,
+    super.boardingPoint,
     super.bookBy,
     super.quota,
     super.tatkalClass,

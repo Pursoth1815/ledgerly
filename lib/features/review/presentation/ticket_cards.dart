@@ -222,18 +222,18 @@ class TicketCard extends ConsumerWidget {
   }
 
   /// The right-hand side of the card: the first passenger's coach and
-  /// berth, or their status, or a bus's number.
+  /// seat, or their status, or a bus's number.
   static (String, String) _seat(TicketDraft ticket) {
     String withClass(String text) => [text, ?ticket.travelClass].join(' · ');
     return switch (ticket) {
-      TicketDraft(kind: TripKind.train, coach: final coach?, berth: final berth?) => (
-        'Coach and berth',
-        withClass('$coach / $berth'),
+      TicketDraft(kind: TripKind.train, coach: final coach?, seat: final seat?) => (
+        'Coach and seat',
+        withClass([coach, seat, ?ticket.berth].join(' / ')),
       ),
       TicketDraft(kind: TripKind.train, seatStatus: final status?) => ('Status', withClass(status)),
       TicketDraft(kind: TripKind.train) => ('Class', ticket.travelClass ?? '—'),
       TicketDraft(extras: TicketExtras(vehicle: final vehicle?)) => ('Bus number', vehicle),
-      TicketDraft(berth: final seat?) => ('Seat', seat),
+      TicketDraft(seat: final seat?) => ('Seat', seat),
       _ => ('PNR', ticket.reference),
     };
   }

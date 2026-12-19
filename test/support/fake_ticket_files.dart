@@ -21,6 +21,9 @@ class FakeTicketFiles implements TicketFiles {
   List<Uint8List> pages = [];
   FileFailure? openFailure;
 
+  /// The text of each PDF, by id, for [readText]; a missing one has none.
+  final texts = <String, String>{};
+
   final opened = <String>[];
   final kept = <Set<String>>[];
 
@@ -47,6 +50,9 @@ class FakeTicketFiles implements TicketFiles {
     if (openFailure case final failure?) throw FileException(failure);
     return pages;
   }
+
+  @override
+  Future<String?> readText(TicketFile file) async => file.kind == TicketFileKind.pdf ? texts[file.id] ?? '' : null;
 
   @override
   Future<void> keepOnly(Set<String> ids) async => kept.add(ids);

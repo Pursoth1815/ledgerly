@@ -158,12 +158,13 @@ void main() {
           departMinute: 23 * 60 + 30,
           number: '12653',
           coach: 'S7',
-          berth: '80',
+          seat: '80',
+          berth: 'UB',
         ),
       );
       final answer = await ask('when is my train?');
       expect(answer.big, 'Thu 19 Nov · 23:30');
-      expect(answer.small, 'Train 12653 · MS → TPJ · S7 / 80');
+      expect(answer.small, 'Train 12653 · MS → TPJ · S7 / 80 / UB');
     });
   });
 
@@ -237,7 +238,8 @@ void main() {
             departMinute: 23 * 60 + 30,
             number: '12653',
             coach: 'S7',
-            berth: '80',
+            seat: '80',
+            berth: 'UB',
           ),
         );
     // The card has no due date, so this bill is paid by its billing date,
@@ -249,7 +251,7 @@ void main() {
     expect(answer.small, 'Tue 17 to Mon 23 Nov · 4 things');
     expect(answer.rows, const [
       CaptureAnswerRow('Call electrician', 'Today · task', '18:00', CaptureTone.task),
-      CaptureAnswerRow('Train 12653 · MS → TPJ', 'Thu 19 Nov · S7 / 80', '23:30', CaptureTone.travel),
+      CaptureAnswerRow('Train 12653 · MS → TPJ', 'Thu 19 Nov · S7 / 80 / UB', '23:30', CaptureTone.travel),
       CaptureAnswerRow('Renew insurance', 'Sat 21 Nov · task', 'Any time', CaptureTone.task),
       CaptureAnswerRow('Kiwi card bill', 'Sun 22 Nov · due', '₹1,424', CaptureTone.card),
     ]);

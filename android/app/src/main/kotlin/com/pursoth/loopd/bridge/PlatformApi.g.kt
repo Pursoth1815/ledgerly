@@ -3431,6 +3431,13 @@ interface FileApi {
    * it is.
    */
   suspend fun openFile(id: String, widthPx: Long): List<ByteArray>
+  /**
+   * The text of every page of stored PDF [id], through Android's own PDF
+   * reader (page text since Android 15) and a temporary copy that is
+   * deleted at once (Phase 11, part 1). Empty for a scan with no text;
+   * null for a photo. Nothing leaves the phone.
+   */
+  suspend fun readPdfText(id: String): String?
   /** Deletes every stored file but [ids], and any temporary copies. */
   suspend fun keepOnly(ids: List<String>)
   /**
@@ -3511,6 +3518,25 @@ interface FileApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.openFile(idArg, widthPxArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.FileApi.readPdfText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.readPdfText(idArg))
               } catch (exception: Throwable) {
                 PlatformApiPigeonUtils.wrapError(exception)
               }

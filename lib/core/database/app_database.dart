@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -212,6 +212,18 @@ class AppDatabase extends _$AppDatabase {
       // 13 Dec 2026).
       from26To27: (migrator, schema) async {
         await migrator.addColumn(schema.accounts, schema.accounts.billPayDays);
+      },
+      // Phase 11, part 1: a train's berth is LB, MB, UB, SL or SU and its
+      // seat is the number (owner, 19 Dec 2026). The SMS gives only the
+      // number, which was kept as the berth: it moves to the seat. A waiting
+      // ticket gets a seat of its own; a bus's seat waited as its berth.
+      from27To28: (migrator, schema) async {
+        await migrator.addColumn(schema.ticketDrafts, schema.ticketDrafts.seat);
+        await customStatement('UPDATE ticket_drafts SET seat = berth, berth = NULL WHERE berth IS NOT NULL');
+        await customStatement(
+          "UPDATE trips SET seat = berth, berth = NULL WHERE kind = 'train' AND seat IS NULL "
+          "AND berth GLOB '[0-9]*' AND berth NOT GLOB '*[^0-9]*'",
+        );
       },
     ),
     beforeOpen: (details) async {

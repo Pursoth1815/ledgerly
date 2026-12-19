@@ -182,6 +182,69 @@ void main() {
     await db.close();
   });
 
+  test("27 to 28 moves a train's seat number out of its berth, and a waiting ticket's seat", () async {
+    final schema = await verifier.schemaAt(27);
+    schema.rawDatabase.execute(
+      'INSERT INTO trips (id, kind, planned, from_place, to_place, travel_date, depart_minute, seat, berth, created_at, updated_at) '
+      "VALUES ('train-1', 'train', 0, 'MS', 'TPJ', '2026-11-19', 1410, NULL, '80', 0, 0), "
+      "('train-2', 'train', 0, 'MS', 'TPJ', '2026-11-20', 1410, NULL, 'UB', 0, 0), "
+      "('train-3', 'train', 0, 'MS', 'TPJ', '2026-11-21', 1410, '12', '80', 0, 0), "
+      "('bus-1', 'bus', 0, 'Trichy', 'Chennai', '2026-11-21', 1305, '5LB', NULL, 0, 0)",
+    );
+    schema.rawDatabase.execute(
+      'INSERT INTO ticket_drafts (id, identity, source, received_at, kind, reference, coach, berth, seat_status, status, created_at, updated_at) '
+      "VALUES ('t-1', 'id-1', 'sms', 0, 'train', '4100000001', 'S7', '80', NULL, 'pending', 0, 0), "
+      "('t-2', 'id-2', 'sms', 0, 'bus', 'T00000000', NULL, '5LB', NULL, 'pending', 0, 0), "
+      "('t-3', 'id-3', 'sms', 0, 'train', '4100000002', NULL, NULL, 'WL 9', 'pending', 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 28);
+    final trips = await db
+        .customSelect('SELECT id, seat, berth FROM trips ORDER BY id')
+        .get();
+    expect(
+      [for (final row in trips) row.data],
+      [
+        {'id': 'bus-1', 'seat': '5LB', 'berth': null},
+        {'id': 'train-1', 'seat': '80', 'berth': null},
+        {'id': 'train-2', 'seat': null, 'berth': 'UB'},
+        {'id': 'train-3', 'seat': '12', 'berth': '80'},
+      ],
+    );
+    final drafts = await db
+        .customSelect(
+          'SELECT id, coach, seat, berth, seat_status FROM ticket_drafts ORDER BY id',
+        )
+        .get();
+    expect(
+      [for (final row in drafts) row.data],
+      [
+        {
+          'id': 't-1',
+          'coach': 'S7',
+          'seat': '80',
+          'berth': null,
+          'seat_status': null,
+        },
+        {
+          'id': 't-2',
+          'coach': null,
+          'seat': '5LB',
+          'berth': null,
+          'seat_status': null,
+        },
+        {
+          'id': 't-3',
+          'coach': null,
+          'seat': null,
+          'berth': null,
+          'seat_status': 'WL 9',
+        },
+      ],
+    );
+    await db.close();
+  });
+
   test('19 to 20 keeps every account and card, with no alert email', () async {
     final schema = await verifier.schemaAt(19);
     schema.rawDatabase.execute(

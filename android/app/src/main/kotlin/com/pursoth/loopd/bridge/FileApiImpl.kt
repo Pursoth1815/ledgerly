@@ -168,6 +168,9 @@ class FileApiImpl private constructor(context: Context) : FileApi {
     override suspend fun openFile(id: String, widthPx: Long): List<ByteArray> =
         guarded("open") { withContext(Dispatchers.IO) { store.open(id, widthPx.toInt()) } }
 
+    override suspend fun readPdfText(id: String): String? =
+        guarded("read text") { withContext(Dispatchers.IO) { store.text(id) } }
+
     override suspend fun keepOnly(ids: List<String>) {
         val keep = ids.toSet() + listOfNotNull(SharedFile.pendingId())
         withContext(Dispatchers.IO) {

@@ -86,7 +86,8 @@ void main() {
           departMinute: 23 * 60 + 30,
           number: '12653',
           coach: 'S7',
-          berth: '80',
+          seat: '80',
+          berth: 'UB',
         ),
       );
     });

@@ -115,7 +115,10 @@ void main() {
     expect(find.text('Saved ticket MS → TPJ'), findsOneWidget);
     expect(find.text('All caught up'), findsOneWidget);
     final saved = ((await tester.runAsync(() => travel.watchTrips().first))!).single;
-    expect((saved.number, saved.coach, saved.berth, saved.departMinute), ('12653', 'S7', '80', 23 * 60 + 30));
+    expect(
+      (saved.number, saved.coach, saved.seat, saved.berth, saved.departMinute),
+      ('12653', 'S7', '80', null, 23 * 60 + 30),
+    );
     expect(saved.extras.chartPrepared, isFalse);
   });
 
@@ -130,7 +133,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The SMS doesn’t say'), findsOneWidget);
     expect(find.text('Route'), findsNothing, reason: 'the route comes on the day (owner, 9 Dec 2026)');
-    expect(find.text('Operator'), findsNothing);
+    // The operator and boarding point are asked since a ticket PDF names
+    // them (owner, 19 Dec 2026).
+    expect(find.text('Operator'), findsOneWidget);
+    expect(find.text('Boarding point'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(TripSheet.referenceKey)).controller!.text, 'T00000005');
     LoopdButton save() => tester.widget<LoopdButton>(find.widgetWithText(LoopdButton, 'Save ticket'));
     expect(save().onTap, isNull, reason: 'disabled until filled in');
@@ -170,7 +176,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(TicketCard.reviewKey));
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byKey(TripSheet.seatKey)).controller!.text, '12');
+    // The SMS's seat number replaces the saved one (owner, 19 Dec 2026: the
+    // number is the seat).
+    expect(tester.widget<TextField>(find.byKey(TripSheet.seatKey)).controller!.text, '80');
     await tester.tap(find.text('Save ticket'));
     await tester.pumpAndSettle();
     expect(find.text('Saved changes to MS → TPJ'), findsOneWidget);

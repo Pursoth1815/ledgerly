@@ -49,9 +49,10 @@ void main() {
     operator: kind == TripKind.bus ? 'TNSTC' : null,
     travelClass: 'SL',
     coach: 'S7',
-    berth: kind == TripKind.train ? '80' : null,
-    seat: kind == TripKind.bus ? '14' : null,
+    berth: kind == TripKind.train ? 'UB' : null,
+    seat: kind == TripKind.bus ? '14' : '80',
     reference: kind == TripKind.train ? '4100000001' : 'T00000000',
+    boardingPoint: kind == TripKind.bus ? 'Central bus stand, bay 4' : null,
     file: file,
   );
 
@@ -118,7 +119,7 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('MS'), findsOneWidget);
     expect(find.text('23:30'), findsOneWidget);
-    for (final text in ['Coach', 'S7', 'Berth', '80', 'Class', 'SL', '410 000 0001']) {
+    for (final text in ['Coach', 'S7', 'Seat', '80', 'Berth', 'UB', 'Class', 'SL', '410 000 0001']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
 
@@ -205,6 +206,13 @@ void main() {
     expect(find.text('Chart prepared'), findsOneWidget);
     expect(find.text('Booked'), findsNothing);
     expect(find.text('Boarding allowed from MSB only · from the railway SMS'), findsOneWidget);
+    expect(find.textContaining('Boarding point'), findsNothing);
+  });
+
+  testWidgets('a bus shows its boarding point, from its PDF or typed', (tester) async {
+    await pumpTicket(tester, TripKind.bus);
+    expect(find.text('Boarding point · Central bus stand, bay 4'), findsOneWidget);
+    expect(find.textContaining('Boarding allowed'), findsNothing);
   });
 
   test('only a TNSTC bus waits for a travel-day SMS', () {
@@ -220,6 +228,7 @@ void main() {
       reference: reference,
     );
     expect(expectsBusSms(bus('tnstc')), isTrue);
+    expect(expectsBusSms(bus('SETC')), isTrue);
     expect(expectsBusSms(bus('Other Travels')), isFalse);
     // The form no longer asks for the operator (owner, 9 Dec 2026): a
     // TNSTC-like PNR is enough.

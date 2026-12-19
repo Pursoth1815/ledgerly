@@ -102,7 +102,8 @@ void main() {
         number: '12653',
         travelClass: 'SL',
         coach: 'S7',
-        berth: '80',
+        seat: '80',
+        berth: 'UB',
         reference: '4100000001',
         file: trainFile ? const TicketFile(id: 'f1', kind: TicketFileKind.pdf) : null,
       ),
@@ -213,6 +214,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// A ticket PDF shared into Loopd, with [text] as Android's reader gives
+  /// it (T10 to T12). Made up, in the IRCTC and SETC layouts.
+  Future<void> showPdf(WidgetTester tester, String text) async {
+    files.texts['f9'] = text;
+    showTripSheet(
+      page(tester),
+      file: const TicketFile(id: 'f9', kind: TicketFileKind.pdf),
+      clock: () => now,
+    ).ignore();
+    await tester.pumpAndSettle();
+  }
+
+  String irctc(String pnr) =>
+      '''
+Electronic Reservation Slip (ERS)-Normal User
+Booked from To
+CHENNAI EGMORE (MS) CHENNAI EGMORE (MS) TIRUCHCHIRAPALI (TPJ)
+Start Date* 26-Nov-2026 Departure* 23:30 26-Nov-2026 Arrival* 05:10 27-Nov-2026
+PNR Train No./Name Class
+$pnr 12653/ROCKFORT EXP SLEEPER CLASS (SL)
+Passenger Details
+# Name Age Gender Booking Status Current Status
+1. ASHA KUMAR 34 F CNF/S7/80/UPPER CNF/S7/80/UPPER
+''';
+
+  const setc = '''
+E-Ticket/Reservation Voucher
+Corporation : SETC PNR Number : T00000000
+Date of Journey : 28/11/2026 Route No : 852UD
+Service Start Time : 21:30:00 Hrs.
+Passenger Start Point : TRICHY Passenger End Point : CHENNAI
+Passenger Pickup Point : CENTRAL BUS STAND BAY 4 Passenger Pickup Time : 28/11/2026 22:00
+Seat No/s : 5LB
+''';
+
   for (final brightness in Brightness.values) {
     final name = brightness.name;
     Future<void> matches(String screen) =>
@@ -316,6 +352,30 @@ void main() {
       );
       await tester.pumpAndSettle();
       await matches('trip_sheet_file');
+    });
+
+    testWidgets('T10, a train ticket filled in from its PDF, $name', (tester) async {
+      await pump(tester, list, brightness: brightness);
+      await showPdf(tester, irctc('4100000002'));
+      await matches('trip_sheet_pdf');
+    });
+
+    testWidgets('T10, a bus ticket filled in from its PDF, $name', (tester) async {
+      await pump(tester, list, brightness: brightness);
+      await showPdf(tester, setc);
+      await matches('trip_sheet_pdf_bus');
+    });
+
+    testWidgets('T11, a PDF for a ticket already saved, $name', (tester) async {
+      await pump(tester, list, brightness: brightness);
+      await showPdf(tester, irctc('4100000001'));
+      await matches('trip_sheet_pdf_saved');
+    });
+
+    testWidgets('T12, a PDF it could not read, $name', (tester) async {
+      await pump(tester, list, brightness: brightness);
+      await showPdf(tester, '');
+      await matches('trip_sheet_pdf_unread');
     });
 
     testWidgets('6b, a train ticket with its PDF, $name', (tester) async {

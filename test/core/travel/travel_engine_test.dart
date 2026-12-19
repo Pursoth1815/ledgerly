@@ -71,6 +71,29 @@ void main() {
       expect((await travel.trip(id))!.from, 'Trichy');
     });
 
+    test("keeps a bus's operator and boarding point; a train's boarding comes only from its SMS", () async {
+      TripInput withBoarding(TripKind kind) => TripInput(
+        kind: kind,
+        planned: false,
+        from: 'Trichy',
+        to: 'Chennai',
+        date: DateTime(2026, 11, 21),
+        departMinute: 22 * 60,
+        operator: ' SETC ',
+        berth: 'ub',
+        boardingPoint: ' Central bus stand, bay 4 ',
+      );
+      final bus = (await travel.trip(await travel.add(withBoarding(TripKind.bus))))!;
+      expect((bus.operator, bus.boardingPoint, bus.berth), ('SETC', 'Central bus stand, bay 4', null));
+      final trainId = await travel.add(withBoarding(TripKind.train));
+      await travel.addExtras(trainId, const TicketExtras(boardingFrom: 'MSB'));
+      final train = (await travel.trip(trainId))!;
+      expect((train.operator, train.boardingPoint, train.berth, train.extras.boardingFrom), (null, null, 'UB', 'MSB'));
+      // Saving the train again keeps what its SMS said.
+      await travel.edit(trainId, withBoarding(TripKind.train));
+      expect((await travel.trip(trainId))!.extras.boardingFrom, 'MSB');
+    });
+
     test('needs a departure time', () async {
       await expectLater(travel.add(ticket(minute: null)), fails(TravelFailure.missingTime));
     });

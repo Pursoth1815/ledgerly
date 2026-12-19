@@ -366,6 +366,38 @@ void main() {
       await spend(1540, DateTime(2026, 12, 1, 10));
     });
 
+    test(
+      'paid less (cashback) and the rest marked as paid: the payment stays with that bill (owner, 19 Dec 2026)',
+      () async {
+        // The 18 Dec bill is ₹1540; the card's cashback means ₹1510 is paid.
+        await cardSays(1510, DateTime(2026, 12, 20, 1, 8));
+        now = DateTime(2026, 12, 20, 8);
+        final owing = (await shown()).single;
+        expect((owing.bill.due, owing.bill.leftPaise), (DateTime(2026, 12, 18), 3000));
+        await bills.markPaid(owing.bill);
+        expect(await shown(), isEmpty);
+
+        // A spend on the next bill: the ₹1510 is not paid beyond it.
+        await spend(265, DateTime(2026, 12, 21, 13));
+        now = DateTime(2026, 12, 21, 14);
+        await bills.syncAdjustments();
+        expect(await shown(), isEmpty);
+        final next = await bills.billDue((await ledger.accounts(AccountKind.creditCard)).single, DateTime(2027, 1, 18));
+        expect((next!.totalPaise, next.paidPaise, next.extraPaise), (26500, 0, 0));
+        expect(await inbox.waitingBillAdjustment(kiwi, DateTime(2027, 1, 18)), isNull);
+      },
+    );
+
+    test('marked as paid, a bill takes no payment made after its due date', () async {
+      now = DateTime(2026, 12, 19, 8);
+      await bills.markPaid((await shown()).single.bill);
+      await spend(380, DateTime(2027, 1, 7, 10));
+      await cardSays(380, DateTime(2027, 1, 8, 19));
+      now = DateTime(2027, 1, 9, 8);
+      final next = await bills.billDue((await ledger.accounts(AccountKind.creditCard)).single, DateTime(2027, 1, 18));
+      expect((next!.totalPaise, next.paidPaise), (38000, 38000));
+    });
+
     test('its bill shows from the day after the billing date, due on the due date', () async {
       now = DateTime(2026, 12, 17, 8);
       expect(await shown(), isEmpty, reason: 'not made yet');

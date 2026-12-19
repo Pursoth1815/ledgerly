@@ -190,14 +190,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final allTrips = ref.watch(todayTripsProvider);
     final allTasks = ref.watch(todayTasksProvider);
     final billsAsync = ref.watch(todayBillsProvider(DateTime(now.year, now.month, now.day)));
+    // Read once is enough: while one is read again (Riverpod's isLoading is
+    // true then too), the cards stay as they were, so Today never blanks and
+    // draws itself again (owner, 19 Dec 2026).
+    bool read(AsyncValue<Object?> value) => value.hasValue || value.hasError;
     final ready =
         month != null &&
         (backup != null || backupAsync.hasError) &&
-        !waiting.isLoading &&
-        !lent.isLoading &&
-        !allTrips.isLoading &&
-        !allTasks.isLoading &&
-        !billsAsync.isLoading;
+        read(waiting) &&
+        read(lent) &&
+        read(allTrips) &&
+        read(allTasks) &&
+        read(billsAsync);
     // A bill that cannot be worked out shows no card.
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;

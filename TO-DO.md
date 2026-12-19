@@ -4,7 +4,7 @@ Postponed features for the personal app (Loopd).
 
 Nothing in this file is part of the roadmap. No phase allocates time to it. An item moves into the plan only when you decide to schedule it.
 
-Last updated: 2026-12-11
+Last updated: 2026-12-19
 
 ## Postponed
 
@@ -27,34 +27,21 @@ Last updated: 2026-12-11
 - **What:** A user-made Shortcuts automation that passes a matching message's text to the app, which then shows the usual transaction card.
 - **Why it waits:** Cannot be built or verified without an iPhone. It is set up by the user and is not automatic SMS detection.
 
-### 5. Tracking money you owe
-- **What:** Record money borrowed from others, as the mirror of lending.
-- **Why it waits:** Not requested. Lending covers money owed to you.
-
-### 6. Journey chip in the status bar (Android 16 Live Updates)
+### 5. Journey chip in the status bar (Android 16 Live Updates)
 - **What:** A live chip and lock-screen card while a journey is under way.
-- **Why it waits:** Needs Android 16. Your Tecno Pova Curve 5G runs Android 16 (HiOS 16.3, confirmed 17 Nov 2026), so it is possible; it waits until you schedule it. The final ticket notification already meets the requirement.
+- **Why it waits:** Needs Android 16. Your Tecno Pova Curve 5G runs Android 16 (HiOS 16.3, confirmed 17 Nov 2026), so it is possible; it waits until you schedule it. The final ticket notification already meets the requirement. One of the ideas to choose from in Phase 12 (19 Dec 2026); HiOS may not show these chips, so it is tried on the phone first.
 
-### 7. Bank statement CSV import
-- **What:** Import past transactions from a bank's CSV export.
-- **Why it waits:** Useful for history, not needed for daily use.
-
-### 8. App timers or a focus mode in Digital Wellbeing
+### 6. App timers or a focus mode in Digital Wellbeing
 - **What:** Limits or blocking on top of the usage figures.
 - **Why it waits:** Needs heavier permissions (accessibility or overlay control) and is a separate feature.
 
-### 9. Images and rich formatting in notes
+### 7. Images and rich formatting in notes
 - **What:** Pictures, headings and styled text inside notes.
 - **Why it waits:** Notes are plain text first to stay fast and simple.
 
-### 10. About screen
+### 8. About screen
 - **What:** A screen in More with the version, the privacy promise and the iOS status.
 - **Why it waits:** Not needed yet (owner's decision in the design review, 16 Nov 2026). The README covers it meanwhile.
-
-### 11. Reading a ticket's details from its PDF
-- **What:** When a ticket PDF is shared into Loopd, read the journey (PNR, stations, date, time, seat) from the PDF's text and fill in Add trip.
-- **Why it waits:** Not needed yet: choosing Ticket opens Add trip with the PDF attached, and the ticket SMS already brings the details (owner, 11 Dec 2026). IRCTC PDFs hold real text, so it could work on the phone without internet; a photo or a scanned PDF would need an on-device text-recognition library.
-- **Before starting:** Phase 11, optional enhancements. Test reading the text of a real ticket PDF on the owner's phone first.
 
 ## Removed, not postponed
 
@@ -83,13 +70,10 @@ These are out of scope and must not come back under another name:
 - Income, own-transfer, ATM and card bill entries (spend only, 23 Nov 2026)
 - "Not a payment · ignore messages like this" in Transaction details, and its sheet (S10), replaced by Lent this? (owner, 10 Dec 2026)
 - The Ask section on the + sheet: three ready questions with a preview of the answer (owner, 19 Dec 2026). Questions are typed in the line instead
+- Budgets: monthly and category limits with alerts (owner, 19 Dec 2026). Spending trends show how spending changes instead
+- Bank statement CSV import (owner, 19 Dec 2026)
 
-## Optional enhancements that are in the roadmap
+## Moved into the plan (19 Dec 2026)
 
-For reference only. These sit in Phase 11 and can be dropped without affecting the core:
-
-- Monthly and category budgets
-- Spending trends
-- Recurring items
-- Upcoming debits
-- On-device text recognition to pre-fill a ticket from an image
+- Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, recurring items and upcoming debits, split a bill and shop history.
+- More ideas suggested on 19 Dec 2026 are listed in the proposal's Phase 12, to choose from when it starts.

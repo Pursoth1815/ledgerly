@@ -1,26 +1,38 @@
 # Personal App — Product Proposal & Phased Roadmap
 
-Nov 16, 2026 · @Pursoth · Revision 3.5
+Nov 16, 2026 · @Pursoth · Revision 3.6
 
 ## Summary
 
-This is revision 3.5 of the proposal (bank emails fetched from Gmail, 8 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
+This is revision 3.6 of the proposal (Phase 11 chosen and investments moved up to Phase 12, 19 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Tasks) and More (Vault, Screen time and settings).
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
 - **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so the personal build fetches their alert emails from your Gmail, read-only, when Loopd starts and when you pull Today down (Phase 6, added 8 December 2026; changed to fetching in revision 3.5).
-- **Lending.** Money lent to friends, with no due dates or overdue state.
+- **Lending.** Money lent to friends, with no due dates or overdue state. Money you borrowed and pay back comes in Phase 11 (19 December 2026).
 - **Travel.** A trip list with train and bus filters, ticket details that match the real railway and bus SMS, and one notification counted from departure: a lock-screen ticket 15 minutes before departure that stays until you press Done (owner, 12 December 2026; the reminder 2 hours before is removed).
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
-- **Plan.** Fifteen phases: bank email alerts became Phase 6 on 8 December 2026, and investments (now Phase 14) were added on 29 November 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, Android v1.0 at day 104, widgets and the floating bubble at day 111. Investments are not sized yet. There are no deadlines; the days only size the work.
-- **Postponed.** Multi-device sync and nine other ideas are listed in TO-DO.md and have no time in the roadmap.
+- **Plan.** Fifteen phases: bank email alerts became Phase 6 on 8 December 2026, investments were added on 29 November 2026 and moved up to Phase 12 on 19 December 2026. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, your Phase 11 picks at day 101, then investments (not sized yet), Android v1.0 7 days after them and widgets with the floating bubble 7 days after that. There are no deadlines; the days only size the work.
+- **Postponed.** Multi-device sync and seven other ideas are listed in TO-DO.md and have no time in the roadmap.
 - **Architecture.** Feature-first Flutter with Riverpod and go_router, a double-entry ledger in Drift on SQLCipher, Tink encryption with Keystore-protected keys, Kotlin in the app's own Android project, and a resumable encrypted backup (section 13).
 - **From you.** Open points in section 19: the architecture choices still pending.
 
 ## 1. What changed
+
+### Revision 3.6: Phase 11 chosen, investments moved up
+
+| Area | Revision 3.5 | Revision 3.6 (owner, 19 December 2026) |
+| --- | --- | --- |
+| Phase 11 | Optional enhancements: budgets, spending trends, recurring items, upcoming debits, a ticket from an image | Your picks, in this order: a ticket from its PDF or a photo; spending trends (month by month, categories this month against last, spending by weekday); recurring items and upcoming debits; money you owe; split a bill; shop history |
+| Budgets | Monthly and category budgets with alerts | Removed: no limits |
+| Money you owe | Postponed in TO-DO.md | In Phase 11, as the mirror of Lending, with no due dates |
+| Investments | Phase 14, after widgets | Phase 12, straight after your Phase 11 picks, with more ideas to choose from when it starts |
+| Hardening and release | Phase 12 | Phase 13 |
+| Widgets and the floating bubble | Phase 13 | Phase 14 |
+| Ideas not taken | | Exporting expenses as a file and a monthly report as a PDF are not wanted now; importing a bank statement is removed |
 
 ### Revision 3.5: bank emails fetched from Gmail
 
@@ -374,6 +386,10 @@ The accounting rules are fixed:
 
 People are chosen with the system contact picker, which needs no contacts permission, or typed by name. There are no interest calculations.
 
+### Money you owe (Phase 11, owner, 19 December 2026)
+
+The mirror of lending: money you borrowed from someone and give back. It sits beside Lent on the Money tab, with who you owe, how much is left, and Mark paid back. Like lending, it has no due dates and no overdue state. Borrowing is a **transfer in** and paying it back a **transfer out**: neither is spending or income. The screens are drawn before it is built.
+
 ## 7. Travel tickets and reminders
 
 A ticket is typed in, detected from an SMS, or shared into the app as a file. Fifteen minutes before departure it is on your lock screen, and it stays there until you press Done.
@@ -661,6 +677,8 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | On-device AI text features (ML Kit GenAI proofreading, rewriting, summarising) | Your decision on 16 November |
 | Fixed clock times for travel reminders | Every stage is counted from departure |
 | Travel reminders at 24, 12 and 3 hours before departure | Replaced by one reminder with a countdown 2 hours before (owner, 7 December 2026), itself removed on 12 December 2026: only the ticket 15 minutes before remains |
+| Budgets with limits and alerts | No limits (owner, 19 December 2026). Spending trends show how spending changes instead |
+| Bank statement CSV import | Not wanted (owner, 19 December 2026); past payments are not brought in from files |
 
 ### Postponed in TO-DO.md
 
@@ -670,14 +688,12 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | Google Play release | SMS access needs a policy exception; usage access and overlay need store review and disclosures |
 | iOS verification on a real iPhone | No device available. Covers reminders, sharing into the app, the app-switcher cover and widgets |
 | iOS Shortcuts bridge for bank messages | A user-made automation could pass message text to the app, but it cannot be verified without an iPhone |
-| Tracking money you owe | Not requested; lending covers money owed to you |
 | Journey chip in the status bar on Android 16 | Your phone runs Android 16, so it is possible; it waits until you schedule it |
-| Bank statement CSV import | Useful for history, not needed for daily use |
 | App timers or a focus mode in Digital Wellbeing | A separate feature with heavier permissions |
 | Images and rich formatting in notes | Keeps Notes simple for now |
 | About screen | Not needed yet; the README states the app's status meanwhile |
 
-Optional enhancements that are still in the roadmap sit in Phase 11: budgets, spending trends, recurring items, upcoming debits and ticket text recognition. None of the core modules depends on them.
+Phase 11 holds your picks of 19 December 2026: a ticket from its PDF or a photo, spending trends, recurring items and upcoming debits, money you owe, split a bill and shop history. Budgets were removed the same day. None of the core modules depends on them.
 
 ## 13. Technical architecture and feasibility
 
@@ -1019,7 +1035,7 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 
 ## 15. Phased roadmap
 
-Fifteen phases: the architecture and project structure first, core modules next (with bank email alerts added as Phase 6 on 8 December 2026), optional enhancements after them, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
+Fifteen phases: the architecture and project structure first, core modules next (with bank email alerts added as Phase 6 on 8 December 2026), then your Phase 11 picks and investments (Phase 12), hardening and release, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
 
 [embedded content: Roadmap · 13 phases, 4 release gates
 
@@ -1197,19 +1213,33 @@ docs/architecture.md, docs/adr/
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
 | Status | **Done and approved by you on 19 December 2026** (#126 to #131, and part 3). Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built with a payment's day and who was paid (#131). Part 3 added the text tools on the copied text and the examples for a line it doesn't understand, tested on your phone. Details are in `proposal-status.md` |
 
-### Phase 11: Optional enhancements (6 days)
+### Phase 11: Your picks: tickets, trends, recurring, money you owe (10 days)
 
 | Item | Detail |
 | --- | --- |
-| Objective | Add analysis on top of a finished core. Any item here can be dropped without affecting the rest |
-| Features | Monthly and category budgets with alerts; spending trends; recurring items; upcoming debits; on-device text recognition to pre-fill a ticket from an image |
-| Technical dependencies | Money and the reminder engine |
-| Risks and platform restrictions | Chart polish can absorb unlimited time, so it is capped at three chart types. Text recognition is unreliable on photos of paper tickets |
-| Tested on Android | Everything |
+| Objective | Build what you chose on 19 December 2026, each part drawn on the canvas and approved before its code |
+| Features | In this order. **1. A ticket from its PDF or a photo:** a ticket shared into Loopd fills in Add trip (PNR, stations, date, time, seat), for you to check and save; the PDF's own text is tried on your phone first, and a photo needs on-device text recognition. **2. Spending trends:** month by month (the last six months), each category this month against last, and spending by weekday. **3. Recurring items and upcoming debits:** you add a payment that repeats (rent, a subscription, an EMI); on its day Loopd reminds you and saves it only when you confirm; a bank SMS that announces a debit still to come shows as upcoming until its day. **4. Money you owe:** the mirror of Lending (section 6). **5. Split a bill:** your share is saved as spending and each friend's share as a loan, in one step from Add expense. **6. Shop history:** tap a shop or person you paid to see every payment to them, with this month's and this year's total |
+| Technical dependencies | Money, Lending, Travel, the capture inbox and the reminder engine |
+| Risks and platform restrictions | Chart polish can absorb unlimited time, so it stays at the three charts above. Text recognition is unreliable on photos of paper tickets, and the recognition library makes the app larger. Nothing detected is saved without your confirmation |
+| Tested on Android | Everything, with a real ticket PDF on your phone |
 | Needs an iPhone | Not Yet Verified |
-| Status | **Next, from 20 December 2026, when you say.** Its screens are drawn first and approved before code, as in Phases 9 and 10 |
+| Status | **Started 19 December 2026.** Part 1, the ticket, comes first: a test on your phone of reading a real ticket PDF, then the screens |
 
-### Phase 12: Hardening and release (7 days)
+### Phase 12: Investments (to be sized), added by you on 29 November 2026, moved up on 19 December 2026
+
+| Item | Detail |
+| --- | --- |
+| Objective | Keep investments apart from spending, in a section of their own |
+| Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
+| More ideas to choose from | Suggested on 19 December 2026, to pick when this phase starts: the last price paid at a shop, shown in Add expense; a bill photo on an expense; no-spend days; a wishlist that opens Add expense when you buy; a spending calendar; one plain line on Today from fixed rules; a category's own page; and the journey chip in the status bar on Android 16 (TO-DO.md) |
+| Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY contributions are read since 12 December 2026, with the Investments category (see the ignore list) |
+| Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
+| Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
+| Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd uses only for bank emails. Fund houses and brokers word their messages differently, so each needs a template |
+| Tested on Android | A replay over your own investment messages |
+| Needs an iPhone | Only the paste path, as for SMS. Not Yet Verified |
+
+### Phase 13: Hardening and release (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1220,7 +1250,7 @@ docs/architecture.md, docs/adr/
 | Tested on Android | A full regression checklist, a 24-hour battery check with detection switched on, and a restore drill of a real backup into a second install (an emulator, or the store flavour once it has its own application id) |
 | Needs an iPhone | Nothing new. The README states that iOS is Not Yet Verified |
 
-### Phase 13: Home-screen widgets and floating bubble (7 days)
+### Phase 14: Home-screen widgets and floating bubble (7 days)
 
 | Item | Detail |
 | --- | --- |
@@ -1231,22 +1261,9 @@ docs/architecture.md, docs/adr/
 | Tested on Android | Everything |
 | Needs an iPhone | Widgets are Coming Soon. A bubble is not possible on iOS |
 
-### Phase 14: Investments (to be sized), added by you on 29 November 2026
-
-| Item | Detail |
-| --- | --- |
-| Objective | Keep investments apart from spending, in a section of their own |
-| Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
-| Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY contributions are read since 12 December 2026, with the Investments category (see the ignore list) |
-| Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
-| Technical dependencies | Phase 3 SMS capture and the parser; scrambled fixtures of your investment messages; a new kind in the capture inbox and the ledger |
-| Risks and platform restrictions | No market prices or current values: they need the internet, which Loopd uses only for bank emails. Fund houses and brokers word their messages differently, so each needs a template |
-| Tested on Android | A replay over your own investment messages |
-| Needs an iPhone | Only the paste path, as for SMS. Not Yet Verified |
-
 ## 16. Effort and milestones
 
-The core product is complete at day 91 and Android v1.0 at day 104. A build worth using every day, Expenses with SMS capture, exists at day 39.
+The core product is complete at day 91 and your Phase 11 picks at day 101. Investments (Phase 12) are not sized yet, so Android v1.0 comes 7 days after them. A build worth using every day, Expenses with SMS capture, exists at day 39.
 
 There is no deadline. You said on 16 November that time is not a constraint, so the focused days below only size the work and order it. They are not dates.
 
@@ -1255,10 +1272,14 @@ There is no deadline. You said on 16 November that time is not a constraint, so 
 | Architecture and folder structure agreed | 0A | 4 |
 | Money with SMS capture | 0 to 3 | 39 |
 | Core product, all nine modules, with bank email alerts | 0 to 10 | 91 |
-| v1.0 Android | 0 to 12 | 104 |
-| v1.1 with widgets and bubble | 0 to 13 | 111 |
+| Your Phase 11 picks | 0 to 11 | 101 |
+| Investments | 0 to 12 | 101 plus investments |
+| v1.0 Android | 0 to 13 | 108 plus investments |
+| v1.1 with widgets and bubble | 0 to 14 | 115 plus investments |
 
-Revision 3.4 adds about 8 days: bank email alerts in Phase 6, sized again after its spike. Revision 3.5 keeps that size: the notification reader is replaced by fetching from Gmail. Investments (Phase 14) are not sized yet.
+Revision 3.6 changes Phase 11 from 6 days to about 10: budgets are removed, and money you owe, split a bill, shop history and a ticket from its PDF are added. Investments move from after widgets to Phase 12.
+
+Revision 3.4 adds about 8 days: bank email alerts in Phase 6, sized again after its spike. Revision 3.5 keeps that size: the notification reader is replaced by fetching from Gmail. Investments (Phase 12 since revision 3.6) are not sized yet.
 
 Revision 3.1 adds one day: Cash and Cash in hand in Phase 2. Revision 3.2 adds three: the background engine and the extra spikes and benchmarks in Phase 0B, the fuller ledger (opening and verified balances, history and undo, refund modes) in Phase 2, and the resumable, verified backup in Phase 8.
 
@@ -1283,7 +1304,7 @@ How revision 2 moved Android v1.0 from 74 days to 86:
 | Global Search removed from the Money phase | -1 |
 | Borrowing removed from the Lending phase | -1 |
 
-Phase 13 adds 7 days for widgets and the bubble, ending at day 111. The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
+Phase 14 adds 7 days for widgets and the bubble (Phase 13 before revision 3.6). The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
 
 Running cost is zero. There is no API, no server and no subscription. Fees arise only if you later publish to a store.
 
@@ -1386,10 +1407,11 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Text tools.** Commands typed in the capture line, working on the text you copied, in the sand colour. A repayment typed there ("Arun paid 2000") goes into your default account, which the form lets you change (18 December 2026; drawing round 43, screens 12b to 12e).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 - [x] **Your fixes before Phase 10.** Two rounds of fixes after Phase 9 and drawing rounds 37 to 42 (your picture on Today, pulling Today down to check bank emails, a card's optional due date, the new card face, the bill's buttons, the toast and the ocean spending card) were merged as #124 on 13 December 2026, before Phase 10. Details are in `proposal-status.md`, "Fixes before Phase 10".
+- [x] **Phase 11 and the order after it.** Phase 11 is a ticket from its PDF or a photo, spending trends (month by month, categories this month against last, by weekday), recurring items you add and confirm with upcoming debits, money you owe, split a bill and shop history, the ticket first. Budgets are removed. Investments move up to Phase 12, with more ideas chosen there; hardening becomes Phase 13 and widgets Phase 14 (19 December 2026).
 
 ### Still open
 
-- [ ] **Investments (Phase 14, added 29 Nov 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
+- [ ] **Investments (Phase 12, added 29 Nov 2026, moved up on 19 Dec 2026).** Where the Investments section lives (the Money tab, More, or a tab of its own), which messages count as investments, and whether anything beyond what was put in is shown (Loopd keeps no balances and has no internet for prices). Decided when the phase is designed.
 
 Architecture choices still pending. Nothing that depends on them is built until you decide:
 

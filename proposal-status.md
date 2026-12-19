@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-19. Stage reached: revision 3.5 of the proposal (bank emails fetched from Gmail, 8 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, is done** (approved by the owner on 12 Dec 2026; the week-long comparison with Android's Digital Wellbeing is still to come); see "Phase 9" at the end. **The owner's fixes before Phase 10 are merged** (#124, 13 Dec 2026); see "Fixes before Phase 10" at the end. **Phase 10, the offline assistant, is done** (#126 to #131 and part 3, approved by the owner on 19 Dec 2026); see "Phase 10" at the end. **Phase 11, optional enhancements, is next** (from 20 Dec 2026, when the owner says).
+As of 2026-12-19. Stage reached: revision 3.6 of the proposal (Phase 11 chosen and investments moved up to Phase 12, 19 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, is done** (approved by the owner on 12 Dec 2026; the week-long comparison with Android's Digital Wellbeing is still to come); see "Phase 9" at the end. **The owner's fixes before Phase 10 are merged** (#124, 13 Dec 2026); see "Fixes before Phase 10" at the end. **Phase 10, the offline assistant, is done** (#126 to #131 and part 3, approved by the owner on 19 Dec 2026); see "Phase 10" at the end. **Phase 11, the owner's picks, started on 19 Dec 2026**, with the plan at revision 3.6: investments move up to Phase 12, hardening to 13 and widgets to 14; see "Phase 11" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -121,7 +121,7 @@ The owner approved closing Phase 3 on 1 Dec 2026.
    - Money in shows the sender only where the SMS names them. Otherwise it shows "From Unknown" (owner).
    - Card digits in brackets, and written like `4xxx####`, are read. Missing digits are never filled in. A shop after a code such as `RSP*` is read.
    - APY is left out completely (owner). Changed on 12 Dec 2026 (owner): the pension's contribution message is read again, as an auto-debit with the Investments category; a bank's own APY debit stays ignored.
-   - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until Phase 14, but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
+   - *Suggested, not confirmed by the owner, and not built:* ignore SIP and PLI confirmations until investments (Phase 12 since 19 Dec 2026), but not the bank's own debit; and ask "loan or expense?" when a payee's name looks like a person's.
 2. **Paste or share a bank message** into Loopd: built and merged (#53 and #54). The owner has not reported each test step, and sharing from a real app is Not Yet Verified. See round 15 in `docs/mockups/README.md`.
 3. **Bank accounts with 3 digits** (owner, 1 Dec 2026): built and merged (#55). **The owner tested it on the phone and said all the steps work (1 Dec 2026).** See ADR 0007 and round 16 in `docs/mockups/README.md`.
 4. **The 95% check: done, and the target is reached (1 Dec 2026).** The owner checked 161 transaction messages from 1 to 30 November on their phone, and shared only totals. First run: 156 complete, 2 wrong, 3 missed, 2 extra, 1 risky (96.8%). After the fix in #56: 157 complete, 1 wrong, 3 missed, 2 extra, 0 risky (97.5%). It used the same messages, so it is not a fresh test. Both scores are from before #57, and scores are never rounded up. The check was a temporary tool, never committed and now removed.
@@ -396,7 +396,7 @@ The Document Vault and backup completion, started on 11 Dec 2026 when the owner 
 - The Vault's header has no Add button, because the floating + is already on every page: a document is added from inside a category, from the empty Vault, or by sharing a file into Loopd.
 - Vault lock (a switch in More) can be turned off only while App lock is on. The seven default Vault category names can't be changed, only their colour and icon; a category the owner added can be renamed, and deleted only when it has no documents.
 - While building part 1 (owner, 11 Dec 2026): a picked file's own name fills in the document's Name box, and a document row swipes left to delete it, with Undo, as a trip does in Travel.
-- Reading a ticket's details from its PDF is not built; it is postponed in `TO-DO.md` for Phase 11. No in-app test restore (new scope).
+- Reading a ticket's details from its PDF is not built; it is part 1 of Phase 11 (owner, 19 Dec 2026). No in-app test restore (new scope).
 
 **Planned parts, one branch and pull request each**
 
@@ -538,3 +538,29 @@ The offline assistant (proposal section 10), built in parts, one pull request ea
 
 - Android's own notice when Loopd reads the copied text, and reading it again after coming back on HiOS, were seen only in tests; the owner's phone test of part 3 covered the tools themselves.
 - Not Yet Verified: everything on iOS (plain Dart, no platform code, but never run on an iPhone).
+
+## Phase 11: started (19 Dec 2026)
+
+The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on the canvas and approved before its code, one branch and pull request each.
+
+**The owner's answers (19 Dec 2026)**
+
+- Budgets are removed: no limits.
+- Spending trends: month by month, each category this month against last, and spending by weekday.
+- Recurring items: the owner adds them; Loopd reminds on the day and saves one only when the owner confirms.
+- "Give money to someone" means money the owner borrowed and pays back: the mirror of Lent, with no due dates.
+- Also in Phase 11: split a bill and shop history. Not wanted: exporting expenses as a file, a monthly report as a PDF. Importing a bank statement is moved to TO-DO.md's removed list.
+- More ideas (last price at a shop, a bill photo, no-spend days, a wishlist, a spending calendar, a line on Today, a category's page, the journey chip) wait for Phase 12, with investments, which moves up from Phase 14.
+
+**Planned parts, in the owner's order**
+
+| Part | What | State |
+| --- | --- | --- |
+| 1 | A ticket from its PDF or a photo fills in Add trip: first a test of reading a real ticket PDF on the owner's phone, then the screens | Next |
+| 2 | Spending trends: three charts | To draw |
+| 3 | Recurring items and upcoming debits | To draw |
+| 4 | Money you owe | To draw |
+| 5 | Split a bill | To draw |
+| 6 | Shop history | To draw |
+
+Not Yet Verified: everything on iOS.

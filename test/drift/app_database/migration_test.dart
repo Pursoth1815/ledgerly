@@ -245,6 +245,72 @@ void main() {
     await db.close();
   });
 
+  test('28 to 29 keeps every account, transaction and posting, and allows debts', () async {
+    final schema = await verifier.schemaAt(28);
+    final raw = schema.rawDatabase;
+    raw.execute(
+      'INSERT INTO accounts (id, kind, name, bank_name, bank_code, last4, is_default, created_at) '
+      "VALUES ('bank-1', 'bank', 'Primary', 'Federal Bank', 'FEDBNK', '2210', 1, 0), "
+      "('loan-1', 'loan', 'Loan', NULL, NULL, NULL, 0, 0)",
+    );
+    raw.execute(
+      "INSERT INTO people (id, name, created_at) VALUES ('p-1', 'Arun', 0)",
+    );
+    raw.execute(
+      "INSERT INTO loans (account_id, person_id) VALUES ('loan-1', 'p-1')",
+    );
+    raw.execute(
+      'INSERT INTO ledger_transactions (id, kind, payment_method, occurred_at, local_date, merchant, revision, created_at, updated_at) '
+      "VALUES ('t-1', 'loan', 'upi', 0, '2026-12-03', 'Bike repair', 1, 0, 0)",
+    );
+    raw.execute(
+      'INSERT INTO postings (id, transaction_id, account_id, amount_paise) '
+      "VALUES ('p-a', 't-1', 'loan-1', 240000), ('p-b', 't-1', 'bank-1', -240000)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 29);
+    final accounts = await db
+        .customSelect('SELECT id, kind, last4 FROM accounts ORDER BY id')
+        .get();
+    expect(
+      [for (final row in accounts) row.data],
+      [
+        {'id': 'bank-1', 'kind': 'bank', 'last4': '2210'},
+        {'id': 'loan-1', 'kind': 'loan', 'last4': null},
+      ],
+    );
+    final transactions = await db
+        .customSelect('SELECT id, kind, merchant FROM ledger_transactions')
+        .get();
+    expect(
+      [for (final row in transactions) row.data],
+      [
+        {'id': 't-1', 'kind': 'loan', 'merchant': 'Bike repair'},
+      ],
+    );
+    final postings = await db
+        .customSelect(
+          'SELECT account_id, amount_paise FROM postings ORDER BY id',
+        )
+        .get();
+    expect(
+      [for (final row in postings) row.data],
+      [
+        {'account_id': 'loan-1', 'amount_paise': 240000},
+        {'account_id': 'bank-1', 'amount_paise': -240000},
+      ],
+    );
+    await db.customStatement(
+      "INSERT INTO accounts (id, kind, name, is_default, created_at) VALUES ('debt-1', 'debt', 'Debt', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO ledger_transactions (id, kind, payment_method, occurred_at, local_date, revision, created_at, updated_at) '
+      "VALUES ('t-2', 'borrow', 'upi', 0, '2026-12-05', 1, 0, 0), "
+      "('t-3', 'pay_back', 'upi', 0, '2026-12-12', 1, 0, 0)",
+    );
+    await db.close();
+  });
+
   test('19 to 20 keeps every account and card, with no alert email', () async {
     final schema = await verifier.schemaAt(19);
     schema.rawDatabase.execute(

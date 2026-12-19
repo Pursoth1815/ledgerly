@@ -106,7 +106,7 @@ class _MorePeople extends StatelessWidget {
     final faces = rest.take(_faces).toList();
     return LoopdPressable(
       onTap: onTap,
-      label: '$count owe you $owed. See all in Lending',
+      label: '$count owe you $owed. See all in Dues',
       child: ExcludeSemantics(
         child: Container(
           constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),

@@ -9,6 +9,10 @@ enum AccountKind {
   category('category'),
   income('income'),
   loan('loan'),
+
+  /// Money the owner borrowed from a person and owes them (Phase 11, part
+  /// 3). Like a loan, each is its own account, linked to its person.
+  debt('debt'),
   adjustment('adjustment'),
   writeOff('write_off'),
   opening('opening');
@@ -33,6 +37,11 @@ enum TransactionKind {
   loan('loan'),
   repayment('repayment'),
   writeOff('write_off'),
+
+  /// Money borrowed from a person, and money paid back to them (Phase 11,
+  /// part 3). Neither is income or spending.
+  borrow('borrow'),
+  payBack('pay_back'),
   adjustment('adjustment'),
   openingBalance('opening_balance');
 

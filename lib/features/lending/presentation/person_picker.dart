@@ -11,32 +11,47 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 
-/// Who was picked: a person already in Lending has an [id]; a new name has
+/// Who was picked: a person already in Dues has an [id]; a new name has
 /// none.
 typedef PickedPerson = ({String name, String? id});
 
 /// Opens Pick a person (mockup `LendPicker.dc.html`, L8 and L8b). For a loan
 /// it lists everyone, offers a typed name or the SMS name ([offered]) as
 /// someone new, and keeps the contacts button. For money back it lists only
-/// [people] who owe, and [said] is what the SMS called the sender. A tap on a
-/// name uses it.
+/// [people] who owe, and [said] is what the SMS called the sender. With
+/// [debt] it is the same for money borrowed and paid back (round 48): who it
+/// was borrowed from, or only the people the owner owes. A tap on a name
+/// uses it.
 Future<PickedPerson?> showPersonPicker(
   BuildContext context, {
   required bool lend,
   required List<LendingPerson> people,
+  bool debt = false,
   String? chosen,
   String? offered,
   String? said,
 }) => showLoopdSheet<PickedPerson>(
   context: context,
-  builder: (_) => PersonPicker(lend: lend, people: people, chosen: chosen, offered: offered, said: said),
+  builder: (_) => PersonPicker(lend: lend, debt: debt, people: people, chosen: chosen, offered: offered, said: said),
 );
 
 /// The inside of [showPersonPicker].
 class PersonPicker extends ConsumerStatefulWidget {
-  const PersonPicker({required this.lend, required this.people, this.chosen, this.offered, this.said, super.key});
+  const PersonPicker({
+    required this.lend,
+    required this.people,
+    this.debt = false,
+    this.chosen,
+    this.offered,
+    this.said,
+    super.key,
+  });
 
+  /// A new loan or borrowing, which can be anyone, new or not.
   final bool lend;
+
+  /// Money borrowed or paid back, not lent or got back.
+  final bool debt;
   final List<LendingPerson> people;
 
   /// The name picked now, ticked in the list.
@@ -83,7 +98,8 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final lend = widget.lend;
+    final (lend, debt) = (widget.lend, widget.debt);
+    final (accent, tint) = debt ? (c.owe, c.oweTint) : (c.lending, c.lendingTint);
     final typed = _search.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     final query = typed.toLowerCase();
     final shown = [
@@ -102,13 +118,19 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
         children: [
           Semantics(
             header: true,
-            child: Text(lend ? 'Lent to' : 'Who paid you?', style: LoopdType.title.copyWith(color: c.textPrimary)),
+            child: Text(switch ((lend, debt)) {
+              (true, false) => 'Lent to',
+              (true, true) => 'Borrowed from',
+              (false, false) => 'Who paid you?',
+              (false, true) => 'Who did you pay back?',
+            }, style: LoopdType.title.copyWith(color: c.textPrimary)),
           ),
           const SizedBox(height: LoopdSpace.xs),
           Text(
             lend
-                ? 'One person for each loan.'
-                : '${said == null ? '' : 'The SMS says $said. '}Only people who owe you are here.',
+                ? 'One person for each ${debt ? 'borrowing' : 'loan'}.'
+                : '${said == null ? '' : 'The SMS says $said. '}'
+                      'Only people ${debt ? 'you owe' : 'who owe you'} are here.',
             style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 14),
@@ -144,7 +166,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                     label: 'Pick from contacts',
                     child: SizedBox.square(
                       dimension: LoopdSize.minTouch,
-                      child: Icon(Icons.person_outline_rounded, color: c.lending),
+                      child: Icon(Icons.person_outline_rounded, color: accent),
                     ),
                   ),
               ],
@@ -157,12 +179,12 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
               onTap: () => _use(fresh),
               label: 'Add $fresh',
               child: CustomPaint(
-                painter: LoopdDashedBorder(c.lending, 18),
+                painter: LoopdDashedBorder(accent, 18),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 60),
                   padding: const EdgeInsets.fromLTRB(LoopdSpace.sm, LoopdSpace.sm, LoopdSpace.md, LoopdSpace.sm),
                   decoration: BoxDecoration(
-                    color: fresh.toLowerCase() == widget.chosen?.toLowerCase() ? c.lendingTint : null,
+                    color: fresh.toLowerCase() == widget.chosen?.toLowerCase() ? tint : null,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Row(
@@ -170,8 +192,8 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(color: c.lendingTint, shape: BoxShape.circle),
-                        child: Icon(Icons.add_rounded, size: 20, color: c.lending),
+                        decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+                        child: Icon(Icons.add_rounded, size: 20, color: accent),
                       ),
                       const SizedBox(width: LoopdSpace.md),
                       Expanded(
@@ -184,7 +206,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                               overflow: TextOverflow.ellipsis,
                               style: LoopdType.label.copyWith(color: c.textPrimary, fontSize: 15),
                             ),
-                            Text(typed.isEmpty ? 'From the SMS · new in Lending' : 'New in Lending', style: muted),
+                            Text(typed.isEmpty ? 'From the SMS · new in Dues' : 'New in Dues', style: muted),
                           ],
                         ),
                       ),
@@ -200,7 +222,11 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
               padding: const EdgeInsets.symmetric(vertical: LoopdSpace.sm),
               child: Text(
                 widget.people.isEmpty
-                    ? (lend ? 'Nobody in Lending yet.' : 'Nobody owes you anything.')
+                    ? (lend
+                          ? 'Nobody in Dues yet.'
+                          : debt
+                          ? 'You owe nobody anything.'
+                          : 'Nobody owes you anything.')
                     : 'No one by that name.',
                 style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
               ),
@@ -208,7 +234,11 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
           else
             Semantics(
               container: true,
-              label: lend ? 'People' : 'People who owe you',
+              label: lend
+                  ? 'People'
+                  : debt
+                  ? 'People you owe'
+                  : 'People who owe you',
               child: Container(
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
@@ -233,6 +263,8 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
           Text(
             lend
                 ? 'Tap a name to use it.'
+                : debt
+                ? 'Tap a name to use it.'
                 : 'Tap a name to use it. If nobody here paid you, close this and choose Not lending.',
             style: muted,
           ),
@@ -252,12 +284,18 @@ class _PersonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final owes = person.owedPaise > 0;
+    final (owes, owed) = (person.owedPaise > 0, person.youOwePaise > 0);
+    final (state, tone) = owes
+        ? ('Owes you ${formatRupees(person.owedPaise)}', c.lending)
+        : owed
+        ? ('You owe ${formatRupees(person.youOwePaise)}', c.owe)
+        : ('Nothing owed', c.textMuted);
+    final lit = owes || owed;
     return LoopdPressable(
       onTap: onTap,
       selected: chosen,
       pressedScale: 1,
-      label: '${person.name}, ${owes ? 'owes you ${formatRupees(person.owedPaise)}' : 'nothing owed'}',
+      label: '${person.name}, ${state.toLowerCase()}',
       child: Container(
         constraints: const BoxConstraints(minHeight: 60),
         color: chosen ? c.lendingTint : null,
@@ -268,11 +306,11 @@ class _PersonTile extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: owes ? c.lending : c.surfaceRaised, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: lit ? tone : c.surfaceRaised, shape: BoxShape.circle),
               child: Text(
                 person.name.characters.first.toUpperCase(),
                 textScaler: TextScaler.noScaling,
-                style: LoopdType.label.copyWith(color: owes ? c.onAccent : c.textSecondary, fontSize: 16),
+                style: LoopdType.label.copyWith(color: lit ? c.onAccent : c.textSecondary, fontSize: 16),
               ),
             ),
             const SizedBox(width: LoopdSpace.md),
@@ -287,11 +325,8 @@ class _PersonTile extends StatelessWidget {
                     style: LoopdType.label.copyWith(color: c.textPrimary, fontSize: 15),
                   ),
                   Text(
-                    owes ? 'Owes you ${formatRupees(person.owedPaise)}' : 'Nothing owed',
-                    style: LoopdType.caption.copyWith(
-                      color: owes ? c.lending : c.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    state,
+                    style: LoopdType.caption.copyWith(color: tone, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),

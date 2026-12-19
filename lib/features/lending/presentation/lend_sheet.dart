@@ -24,10 +24,31 @@ import '../../expenses/expenses.dart';
 import 'lending_parts.dart';
 import 'person_picker.dart';
 
-/// Money lent, or money paid back.
-enum LendMode { lend, received }
+/// Money lent, money got back, money borrowed (round 48), or money paid
+/// back to someone.
+enum LendMode {
+  lend,
+  received,
+  borrow,
+  payBack;
 
-/// Opens the lending sheet (mockup `LendSheet.dc.html`, L2, L3, L3b and L6): new,
+  /// A new loan or borrowing, which names its person and what it was for.
+  bool get opens => this == lend || this == borrow;
+
+  /// Money the owner borrowed or pays back.
+  bool get isDebt => this == borrow || this == payBack;
+
+  /// The mode an entry of [kind] is changed in.
+  static LendMode of(TransactionKind kind) => switch (kind) {
+    TransactionKind.repayment => received,
+    TransactionKind.borrow => borrow,
+    TransactionKind.payBack => payBack,
+    _ => lend,
+  };
+}
+
+/// Opens the lending sheet (mockup `LendSheet.dc.html`, L2, L3, L3b and L6;
+/// `Dues.dc.html`, DU3 and DU4, for borrowing and paying back): new,
 /// with an [itemId] for a detected payment, or with an [entry] to edit or
 /// delete it. After a save or a delete, a toast offers Undo.
 Future<void> showLendSheet(
@@ -62,7 +83,8 @@ class LendDraft {
   final String? accountId;
 }
 
-/// One form for lending money and for what came back. The bank or Cash is
+/// One form for lending money and for what came back, and for money
+/// borrowed and paid back (round 48). The bank or Cash is
 /// only a label: Loopd keeps no balances (owner, 1 Dec 2026). Nothing is
 /// saved until Save.
 class LendSheet extends ConsumerStatefulWidget {
@@ -105,22 +127,27 @@ class _LendSheetState extends ConsumerState<LendSheet> {
   List<LedgerAccount> _banks = const [];
   InboxItem? _item;
 
-  /// Who was lent to: a name, new or someone in Lending.
+  /// Who was lent to or borrowed from: a name, new or someone in Dues.
   String _name = '';
 
-  /// Who paid back, or whose entry is being edited.
+  /// Who paid back or is paid back, or whose entry is being edited.
   String? _personId;
   String? _accountId;
 
   /// The account the SMS gave, so the sheet can say so.
   String? _fromSms;
 
-  /// The loan a repayment pays first; null for the oldest.
+  /// The loan a repayment pays first, or the borrowing money paid back pays
+  /// first; null for the oldest.
   String? _loanId;
   bool _saving = false;
   String? _error;
 
-  bool get _isLend => widget.mode == LendMode.lend;
+  LendMode get _mode => widget.mode;
+
+  /// A new loan or borrowing: a name is typed, with what it was for.
+  bool get _isLend => _mode.opens;
+  bool get _isDebt => _mode.isDebt;
   LendingEntry? get _entry => widget.entry;
 
   static DateTime _minute(DateTime at) => DateTime(at.year, at.month, at.day, at.hour, at.minute);
@@ -200,38 +227,49 @@ class _LendSheetState extends ConsumerState<LendSheet> {
 
   LendingPerson? get _person => _report?.person(_personId);
 
-  /// What [_person] owes, without the repayment being edited.
-  int get _owed => (_person?.owedPaise ?? 0) + (_isLend ? 0 : _entry?.amountPaise ?? 0);
+  /// What [_person] owes, or with a debt what the owner owes them, without
+  /// the money paid back being edited.
+  int get _owed =>
+      (_isDebt ? _person?.youOwePaise ?? 0 : _person?.owedPaise ?? 0) + (_isLend ? 0 : _entry?.amountPaise ?? 0);
 
-  /// The loans a repayment can pay, oldest first.
+  /// The loans a repayment can pay, or the borrowings money paid back can,
+  /// oldest first.
   List<({String id, String title, int left})> get _loans {
     final person = _person;
     if (person == null) return const [];
-    final left = {for (final loan in person.open) loan.id: loan.leftPaise};
+    final opening = _isDebt ? TransactionKind.borrow : TransactionKind.loan;
+    final left = {for (final loan in _isDebt ? person.debts : person.open) loan.id: loan.leftPaise};
     for (final MapEntry(key: id, value: share) in (_entry?.shares ?? const <String, int>{}).entries) {
       left[id] = (left[id] ?? 0) + share;
     }
     return [
       for (final entry in person.entries)
-        if (entry.kind == TransactionKind.loan)
+        if (entry.kind == opening)
           if (left[entry.shares.keys.single] case final paise?)
-            (id: entry.shares.keys.single, title: entry.about ?? 'Lent ${_day(entry.occurredAt)}', left: paise),
+            (
+              id: entry.shares.keys.single,
+              title: entry.about ?? '${_isDebt ? 'Borrowed' : 'Lent'} ${_day(entry.occurredAt)}',
+              left: paise,
+            ),
     ];
   }
 
   String _day(DateTime at) => whenText(at, now: widget.clock()).split(',').first;
 
-  static LendingPerson? _known(LendingReport report, String name) => [
-    ...report.owing,
-    ...report.settled,
-  ].where((person) => person.name.toLowerCase() == name.toLowerCase()).firstOrNull;
+  static LendingPerson? _known(LendingReport report, String name) =>
+      report.people.where((person) => person.name.toLowerCase() == name.toLowerCase()).firstOrNull;
 
   Future<void> _pickPerson(LendingReport report) async {
     FocusScope.of(context).unfocus();
     final picked = await showPersonPicker(
       context,
       lend: _isLend,
-      people: _isLend ? [...report.owing, ...report.settled] : report.owing,
+      debt: _isDebt,
+      people: switch (_mode) {
+        LendMode.lend || LendMode.borrow => report.people,
+        LendMode.received => report.owing,
+        LendMode.payBack => report.owed,
+      },
       chosen: _isLend ? _name : _person?.name,
       offered: _isLend ? _offeredName(_item?.payee) : null,
       said: _isLend ? null : _item?.payee,
@@ -277,7 +315,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (id, label) in [
-              (null, 'Oldest loan first'),
+              (null, _oldestFirst),
               for (final loan in loans) (loan.id, '${loan.title} · ${formatRupees(loan.left)} left'),
             ])
               Padding(
@@ -295,6 +333,8 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     if (picked != null && mounted) setState(() => _loanId = picked.id);
   }
 
+  String get _oldestFirst => _isDebt ? 'Oldest borrowing first' : 'Oldest loan first';
+
   static String? _text(TextEditingController field) => field.text.trim().isEmpty ? null : field.text.trim();
 
   Future<void> _save(int paise) async {
@@ -308,63 +348,123 @@ class _LendSheetState extends ConsumerState<LendSheet> {
       final String id;
       if (entry != null) {
         id = entry.id;
-        if (_isLend) {
-          await ledger.editLoan(
-            id,
-            amountPaise: paise,
-            fromAccountId: accountId,
-            occurredAt: _when,
-            about: about,
-            note: note,
-          );
-        } else {
-          await ledger.editRepayment(
-            id,
-            amountPaise: paise,
-            toAccountId: accountId,
-            occurredAt: _when,
-            loanId: _loanId,
-            note: note,
-          );
+        switch (_mode) {
+          case LendMode.lend:
+            await ledger.editLoan(
+              id,
+              amountPaise: paise,
+              fromAccountId: accountId,
+              occurredAt: _when,
+              about: about,
+              note: note,
+            );
+          case LendMode.received:
+            await ledger.editRepayment(
+              id,
+              amountPaise: paise,
+              toAccountId: accountId,
+              occurredAt: _when,
+              loanId: _loanId,
+              note: note,
+            );
+          case LendMode.borrow:
+            await ledger.editBorrow(
+              id,
+              amountPaise: paise,
+              intoAccountId: accountId,
+              occurredAt: _when,
+              about: about,
+              note: note,
+            );
+          case LendMode.payBack:
+            await ledger.editPayBack(
+              id,
+              amountPaise: paise,
+              fromAccountId: accountId,
+              occurredAt: _when,
+              debtId: _loanId,
+              note: note,
+            );
         }
-      } else if (_isLend) {
-        id = itemId == null
-            ? await ledger.recordLoan(
-                person: name,
-                amountPaise: paise,
-                fromAccountId: accountId,
-                occurredAt: _when,
-                about: about,
-                note: note,
-              )
-            : await inbox.confirmLoan(
-                itemId,
-                person: name,
-                amountPaise: paise,
-                fromAccountId: accountId,
-                occurredAt: _when,
-                about: about,
-                note: note,
-              );
       } else {
-        id = itemId == null
-            ? await ledger.recordRepayment(
-                personId: _personId!,
-                amountPaise: paise,
-                toAccountId: accountId,
-                occurredAt: _when,
-                loanId: _loanId,
-                note: note,
-              )
-            : await inbox.confirmRepayment(
-                itemId,
-                personId: _personId!,
-                amountPaise: paise,
-                toAccountId: accountId,
-                occurredAt: _when,
-                loanId: _loanId,
-                note: note,
-              );
+        id = switch (_mode) {
+          LendMode.lend =>
+            itemId == null
+                ? await ledger.recordLoan(
+                    person: name,
+                    amountPaise: paise,
+                    fromAccountId: accountId,
+                    occurredAt: _when,
+                    about: about,
+                    note: note,
+                  )
+                : await inbox.confirmLoan(
+                    itemId,
+                    person: name,
+                    amountPaise: paise,
+                    fromAccountId: accountId,
+                    occurredAt: _when,
+                    about: about,
+                    note: note,
+                  ),
+          LendMode.received =>
+            itemId == null
+                ? await ledger.recordRepayment(
+                    personId: _personId!,
+                    amountPaise: paise,
+                    toAccountId: accountId,
+                    occurredAt: _when,
+                    loanId: _loanId,
+                    note: note,
+                  )
+                : await inbox.confirmRepayment(
+                    itemId,
+                    personId: _personId!,
+                    amountPaise: paise,
+                    toAccountId: accountId,
+                    occurredAt: _when,
+                    loanId: _loanId,
+                    note: note,
+                  ),
+          LendMode.borrow =>
+            itemId == null
+                ? await ledger.recordBorrow(
+                    person: name,
+                    amountPaise: paise,
+                    intoAccountId: accountId,
+                    occurredAt: _when,
+                    about: about,
+                    note: note,
+                  )
+                : await inbox.confirmBorrow(
+                    itemId,
+                    person: name,
+                    amountPaise: paise,
+                    intoAccountId: accountId,
+                    occurredAt: _when,
+                    about: about,
+                    note: note,
+                  ),
+          LendMode.payBack =>
+            itemId == null
+                ? await ledger.recordPayBack(
+                    personId: _personId!,
+                    amountPaise: paise,
+                    fromAccountId: accountId,
+                    occurredAt: _when,
+                    debtId: _loanId,
+                    note: note,
+                  )
+                : await inbox.confirmPayBack(
+                    itemId,
+                    personId: _personId!,
+                    amountPaise: paise,
+                    fromAccountId: accountId,
+                    occurredAt: _when,
+                    debtId: _loanId,
+                    note: note,
+                  ),
+        };
       }
       if (!mounted) return;
       Navigator.of(context).pop(
@@ -373,9 +473,12 @@ class _LendSheetState extends ConsumerState<LendSheet> {
           revision: (entry?.revision ?? 0) + 1,
           message: entry != null
               ? 'Saved changes'
-              : _isLend
-              ? 'Lent $amount to $name'
-              : 'Received $amount from ${_person!.name}',
+              : switch (_mode) {
+                  LendMode.lend => 'Lent $amount to $name',
+                  LendMode.received => 'Received $amount from ${_person!.name}',
+                  LendMode.borrow => 'Borrowed $amount from $name',
+                  LendMode.payBack => 'Paid back $amount to ${_person!.name}',
+                },
           undoneMessage: entry == null ? 'Removed $amount' : 'Change undone',
           undo: itemId == null ? null : () => inbox.undoConfirm(itemId),
         ),
@@ -414,12 +517,20 @@ class _LendSheetState extends ConsumerState<LendSheet> {
       _saving = false;
       _error = switch (failure) {
         null => 'This payment was already dealt with.',
-        LedgerFailure.moreThanOwed when _isLend => 'More than this was already paid back or written off.',
+        LedgerFailure.moreThanOwed when _mode == LendMode.lend =>
+          'More than this was already paid back or written off.',
+        LedgerFailure.moreThanOwed when _mode == LendMode.borrow => 'More than this was already paid back.',
+        LedgerFailure.moreThanOwed when _isDebt => 'This is more than you still owe.',
         LedgerFailure.moreThanOwed => 'This is more than they still owe.',
-        LedgerFailure.beforeLoan when _isLend => 'Something was paid back or written off before this date.',
+        LedgerFailure.beforeLoan when _mode == LendMode.lend =>
+          'Something was paid back or written off before this date.',
+        LedgerFailure.beforeLoan when _mode == LendMode.borrow => 'Something was paid back before this date.',
+        LedgerFailure.beforeLoan when _isDebt =>
+          'Some of this was borrowed after this date. Check the date or the amount.',
         LedgerFailure.beforeLoan => 'Some of this was lent after this date. Check the date or the amount.',
+        LedgerFailure.loanHasRepayments when _isDebt => 'Some of this was paid back. Delete that from the list first.',
         LedgerFailure.loanHasRepayments =>
-          'Some of this loan was paid back or written off. Delete that from the history first.',
+          'Some of this loan was paid back or written off. Delete that from the list first.',
         LedgerFailure.accountRemoved => 'This account was removed. Pick another one.',
         LedgerFailure.notFound => 'This no longer exists.',
         _ => 'Could not save. Check the details.',
@@ -436,24 +547,23 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final paise = parseRupees(_amount.text);
     final valid = paise != null && paise > 0;
     final over = !_isLend && person != null && valid && paise > _owed;
+    final accent = _isDebt ? c.owe : c.lending;
     final future = _when.isAfter(widget.clock());
     final message = future ? 'That time is still to come. Pick a time that has passed.' : _error;
     final known = _isLend ? _name.trim().isNotEmpty : person != null;
     final canSave =
         valid && !over && !future && known && _accountId != null && !_saving && (widget.itemId == null || item != null);
-    final title = switch ((_isLend, entry != null)) {
-      (true, true) => 'Edit loan',
-      (false, true) => 'Edit repayment',
-      (true, false) => widget.itemId == null ? 'Lend money' : 'Add to Lending',
-      (false, false) => 'Mark received',
+    final title = switch ((_mode, entry != null)) {
+      (LendMode.lend, true) => 'Edit loan',
+      (LendMode.received, true) => 'Edit repayment',
+      (LendMode.borrow, true) => 'Edit borrowing',
+      (LendMode.payBack, true) => 'Edit money paid back',
+      (LendMode.lend, false) => widget.itemId == null ? 'Lend money' : 'Add to Dues',
+      (LendMode.received, false) => 'Mark received',
+      (LendMode.borrow, false) => 'I borrowed',
+      (LendMode.payBack, false) => 'Pay back',
     };
-    final hint = _isLend || person == null || !valid
-        ? null
-        : over
-        ? 'More than the ${formatRupees(_owed)} ${person.name} owes'
-        : paise == _owed
-        ? '${person.name} pays it all back'
-        : '${person.name} will still owe ${formatRupees(_owed - paise)}';
+    final hint = !valid ? null : _hint(report, person, paise, over: over);
     final amount = valid ? ' ${formatRupees(paise)}' : '';
 
     return Column(
@@ -482,7 +592,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
                 AmountField(
                   fieldKey: LendSheet.amountKey,
                   controller: _amount,
-                  accent: c.lending,
+                  accent: accent,
                   autofocus: false,
                   below: hint == null
                       ? null
@@ -517,7 +627,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
                       DetailsButton(
                         key: LendSheet.loanKey,
                         label: 'Pays back',
-                        value: _loans.where((loan) => loan.id == _loanId).firstOrNull?.title ?? 'Oldest loan first',
+                        value: _loans.where((loan) => loan.id == _loanId).firstOrNull?.title ?? _oldestFirst,
                         onTap: _pickLoan,
                       ),
                   ],
@@ -527,7 +637,12 @@ class _LendSheetState extends ConsumerState<LendSheet> {
                   Semantics(
                     container: true,
                     child: LoopdButton(
-                      label: _isLend ? 'Delete loan' : 'Delete repayment',
+                      label: switch (_mode) {
+                        LendMode.lend => 'Delete loan',
+                        LendMode.received => 'Delete repayment',
+                        LendMode.borrow => 'Delete borrowing',
+                        LendMode.payBack => 'Delete this payment',
+                      },
                       style: LoopdButtonStyle.danger,
                       onTap: _saving ? null : () => _delete(entry),
                     ),
@@ -542,12 +657,52 @@ class _LendSheetState extends ConsumerState<LendSheet> {
         Semantics(
           container: true,
           child: LoopdButton(
-            label: entry != null ? 'Save changes' : '${_isLend ? 'Save loan' : 'Save repayment'}$amount',
+            label: entry != null
+                ? 'Save changes'
+                : '${switch (_mode) {
+                    LendMode.lend => 'Save loan',
+                    LendMode.received => 'Save repayment',
+                    LendMode.borrow => 'Save borrowing',
+                    LendMode.payBack => 'Save payment',
+                  }}$amount',
             onTap: canSave ? () => _save(paise) : null,
           ),
         ),
       ],
     );
+  }
+
+  /// What is owed after this, under the amount. Money back says what is
+  /// left. A new loan or borrowing says it for someone already in Dues, as
+  /// lent and borrowed offset (round 48, DU3).
+  String? _hint(LendingReport report, LendingPerson? person, int paise, {required bool over}) {
+    switch (_mode) {
+      case LendMode.received || LendMode.payBack:
+        if (person == null) return null;
+        final name = person.name;
+        if (_isDebt) {
+          return over
+              ? 'More than the ${formatRupees(_owed)} you owe $name'
+              : paise == _owed
+              ? 'You pay it all back'
+              : 'You will still owe $name ${formatRupees(_owed - paise)}';
+        }
+        return over
+            ? 'More than the ${formatRupees(_owed)} $name owes'
+            : paise == _owed
+            ? '$name pays it all back'
+            : '$name will still owe ${formatRupees(_owed - paise)}';
+      case LendMode.lend || LendMode.borrow:
+        final known = _entry == null ? _known(report, _name.trim()) : null;
+        if (known == null || (known.owedPaise == 0 && known.youOwePaise == 0)) return null;
+        final after = known.owedPaise - known.youOwePaise + (_isDebt ? -paise : paise);
+        final name = known.name;
+        return after > 0
+            ? 'After this $name owes you ${formatRupees(after)}'
+            : after < 0
+            ? 'After this you owe $name ${formatRupees(-after)}'
+            : 'After this nothing is owed either way';
+    }
   }
 
   static String _itemLine(InboxItem item) {
@@ -567,14 +722,21 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final pick = edit ? null : () => _pickPerson(report);
     if (name == null || name.isEmpty) {
       final payee = _item?.payee;
-      final tone = _isLend ? c.lending : c.review;
+      final tone = _isLend ? (_isDebt ? c.owe : c.lending) : c.review;
       return [
         _PersonRow(
-          title: _isLend ? 'Pick who you lent to' : 'Pick who paid you',
+          title: switch (_mode) {
+            LendMode.lend => 'Pick who you lent to',
+            LendMode.received => 'Pick who paid you',
+            LendMode.borrow => 'Pick who you borrowed from',
+            LendMode.payBack => 'Pick who you paid back',
+          },
           subtitle: payee != null
               ? 'The ${_item!.isPasted ? 'message' : 'SMS'} says $payee'
               : _isLend
               ? 'Type a name or pick a contact'
+              : _isDebt
+              ? 'Only people you owe'
               : 'Only people who owe you',
           tone: tone,
           onTap: pick,
@@ -582,18 +744,29 @@ class _LendSheetState extends ConsumerState<LendSheet> {
       ];
     }
     final known = _isLend ? _known(report, name) : _person;
-    final owed = _isLend ? known?.owedPaise ?? 0 : _owed;
+    final owes = _isLend ? known?.owedPaise ?? 0 : (_isDebt ? 0 : _owed);
+    final owed = _isLend ? known?.youOwePaise ?? 0 : (_isDebt ? _owed : 0);
     final fromSms = _isLend && _item != null && name == _offeredName(_item?.payee);
     final subtitle = edit
-        ? (_isLend ? 'A loan stays with its person' : 'A repayment stays with its person')
+        ? switch (_mode) {
+            LendMode.lend => 'A loan stays with its person',
+            LendMode.received => 'A repayment stays with its person',
+            LendMode.borrow => 'A borrowing stays with its person',
+            LendMode.payBack => 'Money paid back stays with its person',
+          }
+        : known != null && owes > 0
+        ? 'Owes you ${formatRupees(owes)} now'
         : known != null && owed > 0
-        ? 'Owes you ${formatRupees(owed)} now'
+        ? 'You owe ${formatRupees(owed)} now'
         : known != null
         ? 'Nothing owed now'
         : fromSms
-        ? 'From the ${_item!.isPasted ? 'message' : 'SMS'} · new in Lending'
-        : 'New in Lending';
-    return [_PersonRow(title: name, subtitle: subtitle, tone: c.lending, onTap: pick, locked: edit, filled: true)];
+        ? 'From the ${_item!.isPasted ? 'message' : 'SMS'} · new in Dues'
+        : 'New in Dues';
+    final (tone, tint) = _isDebt ? (c.owe, c.oweTint) : (c.lending, c.lendingTint);
+    return [
+      _PersonRow(title: name, subtitle: subtitle, tone: tone, tint: tint, onTap: pick, locked: edit, filled: true),
+    ];
   }
 
   /// "MEENA R" as "Meena R". Null for something that is not a name.
@@ -602,6 +775,9 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     if (name == null || !isUsableName(name)) return null;
     return [for (final word in name.split(' ')) word[0].toUpperCase() + word.substring(1).toLowerCase()].join(' ');
   }
+
+  /// Money that left the owner: lent, or paid back to someone.
+  bool get _paysOut => _mode == LendMode.lend || _mode == LendMode.payBack;
 
   List<Widget> _where(LoopdColors c) {
     final tiles = [
@@ -616,7 +792,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
         ),
       _AccountTile(
         title: 'Cash',
-        subtitle: _isLend ? 'Paid in cash' : 'Got cash',
+        subtitle: _paysOut ? 'Paid in cash' : 'Got cash',
         colour: c.cash,
         selected: _accountId == SystemAccounts.cash,
         onTap: () => setState(() => _accountId = SystemAccounts.cash),
@@ -629,7 +805,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: LoopdSpace.sm,
         children: [
-          FormSectionTitle(_isLend ? 'Which bank did it go from?' : 'Which bank got it?'),
+          FormSectionTitle(_paysOut ? 'Which bank did it go from?' : 'Which bank got it?'),
           if (_fromSms != null && _fromSms == _accountId)
             Text('Filled in from the ${_item!.isPasted ? 'message' : 'SMS'}', style: small),
         ],
@@ -659,6 +835,7 @@ class _PersonRow extends StatelessWidget {
     required this.subtitle,
     required this.tone,
     required this.onTap,
+    this.tint,
     this.locked = false,
     this.filled = false,
   });
@@ -666,6 +843,9 @@ class _PersonRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final Color tone;
+
+  /// Behind a picked person.
+  final Color? tint;
   final VoidCallback? onTap;
   final bool locked;
 
@@ -679,7 +859,7 @@ class _PersonRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 64),
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: filled
-          ? BoxDecoration(color: c.lendingTint, borderRadius: BorderRadius.circular(LoopdRadius.card))
+          ? BoxDecoration(color: tint ?? c.lendingTint, borderRadius: BorderRadius.circular(LoopdRadius.card))
           : null,
       child: Row(
         children: [
@@ -736,7 +916,7 @@ class _PersonRow extends StatelessWidget {
               decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(LoopdRadius.pill)),
               child: Text(
                 'Change',
-                style: LoopdType.caption.copyWith(color: c.lending, fontWeight: FontWeight.w800),
+                style: LoopdType.caption.copyWith(color: tone, fontWeight: FontWeight.w800),
               ),
             )
           else

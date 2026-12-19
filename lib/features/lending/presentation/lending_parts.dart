@@ -32,12 +32,15 @@ String accountLabel(LedgerAccount account) {
 String shortBankName(LedgerAccount account) =>
     account.bankName?.replaceFirst(RegExp(r'\s+bank$', caseSensitive: false), '').trim() ?? '';
 
-/// A person's first letter in an amber circle.
+/// A person's first letter in an amber circle, or [colour]'s.
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({required this.name, this.size = 40, super.key});
+  const PersonAvatar({required this.name, this.size = 40, this.colour, super.key});
 
   final String name;
   final double size;
+
+  /// Pink for someone the owner owes (round 48).
+  final Color? colour;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +50,7 @@ class PersonAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: c.lending, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: colour ?? c.lending, shape: BoxShape.circle),
         child: Text(
           name.characters.first.toUpperCase(),
           style: LoopdType.heading.copyWith(color: c.onAccent, fontSize: size * 0.4),
@@ -60,11 +63,12 @@ class PersonAvatar extends StatelessWidget {
 
 /// How much of a loan, or of a person's open loans, came back.
 class PaidBackBar extends StatelessWidget {
-  const PaidBackBar({required this.backPaise, required this.lentPaise, this.height = 6, super.key});
+  const PaidBackBar({required this.backPaise, required this.lentPaise, this.height = 6, this.colour, super.key});
 
   final int backPaise;
   final int lentPaise;
   final double height;
+  final Color? colour;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +84,7 @@ class PaidBackBar extends StatelessWidget {
               alignment: Alignment.centerLeft,
               widthFactor: lentPaise == 0 ? 0 : (backPaise / lentPaise).clamp(0, 1),
               child: DecoratedBox(
-                decoration: BoxDecoration(color: c.lending, borderRadius: BorderRadius.circular(height / 2)),
+                decoration: BoxDecoration(color: colour ?? c.lending, borderRadius: BorderRadius.circular(height / 2)),
               ),
             ),
           ),
@@ -90,7 +94,22 @@ class PaidBackBar extends StatelessWidget {
   }
 }
 
-/// A person, what they owe and how much came back. On L1 and Today.
+/// Which way money is owed between the owner and a person.
+enum DueSide { owesYou, youOwe, settled }
+
+/// [person]'s side, once lent and borrowed are offset.
+DueSide sideOf(LendingPerson person) => person.owedPaise > 0
+    ? DueSide.owesYou
+    : person.youOwePaise > 0
+    ? DueSide.youOwe
+    : DueSide.settled;
+
+/// Amber for money owed to the owner, pink for money they owe (round 48).
+(Color, Color) sideColours(LoopdColors c, DueSide side) =>
+    side == DueSide.youOwe ? (c.owe, c.oweTint) : (c.lending, c.lendingTint);
+
+/// A person, what is owed either way and how much came back. On DU1 and
+/// Today.
 class PersonRow extends StatelessWidget {
   const PersonRow({required this.person, required this.now, required this.onTap, super.key});
 
@@ -98,29 +117,58 @@ class PersonRow extends StatelessWidget {
   final DateTime now;
   final VoidCallback onTap;
 
+  /// Where the amount comes from. When both sides are open it says both
+  /// (round 48): "Borrowed ₹6,400 · you lent ₹2,400".
   String get _line {
-    if (person.open.isEmpty) return 'Nothing owed';
-    final lent = 'Lent ${formatRupees(person.lentPaise)}';
-    if (person.backPaise > 0) return '$lent · ${formatRupees(person.backPaise)} back';
-    if (person.open.length == 1) return '$lent on ${lendingDay(person.open.single.entry.occurredAt, now: now)}';
-    return '$lent in ${person.open.length} loans';
+    final p = person;
+    final (lent, borrowed) = (formatRupees(p.lentLeftPaise), formatRupees(p.borrowedLeftPaise));
+    switch (sideOf(p)) {
+      case DueSide.settled:
+        return 'Nothing owed';
+      case DueSide.owesYou when p.offsetPaise > 0:
+        return 'Lent $lent · you borrowed $borrowed';
+      case DueSide.youOwe when p.offsetPaise > 0:
+        return 'Borrowed $borrowed · you lent $lent';
+      case DueSide.owesYou:
+        final line = 'Lent ${formatRupees(p.lentPaise)}';
+        if (p.backPaise > 0) return '$line · ${formatRupees(p.backPaise)} back';
+        if (p.open.length == 1) return '$line on ${lendingDay(p.open.single.entry.occurredAt, now: now)}';
+        return '$line in ${p.open.length} loans';
+      case DueSide.youOwe:
+        final line = 'Borrowed ${formatRupees(p.borrowedPaise)}';
+        if (p.paidBackPaise > 0) return '$line · ${formatRupees(p.paidBackPaise)} paid back';
+        if (p.debts.length == 1) return '$line on ${lendingDay(p.debts.single.entry.occurredAt, now: now)}';
+        return '$line in ${p.debts.length} borrowings';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final owed = formatRupees(person.owedPaise);
+    final side = sideOf(person);
+    final (colour, _) = sideColours(c, side);
+    final amount = formatRupees(side == DueSide.youOwe ? person.youOwePaise : person.owedPaise);
+    // An offset is not money back, so the bar shows only what was paid.
+    final (back, of) = switch (side) {
+      DueSide.youOwe => (person.paidBackPaise - person.offsetPaise, person.borrowedPaise),
+      _ => (person.backPaise - person.offsetPaise, person.lentPaise),
+    };
+    final said = switch (side) {
+      DueSide.owesYou => '${person.name} owes you $amount',
+      DueSide.youOwe => 'You owe ${person.name} $amount',
+      DueSide.settled => person.name,
+    };
     // Read on its own, not together with the card it is in.
     return Semantics(
       container: true,
       child: LoopdPressable(
         onTap: onTap,
         pressedScale: 1,
-        label: '${person.name} owes you $owed. $_line',
+        label: '$said. $_line',
         child: ExcludeSemantics(
           child: Row(
             children: [
-              PersonAvatar(name: person.name),
+              PersonAvatar(name: person.name, colour: colour),
               const SizedBox(width: LoopdSpace.md),
               Expanded(
                 child: Column(
@@ -141,14 +189,14 @@ class PersonRow extends StatelessWidget {
                           constraints: const BoxConstraints(maxWidth: 150),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(owed, style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 15)),
+                            child: Text(amount, style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 15)),
                           ),
                         ),
                       ],
                     ),
-                    if (person.open.isNotEmpty) ...[
+                    if (side != DueSide.settled) ...[
                       const SizedBox(height: 5),
-                      PaidBackBar(backPaise: person.backPaise, lentPaise: person.lentPaise),
+                      PaidBackBar(backPaise: back < 0 ? 0 : back, lentPaise: of, colour: colour),
                     ],
                     const SizedBox(height: 5),
                     Text(

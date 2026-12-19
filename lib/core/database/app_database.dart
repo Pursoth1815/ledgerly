@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 28;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -224,6 +224,13 @@ class AppDatabase extends _$AppDatabase {
           "UPDATE trips SET seat = berth, berth = NULL WHERE kind = 'train' AND seat IS NULL "
           "AND berth GLOB '[0-9]*' AND berth NOT GLOB '*[^0-9]*'",
         );
+      },
+      // Phase 11, part 3: money the owner borrowed and pays back. Both tables
+      // are rebuilt with the new checks; the rows are copied as they are.
+      // Foreign keys are switched on only after the upgrade (beforeOpen).
+      from28To29: (migrator, schema) async {
+        await migrator.alterTable(TableMigration(schema.accounts));
+        await migrator.alterTable(TableMigration(schema.ledgerTransactions));
       },
     ),
     beforeOpen: (details) async {

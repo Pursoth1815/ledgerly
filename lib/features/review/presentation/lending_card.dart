@@ -19,11 +19,20 @@ import '../../accounts/accounts.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
 
-/// Opens the lending sheet for a detected payment: Add to Lending, or with
+/// Opens the lending sheet for a detected payment: Add to Dues, or with
 /// [personId] Record as repayment. With [received] and no [personId] it is
-/// money back from someone still to be picked. `app/` passes it in, because
-/// the sheet belongs to Lending (architecture rule 3).
-typedef OpenLending = Future<void> Function(BuildContext context, String itemId, {String? personId, bool received});
+/// money back from someone still to be picked; with [borrowed] money the
+/// owner borrowed, and with [payBack] money they paid back (round 48).
+/// `app/` passes it in, because the sheet belongs to Dues (architecture
+/// rule 3).
+typedef OpenLending = Future<void> Function(
+  BuildContext context,
+  String itemId, {
+  String? personId,
+  bool received,
+  bool borrowed,
+  bool payBack,
+});
 
 /// The Review Inbox card for lending (mockup `LendReview.dc.html`, L4): one
 /// card for all four kinds. Only the heading, the colours and the buttons
@@ -119,7 +128,7 @@ class LendingCard extends ConsumerWidget {
         : item.isLent
         ? (
             [bin, outlined('Not lent', () => _notLent(context, ref))],
-            LoopdButton(label: 'Add to Lending', accent: c.lending, onTap: () => onLend!(context, item.id)),
+            LoopdButton(label: 'Add to Dues', accent: c.lending, onTap: () => onLend!(context, item.id)),
           )
         : ([bin], LoopdButton(label: 'Review', accent: c.review, onTap: () => onReview!(context, item.id)));
     const gap = SizedBox(width: LoopdSpace.sm);
@@ -201,7 +210,8 @@ class LendingCard extends ConsumerWidget {
                 if (_asksLending) ...[
                   const SizedBox(height: 14),
                   Text(
-                    'Money in from a person. If it pays back money you lent, pick who paid.',
+                    'Money in from a person. If it pays back money you lent, pick who paid. '
+                    'If you borrowed it, say so.',
                     style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500, height: 1.5),
                   ),
                 ],
@@ -239,6 +249,16 @@ class LendingCard extends ConsumerWidget {
                     MediaQuery.textScalerOf(context).scale(1) > 1.15 ||
                     MediaQuery.sizeOf(context).width < 360) ...[
                   main,
+                  // Money in may also be money the owner borrowed (round
+                  // 48, DU5): pink, as everything they owe is.
+                  if (_asksLending) ...[
+                    const SizedBox(height: LoopdSpace.sm),
+                    LoopdButton(
+                      label: 'I borrowed it',
+                      accent: c.owe,
+                      onTap: () => onLend!(context, item.id, borrowed: true),
+                    ),
+                  ],
                   const SizedBox(height: LoopdSpace.sm),
                   Row(
                     children: [

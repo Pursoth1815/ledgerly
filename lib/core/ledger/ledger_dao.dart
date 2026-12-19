@@ -326,27 +326,30 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   Future<Loan?> getLoan(String accountId) =>
       (select(loans)..where((l) => l.accountId.equals(accountId))).getSingleOrNull();
 
-  /// Everything live on loans, oldest first: one row for each loan a
-  /// transaction touches. On the same day, a loan comes before what was paid
-  /// back. Only one person's with [personId], or one loan's with [loanId];
-  /// without the transaction [excluding].
+  /// Everything live on loans and debts, oldest first: one row for each loan
+  /// or debt a transaction touches. On the same day, a loan or a borrowing
+  /// comes before what was paid back. Only one person's with [personId], or
+  /// one loan's or debt's with [loanId]; without the transaction [excluding].
+  /// A debt's amounts are turned round, so on both sides what was lent or
+  /// borrowed counts up and what was paid back counts down.
   Future<List<LoanPosting>> loanPostings({String? personId, String? loanId, String? excluding}) async {
     final rows = await customSelect(
       '''
       SELECT t.id, t.kind, t.occurred_at, t.local_date, t.merchant, t.note, t.revision,
-             l.account_id AS loan_id, l.person_id, p.amount_paise,
+             l.account_id AS loan_id, l.person_id, p.amount_paise, s.kind AS side,
              (SELECT f.account_id FROM postings f JOIN accounts a ON a.id = f.account_id
                WHERE f.transaction_id = t.id AND a.kind IN ('bank', 'cash')) AS money_id,
              COALESCE((SELECT r.action = 'edit' FROM transaction_revisions r
                WHERE r.transaction_id = t.id AND r.revision = t.revision), 0) AS edited
       FROM loans l
+      JOIN accounts s ON s.id = l.account_id
       JOIN postings p ON p.account_id = l.account_id
       JOIN ledger_transactions t ON t.id = p.transaction_id
       WHERE t.deleted_at IS NULL
         AND (?1 IS NULL OR l.person_id = ?1)
         AND (?2 IS NULL OR l.account_id = ?2)
         AND (?3 IS NULL OR t.id <> ?3)
-      ORDER BY t.local_date, t.kind <> 'loan', t.occurred_at, t.created_at, t.rowid
+      ORDER BY t.local_date, t.kind NOT IN ('loan', 'borrow'), t.occurred_at, t.created_at, t.rowid
       ''',
       variables: [Variable<String>(personId), Variable<String>(loanId), Variable<String>(excluding)],
       readsFrom: {loans, postings, ledgerTransactions, accounts, transactionRevisions},
@@ -363,7 +366,10 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
           revision: row.read<int>('revision'),
           loanId: row.read<String>('loan_id'),
           personId: row.read<String>('person_id'),
-          paise: row.read<int>('amount_paise'),
+          paise: row.read<String>('side') == AccountKind.debt.db
+              ? -row.read<int>('amount_paise')
+              : row.read<int>('amount_paise'),
+          isDebt: row.read<String>('side') == AccountKind.debt.db,
           accountId: row.readNullable<String>('money_id'),
           isEdited: row.read<bool>('edited'),
         ),

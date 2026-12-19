@@ -559,7 +559,7 @@ The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on
 | 1 | A ticket from its PDF fills in Add trip (photos later, owner 19 Dec 2026). The owner's four ticket PDFs (IRCTC, SETC, AbhiBus, redBus) read cleanly with PDFium on the Mac; the phone test comes with the build. Drawn as round 45 (T10 to T12) | Round 45 approved (19 Dec 2026): a bus's operator and boarding point shown; a train's berth is LB, MB, UB, SL or SU and the seat no. is the number. Built on `feat/ticket-from-pdf` (database version 28), tested on the owner's phone and approved on 19 Dec 2026, after Android's own PDF text was checked on every ticket PDF on the phone. What differs from the drawings is in `docs/mockups/README.md`, "Phase 11, part 1" |
 | 2 | Spending trends: three charts | Drawn as round 46 (group 21) on `docs/draw-spending-trends`; drawn again with the Money card unchanged; of three styles the owner chose A, story cards (19 Dec 2026). Built on `feat/spending-trends` (no database change). After the owner's first look: Categories stay on Money, the trends page opens over the tabs, and the trends card's new look is drawn as round 47: the owner picked B, asked for more like it, and chose B4, story rings, which is built. Installed on the owner's phone, approved by the owner and merged on 19 Dec 2026 (#137, #138). What differs from the drawings is in `docs/mockups/README.md`, "Phase 11, part 2". iOS: Not Yet Verified |
 | — | Recurring items and upcoming debits (was part 3) | Moved to Phase 12 (owner, 19 Dec 2026; revision 3.7) |
-| 3 | Money you owe | Next. First its purpose, each screen's use and what it carries, agreed with the owner; then drawn |
+| 3 | Money you owe, as Dues | Drawn as round 48 (group 22, #140). Built on `feat/dues` (database version 29) and approved by the owner on 19 Dec 2026; see "Part 3, Dues, as built" below |
 | 4 | Split a bill | To plan and draw |
 | 5 | Shop history | To plan and draw |
 
@@ -567,5 +567,9 @@ The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on
 
 - A card bill marked as paid (the statement paid, cashback taken off, and the little left marked as paid) lost its payment to the next bill, and Today said the next bill was paid more than its expenses. A bill marked as paid now takes the payments made by its pay-by day; after that day, nothing of it carries into the next bill, as before (owner, 9 Dec 2026).
 - Today blanked its cards for a moment whenever one of them was read again, such as after the bank emails came. The cards now stay until the new ones are read.
+
+**Part 3, Dues, as built (approved by the owner, 19 Dec 2026)**
+
+Built on `feat/dues` from round 48 (database version 29: accounts may be a `debt`, and transactions may be `borrow` or `pay_back`). Money lent and borrowed from one person are set against each other only when read, never saved, and neither is ever spending or income. What differs from the drawings is in `docs/mockups/README.md`, "Phase 11, part 3". Not Yet Verified: the database update on the owner's own data, and everything on the phone.
 
 Not Yet Verified: everything on iOS.

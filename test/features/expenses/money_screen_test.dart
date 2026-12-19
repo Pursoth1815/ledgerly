@@ -187,11 +187,11 @@ void main() {
     expect(find.text('November 2026 · 12 entries'), findsOneWidget);
   });
 
-  testWidgets('the segments switch to Lending and back; the wallet opens Accounts and cards', (tester) async {
+  testWidgets('the segments switch to Dues and back; the wallet opens Accounts and cards', (tester) async {
     final (_, opened) = await pumpMoney(tester);
     await tester.tap(find.bySemanticsLabel('Accounts and cards'));
     expect(opened, hasLength(1));
-    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.tap(find.bySemanticsLabel('Dues'));
     await tester.pump();
     expect(find.text('Lending here'), findsOneWidget);
     expect(find.text('Spent from'), findsNothing);
@@ -213,7 +213,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<ListView>(list).controller!.offset, greaterThan(0));
 
-    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.tap(find.bySemanticsLabel('Dues'));
     await tester.pump(const Duration(milliseconds: 50));
     // The same slider moves, rather than a new one drawn in place.
     expect(tester.state(slider), same(before));

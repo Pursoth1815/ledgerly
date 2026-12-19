@@ -19,7 +19,7 @@ import 'package:loopd/features/review/review.dart';
 
 import '../../support/golden_fonts.dart';
 
-/// Visual tests for Lending (mockups L1 to L8, 5 and Today's card), in both
+/// Visual tests for Dues (mockups L1 to L8, 5, DU1 to DU5 and Today's card), in both
 /// themes (Mac only), and on a small phone with large text. Everything is
 /// made up, as in the mockups.
 void main() {
@@ -64,6 +64,7 @@ void main() {
     bool empty = false,
     bool long = false,
     bool crowd = false,
+    bool dues = false,
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
@@ -82,7 +83,25 @@ void main() {
     primary = await bank('Primary', 'Federal Bank', 'FEDBNK', '2210', main: true);
     savings = await bank('Savings', 'HDFC Bank', 'HDFCBK', '8124');
     final salary = await bank('Salary', 'ICICI Bank', 'ICICIT', '5530');
-    if (!empty) {
+    if (dues) {
+      // Round 48's people: Arun was lent ₹2,400 and lent the owner ₹6,400.
+      Future<String> lend(String person, int paise, DateTime at, [String? about]) =>
+          ledger.recordLoan(person: person, amountPaise: paise, fromAccountId: savings, occurredAt: at, about: about);
+      Future<String> borrow(String person, int paise, DateTime at, [String? about]) =>
+          ledger.recordBorrow(person: person, amountPaise: paise, intoAccountId: savings, occurredAt: at, about: about);
+      await lend('Arun', 240000, DateTime(2026, 9, 10), 'Bike repair');
+      await borrow('Arun', 640000, DateTime(2026, 11, 5), 'Trip advance');
+      await lend('Karthik', 210000, DateTime(2026, 10, 2));
+      await lend('Divya', 70000, DateTime(2026, 11, 5));
+      await borrow('Meena', 220000, DateTime(2026, 10, 20));
+      await ledger.recordPayBack(
+        personId: (await ledger.lending()).people.singleWhere((person) => person.name == 'Meena').id,
+        amountPaise: 110000,
+        fromAccountId: primary,
+        occurredAt: DateTime(2026, 11, 1),
+      );
+      await detect(database, 'payout', InboxKind.spend, 120000, 'ARUN', primary, DateTime(2026, 11, 14, 18, 40));
+    } else if (!empty) {
       Future<String> lend(String person, int paise, String from, DateTime at, [String? about]) =>
           ledger.recordLoan(person: person, amountPaise: paise, fromAccountId: from, occurredAt: at, about: about);
       final arun = long ? 'Venkatanarasimharajuvaripeta Subramaniam' : 'Arun';
@@ -167,7 +186,7 @@ void main() {
   BuildContext page(WidgetTester tester) => tester.element(find.byType(Scaffold).first);
 
   Future<void> showLending(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.tap(find.bySemanticsLabel('Dues'));
     await tester.pumpAndSettle();
   }
 
@@ -289,6 +308,47 @@ void main() {
       await matches('lending_write_off');
     });
 
+    testWidgets('DU1, Dues, $name', (tester) async {
+      await pump(tester, money, brightness: brightness, dues: true);
+      await showLending(tester);
+      await matches('dues');
+    });
+
+    testWidgets('DU2, lent and borrowed, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness, dues: true);
+      await showPerson(tester);
+      await matches('dues_person');
+    });
+
+    testWidgets('DU3, I borrowed, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness, dues: true);
+      final arun = (await ledger.lending()).people.first;
+      await showSheet(
+        tester,
+        (context) => showLendSheet(context, mode: LendMode.borrow, personId: arun.id, clock: () => now),
+      );
+      await tester.enterText(find.byKey(LendSheet.amountKey), '1200');
+      await tester.pumpAndSettle();
+      await matches('dues_borrow');
+    });
+
+    testWidgets('DU4, Pay back, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness, dues: true);
+      final arun = (await ledger.lending()).people.first;
+      await showSheet(
+        tester,
+        (context) =>
+            showLendSheet(context, mode: LendMode.payBack, personId: arun.id, itemId: 'payout', clock: () => now),
+      );
+      await matches('dues_pay_back');
+    });
+
+    testWidgets('DU5, Paying back?, $name', (tester) async {
+      await pump(tester, blank, brightness: brightness, dues: true);
+      await showSheet(tester, (context) => openReviewItem(context, 'payout'));
+      await matches('dues_ask');
+    });
+
     testWidgets('Today, Lent to friends, $name', (tester) async {
       await pump(tester, card, brightness: brightness);
       await matches('lending_today');
@@ -300,7 +360,7 @@ void main() {
       final more = people - LentCard.listed;
       expect(more, greaterThan(1));
       expect(
-        find.bySemanticsLabel(RegExp('^$more more friends owe you ₹[\\d,]+\\. See all in Lending\$')),
+        find.bySemanticsLabel(RegExp('^$more more friends owe you ₹[\\d,]+\\. See all in Dues\$')),
         findsOneWidget,
       );
       expect(find.text('$more more'), findsNothing, reason: 'owner, 7 Dec 2026');

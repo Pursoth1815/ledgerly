@@ -116,7 +116,7 @@ void main() {
     expect(find.byKey(ExpenseSheet.formKey), findsOneWidget);
     await close();
 
-    await tester.tap(find.bySemanticsLabel('Lending'));
+    await tester.tap(find.bySemanticsLabel('Dues'));
     await tester.pumpAndSettle();
     await press('Lend money');
     expect(find.byType(LendSheet), findsOneWidget);

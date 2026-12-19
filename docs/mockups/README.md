@@ -359,6 +359,19 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 11, part 3: Dues (19 Dec 2026)
+
+Built from round 48 (DU1 to DU5). What differs from the drawings, or was settled while building:
+
+- **Lending is now Dues** everywhere the owner sees it: the Money segment, "See all in Dues" on Today's lent card, "Move it to Dues" in Transaction details, and "Add to Dues" in the Review Inbox.
+- **One amount per person.** Money lent and money borrowed from the same person are set against each other, oldest first on both sides, and only what is left shows: lent ₹2,400 and borrowed ₹6,400 is "You owe Arun ₹4,000". Nothing is saved for this; it is worked out each time. Paying back the ₹4,000 settles both sides.
+- **The person page (DU2) has one list,** newest first: lent, borrowed, money back, paid back and written off. Each opens its own edit sheet, so the separate History is gone (owner, round 48) but money back stays reachable. A loan or borrowing that was set against the other side says "Taken off what you owe" or "Taken off what Arun owes" rather than Settled.
+- **Write off** is in the menu only while the person owes the owner, and writes off that net amount. A borrowing is never written off.
+- **The statement to share** stays only for someone the owner has never borrowed from, as a statement for money owed was not wanted.
+- **The borrow sheet (DU3)** says what happens next for anyone already in Dues: "After this you owe Arun ₹5,200", "After this Arun owes you …" or "After this nothing is owed either way". Lending more to someone the owner owes says the same.
+- **The Review Inbox (DU5)** uses its existing cards rather than a list of answers. Money in from a person: "Yes, money back" (amber) and a new "I borrowed it" (pink). Money out: "Lent, paid back or expense?", with Paying back first and pink when the payee matches someone the owner owes, and only shown at all while the owner owes anyone.
+- **Colours:** "You owe" is pink (`owe`, `oweTint`); amber stays for money owed to the owner; red stays for overdue and delete.
+
 ## Review round 46: spending trends (19 Dec 2026)
 
 Phase 11, part 2 (proposal revision 3.6): month by month, each category this month against last, and spending by weekday. A new group 21, both themes, with the made-up November of the Money mockup (₹19,070 by 15 Nov), so the figures match screen 5a.

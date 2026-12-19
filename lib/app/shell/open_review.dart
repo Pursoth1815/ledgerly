@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../core/capture_inbox/capture_types.dart';
+import '../../core/capture_inbox/repayment_matches.dart';
 import '../../core/capture_inbox/ticket_types.dart';
 import '../../core/ledger/ledger_engine.dart';
 import '../../core/ledger/ledger_types.dart';
@@ -22,7 +23,8 @@ import 'open_accounts.dart';
 /// yet can be added from the form.
 ///
 /// Money sent to a person is asked about first (L5): lent or an expense?
-/// Any other payment out can still be moved to Lending from the form, with
+/// When the owner owes anyone, it can also be money paid back (round 48).
+/// Any other payment out can still be moved to Dues from the form, with
 /// "Lent this to someone?" (round 31).
 Future<void> openReviewItem(BuildContext context, String itemId) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -30,11 +32,15 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
   if (!context.mounted) return;
   if (item != null && item.kind == InboxKind.spend && item.toPerson) {
     final accountId = item.accountId;
-    final account = accountId == null ? null : await container.read(ledgerEngineProvider).getAccount(accountId);
+    final ledger = container.read(ledgerEngineProvider);
+    final account = accountId == null ? null : await ledger.getAccount(accountId);
+    final dues = await ledger.lending();
     if (!context.mounted) return;
-    final answer = await showLentOrExpenseSheet(context, item, account);
+    final match = matchPayBack(item, dues);
+    final answer = await showLentOrExpenseSheet(context, item, account, owesAnyone: dues.owed.isNotEmpty, match: match);
     if (answer == null || !context.mounted) return;
     if (answer == PersonPayment.lent) return openLending(context, itemId);
+    if (answer == PersonPayment.payBack) return openLending(context, itemId, personId: match?.id, payBack: true);
   }
   await showExpenseSheet(context, reviewItemId: itemId, onAddAccount: addAccountFromReview, onLent: openLending);
 }
@@ -43,16 +49,30 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
 /// which belongs to Travel, from the Review Inbox (architecture rule 3).
 Future<void> openTicketReview(BuildContext context, TicketDraft draft) => showTicketReview(context, draft);
 
-/// Opens the lending sheet for a detected payment: Add to Lending, or with
+/// Opens the lending sheet for a detected payment: Add to Dues, or with
 /// [personId] Record as repayment. With [received] and no [personId], who
-/// paid is picked in the sheet (L3b).
-Future<void> openLending(BuildContext context, String itemId, {String? personId, bool received = false}) =>
-    showLendSheet(
-      context,
-      mode: received || personId != null ? LendMode.received : LendMode.lend,
-      personId: personId,
-      itemId: itemId,
-    );
+/// paid is picked in the sheet (L3b). With [borrowed] it is money the owner
+/// borrowed, and with [payBack] money they paid back to [personId], or to
+/// someone picked in the sheet (round 48).
+Future<void> openLending(
+  BuildContext context,
+  String itemId, {
+  String? personId,
+  bool received = false,
+  bool borrowed = false,
+  bool payBack = false,
+}) => showLendSheet(
+  context,
+  mode: payBack
+      ? LendMode.payBack
+      : borrowed
+      ? LendMode.borrow
+      : received || personId != null
+      ? LendMode.received
+      : LendMode.lend,
+  personId: personId,
+  itemId: itemId,
+);
 
 /// Adds a bank or card from the expense form opened from the Review Inbox.
 Future<void> addAccountFromReview(BuildContext context, AccountKind kind) async {

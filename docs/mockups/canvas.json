@@ -2564,6 +2564,78 @@
       "x": 4230,
       "y": 47734
     },
+    "TrendsRowB.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B1 · three story tiles (round 47)",
+      "w": 390,
+      "x": 940,
+      "y": 47734
+    },
+    "TrendsRowBLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B1 · three story tiles (round 47) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 47734
+    },
+    "TrendsRowB2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B2 · sliding tiles with small charts (round 47)",
+      "w": 390,
+      "x": 1410,
+      "y": 47734
+    },
+    "TrendsRowB2Light.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B2 · sliding tiles with small charts (round 47) (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 47734
+    },
+    "TrendsRowB3.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B3 · bento (round 47)",
+      "w": 390,
+      "x": 1880,
+      "y": 47734
+    },
+    "TrendsRowB3Light.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B3 · bento (round 47) (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 47734
+    },
+    "TrendsRowB4.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B4 · story rings (round 47)",
+      "w": 390,
+      "x": 2350,
+      "y": 47734
+    },
+    "TrendsRowB4Light.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Trends card, option B4 · story rings (round 47) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 47734
+    },
     "CaptureUnknown.dc.html": {
       "h": 980,
       "is_interactive": true,
@@ -3392,6 +3464,14 @@
     "TrendsPage.dc.html",
     "TrendsEntryLight.dc.html",
     "TrendsPageLight.dc.html",
+    "TrendsRowB.dc.html",
+    "TrendsRowB2.dc.html",
+    "TrendsRowB3.dc.html",
+    "TrendsRowB4.dc.html",
+    "TrendsRowBLight.dc.html",
+    "TrendsRowB2Light.dc.html",
+    "TrendsRowB3Light.dc.html",
+    "TrendsRowB4Light.dc.html",
     "CaptureUnknown.dc.html",
     "CaptureUnknownLight.dc.html",
     "CaptureSummary.dc.html",

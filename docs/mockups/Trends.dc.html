@@ -50,7 +50,8 @@
 </span></span>
 </div>
 
-<!-- New: one row under the card; the card stays as it is. -->
+<!-- The trends card under the Ocean card (round 46 as built, and round 47's options). -->
+<sc-if value="{{rowBuilt}}" hint-placeholder-val="{{ true }}">
 <a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; box-sizing: border-box; border-radius: 20px; background: {{c.s1}}; border: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
 <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; justify-content: center">
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15l4-5 3 3 5-7"></path><path d="M15 6h3v3"></path></svg>
@@ -61,6 +62,81 @@
 </span>
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
 </a>
+</sc-if>
+
+<!-- Round 47, B (owner's pick, 19 Dec 2026), B1: three small story tiles, one for each card on the trends page. -->
+<sc-if value="{{rowB}}" hint-placeholder-val="{{ false }}">
+<a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October. Shopping up ₹2,850. Saturday is your big day" style="display: flex; flex-direction: column; gap: 10px; color: {{c.t1}}; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Spending trends</span><span style="display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: {{c.money}}">See all<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span></span>
+<span style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="3">
+<span style="height: 96px; box-sizing: border-box; padding: 12px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: {{t.bg}}">
+<span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">{{t.kicker}}</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 800; letter-spacing: -0.2px">{{t.big}}</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">{{t.small}}</span></span>
+</span>
+</sc-for>
+</span>
+</a>
+</sc-if>
+
+<!-- Round 47, B2: the three tiles larger, each with its own small chart; the third peeks in from the edge and the row slides. -->
+<sc-if value="{{rowB2}}" hint-placeholder-val="{{ false }}">
+<a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October. Shopping up ₹2,850. Saturday is your big day" style="display: flex; flex-direction: column; gap: 10px; color: {{c.t1}}; text-decoration: none; margin-right: -20px">
+<span style="margin-right: 20px; display: flex; flex-direction: column"><span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Spending trends</span><span style="display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: {{c.money}}">See all<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span></span></span>
+<span style="display: flex; gap: 10px; overflow: hidden">
+<span style="flex: 0 0 158px; height: 128px; box-sizing: border-box; padding: 12px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: linear-gradient(150deg, #3730A3, #5B21B6 55%, #9D174D)">
+<span style="display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">NOVEMBER</span><span style="font-size: 17px; font-weight: 800">▲ ₹2,920</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">than by 15 Oct</span></span>
+<svg aria-hidden="true" viewBox="0 0 100 48" style="width: 100%; height: 34px; overflow: visible"><path d="{{sparkLine}}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{sparkSoFar}}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="1.5 4" stroke-linecap="round"></path><circle cx="{{sparkX}}" cy="{{sparkY}}" r="4" fill="#DB2777" stroke="#FFFFFF" stroke-width="2"></circle></svg>
+</span>
+<span style="flex: 0 0 158px; height: 128px; box-sizing: border-box; padding: 12px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: linear-gradient(150deg, #C2410C, #E11D48 60%, #BE185D)">
+<span style="display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">SHOPPING</span><span style="font-size: 17px; font-weight: 800">▲ ₹2,850</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">the most up</span></span>
+<span aria-hidden="true" style="display: flex; flex-direction: column; gap: 5px"><span style="display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800"><span style="width: 26px; color: rgba(255,255,255,0.75)">Oct</span><span style="height: 8px; width: 40%; border-radius: 4px; background: rgba(255,255,255,0.4)"></span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800"><span style="width: 26px">Nov</span><span style="height: 8px; width: 100%; border-radius: 4px; background: #FFFFFF"></span></span></span>
+</span>
+<span style="flex: 0 0 158px; height: 128px; box-sizing: border-box; padding: 12px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: linear-gradient(150deg, #047857, #0F766E 50%, #0E7490)">
+<span style="display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">SATURDAY</span><span style="font-size: 17px; font-weight: 800">₹1,840</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">your big day</span></span>
+<span aria-hidden="true" style="height: 34px; display: flex; align-items: flex-end; gap: 4px"><sc-for list="{{weekMini}}" as="w" hint-placeholder-count="7"><span style="flex: 1; height: {{w.h}}; border-radius: 4px; background: {{w.bg}}"></span></sc-for></span>
+</span>
+</span>
+</a>
+</sc-if>
+
+<!-- Round 47, B3: bento: this month wide on top, the category and the weekday side by side under it. -->
+<sc-if value="{{rowB3}}" hint-placeholder-val="{{ false }}">
+<a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October. Shopping up ₹2,850. Saturday is your big day" style="display: flex; flex-direction: column; gap: 10px; color: {{c.t1}}; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Spending trends</span><span style="display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: {{c.money}}">See all<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span></span>
+<span style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<span style="grid-column: 1 / 3; height: 88px; box-sizing: border-box; padding: 12px 14px; border-radius: 20px; display: flex; align-items: center; gap: 12px; color: #FFFFFF; background: linear-gradient(150deg, #3730A3, #5B21B6 55%, #9D174D)">
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">NOVEMBER SO FAR</span><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.3px">▲ ₹2,920 more</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">than by 15 October</span></span>
+<svg aria-hidden="true" viewBox="0 0 100 48" style="width: 110px; height: 50px; overflow: visible"><path d="{{sparkLine}}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{sparkSoFar}}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="1.5 4" stroke-linecap="round"></path><circle cx="{{sparkX}}" cy="{{sparkY}}" r="4.5" fill="#DB2777" stroke="#FFFFFF" stroke-width="2"></circle></svg>
+</span>
+<sc-for list="{{tiles2}}" as="t" hint-placeholder-count="2">
+<span style="height: 84px; box-sizing: border-box; padding: 12px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: {{t.bg}}">
+<span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: rgba(255,255,255,0.75)">{{t.kicker}}</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 800">{{t.big}}</span><span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8)">{{t.small}}</span></span>
+</span>
+</sc-for>
+</span>
+</a>
+</sc-if>
+
+<!-- Round 47, B4: story rings: each card as a round gradient ring with its icon, and its figure under it. -->
+<sc-if value="{{rowB4}}" hint-placeholder-val="{{ false }}">
+<a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October. Shopping up ₹2,850. Saturday is your big day" style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 22px; background: {{c.s1}}; border: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Spending trends</span><span style="display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: {{c.money}}">See all<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span></span>
+<span style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="3">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<span style="width: 64px; height: 64px; border-radius: 32px; padding: 3px; box-sizing: border-box; background: {{r.bg}}">
+<span style="width: 100%; height: 100%; border-radius: 29px; box-sizing: border-box; border: 3px solid {{c.s1}}; background: {{r.bg}}; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 800">{{r.big}}</span><span style="font-size: 11px; font-weight: 600; color: {{c.t3}}">{{r.small}}</span></span>
+</span>
+</sc-for>
+</span>
+</a>
+</sc-if>
 
 <section style="display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Spent from</h2>
@@ -135,7 +211,7 @@
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["entry","page"],"default":"page"},"$preview":{"width":390,"height":1720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["entry","page"],"default":"page"},"row":{"editor":"enum","options":["built","b","b2","b3","b4"],"default":"built"},"$preview":{"width":390,"height":1720}}'>
 class Component extends DCLogic {
   pal(t) {
     if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',onAccent:'#FFFFFF'};
@@ -192,10 +268,30 @@ class Component extends DCLogic {
       const on = label === 'Month';
       return { label, bg: on ? c.money : 'transparent', fg: on ? c.onAccent : c.t2, border: on ? c.money : c.line };
     });
+    // Round 47: the trends card's options.
+    const row = this.props.row || 'built';
+    const sx = (i) => 4 + i * 18.4;
+    const sy = (v) => 42 - ((v - 15000) / 21000) * 36;
+    const spark = M.map(([, v], i) => [sx(i), sy(v)]);
+    const sparkLine = spark.slice(0, 5).map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ');
+    const sparkSoFar = 'M' + spark[4][0].toFixed(1) + ' ' + spark[4][1].toFixed(1) + ' L' + spark[5][0].toFixed(1) + ' ' + spark[5][1].toFixed(1);
+    const tiles = [
+      { kicker: 'NOVEMBER', big: '▲ ₹2,920', small: 'than by 15 Oct', bg: 'linear-gradient(150deg, #3730A3, #5B21B6 55%, #9D174D)' },
+      { kicker: 'SHOPPING', big: '▲ ₹2,850', small: 'the most up', bg: 'linear-gradient(150deg, #C2410C, #E11D48 60%, #BE185D)' },
+      { kicker: 'SATURDAY', big: '₹1,840', small: 'your big day', bg: 'linear-gradient(150deg, #047857, #0F766E 50%, #0E7490)' }
+    ];
+    const weekMini = W.map(([d, v]) => ({ h: Math.round((v / 1840) * 34) + 'px', bg: d === 'Sat' ? '#FFFFFF' : 'rgba(255,255,255,0.38)' }));
+    const rings = [
+      { big: '▲ ₹2,920', small: 'than by 15 Oct', bg: tiles[0].bg, icon: 'M4 19h16M6 15l4-5 3 3 5-7M15 6h3v3' },
+      { big: 'Shopping', small: '▲ ₹2,850', bg: tiles[1].bg, icon: K.shopping.icon },
+      { big: 'Saturday', small: 'your big day', bg: tiles[2].bg, icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' }
+    ];
     const pills = [{ dot: '#6EE7B7', text: 'UPI ₹4,180' }, { dot: '#F0ABFC', text: 'Card ₹14,240' }, { dot: '#7DD3FC', text: 'Cash ₹650' }];
 
     return {
       c, isEntry: view === 'entry', isPage: view === 'page',
+      rowBuilt: row === 'built', rowB: row === 'b', rowB2: row === 'b2', rowB3: row === 'b3', rowB4: row === 'b4',
+      sparkLine, sparkSoFar, sparkX: spark[5][0].toFixed(1), sparkY: spark[5][1].toFixed(1), tiles, tiles2: tiles.slice(1), weekMini, rings,
       rootH: { entry: '844px', page: '1720px' }[view],
       periods, pills,
       monthsLabel: 'Spending each month: ' + M.map(([n, v]) => n + ' ' + this.rupees(v)).join(', '),

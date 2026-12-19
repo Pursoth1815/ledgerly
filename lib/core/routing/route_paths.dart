@@ -7,6 +7,9 @@ abstract final class RoutePaths {
   static const planner = '/planner';
   static const more = '/more';
 
+  /// Spending trends, over the tabs from Money (mockup 5e, Phase 11, part 2).
+  static const spendingTrends = '$money/trends';
+
   /// One person's lending, inside the Money tab.
   static String lendingPerson(String personId) => '$money/lending/$personId';
 

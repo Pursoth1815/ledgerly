@@ -265,6 +265,20 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     ];
   }
 
+  /// The local day (YYYY-MM-DD) of the first live expense, or null when
+  /// there is none: where spending trends start counting.
+  Future<String?> firstExpenseDate() async {
+    final first = ledgerTransactions.localDate.min();
+    final row =
+        await (selectOnly(ledgerTransactions)
+              ..addColumns([first])
+              ..where(
+                ledgerTransactions.kind.equals(TransactionKind.expense.db) & ledgerTransactions.deletedAt.isNull(),
+              ))
+            .getSingle();
+    return row.read(first);
+  }
+
   /// The revisions written by one operation, such as a purchase deleted
   /// together with its refunds.
   Future<List<TransactionRevision>> revisionsOfOperation(String operationId) =>

@@ -18,4 +18,5 @@ export 'presentation/refund_sheet.dart' show RefundSheet, showRefundSheet;
 export 'presentation/spending_parts.dart' show categoryLook;
 export 'presentation/spending_sheet.dart'
     show SpendingSheet, SpendingView, showAccountExpensesSheet, showBillExpensesSheet;
+export 'presentation/trends_page.dart' show SpendingTrendsPage;
 export 'presentation/when_text.dart' show whenText;

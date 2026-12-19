@@ -13,6 +13,7 @@ import 'ledger_defaults.dart';
 import 'ledger_rules.dart';
 import 'ledger_types.dart';
 import 'lending_types.dart';
+import 'spending_trends.dart';
 
 part 'ledger_engine.g.dart';
 part 'ledger_lending.dart';
@@ -982,6 +983,22 @@ class LedgerEngine {
   /// The same as [watchSpending], once: a card's bill (Phase 6, part 5).
   Future<SpendingReport> spending(DateTime from, DateTime to) async =>
       SpendingReport(await _dao.spendingEntries(_localDate(from), _localDate(to)));
+
+  /// Spending trends for [today] as they change (Phase 11, part 2): the
+  /// last six months, the categories against the same days of last month
+  /// and an average day of the week, from the same rows as [watchSpending].
+  Stream<SpendingTrends> watchSpendingTrends(DateTime today) =>
+      _dao.watchLedgerChanges().asyncMap((_) => spendingTrends(today));
+
+  /// The same as [watchSpendingTrends], once.
+  Future<SpendingTrends> spendingTrends(DateTime today) async {
+    final day = DateTime(today.year, today.month, today.day);
+    final entries = await _dao.spendingEntries(
+      SpendingTrends.dateKey(SpendingTrends.windowStart(day)),
+      SpendingTrends.dateKey(DateTime(day.year, day.month, day.day + 1)),
+    );
+    return SpendingTrends.from(entries, today: day, firstDate: await _dao.firstExpenseDate());
+  }
 
   /// Emits once now and again after every change to the accounts, the
   /// transactions or their postings.

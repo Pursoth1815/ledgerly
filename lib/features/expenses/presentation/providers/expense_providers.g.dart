@@ -275,6 +275,89 @@ final class SpendingFamily extends $Family
   String toString() => r'spendingProvider';
 }
 
+/// Spending trends for the local day [today] (Phase 11, part 2), for the
+/// Money tab's row and the trends page. Keyed by the day alone, so the
+/// time of each build does not make a new query.
+
+@ProviderFor(spendingTrends)
+final spendingTrendsProvider = SpendingTrendsFamily._();
+
+/// Spending trends for the local day [today] (Phase 11, part 2), for the
+/// Money tab's row and the trends page. Keyed by the day alone, so the
+/// time of each build does not make a new query.
+
+final class SpendingTrendsProvider
+    extends $FunctionalProvider<AsyncValue<SpendingTrends>, SpendingTrends, Stream<SpendingTrends>>
+    with $FutureModifier<SpendingTrends>, $StreamProvider<SpendingTrends> {
+  /// Spending trends for the local day [today] (Phase 11, part 2), for the
+  /// Money tab's row and the trends page. Keyed by the day alone, so the
+  /// time of each build does not make a new query.
+  SpendingTrendsProvider._({required SpendingTrendsFamily super.from, required DateTime super.argument})
+    : super(
+        retry: null,
+        name: r'spendingTrendsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$spendingTrendsHash();
+
+  @override
+  String toString() {
+    return r'spendingTrendsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<SpendingTrends> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<SpendingTrends> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return spendingTrends(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpendingTrendsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$spendingTrendsHash() => r'9452d82eb9c389ecabc6967a15e3856eac091adb';
+
+/// Spending trends for the local day [today] (Phase 11, part 2), for the
+/// Money tab's row and the trends page. Keyed by the day alone, so the
+/// time of each build does not make a new query.
+
+final class SpendingTrendsFamily extends $Family with $FunctionalFamilyOverride<Stream<SpendingTrends>, DateTime> {
+  SpendingTrendsFamily._()
+    : super(
+        retry: null,
+        name: r'spendingTrendsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Spending trends for the local day [today] (Phase 11, part 2), for the
+  /// Money tab's row and the trends page. Keyed by the day alone, so the
+  /// time of each build does not make a new query.
+
+  SpendingTrendsProvider call(DateTime today) => SpendingTrendsProvider._(argument: today, from: this);
+
+  @override
+  String toString() => r'spendingTrendsProvider';
+}
+
 /// Whether the Money tab shows Lending instead of Expenses. Today's lending
 /// card turns it on before it opens the tab.
 

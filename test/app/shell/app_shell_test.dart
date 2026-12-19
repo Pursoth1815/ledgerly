@@ -5,6 +5,8 @@ import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/app/shell/app_shell.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/capture_inbox/bank_mailboxes.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/design_system/components/loopd_edge_glow.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
@@ -268,5 +270,36 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Store build'), 200);
     expect(find.text('Store build'), findsOneWidget);
+  });
+
+  testWidgets('Spending trends opens over the tabs, with no tab bar (owner, 19 Dec 2026)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await pumpLoopdApp(
+      tester,
+      seed: (database) async {
+        final ledger = LedgerEngine(database);
+        await ledger.ensureDefaults();
+        await ledger.recordExpense(
+          amountPaise: 23500,
+          method: PaymentMethod.cash,
+          fundingAccountId: SystemAccounts.cash,
+          categoryId: 'category-food',
+          occurredAt: DateTime.now(),
+        );
+      },
+    );
+    await tester.tap(tabButton('Money'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spending trends'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpendingTrendsPage), findsOneWidget);
+    expect(find.byType(LoopdTabBar).hitTestable(), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpendingTrendsPage), findsNothing);
+    expect(find.byType(LoopdTabBar).hitTestable(), findsOneWidget);
   });
 }

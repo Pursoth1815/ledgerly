@@ -372,6 +372,29 @@ What the page decides, for the owner to check:
 4. **No limits and no advice:** the page shows how spending changes, never a budget or a warning (owner, 19 Dec 2026: budgets removed).
 5. **Where it opens:** only from the row on Money. Today's "December so far" card could open it too.
 
+## Review round 47: the trends card on Money (19 Dec 2026)
+
+After seeing part 2 (owner, 19 Dec 2026): **Categories stay on Money**, as they follow the period picked there (a day, a week or a past month) and the trends page shows only this month. **The trends page opens over the tabs**, like Screen time, so it has no tab bar. **The trends card under the Ocean card gets a new look**; the options sit beside 5d and 5e in group 21, both themes.
+
+- The first three were A (a violet strip), B (three story tiles) and C (a big number). **The owner picked B and asked for more like it (19 Dec 2026)**; A and C are removed. Four B designs were drawn, and **the owner chose B4, story rings (19 Dec 2026)**; it is built. B1 to B3 stay on the canvas, not chosen:
+  - **B1 · Three story tiles:** "Spending trends · See all", then three small tiles in the three cards' colours: this month against last, the category that went up the most, and the biggest weekday.
+  - **B2 · Sliding tiles with small charts:** the same three tiles, larger, each with its own small chart (the six months as a line, last month against this as two bars, the seven weekdays as bars); the third peeks in from the edge and the row slides.
+  - **B3 · Bento:** this month wide on top, with the six months as a small line; the category and the weekday side by side under it.
+  - **B4 · Story rings:** one plain card with three round gradient rings, each with its icon and its figure under it.
+
+## Phase 11, part 2: spending trends (19 Dec 2026)
+
+Built from round 46 (5d, and 5e as story cards). What differs from the drawings, or was settled while building:
+
+- **The row on Money** shows under the Ocean card whatever period is picked, as it is always about this month. It is hidden while nothing was ever spent.
+- **Only days Loopd was recording are compared.** Months before the first expense ever saved are left off the line. Last month is compared, in the row and the categories card, only when it was recorded from its first day; until then the row shows "December so far ₹…", and the categories card is **This month so far**, with no changes and a line saying from when they start ("From 1 January, each category is set against the same days of the month before"). The average month counts only months recorded from their first day, and is hidden until there is one.
+- **The same day:** today is set against the same day of last month, or its last day when it is shorter (31 March against 28 February).
+- **This month so far** counts up to today; an expense dated later this month waits for its day.
+- **Weekdays:** an average day of the 8 weeks before today, so each weekday counts 8 times and today waits until it is over. In the first weeks it starts at the first expense and says "An average day since 28 October". Averages are whole rupees.
+- **Categories** are listed by what was spent this month, most first; one spent only last month comes last with ₹0. The heading says what went up the most and what went down the most; only one of them when the other did not happen.
+- **Nothing spent yet:** the page says so in one line instead of the cards.
+- **The trends card (round 47, B4):** the first ring is this month against last ("▲ ₹2,920 · than by 15 Oct"), or this month so far ("₹9,140 · Nov so far") while there is nothing to compare with. The middle ring shows the category that went up the most, else down the most, with its own icon; with nothing to compare with yet, the biggest category so far. The last ring is the biggest weekday. A screen reader hears the three as one line.
+
 ## Phase 11, part 1: a ticket from its PDF (19 Dec 2026)
 
 Built from round 45 (T10 to T12). What differs from the drawings, or was settled while building:

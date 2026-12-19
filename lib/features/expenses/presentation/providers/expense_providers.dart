@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/ledger/spending_trends.dart';
 
 part 'expense_providers.g.dart';
 
@@ -26,6 +27,13 @@ Stream<int> expenseRefunded(Ref ref, String expenseId) => ref.watch(ledgerEngine
 @riverpod
 Stream<SpendingReport> spending(Ref ref, DateTime from, DateTime to) =>
     ref.watch(ledgerEngineProvider).watchSpending(from, to);
+
+/// Spending trends for the local day [today] (Phase 11, part 2), for the
+/// Money tab's row and the trends page. Keyed by the day alone, so the
+/// time of each build does not make a new query.
+@riverpod
+Stream<SpendingTrends> spendingTrends(Ref ref, DateTime today) =>
+    ref.watch(ledgerEngineProvider).watchSpendingTrends(today);
 
 /// Whether the Money tab shows Lending instead of Expenses. Today's lending
 /// card turns it on before it opens the tab.

@@ -4,7 +4,7 @@ Nov 16, 2026 · @Pursoth · Revision 3.6
 
 ## Summary
 
-This is revision 3.6 of the proposal (Phase 11 chosen and investments moved up to Phase 12, 19 December 2026). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
+This is revision 3.7 of the proposal (recurring payments moved to Phase 12, 19 December 2026; revision 3.6 chose Phase 11 and moved investments up to Phase 12 the same day). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Tasks) and More (Vault, Screen time and settings).
@@ -21,6 +21,14 @@ This is revision 3.6 of the proposal (Phase 11 chosen and investments moved up t
 - **From you.** Open points in section 19: the architecture choices still pending.
 
 ## 1. What changed
+
+### Revision 3.7: recurring payments move to Phase 12
+
+| Area | Revision 3.6 | Revision 3.7 (owner, 19 December 2026) |
+| --- | --- | --- |
+| Recurring payments and upcoming debits | Phase 11, part 3 | Phase 12, in the section under More beside the Vault and Screen time, with Investments; not on the Money tab. Repeats include every N days, for a prepaid SIM recharge (often 81 to 84 days) |
+| Phase 11 | Six parts | Five: a ticket from its PDF (done), spending trends (done), money you owe, split a bill and shop history |
+| Designing a part | | Each part starts with its purpose, the use of each screen and what each screen carries, agreed with you before anything is drawn; nothing is added beyond that |
 
 ### Revision 3.6: Phase 11 chosen, investments moved up
 
@@ -693,7 +701,7 @@ Removed features have no tasks, no time and no place in the architecture. Postpo
 | Images and rich formatting in notes | Keeps Notes simple for now |
 | About screen | Not needed yet; the README states the app's status meanwhile |
 
-Phase 11 holds your picks of 19 December 2026: a ticket from its PDF or a photo, spending trends, recurring items and upcoming debits, money you owe, split a bill and shop history. Budgets were removed the same day. None of the core modules depends on them.
+Phase 11 holds your picks of 19 December 2026: a ticket from its PDF or a photo, spending trends, money you owe, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 the same day (revision 3.7), and budgets were removed. None of the core modules depends on them.
 
 ## 13. Technical architecture and feasibility
 
@@ -1213,24 +1221,25 @@ docs/architecture.md, docs/adr/
 | Needs an iPhone | Not Yet Verified, though it is plain Dart with no platform code |
 | Status | **Done and approved by you on 19 December 2026** (#126 to #131, and part 3). Round 43 drew the missing screens (#126). Part 1 reads the capture line and opens each form filled in (#127). Part 2 answers typed questions and the three summaries (#128); you removed the Ask rows after trying it (19 December 2026). Round 44 drew the sheet again without them (#129): six tiles, and the line at the bottom with its button inside it, built with a payment's day and who was paid (#131). Part 3 added the text tools on the copied text and the examples for a line it doesn't understand, tested on your phone. Details are in `proposal-status.md` |
 
-### Phase 11: Your picks: tickets, trends, recurring, money you owe (10 days)
+### Phase 11: Your picks: tickets, trends, money you owe, split a bill, shop history (10 days)
 
 | Item | Detail |
 | --- | --- |
 | Objective | Build what you chose on 19 December 2026, each part drawn on the canvas and approved before its code |
-| Features | In this order. **1. A ticket from its PDF or a photo:** a ticket shared into Loopd fills in Add trip (PNR, stations, date, time, seat), for you to check and save; the PDF's own text is tried on your phone first, and a photo needs on-device text recognition. **2. Spending trends:** month by month (the last six months), each category this month against last, and spending by weekday. **3. Recurring items and upcoming debits:** you add a payment that repeats (rent, a subscription, an EMI); on its day Loopd reminds you and saves it only when you confirm; a bank SMS that announces a debit still to come shows as upcoming until its day. **4. Money you owe:** the mirror of Lending (section 6). **5. Split a bill:** your share is saved as spending and each friend's share as a loan, in one step from Add expense. **6. Shop history:** tap a shop or person you paid to see every payment to them, with this month's and this year's total |
+| Features | In this order. **1. A ticket from its PDF or a photo:** a ticket shared into Loopd fills in Add trip (PNR, stations, date, time, seat), for you to check and save; the PDF's own text is tried on your phone first, and a photo needs on-device text recognition. **2. Spending trends:** month by month (the last six months), each category this month against last, and spending by weekday. **3. Money you owe:** the mirror of Lending (section 6). **4. Split a bill:** your share is saved as spending and each friend's share as a loan, in one step from Add expense. **5. Shop history:** tap a shop or person you paid to see every payment to them, with this month's and this year's total |
 | Technical dependencies | Money, Lending, Travel, the capture inbox and the reminder engine |
 | Risks and platform restrictions | Chart polish can absorb unlimited time, so it stays at the three charts above. Text recognition is unreliable on photos of paper tickets, and the recognition library makes the app larger. Nothing detected is saved without your confirmation |
 | Tested on Android | Everything, with a real ticket PDF on your phone |
 | Needs an iPhone | Not Yet Verified |
-| Status | **Started 19 December 2026.** Part 1, the ticket, comes first: a test on your phone of reading a real ticket PDF, then the screens |
+| Moved out | Recurring items and upcoming debits were part 3; they move to Phase 12 (owner, 19 December 2026) |
+| Status | **Started 19 December 2026.** Part 1, a ticket from its PDF, is done (#135, with a fix in #136), and part 2, spending trends, is done (#137, #138). Part 3, money you owe, is next: its purpose and screens are agreed with you before it is drawn |
 
-### Phase 12: Investments (to be sized), added by you on 29 November 2026, moved up on 19 December 2026
+### Phase 12: Investments and recurring payments (to be sized), added by you on 29 November 2026, moved up on 19 December 2026
 
 | Item | Detail |
 | --- | --- |
-| Objective | Keep investments apart from spending, in a section of their own |
-| Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. The details are designed on the canvas when the phase starts |
+| Objective | Keep investments apart from spending, in a section of their own under More, beside the Vault and Screen time; recurring payments live in it too (owner, 19 December 2026) |
+| Features | Investment messages from SMS, such as SIP auto-debits, mutual fund units allotted, stock trades and fixed or recurring deposits, recognised and sent to the Review Inbox as investments, not spending; a separate Investments section with what was put in, by month and by fund or scheme. **Recurring payments** (moved from Phase 11 on 19 December 2026): you add a payment that repeats, such as rent, a bill or a prepaid SIM recharge (monthly, yearly, or every N days, often 81 to 84 days for a recharge); on its day Loopd reminds you and saves it only when you confirm. **Upcoming debits:** a bank SMS that announces a debit still to come (your ICICI card's standing instruction for a subscription is one) shows as upcoming until its day; nothing is saved from it. The details are designed on the canvas when the phase starts, from each screen's use cases |
 | More ideas to choose from | Suggested on 19 December 2026, to pick when this phase starts: the last price paid at a shop, shown in Add expense; a bill photo on an expense; no-spend days; a wishlist that opens Add expense when you buy; a spending calendar; one plain line on Today from fixed rules; a category's own page; and the journey chip in the status bar on Android 16 (TO-DO.md) |
 | Messages to cover | Mutual fund SIPs, Postal Life Insurance (PLI) premiums and a gold auto-debit; its SMS format is not known yet. APY contributions are read since 12 December 2026, with the Investments category (see the ignore list) |
 | Until then | An investment debit, such as a SIP auto-debit, arrives as a payment in the Review Inbox, like any other bank debit: dismiss it, or save it as an expense if you want it counted |
@@ -1408,6 +1417,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).
 - [x] **Your fixes before Phase 10.** Two rounds of fixes after Phase 9 and drawing rounds 37 to 42 (your picture on Today, pulling Today down to check bank emails, a card's optional due date, the new card face, the bill's buttons, the toast and the ocean spending card) were merged as #124 on 13 December 2026, before Phase 10. Details are in `proposal-status.md`, "Fixes before Phase 10".
 - [x] **Phase 11 and the order after it.** Phase 11 is a ticket from its PDF or a photo, spending trends (month by month, categories this month against last, by weekday), recurring items you add and confirm with upcoming debits, money you owe, split a bill and shop history, the ticket first. Budgets are removed. Investments move up to Phase 12, with more ideas chosen there; hardening becomes Phase 13 and widgets Phase 14 (19 December 2026).
+- [x] **Recurring payments.** Moved from Phase 11 to Phase 12, in the section under More with Investments, not on the Money tab; repeats include every N days for a prepaid SIM recharge. Phase 11 keeps five parts: money you owe, split a bill and shop history are left (revision 3.7, 19 December 2026).
 
 ### Still open
 

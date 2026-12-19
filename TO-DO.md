@@ -75,5 +75,5 @@ These are out of scope and must not come back under another name:
 
 ## Moved into the plan (19 Dec 2026)
 
-- Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, recurring items and upcoming debits, split a bill and shop history.
+- Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 (revision 3.7).
 - More ideas suggested on 19 Dec 2026 are listed in the proposal's Phase 12, to choose from when it starts.

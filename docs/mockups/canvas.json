@@ -2869,6 +2869,114 @@
       "w": 390,
       "x": 6580,
       "y": 2830
+    },
+    "SplitBillStart.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP1 · Transaction details: Split this bill? (round 49)",
+      "w": 390,
+      "x": 0,
+      "y": 51694
+    },
+    "SplitBillStartLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP1 · Transaction details: Split this bill? (round 49) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 51694
+    },
+    "SplitBillEqual.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP2 · Split, equally (round 49)",
+      "w": 390,
+      "x": 470,
+      "y": 51694
+    },
+    "SplitBillEqualLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP2 · Split, equally (round 49) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 51694
+    },
+    "SplitBillFilled.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP3 · The form with its split set (round 49)",
+      "w": 390,
+      "x": 940,
+      "y": 51694
+    },
+    "SplitBillFilledLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP3 · The form with its split set (round 49) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 51694
+    },
+    "SplitBillCard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP4 · Paid by card, one share changed (round 49)",
+      "w": 390,
+      "x": 1410,
+      "y": 51694
+    },
+    "SplitBillCardLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP4 · Paid by card, one share changed (round 49) (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 51694
+    },
+    "SplitBillList.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP5 · Money: only your share counts (round 49)",
+      "w": 390,
+      "x": 1880,
+      "y": 51694
+    },
+    "SplitBillListLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP5 · Money: only your share counts (round 49) (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 51694
+    },
+    "SplitBillEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP6 · Edit the split later (round 49)",
+      "w": 390,
+      "x": 2350,
+      "y": 51694
+    },
+    "SplitBillEditLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SP6 · Edit the split later (round 49) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 51694
     }
   },
   "createdOnFiles": {
@@ -3295,6 +3403,22 @@
       "w": 240,
       "x": 5640,
       "y": 2584
+    },
+    "group23Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "23 · Money: split a bill (round 49)",
+      "w": 250,
+      "x": 0,
+      "y": 51414
+    },
+    "group23Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "23 · Money: split a bill (round 49)",
+      "w": 250,
+      "x": 3760,
+      "y": 51414
     }
   },
   "order": [
@@ -3621,7 +3745,19 @@
     "CaptureSheetNewB.dc.html",
     "CaptureSheetNewBLight.dc.html",
     "CaptureSheetNewC.dc.html",
-    "CaptureSheetNewCLight.dc.html"
+    "CaptureSheetNewCLight.dc.html",
+    "SplitBillStart.dc.html",
+    "SplitBillStartLight.dc.html",
+    "SplitBillEqual.dc.html",
+    "SplitBillEqualLight.dc.html",
+    "SplitBillFilled.dc.html",
+    "SplitBillFilledLight.dc.html",
+    "SplitBillCard.dc.html",
+    "SplitBillCardLight.dc.html",
+    "SplitBillList.dc.html",
+    "SplitBillListLight.dc.html",
+    "SplitBillEdit.dc.html",
+    "SplitBillEditLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",

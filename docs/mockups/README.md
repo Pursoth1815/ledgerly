@@ -36,6 +36,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 20 · The spending card in colour | M, N, O and Q (round 41); M without the chip beside R, S, U and V; R chosen (round 42) |
 | 21 · Money: spending trends | 5d and 5e (round 46). Group 7's row had room for one screen only, so they start a group of their own |
 | 22 · Money: dues, lent and borrowed | DU1, DU1b, DU2 to DU5 (round 48), under group 21 as its tallest board leaves no room above |
+| 23 · Money: split a bill | SP1 to SP6 (round 49), under group 22 |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -358,6 +359,19 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
+## Review round 49: split a bill (19 Dec 2026)
+
+Phase 11, part 4, drawn in `SplitBill.dc.html` (SP1 to SP6, group 23). The owner's answers before drawing: a bill can be split from Add expense and from a detected payment in the Review Inbox; a split can be paid from any bank, Cash or a credit card; it stays one split that can be opened and changed later; shares are equal at first and any of them can be changed.
+
+- **SP1 · The expense form:** a green **Split this bill?** row under the amber **Lent this to someone?** Lent moves the whole amount to Dues; Split is for a bill you shared.
+- **SP2 · Split, equally:** the total and how it was paid; **You** and each friend, picked from Dues or typed as a new name (**Add someone**). Equal at first. Your share is what is left, never typed. Each friend says what Dues will show: "Will owe you ₹700", or, for someone you owe, "You will owe Arun ₹3,300". A bar shows your spending (green) against what goes to Dues (amber). **Use this split** goes back to the form.
+- **SP3 · The form with its split set:** the row says who it is split with and how, under the amount "Your share ₹700 · ₹1,400 to Dues", Lent is hidden, and Save says **Save your ₹700**.
+- **SP4 · Paid by card, one share changed:** a changed share is outlined in green and the chip becomes **Split equally**. The card's bill still counts all ₹3,600, as the owner paid the card for everyone.
+- **SP5 · Money:** the expense shows only your share (₹700), with a small **Split · ₹2,100 in all** mark; the day's total and every spending total count ₹700.
+- **SP6 · Edit the split later:** opened from the expense. A friend who has paid back is locked at what they paid back; to take them out, their money back is deleted in Dues first. A change here changes Dues too.
+
+Not drawn: a friend's line in Dues reads as a loan does today, with the bill's name ("Lent ₹700 · Saravana Bhavan, split"), and opens the split.
 
 ## Phase 11, part 3: Dues (19 Dec 2026)
 

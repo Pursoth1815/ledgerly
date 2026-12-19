@@ -560,7 +560,7 @@ The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on
 | 2 | Spending trends: three charts | Drawn as round 46 (group 21) on `docs/draw-spending-trends`; drawn again with the Money card unchanged; of three styles the owner chose A, story cards (19 Dec 2026). Built on `feat/spending-trends` (no database change). After the owner's first look: Categories stay on Money, the trends page opens over the tabs, and the trends card's new look is drawn as round 47: the owner picked B, asked for more like it, and chose B4, story rings, which is built. Installed on the owner's phone, approved by the owner and merged on 19 Dec 2026 (#137, #138). What differs from the drawings is in `docs/mockups/README.md`, "Phase 11, part 2". iOS: Not Yet Verified |
 | — | Recurring items and upcoming debits (was part 3) | Moved to Phase 12 (owner, 19 Dec 2026; revision 3.7) |
 | 3 | Money you owe, as Dues | Drawn as round 48 (group 22, #140). Built on `feat/dues` (database version 29) and approved by the owner on 19 Dec 2026; see "Part 3, Dues, as built" below |
-| 4 | Split a bill | To plan and draw |
+| 4 | Split a bill | Owner's answers (19 Dec 2026): from Add expense and a detected payment; paid from any bank, Cash or a credit card; stays one split that can be changed later; equal at first, any share can be changed. Drawn as round 49 (SP1 to SP6, group 23) and approved by the owner on 19 Dec 2026; to build next |
 | 5 | Shop history | To plan and draw |
 
 **Fixes found in the part 1 phone test (19 Dec 2026)**

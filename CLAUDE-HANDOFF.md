@@ -12,9 +12,9 @@ Notes for Claude between chats. There is one handoff file, this one; the old pri
   5. **Shop history:** tap a shop or person you paid to see every payment to them, with this month's and this year's total.
 - **Recurring payments and upcoming debits moved to Phase 12 (revision 3.7, owner, 19 Dec 2026).** They go in the section under More beside the Vault and Screen time, with Investments, never on the Money tab. Useful for rent, bills and recharges; repeats need every N days (a prepaid SIM recharge is often 81 to 84 days). The one upcoming-debit SMS seen so far is an ICICI card standing instruction for a subscription ("to be debited … due by"); the SMS reader skips it now (`_isUpcoming` in `packages/sms_parser/lib/src/parse.dart`).
 - **How to start a part (owner, 19 Dec 2026):** first send a short write-up of its purpose, each screen's use and what each screen carries, and what it is not, with examples. Ask the owner's choices; draw only after they agree, and draw nothing beyond those uses. Then draw on the canvas, build after approval, one branch and PR per part.
-- **Next:** part 4, split a bill. Start with its write-up (above) from the latest `develop`, once `feat/dues` is merged.
+- **Next:** build part 4, split a bill, from round 49 (approved 19 Dec 2026; `docs/mockups/README.md`, "Review round 49"), on `feat/split-bill` from the latest `develop` once `docs/draw-split-bill` is merged.
 - **Ticket PDFs:** the owner's four PDFs in `private-sms/` (mode 600) are read only through pipes from a scratchpad venv with pypdfium2, never copied. Check new lines against their numbers as well as with `compare.py`, which reads only the SMS files. Android's PDF text can differ from the Mac's: a tiny dex run with `app_process` on the phone prints `PdfRenderer` page text; remove it from `/data/local/tmp` after.
-- **Canvas:** last updated as `1797691264-cc2b` (round 48). Group 21 is spending trends, group 22 is Dues.
+- **Canvas:** last updated as `1797694079-eb88` (round 49). Group 21 is spending trends, group 22 is Dues, group 23 is split a bill.
 
 ## Rules that matter every time
 

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spending trends</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}@keyframes slide{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}</style>
+</helmet>
+<div style="width: 390px; height: {{rootH}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<sc-if value="{{isEntry}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px 120px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Money</h1>
+<span aria-label="Accounts and cards" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg>
+</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: {{c.s2}}">
+<span style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{c.money}}; color: {{c.onAccent}}; font-size: 14px; font-weight: 800">Expenses</span>
+<span style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{c.t3}}; font-size: 14px; font-weight: 600">Lending</span>
+</div>
+</header>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<span style="height: 36px; padding: 0 16px; border-radius: 18px; box-sizing: border-box; display: flex; align-items: center; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; font-size: 13px; font-weight: 700">{{p.label}}</span>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+<span style="font-size: 16px; font-weight: 700">November 2026</span>
+<span style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t3}}; opacity: 0.45"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+
+<!-- The Ocean card as built (round 42, R), unchanged. -->
+<div style="position: relative; height: 212px; box-sizing: border-box; padding: 18px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF; background: linear-gradient(160deg, #0F766E 0%, #0E7490 45%, #1D4ED8 100%); box-shadow: 0 18px 40px rgba(14,116,144,0.40), inset 0 1px 0 rgba(255,255,255,0.18)">
+<svg aria-hidden="true" viewBox="0 0 800 120" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 200%; height: 120px; animation: slide 14s linear infinite"><path d="M0 60 Q100 20 200 60 T400 60 T600 60 T800 60 V120 H0Z" fill="rgba(255,255,255,0.07)"/></svg>
+<svg aria-hidden="true" viewBox="0 0 800 120" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 200%; height: 90px; animation: slide 9s linear infinite"><path d="M0 60 Q100 95 200 60 T400 60 T600 60 T800 60 V120 H0Z" fill="rgba(255,255,255,0.08)"/></svg>
+<svg aria-hidden="true" viewBox="0 0 800 120" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 200%; height: 64px; animation: slide 6s linear infinite"><path d="M0 60 Q100 30 200 60 T400 60 T600 60 T800 60 V120 H0Z" fill="rgba(8,47,73,0.30)"/></svg>
+<span style="position: relative; font-size: 14px; font-weight: 800">Spent in November</span>
+<span style="position: relative; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 44px; font-weight: 800; letter-spacing: -0.9px; line-height: 46px">₹19,070</span>
+<span style="display: flex; gap: 6px">
+<sc-for list="{{pills}}" as="m" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: rgba(8,47,73,0.35); border: 1px solid rgba(255,255,255,0.18); font-size: 11px; font-weight: 800"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{m.dot}}"></span>{{m.text}}</span></sc-for>
+</span></span>
+</div>
+
+<!-- New: one row under the card; the card stays as it is. -->
+<a href="TrendsPage.dc.html" aria-label="Spending trends. ₹2,920 more than by 15 October" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; box-sizing: border-box; border-radius: 20px; background: {{c.s1}}; border: 1px solid {{c.line}}; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15l4-5 3 3 5-7"></path><path d="M15 6h3v3"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 800">Spending trends</span>
+<span style="font-size: 12px; color: {{c.t3}}">₹2,920 more than by 15 October</span>
+</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Spent from</h2>
+<div style="height: 66px; border-radius: 18px; background: linear-gradient(135deg, #A16207, #713F12); opacity: 0.9"></div>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isPage}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; gap: 12px">
+<span aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.4px">Spending trends</h1>
+</header>
+
+<section aria-label="Month by month" style="position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #FFFFFF; background: linear-gradient(150deg, #3730A3 0%, #5B21B6 55%, #9D174D 100%); box-shadow: 0 18px 40px rgba(91,33,182,0.35); display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">MONTH BY MONTH</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.85)">November so far</span>
+<span style="font-size: 42px; font-weight: 800; letter-spacing: -1px; line-height: 46px">₹19,070</span>
+</div>
+<svg role="img" aria-label="{{monthsLabel}}" viewBox="0 0 310 130" style="width: 100%; height: auto; overflow: visible">
+<defs><linearGradient id="aFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0ABFC" stop-opacity="0.55"></stop><stop offset="1" stop-color="#F0ABFC" stop-opacity="0"></stop></linearGradient></defs>
+<line x1="0" x2="310" y1="{{avgY}}" y2="{{avgY}}" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-dasharray="4 4"></line>
+<path d="{{areaPath}}" fill="url(#aFill)"></path>
+<path d="{{linePath}}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{soFarPath}}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"></path>
+<sc-for list="{{points}}" as="p" hint-placeholder-count="6"><circle cx="{{p.x}}" cy="{{p.y}}" r="{{p.r}}" fill="{{p.fill}}" stroke="#FFFFFF" stroke-width="2.5"></circle></sc-for>
+</svg>
+<div style="display: flex; justify-content: space-between; margin-top: -6px; font-size: 12px; font-weight: 700">
+<sc-for list="{{monthsA}}" as="m" hint-placeholder-count="6"><span style="width: 40px; text-align: center; color: {{m.color}}">{{m.name}}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 800">▲ ₹2,920 more than by 15 Oct</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,0.18); font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.85)">- - - average ₹30,637</span>
+</div>
+</section>
+
+<section aria-label="Categories" style="position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #FFFFFF; background: linear-gradient(150deg, #C2410C 0%, #E11D48 60%, #BE185D 100%); box-shadow: 0 18px 40px rgba(225,29,72,0.30); display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">THIS MONTH AGAINST LAST</span>
+<span style="font-size: 24px; font-weight: 800; line-height: 30px">Shopping is up ₹2,850.<br><span style="color: rgba(255,255,255,0.75)">Fuel is down ₹330.</span></span>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">1 to 15 November, against 1 to 15 October</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{catsA}}" as="k" hint-placeholder-count="8">
+<div aria-label="{{k.a11y}}" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: rgba(255,255,255,0.13)">
+<span aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 10px; background: {{k.color}}; color: #0D0F14; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{k.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 800">{{k.name}}</span><span style="font-size: 11px; color: rgba(255,255,255,0.72)">{{k.was}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 14px; font-weight: 800">{{k.now}}</span><span style="font-size: 11px; font-weight: 800; color: {{k.changeColor}}">{{k.change}}</span></span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="By day of the week" style="position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #FFFFFF; background: linear-gradient(150deg, #047857 0%, #0F766E 50%, #0E7490 100%); box-shadow: 0 18px 40px rgba(13,148,136,0.35); display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">BY DAY OF THE WEEK</span>
+<span style="font-size: 24px; font-weight: 800; line-height: 30px">Saturday is your big day.<br><span style="color: rgba(255,255,255,0.75)">₹1,840 on an average one.</span></span>
+<div role="img" aria-label="{{weekLabel}}" style="height: 150px; display: flex; align-items: flex-end; gap: 10px">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+<span style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px">
+<span style="font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.9)">{{w.k}}</span>
+<span style="width: 100%; height: {{w.h}}; border-radius: 14px; background: {{w.capsule}}"></span>
+</span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-size: 12px; font-weight: {{w.weight}}; color: {{w.onCard}}">{{w.day}}</span></sc-for>
+</div>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">An average day over the last 8 weeks</span>
+</section>
+</main>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["entry","page"],"default":"page"},"$preview":{"width":390,"height":1720}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',onAccent:'#FFFFFF'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',onAccent:'#0D0F14'};
+  }
+  rupees(n) { return '₹' + Math.abs(n).toLocaleString('en-IN'); }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = this.props.view || 'page';
+    // Made up. Today is Sunday 15 Nov 2026, as in the Money mockup (₹19,070).
+    const M = [['Jun', 27450], ['Jul', 31240], ['Aug', 28905], ['Sep', 35410], ['Oct', 30180], ['Nov', 19070]];
+    const average = 30637;
+    const K = {
+      food: { name: 'Food', color: '#FF8A4C', icon: 'M7 3v8a2 2 0 0 0 2 2v8M7 3v4M10 3v4M7 7h3M17 3c-2 0-3 2-3 5s1 4 3 4v9' },
+      snacks: { name: 'Snacks', color: '#F472B6', icon: 'M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2' },
+      groceries: { name: 'Groceries', color: '#EAB308', icon: 'M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7zM8 10l3-6M16 10l-3-6M9 14v3M15 14v3' },
+      travel: { name: 'Travel', color: '#60A5FA', icon: 'M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 11h16M8 18v3M16 18v3' },
+      shopping: { name: 'Shopping', color: '#A78BFA', icon: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2' },
+      bills: { name: 'Bills', color: '#22D3EE', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3' },
+      fuel: { name: 'Fuel', color: '#F97316', icon: 'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M8 8h4M15 9l3 2v6a1.5 1.5 0 0 0 3 0V9l-3-3' },
+      subs: { name: 'Subscriptions', color: '#A3E635', icon: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4' }
+    };
+    const C = [['shopping', 4750, 1900], ['food', 3240, 2780], ['bills', 3120, 3120], ['groceries', 2150, 2380], ['travel', 1890, 1460], ['fuel', 1800, 2130], ['subs', 1260, 1260], ['snacks', 860, 1120]];
+    const W = [['Mon', 620], ['Tue', 560], ['Wed', 710], ['Thu', 590], ['Fri', 1120], ['Sat', 1840], ['Sun', 1360]];
+    const change = (d) => (d === 0 ? 'Same' : (d > 0 ? '▲ ' : '▼ ') + this.rupees(d));
+
+    // A line through the six months; this month dotted, as it is not over.
+    const X = (i) => 20 + i * 54;
+    const Y = (v) => 120 - (v / 40000) * 110;
+    const pts = M.map(([, v], i) => [X(i), Y(v)]);
+    const linePath = pts.slice(0, 5).map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ');
+    const soFarPath = 'M' + pts[4][0] + ' ' + pts[4][1].toFixed(1) + ' L' + pts[5][0] + ' ' + pts[5][1].toFixed(1);
+    const areaPath = linePath + ' L' + pts[4][0] + ' 130 L' + pts[0][0] + ' 130 Z';
+    const points = pts.map(([x, y], i) => ({ x: x.toFixed(1), y: y.toFixed(1), r: i === 5 ? '7' : '4.5', fill: i === 5 ? '#DB2777' : '#5B21B6' }));
+    const monthsA = M.map(([name], i) => ({ name, color: i === 5 ? '#FFFFFF' : 'rgba(255,255,255,0.7)' }));
+    const catsA = C.map(([k, now, then]) => {
+      const d = now - then;
+      return {
+        name: K[k].name, color: K[k].color, icon: K[k].icon, now: this.rupees(now), was: 'By 15 Oct ' + this.rupees(then), change: change(d),
+        changeColor: d > 0 ? '#FED7AA' : d < 0 ? '#A7F3D0' : 'rgba(255,255,255,0.7)',
+        a11y: K[k].name + ' ' + this.rupees(now) + ', by 15 October ' + this.rupees(then)
+      };
+    });
+    const week = W.map(([day, v]) => {
+      const most = day === 'Sat';
+      return {
+        day, k: '₹' + v.toLocaleString('en-IN'), h: Math.round((v / 2100) * 100) + '%',
+        capsule: most ? '#FFFFFF' : 'rgba(255,255,255,0.32)', weight: most ? '800' : '600',
+        onCard: most ? '#FFFFFF' : 'rgba(255,255,255,0.72)'
+      };
+    });
+
+    const periods = ['Day', 'Week', 'Month'].map((label) => {
+      const on = label === 'Month';
+      return { label, bg: on ? c.money : 'transparent', fg: on ? c.onAccent : c.t2, border: on ? c.money : c.line };
+    });
+    const pills = [{ dot: '#6EE7B7', text: 'UPI ₹4,180' }, { dot: '#F0ABFC', text: 'Card ₹14,240' }, { dot: '#7DD3FC', text: 'Cash ₹650' }];
+
+    return {
+      c, isEntry: view === 'entry', isPage: view === 'page',
+      rootH: { entry: '844px', page: '1720px' }[view],
+      periods, pills,
+      monthsLabel: 'Spending each month: ' + M.map(([n, v]) => n + ' ' + this.rupees(v)).join(', '),
+      avgY: Y(average).toFixed(1), linePath, soFarPath, areaPath, points, monthsA, catsA, week,
+      weekLabel: 'An average day: ' + W.map(([d, v]) => d + ' ₹' + v).join(', ')
+    };
+  }
+}
+</script>
+</body>
+</html>

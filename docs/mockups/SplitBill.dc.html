@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split a bill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<!-- SP1 and SP3: the expense form (Add expense, or Transaction details from the Review Inbox). Split this bill sits under Lent this to someone?; once a split is set, it shows the split and Lent goes. -->
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="Transaction details" style="position: absolute; left: 0; right: 0; top: 40px; bottom: 0; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Transaction details</h2><button aria-label="Close" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Amount</span><span style="font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 54px"><span style="color: {{c.money}}">₹</span>2,100</span><span style="font-size: 13px; font-weight: 700; color: {{form.shareColour}}">{{form.share}}</span></div>
+
+<sc-if value="{{form.showLent}}" hint-placeholder-val="{{ true }}">
+<a href="LendSheet.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: {{c.lendT}}; border: 1px solid {{c.lendLine}}; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Lent this to someone?</span><span style="font-size: 12px; color: {{c.t2}}">Move it all to Dues · never spending</span></span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.lend}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</sc-if>
+
+<a href="SplitBillEqual.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: {{c.moneyT}}; border: 1px solid {{c.moneyLine}}; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><circle cx="17" cy="9" r="2.6"></circle><path d="M3 19c1-3 3.3-4.6 6-4.6s5 1.6 6 4.6M15.5 14.6c2.4-.2 4.3 1.2 5.2 3.9"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">{{form.splitTitle}}</span><span style="font-size: 12px; color: {{c.t2}}">{{form.splitSub}}</span></span>
+<span style="font-size: 13px; font-weight: 800; color: {{c.money}}">{{form.splitAction}}</span>
+</a>
+
+<div style="display: flex; flex-direction: column; background: {{c.bg}}; border: 1px solid {{c.line}}; border-radius: 20px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid {{c.line}}"><span style="font-size: 12px; color: {{c.t3}}">Paid to</span><span style="font-size: 17px; font-weight: 800">Saravana Bhavan</span></div>
+<div style="display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid {{c.line}}; font-size: 14px"><span style="color: {{c.t2}}">Date and time</span><span style="font-weight: 800">12 Dec, 9:10 pm ›</span></div>
+<div style="display: flex; justify-content: space-between; padding: 14px 16px; font-size: 14px"><span style="color: {{c.t2}}">Category</span><span style="font-weight: 800; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #FB923C"></span>Food ›</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Paid with</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: {{c.s2}}"><span style="height: 40px; border-radius: 12px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">UPI</span><span style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{c.t2}}">Credit Card</span><span style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{c.t2}}">Cash</span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: {{c.moneyT}}"><span aria-hidden="true" style="width: 44px; height: 30px; border-radius: 6px; background: #A35F09"></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Primary</span><span style="font-size: 12px; color: {{c.t2}}">Federal Bank ••2210</span></span><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; box-sizing: border-box; border: 6px solid {{c.money}}"></span></div>
+</div>
+
+<button style="margin-top: auto; height: 52px; border: 0; border-radius: 26px; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 16px; font-weight: 800">{{form.save}}</button>
+</section>
+</sc-if>
+
+<!-- SP2, SP4 and SP6: one Split sheet. Equal by default; any friend's amount can be changed; your share is what is left. -->
+<sc-if value="{{isSplit}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="{{split.title}}" style="position: absolute; left: 0; right: 0; top: 40px; bottom: 0; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 22px; font-weight: 800">{{split.title}}</h2><span style="font-size: 13px; color: {{c.t2}}">{{split.sub}}</span></span><button aria-label="Close" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">{{split.howLabel}}</span>
+<span style="min-height: 36px; padding: 0 14px; border-radius: 18px; box-sizing: border-box; display: flex; align-items: center; font-size: 13px; font-weight: 800; background: {{split.equalBg}}; color: {{split.equalFg}}; border: 1px solid {{split.equalBorder}}">{{split.equal}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; background: {{c.bg}}; border: 1px solid {{c.line}}; border-radius: 22px">
+<sc-for list="{{split.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: {{r.divider}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: {{r.colour}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">{{r.initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 800">{{r.name}}</span><span style="font-size: 12px; font-weight: 700; color: {{r.subColour}}">{{r.sub}}</span></span>
+<label style="display: flex; align-items: center; gap: 4px; min-width: 96px; height: 44px; padding: 0 12px; border-radius: 14px; box-sizing: border-box; background: {{r.boxBg}}; border: {{r.boxBorder}}; font-size: 16px; font-weight: 800; justify-content: flex-end"><span style="color: {{c.t3}}">₹</span><input aria-label="{{r.a11y}}" value="{{r.amount}}" readonly style="width: 52px; border: 0; padding: 0; background: transparent; color: {{r.amountColour}}; font: inherit; text-align: right"><sc-if value="{{r.locked}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if></label>
+</div>
+</sc-for>
+<sc-if value="{{split.canAdd}}" hint-placeholder-val="{{ true }}">
+<button style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border: 0; border-top: 1px dashed {{c.line}}; border-radius: 0 0 22px 22px; background: transparent; color: {{c.money}}; font: inherit; font-size: 14px; font-weight: 800; text-align: left"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 2px dashed {{c.money}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span><span style="display: flex; flex-direction: column"><span>Add someone</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">From Dues, or type a new name</span></span></button>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: {{c.s2}}">
+<div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 3px"><span style="width: {{split.spendPct}}; background: {{c.money}}"></span><span style="flex: 1; background: {{c.lend}}"></span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px"><span style="display: flex; flex-direction: column"><span style="font-weight: 800; color: {{c.money}}">{{split.spend}}</span><span style="color: {{c.t2}}">your spending · Food</span></span><span style="display: flex; flex-direction: column; text-align: right"><span style="font-weight: 800; color: {{c.lend}}">{{split.lent}}</span><span style="color: {{c.t2}}">to Dues · never spending</span></span></div>
+<span style="font-size: 12px; color: {{c.t3}}">{{split.note}}</span>
+</div>
+
+<button style="margin-top: auto; height: 52px; border: 0; border-radius: 26px; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 16px; font-weight: 800">{{split.save}}</button>
+</section>
+</sc-if>
+
+<!-- SP5: Money's expense list after saving: only your share counts; the row says it was split. -->
+<sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px 116px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Money</h1><span aria-label="Accounts and cards" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg></span></div>
+<div role="group" aria-label="Money" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: {{c.s2}}"><span aria-pressed="true" style="height: 40px; border-radius: 12px; background: {{c.moneyDeep}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">Expenses</span><span style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: {{c.t3}}">Dues</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700; color: {{c.t3}}">Expenses</h2><span style="font-size: 13px; color: {{c.t3}}">This week</span></div>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px">
+<div style="display: flex; justify-content: space-between; padding: 12px 16px 4px; font-size: 13px; font-weight: 700; color: {{c.t3}}"><span>{{d.day}}</span><span>{{d.total}}</span></div>
+<sc-for list="{{d.rows}}" as="e" hint-placeholder-count="2">
+<a href="SplitBillEdit.dc.html" aria-label="{{e.a11y}}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: {{e.divider}}; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: {{e.tile}}; color: #1A1206; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{e.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">{{e.name}}</span><span style="font-size: 12px; color: {{c.t2}}">{{e.sub}}</span><sc-if value="{{e.split}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; margin-top: 2px; padding: 2px 8px; border-radius: 10px; background: {{c.moneyT}}; color: {{c.money}}; font-size: 11px; font-weight: 800">Split · ₹2,100 in all</span></sc-if></span>
+<span style="font-size: 16px; font-weight: 800">{{e.amount}}</span>
+</a>
+</sc-for>
+</section>
+</sc-for>
+</main>
+<span aria-label="Capture" style="position: absolute; right: 20px; bottom: 104px; width: 60px; height: 60px; border-radius: 30px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 10px 8px 20px; display: flex; justify-content: space-around; align-items: flex-start; background: {{c.s1}}; border-top: 1px solid {{c.line}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><span style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: {{t.weight}}; color: {{t.colour}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>{{t.label}}</span></sc-for>
+</nav>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["start","equal","filled","card","list","edit"],"default":"start"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyDeep:'#047857',moneyT:'#E1F4EA',moneyLine:'#A7DCC3',lend:'#A14A06',lendT:'#FDF0D8',lendLine:'#F2CF8F',owe:'#BE185D',card:'#6D28D9',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyDeep:'#047857',moneyT:'rgba(52,211,153,0.12)',moneyLine:'rgba(52,211,153,0.35)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.12)',lendLine:'rgba(251,191,36,0.4)',owe:'#F9A8D4',card:'#A78BFA',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = this.props.view || 'start';
+    // Made up. Dinner for three, ₹2,100 by UPI; on a card, ₹3,600. The owner already owes Arun ₹4,000 in Dues.
+    const box = (state) => ({
+      boxBg: state === 'left' ? 'transparent' : c.s2,
+      boxBorder: state === 'changed' ? '2px solid ' + c.money : state === 'left' ? '1px dashed ' + c.line : '1px solid transparent'
+    });
+    const row = (initial, name, sub, subColour, colour, amount, state, a11y) => ({ initial, name, sub, subColour, colour, amount, a11y, locked: state === 'locked', amountColour: state === 'left' ? c.money : c.t1, ...box(state) });
+    const you = (amount) => row('Y', 'You', 'Your share · what is left', c.money, c.money, amount, 'left', 'Your share, ₹' + amount);
+    const withDividers = (rows, last) => rows.map((r, i) => ({ ...r, divider: i < rows.length - 1 || !last ? '1px solid ' + c.line : '0' }));
+    const chip = (on, label) => ({ equal: label, equalBg: on ? c.moneyT : 'transparent', equalFg: on ? c.money : c.t2, equalBorder: on ? c.money : c.line });
+    const splits = {
+      equal: {
+        title: 'Split ₹2,100', sub: 'Saravana Bhavan · UPI · Primary ••2210', howLabel: 'Shared by 3', ...chip(true, 'Equally'), canAdd: true,
+        rows: withDividers([you('700'),
+          row('A', 'Arun', 'You will owe Arun ₹3,300', c.owe, c.lend, '700', 'friend', 'Arun’s share, ₹700'),
+          row('D', 'Divya', 'Will owe you ₹700', c.lend, c.lend, '700', 'friend', 'Divya’s share, ₹700')], false),
+        spendPct: '33%', spend: '₹700', lent: '₹1,400', note: 'Arun’s ₹700 is taken off the ₹4,000 you owe him.', save: 'Use this split'
+      },
+      card: {
+        title: 'Split ₹3,600', sub: 'Green Leaf Cafe · Credit Card · Kiwi ••4417', howLabel: 'You changed Divya’s share', ...chip(false, 'Split equally'), canAdd: true,
+        rows: withDividers([you('1,100'),
+          row('A', 'Arun', 'You will owe Arun ₹2,800', c.owe, c.lend, '1,200', 'friend', 'Arun’s share, ₹1,200'),
+          row('D', 'Divya', 'Will owe you ₹1,300', c.lend, c.lend, '1,300', 'changed', 'Divya’s share, ₹1,300')], false),
+        spendPct: '31%', spend: '₹1,100', lent: '₹2,500', note: 'Kiwi’s bill still shows all ₹3,600: you paid the card for everyone.', save: 'Use this split'
+      },
+      edit: {
+        title: 'Edit split', sub: 'Saravana Bhavan · 12 Dec · ₹2,100', howLabel: 'Shared by 3', ...chip(false, 'Split equally'), canAdd: true,
+        rows: withDividers([you('700'),
+          row('A', 'Arun', 'Taken off what you owe him', c.t2, c.lend, '700', 'friend', 'Arun’s share, ₹700'),
+          row('D', 'Divya', 'Paid you back ₹700 · can’t go lower', c.money, c.lend, '700', 'locked', 'Divya’s share, ₹700, paid back')], false),
+        spendPct: '33%', spend: '₹700', lent: '₹1,400', note: 'Changing a share changes it in Dues too. To take Divya out, delete her money back in Dues first.', save: 'Save split'
+      }
+    };
+    const forms = {
+      start: { share: 'Shared it? Split it below', shareColour: c.t3, showLent: true, splitTitle: 'Split this bill?', splitSub: 'Your share is spending · the rest goes to Dues', splitAction: 'Split', save: 'Save ₹2,100' },
+      filled: { share: 'Your share ₹700 · ₹1,400 to Dues', shareColour: c.money, showLent: false, splitTitle: 'Split with Arun and Divya', splitSub: '₹700 each · equally', splitAction: 'Change', save: 'Save your ₹700' }
+    };
+    const FOOD = 'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-2.5 4-2.5 6.5H17V21';
+    const FUEL = 'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M5 10h10M15 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3';
+    const days = [
+      { day: 'Today · Sat 12 Dec', total: '₹700', rows: [
+        { name: 'Saravana Bhavan', sub: 'Food · 9:10 pm · Primary', amount: '₹700', split: true, tile: '#FB923C', icon: FOOD, a11y: 'Saravana Bhavan, ₹700, your share of ₹2,100, split' }
+      ] },
+      { day: 'Yesterday · Fri 11 Dec', total: '₹1,300', rows: [
+        { name: 'City Fuels', sub: 'Fuel · 6:40 pm · Kiwi', amount: '₹1,300', split: false, tile: '#F97316', icon: FUEL, a11y: 'City Fuels, ₹1,300' }
+      ] }
+    ].map(d => ({ ...d, rows: d.rows.map((r, i, a) => ({ ...r, divider: i < a.length - 1 ? '1px solid ' + c.line : '0' })) }));
+    const tabs = [
+      ['Today', 'M4 10.5L12 4l8 6.5V20H15v-5H9v5H4z'], ['Money', 'M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 10h18M16 15h2'],
+      ['Travel', 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z'], ['Planner', 'M6 3h9l4 4v14H6zM9 12h7M9 16h5'], ['More', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']
+    ].map(([label, icon]) => ({ label, icon, weight: label === 'Money' ? '700' : '600', colour: label === 'Money' ? c.t1 : c.t3 }));
+    return {
+      c, days, tabs,
+      isForm: view === 'start' || view === 'filled', isSplit: view === 'equal' || view === 'card' || view === 'edit', isList: view === 'list',
+      form: forms[view] || forms.start,
+      split: splits[view] || splits.equal
+    };
+  }
+}
+</script>
+</body>
+</html>

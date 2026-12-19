@@ -563,4 +563,9 @@ The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on
 | 5 | Split a bill | To draw |
 | 6 | Shop history | To draw |
 
+**Fixes found in the part 1 phone test (19 Dec 2026)**
+
+- A card bill marked as paid (the statement paid, cashback taken off, and the little left marked as paid) lost its payment to the next bill, and Today said the next bill was paid more than its expenses. A bill marked as paid now takes the payments made by its pay-by day; after that day, nothing of it carries into the next bill, as before (owner, 9 Dec 2026).
+- Today blanked its cards for a moment whenever one of them was read again, such as after the bank emails came. The cards now stay until the new ones are read.
+
 Not Yet Verified: everything on iOS.

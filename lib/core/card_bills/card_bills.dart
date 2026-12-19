@@ -155,15 +155,23 @@ class CardBills {
     final from = last;
     final spending = (await _ledger.spending(from, billed)).only(card.id);
     final expenses = spending.entries.where((entry) => !entry.isRefund).length;
-    final before = depth > 0 && !await _isMarked(card, last) ? await _settle(card, day, last, depth: depth - 1) : null;
-    // What the last bill still owed at the end of its last day.
+    final before = depth > 0 ? await _settle(card, day, last, depth: depth - 1) : null;
+    // What the last bill still owed at the end of its last day. One marked
+    // as paid still takes the payments made for it by its pay-by day, so
+    // they never count towards this bill: the owner pays the statement,
+    // cashback taken off, and marks the little left as paid (owner, 19 Dec
+    // 2026). After that day what it owes is let go, and nothing of it
+    // carries into this bill (owner, 9 Dec 2026).
     var owed = before == null ? 0 : math.max(0, before.total - before.paid);
+    final payBy = card.payBy(last);
+    final markedUntil = await _isMarked(card, last) ? DateTime(payBy.year, payBy.month, payBy.day + 1) : null;
     var paid = 0;
     var lateExtra = 0;
     DateTime? lastPaidAt;
     DateTime? lateExtraAt;
     DateTime? latePaidAt;
     for (final payment in await _inbox.cardBillPaymentList(card.id, last, billed)) {
+      if (markedUntil != null && !payment.at.isBefore(markedUntil)) owed = 0;
       if (owed > 0) {
         latePaidAt = payment.at;
         if (payment.paise <= owed) {

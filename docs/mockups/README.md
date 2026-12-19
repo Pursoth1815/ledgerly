@@ -24,7 +24,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 9 · Accounts and cards: the wallet | A1 to A4 |
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6, B1 to B6 |
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
-| 11b · Travel: check, show, alarms and reminders | T5 to T8 |
+| 11b · Travel: check, show, alarms and reminders | T5 to T9; T10 to T12, ticket PDFs (round 45) |
 | 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
@@ -87,6 +87,10 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | T6 | Show ticket, full brightness | 7 | The ticket PDF or photo; Big pass dropped 7 Dec 2026 |
 | T7 | Allow alarms, asked once | 7 | Open Android settings, or Not now |
 | T8 | Journey notifications: 2 hours and 15 minutes | 7 | A countdown that ticks; the reminder for a train and a bus (Call conductor), then the ticket that replaces it. Redrawn 7 Dec 2026 (round 23) |
+| T9 | The Book by reminder | 5 | A planned trip's one notification when booking opens |
+| T10 | A ticket PDF read, train (round 45) | 11 | Add trip filled in from the PDF, with the arrival time; nothing is saved until Save. Tweaks: train or bus |
+| T11 | A ticket PDF already saved, bus (round 45) | 11 | The same PNR came by SMS: Save adds the PDF to that ticket and fills in what it was missing |
+| T12 | A ticket PDF it couldn’t read (round 45) | 11 | A scan: the details are typed in, the PDF stays attached |
 | 8 | Planner: Notes | 8 | Tap a note to press it in and show pin, edit and delete |
 | 8b | Add note sheet | 8 | Title, text, checklist, pin and note colour |
 | 8c | Save to Loopd: shared or selected text | 8 | Note, Task or Bank message; Tweaks show a found payment, and text selected in another app |
@@ -344,6 +348,20 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
+## Review round 45: a ticket from its PDF (19 Dec 2026)
+
+Phase 11, part 1 (proposal revision 3.6). The owner's real IRCTC, SETC, AbhiBus and redBus PDFs were read on the Mac with PDFium, the engine Android uses: all four hold real text with labels, so Android 15's own PDF reader (`PdfRenderer`, page text since API 35) can read them on the phone with no library and no network. Photos wait (owner, 19 Dec 2026). The PDFs stay in `private-sms/`; the drawings use made-up details only.
+
+One new mode of the trip sheet (`TripSheet.dc.html`, `mode="pdf"`, with `pdf` set to `read`, `saved` or `unread`), three boards in group 11b, both themes:
+
+- **T10 · Read:** a ticket PDF shared into Loopd (Ticket, V9) or attached in Add trip opens **Check this ticket**, "From the ticket PDF · nothing is saved until you tap Save", like a ticket from an SMS (T5). From, to, date, departure and arrival time, and the details (train number, class, coach, berth, PNR; a bus's seat and PNR) are filled in, with "Filled in from the PDF". Stations are codes for a train, as from the SMS. The arrival time is new on the drawing; the app already has it. The PDF is attached.
+- **T11 · Already saved:** when a ticket with the same PNR is saved (usually from its SMS), a blue note says so and the button becomes **Add the PDF to this ticket**: it attaches the PDF and fills only what the saved ticket was missing, rather than saving a second ticket.
+- **T12 · Couldn’t read:** a scanned PDF has no text. An orange note says so; the form is empty as today, with the PDF attached, and Save waits for from, to, date and time.
+- **A bus's operator and boarding point** (owner, 19 Dec 2026): every bus PDF has them (the corporation for SETC and TNSTC, the travels' name for AbhiBus and redBus), so they are filled in and shown with the ticket's details, two new fields of the bus form.
+- **A train's berth and seat** (owner, 19 Dec 2026): the berth is LB, MB, UB, SL or SU, and the seat no. is the number. "S7/80/UPPER" is coach S7, seat 80, berth UB. The drawing had the number as the berth; fixed. The app's reader puts the number in Seat no. and the berth's letters in Berth.
+
+**Approved by the owner on 19 Dec 2026**, with the operator and boarding point shown and the berth fixed.
 
 ## Phase 10, part 3: text tools and examples (19 Dec 2026)
 

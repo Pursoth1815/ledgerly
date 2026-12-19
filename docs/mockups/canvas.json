@@ -1810,6 +1810,60 @@
       "x": 5640,
       "y": 26450
     },
+    "TripSheetPdf.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T10 · Ticket PDF read, train",
+      "w": 390,
+      "x": 2350,
+      "y": 26450
+    },
+    "TripSheetPdfLight.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T10 · Ticket PDF read, train (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 26450
+    },
+    "TripSheetPdfSaved.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T11 · Ticket PDF already saved, bus",
+      "w": 390,
+      "x": 2820,
+      "y": 26450
+    },
+    "TripSheetPdfSavedLight.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T11 · Ticket PDF already saved, bus (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 26450
+    },
+    "TripSheetPdfUnread.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T12 · Ticket PDF it couldn’t read",
+      "w": 390,
+      "x": 3290,
+      "y": 26450
+    },
+    "TripSheetPdfUnreadLight.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "T12 · Ticket PDF it couldn’t read (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 26450
+    },
     "EmailSetup.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -3170,6 +3224,12 @@
     "BookByNotice.dc.html",
     "TravelNoticeLight.dc.html",
     "BookByNoticeLight.dc.html",
+    "TripSheetPdf.dc.html",
+    "TripSheetPdfLight.dc.html",
+    "TripSheetPdfSaved.dc.html",
+    "TripSheetPdfSavedLight.dc.html",
+    "TripSheetPdfUnread.dc.html",
+    "TripSheetPdfUnreadLight.dc.html",
     "Notes.dc.html",
     "NotesLight.dc.html",
     "AddNote.dc.html",

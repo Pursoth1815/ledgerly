@@ -118,6 +118,23 @@ void checkEntry(LedgerEntry entry, Map<String, AccountKind> kinds) {
       final off = where((kind) => kind == AccountKind.writeOff);
       shape(off.length == 1 && loans.length == entries.length - 1);
       shape(loans.every((posting) => posting.value < 0));
+
+    case TransactionKind.borrow:
+      // Bank or cash +amount, the debt −amount. Never income.
+      shape(entries.length == 2);
+      final debt = where((kind) => kind == AccountKind.debt);
+      final into = where((kind) => kind == AccountKind.bank || kind == AccountKind.cash);
+      shape(debt.length == 1 && into.length == 1 && debt.single.value < 0);
+      methodFits(into.single);
+
+    case TransactionKind.payBack:
+      // Bank or cash −amount, one or more debts +their share. Never
+      // spending.
+      final debts = where((kind) => kind == AccountKind.debt);
+      final from = where((kind) => kind == AccountKind.bank || kind == AccountKind.cash);
+      shape(from.length == 1 && debts.length == entries.length - 1);
+      shape(debts.every((posting) => posting.value > 0));
+      methodFits(from.single);
   }
 }
 

@@ -192,7 +192,7 @@ void main() {
       // The toast, and the card's heading.
       expect(findToast('Lent · not spending'), findsOneWidget);
       expect(find.text('Lent · not spending'), findsOneWidget);
-      expect(find.text('Add to Lending'), findsOneWidget);
+      expect(find.text('Add to Dues'), findsOneWidget);
       expect(find.text('All caught up'), findsNothing);
       expect(find.text('Looks Good'), findsNothing);
       expect(find.text('Review'), findsNothing);
@@ -298,7 +298,7 @@ void main() {
     await tester.tap(find.text('Review').first);
     await tester.pumpAndSettle();
     expect(find.text('Lent this to someone?'), findsOneWidget);
-    expect(find.text('Move it to Lending · never spending'), findsOneWidget);
+    expect(find.text('Move it to Dues · never spending'), findsOneWidget);
     final form = find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text('Delete from inbox'), 300, scrollable: form);
     await tester.pumpAndSettle();
@@ -309,10 +309,10 @@ void main() {
     await tester.tap(find.byKey(ExpenseSheet.lentKey));
     await tester.pumpAndSettle();
     expect(find.byKey(ExpenseSheet.formKey), findsNothing, reason: 'the form closes');
-    expect(find.text('Add to Lending'), findsOneWidget);
+    expect(find.text('Add to Dues'), findsOneWidget);
 
     // Closed without saving: the payment still waits.
-    Navigator.of(tester.element(find.text('Add to Lending'))).pop();
+    Navigator.of(tester.element(find.text('Add to Dues'))).pop();
     await tester.pumpAndSettle();
     expect(await inbox.pending(), hasLength(3));
   });

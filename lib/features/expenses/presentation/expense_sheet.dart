@@ -1212,7 +1212,7 @@ class _LentCard extends StatelessWidget {
     return LoopdPressable(
       key: ExpenseSheet.lentKey,
       onTap: onTap,
-      label: 'Lent this to someone? Move it to Lending',
+      label: 'Lent this to someone? Move it to Dues',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
@@ -1238,7 +1238,7 @@ class _LentCard extends StatelessWidget {
                     style: LoopdType.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 2),
-                  Text('Move it to Lending · never spending', style: LoopdType.small.copyWith(color: c.textSecondary)),
+                  Text('Move it to Dues · never spending', style: LoopdType.small.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),

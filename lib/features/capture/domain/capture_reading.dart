@@ -218,8 +218,7 @@ class CaptureReading {
       return CaptureReading(
         tone: CaptureTone.lending,
         chips: chips,
-        line:
-            '${back.name} owes you nothing in Lending. To record money you gave, type “lent $rupees to ${back.name}”.',
+        line: '${back.name} owes you nothing in Dues. To record money you gave, type “lent $rupees to ${back.name}”.',
       );
     }
     final into = _accountName(back.accountId, words) ?? words.defaultBank?.nickname ?? 'Cash';

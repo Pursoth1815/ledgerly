@@ -42,6 +42,7 @@ void main() {
           c.creditCard,
           c.cash,
           c.lending,
+          c.owe,
           c.travel,
           c.notes,
           c.vault,

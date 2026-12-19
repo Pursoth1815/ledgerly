@@ -51,7 +51,7 @@ void main() {
           home: ReviewInboxScreen(
             bankCode: bank,
             onReview: (context, id) async => opened.add(id),
-            onLend: (context, id, {personId, received = false}) async {},
+            onLend: (context, id, {personId, received = false, borrowed = false, payBack = false}) async {},
             onReviewTicket: (context, ticket) async {},
           ),
         ),

@@ -198,7 +198,7 @@ void main() {
     await openSheet(tester, seed: wallet);
     await type(tester, 'Ravi paid 450');
     expect(
-      find.text('Ravi owes you nothing in Lending. To record money you gave, type “lent 450 to Ravi”.'),
+      find.text('Ravi owes you nothing in Dues. To record money you gave, type “lent 450 to Ravi”.'),
       findsOneWidget,
     );
     expectNoDraft();

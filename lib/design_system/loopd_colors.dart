@@ -33,6 +33,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     required this.cardBlank,
     required this.lending,
     required this.lendingTint,
+    required this.owe,
+    required this.oweTint,
     required this.travel,
     required this.travelTint,
     required this.travelPass,
@@ -97,6 +99,11 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
   final Color cardBlank;
   final Color lending;
   final Color lendingTint;
+
+  /// Money the owner owes someone (round 48): pink, as red is only for
+  /// overdue and delete.
+  final Color owe;
+  final Color oweTint;
   final Color travel;
   final Color travelTint;
 
@@ -165,6 +172,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     cardBlank: Color(0xFF3A4050),
     lending: Color(0xFFFBBF24),
     lendingTint: Color(0x21FBBF24),
+    owe: Color(0xFFF9A8D4),
+    oweTint: Color(0x21F9A8D4),
     travel: Color(0xFF8F98FF),
     travelTint: Color(0x298F98FF),
     travelPass: Color(0xFF4F46E5),
@@ -223,6 +232,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     cardBlank: Color(0xFF64748B),
     lending: Color(0xFFA14A06),
     lendingTint: Color(0xFFFDF0D8),
+    owe: Color(0xFFBE185D),
+    oweTint: Color(0xFFFCE7F3),
     travel: Color(0xFF4338CA),
     travelTint: Color(0xFFE8E9FD),
     travelPass: Color(0xFF4338CA),

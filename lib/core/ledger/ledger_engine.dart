@@ -480,8 +480,9 @@ class LedgerEngine {
   );
 
   /// What was typed in by hand that a bank SMS may be about (proposal
-  /// section 5, step 7): the live expenses and loans paid from [accountId],
-  /// or with [moneyIn] the live repayments into it, for exactly
+  /// section 5, step 7): the live expenses, loans and money paid back from
+  /// [accountId], or with [moneyIn] the live repayments and borrowings into
+  /// it, for exactly
   /// [amountPaise] and dated within [window] of [around].
   Future<List<String>> recordedLike({
     required int amountPaise,
@@ -494,7 +495,7 @@ class LedgerEngine {
     final rows = await _db
         .customSelect(
           'SELECT t.id FROM ledger_transactions t JOIN postings p ON p.transaction_id = t.id '
-          "WHERE t.kind IN (${moneyIn ? "'repayment'" : "'expense', 'loan'"}) AND t.deleted_at IS NULL "
+          "WHERE t.kind IN (${moneyIn ? "'repayment', 'borrow'" : "'expense', 'loan', 'pay_back'"}) AND t.deleted_at IS NULL "
           'AND p.account_id = ? AND p.amount_paise = ? '
           'AND t.occurred_at BETWEEN ? AND ? ORDER BY ABS(t.occurred_at - ?)',
           variables: [

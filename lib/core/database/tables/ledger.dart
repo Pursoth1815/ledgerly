@@ -25,6 +25,7 @@ class Accounts extends Table {
       'adjustment',
       'write_off',
       'opening',
+      'debt',
     ]),
   )();
 
@@ -111,6 +112,8 @@ class LedgerTransactions extends Table {
       'write_off',
       'adjustment',
       'opening_balance',
+      'borrow',
+      'pay_back',
     ]),
   )();
 

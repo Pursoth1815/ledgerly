@@ -2,19 +2,19 @@
 
 Notes for Claude between chats. There is one handoff file, this one; the old private archive was removed at the owner's request (19 Dec 2026). It is in git (owner, 12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount. Keep only the current state and the rules that still apply: when a phase closes, replace START HERE instead of stacking new sections on top.
 
-## START HERE (19 Dec 2026): Phase 11, parts 1 and 2 done; part 3, money you owe, is next; the plan is at revision 3.7
+## START HERE (19 Dec 2026): Phase 11, parts 1 to 3 done; part 4, split a bill, is next; the plan is at revision 3.7
 
 - Phases 0 to 10 are done and merged. Phase 11 (the owner's picks, `proposal-status.md`, "Phase 11") is now five parts:
   1. **A ticket from its PDF:** done (#135, with fixes in #136). Photos wait.
   2. **Spending trends:** done (#137 drawings, #138 code). `core/ledger/spending_trends.dart` (from Money's rows, `LedgerEngine.watchSpendingTrends`); `features/expenses/presentation/trends_page.dart`: the B4 story-rings card under Money's Ocean card, and the story-cards page at `/money/trends`, over the tabs. Categories stay on Money (owner).
-  3. **Money you owe:** next. The mirror of Lent: money the owner borrowed and pays back, no due dates, never spending.
+  3. **Dues (money you owe):** done (#140 drawings, round 48; code on `feat/dues`). The Money segment Lending is now Dues. `AccountKind.debt` with `borrow` and `pay_back` entries (database version 29) in `core/ledger/ledger_lending.dart`; lent and borrowed are set against each other per person only when read (`LendingPerson.offsetPaise`), never saved. "You owe" is pink (`owe`, `oweTint`). The person page has one list, each row opening its edit sheet. Built differently from the drawings: `docs/mockups/README.md`, "Phase 11, part 3".
   4. **Split a bill:** your share is spending, each friend's share a loan (Lent), in one step from Add expense.
   5. **Shop history:** tap a shop or person you paid to see every payment to them, with this month's and this year's total.
 - **Recurring payments and upcoming debits moved to Phase 12 (revision 3.7, owner, 19 Dec 2026).** They go in the section under More beside the Vault and Screen time, with Investments, never on the Money tab. Useful for rent, bills and recharges; repeats need every N days (a prepaid SIM recharge is often 81 to 84 days). The one upcoming-debit SMS seen so far is an ICICI card standing instruction for a subscription ("to be debited … due by"); the SMS reader skips it now (`_isUpcoming` in `packages/sms_parser/lib/src/parse.dart`).
 - **How to start a part (owner, 19 Dec 2026):** first send a short write-up of its purpose, each screen's use and what each screen carries, and what it is not, with examples. Ask the owner's choices; draw only after they agree, and draw nothing beyond those uses. Then draw on the canvas, build after approval, one branch and PR per part.
-- **Branch `docs/move-recurring` holds only these plan updates** (proposal revision 3.7, status, TO-DO, CLAUDE.md, this file), uncommitted, waiting for the owner's approval. After it is merged, part 3 starts from the latest `develop`.
+- **Next:** part 4, split a bill. Start with its write-up (above) from the latest `develop`, once `feat/dues` is merged.
 - **Ticket PDFs:** the owner's four PDFs in `private-sms/` (mode 600) are read only through pipes from a scratchpad venv with pypdfium2, never copied. Check new lines against their numbers as well as with `compare.py`, which reads only the SMS files. Android's PDF text can differ from the Mac's: a tiny dex run with `app_process` on the phone prints `PdfRenderer` page text; remove it from `/data/local/tmp` after.
-- **Canvas:** last updated as `1797686487-dbd5` (round 47). Group 21 is spending trends.
+- **Canvas:** last updated as `1797691264-cc2b` (round 48). Group 21 is spending trends, group 22 is Dues.
 
 ## Rules that matter every time
 

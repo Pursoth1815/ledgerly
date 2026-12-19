@@ -18,9 +18,10 @@ import '../../../design_system/loopd_typography.dart';
 import 'lend_sheet.dart';
 import 'lending_parts.dart';
 
-/// The Money tab's Lending segment (mockup `MoneyLending.dc.html`, L1): the
-/// total owed to the owner, a suggested repayment, and each person, the
-/// largest amount first. There are no due dates.
+/// The Money tab's Dues segment (mockup `Dues.dc.html`, DU1, round 48): what
+/// is owed to the owner and what they owe, a suggested repayment, and each
+/// person once, lent and borrowed offset, the largest amount first. There
+/// are no due dates.
 class LendingView extends ConsumerStatefulWidget {
   const LendingView({this.clock = DateTime.now, super.key});
 
@@ -41,10 +42,10 @@ class _LendingViewState extends ConsumerState<LendingView> {
     final reportAsync = ref.watch(lendingReportProvider);
     final report = reportAsync.value;
     if (reportAsync.hasError) {
-      return const LoopdErrorNote('Lending could not be loaded. Switch tabs and come back.');
+      return const LoopdErrorNote('Dues could not be loaded. Switch tabs and come back.');
     }
-    if (report == null) return const LoopdSkeletonRows(label: 'Loading lending');
-    final (owing, settled) = (report.owing, report.settled);
+    if (report == null) return const LoopdSkeletonRows(label: 'Loading dues');
+    final (owing, owed, settled) = (report.owing, report.owed, report.settled);
     final now = widget.clock();
     Widget box(List<Widget> rows) => Container(
       clipBehavior: Clip.antiAlias,
@@ -62,6 +63,46 @@ class _LendingViewState extends ConsumerState<LendingView> {
         ],
       ),
     );
+    Widget heading(String text) => Semantics(
+      header: true,
+      child: Text(text, style: LoopdType.small.copyWith(color: c.textMuted)),
+    );
+    Widget people(String title, List<LendingPerson> people, {required bool youOwe}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 18),
+        heading(title),
+        const SizedBox(height: 10),
+        box([
+          for (final person in people)
+            Row(
+              children: [
+                Expanded(
+                  child: PersonRow(person: person, now: now, onTap: () => _open(person)),
+                ),
+                const SizedBox(width: 10),
+                youOwe
+                    ? LoopdRoundButton(
+                        icon: Icons.north_east_rounded,
+                        label: 'Pay back ${person.name}',
+                        background: c.oweTint,
+                        foreground: c.owe,
+                        onTap: () =>
+                            showLendSheet(context, mode: LendMode.payBack, personId: person.id, clock: widget.clock),
+                      )
+                    : LoopdRoundButton(
+                        icon: Icons.south_west_rounded,
+                        label: 'Mark received from ${person.name}',
+                        background: c.moneyTint,
+                        foreground: c.money,
+                        onTap: () =>
+                            showLendSheet(context, mode: LendMode.received, personId: person.id, clock: widget.clock),
+                      ),
+              ],
+            ),
+        ]),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,36 +113,57 @@ class _LendingViewState extends ConsumerState<LendingView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (owing.isEmpty) ...[
-                Text('Nobody owes you', style: LoopdType.title.copyWith(color: c.textPrimary)),
+              if (owing.isEmpty && owed.isEmpty) ...[
+                Text('Nothing owed either way', style: LoopdType.title.copyWith(color: c.textPrimary)),
                 const SizedBox(height: LoopdSpace.xs),
                 Text(
-                  'Money you lend shows here until it comes back. It is never counted as spending.',
+                  'Money you lend or borrow shows here until it is paid back. '
+                  'It is never counted as spending or income.',
                   style: LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
                 ),
-              ] else ...[
-                Text('Owed to you', style: LoopdType.small.copyWith(color: c.lending)),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    formatRupees(report.owedPaise),
-                    style: LoopdType.amountLarge.copyWith(color: c.textPrimary, fontSize: 44),
+              ] else
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _Total(
+                          label: 'Owed to you',
+                          colour: c.lending,
+                          paise: report.owedPaise,
+                          count: owing.length,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: VerticalDivider(width: 1, thickness: 1, color: c.line),
+                      ),
+                      Expanded(
+                        child: _Total(label: 'You owe', colour: c.owe, paise: report.youOwePaise, count: owed.length),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  [
-                    'Lent ${formatRupees(report.lentPaise)}',
-                    if (report.backPaise > 0) '${formatRupees(report.backPaise)} back',
-                  ].join(' · '),
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                ),
-              ],
-              const SizedBox(height: 14),
-              LoopdButton(
-                label: 'Lend money',
-                accent: c.lending,
-                onTap: () => showLendSheet(context, clock: widget.clock),
+              const SizedBox(height: LoopdSpace.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: LoopdButton(
+                      label: 'Lend money',
+                      accent: c.lending,
+                      onTap: () => showLendSheet(context, clock: widget.clock),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: LoopdButton(
+                      label: 'I borrowed',
+                      style: LoopdButtonStyle.outlined,
+                      accent: c.owe,
+                      onTap: () => showLendSheet(context, mode: LendMode.borrow, clock: widget.clock),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -110,33 +172,13 @@ class _LendingViewState extends ConsumerState<LendingView> {
           const SizedBox(height: 18),
           RepaymentSuggestion(key: ValueKey(match.item.id), match: match),
         ],
-        if (owing.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          box([
-            for (final person in owing)
-              Row(
-                children: [
-                  Expanded(
-                    child: PersonRow(person: person, now: now, onTap: () => _open(person)),
-                  ),
-                  const SizedBox(width: 10),
-                  LoopdRoundButton(
-                    icon: Icons.south_west_rounded,
-                    label: 'Mark received from ${person.name}',
-                    background: c.moneyTint,
-                    foreground: c.money,
-                    onTap: () =>
-                        showLendSheet(context, mode: LendMode.received, personId: person.id, clock: widget.clock),
-                  ),
-                ],
-              ),
-          ]),
-        ],
+        if (owing.isNotEmpty) people('Owe you', owing, youOwe: false),
+        if (owed.isNotEmpty) people('You owe', owed, youOwe: true),
         if (settled.isNotEmpty) ...[
           const SizedBox(height: 18),
           LoopdPressable(
             onTap: () => setState(() => _showSettled = !_showSettled),
-            label: 'Nothing owed, ${settled.length}. ${_showSettled ? 'Hide' : 'Show'}',
+            label: 'Settled, ${settled.length}. ${_showSettled ? 'Hide' : 'Show'}',
             child: ExcludeSemantics(
               child: Container(
                 constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
@@ -147,9 +189,10 @@ class _LendingViewState extends ConsumerState<LendingView> {
                 ),
                 child: Row(
                   children: [
-                    // Not "All paid back": some may have been written off.
+                    // Not "All paid back": some may have been written off
+                    // or offset.
                     Expanded(
-                      child: Text('Nothing owed', style: LoopdType.small.copyWith(color: c.textSecondary)),
+                      child: Text('Settled', style: LoopdType.small.copyWith(color: c.textSecondary)),
                     ),
                     Text(
                       settled.length == 1 ? '1 person' : '${settled.length} people',
@@ -171,6 +214,44 @@ class _LendingViewState extends ConsumerState<LendingView> {
           ],
         ],
       ],
+    );
+  }
+}
+
+/// One side of the totals card: "Owed to you ₹2,800 · 2 people".
+class _Total extends StatelessWidget {
+  const _Total({required this.label, required this.colour, required this.paise, required this.count});
+
+  final String label;
+  final Color colour;
+  final int paise;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final amount = formatRupees(paise);
+    final people = count == 0 ? 'nobody' : (count == 1 ? '1 person' : '$count people');
+    return MergeSemantics(
+      child: Semantics(
+        label: '$label $amount, $people',
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: LoopdType.small.copyWith(color: colour)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(amount, style: LoopdType.amountLarge.copyWith(color: c.textPrimary, fontSize: 30)),
+            ),
+            Text(
+              count == 0 ? 'Nobody' : people,
+              style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

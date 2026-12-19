@@ -1114,6 +1114,60 @@ class CaptureInboxEngine {
     return row.transactionId;
   });
 
+  /// I borrowed it (round 48, DU5): saves money in as money borrowed from
+  /// [person]. Only when the owner saves it. Returns its id.
+  Future<String> confirmBorrow(
+    String id, {
+    required String person,
+    required int amountPaise,
+    required String intoAccountId,
+    required DateTime occurredAt,
+    String? about,
+    String? note,
+  }) => _db.transaction(() async {
+    final row = await _pending(id);
+    if (row.kind != InboxKind.moneyIn.db) throw const InboxException(InboxFailure.notMoneyIn);
+    await _ledger.recordBorrow(
+      id: row.transactionId,
+      person: person,
+      amountPaise: amountPaise,
+      intoAccountId: intoAccountId,
+      occurredAt: occurredAt,
+      method: _item(row).method,
+      about: about,
+      note: note,
+    );
+    await _confirmed(row, _now);
+    return row.transactionId;
+  });
+
+  /// Paying back (round 48, DU5): saves money out as money the owner paid
+  /// back to [personId]. Only when the owner saves it. Returns its id.
+  Future<String> confirmPayBack(
+    String id, {
+    required String personId,
+    required int amountPaise,
+    required String fromAccountId,
+    required DateTime occurredAt,
+    String? debtId,
+    String? note,
+  }) => _db.transaction(() async {
+    final row = await _pending(id);
+    if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
+    await _ledger.recordPayBack(
+      id: row.transactionId,
+      personId: personId,
+      amountPaise: amountPaise,
+      fromAccountId: fromAccountId,
+      occurredAt: occurredAt,
+      method: _item(row).method,
+      debtId: debtId,
+      note: note,
+    );
+    await _confirmed(row, _now);
+    return row.transactionId;
+  });
+
   // --- Not a payment --------------------------------------------------------
 
   /// What ignoring messages like [id] would cover; null when its text is

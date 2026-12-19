@@ -249,7 +249,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
               LoopdSegmented<_Segment>(
                 segments: [
                   LoopdSegment(value: _Segment.expenses, label: 'Expenses', color: c.money),
-                  LoopdSegment(value: _Segment.lending, label: 'Lending', color: c.lending),
+                  LoopdSegment(value: _Segment.lending, label: 'Dues', color: c.lending),
                 ],
                 selected: showsLending ? _Segment.lending : _Segment.expenses,
                 onChanged: (segment) =>

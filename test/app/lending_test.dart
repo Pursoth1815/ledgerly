@@ -99,7 +99,7 @@ void main() {
 
   Future<void> openLendingTab(WidgetTester tester) async {
     await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Money')));
-    await tap(tester, find.bySemanticsLabel('Lending'));
+    await tap(tester, find.bySemanticsLabel('Dues'));
   }
 
   Future<void> openInbox(WidgetTester tester) async {
@@ -114,14 +114,14 @@ void main() {
     await start(tester);
     expect(find.text('Lent to friends'), findsNothing);
     await openLendingTab(tester);
-    expect(find.text('Nobody owes you'), findsOneWidget);
+    expect(find.text('Nothing owed either way'), findsOneWidget);
 
     await tap(tester, find.text('Lend money'));
     expect(enabled(tester, 'Save loan'), isFalse);
     await tester.enterText(find.byKey(LendSheet.amountKey), '5000');
     expect(find.text('Pick who you lent to'), findsOneWidget);
     await pickName(tester, 'Arun');
-    expect(find.text('New in Lending'), findsOneWidget);
+    expect(find.text('New in Dues'), findsOneWidget);
     await tester.enterText(find.byKey(LendSheet.aboutKey), 'Bike repair');
     await tester.pumpAndSettle();
     expect(find.text('Only a label. Loopd keeps no bank balance.'), findsOneWidget);
@@ -145,7 +145,7 @@ void main() {
     await tap(tester, find.bySemanticsLabel(RegExp('^Arun owes you ₹3,600')));
     expect(find.byType(PersonPage), findsOneWidget);
     expect(find.byType(LoopdTabBar), findsOneWidget);
-    expect(find.text('Bike repair'), findsOneWidget);
+    expect(find.textContaining('Bike repair · '), findsOneWidget);
     expect(find.textContaining('from Federal Primary ••2210'), findsOneWidget);
     await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -500));
     await tester.pumpAndSettle();
@@ -190,10 +190,10 @@ void main() {
   testWidgets('Money is back on Expenses after leaving the tab', (tester) async {
     await start(tester);
     await openLendingTab(tester);
-    expect(find.text('Nobody owes you'), findsOneWidget);
+    expect(find.text('Nothing owed either way'), findsOneWidget);
     await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Today')));
     await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Money')));
-    expect(find.text('Nobody owes you'), findsNothing, reason: 'Expenses again');
+    expect(find.text('Nothing owed either way'), findsNothing, reason: 'Expenses again');
     expect(tester.getSemantics(find.bySemanticsLabel('Expenses')).flagsCollection.isSelected.toBoolOrNull(), isTrue);
   });
 
@@ -208,7 +208,7 @@ void main() {
     expect((await ledger.lending()).people.single.entries.single.account?.id, SystemAccounts.cash);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('Nobody owes you'), findsOneWidget);
+    expect(find.text('Nothing owed either way'), findsOneWidget);
   });
 
   testWidgets('the + sheet opens Lend money', (tester) async {
@@ -259,7 +259,7 @@ void main() {
     await tap(tester, find.bySemanticsLabel(RegExp('^Arun owes you')));
     await tap(tester, find.bySemanticsLabel(RegExp('^Lent ₹5,000')));
     await tap(tester, find.text('Delete loan'));
-    expect(find.textContaining('Delete that from the history first'), findsOneWidget);
+    expect(find.textContaining('Delete that from the list first'), findsOneWidget);
     expect((await ledger.lending()).owedPaise, 400000);
   });
 
@@ -311,10 +311,10 @@ void main() {
       },
     );
     await openLendingTab(tester);
-    expect(find.text('Nobody owes you'), findsOneWidget);
+    expect(find.text('Nothing owed either way'), findsOneWidget);
     expect(find.text('Arun'), findsNothing);
-    await tap(tester, find.bySemanticsLabel('Nothing owed, 1. Show'));
-    await tap(tester, find.bySemanticsLabel(RegExp('^Arun owes you ₹0')));
+    await tap(tester, find.bySemanticsLabel('Settled, 1. Show'));
+    await tap(tester, find.bySemanticsLabel(RegExp(r'^Arun\. Nothing owed')));
     expect(find.byType(PersonPage), findsOneWidget);
   });
 
@@ -359,7 +359,7 @@ void main() {
     await tap(tester, find.byKey(PersonPicker.contactKey));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Meena R'), findsOneWidget);
-    expect(find.text('New in Lending'), findsOneWidget);
+    expect(find.text('New in Dues'), findsOneWidget);
     expect((await ledger.lending()).people, isEmpty);
   });
 
@@ -372,11 +372,11 @@ void main() {
       await tap(tester, find.text('Review'));
       expect(find.text('Money you lent is never counted as spending.'), findsOneWidget);
       await tap(tester, find.text('I lent it'));
-      expect(find.text('Add to Lending'), findsOneWidget);
+      expect(find.text('Add to Dues'), findsOneWidget);
       expect(find.text('SMS: ₹1,500 sent to MEENA R'), findsOneWidget);
       expect(find.text('Filled in from the SMS'), findsOneWidget);
       expect(find.text('Meena R'), findsOneWidget);
-      expect(find.text('From the SMS · new in Lending'), findsOneWidget);
+      expect(find.text('From the SMS · new in Dues'), findsOneWidget);
       await tap(tester, find.text('Save loan ₹1,500'));
       expect(find.text('All caught up'), findsOneWidget);
       expect((await ledger.lending()).owedPaise, 150000);
@@ -490,7 +490,7 @@ void main() {
       );
       await openInbox(tester);
       expect(find.text('Lent · not spending'), findsOneWidget);
-      await tap(tester, find.text('Add to Lending'));
+      await tap(tester, find.text('Add to Dues'));
       expect(find.text('Meena R'), findsOneWidget);
       await pickName(tester, 'Meena');
       await tap(tester, find.text('Save loan ₹150'));

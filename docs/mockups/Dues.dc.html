@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dues: money lent and borrowed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{rootH}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<!-- D1: the Money tab's second segment, renamed from Lending. Each person once, lent and borrowed offset. -->
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<main style="padding: 24px 20px 116px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Money</h1>
+<span aria-label="Accounts and cards" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
+</div>
+<div role="group" aria-label="Money" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: {{c.s2}}">
+<span style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{c.t3}}; font-size: 14px; font-weight: 600">Expenses</span>
+<span aria-pressed="true" style="height: 40px; border-radius: 12px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">{{name}}</span>
+</div>
+</header>
+
+<section aria-label="Both totals" style="background: {{c.lendT}}; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: 1fr 1px 1fr; gap: 14px; align-items: stretch">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.lend}}">Owed to you</span>
+<span style="font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 38px">₹2,800</span>
+<span style="font-size: 12px; color: {{c.t2}}">2 people</span>
+</span>
+<span style="background: {{c.line}}"></span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.owe}}">You owe</span>
+<span style="font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 38px">₹5,100</span>
+<span style="font-size: 12px; color: {{c.t2}}">2 people</span>
+</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<a href="DuesBorrow.dc.html" style="height: 48px; border-radius: 24px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; text-decoration: none">Lend money</a>
+<a href="DuesBorrow.dc.html" style="height: 48px; border-radius: 24px; box-sizing: border-box; border: 2px solid {{c.owe}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; text-decoration: none">I borrowed</a>
+</div>
+</section>
+
+<section aria-label="Suggested repayment" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: {{c.s1}}; border: 1px solid {{c.line}}">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">₹800 from Karthik?</span><span style="font-size: 12px; color: {{c.t3}}">Into HDFC Savings ••8124 · 13 Nov</span></span>
+<span style="flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 22px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; font-size: 13px; font-weight: 800">Record</span>
+</section>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section aria-label="{{g.title}}" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">{{g.title}}</h2>
+<div style="display: flex; flex-direction: column; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px; overflow: hidden">
+<sc-for list="{{g.people}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: {{p.divider}}">
+<a href="DuesPerson.dc.html" aria-label="{{p.a11y}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: {{c.t1}}; text-decoration: none">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: {{p.colour}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">{{p.initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; font-size: 15px"><span style="font-weight: 700">{{p.name}}</span><span style="font-weight: 800">{{p.left}}</span></span>
+<span style="height: 6px; border-radius: 3px; background: {{c.s2}}; display: flex"><span style="width: {{p.back}}; border-radius: 3px; background: {{p.colour}}"></span></span>
+<span style="font-size: 12px; color: {{c.t3}}">{{p.sub}}</span>
+</span>
+</a>
+<a href="DuesPayBack.dc.html" aria-label="{{p.action}}" style="flex-shrink: 0; width: 44px; height: 44px; border-radius: 22px; background: {{p.actionBg}}; color: {{p.actionFg}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.arrow}}"></path></svg></a>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+<span style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{c.line}}; color: {{c.t2}}; font-size: 13px; font-weight: 700"><span>Settled</span><span>1 person ›</span></span>
+</main>
+
+<span aria-label="Capture" style="position: absolute; right: 20px; bottom: 104px; width: 60px; height: 60px; border-radius: 30px; background: {{c.btn}}; color: {{c.btnT}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 10px 8px 20px; display: flex; justify-content: space-around; align-items: flex-start; background: {{c.s1}}; border-top: 1px solid {{c.line}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><span style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: {{t.weight}}; color: {{t.colour}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>{{t.label}}</span></sc-for>
+</nav>
+</sc-if>
+
+<!-- D2: a person you lent to and borrowed from: one offset amount, then each loan and borrowing; a tap opens its edit sheet. -->
+<sc-if value="{{isPerson}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between">
+<span aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span>
+</div>
+<section style="background: {{c.oweT}}; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 26px; background: {{c.owe}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">A</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 800">Arun</span><span style="font-size: 13px; color: {{c.t2}}">Lent and borrowed · since 10 Sep</span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 700; color: {{c.owe}}">You owe</span>
+<span style="font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 52px">₹4,000</span>
+<span style="font-size: 13px; color: {{c.t2}}">Borrowed ₹6,400 · you lent ₹2,400</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<span style="height: 48px; border-radius: 24px; background: {{c.owe}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">Pay back</span>
+<span style="height: 48px; border-radius: 24px; box-sizing: border-box; border: 2px solid {{c.owe}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">Borrow more</span>
+</div>
+</section>
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Lent and borrowed · tap one to edit</h2>
+<div style="display: flex; flex-direction: column; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px; padding: 4px 8px 4px 16px">
+<sc-for list="{{open}}" as="o" hint-placeholder-count="2">
+<div role="button" aria-label="{{o.a11y}}" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 44px; border-bottom: {{o.divider}}">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 18px; background: {{o.tint}}; color: {{o.colour}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.arrow}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">{{o.kind}}</span><span style="font-size: 12px; color: {{c.t3}}">{{o.sub}}</span><span style="font-size: 12px; font-weight: 700; color: {{o.colour}}">{{o.amount}}</span></span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+</div>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
+<!-- D3 and D4: one sheet, as Lend money and Mark received are: I borrowed, or Pay back. -->
+<sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="{{sheet.title}}" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">{{sheet.title}}</h2><span aria-label="Close" style="width: 40px; height: 40px; border-radius: 20px; background: {{c.s2}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: {{c.s2}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: {{c.owe}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">{{sheet.initial}}</span>
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 12px; color: {{c.t3}}">{{sheet.whoLabel}}</span><span style="font-size: 16px; font-weight: 800">{{sheet.who}}</span></span>
+<span style="font-size: 13px; font-weight: 800; color: {{c.money}}">{{sheet.whoAction}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">Amount</span><span style="font-size: 40px; font-weight: 800; letter-spacing: -0.8px">{{sheet.amount}}</span><span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">{{sheet.after}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">{{sheet.accountLabel}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{sheet.accounts}}" as="a" hint-placeholder-count="3"><span style="height: 40px; padding: 0 14px; border-radius: 20px; box-sizing: border-box; display: flex; align-items: center; font-size: 13px; font-weight: 700; background: {{a.bg}}; color: {{a.fg}}; border: 1px solid {{a.border}}">{{a.label}}</span></sc-for></div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 16px; background: {{c.s2}}"><span style="font-size: 12px; color: {{c.t3}}">Date</span><span style="font-size: 15px; font-weight: 700">{{sheet.date}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 16px; background: {{c.s2}}"><span style="font-size: 12px; color: {{c.t3}}">{{sheet.noteLabel}}</span><span style="font-size: 15px; font-weight: 700; color: {{sheet.noteColour}}">{{sheet.note}}</span></div>
+</div>
+<span style="font-size: 12px; color: {{c.t3}}">Never counted as spending or income.</span>
+<span style="height: 52px; border-radius: 26px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">{{sheet.save}}</span>
+</section>
+</sc-if>
+
+<!-- D5: the Review Inbox, for money from a person and a payment to a person. A borrowing answer is pink, a lending answer amber. -->
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px"><span aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span><h1 style="margin: 0; font-size: 22px; font-weight: 800">Review Inbox</h1></div>
+<sc-for list="{{reviews}}" as="r" hint-placeholder-count="2">
+<section style="padding: 16px; border-radius: 22px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: {{r.tint}}; color: {{r.colour}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.arrow}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{r.title}}</span><span style="font-size: 12px; color: {{c.t3}}">{{r.sub}}</span></span>
+</div>
+<span style="font-size: 13px; font-weight: 700; color: {{c.t2}}">{{r.ask}}</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{r.buttons}}" as="b" hint-placeholder-count="3"><span style="min-height: 46px; padding: 0 16px; border-radius: 23px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 800; background: {{b.bg}}; color: {{b.fg}}; border: 1px solid {{b.border}}"><span>{{b.label}}</span><span style="font-size: 12px; font-weight: 600; opacity: 0.85">{{b.hint}}</span></span></sc-for>
+</div>
+</section>
+</sc-for>
+</main>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","person","borrow","payback","review"],"default":"list"},"label":{"editor":"enum","options":["Dues","Settlements"],"default":"Dues"},"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',lend:'#A14A06',lendT:'#FDF0D8',owe:'#BE185D',oweT:'#FCE7F3',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.13)',owe:'#F9A8D4',oweT:'rgba(249,168,212,0.13)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = this.props.view || 'list';
+    const name = this.props.label || 'Dues';
+    const IN = 'M17 7L7 17M7 9v8h8';
+    const OUT = 'M7 17L17 7M9 7h8v8';
+    // Made up. Arun: lent ₹2,400, borrowed ₹6,400, so you owe him ₹4,000.
+    const row = (p, i, all, owesYou) => ({
+      initial: p[0][0], name: p[0], left: p[1], back: p[2], sub: p[3],
+      colour: owesYou ? c.lend : c.owe,
+      a11y: owesYou ? p[0] + ' owes you ' + p[1] : 'You owe ' + p[0] + ' ' + p[1],
+      action: owesYou ? 'Mark received from ' + p[0] : 'Pay back ' + p[0],
+      actionBg: owesYou ? c.moneyT : c.oweT, actionFg: owesYou ? c.money : c.owe,
+      arrow: owesYou ? IN : OUT,
+      divider: i < all.length - 1 ? '1px solid ' + c.line : '0'
+    });
+    const groups = [
+      { title: 'Owe you', people: [['Karthik', '₹2,100', '0%', 'Lent ₹2,100 on 2 Oct'], ['Divya', '₹700', '0%', 'Lent ₹700 on 5 Nov']].map((p, i, a) => row(p, i, a, true)) },
+      { title: 'You owe', people: [['Arun', '₹4,000', '0%', 'Borrowed ₹6,400 · you lent ₹2,400'], ['Meena', '₹1,100', '50%', 'Borrowed ₹2,200 · ₹1,100 paid back']].map((p, i, a) => row(p, i, a, false)) }
+    ];
+    const tabs = [
+      ['Today', 'M4 10.5L12 4l8 6.5V20H15v-5H9v5H4z'], ['Money', 'M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 10h18M16 15h2'],
+      ['Travel', 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z'], ['Planner', 'M6 3h9l4 4v14H6zM9 12h7M9 16h5'], ['More', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']
+    ].map(([label, icon]) => ({ label, icon, weight: label === 'Money' ? '700' : '600', colour: label === 'Money' ? c.t1 : c.t3 }));
+
+    // Each opens its edit sheet: L2b for money lent, DU3 for money borrowed.
+    const open = [
+      { kind: 'Borrowed ₹6,400', sub: 'Trip advance · 5 Dec · into HDFC Savings ••8124', amount: 'Nothing paid back yet', arrow: IN, colour: c.owe, tint: c.oweT, a11y: 'Edit borrowed ₹6,400, trip advance' },
+      { kind: 'Lent ₹2,400', sub: 'Bike repair · 10 Sep · from HDFC Savings ••8124', amount: 'Nothing back yet', arrow: OUT, colour: c.lend, tint: c.lendT, a11y: 'Edit lent ₹2,400, bike repair' }
+    ].map((o, i, a) => ({ ...o, divider: i < a.length - 1 ? '1px solid ' + c.line : '0' }));
+
+    const chip = (label, on) => ({ label, bg: on ? c.moneyT : 'transparent', fg: on ? c.money : c.t2, border: on ? c.money : c.line });
+    const sheets = {
+      borrow: { title: 'I borrowed', whoLabel: 'From', who: 'Arun', initial: 'A', whoAction: 'Change', amount: '₹6,400', after: 'After this you owe Arun ₹4,000, as you lent him ₹2,400', accountLabel: 'Came into', accounts: [chip('HDFC Savings ••8124', true), chip('Primary ••2210', false), chip('Cash', false)], date: 'Today, 5 Dec', noteLabel: 'What for', note: 'Trip advance', noteColour: c.t1, save: 'Save' },
+      payback: { title: 'Pay back', whoLabel: 'To', who: 'Arun · you owe ₹4,000', initial: 'A', whoAction: 'Change', amount: '₹1,200', after: 'After this you owe Arun ₹2,800', accountLabel: 'Paid from', accounts: [chip('HDFC Savings ••8124', false), chip('Primary ••2210', true), chip('Cash', false)], date: 'Today, 12 Dec', noteLabel: 'Note', note: 'Optional', noteColour: c.t3, save: 'Save · ₹1,200' }
+    };
+    const btn = (label, hint, solid, colour) => ({ label, hint, bg: solid ? colour : 'transparent', fg: solid ? c.onAccent : c.t1, border: solid ? colour : c.line });
+    const reviews = [
+      { title: '₹6,400 from Arun', sub: 'UPI · into HDFC Savings ••8124 · 5 Dec', ask: 'What was this money?', arrow: IN, colour: c.money, tint: c.moneyT,
+        buttons: [btn('I borrowed it', 'you will owe Arun', true, c.owe), btn('Yes, money back', 'Arun repays a loan', false), btn('Not lending', 'dismiss', false)] },
+      { title: '₹1,200 to Arun', sub: 'UPI · from Primary ••2210 · 12 Dec', ask: 'You owe Arun ₹4,000. Is this paying him back?', arrow: OUT, colour: c.review, tint: c.reviewT,
+        buttons: [btn('Paying back', 'you will owe ₹2,800', true, c.owe), btn('It’s an expense', 'open the expense form', false), btn('I lent it', 'Arun will owe you', false)] },
+      { title: '₹800 from Karthik', sub: 'UPI · into HDFC Savings ••8124 · 13 Nov', ask: 'Karthik owes you ₹2,100. Is this money back?', arrow: IN, colour: c.money, tint: c.moneyT,
+        buttons: [btn('Yes, money back', 'Karthik will owe ₹1,300', true, c.lend), btn('I borrowed it', 'you will owe Karthik', false), btn('Not lending', 'dismiss', false)] }
+    ];
+    return {
+      c, name, groups, tabs, open, reviews,
+      isList: view === 'list', isPerson: view === 'person', isSheet: view === 'borrow' || view === 'payback', isReview: view === 'review',
+      sheet: sheets[view] || sheets.borrow,
+      rootH: { list: '1040px', person: '760px', borrow: '844px', payback: '844px', review: '1010px' }[view]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -35,6 +35,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 19 · Dark card, toast and marking a bill as paid | three boards of options; P3 and T1 chosen, J, K and L turned down (round 40) |
 | 20 · The spending card in colour | M, N, O and Q (round 41); M without the chip beside R, S, U and V; R chosen (round 42) |
 | 21 · Money: spending trends | 5d and 5e (round 46). Group 7's row had room for one screen only, so they start a group of their own |
+| 22 · Money: dues, lent and borrowed | DU1, DU1b, DU2 to DU5 (round 48), under group 21 as its tallest board leaves no room above |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -73,6 +74,12 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | L4c | Review Inbox: Is this lending? (money in from a person not matched) | 5, 6 | Yes, money back, Not lending, or the bin |
 | L8 | Pick a person: who paid you (sheet) | 6 | Tap a name |
 | L8b | Pick a person: a loan (sheet) | 6 | Tap a name, type a new one, or pick a contact |
+| DU1 | Money tab: Dues, each person once (round 48) | 6, 11 | Lend money, I borrowed, Record, a person, Mark received or Pay back |
+| DU1b | The same screen named Settlements (round 48, not chosen) | 6, 11 | Only the segment's name differs, to compare |
+| DU2 | A person you lent to and borrowed from (round 48) | 6, 11 | Pay back, Borrow more; a tap on a loan or a borrowing opens its edit sheet |
+| DU3 | I borrowed (sheet, round 48) | 6, 11 | Person, amount, the account it came into or Cash, date, what for |
+| DU4 | Pay back (the same sheet, round 48) | 6, 11 | Person, amount, the account it went from or Cash |
+| DU5 | Review Inbox: money from or to a person (round 48) | 5, 11 | I borrowed it; Paying back |
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
 | 5c | Show all expenses (sheet) | 4 | The same sheet in its expenses view |
@@ -381,6 +388,31 @@ After seeing part 2 (owner, 19 Dec 2026): **Categories stay on Money**, as they 
   - **B2 · Sliding tiles with small charts:** the same three tiles, larger, each with its own small chart (the six months as a line, last month against this as two bars, the seven weekdays as bars); the third peeks in from the edge and the row slides.
   - **B3 · Bento:** this month wide on top, with the six months as a small line; the category and the weekday side by side under it.
   - **B4 · Story rings:** one plain card with three round gradient rings, each with its icon and its figure under it.
+
+## Review round 48: money you owe, as Dues (19 Dec 2026)
+
+Phase 11, part 3 (proposal revision 3.7). Lending covers money you gave; this adds money you were given. The use cases were agreed with the owner before drawing (19 Dec 2026):
+
+- **Owing and lending are different,** so owing does not go inside Lending. The Money tab's second segment gets one new name covering both: **Dues** (DU1), with the same screen named **Settlements** (DU1b) to compare. **The owner chose Dues and approved the round (19 Dec 2026)**; DU1b stays on the canvas, not chosen.
+- **One amount per person** (owner, 19 Dec 2026): what was lent and what was borrowed offset each other. Lent Arun ₹2,400 and borrowed ₹6,400 from him: the list shows "You owe Arun ₹4,000".
+- **Nothing on Today** for money you owe (owner, 19 Dec 2026).
+- **No extras:** no statement to share, no "they let it go" and no typing it on the capture line (owner, 19 Dec 2026).
+
+The screens, group 22, both themes:
+
+- **DU1 · Money, Dues:** one card with both totals, Owed to you in amber and You owe in pink, and two buttons, **Lend money** and **I borrowed**. The suggested repayment row stays. Then **Owe you** and **You owe**, each person once with the amount left and a line saying where it comes from; the round button is **Mark received** (green, arrow in) for someone who owes you and **Pay back** (pink, arrow out) for someone you owe. Settled people fold into one row at the end, as "All paid back" did.
+- **DU1b · Settlements:** the same screen with the other name.
+- **DU2 · A person:** the offset amount on top ("You owe ₹4,000", "Borrowed ₹6,400 · you lent ₹2,400"), **Pay back** and **Borrow more**; then one list of everything lent and borrowed, each with how much is paid back. A tap on one opens its edit sheet (L2b for money lent, DU3 for money borrowed). No separate history: it repeated the list (owner, 19 Dec 2026).
+- **DU3 · I borrowed:** the Lend money sheet turned round: from whom, amount, the account it came into or Cash, the date and what for. Under the amount, what you will owe after it, the offset included.
+- **DU4 · Pay back:** the Mark received sheet turned round: to whom (with what you owe), amount, the account it was paid from or Cash, the date and a note.
+- **DU5 · Review Inbox:** money in from a person gets a new first answer, **I borrowed it**, beside Yes, money back and Not lending. A UPI payment to someone you owe asks "Is this paying him back?" first: **Paying back**, It’s an expense, or I lent it. The picked answer is pink when it is about borrowing (I borrowed it, Paying back) and amber when it is about lending (Yes, money back, I lent it), as the third card shows (owner, 19 Dec 2026).
+
+What the drawings decide, for the owner to check:
+
+1. **The colour for "you owe" is pink,** not red: red stays for overdue and delete. Amber stays for money owed to you.
+2. **Paying back the offset amount settles both sides.** Paying Arun ₹4,000 closes the ₹6,400 borrowed and the ₹2,400 lent.
+3. **Borrowing and paying back are never spending or income,** as lending is: no expense, no category, and Money's spending and the trends stay the same.
+4. **Write off stays for money you lent only;** a debt you owe is closed by paying it back.
 
 ## Phase 11, part 2: spending trends (19 Dec 2026)
 

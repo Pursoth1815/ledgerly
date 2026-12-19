@@ -388,7 +388,7 @@ People are chosen with the system contact picker, which needs no contacts permis
 
 ### Money you owe (Phase 11, owner, 19 December 2026)
 
-The mirror of lending: money you borrowed from someone and give back. It sits beside Lent on the Money tab, with who you owe, how much is left, and Mark paid back. Like lending, it has no due dates and no overdue state. Borrowing is a **transfer in** and paying it back a **transfer out**: neither is spending or income. The screens are drawn before it is built.
+The mirror of lending: money you borrowed from someone and give back. Owing is not part of Lending: the Money tab's second segment gets one new name covering both, **Dues** (round 48, owner, 19 December 2026). Each person shows once, with what was lent and what was borrowed offset into one amount: lent Arun ₹2,400 and borrowed ₹6,400, and the list says you owe Arun ₹4,000. The segment has **Lend money** and **I borrowed**; a person has **Mark received** or **Pay back**, whichever way the amount goes. A payment to someone you owe comes to the Review Inbox as **Paying back**, and money in from a person can be answered **I borrowed it**. Like lending, it has no due dates and no overdue state, and nothing about it shows on Today. Borrowing is a **transfer in** and paying it back a **transfer out**: neither is spending or income. No statement to share and no writing off a debt you owe (owner, 19 December 2026).
 
 ## 7. Travel tickets and reminders
 

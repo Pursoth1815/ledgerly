@@ -349,6 +349,21 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 11, part 1: a ticket from its PDF (19 Dec 2026)
+
+Built from round 45 (T10 to T12). What differs from the drawings, or was settled while building:
+
+- **Where the PDF is read:** a PDF shared into Loopd as a Ticket, or attached in Add trip while it is a ticket (not a planned trip). Opening or changing a saved ticket does not read its PDF again. A photo is only attached, as before.
+- **The file row** keeps its words, "Ticket PDF · 2 pages", rather than naming who issued it.
+- **The notes' marks** are a tick (T11) and an exclamation mark (T12) drawn as icons.
+- **T12 keeps the title Add trip**, as the form is empty; T10 and T11 say Check this ticket. A PDF's sheet hides "I have a ticket / Planned, no ticket yet": a ticket's PDF is a ticket.
+- **A bus's departure** is when the passenger is picked up, where the PDF says it (SETC and TNSTC's pickup time), else the bus's start.
+- **The bus form** has Operator and Boarding point under Seat and PNR, also when checking a ticket from an SMS. The ticket page shows the boarding point under the ticket, as a train shows where boarding is allowed from. A typed berth is saved in capitals.
+- **A waitlisted or RAC ticket** fills what the PDF gives: a waitlist has no coach or seat yet. Its status is not kept, as with the SMS.
+- **An SETC ticket** waits for the travel-day SMS like TNSTC's: the owner's travel-day SMS comes from SETC's sender.
+- **Android's text differs from the Mac's** (owner's phone test, 19 Dec 2026): an IRCTC slip can say "Booked From" and "CNF /S7/42/MIDDLE", and an SETC place breaks after its hyphen onto the next line. All three are read now; every ticket PDF on the owner's phone was checked through Android's own reader.
+- **Saved tickets from SMS** had the seat number in Berth. The database update (version 28) moves a number-only train berth to Seat no., and the SMS reader now fills Seat no. with the number and Berth with LB, MB, UB, SL or SU.
+
 ## Review round 45: a ticket from its PDF (19 Dec 2026)
 
 Phase 11, part 1 (proposal revision 3.6). The owner's real IRCTC, SETC, AbhiBus and redBus PDFs were read on the Mac with PDFium, the engine Android uses: all four hold real text with labels, so Android 15's own PDF reader (`PdfRenderer`, page text since API 35) can read them on the phone with no library and no network. Photos wait (owner, 19 Dec 2026). The PDFs stay in `private-sms/`; the drawings use made-up details only.

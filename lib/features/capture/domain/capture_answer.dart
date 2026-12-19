@@ -293,7 +293,7 @@ class CaptureAnswer {
   /// "S7 / 80" for a train, "Seat 14" for a bus; null when not known.
   static String? _place(Trip trip) {
     if (trip.kind == TripKind.bus) return trip.seat == null ? null : 'Seat ${trip.seat}';
-    final place = [?trip.coach, ?trip.berth, ?trip.seat].join(' / ');
+    final place = [?trip.coach, ?trip.seat, ?trip.berth].join(' / ');
     return place.isEmpty ? null : place;
   }
 

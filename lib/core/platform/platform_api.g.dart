@@ -3048,6 +3048,27 @@ class FileApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<Uint8List>();
   }
 
+  /// The text of every page of stored PDF [id], through Android's own PDF
+  /// reader (page text since Android 15) and a temporary copy that is
+  /// deleted at once (Phase 11, part 1). Empty for a scan with no text;
+  /// null for a photo. Nothing leaves the phone.
+  Future<String?> readPdfText(String id) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.readPdfText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
   /// Deletes every stored file but [ids], and any temporary copies.
   Future<void> keepOnly(List<String> ids) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.FileApi.keepOnly$pigeonVar_messageChannelSuffix';

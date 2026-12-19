@@ -26,7 +26,7 @@ void main() {
     number: '12653',
     travelClass: 'SL',
     coach: 'S7',
-    berth: '80',
+    berth: 'UB',
     seat: '12',
     reference: '4100000001',
   );
@@ -74,8 +74,8 @@ void main() {
       expect(notice.kicker, 'TRAIN 12653');
       expect(notice.route, 'MS → TPJ · 23:30');
       expect(notice.detail, 'Thu 19 Nov · SL');
-      // Two cells at most: the berth comes before the seat.
-      expect([for (final cell in notice.cells) '${cell.label} ${cell.value}'], ['Coach S7', 'Berth 80']);
+      // Two cells at most: the seat comes before the berth.
+      expect([for (final cell in notice.cells) '${cell.label} ${cell.value}'], ['Coach S7', 'Seat 12']);
       expect('${notice.reference?.label} ${notice.reference?.value}', 'PNR 4100000001');
     });
 
@@ -148,7 +148,7 @@ void main() {
         number: '12653',
         travelClass: 'SL',
         coach: 'S8',
-        berth: '80',
+        berth: 'UB',
         seat: '12',
         reference: '4100000001',
       );

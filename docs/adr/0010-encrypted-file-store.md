@@ -26,6 +26,10 @@ Vault documents and ticket files can be large and are sensitive.
 - Tickets and the Vault share one store (`FileStore` in Kotlin). At every start Loopd keeps only the files that a trip or a Vault document names, so the tidy-up gets both lists; if either cannot be read, nothing is deleted. A deleted document's file stays until the next start, so Undo can put it back.
 - Take a photo uses the phone's camera app through a private `FileProvider` link to `cache/camera/`; Loopd needs no camera permission. The photo is encrypted into the store at once and the plain copy deleted, and the folder is cleared at every start.
 
+## Note (Phase 11, part 1, 19 Dec 2026)
+
+- **A ticket PDF's text** is read on the phone to fill in the ticket (`FileApi.readPdfText`). The file is decrypted to the same temporary folder, read with Android's own `PdfRenderer.Page.getTextContents()` (Android 15, S extension 13; no library and no network) and deleted at once. Only the text goes back to Dart, which reads it with `parseTicketPdf()` in `packages/sms_parser` and keeps nothing but the ticket's fields. A scan has no text and is typed in.
+
 ## Note (Phase 8, part 3, 11 Dec 2026)
 
 - **Sharing a file into Loopd** asks Ticket or Document (mockup V9). The file is encrypted into the store as soon as it arrives, as before; its own name is kept in memory only, to show it and fill in a document's name. A file shared and then not saved is deleted at the next start.

@@ -189,6 +189,7 @@ class TicketInbox {
       toPlace: Value(parsed.to),
       travelClass: Value(parsed.travelClass),
       coach: Value(seat?.coach),
+      seat: Value(seat?.seat),
       berth: Value(seat?.berth),
       seatStatus: Value(seat?.status),
       boardingFrom: Value(parsed.boardingFrom),
@@ -274,6 +275,7 @@ TicketDraft _draftOf(ParsedTicket parsed, {required DateTime receivedAt}) {
     to: parsed.to,
     travelClass: parsed.travelClass,
     coach: seat?.coach,
+    seat: seat?.seat,
     berth: seat?.berth,
     seatStatus: seat?.status,
     extras: TicketInbox._extras(parsed),
@@ -302,6 +304,7 @@ TicketDraft ticketDraftOf(TicketDraftRow row) {
     to: row.toPlace,
     travelClass: row.travelClass,
     coach: row.coach,
+    seat: row.seat,
     berth: row.berth,
     seatStatus: row.seatStatus,
     extras: TicketExtras(

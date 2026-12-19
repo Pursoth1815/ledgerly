@@ -556,6 +556,13 @@ abstract class FileApi {
   @async
   List<Uint8List> openFile(String id, int widthPx);
 
+  /// The text of every page of stored PDF [id], through Android's own PDF
+  /// reader (page text since Android 15) and a temporary copy that is
+  /// deleted at once (Phase 11, part 1). Empty for a scan with no text;
+  /// null for a photo. Nothing leaves the phone.
+  @async
+  String? readPdfText(String id);
+
   /// Deletes every stored file but [ids], and any temporary copies.
   @async
   void keepOnly(List<String> ids);

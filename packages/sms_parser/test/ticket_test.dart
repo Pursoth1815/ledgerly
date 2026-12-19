@@ -25,7 +25,7 @@ void main() {
       expect(t.departMinute, 23 * 60 + 30);
       expect((t.from, t.to), ('MS', 'TPJ'));
       expect(t.travelClass, 'SL');
-      expect(t.seats, [const TrainSeat(coach: 'S7', berth: '80')]);
+      expect(t.seats, [const TrainSeat(coach: 'S7', seat: '80')]);
       expect(t.boardingFrom, 'MS');
       expect(t.chartPrepared, isTrue);
     });
@@ -36,7 +36,7 @@ void main() {
       expect(t.departMinute, 6 * 60 + 5);
       expect((t.from, t.to), ('MAS', 'CBE'));
       expect(t.travelClass, '3A');
-      expect(t.seats, [const TrainSeat(coach: 'B2', berth: '17'), const TrainSeat(status: 'WL 9')]);
+      expect(t.seats, [const TrainSeat(coach: 'B2', seat: '17'), const TrainSeat(status: 'WL 9')]);
       expect(t.chartPrepared, isFalse);
       expect(t.boardingFrom, isNull);
     });
@@ -81,7 +81,7 @@ void main() {
       expect(t.date, DateTime(2026, 12, 24));
       expect(t.departMinute, 22 * 60 + 45);
       expect((t.from, t.to), ('CHENNAI KILAMBAKKAM KCBT', 'TRICHY'));
-      expect(t.seats, [const TrainSeat(berth: '5LB')]);
+      expect(t.seats, [const TrainSeat(seat: '5LB')]);
       expect(t.travelClass, 'NON AC LOWER BERTH SEATER');
       expect(t.conductorPhone, isNull);
       expect(t.vehicle, isNull);
@@ -97,7 +97,7 @@ void main() {
       expect(t.date, DateTime(2027, 1, 2));
       expect(t.departMinute, 21 * 60 + 30);
       expect((t.from, t.to), ('CHENNAI KILAMBAKKAM KCBT', 'MADURAI'));
-      expect(t.seats, [const TrainSeat(berth: '12UB')]);
+      expect(t.seats, [const TrainSeat(seat: '12UB')]);
       expect(t.travelClass, 'AC SLEEPER');
     });
 

@@ -10,3 +10,4 @@ export 'src/parse.dart' show parseEmail, parsePasted, parseSms;
 export 'src/pattern.dart' show SmsPatternPart, smsPattern, smsPatternIdentity;
 export 'src/sender.dart' show isPromotional, senderCode;
 export 'src/ticket.dart' show ParsedTicket, TicketSmsKind, TrainSeat, parsePastedTicket, parseTicketSms;
+export 'src/ticket_pdf.dart' show TicketFromPdf, TicketPdfKind, parseTicketPdf;

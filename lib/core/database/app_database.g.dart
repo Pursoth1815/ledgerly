@@ -7898,6 +7898,15 @@ class $TicketDraftsTable extends TicketDrafts with TableInfo<$TicketDraftsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _seatMeta = const VerificationMeta('seat');
+  @override
+  late final GeneratedColumn<String> seat = GeneratedColumn<String>(
+    'seat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _berthMeta = const VerificationMeta('berth');
   @override
   late final GeneratedColumn<String> berth = GeneratedColumn<String>(
@@ -8024,6 +8033,7 @@ class $TicketDraftsTable extends TicketDrafts with TableInfo<$TicketDraftsTable,
     toPlace,
     travelClass,
     coach,
+    seat,
     berth,
     seatStatus,
     boardingFrom,
@@ -8100,6 +8110,9 @@ class $TicketDraftsTable extends TicketDrafts with TableInfo<$TicketDraftsTable,
     if (data.containsKey('coach')) {
       context.handle(_coachMeta, coach.isAcceptableOrUnknown(data['coach']!, _coachMeta));
     }
+    if (data.containsKey('seat')) {
+      context.handle(_seatMeta, seat.isAcceptableOrUnknown(data['seat']!, _seatMeta));
+    }
     if (data.containsKey('berth')) {
       context.handle(_berthMeta, berth.isAcceptableOrUnknown(data['berth']!, _berthMeta));
     }
@@ -8171,6 +8184,7 @@ class $TicketDraftsTable extends TicketDrafts with TableInfo<$TicketDraftsTable,
       toPlace: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}to_place']),
       travelClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}travel_class']),
       coach: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}coach']),
+      seat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seat']),
       berth: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}berth']),
       seatStatus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seat_status']),
       boardingFrom: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}boarding_from']),
@@ -8220,8 +8234,11 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
   final String? toPlace;
   final String? travelClass;
 
-  /// The first passenger's coach and berth, or their status, such as WL 9.
+  /// The first passenger's coach, seat and berth, or their status, such as
+  /// WL 9. A bus has only a seat. The SMS gives a train's seat number, never
+  /// its berth (owner, 19 Dec 2026).
   final String? coach;
+  final String? seat;
   final String? berth;
   final String? seatStatus;
   final String? boardingFrom;
@@ -8258,6 +8275,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
     this.toPlace,
     this.travelClass,
     this.coach,
+    this.seat,
     this.berth,
     this.seatStatus,
     this.boardingFrom,
@@ -8303,6 +8321,9 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
     }
     if (!nullToAbsent || coach != null) {
       map['coach'] = Variable<String>(coach);
+    }
+    if (!nullToAbsent || seat != null) {
+      map['seat'] = Variable<String>(seat);
     }
     if (!nullToAbsent || berth != null) {
       map['berth'] = Variable<String>(berth);
@@ -8353,6 +8374,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
       toPlace: toPlace == null && nullToAbsent ? const Value.absent() : Value(toPlace),
       travelClass: travelClass == null && nullToAbsent ? const Value.absent() : Value(travelClass),
       coach: coach == null && nullToAbsent ? const Value.absent() : Value(coach),
+      seat: seat == null && nullToAbsent ? const Value.absent() : Value(seat),
       berth: berth == null && nullToAbsent ? const Value.absent() : Value(berth),
       seatStatus: seatStatus == null && nullToAbsent ? const Value.absent() : Value(seatStatus),
       boardingFrom: boardingFrom == null && nullToAbsent ? const Value.absent() : Value(boardingFrom),
@@ -8385,6 +8407,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
       toPlace: serializer.fromJson<String?>(json['toPlace']),
       travelClass: serializer.fromJson<String?>(json['travelClass']),
       coach: serializer.fromJson<String?>(json['coach']),
+      seat: serializer.fromJson<String?>(json['seat']),
       berth: serializer.fromJson<String?>(json['berth']),
       seatStatus: serializer.fromJson<String?>(json['seatStatus']),
       boardingFrom: serializer.fromJson<String?>(json['boardingFrom']),
@@ -8417,6 +8440,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
       'toPlace': serializer.toJson<String?>(toPlace),
       'travelClass': serializer.toJson<String?>(travelClass),
       'coach': serializer.toJson<String?>(coach),
+      'seat': serializer.toJson<String?>(seat),
       'berth': serializer.toJson<String?>(berth),
       'seatStatus': serializer.toJson<String?>(seatStatus),
       'boardingFrom': serializer.toJson<String?>(boardingFrom),
@@ -8447,6 +8471,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
     Value<String?> toPlace = const Value.absent(),
     Value<String?> travelClass = const Value.absent(),
     Value<String?> coach = const Value.absent(),
+    Value<String?> seat = const Value.absent(),
     Value<String?> berth = const Value.absent(),
     Value<String?> seatStatus = const Value.absent(),
     Value<String?> boardingFrom = const Value.absent(),
@@ -8474,6 +8499,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
     toPlace: toPlace.present ? toPlace.value : this.toPlace,
     travelClass: travelClass.present ? travelClass.value : this.travelClass,
     coach: coach.present ? coach.value : this.coach,
+    seat: seat.present ? seat.value : this.seat,
     berth: berth.present ? berth.value : this.berth,
     seatStatus: seatStatus.present ? seatStatus.value : this.seatStatus,
     boardingFrom: boardingFrom.present ? boardingFrom.value : this.boardingFrom,
@@ -8503,6 +8529,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
       toPlace: data.toPlace.present ? data.toPlace.value : this.toPlace,
       travelClass: data.travelClass.present ? data.travelClass.value : this.travelClass,
       coach: data.coach.present ? data.coach.value : this.coach,
+      seat: data.seat.present ? data.seat.value : this.seat,
       berth: data.berth.present ? data.berth.value : this.berth,
       seatStatus: data.seatStatus.present ? data.seatStatus.value : this.seatStatus,
       boardingFrom: data.boardingFrom.present ? data.boardingFrom.value : this.boardingFrom,
@@ -8535,6 +8562,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
           ..write('toPlace: $toPlace, ')
           ..write('travelClass: $travelClass, ')
           ..write('coach: $coach, ')
+          ..write('seat: $seat, ')
           ..write('berth: $berth, ')
           ..write('seatStatus: $seatStatus, ')
           ..write('boardingFrom: $boardingFrom, ')
@@ -8567,6 +8595,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
     toPlace,
     travelClass,
     coach,
+    seat,
     berth,
     seatStatus,
     boardingFrom,
@@ -8598,6 +8627,7 @@ class TicketDraftRow extends DataClass implements Insertable<TicketDraftRow> {
           other.toPlace == this.toPlace &&
           other.travelClass == this.travelClass &&
           other.coach == this.coach &&
+          other.seat == this.seat &&
           other.berth == this.berth &&
           other.seatStatus == this.seatStatus &&
           other.boardingFrom == this.boardingFrom &&
@@ -8627,6 +8657,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
   final Value<String?> toPlace;
   final Value<String?> travelClass;
   final Value<String?> coach;
+  final Value<String?> seat;
   final Value<String?> berth;
   final Value<String?> seatStatus;
   final Value<String?> boardingFrom;
@@ -8655,6 +8686,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
     this.toPlace = const Value.absent(),
     this.travelClass = const Value.absent(),
     this.coach = const Value.absent(),
+    this.seat = const Value.absent(),
     this.berth = const Value.absent(),
     this.seatStatus = const Value.absent(),
     this.boardingFrom = const Value.absent(),
@@ -8684,6 +8716,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
     this.toPlace = const Value.absent(),
     this.travelClass = const Value.absent(),
     this.coach = const Value.absent(),
+    this.seat = const Value.absent(),
     this.berth = const Value.absent(),
     this.seatStatus = const Value.absent(),
     this.boardingFrom = const Value.absent(),
@@ -8721,6 +8754,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
     Expression<String>? toPlace,
     Expression<String>? travelClass,
     Expression<String>? coach,
+    Expression<String>? seat,
     Expression<String>? berth,
     Expression<String>? seatStatus,
     Expression<String>? boardingFrom,
@@ -8750,6 +8784,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
       if (toPlace != null) 'to_place': toPlace,
       if (travelClass != null) 'travel_class': travelClass,
       if (coach != null) 'coach': coach,
+      if (seat != null) 'seat': seat,
       if (berth != null) 'berth': berth,
       if (seatStatus != null) 'seat_status': seatStatus,
       if (boardingFrom != null) 'boarding_from': boardingFrom,
@@ -8781,6 +8816,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
     Value<String?>? toPlace,
     Value<String?>? travelClass,
     Value<String?>? coach,
+    Value<String?>? seat,
     Value<String?>? berth,
     Value<String?>? seatStatus,
     Value<String?>? boardingFrom,
@@ -8810,6 +8846,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
       toPlace: toPlace ?? this.toPlace,
       travelClass: travelClass ?? this.travelClass,
       coach: coach ?? this.coach,
+      seat: seat ?? this.seat,
       berth: berth ?? this.berth,
       seatStatus: seatStatus ?? this.seatStatus,
       boardingFrom: boardingFrom ?? this.boardingFrom,
@@ -8871,6 +8908,9 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
     if (coach.present) {
       map['coach'] = Variable<String>(coach.value);
     }
+    if (seat.present) {
+      map['seat'] = Variable<String>(seat.value);
+    }
     if (berth.present) {
       map['berth'] = Variable<String>(berth.value);
     }
@@ -8930,6 +8970,7 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
           ..write('toPlace: $toPlace, ')
           ..write('travelClass: $travelClass, ')
           ..write('coach: $coach, ')
+          ..write('seat: $seat, ')
           ..write('berth: $berth, ')
           ..write('seatStatus: $seatStatus, ')
           ..write('boardingFrom: $boardingFrom, ')
@@ -17067,6 +17108,7 @@ typedef $$TicketDraftsTableCreateCompanionBuilder = TicketDraftsCompanion Functi
   Value<String?> toPlace,
   Value<String?> travelClass,
   Value<String?> coach,
+  Value<String?> seat,
   Value<String?> berth,
   Value<String?> seatStatus,
   Value<String?> boardingFrom,
@@ -17096,6 +17138,7 @@ typedef $$TicketDraftsTableUpdateCompanionBuilder = TicketDraftsCompanion Functi
   Value<String?> toPlace,
   Value<String?> travelClass,
   Value<String?> coach,
+  Value<String?> seat,
   Value<String?> berth,
   Value<String?> seatStatus,
   Value<String?> boardingFrom,
@@ -17158,6 +17201,8 @@ class $$TicketDraftsTableFilterComposer extends Composer<_$AppDatabase, $TicketD
 
   ColumnFilters<String> get coach =>
       $composableBuilder(column: $table.coach, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get seat => $composableBuilder(column: $table.seat, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get berth =>
       $composableBuilder(column: $table.berth, builder: (column) => ColumnFilters(column));
@@ -17245,6 +17290,9 @@ class $$TicketDraftsTableOrderingComposer extends Composer<_$AppDatabase, $Ticke
   ColumnOrderings<String> get coach =>
       $composableBuilder(column: $table.coach, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get seat =>
+      $composableBuilder(column: $table.seat, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get berth =>
       $composableBuilder(column: $table.berth, builder: (column) => ColumnOrderings(column));
 
@@ -17320,6 +17368,8 @@ class $$TicketDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $Tic
 
   GeneratedColumn<String> get coach => $composableBuilder(column: $table.coach, builder: (column) => column);
 
+  GeneratedColumn<String> get seat => $composableBuilder(column: $table.seat, builder: (column) => column);
+
   GeneratedColumn<String> get berth => $composableBuilder(column: $table.berth, builder: (column) => column);
 
   GeneratedColumn<String> get seatStatus => $composableBuilder(column: $table.seatStatus, builder: (column) => column);
@@ -17387,6 +17437,7 @@ class $$TicketDraftsTableTableManager
                 Value<String?> toPlace = const Value.absent(),
                 Value<String?> travelClass = const Value.absent(),
                 Value<String?> coach = const Value.absent(),
+                Value<String?> seat = const Value.absent(),
                 Value<String?> berth = const Value.absent(),
                 Value<String?> seatStatus = const Value.absent(),
                 Value<String?> boardingFrom = const Value.absent(),
@@ -17415,6 +17466,7 @@ class $$TicketDraftsTableTableManager
                 toPlace: toPlace,
                 travelClass: travelClass,
                 coach: coach,
+                seat: seat,
                 berth: berth,
                 seatStatus: seatStatus,
                 boardingFrom: boardingFrom,
@@ -17445,6 +17497,7 @@ class $$TicketDraftsTableTableManager
                 Value<String?> toPlace = const Value.absent(),
                 Value<String?> travelClass = const Value.absent(),
                 Value<String?> coach = const Value.absent(),
+                Value<String?> seat = const Value.absent(),
                 Value<String?> berth = const Value.absent(),
                 Value<String?> seatStatus = const Value.absent(),
                 Value<String?> boardingFrom = const Value.absent(),
@@ -17473,6 +17526,7 @@ class $$TicketDraftsTableTableManager
                 toPlace: toPlace,
                 travelClass: travelClass,
                 coach: coach,
+                seat: seat,
                 berth: berth,
                 seatStatus: seatStatus,
                 boardingFrom: boardingFrom,

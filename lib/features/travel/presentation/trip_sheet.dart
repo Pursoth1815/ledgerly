@@ -6,6 +6,7 @@ import '../../../core/capture_inbox/ticket_inbox.dart';
 import '../../../core/capture_inbox/ticket_types.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/platform/ticket_files.dart';
+import '../../../core/travel/ticket_pdf.dart';
 import '../../../core/travel/travel_engine.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_button.dart';
@@ -34,7 +35,8 @@ class _TripDone {
 /// Opens the trip sheet (mockups T1 and T2): a new ticket or planned trip,
 /// or [trip] to change or delete. With [addTicket], a planned trip gets its
 /// ticket and becomes one. [file] is a ticket PDF or photo shared into
-/// Loopd, for a new ticket. A toast says what happened, with Undo after a
+/// Loopd, for a new ticket: a PDF is read on the phone and fills the sheet
+/// (T10 to T12). A toast says what happened, with Undo after a
 /// delete.
 Future<void> showTripSheet(
   BuildContext context, {
@@ -128,6 +130,8 @@ class TripSheet extends ConsumerStatefulWidget {
   static const berthKey = ValueKey('trip-berth');
   static const arrivalKey = ValueKey('trip-arrival');
   static const referenceKey = ValueKey('trip-reference');
+  static const operatorKey = ValueKey('trip-operator');
+  static const boardingKey = ValueKey('trip-boarding');
   static const attachKey = ValueKey('trip-attach');
   static const removeFileKey = ValueKey('trip-remove-file');
 
@@ -145,8 +149,10 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   final _seat = TextEditingController();
   final _berth = TextEditingController();
   final _reference = TextEditingController();
+  final _boarding = TextEditingController();
 
   List<TextEditingController> get _fields => [
+    _boarding,
     _from,
     _to,
     _number,
@@ -179,6 +185,14 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   /// only unlinks it; the file goes at the next start, so Undo still works.
   TicketFile? _file;
   bool _attaching = false;
+
+  /// What the ticket PDF gave, once read (T10 to T12), and the ticket saved
+  /// with its PNR, which Save adds the PDF to instead of a second ticket.
+  TicketPdfReading? _pdf;
+  Trip? _pdfSaved;
+
+  /// A ticket PDF read and filling the sheet.
+  bool get _fromPdf => _pdf is TicketPdfRead && !_editing && !_reviewing;
 
   Trip? get _trip => widget.trip;
 
@@ -230,6 +244,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         _berth.text = trip.berth ?? '';
         _arriveMinute = trip.arriveMinute;
         _reference.text = trip.reference ?? '';
+        _boarding.text = trip.boardingPoint ?? '';
         _bookBy = trip.bookBy;
         _quota = trip.quota ?? TripQuota.general;
         _tatkalClass = trip.tatkalClass ?? TatkalClass.ac;
@@ -241,6 +256,68 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     for (final field in _fields) {
       field.addListener(() => setState(() => _error = null));
     }
+    if (widget.file case final file? when trip == null && !_reviewing) _readPdf(file);
+  }
+
+  /// Reads ticket PDF [file] on the phone and fills what is still empty
+  /// (T10). A ticket already saved with its PNR fills first, and Save adds
+  /// the PDF to it (T11). A PDF with no readable text says so (T12). A photo
+  /// is only attached.
+  Future<void> _readPdf(TicketFile file) async {
+    final reading = await readTicketPdf(ref.read(ticketFilesProvider), file);
+    if (reading == null || !mounted) return;
+    Trip? saved;
+    if (reading case TicketPdfRead(:final ticket) when _trip == null && !_reviewing) {
+      saved = await ref.read(travelEngineProvider).ticketWithReference(ticket.reference);
+    }
+    if (!mounted) return;
+    setState(() {
+      _pdf = reading;
+      _pdfSaved = saved;
+      if (reading case TicketPdfRead(:final ticket)) _fillFromPdf(ticket, saved);
+    });
+  }
+
+  void _fillFromPdf(TicketFromPdf ticket, Trip? saved) {
+    void put(TextEditingController field, String? value) {
+      if (value != null && field.text.trim().isEmpty) field.text = value;
+    }
+
+    final fresh = _trip == null && !_reviewing;
+    if (fresh) {
+      _kind = ticket.kind == TicketPdfKind.train ? TripKind.train : TripKind.bus;
+      _planned = false;
+    }
+    if (saved != null) {
+      // What is saved stays; the PDF fills only what it is missing.
+      _kind = saved.kind;
+      put(_from, saved.from);
+      put(_to, saved.to);
+      put(_number, saved.number);
+      put(_operator, saved.operator);
+      put(_class, saved.travelClass);
+      put(_coach, saved.coach);
+      put(_seat, saved.seat);
+      put(_berth, saved.berth);
+      put(_reference, saved.reference);
+      put(_boarding, saved.boardingPoint);
+      _date = saved.date;
+      _departMinute = saved.departMinute;
+      _arriveMinute = saved.arriveMinute;
+    }
+    put(_from, ticket.from);
+    put(_to, ticket.to);
+    put(_number, ticket.number);
+    put(_operator, ticket.operator);
+    put(_class, ticket.travelClass);
+    put(_coach, ticket.coach);
+    put(_seat, ticket.seat);
+    put(_berth, ticket.berth);
+    put(_reference, ticket.reference);
+    put(_boarding, ticket.boardingPoint);
+    if (fresh && saved == null) _date = ticket.date ?? _date;
+    _departMinute ??= ticket.departMinute;
+    _arriveMinute ??= ticket.arriveMinute;
   }
 
   @override
@@ -279,8 +356,8 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     put(_operator, draft.operator);
     put(_class, draft.travelClass);
     put(_coach, draft.coach);
-    // A bus's seat, such as 5LB, comes as the berth.
-    put(draft.kind == TripKind.bus ? _seat : _berth, draft.berth);
+    put(_seat, draft.seat);
+    put(_berth, draft.berth);
     _reference.text = draft.reference;
     _departMinute = draft.departMinute ?? _departMinute;
     _date = draft.date ?? saved?.date ?? _date;
@@ -391,6 +468,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     seat: _seat.text,
     berth: _berth.text,
     reference: _reference.text,
+    boardingPoint: _boarding.text,
     bookBy: _planned ? _bookByDay : null,
     quota: _planned && _kind == TripKind.train ? _quota : null,
     tatkalClass: _planned && _tatkal ? _tatkalClass : null,
@@ -408,6 +486,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
       final file = await ref.read(ticketFilesProvider).pick();
       if (!mounted) return;
       setState(() => _file = file ?? _file);
+      if (file != null && !_planned) await _readPdf(file);
     } on FileException catch (error) {
       if (!mounted) return;
       setState(() => _error = ticketFileFailureText(error.failure));
@@ -420,9 +499,12 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     FocusScope.of(context).unfocus();
     final travel = ref.read(travelEngineProvider);
     final trip = _trip;
+    final pdfSaved = _fromPdf ? _pdfSaved : null;
     setState(() => _saving = true);
     try {
-      if (widget.review case final draft?) {
+      if (pdfSaved != null) {
+        await travel.edit(pdfSaved.id, _input);
+      } else if (widget.review case final draft?) {
         await ref.read(ticketInboxProvider).save(draft.id, _input, tripId: trip?.id);
       } else if (trip == null) {
         await travel.add(_input);
@@ -435,6 +517,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
       final route = '${place(_from)} → ${place(_to)}';
       Navigator.of(context).pop(
         _TripDone(switch ((trip != null, _planned)) {
+          _ when pdfSaved != null => 'Added the PDF to $route',
           (true, _) when _reviewing => 'Saved changes to $route',
           (_, _) when widget.addTicket => 'Added the ticket for $route',
           (true, _) => 'Saved changes',
@@ -487,7 +570,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         !_saving;
     final message = bookByLate ? 'Book by must be on or before the travel day.' : _error;
     final title = switch ((_editing, _planned)) {
-      _ when _reviewing => 'Check this ticket',
+      _ when _reviewing || _fromPdf => 'Check this ticket',
       _ when widget.addTicket => 'Add the ticket',
       (true, true) => 'Edit planned trip',
       (true, false) => 'Edit ticket',
@@ -512,6 +595,13 @@ class _TripSheetState extends ConsumerState<TripSheet> {
             style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
           ),
         ],
+        if (_fromPdf) ...[
+          const SizedBox(height: LoopdSpace.xs),
+          Text(
+            'From the ticket PDF · nothing is saved until you tap Save',
+            style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
         const SizedBox(height: LoopdSpace.lg),
         Expanded(
           child: SingleChildScrollView(
@@ -520,6 +610,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
               children: [
                 // A saved trip keeps its kind: no Train / Bus switch when
                 // editing it or adding its ticket (owner, 6 Dec 2026).
+                if (_pdfNote(c) case final note?) ...[note, const SizedBox(height: LoopdSpace.lg)],
                 if (trip == null && !_reviewing) ...[
                   LoopdSegmented<TripKind>(
                     segments: [
@@ -530,15 +621,18 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                     onChanged: (kind) => _rebook(() => _kind = kind),
                   ),
                   const SizedBox(height: LoopdSpace.lg),
-                  TripChoices<bool>(
-                    choices: const [(false, 'I have a ticket'), (true, 'Planned, no ticket yet')],
-                    selected: _planned,
-                    onChanged: (planned) => setState(() {
-                      _planned = planned;
-                      _error = null;
-                    }),
-                  ),
-                  const SizedBox(height: LoopdSpace.lg),
+                  // A ticket's PDF is a ticket, not a plan.
+                  if (_pdf == null) ...[
+                    TripChoices<bool>(
+                      choices: const [(false, 'I have a ticket'), (true, 'Planned, no ticket yet')],
+                      selected: _planned,
+                      onChanged: (planned) => setState(() {
+                        _planned = planned;
+                        _error = null;
+                      }),
+                    ),
+                    const SizedBox(height: LoopdSpace.lg),
+                  ],
                 ],
                 Row(
                   children: [
@@ -689,7 +783,9 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         Semantics(
           container: true,
           child: LoopdButton(
-            label: _reviewing
+            label: _fromPdf && _pdfSaved != null
+                ? 'Add the PDF to this ticket'
+                : _reviewing
                 ? 'Save ticket'
                 : _editing
                 ? 'Save changes'
@@ -700,6 +796,66 @@ class _TripSheetState extends ConsumerState<TripSheet> {
           ),
         ),
       ],
+    );
+  }
+
+  /// What reading the PDF found (T11, T12): a ticket already saved with its
+  /// PNR, in blue, or a PDF it could not read, in orange.
+  Widget? _pdfNote(LoopdColors c) {
+    final (title, text, color, tint, mark) = switch (_pdf) {
+      TicketPdfUnread() when !_editing && !_reviewing => (
+        'Couldn’t read this PDF',
+        'It may be a scan or a photo saved as a PDF. Type the details; the PDF stays attached.',
+        c.review,
+        c.reviewTint,
+        Icons.priority_high_rounded,
+      ),
+      TicketPdfRead(:final ticket) when _fromPdf && _pdfSaved != null => (
+        'This ticket is already saved',
+        '${_kind == TripKind.train ? 'PNR' : 'Ticket'} ${ticket.reference} is saved already. Save adds this PDF to it '
+            'and fills in what it was missing.',
+        c.travel,
+        c.travelTint,
+        Icons.check_rounded,
+      ),
+      _ => (null, null, c.travel, c.travelTint, Icons.check_rounded),
+    };
+    if (title == null || text == null) return null;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: LoopdSpace.md),
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: Icon(mark, size: 18, color: c.onAccent),
+              ),
+            ),
+            const SizedBox(width: LoopdSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary, fontSize: 14)),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -795,9 +951,10 @@ class _TripSheetState extends ConsumerState<TripSheet> {
             ],
           ]
         : [
-            // The operator and route are not asked: the journey-day SMS
-            // brings the route, bus and conductor, joined by the PNR (owner,
-            // 9 Dec 2026). What is saved stays.
+            // The route is not asked: TNSTC's journey-day SMS brings the
+            // route, bus and conductor, joined by the PNR (owner, 9 Dec 2026).
+            // The operator and boarding point come from a ticket PDF or are
+            // typed (owner, 19 Dec 2026). What is saved stays.
             [
               _DetailField(label: 'Seat', controller: _seat, fieldKey: TripSheet.seatKey, capitals: true),
               _DetailField(
@@ -807,6 +964,24 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                 capitals: true,
                 mono: true,
                 flex: 2,
+              ),
+            ],
+            [
+              _DetailField(
+                label: 'Operator',
+                controller: _operator,
+                fieldKey: TripSheet.operatorKey,
+                flex: 3,
+                maxLength: 40,
+              ),
+            ],
+            [
+              _DetailField(
+                label: 'Boarding point',
+                controller: _boarding,
+                fieldKey: TripSheet.boardingKey,
+                flex: 3,
+                maxLength: 80,
               ),
             ],
           ];
@@ -821,7 +996,14 @@ class _TripSheetState extends ConsumerState<TripSheet> {
               child: Text('Details', style: LoopdType.small.copyWith(color: c.textMuted)),
             ),
           ),
-          Text(_reviewing ? 'Filled in from the SMS' : 'Optional', style: small),
+          Text(
+            _reviewing
+                ? 'Filled in from the SMS'
+                : _fromPdf
+                ? 'Filled in from the PDF'
+                : 'Optional',
+            style: small,
+          ),
         ],
       ),
       const SizedBox(height: LoopdSpace.sm),
@@ -914,6 +1096,7 @@ class _DetailField extends StatelessWidget {
     this.capitals = false,
     this.mono = false,
     this.flex = 1,
+    this.maxLength = 24,
   });
 
   final String label;
@@ -923,6 +1106,7 @@ class _DetailField extends StatelessWidget {
   final bool capitals;
   final bool mono;
   final int flex;
+  final int maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -942,7 +1126,7 @@ class _DetailField extends StatelessWidget {
               controller: controller,
               keyboardType: digits ? TextInputType.number : TextInputType.text,
               textCapitalization: capitals ? TextCapitalization.characters : TextCapitalization.none,
-              inputFormatters: [LengthLimitingTextInputFormatter(24)],
+              inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
               style: style,
               decoration: InputDecoration.collapsed(
                 hintText: '—',

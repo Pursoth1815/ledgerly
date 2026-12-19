@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.ext.SdkExtensions
 import android.provider.OpenableColumns
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -89,6 +91,40 @@ class FileStore(
             plain.delete()
         }
     }
+
+    /**
+     * The text of every page of PDF [id], pages split by a line, through
+     * Android's own reader (page text since Android 15, S extension 13), from
+     * a temporary copy that is deleted at once. Empty for a scan with no
+     * text or a phone without page text; null for a photo.
+     */
+    fun text(id: String): String? {
+        val source = fileOf(id)
+        if (!source.exists()) throw FileException(FileFailure.MISSING, "The file is not on this phone")
+        val plain = tempFile()
+        try {
+            decrypt(id, source, plain)
+            if (!isPdf(plain)) return null
+            if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) < PAGE_TEXT_EXTENSION) return ""
+            return pageText(plain)
+        } finally {
+            plain.delete()
+        }
+    }
+
+    @android.annotation.SuppressLint("NewApi")
+    private fun pageText(plain: File): String =
+        try {
+            ParcelFileDescriptor.open(plain, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                PdfRenderer(fd).use { renderer ->
+                    (0 until minOf(renderer.pageCount, MAX_PAGES)).joinToString("\n") { index ->
+                        renderer.openPage(index).use { page -> page.textContents.joinToString("\n") { it.text } }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            throw FileException(FileFailure.UNREADABLE, "The PDF cannot be opened", e)
+        }
 
     /** Whether [id] is stored on this phone. */
     fun has(id: String): Boolean = runCatching { fileOf(id).exists() }.getOrDefault(false)
@@ -304,6 +340,9 @@ class FileStore(
         /** Bigger than any ticket; keeps memory and storage in check. */
         const val MAX_BYTES = 20L * 1024 * 1024
         private const val MAX_PAGES = 20
+
+        /** PdfRenderer.Page.getTextContents() came with S extension 13 (Android 15). */
+        private const val PAGE_TEXT_EXTENSION = 13
         private const val MIN_WIDTH = 320
         private const val MAX_WIDTH = 2400
         private const val BUFFER = 64 * 1024

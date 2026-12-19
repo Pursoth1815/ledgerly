@@ -194,8 +194,11 @@ class TicketDrafts extends Table {
   TextColumn get toPlace => text().nullable()();
   TextColumn get travelClass => text().nullable()();
 
-  /// The first passenger's coach and berth, or their status, such as WL 9.
+  /// The first passenger's coach, seat and berth, or their status, such as
+  /// WL 9. A bus has only a seat. The SMS gives a train's seat number, never
+  /// its berth (owner, 19 Dec 2026).
   TextColumn get coach => text().nullable()();
+  TextColumn get seat => text().nullable()();
   TextColumn get berth => text().nullable()();
   TextColumn get seatStatus => text().nullable()();
   TextColumn get boardingFrom => text().nullable()();

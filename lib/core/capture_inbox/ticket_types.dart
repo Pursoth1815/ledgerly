@@ -17,6 +17,7 @@ class TicketDraft {
     this.to,
     this.travelClass,
     this.coach,
+    this.seat,
     this.berth,
     this.seatStatus,
     this.extras = const TicketExtras(),
@@ -45,8 +46,11 @@ class TicketDraft {
   final String? to;
   final String? travelClass;
 
-  /// The first passenger's coach and berth.
+  /// The first passenger's coach, seat and berth. A bus has only a seat;
+  /// the SMS gives a train's seat number, never its berth (owner, 19 Dec
+  /// 2026).
   final String? coach;
+  final String? seat;
   final String? berth;
 
   /// The first passenger's status until a berth is given, such as WL 9.

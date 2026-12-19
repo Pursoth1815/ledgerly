@@ -137,7 +137,11 @@ class _TicketPageState extends ConsumerState<TicketPage> {
               TicketPass(trip: trip, now: now, onArrival: () => _pickArrival(trip)),
               const SizedBox(height: LoopdSpace.xl),
               if (trip.extras.boardingFrom case final from? when trip.kind == TripKind.train) ...[
-                _BoardingNote(from: from),
+                _BoardingNote('Boarding allowed from $from only · from the railway SMS'),
+                const SizedBox(height: LoopdSpace.xl),
+              ],
+              if (trip.boardingPoint case final point? when trip.kind == TripKind.bus) ...[
+                _BoardingNote('Boarding point · $point'),
                 const SizedBox(height: LoopdSpace.xl),
               ],
               if (trip.kind == TripKind.bus &&
@@ -201,21 +205,22 @@ String referenceText(String reference) => RegExp(r'^\d{10}$').hasMatch(reference
 bool expectsBusSms(Trip trip) {
   if (trip.kind != TripKind.bus) return false;
   final operator = trip.operator?.trim().toUpperCase() ?? '';
-  if (operator.isNotEmpty) return operator == 'TNSTC';
+  // SETC is TNSTC's long-distance service, booked on the same site.
+  if (operator.isNotEmpty) return operator == 'TNSTC' || operator == 'SETC';
   return _tnstcPnr.hasMatch(trip.reference?.trim() ?? '');
 }
 
 final _tnstcPnr = RegExp(r'^[A-Z]\d{6,12}$', caseSensitive: false);
 
-/// What a ticket's pass lists under the route: coach, berth, seat and class
+/// What a ticket's pass lists under the route: coach, seat, berth and class
 /// for a train; route, seat, platform and bus number for a bus (6c). Only
 /// what is known, except that a TNSTC bus still to come says its number
 /// comes "On the day".
 List<(String, String)> ticketCells(Trip trip, DateTime now) => trip.kind == TripKind.train
     ? [
         if (trip.coach case final coach?) ('Coach', coach),
-        if (trip.berth case final berth?) ('Berth', berth),
         if (trip.seat case final seat?) ('Seat', seat),
+        if (trip.berth case final berth?) ('Berth', berth),
         if (trip.travelClass case final travelClass?) ('Class', travelClass),
       ]
     : [
@@ -453,11 +458,11 @@ class TicketPass extends StatelessWidget {
 }
 
 /// Where boarding is allowed from, when the railway SMS names another
-/// station than the start (6b).
+/// station than the start (6b), or where a bus picks you up.
 class _BoardingNote extends StatelessWidget {
-  const _BoardingNote({required this.from});
+  const _BoardingNote(this.text);
 
-  final String from;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -466,7 +471,7 @@ class _BoardingNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.md),
       decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(16)),
       child: Text(
-        'Boarding allowed from $from only · from the railway SMS',
+        text,
         style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
       ),
     );

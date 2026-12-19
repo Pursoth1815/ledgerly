@@ -216,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(result, PasteResult.added);
     final row = (await tester.runAsync(() => database.select(database.ticketDrafts).get()))!.single;
-    expect((row.source, row.reference, row.berth), ('paste', 'T00000021', '5LB'));
+    expect((row.source, row.reference, row.seat), ('paste', 'T00000021', '5LB'));
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

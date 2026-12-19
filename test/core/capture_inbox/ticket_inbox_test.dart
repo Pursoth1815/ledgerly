@@ -64,7 +64,7 @@ void main() {
     expect(draft.number, '12653');
     expect((draft.from, draft.to), ('MS', 'TPJ'));
     expect(draft.departsAt, DateTime(2026, 11, 19, 23, 30));
-    expect((draft.coach, draft.berth, draft.travelClass), ('S7', '80', 'SL'));
+    expect((draft.coach, draft.seat, draft.berth, draft.travelClass), ('S7', '80', null, 'SL'));
     expect(draft.extras.chartPrepared, isFalse);
     expect(draft.isMissing, isFalse);
     expect(await travel.watchTrips().first, isEmpty);
@@ -276,7 +276,7 @@ void main() {
       expect((draft.kind, draft.operator, draft.reference), (TripKind.bus, 'TNSTC', 'T00000005'));
       expect((draft.from, draft.to), ('TRICHY', 'CHENNAI'));
       expect(draft.departsAt, DateTime(2026, 11, 21, 21));
-      expect(draft.berth, '5LB');
+      expect(draft.seat, '5LB');
       expect(draft.isMissing, isFalse);
       expect(draft.extras.conductorPhone, isNull);
     });
@@ -289,7 +289,7 @@ void main() {
       expect(draft.extras.vehicle, 'TN00AA0005');
       expect(draft.extras.platform, '3');
       expect(draft.number, '700A');
-      expect(draft.berth, '5LB', reason: 'what the booking said stays');
+      expect(draft.seat, '5LB', reason: 'what the booking said stays');
       // Saved, the ticket has the conductor.
       final id = await tickets.save(
         draft.id,
@@ -318,7 +318,7 @@ void main() {
     test('is read without saving, then added to the inbox once', () async {
       final read = (await tickets.readPasted(bookingText))!;
       expect(read.status, PastedTicketStatus.found);
-      expect((read.draft.from, read.draft.berth, read.draft.senderCode), ('TRICHY', '5LB', null));
+      expect((read.draft.from, read.draft.seat, read.draft.senderCode), ('TRICHY', '5LB', null));
       expect(read.joins, isNull);
       expect((await inbox.view()).tickets, isEmpty, reason: 'reading saves nothing');
 

@@ -72,7 +72,7 @@ String bookByReminderText(Trip trip) {
 /// known.
 String? seatText(Trip trip) {
   if (trip.kind == TripKind.bus) return trip.seat == null ? null : 'Seat ${trip.seat}';
-  final place = [?trip.coach, ?trip.berth, ?trip.seat].join(' / ');
+  final place = [?trip.coach, ?trip.seat, ?trip.berth].join(' / ');
   final parts = [?trip.travelClass, if (place.isNotEmpty) place];
   return parts.isEmpty ? null : parts.join(' · ');
 }

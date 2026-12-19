@@ -556,7 +556,7 @@ The owner's picks (proposal revision 3.6, "### Phase 11"). Each part is drawn on
 
 | Part | What | State |
 | --- | --- | --- |
-| 1 | A ticket from its PDF fills in Add trip (photos later, owner 19 Dec 2026). The owner's four ticket PDFs (IRCTC, SETC, AbhiBus, redBus) read cleanly with PDFium on the Mac; the phone test comes with the build. Drawn as round 45 (T10 to T12) | Round 45 approved (19 Dec 2026): a bus's operator and boarding point shown; a train's berth is LB, MB, UB, SL or SU and the seat no. is the number. Build next |
+| 1 | A ticket from its PDF fills in Add trip (photos later, owner 19 Dec 2026). The owner's four ticket PDFs (IRCTC, SETC, AbhiBus, redBus) read cleanly with PDFium on the Mac; the phone test comes with the build. Drawn as round 45 (T10 to T12) | Round 45 approved (19 Dec 2026): a bus's operator and boarding point shown; a train's berth is LB, MB, UB, SL or SU and the seat no. is the number. Built on `feat/ticket-from-pdf` (database version 28), tested on the owner's phone and approved on 19 Dec 2026, after Android's own PDF text was checked on every ticket PDF on the phone. What differs from the drawings is in `docs/mockups/README.md`, "Phase 11, part 1" |
 | 2 | Spending trends: three charts | To draw |
 | 3 | Recurring items and upcoming debits | To draw |
 | 4 | Money you owe | To draw |

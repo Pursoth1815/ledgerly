@@ -48,7 +48,7 @@ String _day(DateTime date) => '${_weekdays[date.weekday - 1]} ${date.day} ${_mon
 ///
 /// - The top line: "TRAIN 12653", or "BUS · TNSTC 700A".
 /// - The route with the time, and the day with the class under it.
-/// - For the ticket only: the coach and berth (or seat), and the PNR.
+/// - For the ticket only: the coach and seat (or berth), and the PNR.
 List<JourneyNotice> journeyNotices(List<Trip> trips) => [
   for (final trip in trips)
     if (!trip.planned && trip.departMinute != null) _notice(trip, trip.departMinute!),
@@ -67,8 +67,8 @@ JourneyNotice _notice(Trip trip, int minute) {
   final cells = train
       ? [
           if (trip.coach case final coach?) ('Coach', coach),
-          if (trip.berth case final berth?) ('Berth', berth),
           if (trip.seat case final seat?) ('Seat', seat),
+          if (trip.berth case final berth?) ('Berth', berth),
         ]
       : [if (trip.seat case final seat?) ('Seat', seat)];
   final notice = JourneyNotice(

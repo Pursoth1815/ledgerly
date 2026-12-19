@@ -55,6 +55,10 @@ abstract interface class TicketFiles {
   /// [FileException].
   Future<List<Uint8List>> open(TicketFile file, int widthPx);
 
+  /// The text of a stored PDF's pages, read on the phone (Phase 11, part
+  /// 1): empty for a scan, null for a photo or when it cannot be read.
+  Future<String?> readText(TicketFile file);
+
   /// Deletes every stored file but [ids].
   Future<void> keepOnly(Set<String> ids);
 }
@@ -101,6 +105,17 @@ class PigeonTicketFiles implements TicketFiles {
       return await _api.openFile(file.id, widthPx);
     } on PlatformException catch (error) {
       throw FileException(FileFailure.fromCode(error.code));
+    }
+  }
+
+  @override
+  Future<String?> readText(TicketFile file) async {
+    if (file.kind != TicketFileKind.pdf) return null;
+    try {
+      return await _api.readPdfText(file.id);
+    } on PlatformException {
+      // A damaged or locked PDF is typed in, like a scan.
+      return null;
     }
   }
 

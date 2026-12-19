@@ -2636,6 +2636,114 @@
       "x": 6110,
       "y": 47734
     },
+    "DuesList.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU1 · Money, Dues: each person once (round 48)",
+      "w": 390,
+      "x": 0,
+      "y": 50054
+    },
+    "DuesListLight.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU1 · Money, Dues: each person once (round 48) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 50054
+    },
+    "DuesListSettlements.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU1b · The same screen named Settlements (round 48)",
+      "w": 390,
+      "x": 470,
+      "y": 50054
+    },
+    "DuesListSettlementsLight.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU1b · The same screen named Settlements (round 48) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 50054
+    },
+    "DuesPerson.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU2 · A person you lent to and borrowed from (round 48)",
+      "w": 390,
+      "x": 940,
+      "y": 50054
+    },
+    "DuesPersonLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU2 · A person you lent to and borrowed from (round 48) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 50054
+    },
+    "DuesBorrow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU3 · I borrowed (sheet, round 48)",
+      "w": 390,
+      "x": 1410,
+      "y": 50054
+    },
+    "DuesBorrowLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU3 · I borrowed (sheet, round 48) (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 50054
+    },
+    "DuesPayBack.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU4 · Pay back (the same sheet, round 48)",
+      "w": 390,
+      "x": 1880,
+      "y": 50054
+    },
+    "DuesPayBackLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU4 · Pay back (the same sheet, round 48) (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 50054
+    },
+    "DuesReview.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU5 · Review Inbox: money from or to a person (round 48)",
+      "w": 390,
+      "x": 2350,
+      "y": 50054
+    },
+    "DuesReviewLight.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "DU5 · Review Inbox: money from or to a person (round 48) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 50054
+    },
     "CaptureUnknown.dc.html": {
       "h": 980,
       "is_interactive": true,
@@ -3156,6 +3264,22 @@
       "x": 3760,
       "y": 47454
     },
+    "group22Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "22 · Money: dues, lent and borrowed (round 48)",
+      "w": 250,
+      "x": 0,
+      "y": 49774
+    },
+    "group22Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "22 · Money: dues, lent and borrowed (round 48)",
+      "w": 250,
+      "x": 3760,
+      "y": 49774
+    },
     "round44Dark": {
       "kind": "title1",
       "maxW": 1330,
@@ -3472,6 +3596,18 @@
     "TrendsRowB2Light.dc.html",
     "TrendsRowB3Light.dc.html",
     "TrendsRowB4Light.dc.html",
+    "DuesList.dc.html",
+    "DuesListSettlements.dc.html",
+    "DuesPerson.dc.html",
+    "DuesBorrow.dc.html",
+    "DuesPayBack.dc.html",
+    "DuesReview.dc.html",
+    "DuesListLight.dc.html",
+    "DuesListSettlementsLight.dc.html",
+    "DuesPersonLight.dc.html",
+    "DuesBorrowLight.dc.html",
+    "DuesPayBackLight.dc.html",
+    "DuesReviewLight.dc.html",
     "CaptureUnknown.dc.html",
     "CaptureUnknownLight.dc.html",
     "CaptureSummary.dc.html",
@@ -3538,6 +3674,8 @@
     "group20Light",
     "group21Dark",
     "group21Light",
+    "group22Dark",
+    "group22Light",
     "round44Dark",
     "round44Light"
   ]

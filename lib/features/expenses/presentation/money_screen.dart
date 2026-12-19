@@ -18,6 +18,7 @@ import 'providers/expense_providers.dart';
 import 'spending_parts.dart';
 import 'spending_period.dart';
 import 'spending_sheet.dart';
+import 'trends_page.dart';
 
 /// Opens Accounts and cards; passed in by `app/`, because that sheet adds
 /// and removes accounts (architecture rule 3).
@@ -139,6 +140,9 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             methods: report.byMethod,
           ),
         ),
+        // This month against the same days of last month, whatever period
+        // is shown (round 46, 5d).
+        _padded(SpendingTrendsRow(now: now)),
         const SizedBox(height: 22),
         // Only the accounts that spent something (owner, 7 Dec 2026).
         if (spentFrom.isNotEmpty) ...[

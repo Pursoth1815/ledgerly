@@ -93,6 +93,14 @@ GoRouter appRouter(Ref ref) {
                     },
                   ),
                   routes: [
+                    // Over the tabs, like Screen time: no tab bar on it (owner,
+                    // 19 Dec 2026).
+                    if (tab == AppTab.money)
+                      GoRoute(
+                        path: 'trends',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const SpendingTrendsPage(),
+                      ),
                     if (tab == AppTab.money)
                       GoRoute(
                         path: 'lending/:person',

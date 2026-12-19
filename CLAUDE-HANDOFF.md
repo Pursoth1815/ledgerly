@@ -16,7 +16,7 @@ Notes for Claude between chats. There is one handoff file, this one; the old pri
   - The trip sheet reads a shared or attached PDF (T10), adds it to a ticket already saved with its PNR (T11), or says it could not (T12). A bus has Operator and Boarding point (`TripInput.boardingPoint`, kept in `trips.boarding_from` for a bus).
   - Seat and berth (owner, 19 Dec 2026): the number is the seat, the berth is LB, MB, UB, SL or SU, in the SMS reader too. Database version 28 moves a saved train's number-only berth to its seat.
   - Android's text differs from PDFium's on the Mac ("Booked From", "CNF /S7/42/MIDDLE", places broken after a hyphen). To see it, a tiny dex run with `app_process` on the phone prints `PdfRenderer` page text to the terminal; nothing is written to the phone or the Mac. Remove the dex from `/data/local/tmp` after.
-- Next after part 1: part 2, spending trends, drawn first.
+- Part 1 and the fixes are merged (#135, #136). **Part 2, spending trends, is drawn as round 46** (5d, and 5e as story cards, option A of three, chosen by the owner on 19 Dec, a new group 21 at the end of the canvas, as group 7's row was full; the Money tab's Ocean card stays as built) on `docs/draw-spending-trends`, uncommitted, waiting for the owner's review. Canvas version after it: 1797676914-7ac7. The five points to check are in `docs/mockups/README.md`, "Review round 46".
 
 ## Rules that matter every time
 

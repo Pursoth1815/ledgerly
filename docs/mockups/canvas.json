@@ -2528,6 +2528,42 @@
       "title": "20 · Today and Money: the spending card without a chip, five options (light)",
       "x": 4230
     },
+    "TrendsEntry.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Money with a Spending trends row (round 46)",
+      "w": 390,
+      "x": 0,
+      "y": 47734
+    },
+    "TrendsEntryLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5d · Money with a Spending trends row (round 46) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 47734
+    },
+    "TrendsPage.dc.html": {
+      "h": 1720,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5e · Spending trends (round 46, option A chosen)",
+      "w": 390,
+      "x": 470,
+      "y": 47734
+    },
+    "TrendsPageLight.dc.html": {
+      "h": 1720,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5e · Spending trends (round 46, option A chosen) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 47734
+    },
     "CaptureUnknown.dc.html": {
       "h": 980,
       "is_interactive": true,
@@ -3032,6 +3068,22 @@
       "x": 3760,
       "y": 45154
     },
+    "group21Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "21 · Money: spending trends (round 46)",
+      "w": 250,
+      "x": 0,
+      "y": 47454
+    },
+    "group21Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "21 · Money: spending trends (round 46)",
+      "w": 250,
+      "x": 3760,
+      "y": 47454
+    },
     "round44Dark": {
       "kind": "title1",
       "maxW": 1330,
@@ -3336,6 +3388,10 @@
     "SpendingCardColourLight.dc.html",
     "SpendingCardNoChip.dc.html",
     "SpendingCardNoChipLight.dc.html",
+    "TrendsEntry.dc.html",
+    "TrendsPage.dc.html",
+    "TrendsEntryLight.dc.html",
+    "TrendsPageLight.dc.html",
     "CaptureUnknown.dc.html",
     "CaptureUnknownLight.dc.html",
     "CaptureSummary.dc.html",
@@ -3400,6 +3456,8 @@
     "group19Light",
     "group20Dark",
     "group20Light",
+    "group21Dark",
+    "group21Light",
     "round44Dark",
     "round44Light"
   ]

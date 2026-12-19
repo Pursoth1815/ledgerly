@@ -34,6 +34,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 18 · Credit card: an optional due date | D1 to D3; approved (round 39) |
 | 19 · Dark card, toast and marking a bill as paid | three boards of options; P3 and T1 chosen, J, K and L turned down (round 40) |
 | 20 · The spending card in colour | M, N, O and Q (round 41); M without the chip beside R, S, U and V; R chosen (round 42) |
+| 21 · Money: spending trends | 5d and 5e (round 46). Group 7's row had room for one screen only, so they start a group of their own |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -75,6 +76,8 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 5a | Money tab: Expenses | 3, 4 | Day / Week / Month, filter by account or card, show all |
 | 5b | Show all categories (sheet) | 4 | View and account or card set in Tweaks |
 | 5c | Show all expenses (sheet) | 4 | The same sheet in its expenses view |
+| 5d | Money with a Spending trends row (round 46) | 11 | The Ocean card unchanged; the row opens 5e |
+| 5e | Spending trends, story cards (round 46, option A chosen) | 11 | Opened from the row on 5d |
 | 6 | Travel list | 7 | All / Train / Bus filter |
 | 6b | Ticket details, train | 7 | |
 | 6c | Ticket details, bus | 7 | |
@@ -348,6 +351,26 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
+## Review round 46: spending trends (19 Dec 2026)
+
+Phase 11, part 2 (proposal revision 3.6): month by month, each category this month against last, and spending by weekday. A new group 21, both themes, with the made-up November of the Money mockup (₹19,070 by 15 Nov), so the figures match screen 5a.
+
+**Drawn again (owner, 19 Dec 2026):** the first drawing put a new green card on the Money tab in place of the Ocean card ("why u changed card in money tab"), and the owner did not like the trends page ("not good try different"). Now:
+
+- **5d · The Money tab as built,** the Ocean card unchanged, with one new row under it: **Spending trends**, "₹2,920 more than by 15 October". A tap opens the trends page.
+- **Three styles of the trends page were drawn. The owner chose A, story cards (19 Dec 2026),** and 5e shows it. B and C are removed from the canvas:
+  - **A · Story cards:** three bold gradient cards, one thing each. Violet: November so far as a big amount over a smooth line through six months (this month dotted, the average dashed). Orange into rose: "Shopping is up ₹2,850, Fuel is down ₹330", then each category with what it was by 15 October. Green into teal: "Saturday is your big day", seven capsule bars.
+  - **B · One chart at a time:** Months, Categories and Weekdays as tabs, each with one big chart on an Ocean-coloured card and three short rows under it. The board shows the three tabs one under another. Categories is a two-sided chart: less to the left in green, more to the right in orange.
+  - **C · Bubbles and heat:** each month a bubble as big as its spending; this month's categories as one colour strip over the same days of last month's, with chips for the differences; and the last 8 weeks as a grid of days, brighter for more spent, with an average day under each column.
+
+What the page decides, for the owner to check:
+
+1. **The comparison is by the same day.** In the middle of a month, all of last month against half of this one would always look like less; so November so far is set against 1 to 15 October.
+2. **Expenses only,** as on Money: refunds lower the month the purchase was in; lending, money in and card bills never count. Card bill adjustments count, as they are expenses under Bills.
+3. **The weekday average uses the last 8 weeks.**
+4. **No limits and no advice:** the page shows how spending changes, never a budget or a warning (owner, 19 Dec 2026: budgets removed).
+5. **Where it opens:** only from the row on Money. Today's "December so far" card could open it too.
 
 ## Phase 11, part 1: a ticket from its PDF (19 Dec 2026)
 

@@ -214,6 +214,7 @@ class SpendingList extends StatelessWidget {
     required this.categories,
     required this.now,
     required this.onEdit,
+    this.byMonth = false,
     super.key,
   });
 
@@ -222,12 +223,16 @@ class SpendingList extends StatelessWidget {
   final DateTime now;
   final ValueChanged<SpendingEntry> onEdit;
 
+  /// By month instead, each row named by its day: one shop's payments
+  /// (round 50, SH2).
+  final bool byMonth;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final days = <String, List<SpendingEntry>>{};
     for (final e in entries) {
-      (days[e.localDate] ??= []).add(e);
+      (days[byMonth ? e.localDate.substring(0, 7) : e.localDate] ??= []).add(e);
     }
     return Container(
       decoration: BoxDecoration(
@@ -242,17 +247,29 @@ class SpendingList extends StatelessWidget {
           for (final (i, MapEntry(key: day, value: items)) in days.entries.indexed) ...[
             if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
             _DayHeader(
-              label: dayLabel(day, now),
+              label: byMonth ? _monthLabel(day, now) : dayLabel(day, now),
               // A day with only refunds has nothing counted in it.
               total: items.every((e) => e.isRefund) ? null : items.fold(0, (sum, e) => sum! + e.countedPaise),
             ),
             for (final e in items)
-              _EntryRow(entry: e, category: categoryLook(e.categoryId, categories), onEdit: () => onEdit(e)),
+              _EntryRow(
+                entry: e,
+                category: categoryLook(e.categoryId, categories),
+                title: byMonth ? dayLabel(e.localDate, now) : null,
+                onEdit: () => onEdit(e),
+              ),
           ],
         ],
       ),
     );
   }
+}
+
+/// "December", or "December 2025" for an earlier year, from YYYY-MM.
+String _monthLabel(String month, DateTime now) {
+  final year = int.parse(month.substring(0, 4));
+  final name = monthNames[int.parse(month.substring(5, 7)) - 1];
+  return year == now.year ? name : '$name $year';
 }
 
 /// "Today · Sun 15 Nov", "Yesterday · Sat 14 Nov" or "Fri 13 Nov".
@@ -292,11 +309,14 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.entry, required this.category, required this.onEdit});
+  const _EntryRow({required this.entry, required this.category, required this.onEdit, this.title});
 
   final SpendingEntry entry;
   final LedgerCategory category;
   final VoidCallback onEdit;
+
+  /// In place of the shop's name, on its own page.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +346,7 @@ class _EntryRow extends StatelessWidget {
         tag = 'Counts in ${monthNames[bought.month - 1].substring(0, 3)}';
       }
     } else {
-      title = e.merchant ?? category.name;
+      title = this.title ?? e.merchant ?? category.name;
       // The category and the time; the dot's colour says how it was paid
       // (owner, 13 Dec 2026: no method or account names).
       sub = '${category.name} · ${clockText(e.occurredAt.toLocal())}';

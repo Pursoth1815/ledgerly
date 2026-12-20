@@ -28,6 +28,17 @@ const formerDefaultCategoryIds = {'category-gifts'};
 /// (owner, 12 Dec 2026).
 const investmentsCategoryId = 'category-investments';
 
+/// Payments in these categories are left out of Top shops (owner, 20 Dec
+/// 2026): a fuel station, rent, a subscription, insurance or an investment
+/// is not a shop to compare.
+const notShopCategoryIds = {
+  'category-fuel',
+  investmentsCategoryId,
+  'category-subscriptions',
+  'category-rent',
+  'category-insurance',
+};
+
 /// Defaults whose icon changed, and the icon they had: Fun's star, now
 /// Movies' film (owner, 8 Dec 2026). The old icon moves to the new one when
 /// that is free.

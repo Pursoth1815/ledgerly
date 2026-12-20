@@ -24,6 +24,7 @@ class SpendingTrends {
     required this.categories,
     required this.weekdayPaise,
     required this.weekdaysFrom,
+    required this.topShops,
     required this.isEmpty,
   });
 
@@ -121,6 +122,10 @@ class SpendingTrends {
       categories: categories,
       weekdayPaise: weekdayPaise,
       weekdaysFrom: weekdaysFrom,
+      topShops: SpendingReport([
+        for (final e in entries)
+          if (e.localDate.compareTo(thisFrom) >= 0 && e.localDate.compareTo(todayKey) <= 0) e,
+      ]).byShop.take(3).toList(),
       isEmpty: first == null,
     );
   }
@@ -175,6 +180,10 @@ class SpendingTrends {
   /// The first day of the weekday averages: 8 weeks ago, or the first
   /// expense when that is later.
   final DateTime weekdaysFrom;
+
+  /// The three shops paid most this month so far, the most first (round
+  /// 51), as `SpendingReport.byShop` counts them.
+  final List<ShopSpending> topShops;
 
   /// Nothing was ever spent.
   final bool isEmpty;

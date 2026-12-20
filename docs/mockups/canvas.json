@@ -2969,6 +2969,78 @@
       "x": 2350,
       "y": 51694
     },
+    "ShopPodiumA.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, A Podium (round 51)",
+      "w": 390,
+      "x": 0,
+      "y": 53138
+    },
+    "ShopPodiumALight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, A Podium (round 51) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 53138
+    },
+    "ShopPodiumB.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, B Medals (round 51)",
+      "w": 390,
+      "x": 470,
+      "y": 53138
+    },
+    "ShopPodiumBLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, B Medals (round 51) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 53138
+    },
+    "ShopPodiumC.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, C Pillars (round 51)",
+      "w": 390,
+      "x": 940,
+      "y": 53138
+    },
+    "ShopPodiumCLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH1 · Spending trends: Top shops, C Pillars (round 51) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 53138
+    },
+    "ShopHistoryPage.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH2 · One shop: totals and every payment (round 50)",
+      "w": 390,
+      "x": 1410,
+      "y": 53138
+    },
+    "ShopHistoryPageLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "SH2 · One shop: totals and every payment (round 50) (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 53138
+    },
     "SplitBillEditLight.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -3412,6 +3484,22 @@
       "x": 0,
       "y": 51414
     },
+    "group24Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "24 · Money: top shops and shop history (rounds 50 and 51)",
+      "w": 250,
+      "x": 0,
+      "y": 52858
+    },
+    "group24Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "24 · Money: top shops and shop history (rounds 50 and 51)",
+      "w": 250,
+      "x": 3760,
+      "y": 52858
+    },
     "group23Light": {
       "kind": "title1",
       "maxW": 3200,
@@ -3757,6 +3845,14 @@
     "SplitBillList.dc.html",
     "SplitBillListLight.dc.html",
     "SplitBillEdit.dc.html",
+    "ShopPodiumA.dc.html",
+    "ShopPodiumALight.dc.html",
+    "ShopPodiumB.dc.html",
+    "ShopPodiumBLight.dc.html",
+    "ShopPodiumC.dc.html",
+    "ShopPodiumCLight.dc.html",
+    "ShopHistoryPage.dc.html",
+    "ShopHistoryPageLight.dc.html",
     "SplitBillEditLight.dc.html"
   ],
   "pages": [],

@@ -677,10 +677,7 @@ class CaptureInboxEngine {
     };
   }
 
-  static String? _merchantKey(String? payee) {
-    final key = payee?.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-    return key == null || key.isEmpty ? null : key;
-  }
+  static String? _merchantKey(String? payee) => SpendingEntry.shopKeyOf(payee);
 
   // --- The Review Inbox ---------------------------------------------------
 

@@ -10,6 +10,10 @@ abstract final class RoutePaths {
   /// Spending trends, over the tabs from Money (mockup 5e, Phase 11, part 2).
   static const spendingTrends = '$money/trends';
 
+  /// One shop's payments, over the tabs from Money's Top shops (round 50,
+  /// SH2). [key] is the shop's Paid to name, as `SpendingEntry.shopKey`.
+  static String shop(String key) => '$money/shop/${Uri.encodeComponent(key)}';
+
   /// One person's lending, inside the Money tab.
   static String lendingPerson(String personId) => '$money/lending/$personId';
 

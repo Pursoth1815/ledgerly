@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top shops podium, on Spending trends</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<main style="padding: 0 20px 40px; display: flex; flex-direction: column; gap: 18px">
+
+<!-- The trends page scrolled to its end: the weekday card as drawn in round 46, unchanged, then the new fourth card. -->
+<section aria-hidden="true" style="margin-top: -150px; border-radius: 28px; padding: 20px; color: #FFFFFF; background: linear-gradient(150deg, #047857 0%, #0F766E 50%, #0E7490 100%); box-shadow: 0 18px 40px rgba(13,148,136,0.35); display: flex; flex-direction: column; gap: 14px">
+<div style="height: 150px; display: flex; align-items: flex-end; gap: 10px"><sc-for list="{{week}}" as="w" hint-placeholder-count="7"><span style="flex: 1; height: {{w}}; border-radius: 14px; background: rgba(255,255,255,0.35)"></span></sc-for></div>
+<div style="display: flex; gap: 10px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.8)"><span style="flex: 1; text-align: center">M</span><span style="flex: 1; text-align: center">T</span><span style="flex: 1; text-align: center">W</span><span style="flex: 1; text-align: center">T</span><span style="flex: 1; text-align: center">F</span><span style="flex: 1; text-align: center; color: #FFFFFF; font-weight: 800">S</span><span style="flex: 1; text-align: center">S</span></div>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">An average day over the last 8 weeks</span>
+</section>
+
+<!-- A · Podium: three white steps, 2 · 1 · 3, each shop standing on its step. -->
+<sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Top shops" style="border-radius: 28px; padding: 20px 20px 0; color: #FFFFFF; background: linear-gradient(150deg, #92400E 0%, #B45309 50%, #A16207 100%); box-shadow: 0 18px 40px rgba(180,83,9,0.35); display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">TOP SHOPS</span>
+<span style="font-size: 24px; font-weight: 800; line-height: 30px">Saravana Bhavan leads.<br><span style="color: rgba(255,255,255,0.75)">₹4,000 in 3 payments.</span></span>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">1 to 15 November · Fuel, Rent, Subscriptions, Insurance and Investments left out</span>
+<div style="display: flex; align-items: flex-end; gap: 8px; margin-top: 6px">
+<sc-for list="{{podium}}" as="p" hint-placeholder-count="3">
+<a href="ShopHistoryPage.dc.html" aria-label="{{p.a11y}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #FFFFFF; text-decoration: none">
+<span aria-hidden="true" style="width: {{p.tile}}; height: {{p.tile}}; border-radius: 50%; background: {{p.colour}}; color: #0D0F14; border: 3px solid rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800">{{p.initial}}</span>
+<span style="max-width: 100%; text-align: center; font-size: 13px; font-weight: 800; line-height: 16px">{{p.name}}</span>
+<span style="font-size: 15px; font-weight: 800">{{p.amount}}</span>
+<span style="width: 100%; height: {{p.step}}; border-radius: 16px 16px 0 0; background: {{p.stepBg}}; display: flex; flex-direction: column; align-items: center; padding-top: 10px; box-sizing: border-box"><span style="font-size: 30px; font-weight: 800; line-height: 32px">{{p.rank}}</span><span style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.8)">{{p.count}}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<!-- B · Medals: a night card; the steps are gold, silver and bronze. -->
+<sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Top shops" style="border-radius: 28px; padding: 20px 20px 0; color: #FFFFFF; background: linear-gradient(150deg, #1E1B4B 0%, #33318A 60%, #4C1D95 100%); box-shadow: 0 18px 40px rgba(49,46,129,0.4); display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">TOP SHOPS · NOVEMBER SO FAR</span>
+<span style="font-size: 24px; font-weight: 800; line-height: 30px">Your three most-paid shops</span>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">1 to 15 November · Fuel, Rent, Subscriptions, Insurance and Investments left out</span>
+<div style="display: flex; align-items: flex-end; gap: 8px; margin-top: 10px">
+<sc-for list="{{podium}}" as="p" hint-placeholder-count="3">
+<a href="ShopHistoryPage.dc.html" aria-label="{{p.a11y}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #FFFFFF; text-decoration: none">
+<span style="position: relative; display: flex"><span aria-hidden="true" style="width: {{p.tile}}; height: {{p.tile}}; border-radius: 16px; background: {{p.colour}}; color: #0D0F14; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800">{{p.initial}}</span><span aria-hidden="true" style="position: absolute; right: -8px; bottom: -8px; width: 24px; height: 24px; border-radius: 12px; background: {{p.medal}}; color: #1A1206; border: 2px solid #1E1B4B; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{p.rank}}</span></span>
+<span style="max-width: 100%; margin-top: 4px; text-align: center; font-size: 13px; font-weight: 800; line-height: 16px">{{p.name}}</span>
+<span style="width: 100%; height: {{p.step}}; border-radius: 14px 14px 0 0; background: {{p.medalStep}}; color: #1A1206; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; box-sizing: border-box"><span style="font-size: 16px; font-weight: 800">{{p.amount}}</span><span style="font-size: 11px; font-weight: 700; opacity: 0.75">{{p.count}}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<!-- C · Pillars: round pillars like the weekday capsules, each shop on top of its own; a crown for the first. -->
+<sc-if value="{{isC}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Top shops" style="border-radius: 28px; padding: 20px; color: #FFFFFF; background: linear-gradient(150deg, #0369A1 0%, #1D4ED8 55%, #6D28D9 100%); box-shadow: 0 18px 40px rgba(29,78,216,0.35); display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: rgba(255,255,255,0.72)">TOP SHOPS</span>
+<span style="font-size: 24px; font-weight: 800; line-height: 30px">Saravana Bhavan is your number one.</span>
+<span style="font-size: 12px; color: rgba(255,255,255,0.75)">1 to 15 November · Fuel, Rent, Subscriptions, Insurance and Investments left out</span>
+<div style="height: 250px; display: flex; align-items: flex-end; gap: 14px; padding: 0 6px">
+<sc-for list="{{podium}}" as="p" hint-placeholder-count="3">
+<a href="ShopHistoryPage.dc.html" aria-label="{{p.a11y}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #FFFFFF; text-decoration: none">
+<sc-if value="{{p.first}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20"><path d="M2 18h22L22 6l-5 5-4-9-4 9-5-5z" fill="#FDE68A" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"></path></svg></sc-if>
+<span aria-hidden="true" style="width: 46px; height: 46px; border-radius: 23px; background: {{p.colour}}; color: #0D0F14; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; box-shadow: 0 0 0 3px rgba(255,255,255,0.85)">{{p.initial}}</span>
+<span style="width: 100%; height: {{p.pillar}}; border-radius: 22px; background: {{p.pillarBg}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 4px; box-sizing: border-box"><span style="font-size: 15px; font-weight: 800">{{p.amount}}</span><span style="font-size: 22px; font-weight: 800; opacity: 0.85">{{p.rank}}</span></span>
+</a>
+</sc-for>
+</div>
+<div style="display: flex; gap: 14px; padding: 0 6px"><sc-for list="{{podium}}" as="p" hint-placeholder-count="3"><span style="flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center"><span style="font-size: 13px; font-weight: 800; line-height: 16px">{{p.name}}</span><span style="font-size: 11px; color: rgba(255,255,255,0.75)">{{p.count}}</span></span></sc-for></div>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["a","b","c"],"default":"a"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.theme === 'light';
+    const c = light ? { bg: '#F3F4F8', t1: '#11141B' } : { bg: '#0D0F14', t1: '#F3F5F9' };
+    const view = this.props.view || 'a';
+    // Made up, as round 50: 1 to 15 November. Shown 2 · 1 · 3, the first in the middle.
+    const shops = [
+      { rank: 2, name: 'Green Leaf Cafe', amount: '₹2,800', n: 4, colour: '#FF8A4C' },
+      { rank: 1, name: 'Saravana Bhavan', amount: '₹4,000', n: 3, colour: '#FF8A4C' },
+      { rank: 3, name: 'Swiggy', amount: '₹2,500', n: 5, colour: '#FF8A4C' }
+    ];
+    const step = { 1: '116px', 2: '88px', 3: '68px' };
+    const pillar = { 1: '166px', 2: '126px', 3: '106px' };
+    const medal = { 1: '#FACC15', 2: '#E5E7EB', 3: '#FDBA74' };
+    const medalStep = { 1: 'linear-gradient(to bottom, #FDE68A, #CA8A04)', 2: 'linear-gradient(to bottom, #F3F4F6, #9CA3AF)', 3: 'linear-gradient(to bottom, #FED7AA, #C2410C)' };
+    const podium = shops.map((s) => ({
+      ...s, initial: s.name[0], count: s.n + ' payments', first: s.rank === 1,
+      tile: s.rank === 1 ? '58px' : '48px',
+      step: step[s.rank], stepBg: s.rank === 1 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)',
+      pillar: pillar[s.rank], pillarBg: s.rank === 1 ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)',
+      medal: medal[s.rank], medalStep: medalStep[s.rank],
+      a11y: 'Number ' + s.rank + ', ' + s.name + ', ' + s.amount + ', ' + s.n + ' payments. Open'
+    }));
+    return {
+      c, podium,
+      week: ['62px', '70px', '58px', '66px', '96px', '140px', '84px'],
+      isA: view === 'a', isB: view === 'b', isC: view === 'c'
+    };
+  }
+}
+</script>
+</body>
+</html>

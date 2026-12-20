@@ -311,6 +311,7 @@ class _EntryRow extends StatelessWidget {
     final String sub;
     final String amount;
     String? tag;
+    var split = false;
     if (e.isRefund) {
       title = e.merchant == null ? 'Refund' : 'Refund · ${e.merchant}';
       final bought = e.originalDate == null ? null : DateTime.parse(e.originalDate!);
@@ -329,8 +330,18 @@ class _EntryRow extends StatelessWidget {
       // The category and the time; the dot's colour says how it was paid
       // (owner, 13 Dec 2026: no method or account names).
       sub = '${category.name} · ${clockText(e.occurredAt.toLocal())}';
-      amount = formatRupees(e.amountPaise);
+      // A split bill counts whole until the friends pay it back (owner,
+      // 20 Dec 2026); the tag says what they still owe, or what came back.
+      amount = formatRupees(e.spentPaise);
       if (e.refundedPaise > 0) tag = '${formatRupees(e.refundedPaise)} refunded';
+      if (e.splitPaise > 0) {
+        tag = switch (e) {
+          _ when e.splitLeftPaise > 0 => 'Split · ${formatRupees(e.splitLeftPaise)} owed',
+          _ when e.splitBackPaise > 0 => 'Split · ${formatRupees(e.splitBackPaise)} back',
+          _ => 'Split · ${formatRupees(e.billPaise)} in all',
+        };
+        split = true;
+      }
     }
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 60),
@@ -393,12 +404,15 @@ class _EntryRow extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm, vertical: 1),
                     decoration: BoxDecoration(
-                      color: c.surfaceRaised,
+                      color: split ? c.moneyTint : c.surfaceRaised,
                       borderRadius: BorderRadius.circular(LoopdRadius.pill),
                     ),
                     child: Text(
                       tag,
-                      style: LoopdType.micro.copyWith(color: c.textSecondary, fontWeight: FontWeight.w700),
+                      style: LoopdType.micro.copyWith(
+                        color: split ? c.money : c.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

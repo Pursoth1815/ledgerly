@@ -147,7 +147,11 @@ enum LedgerFailure {
   loanHasRepayments('loan_has_repayments'),
 
   /// A repayment or write-off cannot be dated before its loan.
-  beforeLoan('before_loan');
+  beforeLoan('before_loan'),
+
+  /// A split bill needs at least one friend, each once with a share above
+  /// ₹0, and leaves the owner a share above ₹0 (round 49).
+  invalidSplit('invalid_split');
 
   const LedgerFailure(this.code);
 

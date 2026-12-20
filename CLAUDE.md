@@ -52,7 +52,7 @@ The owner reviews and merges everything. Claude never merges its own work.
 - **No network,** with one exception. The store build ships without the internet permission. The personal build may ask for it only to fetch bank alert emails from the owner's own Gmail, read-only, over IMAP to `imap.gmail.com` (Phase 6, ADR 0019, owner, 8 Dec 2026). Nothing else may use the network, and Dart gets no networking package.
 - **No AI services** of any kind: no cloud APIs, no proxy, no keys. The assistant is rule-based and never called AI in the UI.
 - **Nothing detected is saved silently.** Every detected item goes to the Review Inbox for the owner to confirm.
-- **Money rules** go only through the ledger engine. Loopd records spending only: no bank balances, no Cash in hand, and no income, own-transfer, ATM or card bill entries (owner, 23 Nov 2026). Those SMS come to the Review Inbox to dismiss or correct. Lending is never an expense or income.
+- **Money rules** go only through the ledger engine. Loopd records spending only: no bank balances, no Cash in hand, and no income, own-transfer, ATM or card bill entries (owner, 23 Nov 2026). Those SMS come to the Review Inbox to dismiss or correct. Lending is never an expense or income, with one exception: a split bill counts whole as the owner's spending until each friend pays their share back, and money paid back comes off the bill's own month (owner, 20 Dec 2026).
 - **Removed features** (listed in `TO-DO.md`) must not come back under another name. **Postponed features** stay in `TO-DO.md` until the owner schedules them.
 - **Do not add scope.** Suggest ideas instead, and add them to `TO-DO.md` only if the owner agrees.
 

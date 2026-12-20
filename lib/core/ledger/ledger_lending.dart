@@ -55,6 +55,8 @@ extension LedgerLending on LedgerEngine {
         occurredAt: occurredAt,
         merchant: about,
         note: note,
+        // A friend's share of a split bill stays part of it.
+        splitOf: row.splitOf,
         postings: {shares.keys.single: amountPaise, fromAccountId: -amountPaise},
       ),
       action: 'edit',
@@ -299,6 +301,7 @@ extension LedgerLending on LedgerEngine {
           note: first.note,
           account: accounts[first.accountId],
           isEdited: first.isEdited,
+          splitOf: first.splitOf,
         ),
       );
     }
@@ -351,11 +354,16 @@ extension LedgerLending on LedgerEngine {
   }
 
   /// [said] when it fits the account, such as net banking from an SMS.
-  /// Otherwise Cash for Cash, and UPI for a bank account.
+  /// Otherwise Cash for Cash, Credit Card for a card (a split bill's share),
+  /// and UPI for a bank account.
   Future<PaymentMethod> _methodFor(String accountId, PaymentMethod? said) async {
     final account = await _dao.getAccount(accountId) ?? (throw const LedgerException(LedgerFailure.notFound));
     if (said != null && said.fundingKind.db == account.kind) return said;
-    return account.kind == AccountKind.cash.db ? PaymentMethod.cash : PaymentMethod.upi;
+    return switch (AccountKind.fromDb(account.kind)) {
+      AccountKind.cash => PaymentMethod.cash,
+      AccountKind.creditCard => PaymentMethod.creditCard,
+      _ => PaymentMethod.upi,
+    };
   }
 
   /// A live loan, borrowing or money paid back, with loan or debt id → how

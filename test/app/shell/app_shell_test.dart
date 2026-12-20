@@ -219,6 +219,12 @@ void main() {
     );
     expect(find.text('Add expense'), findsOneWidget);
     expect(find.byKey(ExpenseSheet.formKey), findsOneWidget, reason: 'loaded by the time it is up');
+    // The form is a lazy list, and the account row is below the Split card.
+    await tester.scrollUntilVisible(
+      find.text('No bank accounts yet. UPI is paid from one.'),
+      200,
+      scrollable: find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first,
+    );
     expect(find.text('No bank accounts yet. UPI is paid from one.'), findsOneWidget);
 
     await tester.ensureVisible(find.text('+ Add bank account'));

@@ -360,6 +360,22 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Phase 11, part 4: split a bill (20 Dec 2026)
+
+Built from round 49 (SP1 to SP6). What differs from the drawings, or was settled while building:
+
+- **The whole bill is spending until it is paid back (owner, 20 Dec 2026, after the first phone test; this replaces SP3's and SP5's "only your share is spending").** A ₹2,100 bill split three ways counts ₹2,100 in Money, its category, its account or card and the trends. Money paid back, or set against what the owner owed that friend, comes off the bill's own month, even when it comes in a later month. A share written off stays spending. A card's bill always counts the whole bill.
+- **Wording that follows from it:** Save says **Save ₹2,100** and the toast "Saved ₹2,100 · Food · split with 2"; the Split row says "Their shares go to Dues · spending until paid back"; Split's totals say "your share" and "to Dues · until paid back", with "All ₹2,100 is your spending until they pay you back." (on a card: "Kiwi’s bill counts all ₹3,600. What they pay you back comes off your spending."); Add someone says "It is your spending until they pay you back."
+- **The Money row** shows what counts now (₹2,100, then ₹1,400 after one friend pays ₹700) with **Split · ₹1,400 owed**, then **Split · ₹2,100 back** once everyone has paid (or **Split · ₹2,100 in all** when it was written off).
+- **A friend's share is a loan linked to the bill** (`split_of`, database version 30), paid from the same bank, Cash or card. A plain loan still can't be paid by card; only a split's share can.
+- **Take a friend out** with the **×** at the end of their row. It is greyed for a friend who has paid back, as the note under the totals says.
+- **The Money mark** sits under the amount, where a refund's mark goes, not under the shop's line.
+- **Not built:** SP1's "Shared it? Split it below" line under the amount; the Split row already says it.
+- **Add someone** has a name box and the Dues list, without the contacts button: lending's person picker can't be used from the expense form, as lending already uses the form.
+- **In Dues** a share reads "Lent ₹700", with "Saravana Bhavan · Split · 18 Dec · from Primary ••2210", and a tap opens the bill's form, so the split is changed in one place.
+- **Delete:** deleting a split bill deletes its shares too; it is refused while a friend has paid back ("Someone in the split has paid you back. Delete that in Dues first."). Undo brings the whole split back, and undoing a Review Inbox split puts the payment back in the inbox.
+- **Duplicates:** a payment the SMS or email reports again is matched by the whole bill, not by your share.
+
 ## Review round 49: split a bill (19 Dec 2026)
 
 Phase 11, part 4, drawn in `SplitBill.dc.html` (SP1 to SP6, group 23). The owner's answers before drawing: a bill can be split from Add expense and from a detected payment in the Review Inbox; a split can be paid from any bank, Cash or a credit card; it stays one split that can be opened and changed later; shares are equal at first and any of them can be changed.

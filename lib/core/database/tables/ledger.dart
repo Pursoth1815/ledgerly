@@ -133,6 +133,11 @@ class LedgerTransactions extends Table {
   TextColumn get merchant => text().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get refundOf => text().nullable().references(LedgerTransactions, #id)();
+
+  /// For a loan: the expense whose bill it is a friend's share of (Phase 11,
+  /// part 4). The expense is the owner's share; it and its loans are one
+  /// split, paid from the same account.
+  TextColumn get splitOf => text().nullable().references(LedgerTransactions, #id)();
   IntColumn get revision => integer()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

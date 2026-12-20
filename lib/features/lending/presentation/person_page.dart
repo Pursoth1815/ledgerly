@@ -27,10 +27,15 @@ import 'write_off_sheet.dart';
 /// bank on each. A tap on one opens it to change or delete; there is no
 /// separate history, as it repeated the list (owner, 19 Dec 2026).
 class PersonPage extends ConsumerWidget {
-  const PersonPage({required this.personId, this.clock = DateTime.now, super.key});
+  const PersonPage({required this.personId, this.clock = DateTime.now, this.onOpenSplit, super.key});
 
   final String personId;
   final DateTime Function() clock;
+
+  /// Opens the bill a friend's share was split from (Phase 11, part 4): a
+  /// share is changed in the split, never on its own. The app gives it, as
+  /// lending can't open the expense form itself.
+  final void Function(BuildContext context, String expenseId)? onOpenSplit;
 
   static const menuKey = ValueKey('person-menu');
 
@@ -234,9 +239,11 @@ class PersonPage extends ConsumerWidget {
                 now: now,
                 status: _status(entry, person, side, left: left[entry.id] ?? 0, unpaid: unpaid[entry.id] ?? 0),
                 isOpen: (left[entry.id] ?? 0) > 0,
-                onTap: () => entry.kind == TransactionKind.writeOff
-                    ? showWriteOffSheet(context, person, entry: entry)
-                    : showLendSheet(context, mode: LendMode.of(entry.kind), entry: entry, clock: clock),
+                onTap: () => switch ((entry.kind, entry.splitOf, onOpenSplit)) {
+                  (TransactionKind.writeOff, _, _) => showWriteOffSheet(context, person, entry: entry),
+                  (_, final String bill?, final open?) => open(context, bill),
+                  _ => showLendSheet(context, mode: LendMode.of(entry.kind), entry: entry, clock: clock),
+                },
               ),
             ],
           ],
@@ -352,6 +359,7 @@ class _EntryRow extends StatelessWidget {
     };
     final line = [
       ?entry.about,
+      if (entry.splitOf != null) 'Split',
       lendingDay(entry.occurredAt, now: now),
       if (entry.account case final account?) '$way ${accountLabel(account)}',
       // A correction is never hidden (proposal section 6).

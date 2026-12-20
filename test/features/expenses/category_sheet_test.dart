@@ -61,7 +61,16 @@ void main() {
     return ledger;
   }
 
+  /// The form is a lazy list: a row below the Split card (Phase 11, part 4)
+  /// isn't built until it is scrolled near.
+  Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
+    final form = find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable));
+    if (target.evaluate().isNotEmpty || form.evaluate().isEmpty) return;
+    await tester.scrollUntilVisible(target, 200, scrollable: form.first);
+  }
+
   Future<void> tapText(WidgetTester tester, String text) async {
+    await scrollFormTo(tester, find.text(text));
     await tester.ensureVisible(find.text(text).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(text).last);
@@ -415,6 +424,7 @@ void main() {
     await tester.enterText(find.byKey(ExpenseSheet.amountFieldKey), '90');
     // As tapping "+ New"; a focused field in a test keeps scrolling itself
     // back into view, so the chip is pressed directly.
+    await scrollFormTo(tester, find.byType(LoopdDashedButton));
     tester.widget<LoopdDashedButton>(find.byType(LoopdDashedButton)).onTap!();
     await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse, reason: 'the number pad closes first');

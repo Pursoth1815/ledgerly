@@ -87,6 +87,12 @@ void main() {
   }
 
   Future<void> chooseCategory(WidgetTester tester, String name) async {
+    // The form is a lazy list: the categories are below the Split card.
+    await tester.scrollUntilVisible(
+      find.text(name),
+      200,
+      scrollable: find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first,
+    );
     await tester.ensureVisible(find.text(name));
     await tester.pumpAndSettle();
     await tester.tap(find.text(name));

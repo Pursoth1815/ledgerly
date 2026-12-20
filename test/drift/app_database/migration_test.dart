@@ -311,6 +311,33 @@ void main() {
     await db.close();
   });
 
+  test('29 to 30 keeps every transaction, none of them split', () async {
+    final schema = await verifier.schemaAt(29);
+    schema.rawDatabase.execute(
+      'INSERT INTO ledger_transactions (id, kind, payment_method, occurred_at, local_date, merchant, revision, created_at, updated_at) '
+      "VALUES ('t-1', 'expense', 'upi', 0, '2026-12-12', 'Saravana Bhavan', 1, 0, 0), "
+      "('t-2', 'loan', 'upi', 0, '2026-12-12', 'Bike repair', 1, 0, 0)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 30);
+    final rows = await db
+        .customSelect(
+          'SELECT id, merchant, split_of FROM ledger_transactions ORDER BY id',
+        )
+        .get();
+    expect(
+      [for (final row in rows) row.data],
+      [
+        {'id': 't-1', 'merchant': 'Saravana Bhavan', 'split_of': null},
+        {'id': 't-2', 'merchant': 'Bike repair', 'split_of': null},
+      ],
+    );
+    await db.customStatement(
+      "UPDATE ledger_transactions SET split_of = 't-1' WHERE id = 't-2'",
+    );
+    await db.close();
+  });
+
   test('19 to 20 keeps every account and card, with no alert email', () async {
     final schema = await verifier.schemaAt(19);
     schema.rawDatabase.execute(

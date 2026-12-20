@@ -14,6 +14,9 @@ class SpendingPeriod {
 
   final DateTime? _end;
 
+  /// A card bill's days ([SpendingPeriod.bill]).
+  bool get isBill => _end != null;
+
   /// The period of [kind] that holds [now].
   factory SpendingPeriod.current(PeriodKind kind, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);

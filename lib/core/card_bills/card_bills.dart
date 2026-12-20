@@ -188,7 +188,9 @@ class CardBills {
     }
     return _Settled(
       from: from,
-      total: spending.totalPaise,
+      // A split bill paid with the card counts whole: the friends' shares
+      // are on the card's bill too (round 49).
+      total: spending.paidPaise,
       expenses: expenses,
       paid: paid,
       lastPaidAt: lastPaidAt,

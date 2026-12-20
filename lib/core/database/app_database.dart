@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 29;
+  int get schemaVersion => 30;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +231,11 @@ class AppDatabase extends _$AppDatabase {
       from28To29: (migrator, schema) async {
         await migrator.alterTable(TableMigration(schema.accounts));
         await migrator.alterTable(TableMigration(schema.ledgerTransactions));
+      },
+      // Phase 11, part 4: a friend's share of a split bill is a loan linked
+      // to the expense for the owner's share.
+      from29To30: (migrator, schema) async {
+        await migrator.addColumn(schema.ledgerTransactions, schema.ledgerTransactions.splitOf);
       },
     ),
     beforeOpen: (details) async {

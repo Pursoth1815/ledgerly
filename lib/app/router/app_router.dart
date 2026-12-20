@@ -107,7 +107,14 @@ GoRouter appRouter(Ref ref) {
                         pageBuilder: (context, state) => TabPage(
                           key: state.pageKey,
                           name: state.path,
-                          child: PersonPage(personId: state.pathParameters['person']!),
+                          child: PersonPage(
+                            personId: state.pathParameters['person']!,
+                            onOpenSplit: (context, id) => showExpenseSheet(
+                              context,
+                              expenseId: id,
+                              onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
+                            ),
+                          ),
                         ),
                       ),
                     if (tab == AppTab.travel)

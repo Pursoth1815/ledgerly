@@ -29,6 +29,7 @@ import 'form_parts.dart';
 import 'providers/expense_providers.dart';
 import 'refund_sheet.dart' show showRefundSheet;
 import 'spending_parts.dart' show categoryLook;
+import 'split_sheet.dart';
 import 'when_text.dart';
 
 /// Opens a form for a bank account or card from inside the expense form,
@@ -198,6 +199,7 @@ class ExpenseSheet extends ConsumerStatefulWidget {
   static const whenKey = ValueKey('expense-when');
   static const formKey = ValueKey('expense-form');
   static const lentKey = ValueKey('expense-lent');
+  static const splitKey = ValueKey('expense-split');
 
   @override
   ConsumerState<ExpenseSheet> createState() => _ExpenseSheetState();
@@ -217,6 +219,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
   /// The expense being edited, once loaded.
   ExpenseRecord? _original;
+
+  /// The friends the bill is split with (round 49); empty when it is not.
+  SplitPlan _split = const SplitPlan([]);
 
   /// Its account or card when that has been removed since, so it can still
   /// be shown and kept.
@@ -238,14 +243,28 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     null => false,
   };
 
+  /// Any expense can be split, and a detected payment out; a card bill
+  /// adjustment cannot (round 49).
+  bool get _canSplit => switch (_reviewItem) {
+    final item? => item.kind == InboxKind.spend && !item.isBillAdjustment,
+    null => !_reviewing,
+  };
+
   static DateTime _minute(DateTime at) => DateTime(at.year, at.month, at.day, at.hour, at.minute);
 
   @override
   void initState() {
     super.initState();
-    for (final field in [_amount, _merchant, _note]) {
+    for (final field in [_merchant, _note]) {
       field.addListener(() => setState(() => _error = null));
     }
+    // Equal shares follow the bill.
+    _amount.addListener(
+      () => setState(() {
+        _error = null;
+        if (!_split.isEmpty) _split = _split.forBill(parseRupees(_amount.text) ?? 0);
+      }),
+    );
     if (_editing) _load();
     if (_reviewing) _loadReview();
     if (widget.draft case final draft? when !_editing && !_reviewing) {
@@ -295,7 +314,21 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         return;
       }
       _original = expense;
-      _amount.text = amountFieldText(expense.amountPaise);
+      final friends = [
+        for (final share in expense.shares)
+          SplitFriend(
+            name: share.person,
+            amountPaise: share.amountPaise,
+            paidBackPaise: share.paidBackPaise,
+            savedPaise: share.amountPaise,
+          ),
+      ];
+      final equal = SplitPlan.equally(expense.billPaise, friends);
+      _split = SplitPlan(
+        friends,
+        equal: [for (final f in equal.friends) f.amountPaise].join() == [for (final f in friends) f.amountPaise].join(),
+      );
+      _amount.text = amountFieldText(expense.billPaise);
       _merchant.text = expense.merchant ?? '';
       _note.text = expense.note ?? '';
       _when = expense.occurredAt;
@@ -362,6 +395,43 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     });
   }
 
+  /// Opens Split for the amount typed (round 49, SP2).
+  Future<void> _openSplit({required int? billPaise, required String? fundingId, required String categoryName}) async {
+    FocusScope.of(context).unfocus();
+    if (billPaise == null || billPaise <= 0) {
+      showLoopdToast(context, 'Type the amount first', kind: LoopdToastKind.problem);
+      return;
+    }
+    final ledger = ref.read(ledgerEngineProvider);
+    final account = fundingId == null || _method == PaymentMethod.cash ? null : await ledger.getAccount(fundingId);
+    if (!mounted) return;
+    final merchant = _merchant.text.trim();
+    final method = switch (_method) {
+      PaymentMethod.creditCard => 'Credit Card',
+      PaymentMethod.cash => 'Cash',
+      _ => 'UPI',
+    };
+    final about = [
+      if (merchant.isNotEmpty) merchant,
+      method,
+      if (account != null) [account.nickname, if (account.last4 != null) '••${account.last4}'].join(' '),
+    ].join(' · ');
+    final plan = await showSplitSheet(
+      context,
+      billPaise: billPaise,
+      plan: _split.isEmpty ? SplitPlan.equally(billPaise, const []) : _split.forBill(billPaise),
+      about: about,
+      categoryName: categoryName,
+      cardName: _method == PaymentMethod.creditCard ? account?.nickname : null,
+      saved: _original?.shares.isNotEmpty ?? false,
+    );
+    if (plan == null || !mounted) return;
+    setState(() {
+      _split = plan;
+      _error = null;
+    });
+  }
+
   Future<void> _pickWhen() async {
     FocusScope.of(context).unfocus();
     final now = widget.clock();
@@ -383,6 +453,15 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   Future<void> _save({required int amountPaise, required String fundingId, required String categoryName}) async {
     final ledger = ref.read(ledgerEngineProvider);
     final original = _original;
+    // A split bill: the amount typed is the whole bill, and what is saved as
+    // spending is the owner's share (round 49).
+    final shares = [
+      for (final friend in _split.friends) BillShare(person: friend.name, amountPaise: friend.amountPaise),
+    ];
+    final split = shares.isNotEmpty;
+    final saved = split
+        ? 'Saved ${formatRupees(amountPaise)} · $categoryName · split with ${shares.length}'
+        : 'Saved ${formatRupees(amountPaise)} · $categoryName';
     // An SMS-only method, such as debit card, shows as UPI. It is kept as
     // stored unless the method was changed here.
     final keep = original != null && original.method.shownAs == _method;
@@ -408,43 +487,66 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             note: text(_note),
             channel: item.method?.shownAs == _method ? item.channel : null,
           ),
+          split: shares,
         );
         done = ExpenseDone(
           id: id,
           revision: 1,
-          message: 'Saved ${formatRupees(amountPaise)} · $categoryName',
+          message: saved,
           undoneMessage: 'Back in the Review Inbox',
           undo: () => inbox.undoConfirm(item.id),
         );
       } else if (original == null) {
-        final id = await ledger.recordExpense(
-          amountPaise: amountPaise,
-          method: method,
-          fundingAccountId: fundingId,
-          categoryId: _categoryId!,
-          occurredAt: _when,
-          merchant: text(_merchant),
-          note: text(_note),
-          channel: channel,
-        );
-        done = ExpenseDone(
-          id: id,
-          revision: 1,
-          message: 'Saved ${formatRupees(amountPaise)} · $categoryName',
-          undoneMessage: 'Removed ${formatRupees(amountPaise)}',
-        );
+        final id = split
+            ? await ledger.recordSplit(
+                billPaise: amountPaise,
+                method: method,
+                fundingAccountId: fundingId,
+                categoryId: _categoryId!,
+                occurredAt: _when,
+                merchant: text(_merchant),
+                note: text(_note),
+                channel: channel,
+                shares: shares,
+              )
+            : await ledger.recordExpense(
+                amountPaise: amountPaise,
+                method: method,
+                fundingAccountId: fundingId,
+                categoryId: _categoryId!,
+                occurredAt: _when,
+                merchant: text(_merchant),
+                note: text(_note),
+                channel: channel,
+              );
+        done = ExpenseDone(id: id, revision: 1, message: saved, undoneMessage: 'Removed ${formatRupees(amountPaise)}');
       } else {
-        await ledger.editExpense(
-          original.id,
-          amountPaise: amountPaise,
-          method: method,
-          fundingAccountId: fundingId,
-          categoryId: _categoryId!,
-          occurredAt: _when,
-          merchant: text(_merchant),
-          note: text(_note),
-          channel: channel,
-        );
+        if (split || original.shares.isNotEmpty) {
+          await ledger.editSplit(
+            original.id,
+            billPaise: amountPaise,
+            method: method,
+            fundingAccountId: fundingId,
+            categoryId: _categoryId!,
+            occurredAt: _when,
+            merchant: text(_merchant),
+            note: text(_note),
+            channel: channel,
+            shares: shares,
+          );
+        } else {
+          await ledger.editExpense(
+            original.id,
+            amountPaise: amountPaise,
+            method: method,
+            fundingAccountId: fundingId,
+            categoryId: _categoryId!,
+            occurredAt: _when,
+            merchant: text(_merchant),
+            note: text(_note),
+            channel: channel,
+          );
+        }
         if (_categoryId != original.categoryId) {
           await ref.read(captureInboxEngineProvider).learnCategory(original.id, _categoryId!);
         }
@@ -531,9 +633,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     try {
       await ledger.delete(original.id, withRefunds: refunds.isNotEmpty);
       if (!mounted) return;
-      final amount = formatRupees(original.amountPaise);
+      final amount = formatRupees(original.billPaise);
       final extra = switch (refunds.length) {
-        0 => '',
+        0 => original.shares.isEmpty ? '' : ' and its split',
         1 => ' and its refund',
         _ => ' and its ${refunds.length} refunds',
       };
@@ -559,6 +661,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     LedgerFailure.hasLiveRefunds => 'This expense has refunds. Delete them first.',
     LedgerFailure.refundExceedsOriginal => 'Its refunds already add up to more than that amount.',
     LedgerFailure.notFound => 'This expense no longer exists.',
+    LedgerFailure.loanHasRepayments => 'Someone in the split has paid you back. Delete that in Dues first.',
+    LedgerFailure.moreThanOwed => 'A share can’t be less than what that friend paid back.',
+    LedgerFailure.beforeLoan => 'Someone paid back their share before that day. Pick a later day.',
+    LedgerFailure.invalidSplit => 'Your share must be more than ₹0.',
     _ => 'Could not save. Check the amount, the account and the category.',
   };
 
@@ -583,8 +689,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     };
     final amountPaise = parseRupees(_amount.text);
     final validAmount = amountPaise != null && amountPaise > 0;
+    final splitProblem = validAmount ? _split.problem(amountPaise) : null;
     final future = _when.isAfter(widget.clock());
-    final message = future ? 'That time is still to come. Pick a time that has passed.' : _error;
+    final message = future ? 'That time is still to come. Pick a time that has passed.' : _error ?? splitProblem;
 
     Widget body;
     String? fundingId;
@@ -618,10 +725,26 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             controller: _amount,
             accent: accent,
             autofocus: !_editing && !_reviewing,
+            below: _split.isEmpty || !validAmount
+                ? null
+                : Text(
+                    'Your share ${formatRupees(_split.ownPaise(amountPaise))} · '
+                    '${formatRupees(_split.friendsPaise)} to Dues',
+                    style: LoopdType.small.copyWith(color: c.money, fontWeight: FontWeight.w700),
+                  ),
           ),
-          if (_canLend) ...[
+          if (_canLend && _split.isEmpty) ...[
             const SizedBox(height: 18),
             _LentCard(onTap: _saving ? null : () => Navigator.of(context).pop(const _LendInstead())),
+          ],
+          if (_canSplit) ...[
+            SizedBox(height: _canLend && _split.isEmpty ? 10 : 18),
+            _SplitCard(
+              plan: _split,
+              onTap: _saving
+                  ? null
+                  : () => _openSplit(billPaise: amountPaise, fundingId: fundingId, categoryName: categoryName),
+            ),
           ],
           const SizedBox(height: 22),
           DetailsCard(
@@ -728,7 +851,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       );
     }
 
-    final canSave = ready && validAmount && fundingId != null && _categoryId != null && !future && !_saving;
+    final canSave =
+        ready && validAmount && splitProblem == null && fundingId != null && _categoryId != null && !future && !_saving;
     final title = _reviewing ? 'Transaction details' : (_editing ? 'Edit expense' : 'Add expense');
     return Focus(
       focusNode: _restingFocus,
@@ -766,6 +890,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           Divider(height: 1, thickness: 1, color: c.line),
           const SizedBox(height: 14),
           LoopdButton(
+            // A split bill is saved whole: it is all spending until paid back.
             label: validAmount ? 'Save ${formatRupees(amountPaise)}' : 'Save',
             onTap: canSave
                 ? () => _save(amountPaise: amountPaise, fundingId: fundingId!, categoryName: categoryName)
@@ -1244,6 +1369,80 @@ class _LentCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Icon(Icons.chevron_right_rounded, color: c.lending),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Split this bill?" (round 49, SP1 and SP3): under "Lent this to
+/// someone?", it opens Split. Once split, it says with whom and how.
+class _SplitCard extends StatelessWidget {
+  const _SplitCard({required this.plan, required this.onTap});
+
+  final SplitPlan plan;
+  final VoidCallback? onTap;
+
+  /// "Arun", "Arun and Divya", "Arun, Divya and Meena", "Arun, Divya and 2 more".
+  static String names(List<String> names) => switch (names.length) {
+    0 => '',
+    1 => names.single,
+    2 || 3 => '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}',
+    _ => '${names.take(2).join(', ')} and ${names.length - 2} more',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final split = !plan.isEmpty;
+    final title = split ? 'Split with ${names([for (final f in plan.friends) f.name])}' : 'Split this bill?';
+    final sub = !split
+        ? 'Their shares go to Dues · spending until paid back'
+        // Equal shares can still differ: a friend who paid back more than
+        // an equal share keeps that.
+        : plan.equal && plan.friends.every((f) => f.amountPaise == plan.friends.first.amountPaise)
+        ? '${formatRupees(plan.friends.first.amountPaise)} each · equally'
+        : 'Shares changed · ${formatRupees(plan.friendsPaise)} to Dues';
+    final action = split ? 'Change' : 'Split';
+    return LoopdPressable(
+      key: ExpenseSheet.splitKey,
+      onTap: onTap,
+      label: '$title. $sub. $action',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: c.moneyTint,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: c.money.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: c.money, borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.group_outlined, size: 22, color: c.background),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: LoopdType.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(sub, style: LoopdType.small.copyWith(color: c.textSecondary)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              action,
+              style: LoopdType.small.copyWith(color: c.money, fontWeight: FontWeight.w800),
+            ),
           ],
         ),
       ),

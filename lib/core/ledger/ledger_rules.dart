@@ -35,6 +35,9 @@ void checkEntry(LedgerEntry entry, Map<String, AccountKind> kinds) {
     }
   }
 
+  // Only a loan can be a friend's share of a split bill.
+  if (entry.splitOf != null && entry.kind != TransactionKind.loan) shape(false);
+
   switch (entry.kind) {
     case TransactionKind.expense:
       // Category +amount, funding −amount.
@@ -95,10 +98,16 @@ void checkEntry(LedgerEntry entry, Map<String, AccountKind> kinds) {
       shape(where((kind) => kind.holdsMoney).length == 1);
 
     case TransactionKind.loan:
-      // Loan +amount, bank or cash −amount. Never spending.
+      // Loan +amount, bank or cash −amount. Never spending. A friend's share
+      // of a split bill may also be on the card the bill was paid with.
       shape(entries.length == 2);
       final loan = where((kind) => kind == AccountKind.loan);
-      final from = where((kind) => kind == AccountKind.bank || kind == AccountKind.cash);
+      final from = where(
+        (kind) =>
+            kind == AccountKind.bank ||
+            kind == AccountKind.cash ||
+            (kind == AccountKind.creditCard && entry.splitOf != null),
+      );
       shape(loan.length == 1 && from.length == 1 && loan.single.value > 0);
       methodFits(from.single);
 

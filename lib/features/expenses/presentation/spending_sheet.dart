@@ -142,7 +142,9 @@ class SpendingSheet extends ConsumerWidget {
         children: [
           SpendSourceCard(
             source: source,
-            paise: report.totalPaise,
+            // "On this bill" counts a split bill whole, as Today's bill does;
+            // "Spent …" is the owner's share, as on Money (round 49).
+            paise: period.isBill ? report.paidPaise : report.totalPaise,
             caption: period.spentLabel(now),
             methods: report.byMethod,
           ),

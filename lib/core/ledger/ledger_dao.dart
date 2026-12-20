@@ -67,6 +67,17 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     return query.get();
   }
 
+  /// The friends' shares of the split bill [expenseId] that are not deleted,
+  /// oldest first.
+  Future<List<LedgerTransaction>> splitLoans(String expenseId) =>
+      (select(ledgerTransactions)
+            ..where((t) => t.splitOf.equals(expenseId) & t.deletedAt.isNull())
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (_) => OrderingTerm.asc(const CustomExpression<int>('rowid')),
+            ]))
+          .get();
+
   /// The latest opening balance of [accountId] that is not deleted.
   Future<LedgerTransaction?> getOpeningBalance(String accountId) {
     final query =
@@ -178,35 +189,6 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     return {for (final row in rows) row.read<String>('account_id'): row.read<int>('spent') - row.read<int>('refunded')};
   }
 
-  /// What each category spent on expenses dated from [fromDate] up to
-  /// [toDate] (local days, YYYY-MM-DD, end excluded), less the live refunds
-  /// of those expenses: category id → paise. Like [spendingByFunding],
-  /// refunds count in the purchase's month.
-  Future<Map<String, int>> categorySpending(String fromDate, String toDate) async {
-    final rows = await customSelect(
-      '''
-      SELECT c.account_id AS account_id,
-             SUM(c.amount_paise) AS spent,
-             SUM(COALESCE((
-               SELECT SUM(-rp.amount_paise)
-               FROM ledger_transactions r
-               JOIN postings rp ON rp.transaction_id = r.id
-               WHERE r.refund_of = t.id AND r.kind = 'refund' AND r.deleted_at IS NULL
-                 AND rp.account_id = c.account_id
-             ), 0)) AS refunded
-      FROM ledger_transactions t
-      JOIN postings c ON c.transaction_id = t.id
-      JOIN accounts a ON a.id = c.account_id
-      WHERE t.kind = 'expense' AND t.deleted_at IS NULL AND a.kind = 'category'
-        AND t.local_date >= ? AND t.local_date < ?
-      GROUP BY c.account_id
-      ''',
-      variables: [Variable.withString(fromDate), Variable.withString(toDate)],
-      readsFrom: {ledgerTransactions, postings, accounts},
-    ).get();
-    return {for (final row in rows) row.read<String>('account_id'): row.read<int>('spent') - row.read<int>('refunded')};
-  }
-
   /// The rows behind a spending report: live expenses dated from
   /// [fromDate] up to [toDate] (local days, YYYY-MM-DD, end excluded) with
   /// their live refunds so far, and live refunds that came back in those
@@ -233,7 +215,14 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
                JOIN postings rp ON rp.transaction_id = r.id
                JOIN accounts a ON a.id = rp.account_id
                WHERE r.refund_of = t.id AND r.kind = 'refund' AND r.deleted_at IS NULL AND $money
-             ), 0) ELSE 0 END AS refunded
+             ), 0) ELSE 0 END AS refunded,
+             COALESCE((
+               SELECT SUM(-sp.amount_paise)
+               FROM ledger_transactions s
+               JOIN postings sp ON sp.transaction_id = s.id
+               JOIN accounts a ON a.id = sp.account_id
+               WHERE s.split_of = t.id AND s.deleted_at IS NULL AND $money
+             ), 0) AS split
       FROM ledger_transactions t
       LEFT JOIN ledger_transactions o ON o.id = t.refund_of
       WHERE t.kind IN ('expense', 'refund') AND t.deleted_at IS NULL
@@ -259,6 +248,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
           merchant: row.readNullable<String>('merchant'),
           note: row.readNullable<String>('note'),
           refundedPaise: row.read<int>('refunded'),
+          splitPaise: row.read<int>('split'),
           originalId: row.readNullable<String>('refund_of'),
           originalDate: row.readNullable<String>('original_date'),
         ),
@@ -335,10 +325,10 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   Future<List<LoanPosting>> loanPostings({String? personId, String? loanId, String? excluding}) async {
     final rows = await customSelect(
       '''
-      SELECT t.id, t.kind, t.occurred_at, t.local_date, t.merchant, t.note, t.revision,
+      SELECT t.id, t.kind, t.occurred_at, t.local_date, t.merchant, t.note, t.revision, t.split_of,
              l.account_id AS loan_id, l.person_id, p.amount_paise, s.kind AS side,
              (SELECT f.account_id FROM postings f JOIN accounts a ON a.id = f.account_id
-               WHERE f.transaction_id = t.id AND a.kind IN ('bank', 'cash')) AS money_id,
+               WHERE f.transaction_id = t.id AND a.kind IN ('bank', 'credit_card', 'cash')) AS money_id,
              COALESCE((SELECT r.action = 'edit' FROM transaction_revisions r
                WHERE r.transaction_id = t.id AND r.revision = t.revision), 0) AS edited
       FROM loans l
@@ -372,6 +362,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
           isDebt: row.read<String>('side') == AccountKind.debt.db,
           accountId: row.readNullable<String>('money_id'),
           isEdited: row.read<bool>('edited'),
+          splitOf: row.readNullable<String>('split_of'),
         ),
     ];
   }

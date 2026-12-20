@@ -260,6 +260,7 @@ class ExpenseRecord {
     this.channel,
     this.merchant,
     this.note,
+    this.shares = const [],
   });
 
   final String id;
@@ -277,6 +278,13 @@ class ExpenseRecord {
   final String? channel;
   final String? merchant;
   final String? note;
+
+  /// The friends' shares when the bill was split; [amountPaise] is then the
+  /// owner's share only.
+  final List<SplitShare> shares;
+
+  /// The whole bill: the owner's share and the friends'.
+  int get billPaise => amountPaise + shares.fold<int>(0, (sum, share) => sum + share.amountPaise);
 }
 
 /// A transaction as the engine checks it before writing: its postings by
@@ -291,6 +299,7 @@ class LedgerEntry {
     this.merchant,
     this.note,
     this.refundOf,
+    this.splitOf,
   });
 
   final TransactionKind kind;
@@ -300,6 +309,9 @@ class LedgerEntry {
   final String? merchant;
   final String? note;
   final String? refundOf;
+
+  /// For a loan: the expense whose bill it is a friend's share of.
+  final String? splitOf;
   final Map<String, int> postings;
 
   /// The same entry with other postings, such as when a deleted category's
@@ -313,6 +325,7 @@ class LedgerEntry {
     merchant: merchant,
     note: note,
     refundOf: refundOf,
+    splitOf: splitOf,
   );
 }
 
@@ -332,6 +345,9 @@ class SpendingEntry {
     this.merchant,
     this.note,
     this.refundedPaise = 0,
+    this.splitPaise = 0,
+    this.splitBackPaise = 0,
+    this.splitLeftPaise = 0,
     this.originalId,
     this.originalDate,
   });
@@ -364,12 +380,51 @@ class SpendingEntry {
   /// For a purchase: its live refunds so far, whenever they came.
   final int refundedPaise;
 
+  /// For a split bill (Phase 11, part 4): the friends' shares, which went
+  /// to Dues; [amountPaise] is then the owner's share. The whole bill counts
+  /// as the owner's spending until the friends pay it back (owner, 20 Dec
+  /// 2026): what they paid back, or what was set against what the owner owed
+  /// them, is [splitBackPaise], and comes off the bill's own month. What is
+  /// still owed is [splitLeftPaise]; a share written off stays spending.
+  final int splitPaise;
+  final int splitBackPaise;
+  final int splitLeftPaise;
+
+  /// The whole bill of a split purchase; the purchase alone otherwise.
+  int get billPaise => amountPaise + splitPaise;
+
+  /// The purchase as it counts now, before refunds: a split bill less what
+  /// the friends paid back.
+  int get spentPaise => billPaise - splitBackPaise;
+
+  /// The same entry with its friends' shares as Dues has them now.
+  SpendingEntry withSplit({required int backPaise, required int leftPaise}) => SpendingEntry(
+    id: id,
+    isRefund: isRefund,
+    occurredAt: occurredAt,
+    localDate: localDate,
+    amountPaise: amountPaise,
+    method: method,
+    accountId: accountId,
+    accountName: accountName,
+    categoryId: categoryId,
+    channel: channel,
+    merchant: merchant,
+    note: note,
+    refundedPaise: refundedPaise,
+    splitPaise: splitPaise,
+    splitBackPaise: backPaise,
+    splitLeftPaise: leftPaise,
+    originalId: originalId,
+    originalDate: originalDate,
+  );
+
   /// For a refund: the purchase it belongs to, and that purchase's local day.
   final String? originalId;
   final String? originalDate;
 
   /// What a purchase counts for in totals after its refunds; 0 for a refund.
-  int get countedPaise => isRefund ? 0 : amountPaise - refundedPaise;
+  int get countedPaise => isRefund ? 0 : spentPaise - refundedPaise;
 }
 
 /// Spending over a period: purchases dated in it, net of their refunds
@@ -388,6 +443,10 @@ class SpendingReport {
   ]);
 
   int get totalPaise => entries.fold(0, (sum, e) => sum + e.countedPaise);
+
+  /// What was paid from the accounts, after refunds: split bills whole,
+  /// however much the friends paid back, as a card's bill counts them.
+  int get paidPaise => entries.fold(0, (sum, e) => sum + (e.isRefund ? 0 : e.billPaise - e.refundedPaise));
 
   /// UPI, Credit Card and Cash, in that order, each with its total; a method
   /// with nothing is left out.
@@ -421,4 +480,25 @@ class SpendingReport {
     }
     return totals;
   }
+}
+
+/// One friend's share of a split bill, as the expense form sends it: who, by
+/// name (added to Dues when new), and how much they will owe.
+class BillShare {
+  const BillShare({required this.person, required this.amountPaise});
+
+  final String person;
+  final int amountPaise;
+}
+
+/// A friend's share of a saved split bill, as the form loads it to change.
+class SplitShare {
+  const SplitShare({required this.person, required this.amountPaise, required this.paidBackPaise});
+
+  final String person;
+  final int amountPaise;
+
+  /// What they have paid back of it, or had written off: the share can
+  /// never go below this.
+  final int paidBackPaise;
 }

@@ -860,30 +860,55 @@ class CaptureInboxEngine {
   /// Looks Good: saves the item as an expense, as detected or with the
   /// owner's corrections in [expense]. Returns the expense's id. As
   /// detected, it must be ready: half of a pair never is, whatever a screen
-  /// still shows.
-  Future<String> confirm(String id, {InboxExpense? expense}) => _db.transaction(() async {
-    final row = await _unanswered(id);
-    return _save(
-      row,
-      expense ?? _asDetected(row, await view()),
-      // Saved as Misc only because none was chosen: nothing to remember.
-      chosen: expense != null || row.categoryId != null,
-    );
-  });
+  /// still shows. With [split], the bill is split (round 49): the expense is
+  /// the owner's share of [InboxExpense.amountPaise], and each friend's
+  /// share goes to Dues.
+  Future<String> confirm(String id, {InboxExpense? expense, List<BillShare> split = const []}) =>
+      _db.transaction(() async {
+        final row = await _unanswered(id);
+        if (split.isNotEmpty && row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
+        return _save(
+          row,
+          expense ?? _asDetected(row, await view()),
+          // Saved as Misc only because none was chosen: nothing to remember.
+          chosen: expense != null || row.categoryId != null,
+          split: split,
+        );
+      });
 
-  Future<String> _save(CaptureDraft row, InboxExpense details, {required bool chosen}) async {
+  Future<String> _save(
+    CaptureDraft row,
+    InboxExpense details, {
+    required bool chosen,
+    List<BillShare> split = const [],
+  }) async {
     await _closeCopyOf(row);
-    await _ledger.recordExpense(
-      id: row.transactionId,
-      amountPaise: details.amountPaise,
-      method: details.method,
-      fundingAccountId: details.fundingAccountId,
-      categoryId: details.categoryId,
-      occurredAt: details.occurredAt,
-      merchant: details.merchant,
-      note: details.note,
-      channel: details.channel,
-    );
+    if (split.isEmpty) {
+      await _ledger.recordExpense(
+        id: row.transactionId,
+        amountPaise: details.amountPaise,
+        method: details.method,
+        fundingAccountId: details.fundingAccountId,
+        categoryId: details.categoryId,
+        occurredAt: details.occurredAt,
+        merchant: details.merchant,
+        note: details.note,
+        channel: details.channel,
+      );
+    } else {
+      await _ledger.recordSplit(
+        id: row.transactionId,
+        billPaise: details.amountPaise,
+        method: details.method,
+        fundingAccountId: details.fundingAccountId,
+        categoryId: details.categoryId,
+        occurredAt: details.occurredAt,
+        merchant: details.merchant,
+        note: details.note,
+        channel: details.channel,
+        shares: split,
+      );
+    }
     final now = _now;
     await _confirmed(row, now);
     // The next payment at this shop comes with the same category. It is

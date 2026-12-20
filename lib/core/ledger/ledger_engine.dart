@@ -17,6 +17,7 @@ import 'spending_trends.dart';
 
 part 'ledger_engine.g.dart';
 part 'ledger_lending.dart';
+part 'ledger_split.dart';
 
 /// A balance as the ledger knows it (proposal section 13). With a starting
 /// point (an opening balance, or an Update count of Cash in hand) it is the
@@ -482,8 +483,9 @@ class LedgerEngine {
   /// What was typed in by hand that a bank SMS may be about (proposal
   /// section 5, step 7): the live expenses, loans and money paid back from
   /// [accountId], or with [moneyIn] the live repayments and borrowings into
-  /// it, for exactly
-  /// [amountPaise] and dated within [window] of [around].
+  /// it, for exactly [amountPaise] and dated within [window] of [around]. A
+  /// split bill is found by its whole bill: the expense with its friends'
+  /// shares, which are never found on their own.
   Future<List<String>> recordedLike({
     required int amountPaise,
     required String accountId,
@@ -494,15 +496,17 @@ class LedgerEngine {
     final at = around.toUtc().millisecondsSinceEpoch;
     final rows = await _db
         .customSelect(
-          'SELECT t.id FROM ledger_transactions t JOIN postings p ON p.transaction_id = t.id '
+          'SELECT t.id FROM ledger_transactions t '
           "WHERE t.kind IN (${moneyIn ? "'repayment', 'borrow'" : "'expense', 'loan', 'pay_back'"}) AND t.deleted_at IS NULL "
-          'AND p.account_id = ? AND p.amount_paise = ? '
-          'AND t.occurred_at BETWEEN ? AND ? ORDER BY ABS(t.occurred_at - ?)',
+          'AND t.split_of IS NULL AND t.occurred_at BETWEEN ? AND ? '
+          'AND (SELECT SUM(p.amount_paise) FROM postings p JOIN ledger_transactions x ON x.id = p.transaction_id '
+          'WHERE p.account_id = ? AND x.deleted_at IS NULL AND (x.id = t.id OR x.split_of = t.id)) = ? '
+          'ORDER BY ABS(t.occurred_at - ?)',
           variables: [
-            Variable.withString(accountId),
-            Variable.withInt(moneyIn ? amountPaise : -amountPaise),
             Variable.withInt(at - window.inMilliseconds),
             Variable.withInt(at + window.inMilliseconds),
+            Variable.withString(accountId),
+            Variable.withInt(moneyIn ? amountPaise : -amountPaise),
             Variable.withInt(at),
           ],
           readsFrom: {_db.ledgerTransactions, _db.postings},
@@ -754,7 +758,9 @@ class LedgerEngine {
   // --- Delete and undo -------------------------------------------------------
 
   /// Soft-deletes a transaction. A purchase with live refunds is deleted only
-  /// together with them, as an explicit choice ([withRefunds]).
+  /// together with them, as an explicit choice ([withRefunds]). A split
+  /// bill goes with its friends' shares, unless one of them has paid some
+  /// back ([LedgerFailure.loanHasRepayments]).
   Future<void> delete(String id, {bool withRefunds = false}) => _db.transaction(() async {
     final row = await _dao.getTransaction(id) ?? (throw const LedgerException(LedgerFailure.notFound));
     if (row.deletedAt != null) return;
@@ -765,6 +771,9 @@ class LedgerEngine {
       await _setDeleted(refund, deleted: true, operation: operation);
     }
     await _setDeleted(row, deleted: true, operation: operation);
+    for (final share in await _dao.splitLoans(id)) {
+      await _setDeleted(share, deleted: true, operation: operation);
+    }
   });
 
   /// Undoes the latest change to a transaction by applying the snapshot
@@ -773,16 +782,17 @@ class LedgerEngine {
   Future<void> undo(String id, {required int expectedRevision}) => _db.transaction(() async {
     final row = await _dao.getTransaction(id) ?? (throw const LedgerException(LedgerFailure.notFound));
     if (row.revision != expectedRevision) throw const LedgerException(LedgerFailure.changedSince);
+    final operation = (await _dao.getRevision(id, expectedRevision))?.operationId;
     if (expectedRevision == 1) {
-      // Undoing the creation removes it again.
+      // Undoing the creation removes it again, with a split bill's shares.
       if ((await _dao.activeRefunds(id)).isNotEmpty) throw const LedgerException(LedgerFailure.hasLiveRefunds);
       await _setDeleted(row, deleted: true, action: 'undo');
-      return;
+    } else {
+      await _undoOne(row);
     }
-    await _undoOne(row);
-    // A purchase deleted together with its refunds comes back with them. The
-    // purchase is first, because a refund needs a live original.
-    final operation = (await _dao.getRevision(id, expectedRevision))?.operationId;
+    // A purchase deleted together with its refunds comes back with them, and
+    // a split bill with its friends' shares. The purchase is first, because
+    // a refund needs a live original.
     if (operation == null) return;
     for (final other in await _dao.revisionsOfOperation(operation)) {
       if (other.transactionId == id) continue;
@@ -795,7 +805,9 @@ class LedgerEngine {
   });
 
   /// Applies the snapshot before [row]'s latest revision, as a new revision.
+  /// One made by the change being undone is removed again.
   Future<void> _undoOne(LedgerTransaction row) async {
+    if (row.revision == 1) return _setDeleted(row, deleted: true, action: 'undo');
     final previous =
         await _dao.getRevision(row.id, row.revision - 1) ?? (throw const LedgerException(LedgerFailure.notFound));
     final snapshot = _Snapshot.fromJson(previous.snapshotJson);
@@ -886,6 +898,7 @@ class LedgerEngine {
     final funding = accountWhere((kind) => kind.holdsMoney);
     if (category == null || funding == null) return null;
     return ExpenseRecord(
+      shares: await _splitShares(id),
       id: id,
       revision: row.revision,
       amountPaise: postings[category]!,
@@ -963,7 +976,9 @@ class LedgerEngine {
   /// Categories with nothing spent are left out.
   Stream<Map<String, int>> watchCategorySpending(DateTime month) {
     final (from, to) = _monthRange(month);
-    return _dao.watchLedgerChanges().asyncMap((_) => _dao.categorySpending(from, to));
+    return _dao.watchLedgerChanges().asyncMap(
+      (_) async => {for (final (id, paise) in SpendingReport(await _spendingEntries(from, to)).byCategory) id: paise},
+    );
   }
 
   /// What each bank account, card and Cash in hand spent in the calendar
@@ -978,12 +993,12 @@ class LedgerEngine {
   /// changes: purchases dated in it net of their refunds, and the refunds
   /// that came back in it, for the Money tab.
   Stream<SpendingReport> watchSpending(DateTime from, DateTime to) => _dao.watchLedgerChanges().asyncMap(
-    (_) async => SpendingReport(await _dao.spendingEntries(_localDate(from), _localDate(to))),
+    (_) async => SpendingReport(await _spendingEntries(_localDate(from), _localDate(to))),
   );
 
   /// The same as [watchSpending], once: a card's bill (Phase 6, part 5).
   Future<SpendingReport> spending(DateTime from, DateTime to) async =>
-      SpendingReport(await _dao.spendingEntries(_localDate(from), _localDate(to)));
+      SpendingReport(await _spendingEntries(_localDate(from), _localDate(to)));
 
   /// Spending trends for [today] as they change (Phase 11, part 2): the
   /// last six months, the categories against the same days of last month
@@ -994,7 +1009,7 @@ class LedgerEngine {
   /// The same as [watchSpendingTrends], once.
   Future<SpendingTrends> spendingTrends(DateTime today) async {
     final day = DateTime(today.year, today.month, today.day);
-    final entries = await _dao.spendingEntries(
+    final entries = await _spendingEntries(
       SpendingTrends.dateKey(SpendingTrends.windowStart(day)),
       SpendingTrends.dateKey(DateTime(day.year, day.month, day.day + 1)),
     );
@@ -1073,24 +1088,31 @@ class LedgerEngine {
     if (paise <= 0) throw const LedgerException(LedgerFailure.invalidAmount);
   }
 
-  Future<String> _create(LedgerEntry entry, {String? id}) => _db.transaction(() async {
+  Future<String> _create(LedgerEntry entry, {String? id, String? operation}) => _db.transaction(() async {
     if (id != null && await _dao.getTransaction(id) != null) {
       throw const LedgerException(LedgerFailure.alreadyRecorded);
     }
     final newId = id ?? _newId();
-    await _write(newId, entry, action: 'create');
+    await _write(newId, entry, action: 'create', operation: operation);
     return newId;
   });
 
-  Future<void> _replace(String id, LedgerEntry entry, {required String action}) => _db.transaction(() async {
-    final existing = await _dao.getTransaction(id) ?? (throw const LedgerException(LedgerFailure.notFound));
-    if (existing.kind != entry.kind.db) throw const LedgerException(LedgerFailure.wrongShape);
-    await _write(id, entry, action: action, existing: existing);
-  });
+  Future<void> _replace(String id, LedgerEntry entry, {required String action, String? operation}) =>
+      _db.transaction(() async {
+        final existing = await _dao.getTransaction(id) ?? (throw const LedgerException(LedgerFailure.notFound));
+        if (existing.kind != entry.kind.db) throw const LedgerException(LedgerFailure.wrongShape);
+        await _write(id, entry, action: action, existing: existing, operation: operation);
+      });
 
   /// Checks [entry], then writes the transaction, its postings and a
   /// revision. The caller holds a database transaction.
-  Future<void> _write(String id, LedgerEntry entry, {required String action, LedgerTransaction? existing}) async {
+  Future<void> _write(
+    String id,
+    LedgerEntry entry, {
+    required String action,
+    LedgerTransaction? existing,
+    String? operation,
+  }) async {
     final kinds = await _dao.accountKinds(entry.postings.keys);
     checkEntry(entry, kinds);
     if (existing == null) {
@@ -1131,6 +1153,7 @@ class LedgerEngine {
       merchant: Value(entry.merchant),
       note: Value(entry.note),
       refundOf: Value(entry.refundOf),
+      splitOf: Value(entry.splitOf),
       revision: Value(revision),
       createdAt: Value(existing?.createdAt ?? now),
       updatedAt: Value(now),
@@ -1139,7 +1162,7 @@ class LedgerEngine {
     await _db.into(_db.ledgerTransactions).insertOnConflictUpdate(companion);
     await _dao.savePostings(id, entry.postings, _newId);
     await _checkLoans({...entry.postings.keys, ...oldPostings.keys});
-    await _revision(id, revision, action, _Snapshot(entry, deleted: false));
+    await _revision(id, revision, action, _Snapshot(entry, deleted: false), operation: operation);
 
     // Anything dated before a checked balance marks that check for a recheck.
     final earliest = existing == null ? occurredAt : min(occurredAt, existing.occurredAt);
@@ -1213,6 +1236,7 @@ class LedgerEngine {
     merchant: row.merchant,
     note: row.note,
     refundOf: row.refundOf,
+    splitOf: row.splitOf,
     postings: postings,
   );
 
@@ -1238,6 +1262,7 @@ class _Snapshot {
         merchant: json['merchant'] as String?,
         note: json['note'] as String?,
         refundOf: json['refundOf'] as String?,
+        splitOf: json['splitOf'] as String?,
         postings: (json['postings'] as Map<String, dynamic>).map((key, value) => MapEntry(key, value as int)),
       ),
       deleted: json['deleted'] as bool,
@@ -1255,6 +1280,7 @@ class _Snapshot {
     'merchant': entry.merchant,
     'note': entry.note,
     'refundOf': entry.refundOf,
+    if (entry.splitOf != null) 'splitOf': entry.splitOf,
     'postings': entry.postings,
     'deleted': deleted,
   });

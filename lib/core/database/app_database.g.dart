@@ -1516,6 +1516,16 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES ledger_transactions (id)'),
   );
+  static const VerificationMeta _splitOfMeta = const VerificationMeta('splitOf');
+  @override
+  late final GeneratedColumn<String> splitOf = GeneratedColumn<String>(
+    'split_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES ledger_transactions (id)'),
+  );
   static const VerificationMeta _revisionMeta = const VerificationMeta('revision');
   @override
   late final GeneratedColumn<int> revision = GeneratedColumn<int>(
@@ -1563,6 +1573,7 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     merchant,
     note,
     refundOf,
+    splitOf,
     revision,
     createdAt,
     updatedAt,
@@ -1615,6 +1626,9 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     if (data.containsKey('refund_of')) {
       context.handle(_refundOfMeta, refundOf.isAcceptableOrUnknown(data['refund_of']!, _refundOfMeta));
     }
+    if (data.containsKey('split_of')) {
+      context.handle(_splitOfMeta, splitOf.isAcceptableOrUnknown(data['split_of']!, _splitOfMeta));
+    }
     if (data.containsKey('revision')) {
       context.handle(_revisionMeta, revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
     } else if (isInserting) {
@@ -1651,6 +1665,7 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
       merchant: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}merchant']),
       note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
       refundOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}refund_of']),
+      splitOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}split_of']),
       revision: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
@@ -1685,6 +1700,11 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
   final String? merchant;
   final String? note;
   final String? refundOf;
+
+  /// For a loan: the expense whose bill it is a friend's share of (Phase 11,
+  /// part 4). The expense is the owner's share; it and its loans are one
+  /// split, paid from the same account.
+  final String? splitOf;
   final int revision;
   final int createdAt;
   final int updatedAt;
@@ -1699,6 +1719,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     this.merchant,
     this.note,
     this.refundOf,
+    this.splitOf,
     required this.revision,
     required this.createdAt,
     required this.updatedAt,
@@ -1726,6 +1747,9 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     if (!nullToAbsent || refundOf != null) {
       map['refund_of'] = Variable<String>(refundOf);
     }
+    if (!nullToAbsent || splitOf != null) {
+      map['split_of'] = Variable<String>(splitOf);
+    }
     map['revision'] = Variable<int>(revision);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
@@ -1746,6 +1770,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       merchant: merchant == null && nullToAbsent ? const Value.absent() : Value(merchant),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       refundOf: refundOf == null && nullToAbsent ? const Value.absent() : Value(refundOf),
+      splitOf: splitOf == null && nullToAbsent ? const Value.absent() : Value(splitOf),
       revision: Value(revision),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1765,6 +1790,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       merchant: serializer.fromJson<String?>(json['merchant']),
       note: serializer.fromJson<String?>(json['note']),
       refundOf: serializer.fromJson<String?>(json['refundOf']),
+      splitOf: serializer.fromJson<String?>(json['splitOf']),
       revision: serializer.fromJson<int>(json['revision']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -1784,6 +1810,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       'merchant': serializer.toJson<String?>(merchant),
       'note': serializer.toJson<String?>(note),
       'refundOf': serializer.toJson<String?>(refundOf),
+      'splitOf': serializer.toJson<String?>(splitOf),
       'revision': serializer.toJson<int>(revision),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -1801,6 +1828,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     Value<String?> merchant = const Value.absent(),
     Value<String?> note = const Value.absent(),
     Value<String?> refundOf = const Value.absent(),
+    Value<String?> splitOf = const Value.absent(),
     int? revision,
     int? createdAt,
     int? updatedAt,
@@ -1815,6 +1843,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     merchant: merchant.present ? merchant.value : this.merchant,
     note: note.present ? note.value : this.note,
     refundOf: refundOf.present ? refundOf.value : this.refundOf,
+    splitOf: splitOf.present ? splitOf.value : this.splitOf,
     revision: revision ?? this.revision,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1831,6 +1860,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       merchant: data.merchant.present ? data.merchant.value : this.merchant,
       note: data.note.present ? data.note.value : this.note,
       refundOf: data.refundOf.present ? data.refundOf.value : this.refundOf,
+      splitOf: data.splitOf.present ? data.splitOf.value : this.splitOf,
       revision: data.revision.present ? data.revision.value : this.revision,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1850,6 +1880,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
           ..write('merchant: $merchant, ')
           ..write('note: $note, ')
           ..write('refundOf: $refundOf, ')
+          ..write('splitOf: $splitOf, ')
           ..write('revision: $revision, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1869,6 +1900,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     merchant,
     note,
     refundOf,
+    splitOf,
     revision,
     createdAt,
     updatedAt,
@@ -1887,6 +1919,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
           other.merchant == this.merchant &&
           other.note == this.note &&
           other.refundOf == this.refundOf &&
+          other.splitOf == this.splitOf &&
           other.revision == this.revision &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1903,6 +1936,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
   final Value<String?> merchant;
   final Value<String?> note;
   final Value<String?> refundOf;
+  final Value<String?> splitOf;
   final Value<int> revision;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -1918,6 +1952,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     this.merchant = const Value.absent(),
     this.note = const Value.absent(),
     this.refundOf = const Value.absent(),
+    this.splitOf = const Value.absent(),
     this.revision = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1934,6 +1969,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     this.merchant = const Value.absent(),
     this.note = const Value.absent(),
     this.refundOf = const Value.absent(),
+    this.splitOf = const Value.absent(),
     required int revision,
     required int createdAt,
     required int updatedAt,
@@ -1956,6 +1992,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     Expression<String>? merchant,
     Expression<String>? note,
     Expression<String>? refundOf,
+    Expression<String>? splitOf,
     Expression<int>? revision,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -1972,6 +2009,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
       if (merchant != null) 'merchant': merchant,
       if (note != null) 'note': note,
       if (refundOf != null) 'refund_of': refundOf,
+      if (splitOf != null) 'split_of': splitOf,
       if (revision != null) 'revision': revision,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1990,6 +2028,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     Value<String?>? merchant,
     Value<String?>? note,
     Value<String?>? refundOf,
+    Value<String?>? splitOf,
     Value<int>? revision,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -2006,6 +2045,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
       merchant: merchant ?? this.merchant,
       note: note ?? this.note,
       refundOf: refundOf ?? this.refundOf,
+      splitOf: splitOf ?? this.splitOf,
       revision: revision ?? this.revision,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2044,6 +2084,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     if (refundOf.present) {
       map['refund_of'] = Variable<String>(refundOf.value);
     }
+    if (splitOf.present) {
+      map['split_of'] = Variable<String>(splitOf.value);
+    }
     if (revision.present) {
       map['revision'] = Variable<int>(revision.value);
     }
@@ -2074,6 +2117,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
           ..write('merchant: $merchant, ')
           ..write('note: $note, ')
           ..write('refundOf: $refundOf, ')
+          ..write('splitOf: $splitOf, ')
           ..write('revision: $revision, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -12942,6 +12986,7 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder = LedgerTransactionsComp
   Value<String?> merchant,
   Value<String?> note,
   Value<String?> refundOf,
+  Value<String?> splitOf,
   required int revision,
   required int createdAt,
   required int updatedAt,
@@ -12958,6 +13003,7 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder = LedgerTransactionsComp
   Value<String?> merchant,
   Value<String?> note,
   Value<String?> refundOf,
+  Value<String?> splitOf,
   Value<int> revision,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -12980,6 +13026,21 @@ final class $$LedgerTransactionsTableReferences
       $_db.ledgerTransactions,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_refundOfTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $LedgerTransactionsTable _splitOfTable(_$AppDatabase db) =>
+      db.ledgerTransactions.createAlias('ledger_transactions__split_of__ledger_transactions__id');
+
+  $$LedgerTransactionsTableProcessedTableManager? get splitOf {
+    final $_column = $_itemColumn<String>('split_of');
+    if ($_column == null) return null;
+    final manager = $$LedgerTransactionsTableTableManager(
+      $_db,
+      $_db.ledgerTransactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_splitOfTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -13060,6 +13121,24 @@ class $$LedgerTransactionsTableFilterComposer extends Composer<_$AppDatabase, $L
     final $$LedgerTransactionsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.refundOf,
+      referencedTable: $db.ledgerTransactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerTransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.ledgerTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LedgerTransactionsTableFilterComposer get splitOf {
+    final $$LedgerTransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitOf,
       referencedTable: $db.ledgerTransactions,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
@@ -13171,6 +13250,24 @@ class $$LedgerTransactionsTableOrderingComposer extends Composer<_$AppDatabase, 
     );
     return composer;
   }
+
+  $$LedgerTransactionsTableOrderingComposer get splitOf {
+    final $$LedgerTransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitOf,
+      referencedTable: $db.ledgerTransactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerTransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.ledgerTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LedgerTransactionsTableAnnotationComposer extends Composer<_$AppDatabase, $LedgerTransactionsTable> {
@@ -13210,6 +13307,24 @@ class $$LedgerTransactionsTableAnnotationComposer extends Composer<_$AppDatabase
     final $$LedgerTransactionsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.refundOf,
+      referencedTable: $db.ledgerTransactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerTransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ledgerTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LedgerTransactionsTableAnnotationComposer get splitOf {
+    final $$LedgerTransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitOf,
       referencedTable: $db.ledgerTransactions,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
@@ -13276,7 +13391,7 @@ class $$LedgerTransactionsTableTableManager
           $$LedgerTransactionsTableUpdateCompanionBuilder,
           (LedgerTransaction, $$LedgerTransactionsTableReferences),
           LedgerTransaction,
-          PrefetchHooks Function({bool refundOf, bool postingsRefs, bool transactionRevisionsRefs})
+          PrefetchHooks Function({bool refundOf, bool splitOf, bool postingsRefs, bool transactionRevisionsRefs})
         > {
   $$LedgerTransactionsTableTableManager(_$AppDatabase db, $LedgerTransactionsTable table)
     : super(
@@ -13297,6 +13412,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> merchant = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String?> refundOf = const Value.absent(),
+                Value<String?> splitOf = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -13312,6 +13428,7 @@ class $$LedgerTransactionsTableTableManager
                 merchant: merchant,
                 note: note,
                 refundOf: refundOf,
+                splitOf: splitOf,
                 revision: revision,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -13329,6 +13446,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> merchant = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String?> refundOf = const Value.absent(),
+                Value<String?> splitOf = const Value.absent(),
                 required int revision,
                 required int createdAt,
                 required int updatedAt,
@@ -13344,6 +13462,7 @@ class $$LedgerTransactionsTableTableManager
                 merchant: merchant,
                 note: note,
                 refundOf: refundOf,
+                splitOf: splitOf,
                 revision: revision,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -13358,75 +13477,85 @@ class $$LedgerTransactionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({refundOf = false, postingsRefs = false, transactionRevisionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (postingsRefs) db.postings,
-                if (transactionRevisionsRefs) db.transactionRevisions,
-              ],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (refundOf) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.refundOf,
-                        referencedTable: $$LedgerTransactionsTableReferences._refundOfTable(db),
-                        referencedColumn: $$LedgerTransactionsTableReferences._refundOfTable(db).id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({refundOf = false, splitOf = false, postingsRefs = false, transactionRevisionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (postingsRefs) db.postings,
+                    if (transactionRevisionsRefs) db.transactionRevisions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (refundOf) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.refundOf,
+                            referencedTable: $$LedgerTransactionsTableReferences._refundOfTable(db),
+                            referencedColumn: $$LedgerTransactionsTableReferences._refundOfTable(db).id,
+                          ) as T;
+                        }
+                        if (splitOf) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.splitOf,
+                            referencedTable: $$LedgerTransactionsTableReferences._splitOfTable(db),
+                            referencedColumn: $$LedgerTransactionsTableReferences._splitOfTable(db).id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (postingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LedgerTransaction,
+                          $LedgerTransactionsTable,
+                          Posting,
+                          $PostingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LedgerTransactionsTableReferences._postingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LedgerTransactionsTableReferences(db, table, p0).postingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
+                      if (transactionRevisionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LedgerTransaction,
+                          $LedgerTransactionsTable,
+                          TransactionRevision,
+                          $TransactionRevisionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LedgerTransactionsTableReferences._transactionRevisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LedgerTransactionsTableReferences(db, table, p0).transactionRevisionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (postingsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      LedgerTransaction,
-                      $LedgerTransactionsTable,
-                      Posting,
-                      $PostingsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LedgerTransactionsTableReferences._postingsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$LedgerTransactionsTableReferences(db, table, p0).postingsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'transaction_id',
-                      typedResults: items,
-                    ),
-                  if (transactionRevisionsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      LedgerTransaction,
-                      $LedgerTransactionsTable,
-                      TransactionRevision,
-                      $TransactionRevisionsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LedgerTransactionsTableReferences._transactionRevisionsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$LedgerTransactionsTableReferences(db, table, p0).transactionRevisionsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'transaction_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -13443,7 +13572,7 @@ typedef $$LedgerTransactionsTableProcessedTableManager =
       $$LedgerTransactionsTableUpdateCompanionBuilder,
       (LedgerTransaction, $$LedgerTransactionsTableReferences),
       LedgerTransaction,
-      PrefetchHooks Function({bool refundOf, bool postingsRefs, bool transactionRevisionsRefs})
+      PrefetchHooks Function({bool refundOf, bool splitOf, bool postingsRefs, bool transactionRevisionsRefs})
     >;
 typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
   required String id,

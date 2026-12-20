@@ -16,6 +16,7 @@ class LoanPosting {
     this.about,
     this.note,
     this.accountId,
+    this.splitOf,
   });
 
   final String transactionId;
@@ -41,10 +42,13 @@ class LoanPosting {
   /// Money the owner borrowed, not money they lent.
   final bool isDebt;
 
-  /// The bank account, or Cash, the money went from or came into. Null when
-  /// it was written off.
+  /// The bank account, card or Cash the money went from or came into. Null
+  /// when it was written off.
   final String? accountId;
   final bool isEdited;
+
+  /// For a friend's share of a split bill: the expense it belongs to.
+  final String? splitOf;
 }
 
 /// A loan, a borrowing, money paid back either way, or a write-off in
@@ -63,6 +67,7 @@ class LendingEntry {
     this.note,
     this.account,
     this.isEdited = false,
+    this.splitOf,
   });
 
   final String id;
@@ -93,6 +98,10 @@ class LendingEntry {
 
   /// Changed since it was saved, so a correction is never hidden.
   final bool isEdited;
+
+  /// For a friend's share of a split bill: the expense it belongs to, which
+  /// is where it is changed (round 49).
+  final String? splitOf;
 
   /// Money the owner borrowed or paid back, not money they lent or got back.
   bool get isDebtSide => kind == TransactionKind.borrow || kind == TransactionKind.payBack;

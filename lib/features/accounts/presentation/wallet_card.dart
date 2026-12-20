@@ -83,7 +83,8 @@ class WalletItem {
           : _between(spending, start, DateTime(last.year, last.month, last.day + 1));
       final own = period.only(id);
       final total = period.totalPaise;
-      final paise = own.totalPaise;
+      // A card's bill counts a split bill whole (round 49).
+      final paise = kind == AccountKind.creditCard ? own.paidPaise : own.totalPaise;
       return WalletItem(
         id: id,
         kind: kind,

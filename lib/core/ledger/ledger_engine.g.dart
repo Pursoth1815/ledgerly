@@ -49,17 +49,17 @@ final class LedgerEngineProvider extends $FunctionalProvider<LedgerEngine, Ledge
 
 String _$ledgerEngineHash() => r'60d4f283bddac33ba427656a3fdb6716b0634394';
 
-/// Everything lent, as it changes, for every Lending screen.
+/// Everything lent and borrowed, as it changes, for every Dues screen.
 
 @ProviderFor(lendingReport)
 final lendingReportProvider = LendingReportProvider._();
 
-/// Everything lent, as it changes, for every Lending screen.
+/// Everything lent and borrowed, as it changes, for every Dues screen.
 
 final class LendingReportProvider
     extends $FunctionalProvider<AsyncValue<LendingReport>, LendingReport, Stream<LendingReport>>
     with $FutureModifier<LendingReport>, $StreamProvider<LendingReport> {
-  /// Everything lent, as it changes, for every Lending screen.
+  /// Everything lent and borrowed, as it changes, for every Dues screen.
   LendingReportProvider._()
     : super(
         from: null,

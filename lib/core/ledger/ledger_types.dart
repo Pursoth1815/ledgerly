@@ -2,6 +2,8 @@
 /// keeps the exact text stored in the database.
 library;
 
+import 'ledger_defaults.dart';
+
 enum AccountKind {
   bank('bank'),
   creditCard('credit_card'),
@@ -425,6 +427,36 @@ class SpendingEntry {
 
   /// What a purchase counts for in totals after its refunds; 0 for a refund.
   int get countedPaise => isRefund ? 0 : spentPaise - refundedPaise;
+
+  /// The shop a purchase was paid to (Phase 11, part 5); null for a refund
+  /// or a purchase with no Paid to.
+  String? get shopKey => isRefund ? null : shopKeyOf(merchant);
+
+  /// A shop is its Paid to name, capitals and spaces ignored, and never
+  /// joined with another name (owner, 20 Dec 2026). The category memory
+  /// matches payees the same way.
+  static String? shopKeyOf(String? name) {
+    final key = name?.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    return key == null || key.isEmpty ? null : key;
+  }
+}
+
+/// One shop's spending in a [SpendingReport]: its latest name and category,
+/// how many purchases, and what they count for.
+class ShopSpending {
+  const ShopSpending({
+    required this.key,
+    required this.name,
+    required this.categoryId,
+    required this.count,
+    required this.paise,
+  });
+
+  final String key;
+  final String name;
+  final String categoryId;
+  final int count;
+  final int paise;
 }
 
 /// Spending over a period: purchases dated in it, net of their refunds
@@ -459,6 +491,31 @@ class SpendingReport {
       for (final method in const [PaymentMethod.upi, PaymentMethod.creditCard, PaymentMethod.cash])
         if ((totals[method] ?? 0) > 0) (method, totals[method]!),
     ];
+  }
+
+  /// The purchases paid to one shop ([SpendingEntry.shopKey]).
+  SpendingReport shop(String key) => SpendingReport([
+    for (final e in entries)
+      if (e.shopKey == key) e,
+  ]);
+
+  /// Each shop with something counted, largest first, leaving out
+  /// [notShopCategoryIds]. The newest purchase gives its name and category.
+  List<ShopSpending> get byShop {
+    final shops = <String, ShopSpending>{};
+    for (final e in entries) {
+      final key = e.shopKey;
+      if (key == null || notShopCategoryIds.contains(e.categoryId)) continue;
+      final s = shops[key];
+      shops[key] = ShopSpending(
+        key: key,
+        name: s?.name ?? e.merchant!.trim(),
+        categoryId: s?.categoryId ?? e.categoryId,
+        count: (s?.count ?? 0) + 1,
+        paise: (s?.paise ?? 0) + e.countedPaise,
+      );
+    }
+    return shops.values.where((s) => s.paise > 0).toList()..sort((a, b) => b.paise.compareTo(a.paise));
   }
 
   /// Account id → paise, for accounts with something counted.

@@ -103,6 +103,15 @@ GoRouter appRouter(Ref ref) {
                       ),
                     if (tab == AppTab.money)
                       GoRoute(
+                        path: 'shop/:key',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => ShopPage(
+                          shopKey: state.pathParameters['key']!,
+                          onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
+                        ),
+                      ),
+                    if (tab == AppTab.money)
+                      GoRoute(
                         path: 'lending/:person',
                         pageBuilder: (context, state) => TabPage(
                           key: state.pageKey,

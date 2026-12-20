@@ -26,12 +26,18 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 11, 15, 10);
 
-  Future<LedgerEngine> pump(WidgetTester tester, Brightness brightness) async {
+  Future<LedgerEngine> pump(
+    WidgetTester tester,
+    Brightness brightness, {
+    Widget? home,
+    Future<void> Function(LedgerEngine ledger)? seed,
+  }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final ledger = LedgerEngine(database, clock: () => now);
     await ledger.ensureDefaults();
     await seedNovember(ledger);
+    await seed?.call(ledger);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -41,7 +47,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: loopdTheme(brightness),
-          home: MoneyScreen(onOpenAccounts: (_) async {}, lending: const SizedBox.shrink(), clock: () => now),
+          home: home ?? MoneyScreen(onOpenAccounts: (_) async {}, lending: const SizedBox.shrink(), clock: () => now),
         ),
       ),
     );
@@ -62,6 +68,29 @@ void main() {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -620));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/money_lists_$name.png'));
+    });
+
+    // Round 50, SH2: one shop's totals and its payments by month.
+    testWidgets('Shop page, $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        home: ShopPage(shopKey: 'saravana bhavan', clock: () => now),
+        seed: (ledger) async {
+          final primary = await ledger.addAccount(kind: AccountKind.bank, name: 'Salary', bankName: 'Federal Bank');
+          for (final at in [DateTime(2026, 10, 20, 13), DateTime(2025, 12, 6, 20)]) {
+            await ledger.recordExpense(
+              amountPaise: 110000,
+              method: PaymentMethod.upi,
+              fundingAccountId: primary,
+              categoryId: 'category-food',
+              occurredAt: at,
+              merchant: 'saravana bhavan',
+            );
+          }
+        },
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/shop_page_$name.png'));
     });
 
     testWidgets('Show all categories, $name', (tester) async {

@@ -360,6 +360,38 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
 
+## Review round 51: Top shops as a podium (20 Dec 2026)
+
+After the first phone test the owner moved Top shops off Money and onto the Spending trends page, drawn as a podium, 1 · 2 · 3 (20 Dec 2026). Money goes back to how it was. Drawn in `ShopPodium.dc.html` as SH1 in group 24: a fourth story card after By day of the week, the three shops paid most this month so far, Fuel, Rent, Subscriptions, Insurance and Investments left out; a tap on a shop opens its page (SH2, unchanged). Three styles, for the owner to pick:
+
+- **A · Podium:** an amber card; white steps, the first in the middle and tallest, each shop's tile, name and total over its step, the step with its number and count.
+- **B · Medals:** a night-blue card; the steps gold, silver and bronze with the total on them, and a medal with the number on each shop's tile.
+- **C · Pillars:** a blue-violet card; round pillars like the weekday capsules, each shop's tile on top of its pillar, a crown over the first, names and counts underneath.
+
+**The owner chose C, Pillars (20 Dec 2026).** A and B stay on the canvas as the options that were drawn.
+
+## Phase 11, part 5: shop history (20 Dec 2026)
+
+Built from round 50's shop page (SH2) and round 51's Pillars (SH1, C), approved by the owner on 20 Dec 2026, in one PR with the drawings (owner). Round 50's Top shops list on Money was built first, then taken off after the first phone test; Money is as it was. What differs from the drawings, or was settled while building:
+
+- **Top shops leave out Fuel, Rent, Subscriptions, Insurance and Investments** (owner, 20 Dec 2026, after the first phone test): a payment in one of them is not counted for any shop there, though it still counts in Categories and everywhere else. A shop's own page still lists everything paid to it.
+- **The pillars are this month so far,** "1 to 15 November", whatever Money shows, like the rest of the trends page. With fewer than three shops there are fewer pillars; with none the card is hidden. A shop whose purchases were all refunded is left out.
+- **The pillars' heights are fixed by place,** not by amount, so the first always stands tallest.
+- **The shop page's rows are Money's rows,** named by their day: "Sat 6 Dec" over "Food · 8:00 pm", with the coloured dot for how it was paid, not "UPI · Primary" (no method or account names in rows, owner, 13 Dec 2026). A refund is not listed; the purchase keeps its "₹X refunded" mark.
+- **An earlier year's month** says its year: "December 2025".
+- **The latest payment's spelling** names the shop on the pillars and its page.
+
+## Review round 50: shop history (20 Dec 2026)
+
+Phase 11, part 5, drawn in `ShopHistory.dc.html` (SH1 and SH2, group 24). Its use: see how much goes to one shop, and every payment there, without searching. The owner's answers before drawing (20 Dec 2026): a shop is its **Paid to** name with capitals and spaces ignored, and names are never joined; totals for this month and this year, each with its count; a person paid as an expense shows the same way, while lending stays in Dues.
+
+**Changed after the first look (owner, 20 Dec 2026):** Top shops shows three, not five; the line under Paid to in the expense form is dropped, so the form is unchanged; and no existing screen is redrawn, so SH1 copies Money's Categories card as it is.
+
+- **SH1 · Money:** **Top shops** under Categories, the three names paid most this month, leaving out Fuel, Rent, Subscriptions, Insurance and Investments, in the Categories card's style, each with its count and latest category. A tap opens the shop.
+- **SH2 · One shop:** opens over the tabs, like Spending trends. The name and its latest category; **This month** ₹4,000 · 3 payments and **This year** ₹33,000 · 36 payments; then every payment, newest first, by month, each with its day, time and how it was paid. A tap on a payment opens that expense, as on Money. Totals follow Money's rules: a refund comes off, and a split bill counts whole until it is paid back (its row keeps the **Split · ₹1,400 owed** mark).
+
+Not drawn: the form line, Show all for shops, charts, renaming or joining shops, a shop's last price, and lending.
+
 ## Phase 11, part 4: split a bill (20 Dec 2026)
 
 Built from round 49 (SP1 to SP6). What differs from the drawings, or was settled while building:

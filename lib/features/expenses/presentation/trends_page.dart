@@ -301,6 +301,10 @@ class SpendingTrendsPage extends ConsumerWidget {
               _CategoriesCard(trends: trends, categories: categories),
               const SizedBox(height: 18),
               _WeekdaysCard(trends: trends),
+              if (trends.topShops.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                _ShopsCard(trends: trends, categories: categories),
+              ],
             ],
           ],
         ),
@@ -806,4 +810,168 @@ class _WeekdaysCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Top shops (round 51, C, owner, 20 Dec 2026): the three shops paid most
+/// this month so far as pillars, the first in the middle and tallest under a
+/// crown. Fuel, Rent, Subscriptions, Insurance and Investments are left out.
+/// A tap opens the shop's page.
+class _ShopsCard extends StatelessWidget {
+  const _ShopsCard({required this.trends, required this.categories});
+
+  final SpendingTrends trends;
+  final List<LedgerCategory> categories;
+
+  /// Sky, blue and violet.
+  static const colours = [Color(0xFF0369A1), Color(0xFF1D4ED8), Color(0xFF6D28D9)];
+
+  static const _heights = [166.0, 126.0, 106.0];
+
+  @override
+  Widget build(BuildContext context) {
+    final shops = trends.topShops;
+    // Second, first, third, as on a podium.
+    final order = [if (shops.length > 1) 1, 0, if (shops.length > 2) 2];
+    final today = trends.today;
+    Widget column(int rank, Widget Function(ShopSpending s) child) => Expanded(
+      child: LoopdPressable(
+        label:
+            'Number ${rank + 1}, ${shops[rank].name}, ${formatRupees(shops[rank].paise)}, '
+            '${_payments(shops[rank].count)}. Open',
+        pressedScale: 1,
+        onTap: () => context.push(RoutePaths.shop(shops[rank].key)),
+        child: child(shops[rank]),
+      ),
+    );
+    return _StoryCard(
+      heading: 'TOP SHOPS',
+      colours: colours,
+      shadow: const Color(0x591D4ED8),
+      children: [
+        Text(
+          '${shops.first.name} is your number one.',
+          style: LoopdType.title.copyWith(color: _white, fontSize: 24, height: 1.25),
+        ),
+        const SizedBox(height: LoopdSpace.sm),
+        Text(
+          '1 to ${_dayMonth(today)} · Fuel, Rent, Subscriptions, Insurance and Investments left out',
+          style: LoopdType.caption.copyWith(color: _soft, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (i, rank) in order.indexed) ...[
+              if (i > 0) const SizedBox(width: 14),
+              column(
+                rank,
+                (s) => Column(
+                  children: [
+                    if (rank == 0) ...[
+                      const CustomPaint(size: Size(26, 20), painter: _CrownPainter()),
+                      const SizedBox(height: 6),
+                    ],
+                    Container(
+                      width: 46,
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: LoopdCategoryColours.expenseAt(categoryLook(s.categoryId, categories).colour),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _softer, width: 3),
+                      ),
+                      child: Text(
+                        s.name.characters.first.toUpperCase(),
+                        style: LoopdType.bodyStrong.copyWith(color: CategoryTile.glyph, fontSize: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      height: _heights[rank],
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: LoopdSpace.md),
+                      decoration: BoxDecoration(
+                        color: rank == 0 ? const Color(0x52FFFFFF) : const Color(0x2EFFFFFF),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formatRupees(s.paise),
+                              style: LoopdType.amount.copyWith(color: _white, fontSize: 15),
+                            ),
+                          ),
+                          Text('${rank + 1}', style: LoopdType.title.copyWith(color: _softer, fontSize: 22)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: LoopdSpace.sm),
+        ExcludeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, rank) in order.indexed) ...[
+                if (i > 0) const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        shops[rank].name,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: LoopdType.small.copyWith(color: _white, fontWeight: FontWeight.w800),
+                      ),
+                      Text(_payments(shops[rank].count), style: LoopdType.micro.copyWith(color: _soft)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _payments(int count) => count == 1 ? '1 payment' : '$count payments';
+
+/// A small gold crown over the first shop.
+class _CrownPainter extends CustomPainter {
+  const _CrownPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(2, 18)
+      ..lineTo(24, 18)
+      ..lineTo(22, 6)
+      ..lineTo(17, 11)
+      ..lineTo(13, 2)
+      ..lineTo(9, 11)
+      ..lineTo(4, 6)
+      ..close();
+    canvas
+      ..drawPath(path, Paint()..color = const Color(0xFFFDE68A))
+      ..drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFFF59E0B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CrownPainter oldDelegate) => false;
 }

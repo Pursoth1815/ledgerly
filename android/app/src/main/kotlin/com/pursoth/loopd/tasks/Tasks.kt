@@ -105,8 +105,8 @@ class TaskReceiver : BroadcastReceiver() {
 }
 
 /**
- * Draws a task reminder, with Done and Snooze (10g's preview), or the daily
- * summary. A tap opens Loopd on Tasks. Nothing in it is logged.
+ * Draws a task reminder, with Done and Snooze (10g's preview), a payment's,
+ * with Paid and Snooze, or the daily summary. A tap opens Loopd on Tasks. Nothing in it is logged.
  */
 class TaskNotices(context: Context) {
     private val context = context.applicationContext
@@ -143,11 +143,14 @@ class TaskNotices(context: Context) {
                 if (!record.isSummary) {
                     // Done changes Loopd's data, so it needs the phone unlocked,
                     // as the payment buttons do (ADR 0008). Snooze does not.
-                    addAction(
+                    // Paid only opens the expense form: the reminder stays
+                    // until that is saved (Phase 12, part 1).
+                    val act = if (record.payment) {
+                        Notification.Action.Builder(null as Icon?, "Paid", Journeys.open(context, "pay:${record.taskId}"))
+                    } else {
                         Notification.Action.Builder(null as Icon?, "Done", Tasks.broadcast(context, TaskReceiver.ACTION_DONE, record.key))
-                            .setAuthenticationRequired(true)
-                            .build(),
-                    )
+                    }
+                    addAction(act.setAuthenticationRequired(true).build())
                     addAction(
                         Notification.Action.Builder(
                             null as Icon?,

@@ -27,6 +27,8 @@ data class TaskRecord(
     val shownBoot: Int = -1,
     /** When a snoozed reminder comes again (ms since 1970); null when not snoozed. */
     val snoozedUntil: Long? = null,
+    /** A payment: Paid opens Loopd at the expense form, in place of Done. */
+    val payment: Boolean = false,
 ) {
     val isSummary: Boolean get() = key.startsWith(SUMMARY)
 
@@ -52,6 +54,7 @@ data class TaskRecord(
         .put("version", version)
         .put("stage", stage.name)
         .put("boot", shownBoot)
+        .put("payment", payment)
         .apply { snoozedUntil?.let { put("snoozed", it) } }
 
     companion object {
@@ -68,6 +71,8 @@ data class TaskRecord(
             stage = Stage.valueOf(json.getString("stage")),
             shownBoot = json.getInt("boot"),
             snoozedUntil = if (json.has("snoozed")) json.getLong("snoozed") else null,
+            // Not in a record saved before version 31.
+            payment = json.optBoolean("payment", false),
         )
 
         fun listToJson(records: List<TaskRecord>): String =

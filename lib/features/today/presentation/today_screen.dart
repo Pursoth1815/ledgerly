@@ -206,9 +206,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;
     final taskList = allTasks.value ?? const <Task>[];
-    // Shown while a task is still open: with all of today's ticked, it has
+    // Shown while a task or payment is due, or a payment is due tomorrow: with all of today's ticked, it has
     // nothing to say (proposal section 3; owner, 10 Dec 2026).
-    final tasking = ready && tasks != null && TaskLists.due(taskList, now) > 0;
+    final tasking = ready && tasks != null && TaskLists.showOnToday(taskList, now);
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);

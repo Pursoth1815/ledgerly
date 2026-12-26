@@ -1335,7 +1335,8 @@ data class BillNotice (
 
 /**
  * A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
- * today at 18:00, with Done and Snooze. Dart works out when it comes, with
+ * today at 18:00, with Done and Snooze; a payment's has Paid in place of
+ * Done, which opens Loopd at the expense form (Phase 12, part 1). Dart works out when it comes, with
  * the lead and quiet hours; Kotlin shows it then, even while Loopd is
  * closed.
  *
@@ -1354,7 +1355,9 @@ data class TaskNotice (
    * Changes whenever anything above changes. Done carries it, so a Done
    * for a task changed since does nothing.
    */
-  val version: String
+  val version: String,
+  /** It has Paid, not Done. */
+  val isPayment: Boolean
 )
  {
   companion object {
@@ -1365,7 +1368,8 @@ data class TaskNotice (
       val title = pigeonVar_list[3] as String
       val text = pigeonVar_list[4] as String
       val version = pigeonVar_list[5] as String
-      return TaskNotice(taskId, date, minute, title, text, version)
+      val isPayment = pigeonVar_list[6] as Boolean
+      return TaskNotice(taskId, date, minute, title, text, version, isPayment)
     }
   }
   fun toList(): List<Any?> {
@@ -1376,6 +1380,7 @@ data class TaskNotice (
       title,
       text,
       version,
+      isPayment,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1386,7 +1391,7 @@ data class TaskNotice (
       return true
     }
     val other = other as TaskNotice
-    return PlatformApiPigeonUtils.deepEquals(this.taskId, other.taskId) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+    return PlatformApiPigeonUtils.deepEquals(this.taskId, other.taskId) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.version, other.version) && PlatformApiPigeonUtils.deepEquals(this.isPayment, other.isPayment)
   }
 
   override fun hashCode(): Int {
@@ -1397,10 +1402,11 @@ data class TaskNotice (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.isPayment)
     return result
   }
   override fun toString(): String {
-    return "TaskNotice(taskId=$taskId, date=$date, minute=$minute, title=$title, text=$text, version=$version)"
+    return "TaskNotice(taskId=$taskId, date=$date, minute=$minute, title=$title, text=$text, version=$version, isPayment=$isPayment)"
   }
 }
 

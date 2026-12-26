@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/ledger/ledger_types.dart';
+import '../../../core/ledger/rupees.dart';
+import '../../../core/planner/planner_types.dart';
+import '../../../design_system/components/loopd_category_form.dart';
+import '../../../design_system/components/loopd_pressable.dart';
+import '../../../design_system/loopd_colors.dart';
+import '../../../design_system/loopd_motion.dart';
+import '../../../design_system/loopd_spacing.dart';
+import '../../../design_system/loopd_typography.dart';
+import '../../expenses/expenses.dart' show CategoryTile;
+import 'task_row.dart';
+
+/// One payment (mockups 25 to 25i): its category's icon, the name and the
+/// line under it, the amount, and from its due date a Paid button. Tapping
+/// the row shows Skip and Edit under it, and before the due date Paid too.
+class PaymentRow extends StatelessWidget {
+  const PaymentRow({
+    required this.payment,
+    required this.category,
+    required this.line,
+    required this.isDue,
+    required this.expanded,
+    required this.onTap,
+    required this.onPay,
+    required this.onSkip,
+    required this.onEdit,
+    this.lineColor,
+    this.minHeight = 60,
+    this.paid,
+    super.key,
+  });
+
+  final Task payment;
+
+  /// The category it was last paid with; null shows a plain ₹.
+  final LedgerCategory? category;
+  final String line;
+  final Color? lineColor;
+
+  /// Due today or before, and still open: Paid is on the row.
+  final bool isDue;
+  final bool expanded;
+  final VoidCallback onTap;
+  final VoidCallback onPay;
+  final VoidCallback onSkip;
+  final VoidCallback onEdit;
+  final double minHeight;
+
+  /// Runs once from 0 to 1 when it was just paid: the icon becomes a tick
+  /// and the row closes.
+  final Animation<double>? paid;
+
+  @override
+  Widget build(BuildContext context) {
+    final running = paid;
+    if (running == null) return _row(context, 0);
+    final reduced = LoopdMotion.of(context).reduced;
+    return AnimatedBuilder(
+      animation: running,
+      builder: (context, _) {
+        final shut = reduced ? 0.0 : PaidMoment.shut.transform(running.value);
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1 - shut,
+            child: Opacity(
+              opacity: 1 - shut,
+              child: IgnorePointer(child: _row(context, reduced ? 1 : PaidMoment.tick.transform(running.value))),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, double tick) {
+    final c = context.colors;
+    final amount = formatRupees(payment.amountPaise!);
+    final done = payment.isDone;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Row(
+            children: [
+              ExcludeSemantics(child: _icon(c, tick)),
+              const SizedBox(width: LoopdSpace.md),
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  expanded: done ? null : expanded,
+                  child: LoopdPressable(
+                    onTap: onTap,
+                    label: '${payment.title}, $amount. $line',
+                    pressedScale: 0.99,
+                    child: TaskWords(title: payment.title, line: line, done: done, lineColor: lineColor, titleLines: 1),
+                  ),
+                ),
+              ),
+              const SizedBox(width: LoopdSpace.md),
+              ExcludeSemantics(
+                child: Text(amount, style: LoopdType.amount.copyWith(color: done ? c.textMuted : c.textPrimary)),
+              ),
+              if (isDue) ...[
+                const SizedBox(width: LoopdSpace.md),
+                _Pill(
+                  label: 'Paid',
+                  spoken: 'Paid: ${payment.title}',
+                  onTap: onPay,
+                  minWidth: 64,
+                  height: 36,
+                  background: c.moneyTint,
+                  foreground: c.money,
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (expanded)
+          Padding(
+            padding: const EdgeInsets.only(left: 48, bottom: LoopdSpace.sm),
+            child: Wrap(
+              spacing: LoopdSpace.sm,
+              children: [
+                if (!isDue) _action(c, 'Paid', onPay),
+                _action(c, 'Skip this time', onSkip),
+                _action(c, 'Edit', onEdit),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _action(LoopdColors c, String label, VoidCallback onTap) => _Pill(
+    label: label,
+    spoken: '$label: ${payment.title}',
+    onTap: onTap,
+    height: 34,
+    background: c.surfaceRaised,
+    foreground: c.textPrimary,
+  );
+
+  Widget _icon(LoopdColors c, double tick) {
+    final look = category;
+    final tile = look == null
+        ? LoopdCategoryTile(color: c.surfaceRaised, glyph: c.textPrimary, icon: 'rupee', size: 36)
+        : CategoryTile(colour: look.colour, icon: look.icon, size: 36);
+    if (tick == 0) return tile;
+    return Stack(
+      children: [
+        tile,
+        Opacity(
+          opacity: tick,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: c.money, borderRadius: BorderRadius.circular(36 * 0.32)),
+            child: Icon(Icons.check_rounded, size: 22, color: c.onAccent),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The Paid moment (mockup 25i), 0.45 s in all: the tick, then the row
+/// closes while the amount counts down.
+abstract final class PaidMoment {
+  static const duration = Duration(milliseconds: 450);
+  static const Curve tick = Interval(0, 120 / 450);
+  static const Curve shut = Interval(140 / 450, 400 / 450, curve: Curves.easeInOut);
+  static const Curve count = Interval(120 / 450, 440 / 450, curve: Curves.easeOut);
+}
+
+/// A small tinted button, 44 px to the finger.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.spoken,
+    required this.onTap,
+    required this.height,
+    required this.background,
+    required this.foreground,
+    this.minWidth = 0,
+  });
+
+  final String label;
+  final String spoken;
+  final VoidCallback onTap;
+  final double height;
+  final double minWidth;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: LoopdPressable(
+      onTap: onTap,
+      label: spoken,
+      child: SizedBox(
+        height: LoopdSize.minTouch,
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            height: height,
+            constraints: BoxConstraints(minWidth: minWidth),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(height / 2)),
+            child: Center(
+              widthFactor: 1,
+              child: Text(label, style: LoopdType.small.copyWith(color: foreground)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

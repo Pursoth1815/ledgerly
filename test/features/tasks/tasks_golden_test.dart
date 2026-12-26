@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
@@ -31,8 +32,50 @@ void main() {
   final now = DateTime(2026, 11, 15, 9);
   DateTime day(int offset) => DateTime(2026, 11, 15 + offset);
 
-  Future<void> seed(TasksEngine tasks, TravelEngine travel) async {
-    await tasks.add(TaskInput(title: 'Pay electricity bill', due: day(-1), repeat: TaskRepeat.monthly));
+  /// The payments of mockups 25 to 25g, paid once before, so they have their
+  /// category's icon; Skytel is new and shows a plain ₹. [late]: two not seen.
+  Future<void> payments(TasksEngine tasks, {required bool late}) async {
+    Future<void> add(
+      String title,
+      int rupees,
+      DateTime due, {
+      TaskRepeat repeat = TaskRepeat.monthly,
+      int every = 1,
+      String? category,
+    }) async {
+      final id = await tasks.add(
+        TaskInput(
+          title: title,
+          due: category == null ? due : DateTime(due.year, due.month - every, due.day),
+          repeat: repeat,
+          every: every,
+          amountPaise: rupees * 100,
+        ),
+      );
+      if (category != null) {
+        final paid = await tasks.pay(id, paidOn: due, categoryId: category);
+        await tasks.delete(paid.copyId!);
+      }
+    }
+
+    final month = late ? 11 : 12;
+    await add('Skytel recharge', 859, day(0), repeat: TaskRepeat.days, every: 84);
+    await add('Lakeflix', 199, day(1), category: 'category-subscriptions');
+    await add('Rent', 12000, DateTime(2026, 12, 1), category: 'category-rent');
+    await add('APY', 210, DateTime(2026, 12, 5), category: 'category-investments');
+    await add('Lake Fund SIP', 1750, DateTime(2026, month, 11), category: 'category-investments');
+    await add(
+      'Electricity',
+      1140,
+      late ? day(-1) : DateTime(2027, 1, 14),
+      repeat: TaskRepeat.months,
+      every: 2,
+      category: 'category-bills',
+    );
+  }
+
+  Future<void> seed(TasksEngine tasks, TravelEngine travel, {required bool late}) async {
+    await tasks.add(TaskInput(title: 'Return library book', due: day(-1)));
     await tasks.add(TaskInput(title: 'Call electrician', due: day(0), minute: 18 * 60, remind: TaskRemind.atTime));
     await tasks.add(TaskInput(title: 'Renew bike insurance', due: day(0)));
     final water = await tasks.add(TaskInput(title: 'Water the plants', due: day(0), repeat: TaskRepeat.daily));
@@ -40,18 +83,26 @@ void main() {
     await tasks.add(
       TaskInput(title: 'Pack for the Trichy trip', due: day(1), minute: 20 * 60, remind: TaskRemind.tenMinutes),
     );
-    await tasks.add(TaskInput(title: 'Pay rent', due: DateTime(2026, 12, 1), repeat: TaskRepeat.monthly));
+    await tasks.add(TaskInput(title: 'Dentist check-up', due: DateTime(2026, 11, 26), minute: 17 * 60 + 30));
+    await payments(tasks, late: late);
     await travel.add(
       TripInput(kind: TripKind.train, planned: true, from: 'Chennai', to: 'Coimbatore', date: day(12), bookBy: day(5)),
     );
   }
 
-  Future<void> pump(WidgetTester tester, Brightness brightness, Widget Function() home, {bool seeded = true}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Brightness brightness,
+    Widget Function() home, {
+    bool seeded = true,
+    bool late = false,
+  }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final tasks = TasksEngine(database, clock: () => now);
     final travel = TravelEngine(database, clock: () => now);
-    if (seeded) await seed(tasks, travel);
+    await LedgerEngine(database, clock: () => now).ensureDefaults();
+    if (seeded) await seed(tasks, travel, late: late);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -70,12 +121,12 @@ void main() {
   }
 
   Widget planner() => PlannerScreen(
-    tasks: TasksView(clock: () => now),
+    tasks: TasksView(clock: () => now, onPay: (_, _) async => false),
     clock: () => now,
   );
 
   Future<void> openTasks(WidgetTester tester) async {
-    await tester.tap(find.text('Tasks'));
+    await tester.tap(find.text('Agenda'));
     await tester.pumpAndSettle();
   }
 
@@ -89,7 +140,7 @@ void main() {
     testWidgets('Tasks, Upcoming, $name', (tester) async {
       await pump(tester, brightness, planner);
       await openTasks(tester);
-      await tester.tap(find.text('Upcoming'));
+      await tester.tap(find.text('Later'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_upcoming_$name.png'));
     });
@@ -122,25 +173,74 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/task_edit_$name.png'));
     });
 
-    testWidgets('Today card, $name', (tester) async {
-      await pump(
-        tester,
-        brightness,
-        () => Builder(
-          builder: (context) => Scaffold(
-            backgroundColor: context.colors.background,
-            body: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: TodayTasksCard(onOpenAll: (_) {}, clock: () => now),
+    for (final late in [false, true]) {
+      testWidgets('Today card${late ? ', not seen yet' : ''}, $name', (tester) async {
+        await pump(
+          tester,
+          brightness,
+          () => Builder(
+            builder: (context) => Scaffold(
+              backgroundColor: context.colors.background,
+              body: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: TodayTasksCard(onOpenAll: (_) {}, onPay: (_, _) async => false, clock: () => now),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_tasks_$name.png'));
+          late: late,
+        );
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/today_tasks_${late ? 'late_' : ''}$name.png'),
+        );
+      });
+    }
+
+    testWidgets('Agenda, not seen yet, $name', (tester) async {
+      await pump(tester, brightness, planner, late: true);
+      await openTasks(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_not_seen_$name.png'));
     });
+
+    testWidgets('A payment tapped in Later, $name', (tester) async {
+      await pump(tester, brightness, planner);
+      await openTasks(tester);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lakeflix'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/payment_tapped_$name.png'));
+    });
+
+    testWidgets('New payment, $name', (tester) async {
+      await pump(tester, brightness, planner, seeded: false);
+      unawaited(showTaskSheet(tester.element(find.byType(PlannerScreen)), clock: () => now));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(TaskSheet.titleKey), 'Skytel recharge');
+      await tester.enterText(find.byKey(TaskSheet.amountKey), '859');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Custom'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(TaskSheet.everyKey), '84');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/payment_new_$name.png'));
+    });
+
+    testWidgets('Edit payment, $name', (tester) async {
+      await pump(tester, brightness, planner, late: true);
+      await openTasks(tester);
+      await tester.tap(find.text('Electricity'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/payment_edit_$name.png'));
+    });
+
     testWidgets('Task reminders (10g), $name', (tester) async {
       await pump(
         tester,

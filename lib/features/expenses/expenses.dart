@@ -7,7 +7,7 @@
 /// and Undo toast.
 library;
 
-export 'presentation/amount_input.dart' show amountFieldText;
+export 'presentation/amount_input.dart' show RupeeInputFormatter, amountFieldText;
 export 'presentation/category_sheet.dart' show CategorySheet, CategoryTile, showCategorySheet;
 export 'presentation/expense_sheet.dart'
     show AddAccountAction, ExpenseDone, ExpenseDraft, LendAction, ExpenseSheet, showDoneToast, showExpenseSheet;

@@ -23,6 +23,7 @@ import '../shell/more_page.dart';
 import '../shell/open_accounts.dart';
 import '../shell/open_planner.dart';
 import '../shell/open_review.dart';
+import '../shell/pay_task.dart';
 import '../shell/tab_reset.dart';
 
 part 'app_router.g.dart';
@@ -74,6 +75,7 @@ GoRouter appRouter(Ref ref) {
                         trips: const TripsWeekCard(),
                         screenTime: ScreenTimeTodayCard(onOpen: (context) => context.push(RoutePaths.screenTime)),
                         tasks: TodayTasksCard(
+                          onPay: payTask,
                           onOpenAll: (context) {
                             ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
                             context.go(RoutePaths.planner);
@@ -88,7 +90,10 @@ GoRouter appRouter(Ref ref) {
                         onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                       ),
                       AppTab.travel => const TravelScreen(),
-                      AppTab.planner => PlannerScreen(tasks: const TasksView(), onMakeTask: makeTaskFromNote),
+                      AppTab.planner => PlannerScreen(
+                        tasks: const TasksView(onPay: payTask),
+                        onMakeTask: makeTaskFromNote,
+                      ),
                       AppTab.more => const MorePage(),
                     },
                   ),

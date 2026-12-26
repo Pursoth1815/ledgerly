@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agenda, the Paid moment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1160px; overflow: hidden; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Paid</h1>
+<button onClick="{{play}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid {{c.line}}; background: {{c.s1}}; color: {{c.t1}}; font-family: inherit; font-size: 14px; font-weight: 800">Play</button>
+</div>
+<section aria-label="In Today" style="height: 188px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">In Today</h2>
+<div style="height: {{a.lineH}}; opacity: {{a.lineOp}}; flex-shrink: 0; overflow: hidden; font-size: 14px; line-height: 20px; font-weight: 600; color: {{c.t2}}"><span style="font-weight: 800; color: {{c.t1}}">{{a.due}}</span> to pay today</div>
+<div style="flex-shrink: 0; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 20px; padding: 4px 14px">
+<div style="height: {{a.h}}; opacity: {{a.op}}; overflow: hidden">
+<div style="height: 60px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{a.tile}}; color: {{a.ink}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{a.iconOp}}"><path d="{{a.icon}}"></path></svg>
+<span style="position: absolute; inset: 0; border-radius: 11px; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{a.tick}}; transform: scale({{a.tickScale}}); display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{a.title}}</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{a.sub}}</span></span>
+<span style="flex-shrink: 0; font-size: 15px; font-weight: 800">{{a.amount}}</span>
+<span style="min-width: 64px; height: 36px; box-sizing: border-box; justify-content: center; padding: 0 14px; border-radius: 18px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; font-size: 13px; font-weight: 800">Paid</span>
+</div>
+</div>
+<div style="height: 60px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid {{c.t3}}"></span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Call electrician</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">18:00 · reminder set</span></span>
+</div>
+</div>
+</section>
+<section aria-label="In Later" style="height: 376px; flex-shrink: 0; margin-top: 22px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">In Later</h2>
+<div style="flex-shrink: 0; border-radius: 24px; background: {{c.notesT}}; padding: 18px; display: flex; flex-direction: column">
+<span style="font-size: 13px; font-weight: 700; color: {{c.notes}}">Next 30 days</span>
+<span style="font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 50px">{{b.total}}</span>
+<span style="font-size: 14px; font-weight: 600; color: {{c.t2}}">{{b.next}}</span>
+<div role="img" aria-label="{{lineLabel}}" style="position: relative; height: 10px; margin: 20px 5px 8px">
+<span style="position: absolute; left: -5px; right: -5px; top: 4px; height: 2px; border-radius: 1px; background: {{c.lineOn}}"></span>
+<sc-for list="{{b.dots}}" as="d" hint-placeholder-count="5">
+<span style="position: absolute; top: 0; left: {{d.left}}; width: 10px; height: 10px; margin-left: -5px; border-radius: 5px; background: {{d.color}}; box-shadow: {{c.dotRing}}; opacity: {{d.op}}"></span>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: {{c.t2}}"><span>Today</span><span>14 Dec</span></div>
+</div>
+<div style="flex-shrink: 0; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 20px; padding: 4px 14px">
+<div style="height: {{b.h}}; opacity: {{b.op}}; overflow: hidden">
+<div style="height: 60px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{b.tile}}; color: {{b.ink}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{b.iconOp}}"><path d="{{b.icon}}"></path></svg>
+<span style="position: absolute; inset: 0; border-radius: 11px; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{b.tick}}; transform: scale({{b.tickScale}}); display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{b.title}}</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{b.sub}}</span></span>
+<span style="flex-shrink: 0; font-size: 15px; font-weight: 800">{{b.amount}}</span>
+</div>
+</div>
+<div style="height: 60px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid {{c.t3}}"></span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Pack for the Trichy trip</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">Mon 16 Nov · 20:00</span></span>
+</div>
+</div>
+</section>
+<section aria-label="Step by step" style="margin-top: 22px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{steps}}" as="f" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">{{f.label}}</h2>
+<sc-if value="{{f.shown}}" hint-placeholder-val="{{ true }}">
+<div style="height: {{f.lineH}}; opacity: {{f.lineOp}}; flex-shrink: 0; overflow: hidden; font-size: 14px; line-height: 20px; font-weight: 600; color: {{c.t2}}"><span style="font-weight: 800; color: {{c.t1}}">{{f.due}}</span> to pay today</div>
+<div style="flex-shrink: 0; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 20px; padding: 4px 14px">
+<div style="height: {{f.h}}; opacity: {{f.op}}; overflow: hidden">
+<div style="height: 60px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="position: relative; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{f.tile}}; color: {{f.ink}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{f.iconOp}}"><path d="{{f.icon}}"></path></svg>
+<span style="position: absolute; inset: 0; border-radius: 11px; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{f.tick}}; transform: scale({{f.tickScale}}); display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{f.title}}</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{f.sub}}</span></span>
+<span style="flex-shrink: 0; font-size: 15px; font-weight: 800">{{f.amount}}</span>
+<span style="min-width: 64px; height: 36px; box-sizing: border-box; justify-content: center; padding: 0 14px; border-radius: 18px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; font-size: 13px; font-weight: 800">Paid</span>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<span style="font-size: 13px; line-height: 1.45; font-weight: 600; color: {{c.t2}}">With reduce motion on, nothing moves: the tick shows, then the row and the amount change at once.</span>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0 };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',notes:'#735E3B',notesT:'#F3ECE0',money:'#047857',red:'#B91C1C',review:'#B03A0A',reviewT:'#FDEADB',onAccent:'#FFFFFF',moneyT:'#E1F4EA',dotRing:'0 0 0 1px rgba(17,20,27,0.35)',lineOn:'rgba(115,94,59,0.35)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',money:'#34D399',red:'#FF7B7B',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',onAccent:'#0D0F14',moneyT:'rgba(52,211,153,0.14)',dotRing:'none',lineOn:'rgba(230,205,163,0.3)'};
+  }
+  // 0.45 s in all, after the payment is saved: the tick (0 to 0.12 s, with one
+  // light vibration), the row closes (0.14 to 0.4), the amount counts down.
+  play() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.wait);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.setState({ t: 120 });
+      this.wait = setTimeout(() => this.setState({ t: 450 }), 330);
+      return;
+    }
+    this.setState({ t: 0 });
+    let from = 0;
+    const step = (now) => {
+      from = from || now + 350;
+      this.setState({ t: Math.max(0, Math.min(450, now - from)) });
+      if (now - from < 450) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.wait);
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const cats = {
+      bills: ['#22D3EE', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'],
+      subs: ['#A3E635', 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4'],
+      rent: ['#818CF8', 'M4 10.5L12 4l8 6.5V20H4zM10 20v-5h4v5'],
+      fresh: [c.s2, 'M7 4h11M7 8.5h11M7 4h3a4.5 4.5 0 0 1 0 9H7l8 7', c.t1],
+      invest: ['#6EE7B7', 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5']
+    };
+    const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    const at = (t, row) => {
+      const seg = (a, b) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+      const tick = seg(0, 120), shut = seg(140, 400), count = seg(120, 440), end = seg(390, 450);
+      return {
+        title: row.title, sub: row.sub, amount: inr(row.paise / 100), tile: cats[row.cat][0], ink: cats[row.cat][2] || '#0D0F14', icon: cats[row.cat][1],
+        tick: tick.toFixed(2), iconOp: (1 - tick).toFixed(2), tickScale: (0.7 + 0.3 * tick).toFixed(2),
+        h: (60 * (1 - shut)).toFixed(1) + 'px', op: (1 - shut).toFixed(2),
+        due: inr(859 * (1 - count)), lineH: (20 * (1 - end)).toFixed(1) + 'px', lineOp: (1 - end).toFixed(2),
+        total: inr(15018 - 199 * count), next: t < 390 ? 'Next: Lakeflix, tomorrow' : 'Next: Rent, 1 Dec',
+        dots: [[0, 'fresh'], [1, 'subs'], [16, 'rent'], [20, 'invest'], [26, 'invest']].map((d) => ({ left: (d[0] / 29 * 100).toFixed(2) + '%', color: d[1] === 'fresh' ? c.t1 : cats[d[1]][0], op: d[0] === 1 ? (1 - shut).toFixed(2) : '1' }))
+      };
+    };
+    const skytel = { title: 'Skytel recharge', sub: 'Every 84 days', paise: 85900, cat: 'fresh' };
+    const lakeflix = { title: 'Lakeflix', sub: 'Mon 16 Nov · monthly', paise: 19900, cat: 'subs' };
+    const now = (this.state || {}).t || 0;
+    const steps = [[0, '0 s · The payment is saved'], [120, '0.12 s · Tick, one light vibration'], [270, '0.27 s · Row closes, amount counts down'], [450, '0.45 s · Both are gone']]
+      .map((s) => ({ ...at(s[0], skytel), label: s[1], shown: s[0] < 450 }));
+    return { c, a: at(now, skytel), b: at(now, lakeflix), steps, play: () => this.play(), lineLabel: 'Payments in the next 30 days' };
+  }
+}
+</script>
+</body>
+</html>

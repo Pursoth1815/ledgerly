@@ -85,7 +85,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             LoopdSegmented<bool>(
               segments: [
                 LoopdSegment(value: false, label: 'Notes', color: c.notes),
-                LoopdSegment(value: true, label: 'Tasks', color: c.notes),
+                LoopdSegment(value: true, label: 'Agenda', color: c.notes),
               ],
               selected: !notes,
               onChanged: (tasks) {

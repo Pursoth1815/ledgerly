@@ -1060,7 +1060,7 @@
       "h": 960,
       "is_interactive": true,
       "radius": 28,
-      "title": "9 · Planner: Tasks, Today",
+      "title": "9 · Planner: Agenda, Today (now group 25)",
       "w": 390,
       "x": 940,
       "y": 28050
@@ -1069,7 +1069,7 @@
       "h": 960,
       "is_interactive": true,
       "radius": 28,
-      "title": "9 · Planner: Tasks, Today (light)",
+      "title": "9 · Planner: Agenda, Today (now group 25) (light)",
       "w": 390,
       "x": 4700,
       "y": 28050
@@ -1078,7 +1078,7 @@
       "h": 960,
       "is_interactive": true,
       "radius": 28,
-      "title": "9b · Planner: Tasks, Upcoming",
+      "title": "9b · Planner: Agenda, Later (now group 25)",
       "w": 390,
       "x": 1410,
       "y": 28050
@@ -1087,7 +1087,7 @@
       "h": 960,
       "is_interactive": true,
       "radius": 28,
-      "title": "9b · Planner: Tasks, Upcoming (light)",
+      "title": "9b · Planner: Agenda, Later (now group 25) (light)",
       "w": 390,
       "x": 5170,
       "y": 28050
@@ -3032,6 +3032,168 @@
       "x": 1410,
       "y": 53138
     },
+    "Agenda.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25 · Agenda (Today)",
+      "w": 390,
+      "x": 0,
+      "y": 54582
+    },
+    "AgendaLater.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25b · Agenda, Later",
+      "w": 390,
+      "x": 470,
+      "y": 54582
+    },
+    "AgendaNotSeen.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25c · Agenda, Not seen yet",
+      "w": 390,
+      "x": 940,
+      "y": 54582
+    },
+    "AgendaSheet.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25d · New payment",
+      "w": 390,
+      "x": 1410,
+      "y": 54582
+    },
+    "AgendaSheetEdit.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25e · Edit payment",
+      "w": 390,
+      "x": 1880,
+      "y": 54582
+    },
+    "AgendaToday.dc.html": {
+      "h": 290,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25f · Agenda on Today",
+      "w": 390,
+      "x": 2350,
+      "y": 54582
+    },
+    "AgendaTodayNotSeen.dc.html": {
+      "h": 290,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25g · Agenda on Today, Not seen yet",
+      "w": 390,
+      "x": 2820,
+      "y": 54582
+    },
+    "AgendaPaid.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25i · The Paid moment",
+      "w": 390,
+      "x": 3290,
+      "y": 54582
+    },
+    "AgendaRowTapped.dc.html": {
+      "h": 340,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25h · A payment row, tapped",
+      "w": 390,
+      "x": 2350,
+      "y": 54992
+    },
+    "AgendaLight.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25 · Agenda (Today) (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 54582
+    },
+    "AgendaLaterLight.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25b · Agenda, Later (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 54582
+    },
+    "AgendaNotSeenLight.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25c · Agenda, Not seen yet (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 54582
+    },
+    "AgendaSheetLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25d · New payment (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 54582
+    },
+    "AgendaSheetEditLight.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25e · Edit payment (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 54582
+    },
+    "AgendaTodayLight.dc.html": {
+      "h": 290,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25f · Agenda on Today (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 54582
+    },
+    "AgendaTodayNotSeenLight.dc.html": {
+      "h": 290,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25g · Agenda on Today, Not seen yet (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 54582
+    },
+    "AgendaPaidLight.dc.html": {
+      "h": 1160,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25i · The Paid moment (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 54582
+    },
+    "AgendaRowTappedLight.dc.html": {
+      "h": 340,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "25h · A payment row, tapped (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 54992
+    },
     "ShopHistoryPageLight.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -3255,7 +3417,7 @@
     "group12Dark": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "12 · Planner: Notes and Tasks",
+      "text": "12 · Planner: Notes and Agenda",
       "w": 240,
       "x": 0,
       "y": 27770
@@ -3263,7 +3425,7 @@
     "group12Light": {
       "kind": "title1",
       "maxW": 3200,
-      "text": "12 · Planner: Notes and Tasks",
+      "text": "12 · Planner: Notes and Agenda",
       "w": 240,
       "x": 3760,
       "y": 27770
@@ -3483,6 +3645,22 @@
       "w": 250,
       "x": 0,
       "y": 51414
+    },
+    "group25Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "25 · Planner: Agenda and repeating payments (rounds 52 and 53)",
+      "w": 250,
+      "x": 0,
+      "y": 54302
+    },
+    "group25Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "25 · Planner: Agenda and repeating payments (rounds 52 and 53)",
+      "w": 250,
+      "x": 3760,
+      "y": 54302
     },
     "group24Dark": {
       "kind": "title1",
@@ -3852,6 +4030,24 @@
     "ShopPodiumC.dc.html",
     "ShopPodiumCLight.dc.html",
     "ShopHistoryPage.dc.html",
+    "Agenda.dc.html",
+    "AgendaLater.dc.html",
+    "AgendaNotSeen.dc.html",
+    "AgendaSheet.dc.html",
+    "AgendaSheetEdit.dc.html",
+    "AgendaToday.dc.html",
+    "AgendaTodayNotSeen.dc.html",
+    "AgendaPaid.dc.html",
+    "AgendaRowTapped.dc.html",
+    "AgendaLight.dc.html",
+    "AgendaLaterLight.dc.html",
+    "AgendaNotSeenLight.dc.html",
+    "AgendaSheetLight.dc.html",
+    "AgendaSheetEditLight.dc.html",
+    "AgendaTodayLight.dc.html",
+    "AgendaTodayNotSeenLight.dc.html",
+    "AgendaPaidLight.dc.html",
+    "AgendaRowTappedLight.dc.html",
     "ShopHistoryPageLight.dc.html",
     "SplitBillEditLight.dc.html"
   ],

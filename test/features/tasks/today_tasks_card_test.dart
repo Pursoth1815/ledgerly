@@ -11,6 +11,7 @@ import 'package:loopd/core/planner/tasks_engine.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
+import 'package:loopd/features/tasks/presentation/task_row.dart';
 import 'package:loopd/features/tasks/tasks.dart';
 import 'package:loopd/features/today/today.dart';
 
@@ -52,7 +53,7 @@ void main() {
           home: TodayScreen(
             onBackUp: (_) async {},
             clock: () => now,
-            tasks: TodayTasksCard(onOpenAll: (_) => opened.add('all'), clock: () => now),
+            tasks: TodayTasksCard(onOpenAll: (_) => opened.add('all'), onPay: (_, _) async => false, clock: () => now),
           ),
         ),
       ),
@@ -81,7 +82,7 @@ void main() {
     expect(find.text('All clear'), findsOneWidget);
   });
 
-  testWidgets('overdue first, then today, with the count; All tasks opens the Planner', (tester) async {
+  testWidgets('overdue first, then today, with the count; See all opens the Planner', (tester) async {
     final (_, opened) = await pumpToday(
       tester,
       seed: (tasks) async {
@@ -90,7 +91,7 @@ void main() {
         await tasks.add(TaskInput(title: 'Pay electricity bill', due: DateTime(2026, 12, 14)));
       },
     );
-    expect(find.text('Tasks · 3 due'), findsOneWidget);
+    expect(find.text('Agenda · 3 due'), findsOneWidget);
     expect(find.text('All clear'), findsNothing);
     expect(find.text('Overdue · yesterday'), findsOneWidget);
     expect(find.text('Today · 18:00'), findsOneWidget);
@@ -111,9 +112,9 @@ void main() {
         await tasks.add(TaskInput(title: 'Renew bike insurance', due: today));
       },
     );
-    expect(find.text('Tasks · 2 due'), findsOneWidget);
+    expect(find.text('Agenda · 2 due'), findsOneWidget);
     await tap(tester, find.bySemanticsLabel('Mark done: Call electrician'));
-    expect(find.text('Tasks · 1 due'), findsOneWidget);
+    expect(find.text('Agenda · 1 due'), findsOneWidget);
     expect(find.bySemanticsLabel('Mark not done: Call electrician'), findsOneWidget, reason: 'ticked, still in place');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -123,7 +124,7 @@ void main() {
     expect(find.text('All clear'), findsOneWidget);
     expect((await tasks.tasks()).every((t) => t.isDone), isTrue);
     await tap(tester, find.text('Undo'));
-    expect(find.text('Tasks · 1 due'), findsOneWidget);
+    expect(find.text('Agenda · 1 due'), findsOneWidget);
   });
 
   testWidgets('the card comes after Spending (owner, 11 Dec 2026)', (tester) async {
@@ -144,6 +145,74 @@ void main() {
     final spending = find.bySemanticsLabel(RegExp('^December so far'));
     expect(spending, findsOneWidget);
     expect(tester.getTopLeft(find.byType(TodayTasksCard)).dy, greaterThan(tester.getBottomLeft(spending).dy));
+  });
+
+  /// The rows' titles, from the top.
+  List<String> rows(WidgetTester tester) => [
+    for (final words in tester.widgetList<TaskWords>(find.byType(TaskWords))) words.title,
+  ];
+
+  Future<void> addPayment(TasksEngine tasks, String title, int offset, {int rupees = 859}) =>
+      tasks.add(TaskInput(title: title, due: DateTime(2026, 12, 15 + offset), amountPaise: rupees * 100));
+
+  testWidgets('payments first: not seen, due today, then overdue and today\'s tasks; three rows and "more"', (
+    tester,
+  ) async {
+    await pumpToday(
+      tester,
+      seed: (tasks) async {
+        await tasks.add(TaskInput(title: 'Call electrician', due: today, minute: 18 * 60));
+        await tasks.add(TaskInput(title: 'Return library book', due: DateTime(2026, 12, 14)));
+        await addPayment(tasks, 'Lakeflix', 1);
+        await addPayment(tasks, 'Skytel recharge', 0);
+        await addPayment(tasks, 'Electricity', -1);
+      },
+    );
+    expect(find.text('Agenda · 4 due'), findsOneWidget);
+    expect(rows(tester), ['Electricity', 'Skytel recharge', 'Return library book']);
+    expect(find.text('Not seen yet · 14 Dec'), findsOneWidget);
+    // Tomorrow's payment is not due, so it is not counted.
+    expect(find.text('1 more'), findsOneWidget);
+  });
+
+  testWidgets('more than three payments waiting: the three oldest, the rest in "more"', (tester) async {
+    await pumpToday(
+      tester,
+      seed: (tasks) async {
+        for (final (title, offset) in [('D', 0), ('B', -5), ('C', -1), ('A', -9), ('E', 0)]) {
+          await addPayment(tasks, title, offset);
+        }
+      },
+    );
+    expect(rows(tester), ['A', 'B', 'C']);
+    expect(find.text('2 more'), findsOneWidget);
+  });
+
+  testWidgets('a payment due tomorrow shows from the day before, a task does not', (tester) async {
+    await pumpToday(
+      tester,
+      seed: (tasks) async {
+        await addPayment(tasks, 'Lakeflix', 1);
+        await tasks.add(TaskInput(title: 'Pack', due: DateTime(2026, 12, 16)));
+      },
+    );
+    expect(find.text('Agenda · 1 tomorrow'), findsOneWidget);
+    expect(find.text('Due tomorrow'), findsOneWidget);
+    expect(rows(tester), ['Lakeflix']);
+    expect(find.text('Paid'), findsNothing, reason: 'not due yet');
+  });
+
+  testWidgets('Paid is 44 px high and clear of the row', (tester) async {
+    await pumpToday(tester, seed: (tasks) => addPayment(tasks, 'Skytel recharge', 0));
+    final paid = tester.getRect(find.bySemanticsLabel('Paid: Skytel recharge'));
+    expect(paid.height, greaterThanOrEqualTo(44));
+    expect(paid.width, greaterThanOrEqualTo(64));
+    expect(paid.left - tester.getRect(find.text('₹859')).right, greaterThanOrEqualTo(12));
+    expect(
+      tester.getRect(find.bySemanticsLabel(RegExp('^Skytel recharge, ₹859'))).right,
+      lessThan(tester.getRect(find.text('₹859')).left),
+      reason: 'the amount itself is not tappable',
+    );
   });
 
   testWidgets('tapping a task opens Edit task', (tester) async {

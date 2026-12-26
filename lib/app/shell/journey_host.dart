@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
 import '../../core/card_bills/card_bills.dart';
+import '../../core/planner/paid_expenses.dart';
 import '../../core/planner/tasks_engine.dart';
 import '../../core/platform/journey_platform.dart';
 import '../../core/reminders/document_reminders.dart';
@@ -18,6 +19,7 @@ import '../../features/app_lock/app_lock.dart';
 import '../../features/notes/notes.dart';
 import '../../features/travel/travel.dart';
 import 'capture_button_visibility.dart';
+import 'pay_task.dart';
 
 final _log = Logger('app.journeys');
 
@@ -32,8 +34,11 @@ final _log = Logger('app.journeys');
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
 ///   ticket's page, or with Show ticket, its PDF or photo over that page; a
 ///   planned trip's page, or with I booked it, the sheet to add its ticket;
-///   Planner on Tasks for a task notification; a document's page, after
-///   the Vault lock, for its expiry reminder;
+///   Planner on the Agenda for a task notification, with a payment's Paid
+///   its expense form over it; a document's page, after the Vault lock, for
+///   its expiry reminder;
+/// - closes an Agenda payment once its expense is saved, and opens it again
+///   if that is deleted;
 /// - once a ticket, planned trip, task reminder or expiry date is saved, asks Android to allow
 ///   notifications, then explains Allow alarms (T7), each once on each phone.
 ///
@@ -65,6 +70,7 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     ref.read(journeyRemindersProvider).start();
     ref.read(billRemindersProvider).start();
     ref.read(taskRemindersProvider).start();
+    ref.read(paidExpensesProvider).start();
     ref.read(documentRemindersProvider).start();
     _lifecycle = AppLifecycleListener(onResume: _onFront);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFront());
@@ -114,9 +120,14 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
       [final kind, final id] => (kind, id),
       _ => ('', ''),
     };
-    if (kind == 'task' || kind == 'tasks') {
+    if (kind == 'task' || kind == 'tasks' || kind == 'pay') {
       ref.read(plannerShowsTasksProvider.notifier).set(tasks: true);
       GoRouter.of(context).go(RoutePaths.planner);
+      if (kind != 'pay') return;
+      final payment = await _quietly(() => ref.read(tasksEngineProvider).task(id));
+      // Closed or moved on since: the Agenda shows it as it is now.
+      if (payment == null || !payment.isPayment || payment.isDone || payment.due.isAfter(DateTime.now())) return;
+      if (mounted) await payTask(context, payment);
       return;
     }
     if (kind == 'document') {

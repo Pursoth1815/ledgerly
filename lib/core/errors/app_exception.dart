@@ -206,7 +206,10 @@ enum PlannerFailure {
   emptyTask('empty_task'),
 
   /// The note or task was deleted.
-  notFound('not_found');
+  notFound('not_found'),
+
+  /// A payment is never ticked: it is paid or skipped.
+  isPayment('is_payment');
 
   const PlannerFailure(this.code);
 

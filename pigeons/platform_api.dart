@@ -725,7 +725,8 @@ class BillNotice {
 }
 
 /// A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
-/// today at 18:00, with Done and Snooze. Dart works out when it comes, with
+/// today at 18:00, with Done and Snooze; a payment's has Paid in place of
+/// Done, which opens Loopd at the expense form (Phase 12, part 1). Dart works out when it comes, with
 /// the lead and quiet hours; Kotlin shows it then, even while Loopd is
 /// closed.
 class TaskNotice {
@@ -736,6 +737,7 @@ class TaskNotice {
     required this.title,
     required this.text,
     required this.version,
+    required this.isPayment,
   });
 
   String taskId;
@@ -753,6 +755,9 @@ class TaskNotice {
   /// Changes whenever anything above changes. Done carries it, so a Done
   /// for a task changed since does nothing.
   String version;
+
+  /// It has Paid, not Done.
+  bool isPayment;
 }
 
 /// The daily summary of overdue and today's tasks (10g), for one day.
@@ -862,7 +867,7 @@ abstract class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+  /// booked it, `task:<id>` for a task reminder, `pay:<id>` for its Paid, `tasks:summary` for the
   /// daily summary and `document:<id>` for a document's expiry reminder.
   /// Null when none did, and once it is read.
   String? takeOpened();

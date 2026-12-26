@@ -49,6 +49,28 @@ class TaskKeeperTest {
     }
 
     @Test
+    fun `a payment stays one when saved, snoozed and sent again`() {
+        val payment = task(title = "Skytel recharge").copy(payment = true)
+        assertTrue(TaskRecord.listFromJson(TaskRecord.listToJson(listOf(payment))).single().payment)
+        keeper.sync(listOf(payment), rules)
+        fireAt(at(15, 18, 0))
+        keeper.snooze("task:a1")
+        assertTrue(store.load().single().payment)
+        // Its amount taken away, it is a task again.
+        keeper.sync(listOf(task(title = "Skytel")), rules)
+        assertFalse(store.load().single().payment)
+    }
+
+    @Test
+    fun `a reminder saved by an older Loopd is read as a task`() {
+        val old = """[{"key":"task:a1","date":"2026-12-15","minute":1080,"title":"Call electrician",""" +
+            """"text":"Due today at 18:00","version":"v1","stage":"WAITING","boot":-1}]"""
+        val record = TaskRecord.listFromJson(old).single()
+        assertFalse(record.payment)
+        assertEquals("a1", record.taskId)
+    }
+
+    @Test
     fun `without exact alarms it comes 10 minutes earlier`() {
         exact = false
         keeper.sync(listOf(task()), rules)

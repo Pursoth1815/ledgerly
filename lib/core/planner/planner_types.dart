@@ -112,11 +112,22 @@ enum TaskRepeat {
   none('none'),
   daily('daily'),
   weekly('weekly'),
-  monthly('monthly');
+  monthly('monthly'),
+  yearly('yearly'),
+
+  /// Every so many days or months ([TaskInput.every]).
+  days('days'),
+  months('months');
 
   const TaskRepeat(this.db);
 
   final String db;
+
+  /// Has a number: every 84 days, every 2 months.
+  bool get counted => this == days || this == months;
+
+  /// Falls on the same day of the month each time.
+  bool get keepsDay => this == monthly || this == yearly || this == months;
 
   static TaskRepeat fromDb(String value) => values.firstWhere((repeat) => repeat.db == value, orElse: () => none);
 }
@@ -151,11 +162,16 @@ DateTime _dayInMonth(int year, int month, int day) {
 /// and is always after [today]: missed days do not pile up, and ticking it
 /// early moves it on from its own date. A monthly task keeps its own day,
 /// [monthDay], so the 31st falls on a shorter month's last day and comes
-/// back to the 31st after.
-DateTime nextTaskDate(TaskRepeat repeat, DateTime due, DateTime today, {int? monthDay}) {
+/// back to the 31st after. A yearly one and one every [every] months do the
+/// same, so 29 Feb comes back in a leap year.
+///
+/// Every [every] days counts from the due date, or from [today] when that is
+/// later, so a recharge paid late lasts its full days and one paid early
+/// loses none (owner, 26 Dec 2026).
+DateTime nextTaskDate(TaskRepeat repeat, DateTime due, DateTime today, {int? monthDay, int every = 1}) {
   assert(repeat != TaskRepeat.none, 'only a repeating task comes back');
-  final start = taskDay(due);
   final now = taskDay(today);
+  final start = repeat == TaskRepeat.days && now.isAfter(taskDay(due)) ? now : taskDay(due);
   final anchor = monthDay ?? start.day;
   var step = 1;
   while (true) {
@@ -163,13 +179,20 @@ DateTime nextTaskDate(TaskRepeat repeat, DateTime due, DateTime today, {int? mon
       TaskRepeat.daily => DateTime(start.year, start.month, start.day + step),
       TaskRepeat.weekly => DateTime(start.year, start.month, start.day + 7 * step),
       TaskRepeat.monthly || TaskRepeat.none => _dayInMonth(start.year, start.month + step, anchor),
+      TaskRepeat.yearly => _dayInMonth(start.year, start.month + 12 * step, anchor),
+      TaskRepeat.days => DateTime(start.year, start.month, start.day + every * step),
+      TaskRepeat.months => _dayInMonth(start.year, start.month + every * step, anchor),
     };
     if (next.isAfter(now)) return next;
     step++;
   }
 }
 
-/// What the task sheet saves.
+/// When a payment reminds you unless changed: 09:00 on its day (owner, 26
+/// Dec 2026).
+const paymentMinute = 9 * 60;
+
+/// What the task sheet saves. With an [amountPaise] it is a payment.
 class TaskInput {
   const TaskInput({
     required this.title,
@@ -178,6 +201,8 @@ class TaskInput {
     this.minute,
     this.remind,
     this.repeat = TaskRepeat.none,
+    this.every = 1,
+    this.amountPaise,
   });
 
   final String title;
@@ -192,9 +217,15 @@ class TaskInput {
   /// Kept only with a [minute].
   final TaskRemind? remind;
   final TaskRepeat repeat;
+
+  /// How many days or months, for [TaskRepeat.days] and [TaskRepeat.months].
+  final int every;
+
+  /// What a payment is expected to cost; null for a task.
+  final int? amountPaise;
 }
 
-/// A saved task: open, or done.
+/// A saved task or payment: open, or done.
 class Task {
   const Task({
     required this.id,
@@ -208,6 +239,10 @@ class Task {
     required this.repeatOf,
     required this.createdAt,
     this.monthDay,
+    this.every = 1,
+    this.amountPaise,
+    this.categoryId,
+    this.expenseId,
   });
 
   final String id;
@@ -220,8 +255,20 @@ class Task {
   final TaskRemind? remind;
   final TaskRepeat repeat;
 
-  /// A monthly task's own day of the month.
+  final int every;
+
+  /// The day of the month a monthly or yearly task keeps.
   final int? monthDay;
+
+  /// What a payment is expected to cost; null for a task.
+  final int? amountPaise;
+
+  /// The expense category a payment was last saved with; null until then.
+  final String? categoryId;
+
+  /// The expense that closed a payment. On an open one, the expense that
+  /// closes it once saved.
+  final String? expenseId;
 
   /// When it was ticked, local time; null while open.
   final DateTime? doneAt;
@@ -231,9 +278,31 @@ class Task {
   final DateTime createdAt;
 
   bool get isDone => doneAt != null;
+  bool get isPayment => amountPaise != null;
 
-  TaskInput get input =>
-      TaskInput(title: title, details: details, due: due, minute: minute, remind: remind, repeat: repeat);
+  /// A payment closed without an expense.
+  bool get isSkipped => isPayment && isDone && expenseId == null;
+
+  /// The date it comes back on after [due], for one closed on [closedOn].
+  /// A payment moves one time only, so a second missed one still shows.
+  DateTime nextDate({required DateTime closedOn}) => nextTaskDate(
+    repeat,
+    due,
+    isPayment && repeat != TaskRepeat.days ? due : closedOn,
+    monthDay: monthDay,
+    every: every,
+  );
+
+  TaskInput get input => TaskInput(
+    title: title,
+    details: details,
+    due: due,
+    minute: minute,
+    remind: remind,
+    repeat: repeat,
+    every: every,
+    amountPaise: amountPaise,
+  );
 }
 
 /// What ticking a task did, so Undo can take it back. For a repeating task,
@@ -247,16 +316,59 @@ class TaskTick {
   final DateTime? next;
 }
 
-/// The tasks in the order the Planner and Today show them (mockups 9 and
-/// 9b): overdue, today and the days after; done ones in Completed.
+/// The tasks and payments in the order the Agenda and Today show them
+/// (mockups 25 to 25g): overdue, today and the days after; done ones in
+/// Completed. A payment is never "overdue": it is not seen yet.
 abstract final class TaskLists {
   /// Open tasks due before today, oldest first.
   static List<Task> overdue(List<Task> tasks, DateTime now) {
     final today = taskDay(now);
     return _sorted([
       for (final task in tasks)
-        if (!task.isDone && task.due.isBefore(today)) task,
+        if (!task.isDone && !task.isPayment && task.due.isBefore(today)) task,
     ]);
+  }
+
+  static List<Task> _openPayments(List<Task> tasks, bool Function(DateTime due) when) => _sorted([
+    for (final task in tasks)
+      if (task.isPayment && !task.isDone && when(task.due)) task,
+  ]);
+
+  /// Open payments due before today, oldest first.
+  static List<Task> notSeen(List<Task> tasks, DateTime now) =>
+      _openPayments(tasks, (due) => due.isBefore(taskDay(now)));
+
+  /// Open payments due today.
+  static List<Task> toPay(List<Task> tasks, DateTime now) => _openPayments(tasks, (due) => due == taskDay(now));
+
+  /// Open payments due tomorrow, which Today shows a day early.
+  static List<Task> toPayTomorrow(List<Task> tasks, DateTime now) =>
+      _openPayments(tasks, (due) => due == DateTime(now.year, now.month, now.day + 1));
+
+  /// Every payment of the next [days] days, today included, by day: one that
+  /// repeats counts each time it comes. One not seen yet is not counted for
+  /// its missed date.
+  static List<(DateTime, Task)> paymentsAhead(List<Task> tasks, DateTime now, {int days = 30}) {
+    final today = taskDay(now);
+    final end = DateTime(today.year, today.month, today.day + days);
+    final out = <(DateTime, Task)>[];
+    for (final task in tasks) {
+      if (!task.isPayment || task.isDone) continue;
+      DateTime after(DateTime day, DateTime closedOn) =>
+          nextTaskDate(task.repeat, day, closedOn, monthDay: task.monthDay, every: task.every);
+      var day = task.due;
+      if (task.repeat == TaskRepeat.none) {
+        if (!day.isBefore(today) && day.isBefore(end)) out.add((day, task));
+        continue;
+      }
+      while (day.isBefore(today)) {
+        day = after(day, task.repeat == TaskRepeat.days ? today : day);
+      }
+      for (; day.isBefore(end); day = after(day, day)) {
+        out.add((day, task));
+      }
+    }
+    return out..sort((a, b) => a.$1.compareTo(b.$1));
   }
 
   /// Tasks due today, done ones too, so a ticked task stays in place until
@@ -265,21 +377,24 @@ abstract final class TaskLists {
     final today = taskDay(now);
     return _sorted([
       for (final task in tasks)
-        if (task.due == today) task,
+        if (task.due == today && !task.isPayment) task,
     ]);
   }
 
-  /// Open tasks due after today, by day.
-  static List<(DateTime, List<Task>)> upcoming(List<Task> tasks, DateTime now) {
+  /// Open tasks and payments due after today, by day, each day's payments
+  /// first.
+  static List<Task> later(List<Task> tasks, DateTime now) {
     final today = taskDay(now);
-    final days = <DateTime, List<Task>>{};
-    for (final task in _sorted([
+    final open = _sorted([
       for (final task in tasks)
         if (!task.isDone && task.due.isAfter(today)) task,
-    ])) {
-      (days[task.due] ??= []).add(task);
-    }
-    return [for (final entry in days.entries) (entry.key, entry.value)];
+    ]);
+    return [
+      for (final day in {for (final task in open) task.due}) ...[
+        ...open.where((task) => task.due == day && task.isPayment),
+        ...open.where((task) => task.due == day && !task.isPayment),
+      ],
+    ];
   }
 
   /// Done tasks, the last ticked first.
@@ -288,9 +403,14 @@ abstract final class TaskLists {
       if (task.isDone) task,
   ]..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
 
-  /// How many overdue and today's tasks are still open.
+  /// How many tasks and payments are due by today and still open.
   static int due(List<Task> tasks, DateTime now) =>
-      overdue(tasks, now).length + today(tasks, now).where((task) => !task.isDone).length;
+      tasks.where((task) => !task.isDone && !task.due.isAfter(taskDay(now))).length;
+
+  /// Whether Today has anything to show: something due, or a payment due
+  /// tomorrow.
+  static bool showOnToday(List<Task> tasks, DateTime now) =>
+      due(tasks, now) > 0 || toPayTomorrow(tasks, now).isNotEmpty;
 
   /// By day, then by time with any time last, then as they were added.
   static List<Task> _sorted(List<Task> tasks) => tasks

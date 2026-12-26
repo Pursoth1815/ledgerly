@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
@@ -11,8 +14,10 @@ import 'package:loopd/core/settings/task_reminder_setting.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
+import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
+import 'package:loopd/features/tasks/presentation/payment_row.dart';
 import 'package:loopd/features/tasks/tasks.dart';
 
 import '../../support/find_toast.dart';
@@ -32,6 +37,7 @@ void main() {
   Future<TasksEngine> pumpPlanner(
     WidgetTester tester, {
     Future<void> Function(TasksEngine tasks, TravelEngine travel)? seed,
+    PayTask? pay,
   }) async {
     database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
@@ -56,7 +62,7 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: PlannerScreen(
-                tasks: TasksView(clock: () => now),
+                tasks: TasksView(clock: () => now, onPay: pay ?? (_, _) async => false),
                 clock: () => now,
               ),
               floatingActionButton: FloatingActionButton(
@@ -70,7 +76,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tasks'));
+    await tester.tap(find.text('Agenda'));
     await tester.pumpAndSettle();
     return tasks;
   }
@@ -79,6 +85,14 @@ void main() {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  /// Typing keeps the field in view: let go of it before scrolling on.
+  Future<void> type(WidgetTester tester, Key field, String text) async {
+    await tester.ensureVisible(find.byKey(field));
+    await tester.enterText(find.byKey(field), text);
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
   }
 
@@ -162,9 +176,9 @@ void main() {
     expect(saved.remind, TaskRemind.atTime);
     expect(saved.repeat, TaskRepeat.weekly);
     expect(find.text('Nothing due today. Tap here to add a task.'), findsOneWidget);
-    await tap(tester, find.text('Upcoming'));
-    expect(find.text('Tomorrow · Wed 16 Dec'), findsOneWidget);
-    expect(lineOf(tester, 'Call electrician'), '09:00 · reminder set · weekly');
+    await tap(tester, find.text('Later'));
+    expect(find.text('Next 7 days'), findsOneWidget);
+    expect(lineOf(tester, 'Call electrician'), 'Wed 16 Dec · 09:00 · weekly');
   });
 
   testWidgets('a time picks the default reminder from Task reminders; the summary is offered once', (tester) async {
@@ -172,7 +186,7 @@ void main() {
     await TaskReminderSettingStore(database).save(const TaskReminderSettings(lead: TaskRemind.oneHour));
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(addTaskKey));
-    await tester.enterText(find.byKey(TaskSheet.titleKey), 'Call electrician');
+    await type(tester, TaskSheet.titleKey, 'Call electrician');
     await tap(tester, find.byKey(TaskSheet.timeKey));
     await tap(tester, find.text('OK'));
     expect(tester.getSemantics(find.bySemanticsLabel('Remind me: 1 hour before')), isSemantics(isSelected: true));
@@ -187,7 +201,7 @@ void main() {
     expect(settings.summaryAsked, isTrue);
 
     await tap(tester, find.byKey(addTaskKey));
-    await tester.enterText(find.byKey(TaskSheet.titleKey), 'Pay rent');
+    await type(tester, TaskSheet.titleKey, 'Pay rent');
     await tap(tester, find.byKey(TaskSheet.timeKey));
     await tap(tester, find.text('OK'));
     await tap(tester, find.text('Add task'));
@@ -211,7 +225,7 @@ void main() {
     expect(saved.remind, isNull);
   });
 
-  testWidgets('Today groups overdue in red, then today; Upcoming by day with Book by days', (tester) async {
+  testWidgets('Today groups overdue in red, then today; Later by group with Book by days', (tester) async {
     await pumpPlanner(
       tester,
       seed: (tasks, travel) async {
@@ -236,13 +250,15 @@ void main() {
     expect(tester.getTopLeft(find.text('Overdue')).dy, lessThan(tester.getTopLeft(find.text('Today · Tue 15 Dec')).dy));
     expect(find.text('Pack for the trip'), findsNothing);
 
-    await tap(tester, find.text('Upcoming'));
-    expect(find.text('Tomorrow · Wed 16 Dec'), findsOneWidget);
-    expect(find.text('Fri 18 Dec'), findsOneWidget);
+    await tap(tester, find.text('Later'));
+    expect(find.text('Next 7 days'), findsOneWidget);
+    expect(find.text('Next 30 days'), findsNothing, reason: 'no payments, no total');
+    expect(lineOf(tester, 'Pack for the trip'), 'Wed 16 Dec · 20:00');
     expect(find.text('Book CBE ticket'), findsOneWidget);
-    expect(find.text('Book-by date from Travel'), findsOneWidget);
+    expect(find.text('Fri 18 Dec · from Travel'), findsOneWidget);
     expect(find.text('Book TPJ ticket'), findsNothing, reason: 'its Book by day has passed');
-    expect(find.text('Fri 1 Jan'), findsOneWidget);
+    expect(find.text('January'), findsOneWidget);
+    expect(lineOf(tester, 'Pay rent'), 'Fri 1 Jan · monthly');
     expect(find.text('Call electrician'), findsNothing);
   });
 
@@ -299,6 +315,217 @@ void main() {
     await tap(tester, find.text('Undo'));
     expect(find.text('Renew bike insurance'), findsOneWidget);
     expect(await tasks.tasks(), hasLength(1));
+  });
+
+  // Phase 12, part 1: an amount makes it a payment.
+  Future<String> addPayment(
+    TasksEngine tasks,
+    int offset, {
+    String title = 'Skytel recharge',
+    int rupees = 859,
+    TaskRepeat repeat = TaskRepeat.days,
+    int every = 84,
+  }) => tasks.add(TaskInput(title: title, due: day(offset), repeat: repeat, every: every, amountPaise: rupees * 100));
+
+  testWidgets('typing an amount makes a new payment: On the day at 09:00, Custom every 84 days', (tester) async {
+    final tasks = await pumpPlanner(tester);
+    await tap(tester, find.byKey(addTaskKey));
+    await type(tester, TaskSheet.titleKey, 'Skytel recharge');
+    expect(find.text('New task'), findsOneWidget);
+    expect(find.text('10 min before'), findsOneWidget);
+
+    await type(tester, TaskSheet.amountKey, '859');
+    expect(find.text('New payment'), findsOneWidget);
+    expect(find.text('10 min before'), findsNothing);
+    expect(tester.getSemantics(find.bySemanticsLabel('Remind me: On the day')), isSemantics(isSelected: true));
+    expect(find.text('09:00 ›'), findsOneWidget);
+    // Time only while the reminder is on.
+    await tap(tester, find.text('No reminder'));
+    expect(find.byKey(TaskSheet.timeKey), findsNothing);
+    await tap(tester, find.text('On the day'));
+
+    await tap(tester, find.text('Custom'));
+    expect(button(tester, 'Add payment').onTap, isNull, reason: 'Custom needs a number');
+    await type(tester, TaskSheet.everyKey, '84');
+    await tap(tester, find.text('Add payment'));
+    expect(find.text('A daily summary too?'), findsNothing, reason: 'that is about tasks');
+
+    final saved = (await tasks.tasks()).single;
+    expect((saved.amountPaise, saved.repeat, saved.every), (85900, TaskRepeat.days, 84));
+    expect((saved.minute, saved.remind), (9 * 60, TaskRemind.atTime));
+    expect(find.text('₹859 to pay today', findRichText: true), findsOneWidget);
+    expect(find.text('Every 84 days'), findsOneWidget);
+  });
+
+  testWidgets('taking the amount away again leaves a task as it was', (tester) async {
+    final tasks = await pumpPlanner(tester);
+    await tap(tester, find.byKey(addTaskKey));
+    await type(tester, TaskSheet.titleKey, 'Call electrician');
+    await type(tester, TaskSheet.amountKey, '859');
+    await type(tester, TaskSheet.amountKey, '');
+    await tap(tester, find.text('Add task'));
+    final saved = (await tasks.tasks()).single;
+    expect((saved.isPayment, saved.minute, saved.remind), (false, null, null));
+  });
+
+  testWidgets('not seen yet: its own group first, grey at three days late and orange at four', (tester) async {
+    await pumpPlanner(
+      tester,
+      seed: (tasks, _) async {
+        await tasks.add(TaskInput(title: 'Return library book', due: day(-1)));
+        await addPayment(tasks, -4, title: 'Lake Fund SIP');
+        await addPayment(tasks, -3, title: 'Electricity');
+      },
+    );
+    expect(tester.getTopLeft(find.text('Not seen yet')).dy, lessThan(tester.getTopLeft(find.text('Overdue')).dy));
+    Color? colour(String line) => tester.widget<Text>(find.text(line)).style!.color;
+    final colors = tester.element(find.text('Overdue')).colors;
+    expect(colour('Due Fri 11 Dec'), colors.review);
+    expect(colour('Due Sat 12 Dec'), colors.textMuted);
+    expect(find.textContaining('to pay today', findRichText: true), findsNothing, reason: 'nothing is due today');
+  });
+
+  testWidgets('Later adds up the next 30 days, and one tap shows Paid, Skip and Edit', (tester) async {
+    Task? paid;
+    final tasks = await pumpPlanner(
+      tester,
+      pay: (_, payment) async {
+        paid = payment;
+        return false;
+      },
+      seed: (tasks, _) async {
+        await addPayment(tasks, 0);
+        await addPayment(tasks, 1, title: 'Lakeflix', rupees: 199, repeat: TaskRepeat.monthly);
+      },
+    );
+    expect(find.text('Next 30 days'), findsNothing, reason: 'only in Later');
+    await tap(tester, find.text('Later'));
+    expect(find.text('₹1,058'), findsOneWidget);
+    expect(find.text('Next: Lakeflix, tomorrow'), findsOneWidget);
+    expect(find.text('Wed 16 Dec · monthly'), findsOneWidget);
+    expect(find.text('Paid'), findsNothing);
+
+    await tap(tester, find.text('Lakeflix'));
+    await tap(tester, find.text('Paid'));
+    expect(paid!.title, 'Lakeflix');
+    expect((await tasks.tasks()).every((task) => !task.isDone), isTrue, reason: 'the form was closed, not saved');
+
+    await tap(tester, find.text('Skip this time'));
+    expect(findToast('Skipped · next on Sat 16 Jan'), findsOneWidget);
+    await tap(tester, find.text('Undo'));
+    expect((await tasks.tasks()).firstWhere((task) => task.title == 'Lakeflix').due, day(1));
+    await clearToast(tester);
+
+    await tap(tester, find.text('Lakeflix'));
+    await tap(tester, find.text('Skip this time'));
+    await clearToast(tester);
+    await tap(tester, find.text('Completed'));
+    expect(find.text('Skipped today'), findsOneWidget);
+  });
+
+  testWidgets('Edit payment: Stop repeating keeps it once, with Undo; Delete is in the header', (tester) async {
+    final tasks = await pumpPlanner(tester, seed: (tasks, _) => addPayment(tasks, 0));
+    await tap(tester, find.text('Skytel recharge'));
+    await tap(tester, find.text('Edit'));
+    expect(find.text('Edit payment'), findsOneWidget);
+    expect(find.text('Save payment'), findsOneWidget);
+    await tap(tester, find.byKey(TaskSheet.stopKey));
+    expect(find.text('Edit payment'), findsNothing);
+    expect(findToast('Stopped repeating · last one Tue 15 Dec'), findsOneWidget);
+    expect((await tasks.tasks()).single.repeat, TaskRepeat.none);
+    await tap(tester, find.text('Undo'));
+    final back = (await tasks.tasks()).single;
+    expect((back.repeat, back.every), (TaskRepeat.days, 84));
+    await clearToast(tester);
+
+    await tap(tester, find.text('Edit'));
+    await tap(tester, find.byKey(TaskSheet.deleteKey));
+    expect(find.text('Payment deleted'), findsOneWidget);
+    await tap(tester, find.text('Undo'));
+    expect(await tasks.tasks(), hasLength(1));
+  });
+
+  group('the Paid moment', () {
+    late List<String> felt;
+
+    /// Saves the expense, as the form does.
+    PayTask saves() => (context, payment) async {
+      final tasks = TasksEngine(database, clock: () => now);
+      final ledger = LedgerEngine(database, clock: () => now);
+      await ledger.ensureDefaults();
+      await ledger.recordExpense(
+        id: await tasks.linkExpense(payment.id),
+        amountPaise: payment.amountPaise!,
+        method: PaymentMethod.cash,
+        fundingAccountId: SystemAccounts.cash,
+        categoryId: 'category-food',
+        occurredAt: now,
+      );
+      return true;
+    };
+
+    setUp(() {
+      felt = [];
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments as String);
+          return null;
+        },
+      );
+    });
+
+    Future<double> startPaying(WidgetTester tester) async {
+      await pumpPlanner(
+        tester,
+        pay: saves(),
+        seed: (tasks, _) async {
+          await addPayment(tasks, 0);
+          await addPayment(tasks, 0, title: 'Water bill', rupees: 141);
+        },
+      );
+      final height = tester.getSize(find.byType(PaymentRow).first).height;
+      expect(find.text('₹1,000 to pay today', findRichText: true), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Paid: Skytel recharge'));
+      // The database answers in real time; the moment has not begun.
+      for (var i = 0; i < 20 && felt.isEmpty; i++) {
+        await tester.pump();
+      }
+      return height;
+    }
+
+    testWidgets('a tick and one light vibration, then the row closes and the amount counts down, in 0.45 s', (
+      tester,
+    ) async {
+      final height = await startPaying(tester);
+      expect(felt, ['HapticFeedbackType.lightImpact']);
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(tester.getSize(find.byType(PaymentRow).first).height, height, reason: 'the tick comes first');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(tester.getSize(find.byType(PaymentRow).first).height, inExclusiveRange(0, height));
+      expect(find.text('₹1,000 to pay today', findRichText: true), findsNothing);
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pumpAndSettle();
+      expect(find.text('Skytel recharge'), findsNothing);
+      expect(find.text('₹141 to pay today', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('with reduce motion nothing moves: the tick, then the row and amount change at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final height = await startPaying(tester);
+      await tester.pump(const Duration(milliseconds: 270));
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(tester.getSize(find.byType(PaymentRow).first).height, height);
+      expect(find.text('₹1,000 to pay today', findRichText: true), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pumpAndSettle();
+      expect(find.text('Skytel recharge'), findsNothing);
+      expect(find.text('₹141 to pay today', findRichText: true), findsOneWidget);
+    });
   });
 
   testWidgets('Notes is still one tap away, and its empty box adds a note', (tester) async {

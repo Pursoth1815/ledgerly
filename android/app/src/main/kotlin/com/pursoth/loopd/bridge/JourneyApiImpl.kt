@@ -51,7 +51,12 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
         snoozeMinutes: Long,
         quietHours: Boolean,
     ) = Tasks.keeper(context).sync(
-        tasks.map { TaskRecord(TaskRecord.TASK + it.taskId, it.date, it.minute.toInt(), it.title, it.text, it.version) } +
+        tasks.map {
+            TaskRecord(
+                TaskRecord.TASK + it.taskId, it.date, it.minute.toInt(), it.title, it.text, it.version,
+                payment = it.isPayment,
+            )
+        } +
             summaries.map { TaskRecord(TaskRecord.SUMMARY + it.date, it.date, it.minute.toInt(), it.title, it.text, it.version) },
         TaskRules(snoozeMinutes = snoozeMinutes.toInt(), quietHours = quietHours),
     )

@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/planner/planner_types.dart';
+import 'package:loopd/core/planner/tasks_engine.dart';
 
 import 'generated/schema.dart';
 
@@ -337,6 +339,52 @@ void main() {
     );
     await db.close();
   });
+
+  test(
+    '30 to 31 keeps every task, reminder and repeat, none a payment',
+    () async {
+      final schema = await verifier.schemaAt(30);
+      schema.rawDatabase.execute(
+        'INSERT INTO tasks (id, title, details, due_date, due_minute, remind, repeat, repeat_day, done_at, repeat_of, created_at, updated_at) VALUES '
+        "('t-1', 'Call electrician', 'Fan', '2026-12-15', 1080, 'at_time', 'none', NULL, NULL, NULL, 1, 2), "
+        "('t-2', 'Water the plants', '', '2026-12-16', NULL, NULL, 'daily', NULL, NULL, NULL, 1, 2), "
+        "('t-3', 'Water the plants', '', '2026-12-15', NULL, NULL, 'none', NULL, 5, 't-2', 1, 2), "
+        "('t-4', 'Gym', '', '2026-12-18', 420, '10_min', 'weekly', NULL, NULL, NULL, 1, 2), "
+        "('t-5', 'Rent', '', '2027-02-28', 600, '1_hour', 'monthly', 31, NULL, NULL, 1, 2)",
+      );
+      const old =
+          'SELECT id, title, details, due_date, due_minute, remind, repeat, repeat_day, done_at, repeat_of, created_at, updated_at '
+          'FROM tasks ORDER BY id';
+      final before = [
+        for (final row in schema.rawDatabase.select(old))
+          Map<String, Object?>.of(row),
+      ];
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 31);
+      final after = await db.customSelect(old).get();
+      expect([for (final row in after) row.data], before);
+      expect(after, hasLength(5));
+
+      // Through the engine they are plain tasks, and tick as before.
+      final engine = TasksEngine(db, clock: () => DateTime(2027, 2, 28, 9));
+      final tasks = await engine.tasks();
+      expect(tasks.any((task) => task.isPayment), isFalse);
+      expect(tasks.every((task) => task.expenseId == null), isTrue);
+      expect((await engine.tick('t-5')).next, DateTime(2027, 3, 31));
+
+      // The new repeats and an amount fit now.
+      await engine.add(
+        TaskInput(
+          title: 'Skytel recharge',
+          due: DateTime(2027, 3, 1),
+          repeat: TaskRepeat.days,
+          every: 84,
+          amountPaise: 85900,
+        ),
+      );
+      await db.close();
+    },
+  );
 
   test('19 to 20 keeps every account and card, with no alert email', () async {
     final schema = await verifier.schemaAt(19);

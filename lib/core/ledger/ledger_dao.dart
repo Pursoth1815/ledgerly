@@ -37,6 +37,14 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   Future<LedgerTransaction?> getTransaction(String id) =>
       (select(ledgerTransactions)..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  /// Those of [ids] that are saved and not deleted.
+  Future<Set<String>> liveIds(Iterable<String> ids) async {
+    final query = selectOnly(ledgerTransactions)
+      ..addColumns([ledgerTransactions.id])
+      ..where(ledgerTransactions.id.isIn(ids) & ledgerTransactions.deletedAt.isNull());
+    return {for (final row in await query.get()) row.read(ledgerTransactions.id)!};
+  }
+
   /// A transaction's postings: account id → paise (+ in, − out).
   Future<Map<String, int>> getPostings(String transactionId) async {
     final rows = await (select(postings)..where((p) => p.transactionId.equals(transactionId))).get();

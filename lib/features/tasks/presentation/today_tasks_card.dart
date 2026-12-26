@@ -8,41 +8,74 @@ import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'payment_rows.dart';
 import 'providers/tasks_providers.dart';
 import 'task_actions.dart';
 import 'task_row.dart';
 import 'task_sheet.dart';
 import 'task_text.dart';
 
-/// Today's Tasks card (mockup 1): what is overdue and due today, with the
-/// ones already ticked today, and All tasks. Today shows it only while one
-/// is still open: once all are ticked it goes (owner, 10 Dec 2026).
-class TodayTasksCard extends ConsumerWidget {
-  const TodayTasksCard({required this.onOpenAll, this.clock = DateTime.now, super.key});
+/// Today's Agenda card (mockups 25f and 25g): at most three rows, the most
+/// urgent first, then "N more", and See all. The order (owner, 26 Dec 2026):
+/// payments not seen yet, payments due today, overdue tasks, today's tasks,
+/// then payments due tomorrow. Today shows it only while something is due or
+/// a payment is due tomorrow ([TaskLists.showOnToday]).
+class TodayTasksCard extends ConsumerStatefulWidget {
+  const TodayTasksCard({required this.onOpenAll, required this.onPay, this.clock = DateTime.now, super.key});
 
-  /// Opens the Planner on Tasks; `app/` passes it in.
+  /// Opens the Planner on the Agenda; `app/` passes it in.
   final void Function(BuildContext context) onOpenAll;
+
+  /// Opens the expense form for a payment.
+  final PayTask onPay;
   final DateTime Function() clock;
 
   static const allKey = ValueKey('today-all-tasks');
+  static const moreKey = ValueKey('today-more-tasks');
+  static const maxRows = 3;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayTasksCard> createState() => _TodayTasksCardState();
+}
+
+class _TodayTasksCardState extends ConsumerState<TodayTasksCard>
+    with SingleTickerProviderStateMixin, PaymentRows<TodayTasksCard> {
+  @override
+  PayTask get onPay => widget.onPay;
+
+  @override
+  DateTime Function() get clock => widget.clock;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
     final tasks = ref.watch(tasksProvider).value ?? const <Task>[];
     final now = clock();
     final overdue = TaskLists.overdue(tasks, now);
-    final today = TaskLists.today(tasks, now);
     final due = TaskLists.due(tasks, now);
-    Widget row(Task task, {required bool overdue}) => TaskRow(
-      key: ValueKey('today-task-${task.id}'),
-      task: task,
-      line: todayLine(task, now, repeat: repeatOf(task, tasks)),
-      overdue: overdue,
-      minHeight: 52,
-      onToggle: () => unawaited(toggleTask(context, ref, task)),
-      onOpen: () => unawaited(showTaskSheet(context, task: task, clock: clock)),
-    );
+    final tomorrow = TaskLists.toPayTomorrow(tasks, now);
+    final rows = [
+      ...TaskLists.notSeen(tasks, now),
+      ...TaskLists.toPay(tasks, now),
+      ...overdue,
+      ...TaskLists.today(tasks, now),
+      ...tomorrow,
+    ];
+    // A ticked task stays in its place while there is room.
+    if (rows.length > TodayTasksCard.maxRows) rows.removeWhere((task) => task.isDone);
+    final shown = rows.take(TodayTasksCard.maxRows).toList();
+    final more = due - shown.where((task) => !task.isDone && !tomorrow.contains(task)).length;
+    Widget row(Task task) => task.isPayment
+        ? paymentRow(task, line: todayPaymentLine(task, now), keyPrefix: 'today-task-', minHeight: 52)
+        : TaskRow(
+            key: ValueKey('today-task-${task.id}'),
+            task: task,
+            line: todayLine(task, now, all: tasks),
+            overdue: overdue.contains(task),
+            minHeight: 52,
+            onToggle: () => unawaited(toggleTask(context, ref, task)),
+            onOpen: () => unawaited(showTaskSheet(context, task: task, clock: clock)),
+          );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
@@ -59,28 +92,52 @@ class TodayTasksCard extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text('Tasks · $due due', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                  child: Text(
+                    due == 0 ? 'Agenda · ${tomorrow.length} tomorrow' : 'Agenda · $due due',
+                    style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
+                  ),
                 ),
               ),
               Semantics(
                 container: true,
                 child: LoopdPressable(
-                  key: allKey,
-                  onTap: () => onOpenAll(context),
-                  label: 'All tasks',
+                  key: TodayTasksCard.allKey,
+                  onTap: () => widget.onOpenAll(context),
+                  label: 'See all in the Agenda',
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
                     child: Center(
                       widthFactor: 1,
-                      child: Text('All tasks', style: LoopdType.small.copyWith(color: c.review)),
+                      child: Text('See all', style: LoopdType.small.copyWith(color: c.review)),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          for (final task in overdue) row(task, overdue: true),
-          for (final task in today) row(task, overdue: false),
+          for (final task in shown) row(task),
+          if (more > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                container: true,
+                child: LoopdPressable(
+                  key: TodayTasksCard.moreKey,
+                  onTap: () => widget.onOpenAll(context),
+                  label: '$more more in the Agenda',
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 48, right: LoopdSpace.md),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text('$more more', style: LoopdType.small.copyWith(color: c.textSecondary)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

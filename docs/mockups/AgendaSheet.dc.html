@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task sheet with Amount and Repeat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}input::placeholder{color:inherit;opacity:1}</style>
+</helmet>
+<div style="width: 390px; height: 880px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<div aria-hidden="true" style="padding: 28px 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 34px; font-weight: 800">Planner</span>
+<span style="height: 190px; border-radius: 20px; background: {{c.s1}}"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+
+<section aria-label="{{heading}}" style="position: absolute; left: 0; right: 0; bottom: 0; top: 110px; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">{{heading}}</h1>
+<div style="display: flex; gap: 8px">
+<sc-if value="{{edit}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{deleteLabel}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: {{c.t2}}; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+</button>
+</sc-if>
+<a href="Agenda.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+</div>
+
+<div style="border-radius: 20px; background: {{c.notesT}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<label style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 700; color: {{c.notes}}">{{kind}}</span>
+<input value="{{title}}" onChange="{{setTitle}}" placeholder="What needs doing?" style="border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 20px; font-weight: 800; padding: 0">
+</label>
+<input aria-label="Details" placeholder="Add details (optional)" style="border: 0; outline: none; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 14px; font-weight: 500; padding: 0">
+</div>
+
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 18px; border: 1px solid {{c.line}}">
+<span style="font-size: 14px; color: {{c.t2}}">Amount</span>
+<input value="{{amount}}" onChange="{{setAmount}}" inputmode="decimal" placeholder="Optional" style="width: 160px; border: 0; outline: none; background: transparent; color: {{c.t1}}; font-family: inherit; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 800; text-align: right; padding: 0">
+</label>
+
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 12px; font-weight: 700; color: {{c.t3}}">{{r.label}}</span>
+<sc-if value="{{r.stop}}" hint-placeholder-val="{{ false }}">
+<button style="height: 44px; margin: -14px 0; padding: 0; border: 0; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 13px; font-weight: 700">Stop repeating</button>
+</sc-if>
+</div>
+<div role="group" aria-label="{{r.label}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{r.options}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="height: 38px; padding: 0 14px; border-radius: 19px; border: {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 13px; font-weight: 700">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+<sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 18px; border: 1px solid {{c.line}}">
+<label style="flex: 1; display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{c.t2}}">Every
+<input value="{{n}}" onChange="{{setN}}" inputmode="numeric" style="width: 60px; height: 44px; box-sizing: border-box; border: 0; border-radius: 14px; background: {{c.s2}}; color: {{c.t1}}; font-family: inherit; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 800; text-align: center; padding: 0">
+</label>
+<div role="group" aria-label="Unit" style="display: flex; border-radius: 14px; background: {{c.s2}}">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="2">
+<button onClick="{{u.pick}}" aria-pressed="{{u.pressed}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: {{u.bg}}; color: {{u.fg}}; font-family: inherit; font-size: 13px; font-weight: 700">{{u.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showTime}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 18px; border: 1px solid {{c.line}}">
+<span style="font-size: 14px; color: {{c.t2}}">Time</span>
+<button style="border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 16px; font-weight: 800">09:00 ›</button>
+</div>
+</sc-if>
+
+<button style="margin-top: auto; width: 100%; height: 56px; flex-shrink: 0; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 17px; font-weight: 800">{{save}}</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["new","edit"],"default":"new"},"$preview":{"width":390,"height":880}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // remind: null is the default: on the day for a payment, at the time for a task.
+    this.state = props && props.mode === 'edit'
+      ? { title: 'Electricity', amount: '₹1,140', due: 'Thu 14 Jan', remind: null, repeat: 'Custom', n: '2', unit: 'months' }
+      : { title: 'Skytel recharge', amount: '₹859', due: 'Today', remind: null, repeat: 'Custom', n: '84', unit: 'days' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',notes:'#735E3B',notesT:'#F3ECE0',money:'#047857',red:'#B91C1C',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',money:'#34D399',red:'#FF7B7B',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const s = { ...(this.state || {}) };
+    const pay = !!(s.amount || '').trim();
+    const kind = pay ? 'payment' : 'task';
+    s.remind = s.remind || (pay ? 'On the day' : 'At the time');
+    const edit = this.props.mode === 'edit';
+    const row = (label, key, options) => ({
+      label, stop: key === 'repeat' && edit && s.repeat !== 'None',
+      options: options.map((o) => ({
+        label: o,
+        pick: () => this.setState({ [key]: o }),
+        pressed: s[key] === o ? 'true' : 'false',
+        border: s[key] === o ? '1.5px solid ' + c.notes : '1px solid ' + c.line,
+        bg: s[key] === o ? c.notesT : 'transparent',
+        fg: s[key] === o ? c.notes : c.t2
+      }))
+    });
+    return {
+      c,
+      edit,
+      heading: (edit ? 'Edit ' : 'New ') + kind,
+      save: (edit ? 'Save ' : 'Add ') + kind,
+      kind: pay ? 'Payment' : 'Task', deleteLabel: 'Delete ' + kind,
+      showTime: s.remind !== 'No reminder',
+      amount: s.amount,
+      setAmount: (e) => this.setState({ amount: e.target.value }),
+      every: s.repeat === 'Custom',
+      units: ['days', 'months'].map((u) => ({
+        label: u, pick: () => this.setState({ unit: u }), pressed: s.unit === u ? 'true' : 'false',
+        bg: s.unit === u ? c.notes : 'transparent', fg: s.unit === u ? c.onAccent : c.t2
+      })),
+      n: s.n,
+      setN: (e) => this.setState({ n: e.target.value }),
+      title: s.title,
+      setTitle: (e) => this.setState({ title: e.target.value }),
+      rows: [
+        row('Due', 'due', ['Today', 'Tomorrow', edit ? 'Thu 14 Jan' : 'Pick a date']),
+        row('Remind me', 'remind', pay ? ['On the day', 'No reminder'] : ['At the time', '10 min before', '1 hour before', 'No reminder']),
+        row('Repeat', 'repeat', ['None', 'Daily', 'Weekly', 'Monthly', 'Yearly', 'Custom'])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -8,6 +8,11 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 
+/// The circle's middle sits under a payment's icon and the words line up
+/// with a payment's (mockup 25).
+const _checkShift = -4.0;
+const _wordsShift = 4.0;
+
 /// One task (mockups 1, 9 and 9b): the tick circle, the title and the line
 /// under it. A done task is struck through; an open overdue one is red.
 /// Tapping the words opens it.
@@ -39,7 +44,7 @@ class TaskRow extends StatelessWidget {
       child: Row(
         children: [
           Transform.translate(
-            offset: const Offset(-10, 0),
+            offset: const Offset(_checkShift, 0),
             child: Semantics(
               container: true,
               child: LoopdCheck(
@@ -52,14 +57,19 @@ class TaskRow extends StatelessWidget {
           ),
           Expanded(
             child: Transform.translate(
-              offset: const Offset(-6, 0),
+              offset: const Offset(_wordsShift, 0),
               child: Semantics(
                 container: true,
                 child: LoopdPressable(
                   onTap: onOpen,
                   label: 'Open ${task.title}',
                   pressedScale: 0.99,
-                  child: _Words(title: task.title, line: line, done: done, red: overdue && !done),
+                  child: TaskWords(
+                    title: task.title,
+                    line: line,
+                    done: done,
+                    lineColor: overdue && !done ? context.colors.danger : null,
+                  ),
                 ),
               ),
             ),
@@ -74,9 +84,10 @@ class TaskRow extends StatelessWidget {
 /// ticket icon where the tick would be, because it is done by booking.
 /// Tapping it opens the trip.
 class BookByRow extends StatelessWidget {
-  const BookByRow({required this.title, required this.onOpen, super.key});
+  const BookByRow({required this.title, required this.onOpen, this.line = 'Book-by date from Travel', super.key});
 
   final String title;
+  final String line;
   final VoidCallback onOpen;
 
   @override
@@ -93,7 +104,7 @@ class BookByRow extends StatelessWidget {
           child: Row(
             children: [
               Transform.translate(
-                offset: const Offset(-10, 0),
+                offset: const Offset(_checkShift, 0),
                 child: SizedBox.square(
                   dimension: LoopdSize.minTouch,
                   child: Icon(Icons.confirmation_number_outlined, size: 20, color: c.travel),
@@ -101,9 +112,9 @@ class BookByRow extends StatelessWidget {
               ),
               Expanded(
                 child: Transform.translate(
-                  offset: const Offset(-6, 0),
+                  offset: const Offset(_wordsShift, 0),
                   child: ExcludeSemantics(
-                    child: _Words(title: title, line: 'Book-by date from Travel', done: false, red: false),
+                    child: TaskWords(title: title, line: line),
                   ),
                 ),
               ),
@@ -116,13 +127,24 @@ class BookByRow extends StatelessWidget {
   }
 }
 
-class _Words extends StatelessWidget {
-  const _Words({required this.title, required this.line, required this.done, required this.red});
+/// A row's title and the line under it.
+class TaskWords extends StatelessWidget {
+  const TaskWords({
+    required this.title,
+    required this.line,
+    this.done = false,
+    this.lineColor,
+    this.titleLines = 2,
+    super.key,
+  });
 
   final String title;
   final String line;
   final bool done;
-  final bool red;
+
+  /// Muted unless given.
+  final Color? lineColor;
+  final int titleLines;
 
   @override
   Widget build(BuildContext context) {
@@ -140,12 +162,12 @@ class _Words extends StatelessWidget {
               decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
               decorationColor: c.textMuted,
             ),
-            child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+            child: Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(height: LoopdSpace.xxs),
           Text(
             line,
-            style: LoopdType.caption.copyWith(color: red ? c.danger : c.textMuted, fontWeight: FontWeight.w600),
+            style: LoopdType.caption.copyWith(color: lineColor ?? c.textMuted, fontWeight: FontWeight.w600),
           ),
         ],
       ),

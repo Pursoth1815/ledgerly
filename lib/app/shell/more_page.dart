@@ -231,10 +231,10 @@ class MorePage extends ConsumerWidget {
                 _LinkRow(
                   label: 'Export logs',
                   icon: Icons.receipt_long_outlined,
-                  value: 'Phase 13',
+                  value: 'Phase 14',
                   dot: c.textMuted,
                   tint: c.surfaceRaised,
-                  onTap: () => soon('Export logs', 'in Phase 13'),
+                  onTap: () => soon('Export logs', 'in Phase 14'),
                 ),
               ],
             ),

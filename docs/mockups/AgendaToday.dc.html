@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agenda on Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{h}}; box-sizing: border-box; padding: 20px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<section aria-label="Agenda" style="background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 24px; padding: 14px 18px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Agenda · {{tasksLeft}}</h2>
+<a href="Agenda.dc.html" style="font-size: 13px; font-weight: 700; color: {{c.review}}; text-decoration: none">See all</a>
+</div>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+<div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px">
+<sc-if value="{{t.pay}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: {{t.tile}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{t.task}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" aria-label="{{t.a11y}}" style="width: 44px; height: 44px; margin: 0 -4px; flex-shrink: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+<span style="width: 20px; height: 20px; border-radius: 10px; box-sizing: border-box; border: {{t.ring}}; background: {{t.fill}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; transform: scale({{t.scale}}); transition: background 220ms ease, border-color 220ms ease, transform 260ms cubic-bezier(.3,1.6,.5,1)">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="{{t.dash}}" style="transition: stroke-dashoffset 300ms ease 120ms"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+</button>
+</sc-if>
+<sc-if value="{{t.task}}" hint-placeholder-val="{{ true }}">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: {{t.titleColor}}; text-decoration: {{t.strike}}; transition: color 200ms ease">{{t.title}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{t.subColor}}">{{t.sub}}</span>
+</span>
+</sc-if>
+<sc-if value="{{t.pay}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{t.tap}}" aria-expanded="{{t.expanded}}" aria-label="{{t.rowLabel}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px">
+<span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: {{t.titleColor}}; text-decoration: {{t.strike}}; transition: color 200ms ease">{{t.title}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{t.subColor}}">{{t.sub}}</span>
+</button>
+<span style="flex-shrink: 0; font-size: 15px; font-weight: 800; color: {{c.t1}}">{{t.amount}}</span>
+</sc-if>
+<sc-if value="{{t.act}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{t.paidLabel}}" style="min-width: 64px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; border: 0; background: transparent; font-family: inherit"><span style="min-width: 64px; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; background: {{c.moneyT}}; color: {{c.money}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">Paid</span></button>
+</sc-if>
+</div>
+<sc-if value="{{t.open}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; padding: 0 0 8px 48px">
+<sc-if value="{{t.early}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{t.paidLabel}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit"><span style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; font-size: 13px; font-weight: 700">Paid</span></button>
+</sc-if>
+<button aria-label="{{t.skipLabel}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit"><span style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; font-size: 13px; font-weight: 700">Skip this time</span></button>
+<button aria-label="{{t.editLabel}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit"><span style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; font-size: 13px; font-weight: 700">Edit</span></button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="Agenda.dc.html" style="min-height: 44px; margin-bottom: -6px; padding-left: 48px; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: {{c.t2}}; text-decoration: none">{{more}}</a>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"seen":{"editor":"enum","options":["all","late"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":290}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: {}, open: (props && props.open) || '' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',cardT:'#EFE7FD',lend:'#A14A06',lendT:'#FDF0D8',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',well:'#0F766E',wellT:'#DBF3EF',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',cash:'#0369A1',cashT:'#E0F2FE',onAccent:'#FFFFFF',moneyT:'#E1F4EA',dotRing:'0 0 0 1px rgba(17,20,27,0.35)',lineOn:'rgba(115,94,59,0.35)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.13)',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',well:'#2DD4BF',wellT:'rgba(45,212,191,0.14)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',cash:'#38BDF8',cashT:'rgba(56,189,248,0.14)',onAccent:'#0D0F14',moneyT:'rgba(52,211,153,0.14)',dotRing:'none',lineOn:'rgba(230,205,163,0.3)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const done = (this.state || {}).done || {};
+    const cats = {
+      bills: ['#22D3EE', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'],
+      subs: ['#A3E635', 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4'],
+      rent: ['#818CF8', 'M4 10.5L12 4l8 6.5V20H4zM10 20v-5h4v5'],
+      fresh: [c.s2, 'M7 4h11M7 8.5h11M7 4h3a4.5 4.5 0 0 1 0 9H7l8 7', c.t1],
+      invest: ['#6EE7B7', 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5']
+    };
+    const open = (this.state || {}).open || '';
+    const late = this.props.seen === 'late';
+    // Three rows at most, the most urgent first; the rest are counted.
+    // Payments not seen yet, payments due today, overdue tasks, today's
+    // tasks, then payments due tomorrow.
+    const skytel = { id: 'skytel', title: 'Skytel recharge', sub: 'Due today', pay: '₹859', cat: 'fresh', act: true };
+    const taskDefs = late ? [
+      { id: 'sip', title: 'Lake Fund SIP', sub: 'Not seen yet · 11 Nov', pay: '₹1,750', cat: 'invest', act: true, warn: true },
+      { id: 'elecbill', title: 'Electricity', sub: 'Not seen yet · 14 Nov', pay: '₹1,140', cat: 'bills', act: true },
+      skytel
+    ] : [
+      skytel,
+      { id: 'book1', title: 'Return library book', sub: 'Overdue · yesterday', overdue: true },
+      { id: 'elec', title: 'Call electrician', sub: 'Today · 18:00' }
+    ];
+    const tasks = taskDefs.map((t) => {
+      const d = !!done[t.id];
+      return {
+        ...t,
+        task: !t.pay, pay: !!t.pay, amount: t.pay || '', act: !!t.act,
+            tile: (cats[t.cat] || cats.bills)[0], ink: (cats[t.cat] || cats.bills)[2] || '#0D0F14', icon: (cats[t.cat] || cats.bills)[1],
+            open: open === t.id, early: !t.act, expanded: open === t.id ? 'true' : 'false',
+            tap: () => this.setState({ open: open === t.id ? '' : t.id }),
+            rowLabel: t.title + ', ' + t.pay + ', ' + t.sub + '. Show actions',
+            paidLabel: 'Paid: ' + t.title, skipLabel: 'Skip this time: ' + t.title, editLabel: 'Edit: ' + t.title,
+            pressed: d ? 'true' : 'false',
+        a11y: (d ? 'Mark not done: ' : 'Mark done: ') + t.title,
+        toggle: () => this.setState({ done: { ...done, [t.id]: !d } }),
+        ring: d ? '1.5px solid ' + c.money : '1.5px solid ' + (t.overdue ? c.red : c.t3),
+        fill: d ? c.money : 'transparent',
+        scale: d ? '1.08' : '1',
+        dash: d ? '0' : '24',
+        titleColor: d ? c.t3 : c.t1,
+        strike: d ? 'line-through' : 'none',
+        subColor: t.warn ? c.review : t.overdue && !d ? c.red : c.t3
+      };
+    });
+    const left = (late ? 7 : 5) - taskDefs.filter((t) => done[t.id]).length;
+    return { c, tasks, tasksLeft: left + ' due', more: (late ? 4 : 2) + ' more', h: (this.props.h || '290') + 'px' };
+  }
+}
+</script>
+</body>
+</html>

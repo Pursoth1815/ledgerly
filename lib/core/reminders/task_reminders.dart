@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../background/background_job.dart';
 import '../database/app_database.dart';
 import '../errors/app_exception.dart';
+import '../ledger/rupees.dart';
 import '../planner/planner_types.dart';
 import '../planner/tasks_engine.dart';
 import '../platform/journey_platform.dart';
@@ -71,12 +72,18 @@ String _dueText(Task task, DateTime at) {
   return task.due.isBefore(day) ? 'Was due $date at $time' : 'Due $date at $time';
 }
 
-/// The reminder of [task] (10g's preview), or null when it has none.
+/// The reminder of [task] (10g's preview), or null when it has none. A
+/// payment says its amount: "₹859 due today".
 TaskNotice? taskNotice(Task task, {required bool quietHours}) {
   final at = reminderAt(task, quietHours: quietHours);
   if (at == null) return null;
   final details = task.details.trim();
-  final text = [_dueText(task, at), if (details.isNotEmpty) details].join('\n');
+  final due = switch (task.amountPaise) {
+    null => _dueText(task, at),
+    // Past midnight only when quiet hours held it to the morning.
+    final paise => '${formatRupees(paise)} ${task.due == taskDay(at) ? 'due today' : 'was due yesterday'}',
+  };
+  final text = [due, if (details.isNotEmpty) details].join('\n');
   final date = dayKey(at);
   final minute = at.hour * 60 + at.minute;
   return TaskNotice(
@@ -86,6 +93,7 @@ TaskNotice? taskNotice(Task task, {required bool quietHours}) {
     title: task.title,
     text: text,
     version: _fingerprint('${task.title}\u0001$text\u0001$date\u0001$minute'),
+    isPayment: task.isPayment,
   );
 }
 
@@ -98,7 +106,8 @@ List<TaskNotice> taskNotices(List<Task> tasks, TaskReminderSettings settings) =>
 /// The daily summary for each of the next [summaryDaysAhead] days that has
 /// anything overdue or due (10g): "3 tasks today · 1 overdue", then the
 /// tasks, overdue first. Days ahead are worked out from the tasks as they
-/// are now: a task not ticked by then is overdue then. Off, none.
+/// are now: a task not ticked by then is overdue then. Payments are left
+/// out: each has its own reminder, or none. Off, none.
 List<TaskSummaryNotice> summaryNotices(List<Task> tasks, TaskReminderSettings settings, DateTime now) {
   if (!settings.on || !settings.summary) return const [];
   final today = taskDay(now);
@@ -254,7 +263,8 @@ class TaskActionJob implements BackgroundJob {
     final task = await _tasks.task(command.taskId);
     final current = task == null ? null : taskNotice(task, quietHours: settings.quietHours);
     var ticked = false;
-    if (task != null && current?.version == command.version) {
+    // A payment has no Done, and is never ticked.
+    if (task != null && !task.isPayment && current?.version == command.version) {
       try {
         await _tasks.tick(task.id);
         ticked = true;

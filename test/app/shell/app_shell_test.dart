@@ -157,7 +157,7 @@ void main() {
     await pumpLoopdApp(tester);
     await tester.tap(tabButton('Planner'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tasks'));
+    await tester.tap(find.text('Agenda'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Completed'));
     await tester.pumpAndSettle();
@@ -167,7 +167,7 @@ void main() {
     await tester.tap(tabButton('Planner'));
     await tester.pumpAndSettle();
     expect(find.byKey(PlannerScreen.newNoteKey), findsOneWidget, reason: 'back on Notes');
-    await tester.tap(find.text('Tasks'));
+    await tester.tap(find.text('Agenda'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Tick a task to see it in Completed'), findsNothing, reason: 'back on Today');
   });

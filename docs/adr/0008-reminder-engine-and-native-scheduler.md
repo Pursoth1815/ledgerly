@@ -90,6 +90,7 @@ Each task with a time and a reminder gets one notification, and the daily summar
   - A reminder stays until Done, Snooze or a swipe, or until the task is ticked, deleted or loses its reminder in Loopd. Swipes and restarts are handled as for tickets.
   - **Snooze** is Kotlin's alone: the reminder comes back after the snooze length, held to 07:00 in quiet hours.
   - **Done** needs the phone unlocked (it changes data). Kotlin takes the notification away and starts the `task.act` background job (ADR 0013), which ticks the task in the database only if the reminder still says what Loopd last sent, so a stale Done never ticks a changed task.
+  - **A payment** (Phase 12, part 1, 26 Dec 2026, ADR 0021) has **Paid** instead of Done. It needs the phone unlocked and opens Loopd at the expense form filled in; the reminder stays until that is saved. It comes on the due day only, at 09:00 unless changed, and never for a payment already closed. Payments are left out of the daily summary.
 - **Channels:** "Task reminders" (high, with sound) and "Daily task summary" (default). A lock screen that hides sensitive content shows only "Task reminder" or "Daily task summary".
 - **Opening Loopd:** a tap opens the Planner on Tasks.
 - **Not Yet Verified:** everything on the phone. iOS has none (Coming Soon).

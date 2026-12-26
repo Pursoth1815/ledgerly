@@ -13,9 +13,12 @@ class TaskChoices<T> extends StatelessWidget {
     required this.choices,
     required this.selected,
     required this.onChanged,
+    this.action,
     super.key,
   });
 
+  /// A quiet link at the end of the label's line, such as Stop repeating.
+  final Widget? action;
   final String label;
   final List<(T, String)> choices;
   final T selected;
@@ -28,10 +31,21 @@ class TaskChoices<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(
-          child: Text(label, style: LoopdType.caption.copyWith(color: c.textMuted)),
+        // The link is 44 px to the finger without moving the chips down.
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.centerLeft,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: ExcludeSemantics(
+                child: Text(label, style: LoopdType.caption.copyWith(color: c.textMuted)),
+              ),
+            ),
+            if (action case final action?) Align(alignment: Alignment.centerRight, child: action),
+          ],
         ),
-        const SizedBox(height: LoopdSpace.sm),
+        SizedBox(height: action == null ? LoopdSpace.sm : 0),
         Wrap(
           spacing: 6,
           // The 44 px touch height already spaces the rows.

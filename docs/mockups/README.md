@@ -25,7 +25,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 10 · Accounts and cards: add and edit | 4b, 4c, A5 to A8, A13, A14; second row E6, B1 to B6 |
 | 11 · Travel | 6, 6b, 6c, 7, T1 to T4 |
 | 11b · Travel: check, show, alarms and reminders | T5 to T9; T10 to T12, ticket PDFs (round 45) |
-| 12 · Planner: Notes and Tasks | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
+| 12 · Planner: Notes and Agenda | 8, 8b, 9, 9b, 9c, 10g, 8c, 8d |
 | 13 · More: Vault, Screen time and logs | 10, 10b, 10e, 11, 10h, V1 to V3; second row V4 to V10 |
 | 14 · Backup | 10f, 10i, 10j, 10k, 10l |
 | 15 · Screen time: setup, first days and a picked day | W1 to W4 (round 34) and W5 (round 35); screen 11 stays in group 13 |
@@ -37,6 +37,8 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 21 · Money: spending trends | 5d and 5e (round 46). Group 7's row had room for one screen only, so they start a group of their own |
 | 22 · Money: dues, lent and borrowed | DU1, DU1b, DU2 to DU5 (round 48), under group 21 as its tallest board leaves no room above |
 | 23 · Money: split a bill | SP1 to SP6 (round 49), under group 22 |
+| 24 · Money: shop history | SH1 (three podium styles, C chosen) and SH2 (rounds 50 and 51) |
+| 25 · Planner: Agenda and repeating payments | 25 to 25i (rounds 52 to 54) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -106,8 +108,13 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 8b | Add note sheet | 8 | Title, text, checklist, pin and note colour |
 | 8c | Save to Loopd: shared or selected text | 8 | Note, Task or Bank message; Tweaks show a found payment, and text selected in another app |
 | 8d | A note line to a task | 8 | Long-press a line: Make a task in the text menu; Tweaks show a text note |
-| 9 | Planner: Tasks, Today | 8 | Today, Upcoming and Completed tabs; tick tasks off |
-| 9b | Tasks, Upcoming | 8 | Same screen on the Upcoming tab |
+| 9 | Planner: Agenda, Today, before payments (now group 25) | 8 | Today, Later and Completed; tick tasks off |
+| 9b | Agenda, Later, before payments (now group 25) | 8 | Same screen on Later |
+| 25, 25b, 25c | Agenda: Today, Later, and payments not seen yet (rounds 52 to 54) | 8, 12 | The filters; tick tasks off; Paid |
+| 25d, 25e | New payment and Edit payment, the task sheet with an amount | 8, 12 | Repeat and Custom, Remind me, Stop repeating |
+| 25f, 25g | Agenda on Today, and with payments not seen yet | 3, 12 | Paid, See all |
+| 25h | A payment row, tapped | 8, 12 | Paid, Skip this time, Edit |
+| 25i | The Paid moment | 8, 12 | Play shows it at its real speed |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -359,6 +366,31 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
+## Phase 12, part 1: repeating payments in the Agenda (26 Dec 2026)
+
+Built from group 25 (round 54), approved by the owner on 26 Dec 2026, in one PR with the drawings. This is the first of three PRs: no matching of detected payments and no "Repeat?" questions yet. What differs from the drawings, or was settled while building:
+
+- **Paid or skipped, a payment moves one time only,** so a second missed month still shows as not seen yet. Tasks still jump past today, as before.
+- **Skip on every so many days** counts from the due date.
+- **Deleting the saved expense** from anywhere opens the payment again; Undo closes it again. An older time opens on its own, without the repeat.
+- **Stop repeating** saves what was changed in the sheet, closes it and says "Stopped repeating · last one Sun 20 Dec" with Undo. It shows for payments only; a task's repeat is ended with None.
+- **Delete is the bin in the sheet's header** for tasks too, as in 25e, not a red row under Save.
+- **Completed** says "Paid today" or "Skipped today" for a payment, and tapping it opens its sheet.
+- **Today's card** reads "Agenda · 1 tomorrow" when a payment due tomorrow is all there is; tomorrow's payments are not counted in "due" or "more". A task ticked there stays crossed out only while there is room in the three rows.
+- **The reminder's button is Paid.** It opens the expense form, and the reminder stays until that is saved. Snooze is kept.
+- **The daily task summary and "tasks today" in the capture line** leave payments out. The week ahead answer shows them with the amount.
+- **A small fix on the way:** changing only the words of a monthly task due on a shortened day (28 February) lost its 31st. It is kept now.
+
+## Review rounds 52 to 54: Agenda and repeating payments (26 Dec 2026)
+
+Drawn in the 18 `Agenda*.dc.html` boards, group 25, over the existing Tasks design. Its use: see what is coming and what is still to pay, and close it with one tap.
+
+- **Round 52** showed the list, the new repeats, Paid, Skip, Stop, not seen yet and Today's card. The owner agreed with the logic, not the look.
+- **Round 53** (owner's list): one-line rows with the category's icon and a small tinted Paid; Skip moved into the row's tap actions; the 30-day card with a line and dots, only in Later; one card per group with the date in each row; at most three rows on Today; Custom repeats; quieter Stop and Delete; the Paid moment; and **Tasks is called Agenda** everywhere, with the filters Today, Later and Completed.
+- **Round 54** (approved, with changes): a new payment reminds on the due day at 09:00, with only On the day and No reminder; a plain ₹ icon until the first save as Paid; "This week" became Next 7 days; Today's card puts payments not seen yet first; and Paid is at least 44 px high with clear space around it.
+- Small grey text has at least 4.5:1 contrast in both themes.
+- Screens 1, 8, 9 and 9b say Agenda and Later too.
 
 ## Review round 51: Top shops as a podium (20 Dec 2026)
 

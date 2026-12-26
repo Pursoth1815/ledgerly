@@ -27,6 +27,7 @@ void main() {
     String details = '',
     DateTime? doneAt,
     TaskRepeat repeat = TaskRepeat.none,
+    int? amountPaise,
   }) => Task(
     id: id,
     title: title,
@@ -38,6 +39,7 @@ void main() {
     doneAt: doneAt,
     repeatOf: null,
     createdAt: DateTime(2026, 12, 1),
+    amountPaise: amountPaise,
   );
 
   group('when a reminder comes', () {
@@ -60,6 +62,31 @@ void main() {
       expect(holdForQuietHours(DateTime(2026, 12, 15, 7)), DateTime(2026, 12, 15, 7));
       expect(holdForQuietHours(DateTime(2026, 12, 15, 21, 59)), DateTime(2026, 12, 15, 21, 59));
       expect(reminderAt(task(minute: 23 * 60), quietHours: true), DateTime(2026, 12, 16, 7));
+    });
+  });
+
+  group('a payment (Phase 12, part 1)', () {
+    test('says its amount, and that it is a payment', () {
+      final notice = taskNotice(
+        task(title: 'Skytel recharge', minute: paymentMinute, amountPaise: 85900),
+        quietHours: false,
+      )!;
+      expect((notice.date, notice.minute), ('2026-12-15', 9 * 60));
+      expect(notice.text, '₹859 due today');
+      expect(notice.isPayment, isTrue);
+      expect(taskNotice(task(), quietHours: false)!.isPayment, isFalse);
+    });
+
+    test('closed or with no reminder, it does not notify', () {
+      expect(taskNotice(task(amountPaise: 85900, doneAt: DateTime(2026, 12, 15, 8)), quietHours: false), isNull);
+      expect(taskNotice(task(amountPaise: 85900, minute: null, remind: null), quietHours: false), isNull);
+    });
+
+    test('is not in the daily summary, which counts tasks', () {
+      const settings = TaskReminderSettings(summary: true);
+      final notices = summaryNotices([task(), task(id: 'a2', amountPaise: 85900)], settings, today);
+      expect(notices.first.title, '1 task today');
+      expect(notices.first.text, isNot(contains('859')));
     });
   });
 

@@ -9822,9 +9822,19 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     'repeat',
     aliasedName,
     false,
-    check: () => repeat.isIn(const ['none', 'daily', 'weekly', 'monthly']),
+    check: () => repeat.isIn(const ['none', 'daily', 'weekly', 'monthly', 'yearly', 'days', 'months']),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repeatEveryMeta = const VerificationMeta('repeatEvery');
+  @override
+  late final GeneratedColumn<int> repeatEvery = GeneratedColumn<int>(
+    'repeat_every',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(repeatEvery).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _repeatDayMeta = const VerificationMeta('repeatDay');
   @override
@@ -9843,6 +9853,34 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     aliasedName,
     true,
     type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta('amountPaise');
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(amountPaise).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expenseIdMeta = const VerificationMeta('expenseId');
+  @override
+  late final GeneratedColumn<String> expenseId = GeneratedColumn<String>(
+    'expense_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _repeatOfMeta = const VerificationMeta('repeatOf');
@@ -9881,8 +9919,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     dueMinute,
     remind,
     repeat,
+    repeatEvery,
     repeatDay,
     doneAt,
+    amountPaise,
+    categoryId,
+    expenseId,
     repeatOf,
     createdAt,
     updatedAt,
@@ -9927,11 +9969,23 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     } else if (isInserting) {
       context.missing(_repeatMeta);
     }
+    if (data.containsKey('repeat_every')) {
+      context.handle(_repeatEveryMeta, repeatEvery.isAcceptableOrUnknown(data['repeat_every']!, _repeatEveryMeta));
+    }
     if (data.containsKey('repeat_day')) {
       context.handle(_repeatDayMeta, repeatDay.isAcceptableOrUnknown(data['repeat_day']!, _repeatDayMeta));
     }
     if (data.containsKey('done_at')) {
       context.handle(_doneAtMeta, doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta));
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(_amountPaiseMeta, amountPaise.isAcceptableOrUnknown(data['amount_paise']!, _amountPaiseMeta));
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    }
+    if (data.containsKey('expense_id')) {
+      context.handle(_expenseIdMeta, expenseId.isAcceptableOrUnknown(data['expense_id']!, _expenseIdMeta));
     }
     if (data.containsKey('repeat_of')) {
       context.handle(_repeatOfMeta, repeatOf.isAcceptableOrUnknown(data['repeat_of']!, _repeatOfMeta));
@@ -9962,8 +10016,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
       dueMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}due_minute']),
       remind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remind']),
       repeat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}repeat'])!,
+      repeatEvery: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}repeat_every']),
       repeatDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}repeat_day']),
       doneAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}done_at']),
+      amountPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_paise']),
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id']),
+      expenseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}expense_id']),
       repeatOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}repeat_of']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
@@ -9996,15 +10054,30 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   /// a task with a time has one.
   final String? remind;
 
-  /// none, daily, weekly or monthly.
+  /// none, daily, weekly, monthly, yearly, or every so many days or months.
   final String repeat;
 
-  /// A monthly task's own day of the month, so the 31st comes back after a
-  /// shorter month; null otherwise.
+  /// How many days or months; null for the other repeats.
+  final int? repeatEvery;
+
+  /// The day of the month a monthly or yearly task keeps, so the 31st comes
+  /// back after a shorter month; null otherwise.
   final int? repeatDay;
 
   /// When it was ticked, UTC milliseconds; null while it is open.
   final int? doneAt;
+
+  /// What a payment is expected to cost, in paise; null for a task.
+  final int? amountPaise;
+
+  /// The expense category a payment was last saved with. Not a foreign key:
+  /// a category removed since shows the plain ₹ icon.
+  final String? categoryId;
+
+  /// The expense that closed a payment; on an open one, the expense that
+  /// closes it once saved. Not a foreign key: it is noted before the expense
+  /// is saved.
+  final String? expenseId;
 
   /// For a done copy of a repeating task, the task it came from. Not a
   /// foreign key: the copy stays in Completed if that task is deleted.
@@ -10021,8 +10094,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     this.dueMinute,
     this.remind,
     required this.repeat,
+    this.repeatEvery,
     this.repeatDay,
     this.doneAt,
+    this.amountPaise,
+    this.categoryId,
+    this.expenseId,
     this.repeatOf,
     required this.createdAt,
     required this.updatedAt,
@@ -10041,11 +10118,23 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       map['remind'] = Variable<String>(remind);
     }
     map['repeat'] = Variable<String>(repeat);
+    if (!nullToAbsent || repeatEvery != null) {
+      map['repeat_every'] = Variable<int>(repeatEvery);
+    }
     if (!nullToAbsent || repeatDay != null) {
       map['repeat_day'] = Variable<int>(repeatDay);
     }
     if (!nullToAbsent || doneAt != null) {
       map['done_at'] = Variable<int>(doneAt);
+    }
+    if (!nullToAbsent || amountPaise != null) {
+      map['amount_paise'] = Variable<int>(amountPaise);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || expenseId != null) {
+      map['expense_id'] = Variable<String>(expenseId);
     }
     if (!nullToAbsent || repeatOf != null) {
       map['repeat_of'] = Variable<String>(repeatOf);
@@ -10064,8 +10153,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       dueMinute: dueMinute == null && nullToAbsent ? const Value.absent() : Value(dueMinute),
       remind: remind == null && nullToAbsent ? const Value.absent() : Value(remind),
       repeat: Value(repeat),
+      repeatEvery: repeatEvery == null && nullToAbsent ? const Value.absent() : Value(repeatEvery),
       repeatDay: repeatDay == null && nullToAbsent ? const Value.absent() : Value(repeatDay),
       doneAt: doneAt == null && nullToAbsent ? const Value.absent() : Value(doneAt),
+      amountPaise: amountPaise == null && nullToAbsent ? const Value.absent() : Value(amountPaise),
+      categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
+      expenseId: expenseId == null && nullToAbsent ? const Value.absent() : Value(expenseId),
       repeatOf: repeatOf == null && nullToAbsent ? const Value.absent() : Value(repeatOf),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -10082,8 +10175,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       dueMinute: serializer.fromJson<int?>(json['dueMinute']),
       remind: serializer.fromJson<String?>(json['remind']),
       repeat: serializer.fromJson<String>(json['repeat']),
+      repeatEvery: serializer.fromJson<int?>(json['repeatEvery']),
       repeatDay: serializer.fromJson<int?>(json['repeatDay']),
       doneAt: serializer.fromJson<int?>(json['doneAt']),
+      amountPaise: serializer.fromJson<int?>(json['amountPaise']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      expenseId: serializer.fromJson<String?>(json['expenseId']),
       repeatOf: serializer.fromJson<String?>(json['repeatOf']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -10100,8 +10197,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'dueMinute': serializer.toJson<int?>(dueMinute),
       'remind': serializer.toJson<String?>(remind),
       'repeat': serializer.toJson<String>(repeat),
+      'repeatEvery': serializer.toJson<int?>(repeatEvery),
       'repeatDay': serializer.toJson<int?>(repeatDay),
       'doneAt': serializer.toJson<int?>(doneAt),
+      'amountPaise': serializer.toJson<int?>(amountPaise),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'expenseId': serializer.toJson<String?>(expenseId),
       'repeatOf': serializer.toJson<String?>(repeatOf),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -10116,8 +10217,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     Value<int?> dueMinute = const Value.absent(),
     Value<String?> remind = const Value.absent(),
     String? repeat,
+    Value<int?> repeatEvery = const Value.absent(),
     Value<int?> repeatDay = const Value.absent(),
     Value<int?> doneAt = const Value.absent(),
+    Value<int?> amountPaise = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    Value<String?> expenseId = const Value.absent(),
     Value<String?> repeatOf = const Value.absent(),
     int? createdAt,
     int? updatedAt,
@@ -10129,8 +10234,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     dueMinute: dueMinute.present ? dueMinute.value : this.dueMinute,
     remind: remind.present ? remind.value : this.remind,
     repeat: repeat ?? this.repeat,
+    repeatEvery: repeatEvery.present ? repeatEvery.value : this.repeatEvery,
     repeatDay: repeatDay.present ? repeatDay.value : this.repeatDay,
     doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    amountPaise: amountPaise.present ? amountPaise.value : this.amountPaise,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    expenseId: expenseId.present ? expenseId.value : this.expenseId,
     repeatOf: repeatOf.present ? repeatOf.value : this.repeatOf,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -10144,8 +10253,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       dueMinute: data.dueMinute.present ? data.dueMinute.value : this.dueMinute,
       remind: data.remind.present ? data.remind.value : this.remind,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      repeatEvery: data.repeatEvery.present ? data.repeatEvery.value : this.repeatEvery,
       repeatDay: data.repeatDay.present ? data.repeatDay.value : this.repeatDay,
       doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      amountPaise: data.amountPaise.present ? data.amountPaise.value : this.amountPaise,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      expenseId: data.expenseId.present ? data.expenseId.value : this.expenseId,
       repeatOf: data.repeatOf.present ? data.repeatOf.value : this.repeatOf,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -10162,8 +10275,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('dueMinute: $dueMinute, ')
           ..write('remind: $remind, ')
           ..write('repeat: $repeat, ')
+          ..write('repeatEvery: $repeatEvery, ')
           ..write('repeatDay: $repeatDay, ')
           ..write('doneAt: $doneAt, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('expenseId: $expenseId, ')
           ..write('repeatOf: $repeatOf, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -10180,8 +10297,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     dueMinute,
     remind,
     repeat,
+    repeatEvery,
     repeatDay,
     doneAt,
+    amountPaise,
+    categoryId,
+    expenseId,
     repeatOf,
     createdAt,
     updatedAt,
@@ -10197,8 +10318,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.dueMinute == this.dueMinute &&
           other.remind == this.remind &&
           other.repeat == this.repeat &&
+          other.repeatEvery == this.repeatEvery &&
           other.repeatDay == this.repeatDay &&
           other.doneAt == this.doneAt &&
+          other.amountPaise == this.amountPaise &&
+          other.categoryId == this.categoryId &&
+          other.expenseId == this.expenseId &&
           other.repeatOf == this.repeatOf &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -10212,8 +10337,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<int?> dueMinute;
   final Value<String?> remind;
   final Value<String> repeat;
+  final Value<int?> repeatEvery;
   final Value<int?> repeatDay;
   final Value<int?> doneAt;
+  final Value<int?> amountPaise;
+  final Value<String?> categoryId;
+  final Value<String?> expenseId;
   final Value<String?> repeatOf;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -10226,8 +10355,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.dueMinute = const Value.absent(),
     this.remind = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.repeatEvery = const Value.absent(),
     this.repeatDay = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.expenseId = const Value.absent(),
     this.repeatOf = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -10241,8 +10374,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.dueMinute = const Value.absent(),
     this.remind = const Value.absent(),
     required String repeat,
+    this.repeatEvery = const Value.absent(),
     this.repeatDay = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.expenseId = const Value.absent(),
     this.repeatOf = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -10262,8 +10399,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<int>? dueMinute,
     Expression<String>? remind,
     Expression<String>? repeat,
+    Expression<int>? repeatEvery,
     Expression<int>? repeatDay,
     Expression<int>? doneAt,
+    Expression<int>? amountPaise,
+    Expression<String>? categoryId,
+    Expression<String>? expenseId,
     Expression<String>? repeatOf,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -10277,8 +10418,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (dueMinute != null) 'due_minute': dueMinute,
       if (remind != null) 'remind': remind,
       if (repeat != null) 'repeat': repeat,
+      if (repeatEvery != null) 'repeat_every': repeatEvery,
       if (repeatDay != null) 'repeat_day': repeatDay,
       if (doneAt != null) 'done_at': doneAt,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (categoryId != null) 'category_id': categoryId,
+      if (expenseId != null) 'expense_id': expenseId,
       if (repeatOf != null) 'repeat_of': repeatOf,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -10294,8 +10439,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<int?>? dueMinute,
     Value<String?>? remind,
     Value<String>? repeat,
+    Value<int?>? repeatEvery,
     Value<int?>? repeatDay,
     Value<int?>? doneAt,
+    Value<int?>? amountPaise,
+    Value<String?>? categoryId,
+    Value<String?>? expenseId,
     Value<String?>? repeatOf,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -10309,8 +10458,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       dueMinute: dueMinute ?? this.dueMinute,
       remind: remind ?? this.remind,
       repeat: repeat ?? this.repeat,
+      repeatEvery: repeatEvery ?? this.repeatEvery,
       repeatDay: repeatDay ?? this.repeatDay,
       doneAt: doneAt ?? this.doneAt,
+      amountPaise: amountPaise ?? this.amountPaise,
+      categoryId: categoryId ?? this.categoryId,
+      expenseId: expenseId ?? this.expenseId,
       repeatOf: repeatOf ?? this.repeatOf,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -10342,11 +10495,23 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (repeat.present) {
       map['repeat'] = Variable<String>(repeat.value);
     }
+    if (repeatEvery.present) {
+      map['repeat_every'] = Variable<int>(repeatEvery.value);
+    }
     if (repeatDay.present) {
       map['repeat_day'] = Variable<int>(repeatDay.value);
     }
     if (doneAt.present) {
       map['done_at'] = Variable<int>(doneAt.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (expenseId.present) {
+      map['expense_id'] = Variable<String>(expenseId.value);
     }
     if (repeatOf.present) {
       map['repeat_of'] = Variable<String>(repeatOf.value);
@@ -10373,8 +10538,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('dueMinute: $dueMinute, ')
           ..write('remind: $remind, ')
           ..write('repeat: $repeat, ')
+          ..write('repeatEvery: $repeatEvery, ')
           ..write('repeatDay: $repeatDay, ')
           ..write('doneAt: $doneAt, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('expenseId: $expenseId, ')
           ..write('repeatOf: $repeatOf, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -18213,8 +18382,12 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<int?> dueMinute,
   Value<String?> remind,
   required String repeat,
+  Value<int?> repeatEvery,
   Value<int?> repeatDay,
   Value<int?> doneAt,
+  Value<int?> amountPaise,
+  Value<String?> categoryId,
+  Value<String?> expenseId,
   Value<String?> repeatOf,
   required int createdAt,
   required int updatedAt,
@@ -18228,8 +18401,12 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<int?> dueMinute,
   Value<String?> remind,
   Value<String> repeat,
+  Value<int?> repeatEvery,
   Value<int?> repeatDay,
   Value<int?> doneAt,
+  Value<int?> amountPaise,
+  Value<String?> categoryId,
+  Value<String?> expenseId,
   Value<String?> repeatOf,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -18264,11 +18441,23 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   ColumnFilters<String> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get repeatEvery =>
+      $composableBuilder(column: $table.repeatEvery, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get repeatDay =>
       $composableBuilder(column: $table.repeatDay, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get doneAt =>
       $composableBuilder(column: $table.doneAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get expenseId =>
+      $composableBuilder(column: $table.expenseId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get repeatOf =>
       $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnFilters(column));
@@ -18308,11 +18497,23 @@ class $$TasksTableOrderingComposer extends Composer<_$AppDatabase, $TasksTable> 
   ColumnOrderings<String> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get repeatEvery =>
+      $composableBuilder(column: $table.repeatEvery, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get repeatDay =>
       $composableBuilder(column: $table.repeatDay, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get doneAt =>
       $composableBuilder(column: $table.doneAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get expenseId =>
+      $composableBuilder(column: $table.expenseId, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get repeatOf =>
       $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnOrderings(column));
@@ -18346,9 +18547,17 @@ class $$TasksTableAnnotationComposer extends Composer<_$AppDatabase, $TasksTable
 
   GeneratedColumn<String> get repeat => $composableBuilder(column: $table.repeat, builder: (column) => column);
 
+  GeneratedColumn<int> get repeatEvery => $composableBuilder(column: $table.repeatEvery, builder: (column) => column);
+
   GeneratedColumn<int> get repeatDay => $composableBuilder(column: $table.repeatDay, builder: (column) => column);
 
   GeneratedColumn<int> get doneAt => $composableBuilder(column: $table.doneAt, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(column: $table.amountPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get expenseId => $composableBuilder(column: $table.expenseId, builder: (column) => column);
 
   GeneratedColumn<String> get repeatOf => $composableBuilder(column: $table.repeatOf, builder: (column) => column);
 
@@ -18389,8 +18598,12 @@ class $$TasksTableTableManager
                 Value<int?> dueMinute = const Value.absent(),
                 Value<String?> remind = const Value.absent(),
                 Value<String> repeat = const Value.absent(),
+                Value<int?> repeatEvery = const Value.absent(),
                 Value<int?> repeatDay = const Value.absent(),
                 Value<int?> doneAt = const Value.absent(),
+                Value<int?> amountPaise = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> expenseId = const Value.absent(),
                 Value<String?> repeatOf = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -18403,8 +18616,12 @@ class $$TasksTableTableManager
                 dueMinute: dueMinute,
                 remind: remind,
                 repeat: repeat,
+                repeatEvery: repeatEvery,
                 repeatDay: repeatDay,
                 doneAt: doneAt,
+                amountPaise: amountPaise,
+                categoryId: categoryId,
+                expenseId: expenseId,
                 repeatOf: repeatOf,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -18419,8 +18636,12 @@ class $$TasksTableTableManager
                 Value<int?> dueMinute = const Value.absent(),
                 Value<String?> remind = const Value.absent(),
                 required String repeat,
+                Value<int?> repeatEvery = const Value.absent(),
                 Value<int?> repeatDay = const Value.absent(),
                 Value<int?> doneAt = const Value.absent(),
+                Value<int?> amountPaise = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> expenseId = const Value.absent(),
                 Value<String?> repeatOf = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -18433,8 +18654,12 @@ class $$TasksTableTableManager
                 dueMinute: dueMinute,
                 remind: remind,
                 repeat: repeat,
+                repeatEvery: repeatEvery,
                 repeatDay: repeatDay,
                 doneAt: doneAt,
+                amountPaise: amountPaise,
+                categoryId: categoryId,
+                expenseId: expenseId,
                 repeatOf: repeatOf,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

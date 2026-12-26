@@ -55,7 +55,8 @@ abstract interface class JourneyPlatform {
 
   /// What a journey notification opened Loopd for, once: `trip:<id>`,
   /// `show:<id>`, or `book:<id>` for the Book by reminder's I booked it;
-  /// `task:<id>` or `tasks:summary` for a task notification.
+  /// `task:<id>`, `pay:<id>` for a payment's Paid, or `tasks:summary` for a
+  /// task notification.
   Future<String?> takeOpened();
 }
 

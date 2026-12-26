@@ -16,6 +16,11 @@ part 'tasks_engine.g.dart';
 /// Ticking a repeating task keeps a done copy of that time for Completed
 /// and moves the task to its next date ([nextTaskDate]; owner, 10 Dec
 /// 2026). Unticking the copy makes the task due on that date again.
+///
+/// A payment is a task with an amount (Phase 12, part 1). It is never ticked:
+/// it closes when its expense is saved ([linkExpense], then `PaidExpenses`
+/// calls [pay]) or when it is skipped, and opens again when that expense is
+/// deleted ([reopen]).
 class TasksEngine {
   TasksEngine(AppDatabase db, {DateTime Function()? clock, Random? random})
     : _dao = PlannerDao(db),
@@ -49,19 +54,23 @@ class TasksEngine {
     return id;
   }
 
-  /// Changes task [id]. A monthly task takes its new date's day as its own.
+  /// Changes task [id]. Given a new date or repeat, a monthly task takes that
+  /// date's day as its own.
   Future<void> edit(String id, TaskInput input) async {
     final checked = _checked(input);
     final existing = await _dao.taskById(id);
     if (existing == null) throw const PlannerException(PlannerFailure.notFound);
+    final row = _row(checked, id: id, createdAt: existing.createdAt, updatedAt: _now);
+    final sameDay = existing.dueDate == row.dueDate.value && existing.repeat == row.repeat.value;
     await _dao.changeTask(
       id,
-      _row(
-        checked,
-        id: id,
-        createdAt: existing.createdAt,
-        updatedAt: _now,
-      ).copyWith(doneAt: Value(existing.doneAt), repeatOf: Value(existing.repeatOf)),
+      row.copyWith(
+        repeatDay: sameDay ? Value(existing.repeatDay) : row.repeatDay,
+        doneAt: Value(existing.doneAt),
+        repeatOf: Value(existing.repeatOf),
+        categoryId: Value(existing.categoryId),
+        expenseId: Value(existing.expenseId),
+      ),
     );
   }
 
@@ -81,6 +90,8 @@ class TasksEngine {
         repeatDay: Value(task.monthDay),
         doneAt: Value(task.doneAt?.toUtc().millisecondsSinceEpoch),
         repeatOf: Value(task.repeatOf),
+        categoryId: Value(task.categoryId),
+        expenseId: Value(task.expenseId),
       ),
     );
   }
@@ -91,27 +102,133 @@ class TasksEngine {
     final row = await _dao.taskById(id);
     if (row == null) throw const PlannerException(PlannerFailure.notFound);
     final task = _task(row);
-    final now = _now;
     if (task.isDone) return TaskTick(taskId: id);
+    if (task.isPayment) throw const PlannerException(PlannerFailure.isPayment);
+    return _close(task, closedOn: _clock());
+  });
+
+  /// Closes [task] for this time. One that repeats moves to its next date and
+  /// leaves a done copy.
+  Future<TaskTick> _close(Task task, {required DateTime closedOn, String? categoryId, String? expenseId}) async {
+    final now = _now;
+    final id = task.id;
+    final category = Value(categoryId ?? task.categoryId);
     if (task.repeat == TaskRepeat.none) {
-      await _dao.changeTask(id, TasksCompanion(doneAt: Value(now), updatedAt: Value(now)));
+      await _dao.changeTask(
+        id,
+        TasksCompanion(doneAt: Value(now), categoryId: category, expenseId: Value(expenseId), updatedAt: Value(now)),
+      );
       return TaskTick(taskId: id);
     }
-    final next = nextTaskDate(task.repeat, task.due, _clock(), monthDay: task.monthDay);
+    final next = task.nextDate(closedOn: closedOn);
     final copyId = _newId();
     await _dao.insertTask(
       _row(
-        TaskInput(title: task.title, details: task.details, due: task.due, minute: task.minute),
+        TaskInput(
+          title: task.title,
+          details: task.details,
+          due: task.due,
+          minute: task.minute,
+          amountPaise: task.amountPaise,
+        ),
         id: copyId,
         createdAt: now,
         updatedAt: now,
-      ).copyWith(doneAt: Value(now), repeatOf: Value(id)),
+      ).copyWith(doneAt: Value(now), repeatOf: Value(id), categoryId: category, expenseId: Value(expenseId)),
     );
-    await _dao.changeTask(id, TasksCompanion(dueDate: Value(_date(next)), updatedAt: Value(now)));
+    await _dao.changeTask(
+      id,
+      TasksCompanion(
+        dueDate: Value(_date(next)),
+        categoryId: category,
+        expenseId: const Value(null),
+        updatedAt: Value(now),
+      ),
+    );
     return TaskTick(taskId: id, copyId: copyId, previousDue: task.due, next: next);
+  }
+
+  /// Payment [id] as it is, still open.
+  Future<Task> _openPayment(String id) async {
+    final payment = await task(id);
+    if (payment == null || payment.isDone || !payment.isPayment) {
+      throw const PlannerException(PlannerFailure.notFound);
+    }
+    return payment;
+  }
+
+  /// Gives payment [id] the id its expense will be saved with, and returns
+  /// it. Noted before the expense is saved, so one saved is never asked for
+  /// again, even if Loopd stops in between. Alone it changes nothing.
+  Future<String> linkExpense(String id) => _dao.inTransaction(() async {
+    await _openPayment(id);
+    final expenseId = _newId();
+    await _dao.changeTask(id, TasksCompanion(expenseId: Value(expenseId)));
+    return expenseId;
   });
 
-  /// Takes back what [tick] did.
+  /// Closes payment [id], whose linked expense was saved for [paidOn] in
+  /// [categoryId].
+  Future<TaskTick> pay(String id, {required DateTime paidOn, required String categoryId}) =>
+      _dao.inTransaction(() async {
+        final payment = await _openPayment(id);
+        return _close(payment, closedOn: paidOn, categoryId: categoryId, expenseId: payment.expenseId);
+      });
+
+  /// Closes payment [id] for this time without an expense. It comes back one
+  /// repeat after its due date. [undoTick] takes it back.
+  Future<TaskTick> skip(String id) => _dao.inTransaction(() async {
+    final payment = await _openPayment(id);
+    return _close(payment, closedOn: payment.due);
+  });
+
+  /// Opens closed payment [id] again, because its expense was deleted. The
+  /// link stays, so the payment closes again if the expense comes back.
+  ///
+  /// The last time of a repeating payment moves the payment back to that
+  /// date. An earlier time, or one of a payment stopped since, opens on its
+  /// own. If the payment itself was deleted, it stays closed.
+  Future<void> reopen(String id) => _dao.inTransaction(() async {
+    final row = await _dao.taskById(id);
+    if (row == null || row.doneAt == null) return;
+    final now = Value(_now);
+    if (row.repeatOf case final seriesId?) {
+      final all = await _dao.allTasks();
+      final series = all.where((task) => task.id == seriesId).firstOrNull;
+      if (series == null) {
+        await _dao.changeTask(id, TasksCompanion(expenseId: const Value(null), updatedAt: now));
+        return;
+      }
+      final isLast = !all.any((task) => task.repeatOf == seriesId && task.dueDate.compareTo(row.dueDate) > 0);
+      if (isLast && series.repeat != TaskRepeat.none.db && row.dueDate.compareTo(series.dueDate) < 0) {
+        await _dao.removeTask(id);
+        await _dao.changeTask(
+          seriesId,
+          TasksCompanion(dueDate: Value(row.dueDate), expenseId: Value(row.expenseId), updatedAt: now),
+        );
+        return;
+      }
+    }
+    await _dao.changeTask(id, TasksCompanion(doneAt: const Value(null), repeatOf: const Value(null), updatedAt: now));
+  });
+
+  /// Ends the repeats of payment [id]: it stays once, on its date. Returns it
+  /// as it was, for [undoStop].
+  Future<Task> stopRepeating(String id) => _dao.inTransaction(() async {
+    final payment = await _openPayment(id);
+    await _writeRepeat(id, TaskRepeat.none, null, null);
+    return payment;
+  });
+
+  Future<void> undoStop(Task before) =>
+      _writeRepeat(before.id, before.repeat, before.repeat.counted ? before.every : null, before.monthDay);
+
+  Future<void> _writeRepeat(String id, TaskRepeat repeat, int? every, int? day) => _dao.changeTask(
+    id,
+    TasksCompanion(repeat: Value(repeat.db), repeatEvery: Value(every), repeatDay: Value(day), updatedAt: Value(_now)),
+  );
+
+  /// Takes back what [tick] or [skip] did.
   Future<void> undoTick(TaskTick tick) => _dao.inTransaction(() async {
     final copyId = tick.copyId;
     if (copyId == null) {
@@ -148,17 +265,24 @@ class TasksEngine {
   });
 
   /// Tidies [input] and refuses a task with no words. A reminder needs a
-  /// time.
+  /// time. A payment has a reminder on its day, at 09:00 unless changed, or
+  /// none, and no time without one.
   static TaskInput _checked(TaskInput input) {
     final title = input.title.trim();
     if (title.isEmpty) throw const PlannerException(PlannerFailure.emptyTask);
+    final paise = input.amountPaise;
+    final isPayment = paise != null && paise > 0;
+    final reminds = input.remind != null;
+    final minute = isPayment ? (reminds ? input.minute ?? paymentMinute : null) : input.minute;
     return TaskInput(
       title: title,
       details: input.details.trim(),
       due: taskDay(input.due),
-      minute: input.minute,
-      remind: input.minute == null ? null : input.remind,
+      minute: minute,
+      remind: minute == null ? null : (isPayment ? TaskRemind.atTime : input.remind),
       repeat: input.repeat,
+      every: max(1, input.every),
+      amountPaise: isPayment ? paise : null,
     );
   }
 
@@ -171,7 +295,9 @@ class TasksEngine {
         dueMinute: Value(input.minute),
         remind: Value(input.remind?.db),
         repeat: Value(input.repeat.db),
-        repeatDay: Value(input.repeat == TaskRepeat.monthly ? input.due.day : null),
+        repeatEvery: Value(input.repeat.counted ? input.every : null),
+        repeatDay: Value(input.repeat.keepsDay ? input.due.day : null),
+        amountPaise: Value(input.amountPaise),
         doneAt: const Value(null),
         repeatOf: const Value(null),
         createdAt: Value(createdAt),
@@ -194,7 +320,11 @@ class TasksEngine {
     minute: row.dueMinute,
     remind: TaskRemind.fromDb(row.remind),
     repeat: TaskRepeat.fromDb(row.repeat),
+    every: row.repeatEvery ?? 1,
     monthDay: row.repeatDay,
+    amountPaise: row.amountPaise,
+    categoryId: row.categoryId,
+    expenseId: row.expenseId,
     doneAt: row.doneAt == null ? null : DateTime.fromMillisecondsSinceEpoch(row.doneAt!, isUtc: true).toLocal(),
     repeatOf: row.repeatOf,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true).toLocal(),

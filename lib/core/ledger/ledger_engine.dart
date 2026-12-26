@@ -885,6 +885,9 @@ class LedgerEngine {
       ),
   ];
 
+  /// Those of [ids] that are saved and not deleted.
+  Future<Set<String>> liveTransactions(Iterable<String> ids) => _dao.liveIds(ids);
+
   /// An expense to edit, or null when it is missing, deleted or not an
   /// expense.
   Future<ExpenseRecord?> getExpense(String id) async {

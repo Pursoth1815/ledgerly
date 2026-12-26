@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/travel/travel_types.dart';
@@ -15,20 +16,27 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../../expenses/expenses.dart' show expenseCategoriesProvider;
+import 'payment_rows.dart';
+import 'payments_total.dart';
 import 'providers/tasks_providers.dart';
 import 'task_actions.dart';
 import 'task_row.dart';
 import 'task_sheet.dart';
 import 'task_text.dart';
 
-/// The Tasks segment of the Planner (mockups 9 and 9b): Today, Upcoming and
-/// Completed. Today holds what is overdue and due today, ticked ones too
-/// until the day ends; Upcoming holds the days after, with planned trips'
-/// Book by days from Travel (owner, 10 Dec 2026).
+/// The Agenda segment of the Planner (mockups 25 to 25c): tasks and
+/// payments in Today, Later and Completed. Today holds payments not seen
+/// yet, overdue tasks and what is due today, ticked tasks too until the day
+/// ends. Later holds the days after, with the next 30 days' payments added
+/// up and planned trips' Book by days from Travel (owner, 10 Dec 2026).
 class TasksView extends ConsumerStatefulWidget {
-  const TasksView({this.clock = DateTime.now, super.key});
+  const TasksView({required this.onPay, this.clock = DateTime.now, super.key});
 
-  /// The empty Today or Upcoming box, which adds a task.
+  /// Opens the expense form for a payment.
+  final PayTask onPay;
+
+  /// The empty Today or Later box, which adds a task.
   static const emptyKey = ValueKey('tasks-empty');
 
   final DateTime Function() clock;
@@ -37,12 +45,18 @@ class TasksView extends ConsumerStatefulWidget {
   ConsumerState<TasksView> createState() => _TasksViewState();
 }
 
-enum _View { today, upcoming, completed }
+enum _View { today, later, completed }
 
 /// One titled card of rows.
 typedef _Group = ({String name, bool red, List<Widget> rows});
 
-class _TasksViewState extends ConsumerState<TasksView> {
+class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProviderStateMixin, PaymentRows<TasksView> {
+  @override
+  PayTask get onPay => widget.onPay;
+
+  @override
+  DateTime Function() get clock => widget.clock;
+
   _View _view = _View.today;
   late final AppLifecycleListener _lifecycle;
 
@@ -64,18 +78,23 @@ class _TasksViewState extends ConsumerState<TasksView> {
   /// Every task, for a ticked copy to find how its series repeats.
   List<Task> _all = const [];
 
-  Widget _row(Task task, DateTime now, {required bool overdue}) => TaskRow(
-    key: ValueKey('task-${task.id}'),
-    task: task,
-    line: taskLine(task, now, repeat: repeatOf(task, _all)),
-    overdue: overdue,
-    onToggle: () => unawaited(toggleTask(context, ref, task)),
-    onOpen: () => _open(task),
-  );
+  Widget _row(Task task, DateTime now, {bool overdue = false, String? line}) {
+    final text = line ?? taskLine(task, now, all: _all);
+    if (task.isPayment) return paymentRow(task, line: text, keyPrefix: 'task-');
+    return TaskRow(
+      key: ValueKey('task-${task.id}'),
+      task: task,
+      line: text,
+      overdue: overdue,
+      onToggle: () => unawaited(toggleTask(context, ref, task)),
+      onOpen: () => _open(task),
+    );
+  }
 
-  Widget _bookBy(Trip trip) => BookByRow(
+  Widget _bookBy(Trip trip, {String line = 'Book-by date from Travel'}) => BookByRow(
     key: ValueKey('book-by-${trip.id}'),
     title: bookByTitle(trip),
+    line: line,
     onOpen: () => context.go(RoutePaths.plannedTrip(trip.id)),
   );
 
@@ -88,35 +107,83 @@ class _TasksViewState extends ConsumerState<TasksView> {
     ]..sort((a, b) => a.bookBy!.compareTo(b.bookBy!));
     switch (_view) {
       case _View.today:
+        final notSeen = TaskLists.notSeen(tasks, now);
         final overdue = TaskLists.overdue(tasks, now);
         final dueToday = [
-          for (final task in TaskLists.today(tasks, now)) _row(task, now, overdue: false),
+          for (final task in TaskLists.toPay(tasks, now)) _row(task, now, line: paymentLine(task, now)),
+          for (final task in TaskLists.today(tasks, now)) _row(task, now),
           for (final trip in bookBy)
             if (taskDay(trip.bookBy!) == today) _bookBy(trip),
         ];
         return [
+          if (notSeen.isNotEmpty)
+            (
+              name: 'Not seen yet',
+              red: false,
+              rows: [for (final task in notSeen) _row(task, now, line: paymentLine(task, now))],
+            ),
           if (overdue.isNotEmpty)
             (name: 'Overdue', red: true, rows: [for (final task in overdue) _row(task, now, overdue: true)]),
           if (dueToday.isNotEmpty) (name: dayTitle(today, now), red: false, rows: dueToday),
         ];
-      case _View.upcoming:
-        final days = <DateTime, List<Widget>>{
-          for (final (day, list) in TaskLists.upcoming(tasks, now))
-            day: [for (final task in list) _row(task, now, overdue: false)],
-        };
+      case _View.later:
+        final days = <DateTime, List<Widget>>{};
+        for (final task in TaskLists.later(tasks, now)) {
+          (days[task.due] ??= []).add(_row(task, now, line: laterLine(task)));
+        }
         for (final trip in bookBy) {
           final day = taskDay(trip.bookBy!);
-          if (day.isAfter(today)) (days[day] ??= []).add(_bookBy(trip));
+          if (day.isAfter(today)) {
+            (days[day] ??= []).add(_bookBy(trip, line: '${weekdayDate(day)} · from Travel'));
+          }
         }
-        final order = days.keys.toList()..sort();
-        return [for (final day in order) (name: dayTitle(day, now), red: false, rows: days[day]!)];
+        final groups = <String, List<Widget>>{};
+        for (final day in days.keys.toList()..sort()) {
+          (groups[laterGroup(day, now)] ??= []).addAll(days[day]!);
+        }
+        return [for (final group in groups.entries) (name: group.key, red: false, rows: group.value)];
       case _View.completed:
         final done = TaskLists.completed(tasks);
         return [
-          if (done.isNotEmpty)
-            (name: 'Completed', red: false, rows: [for (final task in done) _row(task, now, overdue: false)]),
+          if (done.isNotEmpty) (name: 'Completed', red: false, rows: [for (final task in done) _row(task, now)]),
         ];
     }
+  }
+
+  /// "₹859 to pay today" in Today, or the next 30 days' card in Later.
+  /// Nothing when there is nothing to pay.
+  Widget? _toPay(List<Task> tasks, DateTime now, LoopdColors c) {
+    final today = taskDay(now);
+    int sum(Iterable<Task> payments) => payments.fold(0, (sum, payment) => sum + payment.amountPaise!);
+    if (_view == _View.today) {
+      final due = sum(TaskLists.toPay(tasks, now));
+      if (due == 0) return null;
+      return countDown(
+        due,
+        counts: (paid) => paid.due == today,
+        build: (paise) => Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: formatRupees(paise),
+                style: LoopdType.amount.copyWith(fontSize: 14, color: c.textPrimary),
+              ),
+              const TextSpan(text: ' to pay today'),
+            ],
+          ),
+          style: LoopdType.label.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+        ),
+      );
+    }
+    if (_view != _View.later) return null;
+    final ahead = TaskLists.paymentsAhead(tasks, now);
+    if (ahead.isEmpty) return null;
+    final categories = ref.watch(expenseCategoriesProvider).value ?? const [];
+    return countDown(
+      sum([for (final (_, payment) in ahead) payment]),
+      counts: (paid) => ahead.any((entry) => entry.$2.id == paid.id && entry.$1 == paid.due),
+      build: (paise) => PaymentsTotal(ahead: ahead, totalPaise: paise, categories: categories, now: now),
+    );
   }
 
   @override
@@ -127,7 +194,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
     final now = widget.clock();
     final Widget body;
     if (tasksAsync.hasError) {
-      body = const LoopdErrorNote('Tasks could not be loaded. Switch tabs and come back.');
+      body = const LoopdErrorNote('The Agenda could not be loaded. Switch tabs and come back.');
     } else if (tasksAsync.value case final tasks?) {
       // Without the trips, the tasks still show.
       final groups = _groups(tasks, tripsAsync.value ?? const [], now);
@@ -135,7 +202,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
           ? _Empty(
               switch (_view) {
                 _View.today => 'Nothing due today. Tap here to add a task.',
-                _View.upcoming => 'Nothing coming up. Tap here to add a task.',
+                _View.later => 'Nothing coming up. Tap here to add a task.',
                 _View.completed => 'Nothing here yet. Tick a task to see it in Completed.',
               },
               // Tapping the empty box adds a task (owner, 12 Dec 2026).
@@ -144,6 +211,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_toPay(tasks, now, c) case final toPay?) ...[toPay, const SizedBox(height: 18)],
                 for (final (i, group) in groups.indexed) ...[
                   if (i > 0) const SizedBox(height: 18),
                   _GroupCard(group: group),
@@ -151,7 +219,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
               ],
             );
     } else {
-      body = const LoopdSkeletonRows(label: 'Loading tasks');
+      body = const LoopdSkeletonRows(label: 'Loading the Agenda');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,11 +228,7 @@ class _TasksViewState extends ConsumerState<TasksView> {
         Wrap(
           spacing: LoopdSpace.sm,
           children: [
-            for (final (view, name) in [
-              (_View.today, 'Today'),
-              (_View.upcoming, 'Upcoming'),
-              (_View.completed, 'Completed'),
-            ])
+            for (final (view, name) in [(_View.today, 'Today'), (_View.later, 'Later'), (_View.completed, 'Completed')])
               _ViewChip(label: name, selected: _view == view, onTap: () => setState(() => _view = view), colors: c),
           ],
         ),

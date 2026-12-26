@@ -52,6 +52,7 @@ typedef LendAction = Future<void> Function(BuildContext context, String itemId);
 /// (Phase 10). Anything null keeps the form's own default.
 class ExpenseDraft {
   const ExpenseDraft({
+    this.id,
     this.amountPaise,
     this.method,
     this.accountId,
@@ -61,6 +62,9 @@ class ExpenseDraft {
     this.date,
   });
 
+  /// The id the expense is saved with, so whoever opened the form can find
+  /// it, such as an Agenda payment (Phase 12, part 1).
+  final String? id;
   final int? amountPaise;
   final PaymentMethod? method;
 
@@ -508,6 +512,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 note: text(_note),
                 channel: channel,
                 shares: shares,
+                id: widget.draft?.id,
               )
             : await ledger.recordExpense(
                 amountPaise: amountPaise,
@@ -518,6 +523,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 merchant: text(_merchant),
                 note: text(_note),
                 channel: channel,
+                id: widget.draft?.id,
               );
         done = ExpenseDone(id: id, revision: 1, message: saved, undoneMessage: 'Removed ${formatRupees(amountPaise)}');
       } else {

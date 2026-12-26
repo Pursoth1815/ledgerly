@@ -1,10 +1,12 @@
-/// Tasks (proposal section 8, mockups 1, 9, 9b and 9c). Public file of the
-/// feature.
+/// The Agenda: tasks and payments (proposal section 8, mockups 9c and 25 to
+/// 25i). Public file of the feature.
 ///
-/// `app/` puts the Tasks view in the Planner, the task sheet behind its
-/// + Task, the Tasks card on Today, and Task reminders (10g) in More.
+/// `app/` puts the Agenda in the Planner, the task sheet behind its + Task,
+/// the Agenda card on Today, and Task reminders (10g) in More, and passes in
+/// what Paid opens.
 library;
 
+export 'presentation/payment_rows.dart' show PayTask;
 export 'presentation/task_reminders_sheet.dart' show TaskRemindersSheet, showTaskRemindersSheet, taskRemindersState;
 export 'presentation/task_sheet.dart' show TaskSheet, showTaskSheet;
 export 'presentation/tasks_view.dart' show TasksView;

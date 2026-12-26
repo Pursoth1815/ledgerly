@@ -29,11 +29,15 @@ String pastDay(DateTime day, DateTime now) {
   return day == DateTime(today.year, today.month, today.day - 1) ? 'Yesterday' : shortDate(day);
 }
 
-String repeatName(TaskRepeat repeat) => switch (repeat) {
+/// "Monthly", or "Every 84 days" for a counted one of [every].
+String repeatName(TaskRepeat repeat, {int every = 1}) => switch (repeat) {
   TaskRepeat.none => 'None',
   TaskRepeat.daily => 'Daily',
   TaskRepeat.weekly => 'Weekly',
   TaskRepeat.monthly => 'Monthly',
+  TaskRepeat.yearly => 'Yearly',
+  TaskRepeat.days => every == 1 ? 'Every day' : 'Every $every days',
+  TaskRepeat.months => every == 1 ? 'Every month' : 'Every $every months',
 };
 
 String remindName(TaskRemind? remind) => switch (remind) {
@@ -43,31 +47,30 @@ String remindName(TaskRemind? remind) => switch (remind) {
   TaskRemind.oneHour => '1 hour before',
 };
 
-/// How [task] repeats. A ticked time of a repeating task is a copy that
-/// does not repeat itself, so it says how its series in [all] repeats, as
-/// mockup 9's ticked "Water the plants · Daily".
-TaskRepeat repeatOf(Task task, Iterable<Task> all) {
-  final series = task.repeatOf;
-  if (series == null) return task.repeat;
-  for (final other in all) {
-    if (other.id == series) return other.repeat;
-  }
-  return TaskRepeat.none;
+/// How [task] repeats, in words; null when it does not. A ticked time of a
+/// repeating task is a copy that does not repeat itself, so it says how its
+/// series in [all] repeats, as mockup 9's ticked "Water the plants · Daily".
+String? repeatText(Task task, [Iterable<Task> all = const []]) {
+  final series = all.where((other) => other.id == task.repeatOf).firstOrNull ?? task;
+  return series.repeat == TaskRepeat.none ? null : repeatName(series.repeat, every: series.every);
 }
 
 /// The line under a task in the Planner (mockups 9 and 9b), such as
 /// "18:00 · reminder set", "Yesterday · monthly", "Daily" or "Any time
-/// today". A task done before today says when it was done. [repeat] is
-/// how it repeats ([repeatOf]).
-String taskLine(Task task, DateTime now, {TaskRepeat? repeat}) {
+/// today". A task done before today says when it was done, and a closed
+/// payment says Paid or Skipped. [all] finds how a done copy repeats.
+String taskLine(Task task, DateTime now, {Iterable<Task> all = const []}) {
   final today = taskDay(now);
+  if (task.isPayment && task.isDone) {
+    final closed = taskDay(task.doneAt!);
+    return '${task.isSkipped ? 'Skipped' : 'Paid'} ${closed == today ? 'today' : pastDay(closed, now).toLowerCase()}';
+  }
   if (task.isDone && task.due != today) return 'Done ${pastDay(taskDay(task.doneAt!), now).toLowerCase()}';
-  final repeats = repeat ?? task.repeat;
   final parts = [
     if (task.due.isBefore(today)) pastDay(task.due, now),
     if (task.minute case final minute?) taskTime(minute),
     if (task.minute != null && task.remind != null) 'reminder set',
-    if (repeats != TaskRepeat.none) repeatName(repeats).toLowerCase(),
+    ?repeatText(task, all)?.toLowerCase(),
   ];
   if (parts.isEmpty) return task.due == today ? 'Any time today' : 'Any time';
   final line = parts.join(' · ');
@@ -76,13 +79,56 @@ String taskLine(Task task, DateTime now, {TaskRepeat? repeat}) {
 
 /// The line under a task on Today's card (mockup 1): "Overdue · yesterday",
 /// "Today · 18:00", "Daily" or "Today".
-String todayLine(Task task, DateTime now, {TaskRepeat? repeat}) {
+String todayLine(Task task, DateTime now, {Iterable<Task> all = const []}) {
   final today = taskDay(now);
-  final repeats = repeat ?? task.repeat;
   if (task.due.isBefore(today)) return 'Overdue · ${pastDay(task.due, now).toLowerCase()}';
   if (task.minute case final minute?) return 'Today · ${taskTime(minute)}';
-  if (repeats != TaskRepeat.none) return repeatName(repeats);
-  return 'Today';
+  return repeatText(task, all) ?? 'Today';
+}
+
+/// The line under anything in Later (mockup 25b): "Mon 16 Nov · 20:00" or
+/// "Tue 1 Dec · monthly".
+String laterLine(Task task) => [
+  weekdayDate(task.due),
+  if (task.minute case final minute? when !task.isPayment) taskTime(minute),
+  ?repeatText(task)?.toLowerCase(),
+].join(' · ');
+
+/// The line under a payment due by now in the Agenda (mockups 25 and 25c):
+/// "Every 84 days", "Due yesterday" or "Due Wed 11 Nov".
+String paymentLine(Task payment, DateTime now) {
+  final today = taskDay(now);
+  if (payment.due == today) return repeatText(payment) ?? 'Due today';
+  return payment.due == DateTime(today.year, today.month, today.day - 1)
+      ? 'Due yesterday'
+      : 'Due ${weekdayDate(payment.due)}';
+}
+
+/// The same on Today's card (mockups 25f and 25g): "Due today", "Due
+/// tomorrow" or "Not seen yet · 14 Nov".
+String todayPaymentLine(Task payment, DateTime now) {
+  final today = taskDay(now);
+  if (payment.due == today) return 'Due today';
+  return payment.due.isAfter(today) ? 'Due tomorrow' : 'Not seen yet · ${shortDate(payment.due)}';
+}
+
+/// A payment not seen for four days or more is orange. Before that it is
+/// grey: weekends and bank holidays delay debits (owner, 26 Dec 2026).
+bool isLongUnseen(Task payment, DateTime now) =>
+    !payment.isDone && !payment.due.isAfter(DateTime(now.year, now.month, now.day - 4));
+
+const _monthNames = [
+  'January', 'February', 'March', 'April', 'May', 'June', //
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/// The group a later [day] is in (mockup 25b): "Next 7 days", "This month",
+/// then the month, with its year from a year ahead.
+String laterGroup(DateTime day, DateTime now) {
+  if (!day.isAfter(DateTime(now.year, now.month, now.day + 7))) return 'Next 7 days';
+  if (day.year == now.year && day.month == now.month) return 'This month';
+  final name = _monthNames[day.month - 1];
+  return day.isBefore(DateTime(now.year + 1, now.month)) ? name : '$name ${day.year}';
 }
 
 /// A planned trip's Book by day shown among the tasks (owner, 10 Dec 2026):

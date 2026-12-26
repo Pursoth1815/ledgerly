@@ -1237,7 +1237,8 @@ class BillNotice {
 }
 
 /// A task's reminder (Phase 7, part 3, mockup 10g's preview): the task, Due
-/// today at 18:00, with Done and Snooze. Dart works out when it comes, with
+/// today at 18:00, with Done and Snooze; a payment's has Paid in place of
+/// Done, which opens Loopd at the expense form (Phase 12, part 1). Dart works out when it comes, with
 /// the lead and quiet hours; Kotlin shows it then, even while Loopd is
 /// closed.
 class TaskNotice {
@@ -1248,6 +1249,7 @@ class TaskNotice {
     required this.title,
     required this.text,
     required this.version,
+    required this.isPayment,
   });
 
   String taskId;
@@ -1267,8 +1269,11 @@ class TaskNotice {
   /// for a task changed since does nothing.
   String version;
 
+  /// It has Paid, not Done.
+  bool isPayment;
+
   List<Object?> _toList() {
-    return <Object?>[taskId, date, minute, title, text, version];
+    return <Object?>[taskId, date, minute, title, text, version, isPayment];
   }
 
   Object encode() {
@@ -1284,6 +1289,7 @@ class TaskNotice {
       title: result[3]! as String,
       text: result[4]! as String,
       version: result[5]! as String,
+      isPayment: result[6]! as bool,
     );
   }
 
@@ -1301,7 +1307,8 @@ class TaskNotice {
         _deepEquals(minute, other.minute) &&
         _deepEquals(title, other.title) &&
         _deepEquals(text, other.text) &&
-        _deepEquals(version, other.version);
+        _deepEquals(version, other.version) &&
+        _deepEquals(isPayment, other.isPayment);
   }
 
   @override
@@ -1310,7 +1317,7 @@ class TaskNotice {
 
   @override
   String toString() {
-    return 'TaskNotice(taskId: $taskId, date: $date, minute: $minute, title: $title, text: $text, version: $version)';
+    return 'TaskNotice(taskId: $taskId, date: $date, minute: $minute, title: $title, text: $text, version: $version, isPayment: $isPayment)';
   }
 }
 

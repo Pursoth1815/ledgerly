@@ -4,7 +4,7 @@ Postponed features for the personal app (Loopd).
 
 Nothing in this file is part of the roadmap. No phase allocates time to it. An item moves into the plan only when you decide to schedule it.
 
-Last updated: 2026-12-19
+Last updated: 2026-12-26
 
 ## Postponed
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-19
 
 ### 5. Journey chip in the status bar (Android 16 Live Updates)
 - **What:** A live chip and lock-screen card while a journey is under way.
-- **Why it waits:** Needs Android 16. Your Tecno Pova Curve 5G runs Android 16 (HiOS 16.3, confirmed 17 Nov 2026), so it is possible; it waits until you schedule it. The final ticket notification already meets the requirement. One of the ideas to choose from in Phase 12 (19 Dec 2026); HiOS may not show these chips, so it is tried on the phone first.
+- **Why it waits:** Needs Android 16. Your Tecno Pova Curve 5G runs Android 16 (HiOS 16.3, confirmed 17 Nov 2026), so it is possible; it waits until you schedule it. The final ticket notification already meets the requirement. Not chosen for Phase 12 (26 Dec 2026); HiOS may not show these chips, so it is tried on the phone first.
 
 ### 6. App timers or a focus mode in Digital Wellbeing
 - **What:** Limits or blocking on top of the usage figures.
@@ -42,6 +42,10 @@ Last updated: 2026-12-19
 ### 8. About screen
 - **What:** A screen in More with the version, the privacy promise and the iOS status.
 - **Why it waits:** Not needed yet (owner's decision in the design review, 16 Nov 2026). The README covers it meanwhile.
+
+### 9. Ideas from 19 December 2026
+- **What:** The last price paid at a shop, shown in Add expense; a bill photo on an expense; no-spend days; a wishlist that opens Add expense when you buy; a spending calendar; one plain line on Today from fixed rules; a category's own page.
+- **Why it waits:** Suggested for Phase 12, not chosen (owner, 26 Dec 2026).
 
 ## Removed, not postponed
 
@@ -72,8 +76,9 @@ These are out of scope and must not come back under another name:
 - The Ask section on the + sheet: three ready questions with a preview of the answer (owner, 19 Dec 2026). Questions are typed in the line instead
 - Budgets: monthly and category limits with alerts (owner, 19 Dec 2026). Spending trends show how spending changes instead
 - Bank statement CSV import (owner, 19 Dec 2026)
+- Investments: a section with what was put in, by month and by fund or scheme (owner, 26 Dec 2026). A SIP, PLI or APY is only a repeating payment in the Agenda
 
-## Moved into the plan (19 Dec 2026)
+## Moved into the plan
 
-- Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 (revision 3.7).
-- More ideas suggested on 19 Dec 2026 are listed in the proposal's Phase 12, to choose from when it starts.
+- Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 (revision 3.7) and are its part 1, repeating payments in the Agenda (revision 3.8).
+- Where did I park, Decide for me, a hotspot card and one photo a day are kept as Phase 13, later ideas (owner, 26 Dec 2026). They are not scheduled.

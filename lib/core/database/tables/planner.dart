@@ -56,7 +56,8 @@ class NoteItems extends Table {
   bool get isStrict => true;
 }
 
-/// One task (Phase 7, part 2; mockups 9, 9b and 9c). A repeating task is one
+/// One task (Phase 7, part 2; mockups 9, 9b and 9c), or with an
+/// [amountPaise] a payment (Phase 12, part 1). A repeating task is one
 /// row that moves to its next date when ticked; each time it is ticked, a
 /// done copy is kept for Completed, pointing back with [repeatOf].
 @DataClassName('TaskRow')
@@ -77,15 +78,31 @@ class Tasks extends Table {
   /// a task with a time has one.
   TextColumn get remind => text().nullable().check(remind.isIn(const ['at_time', '10_min', '1_hour']))();
 
-  /// none, daily, weekly or monthly.
-  TextColumn get repeat => text().check(repeat.isIn(const ['none', 'daily', 'weekly', 'monthly']))();
+  /// none, daily, weekly, monthly, yearly, or every so many days or months.
+  TextColumn get repeat =>
+      text().check(repeat.isIn(const ['none', 'daily', 'weekly', 'monthly', 'yearly', 'days', 'months']))();
 
-  /// A monthly task's own day of the month, so the 31st comes back after a
-  /// shorter month; null otherwise.
+  /// How many days or months; null for the other repeats.
+  IntColumn get repeatEvery => integer().nullable().check(repeatEvery.isBiggerThanValue(0))();
+
+  /// The day of the month a monthly or yearly task keeps, so the 31st comes
+  /// back after a shorter month; null otherwise.
   IntColumn get repeatDay => integer().nullable().check(repeatDay.isBetweenValues(1, 31))();
 
   /// When it was ticked, UTC milliseconds; null while it is open.
   IntColumn get doneAt => integer().nullable()();
+
+  /// What a payment is expected to cost, in paise; null for a task.
+  IntColumn get amountPaise => integer().nullable().check(amountPaise.isBiggerThanValue(0))();
+
+  /// The expense category a payment was last saved with. Not a foreign key:
+  /// a category removed since shows the plain ₹ icon.
+  TextColumn get categoryId => text().nullable()();
+
+  /// The expense that closed a payment; on an open one, the expense that
+  /// closes it once saved. Not a foreign key: it is noted before the expense
+  /// is saved.
+  TextColumn get expenseId => text().nullable()();
 
   /// For a done copy of a repeating task, the task it came from. Not a
   /// foreign key: the copy stays in Completed if that task is deleted.

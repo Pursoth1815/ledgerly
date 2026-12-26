@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -236,6 +236,15 @@ class AppDatabase extends _$AppDatabase {
       // to the expense for the owner's share.
       from29To30: (migrator, schema) async {
         await migrator.addColumn(schema.ledgerTransactions, schema.ledgerTransactions.splitOf);
+      },
+      // Phase 12, part 1: tasks with an amount are payments, and more ways to
+      // repeat. The table is rebuilt with the new check; the rows are copied
+      // as they are.
+      from30To31: (migrator, schema) async {
+        final tasks = schema.tasks;
+        await migrator.alterTable(
+          TableMigration(tasks, newColumns: [tasks.repeatEvery, tasks.amountPaise, tasks.categoryId, tasks.expenseId]),
+        );
       },
     ),
     beforeOpen: (details) async {

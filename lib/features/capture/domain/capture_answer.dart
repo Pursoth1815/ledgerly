@@ -170,8 +170,13 @@ class CaptureAnswer {
         if (!task.isDone && inWeek(task.due))
           (
             task.due,
-            task.minute ?? _anyTime,
-            CaptureAnswerRow(task.title, '${_dayOrToday(task.due, now)} · task', _taskTime(task), CaptureTone.task),
+            task.isPayment ? _anyTime : task.minute ?? _anyTime,
+            CaptureAnswerRow(
+              task.title,
+              '${_dayOrToday(task.due, now)} · ${task.isPayment ? 'payment' : 'task'}',
+              task.isPayment ? formatRupees(task.amountPaise!) : _taskTime(task),
+              CaptureTone.task,
+            ),
           ),
       for (final trip in tripsThisWeek(trips, now))
         (

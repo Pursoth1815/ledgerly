@@ -1,15 +1,6 @@
 import '../../../core/planner/planner_types.dart';
 import '../../../core/travel/travel_types.dart';
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-/// "15 Nov".
-String shortDate(DateTime day) => '${day.day} ${_months[day.month - 1]}';
-
-/// "Sun 15 Nov".
-String weekdayDate(DateTime day) => '${_weekdays[day.weekday - 1]} ${shortDate(day)}';
-
 /// "18:00", as the mockups write a task's time.
 String taskTime(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
@@ -105,11 +96,13 @@ String paymentLine(Task payment, DateTime now) {
 }
 
 /// The same on Today's card (mockups 25f and 25g): "Due today", "Due
-/// tomorrow" or "Not seen yet · 14 Nov".
-String todayPaymentLine(Task payment, DateTime now) {
+/// tomorrow" or "Not seen yet · 14 Nov". While Gmail is [checking] it may
+/// still be found, so it is only "Due 14 Nov" (owner, 26 Dec 2026).
+String todayPaymentLine(Task payment, DateTime now, {bool checking = false}) {
   final today = taskDay(now);
   if (payment.due == today) return 'Due today';
-  return payment.due.isAfter(today) ? 'Due tomorrow' : 'Not seen yet · ${shortDate(payment.due)}';
+  if (payment.due.isAfter(today)) return 'Due tomorrow';
+  return checking ? 'Due ${shortDate(payment.due)}' : 'Not seen yet · ${shortDate(payment.due)}';
 }
 
 /// A payment not seen for four days or more is orange. Before that it is

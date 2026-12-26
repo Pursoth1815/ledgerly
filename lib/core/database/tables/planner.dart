@@ -104,6 +104,17 @@ class Tasks extends Table {
   /// is saved.
   TextColumn get expenseId => text().nullable()();
 
+  /// The shop a payment is paid to, learnt when the owner said "Yes": its
+  /// Paid to name, capitals and spaces ignored (Phase 12, part 1, PR B).
+  TextColumn get shopKey => text().nullable()();
+
+  /// The owner said a payment of another amount was this one: its amount
+  /// changes, so the next one at its shop is not asked about.
+  BoolColumn get amountVaries => boolean().withDefault(const Constant(false))();
+
+  /// For a closed payment: what was paid, when that is not [amountPaise].
+  IntColumn get paidPaise => integer().nullable().check(paidPaise.isBiggerThanValue(0))();
+
   /// For a done copy of a repeating task, the task it came from. Not a
   /// foreign key: the copy stays in Completed if that task is deleted.
   TextColumn get repeatOf => text().nullable()();
@@ -114,6 +125,23 @@ class Tasks extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Expenses the owner said are not an Agenda payment ("No" or "Neither"), so
+/// they are never asked about again (Phase 12, part 1, PR B).
+@DataClassName('PaymentRefusal')
+class PaymentRefusals extends Table {
+  /// Not a foreign key: `core/planner` owns this table, the ledger its own.
+  TextColumn get expenseId => text()();
+
+  /// UTC milliseconds.
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {expenseId};
 
   @override
   bool get isStrict => true;

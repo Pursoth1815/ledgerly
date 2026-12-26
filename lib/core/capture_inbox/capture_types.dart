@@ -255,15 +255,34 @@ class InboxPair {
   }
 }
 
+/// A message about a payment that may be saved already (mockup 26e): the
+/// bank's debit after a SIP's own confirmation, or after Paid in the Agenda.
+/// It is never saved with one tap.
+class SamePayment {
+  const SamePayment(this.item, this.saved);
+
+  final InboxItem item;
+  final SpendingEntry saved;
+}
+
 /// Everything waiting in the Review Inbox: single items, and pairs shown as
 /// one card each, and what the owner said they lent. A message is in one of
 /// them only.
 class InboxView {
-  const InboxView({this.items = const [], this.pairs = const [], this.lent = const [], this.tickets = const []});
+  const InboxView({
+    this.items = const [],
+    this.pairs = const [],
+    this.same = const [],
+    this.lent = const [],
+    this.tickets = const [],
+  });
 
   /// Newest first.
   final List<InboxItem> items;
   final List<InboxPair> pairs;
+
+  /// Asked "Is this the same payment?", newest first.
+  final List<SamePayment> same;
 
   /// Answered with "I lent it", newest first. They stay in the Review Inbox
   /// until they are added to Lending, but they are never counted as New and
@@ -274,7 +293,7 @@ class InboxView {
   final List<TicketDraft> tickets;
 
   /// How many cards wait for an answer.
-  int get count => items.length + pairs.length + tickets.length;
+  int get count => items.length + pairs.length + same.length + tickets.length;
 
   bool get isEmpty => count == 0;
 
@@ -286,6 +305,7 @@ class InboxView {
         if (!item.isBillAdjustment) item,
     ],
     pairs: pairs,
+    same: same,
     lent: lent,
     tickets: tickets,
   );

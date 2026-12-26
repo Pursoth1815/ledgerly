@@ -7,7 +7,7 @@ part 'planner_dao.g.dart';
 
 /// Reads and writes the notes, their checklist rows and the tasks. Used
 /// only inside `core/planner`.
-@DriftAccessor(tables: [Notes, NoteItems, Tasks])
+@DriftAccessor(tables: [Notes, NoteItems, Tasks, PaymentRefusals])
 class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
   PlannerDao(super.attachedDatabase);
 
@@ -61,6 +61,23 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
       (update(tasks)..where((task) => task.id.equals(id))).write(row);
 
   Future<int> removeTask(String id) => (delete(tasks)..where((task) => task.id.equals(id))).go();
+
+  /// Emits once now and again after every change that can match a payment
+  /// with an expense, or answer the question about one.
+  Stream<void> watchMatchChanges() => customSelect(
+    "SELECT 'payment_matches'",
+    readsFrom: {tasks, paymentRefusals, attachedDatabase.ledgerTransactions, attachedDatabase.postings},
+  ).watch().map((_) {});
+
+  Future<Set<String>> refusals() async => {for (final row in await select(paymentRefusals).get()) row.expenseId};
+
+  Future<void> addRefusal(String expenseId, int now) => into(paymentRefusals).insert(
+    PaymentRefusalsCompanion.insert(expenseId: expenseId, createdAt: now),
+    mode: InsertMode.insertOrIgnore,
+  );
+
+  Future<void> removeRefusal(String expenseId) =>
+      (delete(paymentRefusals)..where((row) => row.expenseId.equals(expenseId))).go();
 
   /// Runs [action] as one write.
   Future<T> inTransaction<T>(Future<T> Function() action) => transaction(action);

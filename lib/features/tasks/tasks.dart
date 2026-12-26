@@ -6,6 +6,7 @@
 /// what Paid opens.
 library;
 
+export 'presentation/already_paid_sheet.dart' show AlreadyPaid, showAlreadyPaidSheet;
 export 'presentation/payment_rows.dart' show PayTask;
 export 'presentation/task_reminders_sheet.dart' show TaskRemindersSheet, showTaskRemindersSheet, taskRemindersState;
 export 'presentation/task_sheet.dart' show TaskSheet, showTaskSheet;

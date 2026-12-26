@@ -8,7 +8,6 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/planner/tasks_engine.dart';
 import '../../../design_system/components/loopd_toast.dart';
-import 'task_text.dart';
 
 final _log = Logger('features.tasks');
 

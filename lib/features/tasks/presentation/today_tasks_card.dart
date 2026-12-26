@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capture_inbox/bank_mailboxes.dart' show mailMayTellProvider;
 import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -19,7 +20,8 @@ import 'task_text.dart';
 /// urgent first, then "N more", and See all. The order (owner, 26 Dec 2026):
 /// payments not seen yet, payments due today, overdue tasks, today's tasks,
 /// then payments due tomorrow. Today shows it only while something is due or
-/// a payment is due tomorrow ([TaskLists.showOnToday]).
+/// a payment is due tomorrow ([TaskLists.showOnToday]), or while there is a
+/// question about one (mockup 26b), which is first.
 class TodayTasksCard extends ConsumerStatefulWidget {
   const TodayTasksCard({required this.onOpenAll, required this.onPay, this.clock = DateTime.now, super.key});
 
@@ -51,6 +53,8 @@ class _TodayTasksCardState extends ConsumerState<TodayTasksCard>
     final c = context.colors;
     final tasks = ref.watch(tasksProvider).value ?? const <Task>[];
     final now = clock();
+    final checking = ref.watch(mailMayTellProvider(taskDay(now)));
+    final question = questionCard(onCard: true);
     final overdue = TaskLists.overdue(tasks, now);
     final due = TaskLists.due(tasks, now);
     final tomorrow = TaskLists.toPayTomorrow(tasks, now);
@@ -66,7 +70,12 @@ class _TodayTasksCardState extends ConsumerState<TodayTasksCard>
     final shown = rows.take(TodayTasksCard.maxRows).toList();
     final more = due - shown.where((task) => !task.isDone && !tomorrow.contains(task)).length;
     Widget row(Task task) => task.isPayment
-        ? paymentRow(task, line: todayPaymentLine(task, now), keyPrefix: 'today-task-', minHeight: 52)
+        ? paymentRow(
+            task,
+            line: todayPaymentLine(task, now, checking: checking),
+            keyPrefix: 'today-task-',
+            minHeight: 52,
+          )
         : TaskRow(
             key: ValueKey('today-task-${task.id}'),
             task: task,
@@ -93,7 +102,11 @@ class _TodayTasksCardState extends ConsumerState<TodayTasksCard>
                 child: Semantics(
                   header: true,
                   child: Text(
-                    due == 0 ? 'Agenda · ${tomorrow.length} tomorrow' : 'Agenda · $due due',
+                    due > 0
+                        ? 'Agenda · $due due'
+                        : tomorrow.isEmpty
+                        ? 'Agenda'
+                        : 'Agenda · ${tomorrow.length} tomorrow',
                     style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
                   ),
                 ),
@@ -115,6 +128,7 @@ class _TodayTasksCardState extends ConsumerState<TodayTasksCard>
               ),
             ],
           ),
+          if (question != null) Padding(padding: const EdgeInsets.fromLTRB(0, 4, 0, 6), child: question),
           for (final task in shown) row(task),
           if (more > 0)
             Align(

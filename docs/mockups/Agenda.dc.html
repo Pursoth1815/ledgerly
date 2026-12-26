@@ -43,8 +43,19 @@
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: {{c.t2}}"><span>Today</span><span>14 Dec</span></div>
 </div>
 </sc-if>
+<sc-if value="{{hasAsk}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="{{ask.label}}" style="flex-shrink: 0; margin: 0; padding: 12px 14px 8px; border-radius: 20px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{c.review}}"></span>{{ask.title}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">{{ask.sub}}</span>
+<div style="display: flex; flex-wrap: wrap; column-gap: 8px; margin-top: 4px">
+<sc-for list="{{ask.answers}}" as="a" hint-placeholder-count="2">
+<button aria-label="{{a.label}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; display: flex; align-items: center"><span style="min-width: 64px; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; background: {{a.bg}}; color: {{a.fg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{a.label}}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{showDue}}" hint-placeholder-val="{{ true }}">
-<span style="flex-shrink: 0; font-size: 14px; font-weight: 600; color: {{c.t2}}"><span style="font-weight: 800; color: {{c.t1}}">₹859</span> to pay today</span>
+<span style="flex-shrink: 0; font-size: 14px; font-weight: 600; color: {{c.t2}}"><span style="font-weight: 800; color: {{c.t1}}">{{due}}</span> to pay today</span>
 </sc-if>
 
 <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
@@ -121,7 +132,7 @@
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["today","later","completed"],"default":"today"},"seen":{"editor":"enum","options":["all","late"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":960}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["today","later","completed"],"default":"today"},"seen":{"editor":"enum","options":["all","late"],"default":"all"},"ask":{"editor":"enum","options":["none","was","which"],"default":"none"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":960}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -142,11 +153,18 @@ class Component extends DCLogic {
       subs: ['#A3E635', 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4'],
       rent: ['#818CF8', 'M4 10.5L12 4l8 6.5V20H4zM10 20v-5h4v5'],
       fresh: [c.s2, 'M7 4h11M7 8.5h11M7 4h3a4.5 4.5 0 0 1 0 9H7l8 7', c.t1],
+      cover: ['#93C5FD', 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6zM9 12l2.2 2.2L15.5 10'],
       invest: ['#6EE7B7', 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5']
     };
     const open = s.open || '';
     const late = this.props.seen === 'late';
     const today = 'Today · Sun 15 Nov';
+    // One question at a time, after Looks Good. Yes is tinted, as Paid.
+    const say = (label, yes) => ({ label, bg: yes ? c.moneyT : c.s2, fg: yes ? c.money : c.t1 });
+    const which = this.props.ask === 'which';
+    const ask = which
+      ? { title: 'Which one was it?', sub: '₹859 to Skytel today', label: 'Which payment was it?', answers: [say('Skytel recharge', true), say('Skytel, home', true), say('Neither')] }
+      : { title: 'Was this Lakeflix?', sub: '₹249 to Lakeflix today, not ₹199', label: 'Was this Lakeflix?', answers: [say('Yes', true), say('No')] };
     // A payment (pay) has its category's icon and an amount in place of the
     // tick. act: a Paid button, from its due date. A tap on the row shows Skip
     // and Edit. Not seen yet: grey from the day after, orange (warn) from the
@@ -154,13 +172,14 @@ class Component extends DCLogic {
     const all = [
       ...(late ? [
         { id: 'sip', group: 'Not seen yet', when: 'today', title: 'Lake Fund SIP', sub: 'Due Wed 11 Nov', pay: '₹1,750', cat: 'invest', act: true, warn: true },
-        { id: 'elecbill', group: 'Not seen yet', when: 'today', title: 'Electricity', sub: 'Due yesterday', pay: '₹1,140', cat: 'bills', act: true }
+        { id: 'premium', group: 'Not seen yet', when: 'today', title: 'Health premium', sub: 'Due yesterday', pay: '₹1,140', cat: 'cover', act: true }
       ] : [
-        { id: 'elecbill', group: '', when: 'completed', title: 'Electricity', sub: 'Paid yesterday', pay: '₹1,140', cat: 'bills' },
+        { id: 'premium', group: '', when: 'completed', title: 'Health premium', sub: 'Paid yesterday', pay: '₹1,140', cat: 'cover' },
         { id: 'sip', group: '', when: 'completed', title: 'Lake Fund SIP', sub: 'Paid 11 Nov', pay: '₹1,750', cat: 'invest' }
       ]),
       { id: 'book1', group: 'Overdue', when: 'today', title: 'Return library book', sub: 'Yesterday', overdue: true },
       { id: 'skytel', group: today, when: 'today', title: 'Skytel recharge', sub: 'Every 84 days', pay: '₹859', cat: 'fresh', act: true },
+      ...(which ? [{ id: 'skytel2', group: today, when: 'today', title: 'Skytel, home', sub: 'Every 84 days', pay: '₹859', cat: 'bills', act: true }] : []),
       { id: 'elec', group: today, when: 'today', title: 'Call electrician', sub: '18:00 · reminder set' },
       { id: 'ins', group: today, when: 'today', title: 'Renew bike insurance', sub: 'Any time today' },
       { id: 'water', group: today, when: 'today', title: 'Water the plants', sub: 'Daily' },
@@ -172,7 +191,7 @@ class Component extends DCLogic {
       { id: 'apy', group: 'December', when: 'later', title: 'APY', sub: 'Sat 5 Dec · monthly', pay: '₹210', cat: 'invest' },
       ...(late ? [] : [
         { id: 'sip2', group: 'December', when: 'later', title: 'Lake Fund SIP', sub: 'Fri 11 Dec · monthly', pay: '₹1,750', cat: 'invest' },
-        { id: 'elecbill2', group: 'January', when: 'later', title: 'Electricity', sub: 'Thu 14 Jan · every 2 months', pay: '₹1,140', cat: 'bills' }
+        { id: 'premium2', group: 'February', when: 'later', title: 'Health premium', sub: 'Sun 14 Feb · every 3 months', pay: '₹1,140', cat: 'cover' }
       ]),
       { id: 'lakeflix0', group: '', when: 'completed', title: 'Lakeflix', sub: 'Paid 16 Oct', pay: '₹199', cat: 'subs' }
     ];
@@ -218,7 +237,7 @@ class Component extends DCLogic {
       bg: tab === t[0] ? c.notesT : 'transparent',
       fg: tab === t[0] ? c.notes : c.t2
     }));
-    return { c, tabs, groups, empty: groups.length === 0, showTotal: tab === 'later', showDue: tab === 'today', total: '₹15,018', next: 'Next: Lakeflix, tomorrow', dots, lineLabel: 'Payments in the next 30 days: today, tomorrow, 1 Dec, 5 Dec and 11 Dec', h: (this.props.h || '960') + 'px' };
+    return { c, ask, hasAsk: tab === 'today' && (which || this.props.ask === 'was'), due: which ? '₹1,718' : '₹859', tabs, groups, empty: groups.length === 0, showTotal: tab === 'later', showDue: tab === 'today', total: '₹15,018', next: 'Next: Lakeflix, tomorrow', dots, lineLabel: 'Payments in the next 30 days: today, tomorrow, 1 Dec, 5 Dec and 11 Dec', h: (this.props.h || '960') + 'px' };
   }
 }
 </script>

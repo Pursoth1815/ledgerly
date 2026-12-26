@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/capture_inbox/bank_mailboxes.dart' show mailMayTellProvider;
 import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/routing/route_paths.dart';
@@ -118,7 +119,8 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
         return [
           if (notSeen.isNotEmpty)
             (
-              name: 'Not seen yet',
+              // Not said while Gmail may still tell of it.
+              name: ref.watch(mailMayTellProvider(taskDay(now))) ? 'Due earlier' : 'Not seen yet',
               red: false,
               rows: [for (final task in notSeen) _row(task, now, line: paymentLine(task, now))],
             ),
@@ -233,6 +235,9 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
           ],
         ),
         const SizedBox(height: 18),
+        // Asked only in Today, above everything.
+        if (_view == _View.today)
+          if (questionCard() case final question?) ...[question, const SizedBox(height: 18)],
         body,
       ],
     );

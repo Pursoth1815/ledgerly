@@ -4,7 +4,7 @@ Status: Accepted (Phase 12, part 1, 26 Dec 2026). The screens are group 25 on th
 
 ## Context
 
-The owner wants to see what is coming and what is still to pay: rent, a prepaid recharge every 84 days, electricity every 2 months, a yearly premium, a SIP. Each payment made is an ordinary expense, which only the ledger engine may write (ADR 0006), and it must never count twice. Tasks already have a due date, repeats, reminders, a Completed list and a card on Today.
+The owner wants to see what is coming and what is still to pay: rent, a prepaid recharge every 84 days, a premium every 3 months, a subscription, a SIP. Each payment made is an ordinary expense, which only the ledger engine may write (ADR 0006), and it must never count twice. Tasks already have a due date, repeats, reminders, a Completed list and a card on Today.
 
 ## Decision
 
@@ -17,7 +17,18 @@ The owner wants to see what is coming and what is still to pay: rent, a prepaid 
 - **A closed time is a copy,** as for tasks: `repeat_of` points back at the payment. One closed without an expense was skipped.
 - **The category last paid with** is kept on the payment, for its icon and to fill in the next form. Neither it nor the expense id is a foreign key: a category may be removed, and the id is written before the expense is.
 
+## Matching a saved expense (PR B, 26 Dec 2026)
+
+- **Rules, not state.** `planMatches` works out from the open payments and the saved expenses what closes and what to ask, after every change to either. Only answers are stored: on the payment `shop_key` and `amount_varies` (from Yes), and `payment_refusals` for the expenses that are not a payment (No or Neither). Database version 32.
+- **It uses the same link.** A match gives the payment that expense's id, so deleting the expense, or Undo, opens it as before. One expense closes one payment.
+- **Only confirmed expenses are matched,** so nothing detected is saved by it. That covers Looks Good, the form, and an expense typed by hand.
+- **Sure or asked.** The same shop and amount close it. One of the two asks; a payment whose amount changes closes at its own shop, unless the owner buys other things there. With more than one fitting payment, it asks which.
+- **What was paid** is kept on the closed time (`paid_paise`) beside what was expected, so opening it again restores the expected amount.
+- **One payment told twice** is ADR 0007's side: a waiting message that may be saved already is asked about (`InboxView.same`), and Yes keeps it as evidence.
+
 ## Alternatives considered
+
+- **Storing each question.** It would need clearing whenever the expense, the payment or another match changed. Worked out each time, it is never out of date.
 
 - **A table and engine of its own for payments.** It would repeat the due dates, repeats, reminders and lists, and Today would need to join two sources.
 - **Saving the expense from Paid directly, with Undo.** Fewer taps, but the amount, the account and the category often need a look, and nothing is saved without the owner's confirmation.
@@ -25,7 +36,7 @@ The owner wants to see what is coming and what is still to pay: rent, a prepaid 
 
 ## Consequences
 
-- The matching of detected payments (the next pull request) can close a payment by the same link.
+- Looks Good on a notification runs without the app: the payment closes when Loopd next opens.
 - Deleting an old expense opens its old time again, on its own, with no repeat.
 - Backups include payments, as they are in the same database.
 - Not Yet Verified: everything on the owner's phone, and iOS.

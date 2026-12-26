@@ -23,6 +23,7 @@ import 'lending_card.dart';
 import 'pair_parts.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
+import 'same_payment_card.dart';
 import 'ticket_cards.dart';
 
 /// The Review Inbox, grouped by bank (mockup `ReviewImport.dc.html`, S5;
@@ -154,6 +155,21 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
               match: match,
               account: accounts[match.item.accountId],
               onLend: widget.onLend,
+              onReview: widget.onReview,
+            ),
+          )
+          ..add(const SizedBox(height: 18));
+      }
+    }
+    // Same payment? (26e), like every question only with every bank shown.
+    if (view != null && bank == null && (!_byShop || items!.isEmpty)) {
+      for (final same in view.same) {
+        children
+          ..add(
+            SamePaymentCard(
+              key: ValueKey(same.item.id),
+              same: same,
+              account: accounts[same.item.accountId],
               onReview: widget.onReview,
             ),
           )

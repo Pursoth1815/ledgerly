@@ -12,6 +12,7 @@ import '../../../core/capture_inbox/own_name.dart';
 import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/planner/paid_expenses.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/platform/usage_platform.dart';
 import '../../../core/routing/route_paths.dart';
@@ -208,7 +209,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final taskList = allTasks.value ?? const <Task>[];
     // Shown while a task or payment is due, or a payment is due tomorrow: with all of today's ticked, it has
     // nothing to say (proposal section 3; owner, 10 Dec 2026).
-    final tasking = ready && tasks != null && TaskLists.showOnToday(taskList, now);
+    final asking = ref.watch(paymentQuestionProvider).value != null;
+    final tasking = ready && tasks != null && (asking || TaskLists.showOnToday(taskList, now));
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);

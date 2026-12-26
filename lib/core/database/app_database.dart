@@ -46,6 +46,7 @@ part 'app_database.g.dart';
     Notes,
     NoteItems,
     Tasks,
+    PaymentRefusals,
     VaultCategories,
     VaultDocuments,
     UsageDays,
@@ -56,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 31;
+  int get schemaVersion => 32;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -245,6 +246,15 @@ class AppDatabase extends _$AppDatabase {
         await migrator.alterTable(
           TableMigration(tasks, newColumns: [tasks.repeatEvery, tasks.amountPaise, tasks.categoryId, tasks.expenseId]),
         );
+      },
+      // Phase 12, part 1, PR B: what a payment learnt from a "Yes", and the
+      // expenses that are not one.
+      from31To32: (migrator, schema) async {
+        final tasks = schema.tasks;
+        await migrator.addColumn(tasks, tasks.shopKey);
+        await migrator.addColumn(tasks, tasks.amountVaries);
+        await migrator.addColumn(tasks, tasks.paidPaise);
+        await migrator.createTable(schema.paymentRefusals);
       },
     ),
     beforeOpen: (details) async {

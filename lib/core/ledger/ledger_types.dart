@@ -352,6 +352,7 @@ class SpendingEntry {
     this.splitLeftPaise = 0,
     this.originalId,
     this.originalDate,
+    this.savedAt,
   });
 
   final String id;
@@ -419,11 +420,15 @@ class SpendingEntry {
     splitLeftPaise: leftPaise,
     originalId: originalId,
     originalDate: originalDate,
+    savedAt: savedAt,
   );
 
   /// For a refund: the purchase it belongs to, and that purchase's local day.
   final String? originalId;
   final String? originalDate;
+
+  /// When it was first saved, not when it was paid.
+  final DateTime? savedAt;
 
   /// What a purchase counts for in totals after its refunds; 0 for a refund.
   int get countedPaise => isRefund ? 0 : spentPaise - refundedPaise;

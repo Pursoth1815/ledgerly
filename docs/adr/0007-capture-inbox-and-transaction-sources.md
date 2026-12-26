@@ -149,3 +149,11 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **A message found late is announced late.** When HiOS freezes Loopd, the next background check can announce an earlier message together with a new one. The notification keeps the time the SMS arrived.
 - **Money back** (owner's test, 30 Nov 2026): a YES BANK dispute credit was read as a payment, because the old transaction came first in the text. A message that says the money **has already been** credited back, refunded or reversed is now money in, whatever comes first. One that only mentions a dispute, or a refund that may come later, is still read as before. Items already waiting keep their old reading.
 - **What a shop remembers** was changed (owner, 30 Nov 2026): the category is kept under the name in the SMS, even after a rename. Misc saved only because none was chosen is not remembered. Changing the category of an SMS payment later in Money updates it (`learnCategory`).
+
+## One payment told by who was paid and by the bank (26 Dec 2026)
+
+- **A SIP or PLI message** says "received", but it is the owner's payment, so it is read as an auto-debit spend, like the APY message (12 Dec 2026): `ParsedSms.toldByReceiver`. It names no account, so the last one that payee was saved from is used, or the only bank account; otherwise Review asks. A SIP goes to Investments and a PLI premium to Insurance.
+- **Stamp duty:** a fund tells a SIP without its 0.005%, while the bank takes whole rupees. The reader puts it back when that gives a whole rupee amount.
+- **The bank's own debit** can come days later, or first. A waiting message of the same amount within 7 days of a saved expense asks "Is this the same payment?" when one of the two came from who was paid, or the expense was saved with Paid in the Agenda and has no message yet. Two bank messages are never asked about: they are two payments. Yes keeps the message as `evidence`; No stores the answer as "It's a payment" does.
+- **Never one tap:** such an item is not ready, so Looks Good, its notification and Looks Good all cannot save it.
+- **Limit:** the bank's own wording for a SIP or PLI debit has not been seen. It is asked about by its amount, whatever it says.

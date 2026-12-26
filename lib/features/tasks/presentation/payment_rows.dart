@@ -8,11 +8,13 @@ import 'package:logging/logging.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/planner/paid_expenses.dart';
+import '../../../core/planner/payment_matches.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/planner/tasks_engine.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../expenses/expenses.dart' show expenseCategoriesProvider;
+import 'payment_question.dart';
 import 'payment_row.dart';
 import 'task_sheet.dart';
 import 'task_text.dart';
@@ -87,6 +89,52 @@ mixin PaymentRows<W extends ConsumerStatefulWidget> on ConsumerState<W>, SingleT
         final off = still ? 0 : (paid.amountPaise! / 100 * PaidMoment.count.transform(_moment.value)).round() * 100;
         return build(off >= paid.amountPaise! ? before - paid.amountPaise! : before - off);
       },
+    );
+  }
+
+  /// "Was this it?" or "Which one was it?" (mockups 26b and 26c), one at a
+  /// time; null when there is nothing to ask.
+  Widget? questionCard({bool onCard = false}) {
+    final question = ref.watch(paymentQuestionProvider).value;
+    if (question == null || _paid != null) return null;
+    return PaymentQuestionCard(
+      question: question,
+      now: clock(),
+      onCard: onCard,
+      onYes: (payment) => unawaited(_accept(question, payment)),
+      onNo: () => unawaited(_refuse(question)),
+    );
+  }
+
+  /// The payment closes with that expense, and Undo asks again.
+  Future<void> _accept(PaymentQuestion question, Task payment) async {
+    final expenses = ref.read(paidExpensesProvider);
+    final page = ModalRoute.of(context)?.subtreeContext ?? context;
+    try {
+      final closed = await expenses.accept(payment, question.expense);
+      if (closed == null || !page.mounted) return;
+      showLoopdToast(
+        page,
+        closed.line,
+        action: 'Undo',
+        onAction: () => unawaited(expenses.undoAccept(payment, question.expense.id)),
+      );
+    } on PlannerException catch (error) {
+      // Paid or deleted in the meantime: the question goes by itself.
+      _log.warning('payment_accept_failed code=${error.code}');
+    }
+  }
+
+  Future<void> _refuse(PaymentQuestion question) async {
+    final engine = ref.read(tasksEngineProvider);
+    final page = ModalRoute.of(context)?.subtreeContext ?? context;
+    await engine.refuseExpense(question.expense.id);
+    if (!page.mounted) return;
+    showLoopdToast(
+      page,
+      'Kept as normal spending',
+      action: 'Undo',
+      onAction: () => unawaited(engine.undoRefuse(question.expense.id)),
     );
   }
 

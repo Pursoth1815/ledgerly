@@ -8,6 +8,7 @@ import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import '../platform/platform_api.g.dart';
 import '../settings/bank_mailbox_setting.dart';
+import 'bank_emails.dart';
 import 'capture_inbox_engine.dart';
 import 'capture_types.dart';
 
@@ -37,6 +38,12 @@ class MailboxView {
 
   /// It needs a new app password: Gmail refused it, or none is kept here.
   bool get needsPassword => connected && (!hasPassword || mailbox!.trouble == MailboxTrouble.password);
+
+  /// Connected, but not read since the start of [today].
+  bool isUnreadOn(DateTime today) =>
+      connected &&
+      !needsPassword &&
+      (mailbox!.checkedAt?.toLocal().isBefore(DateTime(today.year, today.month, today.day)) ?? true);
 }
 
 /// Bank alert emails fetched from the owner's Gmail (Phase 6, ADR 0019): each
@@ -260,4 +267,17 @@ class MailChecking extends _$MailChecking {
   bool build() => false;
 
   void set({required bool on}) => state = on;
+}
+
+/// Whether Gmail may still tell of a payment that seems late: a connected
+/// mailbox is being read, or was not read yet on [today]. A mailbox that
+/// could not be read says nothing more. Until then the Agenda does not say
+/// "Not seen yet" (owner, 26 Dec 2026).
+@riverpod
+bool mailMayTell(Ref ref, DateTime today) {
+  if (!ref.watch(bankEmailsAvailableProvider)) return false;
+  if (ref.watch(mailCheckingProvider)) return true;
+  final views = ref.watch(mailboxViewsProvider);
+  if (views.isLoading && !views.hasValue) return true;
+  return (views.value ?? const []).any((view) => view.isUnreadOn(today) && view.mailbox!.trouble == null);
 }

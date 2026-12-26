@@ -2,7 +2,7 @@
 
 Notes for Claude between chats. There is one handoff file, this one; the old private archive was removed at the owner's request (19 Dec 2026). It is in git (owner, 12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount. Keep only the current state and the rules that still apply: when a phase closes, replace START HERE instead of stacking new sections on top.
 
-## START HERE (26 Dec 2026): Phase 12, part 1, PR A (repeating payments in the Agenda) approved and pushed as `feat/agenda`, waiting for the owner's merge; the plan is at revision 3.8
+## START HERE (26 Dec 2026): Phase 12, part 1: PR A (repeating payments in the Agenda) is merged (#145); PR B (matching) is approved and pushed on `feat/agenda-matching`, waiting for the owner's merge; the plan is at revision 3.8
 
 - Phases 0 to 11 are done and merged (#144 was the last). How each was built: `proposal-status.md` and `docs/architecture.md`.
 - **Phase 12 (owner, 26 Dec 2026):** 1 repeating payments (PRs A, B, C), 2 a profile sheet, 3 show tickets, 4 a background test, 5 job mail alerts only if 4 passes. Investments are removed. Phase 13 is later ideas, not scheduled; hardening is Phase 14, widgets Phase 15. The owner's answers, with those for PRs B and C, are in `proposal-status.md`, "Phase 12".
@@ -11,11 +11,13 @@ Notes for Claude between chats. There is one handoff file, this one; the old pri
   - `features/tasks/presentation/`: `payment_row.dart` (the row and the Paid moment), `payment_rows.dart` (Paid, Skip and Undo, shared by the Agenda and Today's card), `payments_total.dart` (the 30-day card), `task_sheet.dart`.
   - `app/shell/pay_task.dart` opens the expense form filled in; the reminder's Paid comes in through `journey_host.dart` as `pay:<id>`.
   - Built differently from the drawings: `docs/mockups/README.md`, "Phase 12, part 1".
+- **PR B** (database version 32, ADR 0021): `core/planner/payment_matches.dart` holds the pure rules (`fitOf`, `planMatches`); `PaidExpenses` closes what is sure, gives the one question (`paymentQuestionProvider`), and `closedBy` gives the toast's words; `accept` and `undoAccept` are Yes and its Undo. `CaptureInboxEngine._savedAlready` makes `InboxView.same` ("Same payment?"), answered with `linkSame` or `keepSeparate`. The SMS reader's `_toldByReceiver` reads APY, SIP and PLI messages. Screens: `payment_question.dart`, `already_paid_sheet.dart`, `same_payment_card.dart`. `mailMayTellProvider` holds back "Not seen yet" until Gmail was read that day.
+- **Don't run two `flutter test` commands at once,** nor a test and a build: they share `build/` and the plugin file, and one fails.
 - **For PR C:** the one upcoming-debit SMS seen when Phase 11 was planned is an ICICI card standing instruction for a subscription ("to be debited … due by"); the SMS reader skips it now (`_isUpcoming` in `packages/sms_parser/lib/src/parse.dart`).
 - **How to start a part (owner, 19 and 20 Dec 2026):** first send a short write-up of its purpose, each screen's use and what each screen carries, and what it is not, with examples. Ask the owner's choices; draw only after they agree, and draw nothing beyond those uses, and never redraw an existing screen. Then draw on the canvas; after the drawings are approved, build on a `feat/` branch and give one PR with the drawings and the code together, after the owner approves the code.
-- **Next:** after the owner merges `feat/agenda`, mark it merged in `proposal-status.md` and here, then start PR B on a new branch.
+- **Next:** the owner merges PR B; then PR C, on a new branch from `develop`.
 - **Ticket PDFs:** the owner's four PDFs in `private-sms/` (mode 600) are read in place with pypdfium2 from the venv `private-sms/.pdfenv`, never copied. `private-sms/pdfcheck.py` checks new lines against their numbers (`/privacy-check`), as `compare.py` reads only the SMS files. Android's PDF text can differ from the Mac's: a tiny dex run with `app_process` on the phone prints `PdfRenderer` page text; remove it from `/data/local/tmp` after.
-- **Canvas:** last updated as `1798294128-2079` (round 54). Group 25 is the Agenda (25 to 25i). The next group is 26, below it.
+- **Canvas:** last updated as `1798302478-2bd5` (round 55). Group 25 is the Agenda (25 to 25i), group 26 is matching a payment (26 to 26e). The next group is 27, below it.
 
 ## Rules that matter every time
 
@@ -37,7 +39,7 @@ Notes for Claude between chats. There is one handoff file, this one; the old pri
 - **Use CI's Flutter, 3.47.9:** `~/fvm/versions/3.47.9/bin` (the Mac's default is newer).
 - Before a hand-over: `dart format -l 120 --set-exit-if-changed lib test packages/command_parser packages/sms_parser`, `flutter analyze`, `dart run tool/check_architecture.dart`, the packages' `dart analyze` and `dart test`, `flutter test --exclude-tags golden`, `flutter test --tags golden` (look at changed goldens), `flutter build apk --flavor personal --profile` and `--flavor store --release`, then `tool/check_apk_permissions.sh` on the store APK with `ANDROID_HOME=~/Library/Android/sdk` (INTERNET, RECEIVE_SMS and READ_SMS must be absent).
 - After `build_runner`, format the changed `.g.dart` files at width 120. Run CI in a fresh clone only when the owner asks.
-- The schema is v31. Never edit earlier versions; the next change is v32, with `dart run drift_dev make-migrations`.
+- The schema is v32. Never edit earlier versions; the next change is v33, with `dart run drift_dev make-migrations`.
 - **Phone:** the owner's Tecno only (its adb serial is in Claude's local memory, not here). Install the personal profile APK with `adb -s <serial> install -r`, then force-stop and launch `com.pursoth.loopd`. If adb sees no device, restart the adb server. Never uninstall or clear data. HiOS freezes Loopd about 10 s after it leaves the screen; Loopd catches up when it runs again.
 
 ## Where things are

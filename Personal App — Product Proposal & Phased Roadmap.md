@@ -340,6 +340,7 @@ The card appears in three places: on Today, in the Review Inbox, and as an Andro
 | Salary or other money received | A Review Inbox card. It is not spending, so you dismiss it. When the SMS names the sender, it says "From" and that name. When it doesn't, it says "From Unknown", never a bank code, a branch or another word (30 November 2026) |
 | A card bill "paid via Kiwi" | Not spending, for any bank and whoever sends it. The bank, the card and Kiwi can each send a message about one bill. When they match one to one, they show as one card bill, and Dismiss and Undo cover all of them (30 November 2026) |
 | APY contribution | The pension's monthly contribution message is read again (owner, 12 December 2026, reversing 30 November 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with the Investments category and Looks Good. It names no account, so the account is the one picked for the last APY, or the only bank account; otherwise Review asks. A bank debit that says it is for APY stays ignored, so it is not counted twice |
+| SIP or PLI confirmation | The fund's or post office's message is a payment, not money received (owner, 26 December 2026): an auto-debit spend for Investments or Insurance, with the account last picked for it. If the bank's own debit comes too, the Review Inbox asks whether it is the same payment, so it is never counted twice |
 | ATM withdrawal | A Review Inbox card. It is not spending, so you dismiss it, or correct it into an expense if it was one |
 | Money from someone who owes you | The card offers "Record as repayment" |
 | Reinstall or restore | Each message has an identity hash, so nothing is imported twice |
@@ -528,7 +529,9 @@ A task with an amount is a **payment**, such as rent, a recharge, a subscription
 | On Today | Three rows at most: payments not seen yet, payments due today, overdue tasks, today's tasks, then payments due tomorrow |
 | Not in it | Credit card bills, which keep their own card on Today |
 
-Two more pull requests follow. **Matching:** a detected payment closes the item after Looks Good, and nothing is ever counted twice; SIP and PLI confirmations count as proof of payment. **Questions and upcoming debits:** "Repeat?" after payments that look regular, one question at a time and never again after No; and a bank SMS about a debit still to come shows as information only, "from your bank".
+**Matching (built 26 December 2026):** an expense saved from a detected payment, or typed in, closes its Agenda payment when the shop and the amount are the same, and the toast says so with Undo. When only one of them is, Loopd asks once, "Was this Lakeflix?", and after Yes remembers the shop and that the amount changes. When more than one payment fits, it asks which. Paid looks in Money and the Review Inbox first, and a bank message about a payment saved already asks "Is this the same payment?", so nothing is counted twice.
+
+One more pull request follows. **Questions and upcoming debits:** "Repeat?" after payments that look regular, one question at a time and never again after No; and a bank SMS about a debit still to come shows as information only, "from your bank".
 
 ### Document Vault
 

@@ -7,6 +7,8 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/planner/paid_expenses.dart';
+import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
@@ -472,6 +474,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final method = keep ? original.method : _method;
     final channel = keep ? original.channel : null;
     String? text(TextEditingController field) => field.text.trim().isEmpty ? null : field.text.trim();
+    // When it paid an Agenda payment, the toast says which one closed.
+    final paid = ref.read(paidExpensesProvider);
+    Future<String> said(String id) async {
+      final closed = await paid.closedBy([id]);
+      return closed.isEmpty ? saved : 'Saved ${formatRupees(amountPaise)} · ${ClosedPayment.lines(closed)}';
+    }
+
     setState(() => _saving = true);
     try {
       final ExpenseDone done;
@@ -496,7 +505,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         done = ExpenseDone(
           id: id,
           revision: 1,
-          message: saved,
+          message: await said(id),
           undoneMessage: 'Back in the Review Inbox',
           undo: () => inbox.undoConfirm(item.id),
         );
@@ -525,7 +534,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 channel: channel,
                 id: widget.draft?.id,
               );
-        done = ExpenseDone(id: id, revision: 1, message: saved, undoneMessage: 'Removed ${formatRupees(amountPaise)}');
+        done = ExpenseDone(
+          id: id,
+          revision: 1,
+          message: await said(id),
+          undoneMessage: 'Removed ${formatRupees(amountPaise)}',
+        );
       } else {
         if (split || original.shares.isNotEmpty) {
           await ledger.editSplit(

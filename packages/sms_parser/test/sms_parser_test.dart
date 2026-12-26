@@ -563,6 +563,48 @@ void main() {
     expect((s.payee, s.digits, s.occurredAt), (apyPayee, null, at));
   });
 
+  // Owner, 26 Dec 2026: a SIP and a PLI premium are payments too. Made up,
+  // worded as funds and the post office word them.
+  test('a SIP is a payment, with the stamp duty the fund leaves out', () {
+    ParsedSms sip(String amount, [String fund = 'Lake Fund - (G) - Direct Plan']) => parseSms(
+      address: 'VM-LAKEMF-S',
+      body:
+          'Dear Investor, Payment of Rs. $amount towards your SIP installment in scheme $fund has been received '
+          'and 8.421 units are allotted in Folio 1000001 at NAV of Rs.207.80. Lake Mutual Fund',
+      receivedAt: nov,
+    )!;
+    final s = sip('1749.91');
+    expect((s.kind, s.amountPaise, s.method, s.channel), (SmsKind.spend, 175000, SmsMethod.upi, 'auto_debit'));
+    expect((s.payee, s.digits, s.occurredAt, s.toldByReceiver), ('Lake Fund', null, nov, true));
+    expect(sip('499.98').amountPaise, 50000);
+    expect(sip('4,999.75').amountPaise, 500000);
+    expect(sip('1750.00').amountPaise, 175000);
+    // Not a stamp duty: kept as it is.
+    expect(sip('1749.50').amountPaise, 174950);
+    expect(sip('1750.00', 'Lake Flexi Cap').payee, 'Lake Flexi Cap');
+  });
+
+  test('a PLI premium is a payment on the day it was received', () {
+    final s = parseSms(
+      address: 'VM-INPOST-S',
+      body:
+          'Dear Customer, Premium Rs.640.00 for PLI Policy No TN-0001 for 12/2026 received by Hill HO on 05/12/2026 '
+          'under receipt No 0001 - India Post',
+      receivedAt: DateTime(2026, 12, 6, 9),
+    )!;
+    expect((s.kind, s.amountPaise, s.channel, s.payee), (SmsKind.spend, 64000, 'auto_debit', pliPayee));
+    expect((s.occurredAt.month, s.occurredAt.day, s.digits), (12, 5, null));
+  });
+
+  test('a SIP that is registered or still to be paid is not read', () {
+    for (final body in [
+      'Dear Investor, Your SIP of Rs 1750 in Lake Fund is registered. The mandate has been registered.',
+      'Your SIP installment of Rs 1750 in Lake Fund is due on 11/12/2026.',
+    ]) {
+      expect(parseSms(address: 'VM-LAKEMF-S', body: body, receivedAt: nov), isNull);
+    }
+  });
+
   test('a shop called APY is still spending', () {
     final s = parseSms(
       address: 'AD-FEDBNK-S',

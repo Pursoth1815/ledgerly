@@ -165,11 +165,11 @@ void main() {
         await tasks.add(TaskInput(title: 'Return library book', due: DateTime(2026, 12, 14)));
         await addPayment(tasks, 'Lakeflix', 1);
         await addPayment(tasks, 'Skytel recharge', 0);
-        await addPayment(tasks, 'Electricity', -1);
+        await addPayment(tasks, 'Health premium', -1);
       },
     );
     expect(find.text('Agenda · 4 due'), findsOneWidget);
-    expect(rows(tester), ['Electricity', 'Skytel recharge', 'Return library book']);
+    expect(rows(tester), ['Health premium', 'Skytel recharge', 'Return library book']);
     expect(find.text('Not seen yet · 14 Dec'), findsOneWidget);
     // Tomorrow's payment is not due, so it is not counted.
     expect(find.text('1 more'), findsOneWidget);

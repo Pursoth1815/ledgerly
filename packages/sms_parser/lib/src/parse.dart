@@ -29,7 +29,7 @@ ParsedSms? parseEmail({required String body, required DateTime now}) => _parse(n
 
 ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (_apyContribution(code, text, receivedAt) case final apy?) return apy;
+  if (_toldByReceiver(code, text, receivedAt) case final told?) return told;
   if (text.isEmpty || _ignore.hasMatch(text)) return null;
 
   final kind = _kind(text);
@@ -83,33 +83,61 @@ ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   );
 }
 
-// --- APY --------------------------------------------------------------------
+// --- Told by who was paid ---------------------------------------------------
 
-/// An Atal Pension Yojana contribution: "APY(PRANXX1234) Contribution of
-/// Rs.210.00 for Dec-2026 credited to your PRAN" (owner, 12 Dec 2026). The
-/// pension credits it, but it is the month's auto-debit from the owner's
-/// bank, so it is read as a payment. It names no account and no day.
-ParsedSms? _apyContribution(String? code, String text, DateTime receivedAt) {
-  final m = _apy.firstMatch(text);
+/// An auto-debit told by who received it, not by the bank: a pension (APY)
+/// contribution, a SIP or a Postal Life Insurance premium (owner, 12 and 26
+/// Dec 2026). Each says "credited" or "received", but it is the owner's
+/// payment. None names the owner's bank account.
+///
+/// - "APY(PRANXX1234) Contribution of Rs.210.00 for Dec-2026 credited to your
+///   PRAN"
+/// - "Payment of Rs. 1749.91 towards your SIP installment in scheme Lake Fund
+///   - (G) has been received and 8.4 units are allotted"
+/// - "Premium Rs.640.00 for PLI Policy No 1 for 12/2026 received by HO on
+///   05/12/2026"
+ParsedSms? _toldByReceiver(String? code, String text, DateTime receivedAt) {
+  final (m, payee) = switch ((_apy.firstMatch(text), _sip.firstMatch(text), _pli.firstMatch(text))) {
+    (final apy?, _, _) => (apy, apyPayee),
+    (_, final sip?, _) => (sip, sip[2]!.split(RegExp(r'\s+-|\s*\(')).first.trim()),
+    (_, _, final pli?) => (pli, pliPayee),
+    _ => (null, ''),
+  };
   if (m == null) return null;
-  final amount = _amount('Rs ${m[1]}');
+  var amount = _amount('Rs ${m[1]}');
   if (amount == null || amount <= 0) return null;
+  if (m.pattern == _sip) amount = _beforeStampDuty(amount);
+  final at = m.pattern == _pli ? readMessageTime(text, receivedAt) : null;
   return ParsedSms(
     senderCode: code,
     kind: SmsKind.spend,
     amountPaise: amount,
     method: SmsMethod.upi,
     channel: 'auto_debit',
-    payee: apyPayee,
-    occurredAt: receivedAt,
-    dateFromMessage: false,
+    payee: payee.isEmpty ? 'SIP' : payee,
+    toldByReceiver: true,
+    occurredAt: at ?? receivedAt,
+    dateFromMessage: at != null,
   );
 }
 
+/// A fund tells a SIP without its stamp duty of 0.005%, while the bank takes
+/// the whole rupees: Rs 1,749.91 for a SIP of Rs 1,750.
+int _beforeStampDuty(int paise) {
+  final whole = (paise / 100).ceil() * 100;
+  return (whole * 0.99995 - paise).abs() <= 1 ? whole : paise;
+}
+
+const _rupees = r'(?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?)';
 final _apy = RegExp(
-  r'\bAPY\s*\(\s*PRAN[\w*]*\s*\)\s*Contribution of (?:Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?) for [a-z]{3}[- ]?\d{2,4} credited to your PRAN\b',
+  r'\bAPY\s*\(\s*PRAN[\w*]*\s*\)\s*Contribution of ' + _rupees + r' for [a-z]{3}[- ]?\d{2,4} credited to your PRAN\b',
   caseSensitive: false,
 );
+final _sip = RegExp(
+  r'\bpayment of ' + _rupees + r' towards your SIP instal?lment in (?:scheme )?(.{2,90}?) has been received\b',
+  caseSensitive: false,
+);
+final _pli = RegExp(r'\bpremium (?:of )?' + _rupees + r' for PLI policy\b.{0,60}?\breceived\b', caseSensitive: false);
 
 // --- What is never read ---------------------------------------------------
 

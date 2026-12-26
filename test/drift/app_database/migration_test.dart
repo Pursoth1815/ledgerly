@@ -341,7 +341,47 @@ void main() {
   });
 
   test(
-    '30 to 31 keeps every task, reminder and repeat, none a payment',
+    '31 to 32 keeps every task and payment, with nothing learnt yet',
+    () async {
+      final schema = await verifier.schemaAt(31);
+      schema.rawDatabase.execute(
+        'INSERT INTO tasks (id, title, details, due_date, due_minute, remind, repeat, repeat_every, repeat_day, done_at, amount_paise, category_id, expense_id, repeat_of, created_at, updated_at) VALUES '
+        "('t-1', 'Call electrician', 'Fan', '2026-12-15', 1080, 'at_time', 'none', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, 2), "
+        "('t-2', 'Skytel recharge', '', '2027-02-07', 540, 'at_time', 'days', 84, NULL, NULL, 85900, 'category-bills', NULL, NULL, 1, 2), "
+        "('t-3', 'Skytel recharge', '', '2026-11-15', NULL, NULL, 'none', NULL, NULL, 5, 85900, 'category-bills', 'e-1', 't-2', 1, 2)",
+      );
+      const old =
+          'SELECT id, title, details, due_date, due_minute, remind, repeat, repeat_every, repeat_day, done_at, amount_paise, category_id, expense_id, repeat_of, created_at, updated_at '
+          'FROM tasks ORDER BY id';
+      final before = [
+        for (final row in schema.rawDatabase.select(old))
+          Map<String, Object?>.of(row),
+      ];
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 32);
+      expect([
+        for (final row in await db.customSelect(old).get()) row.data,
+      ], before);
+      final engine = TasksEngine(db, clock: () => DateTime(2027, 2, 7, 9));
+      final tasks = await engine.tasks();
+      expect(tasks, hasLength(3));
+      expect(
+        tasks.every(
+          (task) =>
+              task.shopKey == null &&
+              !task.amountVaries &&
+              task.paidPaise == null,
+        ),
+        isTrue,
+      );
+      expect(await engine.refusedExpenses(), isEmpty);
+      expect((await engine.skip('t-2')).next, DateTime(2027, 5, 2));
+      await db.close();
+    },
+  );
+
+  test(
+    '30 to 32 keeps every task, reminder and repeat, none a payment',
     () async {
       final schema = await verifier.schemaAt(30);
       schema.rawDatabase.execute(
@@ -360,7 +400,7 @@ void main() {
           Map<String, Object?>.of(row),
       ];
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 31);
+      await verifier.migrateAndValidate(db, 32);
       final after = await db.customSelect(old).get();
       expect([for (final row in after) row.data], before);
       expect(after, hasLength(5));

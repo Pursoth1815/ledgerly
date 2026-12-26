@@ -207,7 +207,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     const money = "a.kind IN ('bank', 'credit_card', 'cash')";
     final rows = await customSelect(
       '''
-      SELECT t.id, t.kind, t.occurred_at, t.local_date, t.payment_method, t.channel, t.merchant, t.note,
+      SELECT t.id, t.kind, t.occurred_at, t.created_at, t.local_date, t.payment_method, t.channel, t.merchant, t.note,
              t.refund_of, o.local_date AS original_date,
              (SELECT p.account_id FROM postings p JOIN accounts a ON a.id = p.account_id
                WHERE p.transaction_id = t.id AND a.kind = 'category') AS category_id,
@@ -259,6 +259,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
           splitPaise: row.read<int>('split'),
           originalId: row.readNullable<String>('refund_of'),
           originalDate: row.readNullable<String>('original_date'),
+          savedAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('created_at'), isUtc: true),
         ),
     ];
   }

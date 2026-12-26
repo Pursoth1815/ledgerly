@@ -7,6 +7,7 @@ mixin _$PlannerDaoMixin on DatabaseAccessor<AppDatabase> {
   $NotesTable get notes => attachedDatabase.notes;
   $NoteItemsTable get noteItems => attachedDatabase.noteItems;
   $TasksTable get tasks => attachedDatabase.tasks;
+  $PaymentRefusalsTable get paymentRefusals => attachedDatabase.paymentRefusals;
   PlannerDaoManager get managers => PlannerDaoManager(this);
 }
 
@@ -16,4 +17,6 @@ class PlannerDaoManager {
   $$NotesTableTableManager get notes => $$NotesTableTableManager(_db.attachedDatabase, _db.notes);
   $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db.attachedDatabase, _db.noteItems);
   $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db.attachedDatabase, _db.tasks);
+  $$PaymentRefusalsTableTableManager get paymentRefusals =>
+      $$PaymentRefusalsTableTableManager(_db.attachedDatabase, _db.paymentRefusals);
 }

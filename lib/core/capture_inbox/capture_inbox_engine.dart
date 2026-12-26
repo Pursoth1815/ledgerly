@@ -11,6 +11,7 @@ import '../ledger/banks.dart';
 import '../ledger/ledger_defaults.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
+import '../planner/tasks_engine.dart';
 import '../settings/profile_name_setting.dart';
 import 'bill_copies.dart';
 import 'capture_dao.dart';
@@ -34,12 +35,16 @@ final _log = Logger('core.capture_inbox');
 class CaptureInboxEngine {
   CaptureInboxEngine(this._db, this._ledger, {DateTime Function()? clock, Random? random})
     : _dao = CaptureDao(_db),
+      _tasks = TasksEngine(_db),
       _clock = clock ?? DateTime.now,
       _random = random ?? Random.secure();
 
   final AppDatabase _db;
   final LedgerEngine _ledger;
   final CaptureDao _dao;
+
+  /// Only to read which expenses paid an Agenda payment.
+  final TasksEngine _tasks;
   final DateTime Function() _clock;
   final Random _random;
 
@@ -263,9 +268,9 @@ class CaptureInboxEngine {
     bool isPasted = false,
     bool isEmail = false,
   }) async {
-    final apy = parsed.payee == apyPayee;
+    final told = parsed.toldByReceiver;
     var account = _match(sender, parsed.digits, parsed.method, accounts, isPasted: isPasted);
-    if (apy) account ??= await _apyAccount(accounts);
+    if (told) account ??= await _lastAccount(parsed.payee!, accounts);
     final merchantKey = _merchantKey(parsed.payee);
     final remembered = merchantKey == null ? null : await _dao.rememberedCategory(merchantKey);
     return _Found(
@@ -276,21 +281,22 @@ class CaptureInboxEngine {
       receivedAt: receivedAt,
       account: account,
       method: _methodOf(parsed, account),
-      categoryId: remembered ?? (apy ? await _investments() : null),
+      categoryId: remembered ?? (told ? await _toldCategory(parsed.payee!) : null),
       isPasted: isPasted,
       isEmail: isEmail,
     );
   }
 
-  /// The account an APY contribution comes from: its message names none, so
-  /// the one the last contribution was saved from, or the only bank account
-  /// (owner, 12 Dec 2026). Otherwise the owner picks it once, on Review.
-  Future<LedgerAccount?> _apyAccount(List<LedgerAccount> accounts) async {
+  /// The account a payment told by who was paid comes from: its message names
+  /// none, so the one the last payment to [payee] was saved from, or the only
+  /// bank account (owner, 12 and 26 Dec 2026: a pension, a SIP, an insurance).
+  /// Otherwise the owner picks it once, on Review.
+  Future<LedgerAccount?> _lastAccount(String payee, List<LedgerAccount> accounts) async {
     final banks = [
       for (final account in accounts)
         if (account.kind == AccountKind.bank) account,
     ];
-    final last = await _dao.lastConfirmedTransaction(apyPayee);
+    final last = await _dao.lastConfirmedTransaction(payee);
     final paidFrom = last == null ? null : (await _ledger.getExpense(last))?.fundingAccountId;
     for (final account in banks) {
       if (account.id == paidFrom) return account;
@@ -298,13 +304,20 @@ class CaptureInboxEngine {
     return banks.length == 1 ? banks.single : null;
   }
 
-  /// The Investments category, unless it is gone.
-  Future<String?> _investments() async {
-    for (final category in await _ledger.categories()) {
-      if (category.id == investmentsCategoryId) return category.id;
-    }
-    return null;
+  /// Insurance for a PLI premium and Investments for a pension or SIP, unless
+  /// the category is gone.
+  Future<String?> _toldCategory(String payee) async {
+    final wanted = payee == pliPayee ? insuranceCategoryId : investmentsCategoryId;
+    return (await _ledger.categories()).where((category) => category.id == wanted).firstOrNull?.id;
   }
+
+  /// Whether [row] was told by who was paid and not by a bank
+  /// ([ParsedSms.toldByReceiver]): the bank may tell the same payment too.
+  static bool _toldByReceiver(CaptureDraft row) =>
+      row.kind == InboxKind.spend.db &&
+      row.method == PaymentMethod.autoDebit.db &&
+      row.last4 == null &&
+      (row.senderCode == null || bankOfCode(row.senderCode!) == null);
 
   /// Whether this payment is kept already, by its bank reference.
   Future<bool> _hasReference(_Found found) async {
@@ -543,7 +556,7 @@ class CaptureInboxEngine {
       if (row.source == 'bill') continue;
       final digits = _digitsAgain(row);
       var account = _match(row.senderCode, digits, _methodOfRow(row), accounts, isPasted: row.source == 'paste');
-      if (row.payee == apyPayee) account ??= await _apyAccount(accounts);
+      if (_toldByReceiver(row) && row.payee != null) account ??= await _lastAccount(row.payee!, accounts);
       final method =
           row.method ??
           switch (account?.kind) {
@@ -723,6 +736,7 @@ class CaptureInboxEngine {
   Future<InboxView> view() async {
     final waiting = await pending();
     final copies = await _billCopies(waiting);
+    final split = await _dao.allSplitPairs();
     final view = pairUp(
       [
         for (final item in waiting)
@@ -730,15 +744,121 @@ class CaptureInboxEngine {
       ],
       ownName: await ProfileNameStore(_db).load(),
       dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
-      split: await _dao.allSplitPairs(),
+      split: split,
     );
+    final same = await _savedAlready([
+      for (final item in view.items)
+        if (!split.contains((item.id, item.id))) item,
+    ]);
     return InboxView(
-      items: view.items,
+      items: [
+        for (final item in view.items)
+          if (!same.containsKey(item.id)) item,
+      ],
       pairs: view.pairs,
+      same: [
+        for (final item in view.items)
+          if (same[item.id] case final saved?) SamePayment(item, saved),
+      ],
       lent: view.lent,
       tickets: [for (final row in await _dao.pendingTickets()) ticketDraftOf(row)],
     );
   }
+
+  /// How far apart the two messages of one payment, or a payment typed in and
+  /// its message, can be before Loopd asks: a debit can come days later.
+  static const sameWindow = Duration(days: 7);
+
+  /// Which of [items] may be saved already, and as what (mockup 26e; owner,
+  /// 26 Dec 2026). The same amount within [sameWindow], and one of the two is
+  /// not the bank's own word:
+  /// - saved from the message of who was paid, such as a fund, and now the
+  ///   bank tells it, or the other way round;
+  /// - saved with Paid in the Agenda, and no message has told it yet.
+  ///
+  /// Two messages from a bank are two payments, and are never asked about.
+  Future<Map<String, SpendingEntry>> _savedAlready(List<InboxItem> items) async {
+    final spends = [
+      for (final item in items)
+        if (item.kind == InboxKind.spend && !item.isBillAdjustment) item,
+    ];
+    if (spends.isEmpty) return const {};
+    final days = [for (final item in spends) item.occurredAt]..sort();
+    final entries = [
+      for (final entry in (await _ledger.spending(
+        days.first.subtract(sameWindow),
+        days.last.add(sameWindow + const Duration(days: 1)),
+      )).entries)
+        if (!entry.isRefund && entry.method != PaymentMethod.cash) entry,
+    ];
+    if (entries.isEmpty) return const {};
+    final agenda = {for (final task in await _tasks.tasks()) ?task.expenseId};
+    final sources = <String, List<CaptureDraft>>{};
+    final found = <String, SpendingEntry>{};
+    for (final item in spends) {
+      Duration apart(SpendingEntry entry) => entry.occurredAt.difference(item.occurredAt).abs();
+      final near = [
+        for (final entry in entries)
+          if (entry.billPaise == item.amountPaise && apart(entry) <= sameWindow) entry,
+      ]..sort((a, b) => apart(a).compareTo(apart(b)));
+      if (near.isEmpty) continue;
+      final row = await _dao.getDraft(item.id);
+      if (row == null) continue;
+      final told = _toldByReceiver(row);
+      for (final entry in near) {
+        final from = sources[entry.id] ??= await _dao.draftsOf(entry.id);
+        final same = told
+            ? from.isEmpty || (from.length == 1 && !_toldByReceiver(from.single) && _autoDebit(from.single))
+            : from.isEmpty
+            ? agenda.contains(entry.id)
+            : from.length == 1 && _toldByReceiver(from.single);
+        if (same) {
+          found[item.id] = entry;
+          break;
+        }
+      }
+    }
+    return found;
+  }
+
+  static bool _autoDebit(CaptureDraft row) =>
+      row.method == PaymentMethod.autoDebit.db || row.method == PaymentMethod.netBanking.db;
+
+  /// "Yes, the same": item [id] tells of the saved [expenseId], so nothing is
+  /// added. The message is kept as its evidence, without its text.
+  Future<void> linkSame(String id, String expenseId) => _db.transaction(() async {
+    await _unanswered(id);
+    if (await _ledger.getExpense(expenseId) == null) throw const InboxException(InboxFailure.alreadyHandled);
+    final now = _now;
+    await _dao.addSource(id, expenseId, 'evidence', now);
+    await _dao.updateDraft(
+      id,
+      CaptureDraftsCompanion(
+        status: const Value('linked'),
+        transactionId: Value(expenseId),
+        body: const Value(null),
+        updatedAt: Value(now),
+      ),
+    );
+  });
+
+  /// Undo after "Yes, the same": it waits, and asks, again.
+  Future<void> undoLinkSame(String id) => _db.transaction(() async {
+    final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
+    if (row.status != 'linked') throw const InboxException(InboxFailure.alreadyHandled);
+    await _dao.removeSource(id);
+    await _dao.updateDraft(
+      id,
+      CaptureDraftsCompanion(status: const Value('pending'), transactionId: Value(_newId()), updatedAt: Value(_now)),
+    );
+  });
+
+  /// "No, another one": item [id] is a payment of its own, and is not asked
+  /// about again.
+  Future<void> keepSeparate(String id) => _db.transaction(() async {
+    await _unanswered(id);
+    await _dao.addSplitPair(id, id, _now);
+  });
 
   /// Every waiting message, newest first, with both halves of a pair and
   /// second messages about one card bill.
@@ -841,6 +961,10 @@ class CaptureInboxEngine {
         for (final pair in all.pairs)
           if (pair.out.batch == batch || pair.into?.batch == batch) pair,
       ],
+      same: [
+        for (final same in all.same)
+          if (same.item.batch == batch) same,
+      ],
     );
   }
 
@@ -936,15 +1060,19 @@ class CaptureInboxEngine {
 
   /// Looks Good on several ready items at once, such as one bank's or one
   /// shop's after an import (owner, 29 Nov 2026). With a [categoryId] they
-  /// are all saved in it, and the shop remembers it. All are saved, or none.
+  /// are all saved in it, and the shop remembers it. All are saved, or none,
+  /// except one that may be the same payment as another: it stays, to ask.
   /// Returns the items saved, for one Undo.
   Future<List<String>> confirmAll(Iterable<String> ids, {String? categoryId}) => _db.transaction(() async {
     // Read once, before anything is saved: saving one must not change what
     // another one is.
     final before = await view();
     final saved = <String>[];
+    final amounts = <int>{};
     for (final id in ids) {
       final row = await _unanswered(id);
+      // One saved just now may be this one, told twice: it is asked about.
+      if (!amounts.add(row.amountPaise) && (await _savedAlready([_item(row)])).isNotEmpty) continue;
       await _save(
         row,
         _asDetected(row, before, categoryId: categoryId),

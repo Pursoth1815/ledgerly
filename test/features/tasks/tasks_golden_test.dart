@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
@@ -65,12 +66,12 @@ void main() {
     await add('APY', 210, DateTime(2026, 12, 5), category: 'category-investments');
     await add('Lake Fund SIP', 1750, DateTime(2026, month, 11), category: 'category-investments');
     await add(
-      'Electricity',
+      'Health premium',
       1140,
-      late ? day(-1) : DateTime(2027, 1, 14),
+      late ? day(-1) : DateTime(2027, 2, 14),
       repeat: TaskRepeat.months,
-      every: 2,
-      category: 'category-bills',
+      every: 3,
+      category: 'category-insurance',
     );
   }
 
@@ -96,13 +97,16 @@ void main() {
     Widget Function() home, {
     bool seeded = true,
     bool late = false,
+    Future<void> Function(LedgerEngine ledger, TasksEngine tasks)? spend,
   }) async {
     final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
     addTearDown(database.close);
     final tasks = TasksEngine(database, clock: () => now);
     final travel = TravelEngine(database, clock: () => now);
-    await LedgerEngine(database, clock: () => now).ensureDefaults();
+    final ledger = LedgerEngine(database, clock: () => now);
+    await ledger.ensureDefaults();
     if (seeded) await seed(tasks, travel, late: late);
+    await spend?.call(ledger, tasks);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -205,6 +209,70 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_not_seen_$name.png'));
     });
 
+    // Matching a payment (group 26, Phase 12, part 1, PR B).
+    Future<void> spent(LedgerEngine ledger, String shop, int rupees) => ledger.recordExpense(
+      amountPaise: rupees * 100,
+      method: PaymentMethod.cash,
+      fundingAccountId: SystemAccounts.cash,
+      categoryId: 'category-bills',
+      occurredAt: DateTime(2026, 11, 15, 9),
+      merchant: shop,
+    );
+
+    testWidgets('Was this it? on Today (26b), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        () => Builder(
+          builder: (context) => Scaffold(
+            backgroundColor: context.colors.background,
+            body: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: TodayTasksCard(onOpenAll: (_) {}, onPay: (_, _) async => false, clock: () => now),
+              ),
+            ),
+          ),
+        ),
+        spend: (ledger, _) => spent(ledger, 'Lakeflix', 249),
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_tasks_ask_$name.png'));
+    });
+
+    testWidgets('Which one was it? in the Agenda (26c), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        planner,
+        spend: (ledger, tasks) async {
+          await tasks.add(TaskInput(title: 'Skytel, home', due: day(0), amountPaise: 85900));
+          await spent(ledger, 'Skytel', 859);
+        },
+      );
+      await openTasks(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_which_$name.png'));
+    });
+
+    testWidgets('Already paid? (26d), $name', (tester) async {
+      await pump(tester, brightness, planner);
+      await openTasks(tester);
+      showAlreadyPaidSheet(
+        tester.element(find.byType(PlannerScreen)),
+        payment: 'Skytel recharge',
+        now: now,
+        found: AlreadyPaid(
+          name: 'Skytel',
+          paise: 85900,
+          at: DateTime(2026, 11, 15, 9, 12),
+          category: const LedgerCategory(id: 'category-bills', name: 'Bills', colour: 5, icon: 'bill'),
+          inInbox: false,
+        ),
+      ).ignore();
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/already_paid_$name.png'));
+    });
+
     testWidgets('A payment tapped in Later, $name', (tester) async {
       await pump(tester, brightness, planner);
       await openTasks(tester);
@@ -234,7 +302,7 @@ void main() {
     testWidgets('Edit payment, $name', (tester) async {
       await pump(tester, brightness, planner, late: true);
       await openTasks(tester);
-      await tester.tap(find.text('Electricity'));
+      await tester.tap(find.text('Health premium'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();

@@ -18,7 +18,9 @@ String lookQuestion(InboxItem item, LookReason reason) => switch (reason) {
         : 'SMS'} doesn’t say',
   // It may be saved: the message does not say enough to match it.
   LookReason.unknownAccount
-      when item.maybeSaved || (item.isPasted && (item.senderCode == null || item.last4?.length != 4)) =>
+      when item.maybeSaved ||
+          item.last4 == null ||
+          (item.isPasted && (item.senderCode == null || item.last4?.length != 4)) =>
     item.method == PaymentMethod.creditCard ? 'Which card was it?' : 'Which account was it?',
   LookReason.unknownAccount =>
     item.method == PaymentMethod.creditCard
@@ -48,6 +50,14 @@ List<InboxNotice> noticesOf(
 }) => [
   for (final item in view.items) _ofItem(item, accounts, categories),
   for (final pair in view.pairs) _ofPair(pair, accounts),
+  for (final same in view.same)
+    _notice(
+      [same.item],
+      NoticeTone.review,
+      '${formatRupees(same.item.amountPaise)} · ${same.item.payee ?? 'Payment'}',
+      _account(same.item, accounts),
+      'Same payment? You saved this amount already',
+    ),
 ];
 
 InboxNotice _ofItem(InboxItem item, Map<String, LedgerAccount> accounts, Map<String, LedgerCategory> categories) {

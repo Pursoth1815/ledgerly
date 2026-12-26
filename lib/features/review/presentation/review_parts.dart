@@ -6,6 +6,8 @@ import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/planner/paid_expenses.dart';
+import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
@@ -22,11 +24,20 @@ import 'review_look.dart';
 /// belongs to Expenses (architecture rule 3).
 typedef OpenReviewItem = Future<void> Function(BuildContext context, String itemId);
 
-/// Looks Good on a ready item: saves it as detected, with Undo.
+/// The page [context] is on, for a toast after a wait: the card that was
+/// tapped may be gone by then.
+BuildContext pageOf(BuildContext context) => ModalRoute.of(context)?.subtreeContext ?? context;
+
+/// Looks Good on a ready item: saves it as detected, with Undo. When it paid
+/// an Agenda payment, the toast says which one closed (mockup 26), and Undo
+/// takes back both.
 Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {String? categoryName}) async {
   final inbox = ref.read(captureInboxEngineProvider);
+  final paid = ref.read(paidExpensesProvider);
+  final page = pageOf(context);
+  final String saved;
   try {
-    await inbox.confirm(item.id);
+    saved = await inbox.confirm(item.id);
   } on InboxException {
     if (context.mounted) showLoopdToast(context, 'This payment was already dealt with', kind: LoopdToastKind.problem);
     return;
@@ -36,12 +47,14 @@ Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
     }
     return;
   }
-  if (!context.mounted) return;
+  final closed = await paid.closedBy([saved]);
+  if (!page.mounted) return;
   showLoopdToast(
-    context,
-    'Saved ${formatRupees(item.amountPaise)} · ${categoryName ?? 'Misc'}',
+    page,
+    'Saved ${formatRupees(item.amountPaise)} · '
+    '${closed.isEmpty ? categoryName ?? 'Misc' : ClosedPayment.lines(closed)}',
     action: 'Undo',
-    onAction: () => undoInboxAction(context, () => inbox.undoConfirm(item.id)),
+    onAction: () => undoInboxAction(page, () => inbox.undoConfirm(item.id)),
   );
 }
 
@@ -76,6 +89,8 @@ Future<void> looksGoodAll(
   LedgerCategory? category,
 }) async {
   final inbox = ref.read(captureInboxEngineProvider);
+  final paid = ref.read(paidExpensesProvider);
+  final page = pageOf(context);
   final ready = [
     for (final item in items)
       if (item.state == InboxState.ready) item,
@@ -89,13 +104,21 @@ Future<void> looksGoodAll(
     }
     return;
   }
-  if (!context.mounted) return;
-  final total = ready.fold(0, (sum, item) => sum + item.amountPaise);
+  // One that may be the same payment as another stays, to be asked about.
+  final done = ready.where((item) => saved.contains(item.id));
+  final closed = await paid.closedBy([for (final item in done) item.transactionId]);
+  if (!page.mounted) return;
+  final total = done.fold(0, (sum, item) => sum + item.amountPaise);
   showLoopdToast(
-    context,
-    ['Saved ${saved.length}', ?category?.name, formatRupees(total)].join(' · '),
+    page,
+    [
+      'Saved ${saved.length}',
+      ?category?.name,
+      formatRupees(total),
+      if (closed.isNotEmpty) ClosedPayment.lines(closed),
+    ].join(' · '),
     action: 'Undo',
-    onAction: () => undoInboxAction(context, () => inbox.undoConfirmAll(saved)),
+    onAction: () => undoInboxAction(page, () => inbox.undoConfirmAll(saved)),
   );
 }
 

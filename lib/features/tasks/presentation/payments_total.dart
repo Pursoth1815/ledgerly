@@ -6,7 +6,6 @@ import '../../../core/planner/planner_types.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import 'task_text.dart';
 
 /// The next 30 days' payments at the top of Later (mockup 25b): the total,
 /// the next one, and a thin line with a dot on each payment day in its

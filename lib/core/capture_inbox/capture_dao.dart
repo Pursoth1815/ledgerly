@@ -189,7 +189,16 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
   /// would only hear the ledger's changes.
   Stream<void> watchInboxChanges() => customSelect(
     "SELECT 'inbox'",
-    readsFrom: {captureDrafts, splitPairs, ticketDrafts, attachedDatabase.appSettings, attachedDatabase.accounts},
+    readsFrom: {
+      captureDrafts,
+      splitPairs,
+      ticketDrafts,
+      attachedDatabase.appSettings,
+      attachedDatabase.accounts,
+      // A payment saved another way may be one that waits ("Same payment?").
+      attachedDatabase.ledgerTransactions,
+      attachedDatabase.tasks,
+    },
   ).watch().map((_) {});
 
   // --- Ticket SMS ----------------------------------------------------------

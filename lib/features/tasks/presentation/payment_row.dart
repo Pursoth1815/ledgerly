@@ -77,7 +77,7 @@ class PaymentRow extends StatelessWidget {
 
   Widget _row(BuildContext context, double tick) {
     final c = context.colors;
-    final amount = formatRupees(payment.amountPaise!);
+    final amount = formatRupees(payment.shownPaise!);
     final done = payment.isDone;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,7 +106,7 @@ class PaymentRow extends StatelessWidget {
               ),
               if (isDue) ...[
                 const SizedBox(width: LoopdSpace.md),
-                _Pill(
+                PaymentPill(
                   label: 'Paid',
                   spoken: 'Paid: ${payment.title}',
                   onTap: onPay,
@@ -135,7 +135,7 @@ class PaymentRow extends StatelessWidget {
     );
   }
 
-  Widget _action(LoopdColors c, String label, VoidCallback onTap) => _Pill(
+  Widget _action(LoopdColors c, String label, VoidCallback onTap) => PaymentPill(
     label: label,
     spoken: '$label: ${payment.title}',
     onTap: onTap,
@@ -177,8 +177,8 @@ abstract final class PaidMoment {
 }
 
 /// A small tinted button, 44 px to the finger.
-class _Pill extends StatelessWidget {
-  const _Pill({
+class PaymentPill extends StatelessWidget {
+  const PaymentPill({
     required this.label,
     required this.spoken,
     required this.onTap,
@@ -186,6 +186,7 @@ class _Pill extends StatelessWidget {
     required this.background,
     required this.foreground,
     this.minWidth = 0,
+    super.key,
   });
 
   final String label;
@@ -213,7 +214,12 @@ class _Pill extends StatelessWidget {
             decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(height / 2)),
             child: Center(
               widthFactor: 1,
-              child: Text(label, style: LoopdType.small.copyWith(color: foreground)),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LoopdType.small.copyWith(color: foreground),
+              ),
             ),
           ),
         ),

@@ -70,6 +70,9 @@ class TasksEngine {
         repeatOf: Value(existing.repeatOf),
         categoryId: Value(existing.categoryId),
         expenseId: Value(existing.expenseId),
+        shopKey: Value(existing.shopKey),
+        amountVaries: Value(existing.amountVaries),
+        paidPaise: Value(existing.paidPaise),
       ),
     );
   }
@@ -92,6 +95,9 @@ class TasksEngine {
         repeatOf: Value(task.repeatOf),
         categoryId: Value(task.categoryId),
         expenseId: Value(task.expenseId),
+        shopKey: Value(task.shopKey),
+        amountVaries: Value(task.amountVaries),
+        paidPaise: Value(task.paidPaise),
       ),
     );
   }
@@ -108,15 +114,29 @@ class TasksEngine {
   });
 
   /// Closes [task] for this time. One that repeats moves to its next date and
-  /// leaves a done copy.
-  Future<TaskTick> _close(Task task, {required DateTime closedOn, String? categoryId, String? expenseId}) async {
+  /// leaves a done copy. A payment whose amount changes expects what was just
+  /// paid the next time.
+  Future<TaskTick> _close(
+    Task task, {
+    required DateTime closedOn,
+    String? categoryId,
+    String? expenseId,
+    int? paid,
+  }) async {
     final now = _now;
     final id = task.id;
     final category = Value(categoryId ?? task.categoryId);
+    final paidPaise = Value(paid == task.amountPaise ? null : paid);
     if (task.repeat == TaskRepeat.none) {
       await _dao.changeTask(
         id,
-        TasksCompanion(doneAt: Value(now), categoryId: category, expenseId: Value(expenseId), updatedAt: Value(now)),
+        TasksCompanion(
+          doneAt: Value(now),
+          categoryId: category,
+          expenseId: Value(expenseId),
+          paidPaise: paidPaise,
+          updatedAt: Value(now),
+        ),
       );
       return TaskTick(taskId: id);
     }
@@ -134,7 +154,13 @@ class TasksEngine {
         id: copyId,
         createdAt: now,
         updatedAt: now,
-      ).copyWith(doneAt: Value(now), repeatOf: Value(id), categoryId: category, expenseId: Value(expenseId)),
+      ).copyWith(
+        doneAt: Value(now),
+        repeatOf: Value(id),
+        categoryId: category,
+        expenseId: Value(expenseId),
+        paidPaise: paidPaise,
+      ),
     );
     await _dao.changeTask(
       id,
@@ -142,6 +168,7 @@ class TasksEngine {
         dueDate: Value(_date(next)),
         categoryId: category,
         expenseId: const Value(null),
+        amountPaise: task.amountVaries && paid != null ? Value(paid) : const Value.absent(),
         updatedAt: Value(now),
       ),
     );
@@ -160,20 +187,78 @@ class TasksEngine {
   /// Gives payment [id] the id its expense will be saved with, and returns
   /// it. Noted before the expense is saved, so one saved is never asked for
   /// again, even if Loopd stops in between. Alone it changes nothing.
-  Future<String> linkExpense(String id) => _dao.inTransaction(() async {
-    await _openPayment(id);
-    final expenseId = _newId();
-    await _dao.changeTask(id, TasksCompanion(expenseId: Value(expenseId)));
-    return expenseId;
+  ///
+  /// With [to], a saved expense the owner said is this payment: [shopKey] and
+  /// [amountVaries] are what that taught. One expense closes one payment.
+  Future<String> linkExpense(String id, {String? to, String? shopKey, bool amountVaries = false}) =>
+      _dao.inTransaction(() async {
+        await _openPayment(id);
+        if (to != null && (await _dao.allTasks()).any((task) => task.expenseId == to && task.id != id)) {
+          throw const PlannerException(PlannerFailure.notFound);
+        }
+        final expenseId = to ?? _newId();
+        await _dao.changeTask(
+          id,
+          TasksCompanion(
+            expenseId: Value(expenseId),
+            shopKey: shopKey == null ? const Value.absent() : Value(shopKey),
+            amountVaries: amountVaries ? const Value(true) : const Value.absent(),
+          ),
+        );
+        return expenseId;
+      });
+
+  /// Closes payment [id], whose expense was saved for [paidOn] in
+  /// [categoryId], [paidPaise] in all. The expense is the linked one, or
+  /// [expenseId], which matched it.
+  Future<TaskTick> pay(
+    String id, {
+    required DateTime paidOn,
+    required String categoryId,
+    int? paidPaise,
+    String? expenseId,
+  }) => _dao.inTransaction(() async {
+    final payment = await _openPayment(id);
+    return _close(
+      payment,
+      closedOn: paidOn,
+      categoryId: categoryId,
+      expenseId: expenseId ?? payment.expenseId,
+      paid: paidPaise,
+    );
   });
 
-  /// Closes payment [id], whose linked expense was saved for [paidOn] in
-  /// [categoryId].
-  Future<TaskTick> pay(String id, {required DateTime paidOn, required String categoryId}) =>
-      _dao.inTransaction(() async {
-        final payment = await _openPayment(id);
-        return _close(payment, closedOn: paidOn, categoryId: categoryId, expenseId: payment.expenseId);
-      });
+  /// Undo after "Yes": payment [before] is as it was, and [expenseId] is not
+  /// its expense. The expense stays.
+  Future<void> unlinkExpense(Task before, String expenseId) => _dao.inTransaction(() async {
+    for (final row in await _dao.allTasks()) {
+      if (row.repeatOf == before.id && row.expenseId == expenseId) await _dao.removeTask(row.id);
+    }
+    await _dao.changeTask(
+      before.id,
+      TasksCompanion(
+        dueDate: Value(_date(before.due)),
+        doneAt: const Value(null),
+        amountPaise: Value(before.amountPaise),
+        categoryId: Value(before.categoryId),
+        expenseId: const Value(null),
+        shopKey: Value(before.shopKey),
+        amountVaries: Value(before.amountVaries),
+        paidPaise: const Value(null),
+        updatedAt: Value(_now),
+      ),
+    );
+  });
+
+  /// "No" or "Neither": [expenseId] is not an Agenda payment.
+  Future<void> refuseExpense(String expenseId) => _dao.addRefusal(expenseId, _now);
+
+  Future<void> undoRefuse(String expenseId) => _dao.removeRefusal(expenseId);
+
+  Future<Set<String>> refusedExpenses() => _dao.refusals();
+
+  /// Emits once now, and again when a match or its question may change.
+  Stream<void> watchMatchChanges() => _dao.watchMatchChanges();
 
   /// Closes payment [id] for this time without an expense. It comes back one
   /// repeat after its due date. [undoTick] takes it back.
@@ -204,12 +289,28 @@ class TasksEngine {
         await _dao.removeTask(id);
         await _dao.changeTask(
           seriesId,
-          TasksCompanion(dueDate: Value(row.dueDate), expenseId: Value(row.expenseId), updatedAt: now),
+          TasksCompanion(
+            dueDate: Value(row.dueDate),
+            expenseId: Value(row.expenseId),
+            // The amount this time taught is taken back too.
+            amountPaise: row.paidPaise != null && series.amountPaise == row.paidPaise
+                ? Value(row.amountPaise)
+                : const Value.absent(),
+            updatedAt: now,
+          ),
         );
         return;
       }
     }
-    await _dao.changeTask(id, TasksCompanion(doneAt: const Value(null), repeatOf: const Value(null), updatedAt: now));
+    await _dao.changeTask(
+      id,
+      TasksCompanion(
+        doneAt: const Value(null),
+        repeatOf: const Value(null),
+        paidPaise: const Value(null),
+        updatedAt: now,
+      ),
+    );
   });
 
   /// Ends the repeats of payment [id]: it stays once, on its date. Returns it
@@ -325,6 +426,9 @@ class TasksEngine {
     amountPaise: row.amountPaise,
     categoryId: row.categoryId,
     expenseId: row.expenseId,
+    shopKey: row.shopKey,
+    amountVaries: row.amountVaries,
+    paidPaise: row.paidPaise,
     doneAt: row.doneAt == null ? null : DateTime.fromMillisecondsSinceEpoch(row.doneAt!, isUtc: true).toLocal(),
     repeatOf: row.repeatOf,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true).toLocal(),

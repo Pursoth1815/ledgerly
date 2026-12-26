@@ -39,6 +39,9 @@ const billAppChannel = 'bill_app';
 /// investment, paid by auto-debit).
 const apyPayee = 'APY contribution';
 
+/// The [ParsedSms.payee] of a Postal Life Insurance premium.
+const pliPayee = 'Postal Life Insurance';
+
 /// The details read from one transaction SMS. Amounts are in paise.
 class ParsedSms {
   const ParsedSms({
@@ -55,6 +58,7 @@ class ParsedSms {
     this.digitsText,
     this.payee,
     this.toPerson = false,
+    this.toldByReceiver = false,
     this.reference,
   });
 
@@ -94,6 +98,10 @@ class ParsedSms {
   /// True when the money went to a person, which may be a loan
   /// (proposal section 5, edge cases).
   final bool toPerson;
+
+  /// Told by who was paid, such as a fund or a pension, not by the bank it
+  /// was paid from: no account is named, and the bank may tell it too.
+  final bool toldByReceiver;
 
   /// When it happened: the time written in the message, or when the message
   /// arrived if it has none.

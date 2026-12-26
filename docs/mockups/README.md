@@ -39,6 +39,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 23 · Money: split a bill | SP1 to SP6 (round 49), under group 22 |
 | 24 · Money: shop history | SH1 (three podium styles, C chosen) and SH2 (rounds 50 and 51) |
 | 25 · Planner: Agenda and repeating payments | 25 to 25i (rounds 52 to 54) |
+| 26 · Planner: matching a payment | 26 to 26e (round 55) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -115,6 +116,10 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 25f, 25g | Agenda on Today, and with payments not seen yet | 3, 12 | Paid, See all |
 | 25h | A payment row, tapped | 8, 12 | Paid, Skip this time, Edit |
 | 25i | The Paid moment | 8, 12 | Play shows it at its real speed |
+| 26 | After Looks Good: the toast says what closed | 5, 12 | Undo |
+| 26b, 26c | Was this it? on Today, and Which one was it? in the Agenda | 8, 12 | Yes, No, or which payment |
+| 26d | Paid, when the payment is in Money already | 8, 12 | Yes, this one; No, add an expense |
+| 26e | Review Inbox: same payment? | 5, 12 | Yes, the same; No, another one |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -366,6 +371,32 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **One journey notification:** the reminder two hours before is removed. Only the ticket on the lock screen remains, 15 minutes before departure, and the ticket page lists that one notification. A two-hour reminder set before the update is dropped. `Ticket.dc.html` and `TravelNotice.dc.html` still draw both.
 - **APY contribution SMS** (from the pension scheme's record keeper, naming the month) is read again, reversing the earlier choice to ignore it (owner, 12 Dec 2026): it comes to the Review Inbox as an auto-debit spend, payee "APY contribution", with its amount and the Investments category, and the usual notification with Looks Good. The message names no account: the first one asks for the account on Review unless there is only one bank account, and later months use the account picked last time. A bank's own debit message for APY stays ignored, so the spend is not counted twice.
 - **Duplicates:** a card spend whose email gives a time without am or pm (such as 02:19) is read as the half of the day the email came in, so its SMS and email are one card. A credit that was dismissed from its SMS no longer comes back from the bank's email.
+
+## Review round 55: matching a payment (approved by the owner on 26 Dec 2026)
+
+Phase 12, part 1, PR B, group 26. Its use: a payment the bank tells of closes its Agenda item, and nothing is counted twice. Made from the T1 toast, the self transfer sheet (S9) and the Dues question card (DU5).
+
+- **26 · After Looks Good:** the same shop and the same amount close the item. The toast says so, and Undo takes back both.
+- **26b · Was this it?** Asked the first time only the shop or the amount matches, such as Lakeflix at ₹249, not ₹199, one question at a time, at the top of Today's card and of the Agenda.
+- **26c · Which one was it?** Asked when more than one item fits.
+- **26d · Already paid?** Paid looks in Money and the Review Inbox first.
+- **26e · Same payment?** A message that comes after the payment was saved, such as the bank's debit after a SIP's own confirmation.
+- **No electricity example** (owner, 26 Dec 2026): groups 25 and 26 show a Health premium every 3 months instead.
+
+### Matching a payment, as built (26 Dec 2026)
+
+What differs from the drawings, or was settled while building:
+
+- **The same shop** is the one learnt from a Yes, or a name whose words are all in the other: "Skytel" and "Skytel recharge". A split bill counts by its whole bill.
+- **How early:** 7 days before the due date, 3 for a weekly payment, less for a shorter repeat and none for a daily one, so it never takes the time before. Late payments always count.
+- **What was saved before a payment was added** never closes it or asks. Paid finds it instead.
+- **"Also buys other things there"** means another purchase at that shop within 90 days, saved since the payment was added.
+- **After Yes,** the toast says "Lakeflix closed · next Wed 16 Dec" with Undo, which asks again. After No or Neither it says "Kept as normal spending" with Undo.
+- **Completed** shows what was paid, when that was not the expected amount.
+- **26d, from the Review Inbox:** Yes is that payment's Looks Good. One that needs a look opens to review first, and closes the payment only once it is saved.
+- **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
+- **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
+- **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
 
 ## Phase 12, part 1: repeating payments in the Agenda (26 Dec 2026)
 

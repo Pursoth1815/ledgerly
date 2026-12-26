@@ -94,7 +94,7 @@ class Component extends DCLogic {
     super(props);
     // remind: null is the default: on the day for a payment, at the time for a task.
     this.state = props && props.mode === 'edit'
-      ? { title: 'Electricity', amount: '₹1,140', due: 'Thu 14 Jan', remind: null, repeat: 'Custom', n: '2', unit: 'months' }
+      ? { title: 'Health premium', amount: '₹1,140', due: 'Sun 14 Feb', remind: null, repeat: 'Custom', n: '3', unit: 'months' }
       : { title: 'Skytel recharge', amount: '₹859', due: 'Today', remind: null, repeat: 'Custom', n: '84', unit: 'days' };
   }
   pal(t) {
@@ -138,7 +138,7 @@ class Component extends DCLogic {
       title: s.title,
       setTitle: (e) => this.setState({ title: e.target.value }),
       rows: [
-        row('Due', 'due', ['Today', 'Tomorrow', edit ? 'Thu 14 Jan' : 'Pick a date']),
+        row('Due', 'due', ['Today', 'Tomorrow', edit ? 'Sun 14 Feb' : 'Pick a date']),
         row('Remind me', 'remind', pay ? ['On the day', 'No reminder'] : ['At the time', '10 min before', '1 hour before', 'No reminder']),
         row('Repeat', 'repeat', ['None', 'Daily', 'Weekly', 'Monthly', 'Yearly', 'Custom'])
       ]

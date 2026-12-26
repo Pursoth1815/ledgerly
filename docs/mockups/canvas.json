@@ -3194,6 +3194,96 @@
       "x": 6110,
       "y": 54992
     },
+    "AgendaMatchClosed.dc.html": {
+      "h": 366,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26 · After Looks Good",
+      "w": 390,
+      "x": 0,
+      "y": 56390
+    },
+    "AgendaTodayAsk.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26b · Was this it?",
+      "w": 390,
+      "x": 470,
+      "y": 56390
+    },
+    "AgendaWhich.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26c · Which one was it?",
+      "w": 390,
+      "x": 940,
+      "y": 56390
+    },
+    "AgendaAlreadyPaid.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26d · Paid, already in Money",
+      "w": 390,
+      "x": 1410,
+      "y": 56390
+    },
+    "AgendaSamePayment.dc.html": {
+      "h": 330,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26e · Review Inbox, same payment?",
+      "w": 390,
+      "x": 1880,
+      "y": 56390
+    },
+    "AgendaMatchClosedLight.dc.html": {
+      "h": 366,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26 · After Looks Good (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 56390
+    },
+    "AgendaTodayAskLight.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26b · Was this it? (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 56390
+    },
+    "AgendaWhichLight.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26c · Which one was it? (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 56390
+    },
+    "AgendaAlreadyPaidLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26d · Paid, already in Money (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 56390
+    },
+    "AgendaSamePaymentLight.dc.html": {
+      "h": 330,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "26e · Review Inbox, same payment? (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 56390
+    },
     "ShopHistoryPageLight.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -3654,6 +3744,14 @@
       "x": 0,
       "y": 54302
     },
+    "group26Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "26 · Planner: matching a payment (round 55)",
+      "w": 250,
+      "x": 0,
+      "y": 56110
+    },
     "group25Light": {
       "kind": "title1",
       "maxW": 3200,
@@ -3661,6 +3759,14 @@
       "w": 250,
       "x": 3760,
       "y": 54302
+    },
+    "group26Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "26 · Planner: matching a payment (round 55)",
+      "w": 250,
+      "x": 3760,
+      "y": 56110
     },
     "group24Dark": {
       "kind": "title1",
@@ -4048,6 +4154,16 @@
     "AgendaTodayNotSeenLight.dc.html",
     "AgendaPaidLight.dc.html",
     "AgendaRowTappedLight.dc.html",
+    "AgendaMatchClosed.dc.html",
+    "AgendaTodayAsk.dc.html",
+    "AgendaWhich.dc.html",
+    "AgendaAlreadyPaid.dc.html",
+    "AgendaSamePayment.dc.html",
+    "AgendaMatchClosedLight.dc.html",
+    "AgendaTodayAskLight.dc.html",
+    "AgendaWhichLight.dc.html",
+    "AgendaAlreadyPaidLight.dc.html",
+    "AgendaSamePaymentLight.dc.html",
     "ShopHistoryPageLight.dc.html",
     "SplitBillEditLight.dc.html"
   ],

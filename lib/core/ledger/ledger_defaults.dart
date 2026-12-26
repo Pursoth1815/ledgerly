@@ -28,6 +28,10 @@ const formerDefaultCategoryIds = {'category-gifts'};
 /// (owner, 12 Dec 2026).
 const investmentsCategoryId = 'category-investments';
 
+/// The default Insurance category: a Postal Life Insurance premium comes with
+/// it (owner, 26 Dec 2026).
+const insuranceCategoryId = 'category-insurance';
+
 /// Payments in these categories are left out of Top shops (owner, 20 Dec
 /// 2026): a fuel station, rent, a subscription, insurance or an investment
 /// is not a shop to compare.
@@ -36,7 +40,7 @@ const notShopCategoryIds = {
   investmentsCategoryId,
   'category-subscriptions',
   'category-rent',
-  'category-insurance',
+  insuranceCategoryId,
 };
 
 /// Defaults whose icon changed, and the icon they had: Fun's star, now

@@ -584,7 +584,7 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 
 | Part | What | State |
 | --- | --- | --- |
-| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and pushed on 26 Dec 2026, waiting for the merge. PR B and C not started |
+| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner on 26 Dec 2026. PR C not started |
 | 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Not started |
 | 3 | Show tickets from SMS and Gmail, each one confirmed | Not started; waits for the owner's real messages |
 | 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Not started |
@@ -608,3 +608,12 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 Built on `feat/agenda` (database version 31: a task may have an amount, a category, a linked expense and a number of days or months). A payment is a task with an amount, and never money itself (ADR 0021). Existing tasks, repeats and reminders are copied as they are; the update is tested with old rows of every kind. What was settled while building is in `docs/mockups/README.md`, "Phase 12, part 1".
 
 Not Yet Verified: the database update on the owner's own data, the 09:00 reminder and its Paid button on HiOS, the vibration, and everything else on the phone. iOS: Not Yet Verified.
+
+**Part 1, PR B, as built (approved by the owner on 26 Dec 2026)**
+
+Built on `feat/agenda-matching` (database version 32: a payment remembers its shop, whether its amount changes and what was paid; a new table keeps the expenses that are not a payment). The rules are in ADR 0021, and what was settled while building in `docs/mockups/README.md`, "Matching a payment".
+
+- **The owner's two suggestions approved on 26 Dec 2026:** a SIP or PLI confirmation comes to the Review Inbox as a payment, asks for the account the first time and remembers it; and an expense typed with + closes a matching payment too.
+- **Found while building:** a fund's SIP message gives the amount after the 0.005% stamp duty (₹1,749.91 for ₹1,750), so Loopd puts the duty back. Without that, the bank's debit and the Agenda would never match it.
+
+Not Yet Verified: the database update on the owner's own data; the next real SIP and PLI message, and the bank's own debit for one, whose wording has not been seen; Looks Good on a notification, which closes the payment only when Loopd next opens; and everything else on the phone. iOS: Not Yet Verified.

@@ -17,6 +17,17 @@
 <h2 style="margin: 0; font-size: 15px; font-weight: 700">Agenda · {{tasksLeft}}</h2>
 <a href="Agenda.dc.html" style="font-size: 13px; font-weight: 700; color: {{c.review}}; text-decoration: none">See all</a>
 </div>
+<sc-if value="{{hasAsk}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="{{ask.label}}" style="flex-shrink: 0; margin: 4px -4px 6px; padding: 12px 14px 8px; border-radius: 16px; background: {{c.s2}}; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{c.review}}"></span>{{ask.title}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">{{ask.sub}}</span>
+<div style="display: flex; flex-wrap: wrap; column-gap: 8px; margin-top: 4px">
+<sc-for list="{{ask.answers}}" as="a" hint-placeholder-count="2">
+<button aria-label="{{a.label}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; display: flex; align-items: center"><span style="min-width: 64px; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; background: {{a.bg}}; color: {{a.fg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{a.label}}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
 <sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
 <div>
 <div style="display: flex; align-items: center; gap: 12px; min-height: 52px">
@@ -64,7 +75,7 @@
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"seen":{"editor":"enum","options":["all","late"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":290}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"seen":{"editor":"enum","options":["all","late","was","closed"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":290}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -82,18 +93,30 @@ class Component extends DCLogic {
       subs: ['#A3E635', 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4'],
       rent: ['#818CF8', 'M4 10.5L12 4l8 6.5V20H4zM10 20v-5h4v5'],
       fresh: [c.s2, 'M7 4h11M7 8.5h11M7 4h3a4.5 4.5 0 0 1 0 9H7l8 7', c.t1],
+      cover: ['#93C5FD', 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6zM9 12l2.2 2.2L15.5 10'],
       invest: ['#6EE7B7', 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5']
     };
     const open = (this.state || {}).open || '';
     const late = this.props.seen === 'late';
+    const was = this.props.seen === 'was', closed = this.props.seen === 'closed';
+    // One question at a time, after Looks Good. Yes is tinted, as Paid.
+    const say = (label, yes) => ({ label, bg: yes ? c.moneyT : c.s1, fg: yes ? c.money : c.t1 });
+    const which = this.props.ask === 'which';
+    const ask = which
+      ? { title: 'Which one was it?', sub: '₹859 to Skytel today', label: 'Which payment was it?', answers: [say('Skytel recharge', true), say('Skytel, home', true), say('Neither')] }
+      : { title: 'Was this Lakeflix?', sub: '₹249 to Lakeflix today, not ₹199', label: 'Was this Lakeflix?', answers: [say('Yes', true), say('No')] };
     // Three rows at most, the most urgent first; the rest are counted.
     // Payments not seen yet, payments due today, overdue tasks, today's
     // tasks, then payments due tomorrow.
     const skytel = { id: 'skytel', title: 'Skytel recharge', sub: 'Due today', pay: '₹859', cat: 'fresh', act: true };
     const taskDefs = late ? [
       { id: 'sip', title: 'Lake Fund SIP', sub: 'Not seen yet · 11 Nov', pay: '₹1,750', cat: 'invest', act: true, warn: true },
-      { id: 'elecbill', title: 'Electricity', sub: 'Not seen yet · 14 Nov', pay: '₹1,140', cat: 'bills', act: true },
+      { id: 'premium', title: 'Health premium', sub: 'Not seen yet · 14 Nov', pay: '₹1,140', cat: 'cover', act: true },
       skytel
+    ] : closed ? [
+      { id: 'book1', title: 'Return library book', sub: 'Overdue · yesterday', overdue: true },
+      { id: 'elec', title: 'Call electrician', sub: 'Today · 18:00' },
+      { id: 'ins', title: 'Renew bike insurance', sub: 'Any time today' }
     ] : [
       skytel,
       { id: 'book1', title: 'Return library book', sub: 'Overdue · yesterday', overdue: true },
@@ -121,8 +144,8 @@ class Component extends DCLogic {
         subColor: t.warn ? c.review : t.overdue && !d ? c.red : c.t3
       };
     });
-    const left = (late ? 7 : 5) - taskDefs.filter((t) => done[t.id]).length;
-    return { c, tasks, tasksLeft: left + ' due', more: (late ? 4 : 2) + ' more', h: (this.props.h || '290') + 'px' };
+    const left = (late ? 7 : closed ? 4 : 5) - taskDefs.filter((t) => done[t.id]).length;
+    return { c, tasks, tasksLeft: left + ' due', ask, hasAsk: was, more: (late ? 4 : closed ? 1 : 2) + ' more', h: (this.props.h || '290') + 'px' };
   }
 }
 </script>

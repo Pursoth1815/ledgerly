@@ -18,6 +18,7 @@ import '../../expenses/expenses.dart';
 import 'pair_card.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
+import 'same_payment_card.dart';
 import 'ticket_cards.dart';
 
 /// Today's "Waiting for confirmation" (mockup `Main.dc.html`, review round
@@ -76,15 +77,20 @@ class ReviewStack extends ConsumerWidget {
           behind: view.count - 1,
           onOpen: openInbox,
           openLabel: 'Open Review Inbox, ${view.count - 1} more waiting',
-          top: switch ((top, pair, view.tickets.firstOrNull)) {
-            (final item?, _, _) => _TopCard(
+          top: switch ((top, pair, view.same.firstOrNull, view.tickets.firstOrNull)) {
+            (final item?, _, _, _) => _TopCard(
               item: item,
               account: accounts[item.accountId],
               category: category,
               onReview: onReview,
             ),
-            (null, final pair?, _) => PairCard(pair: pair, accounts: accounts),
-            (null, null, final ticket?) => TicketCard(ticket: ticket, onReview: onReviewTicket),
+            (null, final pair?, _, _) => PairCard(pair: pair, accounts: accounts),
+            (null, null, final same?, _) => SamePaymentCard(
+              same: same,
+              account: accounts[same.item.accountId],
+              onReview: onReview,
+            ),
+            (null, null, null, final ticket?) => TicketCard(ticket: ticket, onReview: onReviewTicket),
             _ => const SizedBox.shrink(),
           },
         ),

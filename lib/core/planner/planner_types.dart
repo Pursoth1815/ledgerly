@@ -243,6 +243,9 @@ class Task {
     this.amountPaise,
     this.categoryId,
     this.expenseId,
+    this.shopKey,
+    this.amountVaries = false,
+    this.paidPaise,
   });
 
   final String id;
@@ -269,6 +272,18 @@ class Task {
   /// The expense that closed a payment. On an open one, the expense that
   /// closes it once saved.
   final String? expenseId;
+
+  /// The shop it is paid to, learnt from a "Yes" (Phase 12, part 1, PR B).
+  final String? shopKey;
+
+  /// Its amount changes: another amount at its shop is still this payment.
+  final bool amountVaries;
+
+  /// What a closed one was paid with, when that is not [amountPaise].
+  final int? paidPaise;
+
+  /// What it shows: what was paid once closed, and what is expected before.
+  int? get shownPaise => paidPaise ?? amountPaise;
 
   /// When it was ticked, local time; null while open.
   final DateTime? doneAt;
@@ -304,6 +319,31 @@ class Task {
     amountPaise: amountPaise,
   );
 }
+
+/// A payment an expense closed, and the date it comes back on; null when it
+/// does not repeat.
+class ClosedPayment {
+  const ClosedPayment(this.title, this.next);
+
+  final String title;
+  final DateTime? next;
+
+  /// "Skytel recharge closed · next Sun 7 Feb", for a toast.
+  String get line => '$title closed${next == null ? '' : ' · next ${weekdayDate(next!)}'}';
+
+  /// The same for several, saved together.
+  static String lines(List<ClosedPayment> closed) =>
+      closed.length == 1 ? closed.single.line : '${closed.length} payments closed';
+}
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/// "15 Nov".
+String shortDate(DateTime day) => '${day.day} ${_months[day.month - 1]}';
+
+/// "Sun 15 Nov".
+String weekdayDate(DateTime day) => '${_weekdays[day.weekday - 1]} ${shortDate(day)}';
 
 /// What ticking a task did, so Undo can take it back. For a repeating task,
 /// [copyId] is its done copy and [next] the date it moved to.

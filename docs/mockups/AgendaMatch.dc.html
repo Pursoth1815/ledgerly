@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agenda: matching a payment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{h}}; position: relative; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<!-- After Looks Good or a saved expense: the usual toast, with one line more. -->
+<sc-if value="{{isAfter}}" hint-placeholder-val="{{ true }}">
+<div style="padding-top: 76px"><dc-import name="AgendaToday" theme="{{theme}}" seen="closed" h="290" hint-size="390px,290px"></dc-import></div>
+<div role="status" style="position: absolute; left: 12px; right: 12px; top: 10px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px 12px; border-radius: 20px; overflow: hidden; background: {{c.glass}}; border: 1px solid {{c.glassLine}}; box-shadow: 0 14px 34px rgba(0,0,0,0.28); backdrop-filter: blur(18px)">
+<span style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 800">Saved ₹859</span><span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">Skytel recharge closed · next Sun 7 Feb</span></span>
+<button style="height: 44px; margin: -6px 0; padding: 0; border: 0; background: transparent; font-family: inherit; display: flex; align-items: center"><span style="padding: 7px 12px; border-radius: 999px; border: 1.5px solid {{c.line}}; font-size: 13px; font-weight: 800; color: {{c.money}}">Undo</span></button>
+<span aria-hidden="true" style="position: absolute; left: 0; width: 70%; bottom: 0; height: 3px; background: {{c.money}}"></span>
+</div>
+</sc-if>
+
+<!-- Paid on the row, when the payment is in Money or the Review Inbox already. -->
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Agenda" theme="{{theme}}" h="844" hint-size="390px,844px"></dc-import>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section aria-label="Already paid?" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 20px 32px; border-radius: 30px 30px 0 0; background: {{c.s1}}; display: flex; flex-direction: column; gap: 14px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.handle}}"></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Already paid?</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{c.t2}}">This payment is in Money. Is it Skytel recharge?</p>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: {{c.s2}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #22D3EE; color: #0D0F14; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Skytel</span><span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">Today, 9:12 am · Bills</span></span>
+<span style="font-size: 17px; font-weight: 800">₹859</span>
+</div>
+<button style="height: 48px; border-radius: 24px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 15px; font-weight: 800">Yes, this one</button>
+<button style="height: 48px; border-radius: 24px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700">No, add an expense</button>
+</section>
+</sc-if>
+
+<!-- The Review Inbox: the bank tells of a payment that is saved already. -->
+<sc-if value="{{isSame}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px"><span aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span><h1 style="margin: 0; font-size: 22px; font-weight: 800">Review Inbox</h1></div>
+<section aria-label="Same payment?" style="padding: 16px; border-radius: 22px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: {{c.reviewT}}; color: {{c.review}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">₹1,750 auto-debit</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">From Primary ••2210 · 13 Nov</span></span>
+</div>
+<span style="font-size: 13px; font-weight: 700; line-height: 1.45; color: {{c.t2}}">You saved ₹1,750 for Lake Fund SIP on 11 Nov. Is this the same payment?</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button style="min-height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid {{c.money}}; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 800"><span>Yes, the same</span><span style="font-size: 12px; font-weight: 600">nothing is added</span></button>
+<button style="min-height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 800"><span>No, another one</span><span style="font-size: 12px; font-weight: 600; color: {{c.t2}}">review it</span></button>
+</div>
+</section>
+</main>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["after","paid","same"],"default":"after"},"h":{"editor":null},"$preview":{"width":390,"height":366}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',btn:'#11141B',btnT:'#FFFFFF',money:'#047857',moneyT:'#E1F4EA',card:'#6D28D9',cardT:'#EFE7FD',lend:'#A14A06',lendT:'#FDF0D8',travel:'#4338CA',travelT:'#E8E9FD',notes:'#735E3B',notesT:'#F3ECE0',well:'#0F766E',wellT:'#DBF3EF',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',cash:'#0369A1',cashT:'#E0F2FE',onAccent:'#FFFFFF',moneyT:'#E1F4EA',dotRing:'0 0 0 1px rgba(17,20,27,0.35)',lineOn:'rgba(115,94,59,0.35)',scrim:'rgba(17,20,27,0.45)',handle:'#C3C9D6',glass:'rgba(255,255,255,0.78)',glassLine:'rgba(17,20,27,0.08)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',btn:'#F3F5F9',btnT:'#0D0F14',money:'#34D399',moneyT:'rgba(52,211,153,0.14)',card:'#C4A5FF',cardT:'rgba(196,165,255,0.15)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.13)',travel:'#8F98FF',travelT:'rgba(143,152,255,0.16)',notes:'#E6CDA3',notesT:'rgba(230,205,163,0.13)',well:'#2DD4BF',wellT:'rgba(45,212,191,0.14)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',cash:'#38BDF8',cashT:'rgba(56,189,248,0.14)',onAccent:'#0D0F14',moneyT:'rgba(52,211,153,0.14)',dotRing:'none',lineOn:'rgba(230,205,163,0.3)',scrim:'rgba(0,0,0,0.6)',handle:'#4A5165',glass:'rgba(31,35,48,0.82)',glassLine:'rgba(255,255,255,0.10)'};
+  }
+  renderVals() {
+    const theme = this.props.theme || 'dark', view = this.props.view || 'after';
+    return { c: this.pal(theme), theme, isAfter: view === 'after', isPaid: view === 'paid', isSame: view === 'same', h: (this.props.h || '366') + 'px' };
+  }
+}
+</script>
+</body>
+</html>

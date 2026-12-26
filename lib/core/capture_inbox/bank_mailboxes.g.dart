@@ -152,3 +152,94 @@ abstract class _$MailChecking extends $Notifier<bool> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Whether Gmail may still tell of a payment that seems late: a connected
+/// mailbox is being read, or was not read yet on [today]. A mailbox that
+/// could not be read says nothing more. Until then the Agenda does not say
+/// "Not seen yet" (owner, 26 Dec 2026).
+
+@ProviderFor(mailMayTell)
+final mailMayTellProvider = MailMayTellFamily._();
+
+/// Whether Gmail may still tell of a payment that seems late: a connected
+/// mailbox is being read, or was not read yet on [today]. A mailbox that
+/// could not be read says nothing more. Until then the Agenda does not say
+/// "Not seen yet" (owner, 26 Dec 2026).
+
+final class MailMayTellProvider extends $FunctionalProvider<bool, bool, bool> with $Provider<bool> {
+  /// Whether Gmail may still tell of a payment that seems late: a connected
+  /// mailbox is being read, or was not read yet on [today]. A mailbox that
+  /// could not be read says nothing more. Until then the Agenda does not say
+  /// "Not seen yet" (owner, 26 Dec 2026).
+  MailMayTellProvider._({required MailMayTellFamily super.from, required DateTime super.argument})
+    : super(
+        retry: null,
+        name: r'mailMayTellProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mailMayTellHash();
+
+  @override
+  String toString() {
+    return r'mailMayTellProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return mailMayTell(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MailMayTellProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$mailMayTellHash() => r'4291d1b58f125dfde924199048b4783c76fbdb5f';
+
+/// Whether Gmail may still tell of a payment that seems late: a connected
+/// mailbox is being read, or was not read yet on [today]. A mailbox that
+/// could not be read says nothing more. Until then the Agenda does not say
+/// "Not seen yet" (owner, 26 Dec 2026).
+
+final class MailMayTellFamily extends $Family with $FunctionalFamilyOverride<bool, DateTime> {
+  MailMayTellFamily._()
+    : super(
+        retry: null,
+        name: r'mailMayTellProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether Gmail may still tell of a payment that seems late: a connected
+  /// mailbox is being read, or was not read yet on [today]. A mailbox that
+  /// could not be read says nothing more. Until then the Agenda does not say
+  /// "Not seen yet" (owner, 26 Dec 2026).
+
+  MailMayTellProvider call(DateTime today) => MailMayTellProvider._(argument: today, from: this);
+
+  @override
+  String toString() => r'mailMayTellProvider';
+}

@@ -374,7 +374,7 @@ void main() {
       seed: (tasks, _) async {
         await tasks.add(TaskInput(title: 'Return library book', due: day(-1)));
         await addPayment(tasks, -4, title: 'Lake Fund SIP');
-        await addPayment(tasks, -3, title: 'Electricity');
+        await addPayment(tasks, -3, title: 'Health premium');
       },
     );
     expect(tester.getTopLeft(find.text('Not seen yet')).dy, lessThan(tester.getTopLeft(find.text('Overdue')).dy));

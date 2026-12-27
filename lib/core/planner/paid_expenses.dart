@@ -6,8 +6,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
+import 'bank_debits.dart';
 import 'payment_matches.dart';
 import 'planner_types.dart';
+import 'repeat_questions.dart';
 import 'tasks_engine.dart';
 
 part 'paid_expenses.g.dart';
@@ -19,7 +21,8 @@ final _log = Logger('core.paid_expenses');
 /// anywhere in Loopd, and closed again if it comes back.
 ///
 /// It also finds the payment a saved expense paid ([planMatches]): it closes
-/// the ones it is sure of, and asks about the others ([watchQuestion]).
+/// the ones it is sure of, and asks about the others ([watchQuestion]). And it
+/// finds what the owner pays regularly, to ask "Repeat?" ([repeatQuestion]).
 class PaidExpenses {
   PaidExpenses(this._tasks, this._ledger);
 
@@ -88,6 +91,43 @@ class PaidExpenses {
     } on Object catch (error) {
       _log.warning('sync_failed type=${error.runtimeType}');
     }
+  }
+
+  /// What the Agenda shows, as it changes: every task and payment, and a row
+  /// for each debit the bank told of that is not one of them and that no
+  /// expense paid yet.
+  Stream<List<Task>> watchAgenda() => _tasks.watchMatchChanges().asyncMap((_) => agenda());
+
+  Future<List<Task>> agenda() async {
+    final placed = await _tasks.placed();
+    if (placed.alone.isEmpty) return placed.tasks;
+    final linked = {for (final task in placed.tasks) ?task.expenseId};
+    final since = placed.alone.map((debit) => debit.toldAt).reduce((a, b) => a.isBefore(b) ? a : b);
+    final spending = (await _ledger.spending(taskDay(since), DateTime(9999))).entries;
+    return [
+      ...placed.tasks,
+      for (final debit in unpaidDebits(placed.alone, [
+        for (final entry in spending)
+          if (!linked.contains(entry.id)) entry,
+      ]))
+        Task.fromBank(debit),
+    ];
+  }
+
+  /// "Repeat Skytel every 84 days?" for the shop to ask about on [today]; null
+  /// for none, or once [repeatQuestionsADay] were answered that day.
+  Stream<RepeatQuestion?> watchRepeatQuestion(DateTime today) =>
+      _tasks.watchMatchChanges().asyncMap((_) => repeatQuestion(today));
+
+  Future<RepeatQuestion?> repeatQuestion(DateTime today) async {
+    final answers = await _tasks.repeatAnswers();
+    if (answers.today >= repeatQuestionsADay) return null;
+    return repeatQuestions(
+      (await _ledger.spending(today.subtract(repeatHistory), DateTime(9999))).entries,
+      await _tasks.tasks(),
+      never: answers.never,
+      today: today,
+    ).firstOrNull;
   }
 
   /// What the saved expenses close and ask about now.
@@ -167,7 +207,8 @@ class PaidExpenses {
       payment.id,
       to: expenseId,
       shopKey: SpendingEntry.shopKeyOf(shop),
-      amountVaries: paise != payment.amountPaise,
+      // What the bank said it will take is for this time only.
+      amountVaries: paise != payment.amountPaise && paise != payment.bank?.amountPaise,
     );
     return (await closedBy([expenseId])).firstOrNull;
   }
@@ -207,3 +248,15 @@ PaidExpenses paidExpenses(Ref ref) {
 /// The one question the Agenda asks now; null for none.
 @riverpod
 Stream<PaymentQuestion?> paymentQuestion(Ref ref) => ref.watch(paidExpensesProvider).watchQuestion();
+
+/// The one "Repeat?" to ask on [day]; null for none, and while there is a
+/// question about a payment, which comes first. Kept by day, so a new day
+/// brings its own three.
+@riverpod
+Stream<RepeatQuestion?> repeatQuestion(Ref ref, DateTime day) async* {
+  if (await ref.watch(paymentQuestionProvider.future) != null) {
+    yield null;
+    return;
+  }
+  yield* ref.watch(paidExpensesProvider).watchRepeatQuestion(day);
+}

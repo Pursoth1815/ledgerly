@@ -5,6 +5,7 @@ import '../../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/planner/paid_expenses.dart';
 import '../../../../core/planner/tasks_engine.dart';
 import '../../../../core/travel/travel_engine.dart';
 import '../../../wellbeing/wellbeing.dart';
@@ -67,7 +68,7 @@ Future<CaptureAnswer> captureAnswer(Ref ref, Question question) async {
     TasksTodayQuestion() => CaptureAnswer.tasksToday(await tasks.tasks(), now: now),
     ScreenTimeQuestion() => CaptureAnswer.screenTime(await ref.watch(screenTimeDataProvider.future)),
     SummaryQuestion(summary: Summary.weekAhead) => CaptureAnswer.weekAhead(
-      tasks: await tasks.tasks(),
+      tasks: await ref.watch(paidExpensesProvider).agenda(),
       trips: await travel.trips(),
       bills: await ref.watch(cardBillsProvider).nextBills(),
       now: now,

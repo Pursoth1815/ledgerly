@@ -7,7 +7,7 @@ part 'planner_dao.g.dart';
 
 /// Reads and writes the notes, their checklist rows and the tasks. Used
 /// only inside `core/planner`.
-@DriftAccessor(tables: [Notes, NoteItems, Tasks, PaymentRefusals])
+@DriftAccessor(tables: [Notes, NoteItems, Tasks, PaymentRefusals, BankDebits, RepeatAnswers])
 class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
   PlannerDao(super.attachedDatabase);
 
@@ -48,8 +48,9 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
   /// Deletes the note; its rows go with it.
   Future<int> remove(String id) => (delete(notes)..where((note) => note.id.equals(id))).go();
 
-  /// Emits once now and again after every change to a task.
-  Stream<void> watchTaskChanges() => customSelect("SELECT 'tasks'", readsFrom: {tasks}).watch().map((_) {});
+  /// Emits once now and again after every change to a task, or to what the
+  /// bank said about one.
+  Stream<void> watchTaskChanges() => customSelect("SELECT 'tasks'", readsFrom: {tasks, bankDebits}).watch().map((_) {});
 
   Future<List<TaskRow>> allTasks() => select(tasks).get();
 
@@ -66,7 +67,14 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
   /// with an expense, or answer the question about one.
   Stream<void> watchMatchChanges() => customSelect(
     "SELECT 'payment_matches'",
-    readsFrom: {tasks, paymentRefusals, attachedDatabase.ledgerTransactions, attachedDatabase.postings},
+    readsFrom: {
+      tasks,
+      paymentRefusals,
+      bankDebits,
+      repeatAnswers,
+      attachedDatabase.ledgerTransactions,
+      attachedDatabase.postings,
+    },
   ).watch().map((_) {});
 
   Future<Set<String>> refusals() async => {for (final row in await select(paymentRefusals).get()) row.expenseId};
@@ -78,6 +86,24 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
 
   Future<void> removeRefusal(String expenseId) =>
       (delete(paymentRefusals)..where((row) => row.expenseId.equals(expenseId))).go();
+
+  Future<List<BankDebitRow>> allBankDebits() => select(bankDebits).get();
+
+  Future<void> insertBankDebit(BankDebitsCompanion row) => into(bankDebits).insert(row);
+
+  Future<int> changeBankDebit(String id, BankDebitsCompanion row) =>
+      (update(bankDebits)..where((debit) => debit.id.equals(id))).write(row);
+
+  /// Forgets those due before [day], yyyy-mm-dd.
+  Future<int> removeBankDebitsBefore(String day) =>
+      (delete(bankDebits)..where((debit) => debit.dueDate.isSmallerThanValue(day))).go();
+
+  Future<List<RepeatAnswerRow>> allRepeatAnswers() => select(repeatAnswers).get();
+
+  Future<void> putRepeatAnswer(RepeatAnswersCompanion row) => into(repeatAnswers).insertOnConflictUpdate(row);
+
+  Future<int> removeRepeatAnswer(String shopKey) =>
+      (delete(repeatAnswers)..where((answer) => answer.shopKey.equals(shopKey))).go();
 
   /// Runs [action] as one write.
   Future<T> inTransaction<T>(Future<T> Function() action) => transaction(action);

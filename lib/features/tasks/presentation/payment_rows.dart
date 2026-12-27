@@ -10,6 +10,7 @@ import '../../../core/ledger/ledger_types.dart';
 import '../../../core/planner/paid_expenses.dart';
 import '../../../core/planner/payment_matches.dart';
 import '../../../core/planner/planner_types.dart';
+import '../../../core/planner/repeat_questions.dart';
 import '../../../core/planner/tasks_engine.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -63,12 +64,15 @@ mixin PaymentRows<W extends ConsumerStatefulWidget> on ConsumerState<W>, SingleT
       category: categories.where((category) => category.id == payment.categoryId).firstOrNull,
       line: line,
       lineColor: isLongUnseen(payment, now) ? context.colors.review : null,
-      isDue: !payment.isDone && !payment.due.isAfter(taskDay(now)),
+      isDue: !payment.isDone && !payment.isFromBank && !payment.due.isAfter(taskDay(now)),
       expanded: !payment.isDone && _expanded == payment.id && _paid == null,
       minHeight: minHeight,
       paid: _paid?.id == payment.id ? _moment : null,
-      // A closed one opens its sheet, as a done task does.
-      onTap: payment.isDone
+      // A closed one opens its sheet, as a done task does. The bank's row
+      // opens New payment filled in.
+      onTap: payment.isFromBank
+          ? () => unawaited(showTaskSheet(context, from: payment.bank, clock: clock))
+          : payment.isDone
           ? () => _edit(payment)
           : () => setState(() => _expanded = _expanded == payment.id ? null : payment.id),
       onPay: () => unawaited(_pay(payment)),
@@ -82,27 +86,73 @@ mixin PaymentRows<W extends ConsumerStatefulWidget> on ConsumerState<W>, SingleT
   Widget countDown(int before, {required bool Function(Task payment) counts, required Widget Function(int) build}) {
     final paid = _paid;
     if (paid == null || !counts(paid)) return build(before);
+    final due = paid.shownPaise!;
     return AnimatedBuilder(
       animation: _moment,
       builder: (context, _) {
         final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-        final off = still ? 0 : (paid.amountPaise! / 100 * PaidMoment.count.transform(_moment.value)).round() * 100;
-        return build(off >= paid.amountPaise! ? before - paid.amountPaise! : before - off);
+        final off = still ? 0 : (due / 100 * PaidMoment.count.transform(_moment.value)).round() * 100;
+        return build(off >= due ? before - due : before - off);
       },
     );
   }
 
-  /// "Was this it?" or "Which one was it?" (mockups 26b and 26c), one at a
-  /// time; null when there is nothing to ask.
+  /// The one question to ask now; null for none. "Was this it?" or "Which one
+  /// was it?" (mockups 26b and 26c) comes before "Repeat?" (27 and 27b).
   Widget? questionCard({bool onCard = false}) {
+    final now = clock();
     final question = ref.watch(paymentQuestionProvider).value;
-    if (question == null || _paid != null) return null;
+    final repeat = ref.watch(repeatQuestionProvider(taskDay(now))).value;
+    if (_paid != null) return null;
+    if (question != null) {
+      final only = question.only;
+      return PaymentQuestionCard(
+        title: only == null ? 'Which one was it?' : 'Was this ${only.title}?',
+        line: questionLine(question, now),
+        onCard: onCard,
+        answers: [
+          for (final payment in question.payments)
+            (label: only == null ? payment.title : 'Yes', onTap: () => _accept(question, payment).ignore(), yes: true),
+          (label: only == null ? 'Neither' : 'No', onTap: () => _refuse(question).ignore(), yes: false),
+        ],
+      );
+    }
+    if (repeat == null) return null;
     return PaymentQuestionCard(
-      question: question,
-      now: clock(),
+      title: repeatTitle(repeat),
+      line: repeatLine(repeat, now),
       onCard: onCard,
-      onYes: (payment) => unawaited(_accept(question, payment)),
-      onNo: () => unawaited(_refuse(question)),
+      answers: [
+        (label: 'Yes', onTap: () => _repeat(repeat).ignore(), yes: true),
+        (label: 'No', onTap: () => _neverRepeat(repeat).ignore(), yes: false),
+      ],
+    );
+  }
+
+  /// "Yes" adds the payment to the Agenda, and Undo asks again.
+  Future<void> _repeat(RepeatQuestion question) async {
+    final engine = ref.read(tasksEngineProvider);
+    final page = ModalRoute.of(context)?.subtreeContext ?? context;
+    final id = await engine.addRepeat(question);
+    if (!page.mounted) return;
+    showLoopdToast(
+      page,
+      '${question.name} added · next ${weekdayDate(question.next)}',
+      action: 'Undo',
+      onAction: () => unawaited(engine.undoRepeat(id, question.shopKey)),
+    );
+  }
+
+  Future<void> _neverRepeat(RepeatQuestion question) async {
+    final engine = ref.read(tasksEngineProvider);
+    final page = ModalRoute.of(context)?.subtreeContext ?? context;
+    await engine.refuseRepeat(question.shopKey);
+    if (!page.mounted) return;
+    showLoopdToast(
+      page,
+      'Won\'t ask about ${question.name} again',
+      action: 'Undo',
+      onAction: () => unawaited(engine.undoRefuseRepeat(question.shopKey)),
     );
   }
 

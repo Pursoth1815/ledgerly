@@ -4,8 +4,8 @@ import '../../../../core/backup/backup_engine.dart';
 import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/planner/paid_expenses.dart';
 import '../../../../core/planner/planner_types.dart';
-import '../../../../core/planner/tasks_engine.dart';
 import '../../../../core/travel/travel_engine.dart';
 import '../../../../core/travel/travel_types.dart';
 
@@ -27,7 +27,7 @@ Stream<List<Trip>> todayTrips(Ref ref) => ref.watch(travelEngineProvider).watchT
 
 /// Every task, so Today knows whether the Tasks card has anything to show.
 @riverpod
-Stream<List<Task>> todayTasks(Ref ref) => ref.watch(tasksEngineProvider).watchTasks();
+Stream<List<Task>> todayTasks(Ref ref) => ref.watch(paidExpensesProvider).watchAgenda();
 
 /// Where backup stands, for the Backup card.
 @riverpod

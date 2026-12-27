@@ -37,7 +37,8 @@ typedef _Closed = ({Task? deleted, Task? stopped, bool reminder});
 /// reminder offers the daily summary once (proposal section 8).
 ///
 /// A new task can start with a [title] and [details], such as text saved to
-/// Loopd (8c) or a line of a note (8d). Nothing is saved until Add task.
+/// Loopd (8c) or a line of a note (8d), or as a payment with what the bank
+/// told ([from], 27c). Nothing is saved until Add task.
 Future<void> showTaskSheet(
   BuildContext context, {
   Task? task,
@@ -45,6 +46,7 @@ Future<void> showTaskSheet(
   String? details,
   DateTime? due,
   int? minute,
+  BankDebit? from,
   DateTime Function() clock = DateTime.now,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -52,7 +54,15 @@ Future<void> showTaskSheet(
   final closed = await showLoopdSheet<_Closed>(
     context: context,
     tall: true,
-    builder: (_) => TaskSheet(task: task, title: title, details: details, due: due, minute: minute, clock: clock),
+    builder: (_) => TaskSheet(
+      task: task,
+      title: title ?? from?.name,
+      details: details,
+      due: due ?? from?.due,
+      minute: minute,
+      from: from,
+      clock: clock,
+    ),
   );
   if (closed == null || !context.mounted) return;
   if (closed.stopped case final stopped?) {
@@ -90,7 +100,16 @@ Future<void> showTaskSheet(
 /// picked; a reminder needs a time, so choosing one asks for it. Picking a
 /// time turns on the default reminder from Task reminders (10g).
 class TaskSheet extends ConsumerStatefulWidget {
-  const TaskSheet({this.task, this.title, this.details, this.due, this.minute, this.clock = DateTime.now, super.key});
+  const TaskSheet({
+    this.task,
+    this.title,
+    this.details,
+    this.due,
+    this.minute,
+    this.from,
+    this.clock = DateTime.now,
+    super.key,
+  });
 
   final Task? task;
 
@@ -102,6 +121,9 @@ class TaskSheet extends ConsumerStatefulWidget {
   /// after midnight, from a line typed in the capture sheet (Phase 10).
   final DateTime? due;
   final int? minute;
+
+  /// The bank's debit a new payment is added from.
+  final BankDebit? from;
   final DateTime Function() clock;
 
   static const titleKey = ValueKey('task-title');
@@ -143,7 +165,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     },
   );
   late final _amount = TextEditingController(
-    text: switch (widget.task?.amountPaise) {
+    text: switch (widget.task?.amountPaise ?? widget.from?.amountPaise) {
       null => '',
       final paise => amountFieldText(paise),
     },
@@ -256,7 +278,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     try {
       final task = widget.task;
       if (task == null) {
-        await engine.add(input);
+        await engine.add(input, from: widget.from);
       } else {
         await engine.edit(task.id, input);
       }

@@ -9913,6 +9913,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _earlierPaiseMeta = const VerificationMeta('earlierPaise');
+  @override
+  late final GeneratedColumn<String> earlierPaise = GeneratedColumn<String>(
+    'earlier_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _repeatOfMeta = const VerificationMeta('repeatOf');
   @override
   late final GeneratedColumn<String> repeatOf = GeneratedColumn<String>(
@@ -9958,6 +9967,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     shopKey,
     amountVaries,
     paidPaise,
+    earlierPaise,
     repeatOf,
     createdAt,
     updatedAt,
@@ -10029,6 +10039,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     if (data.containsKey('paid_paise')) {
       context.handle(_paidPaiseMeta, paidPaise.isAcceptableOrUnknown(data['paid_paise']!, _paidPaiseMeta));
     }
+    if (data.containsKey('earlier_paise')) {
+      context.handle(_earlierPaiseMeta, earlierPaise.isAcceptableOrUnknown(data['earlier_paise']!, _earlierPaiseMeta));
+    }
     if (data.containsKey('repeat_of')) {
       context.handle(_repeatOfMeta, repeatOf.isAcceptableOrUnknown(data['repeat_of']!, _repeatOfMeta));
     }
@@ -10067,6 +10080,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
       shopKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}shop_key']),
       amountVaries: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}amount_varies'])!,
       paidPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}paid_paise']),
+      earlierPaise: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}earlier_paise']),
       repeatOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}repeat_of']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
@@ -10135,6 +10149,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   /// For a closed payment: what was paid, when that is not [amountPaise].
   final int? paidPaise;
 
+  /// What was paid before a payment was added from "Repeat?", oldest first,
+  /// in paise with commas between (Phase 12, part 1, PR C). With what is paid
+  /// after, it gives the usual amount of one whose amount changes.
+  final String? earlierPaise;
+
   /// For a done copy of a repeating task, the task it came from. Not a
   /// foreign key: the copy stays in Completed if that task is deleted.
   final String? repeatOf;
@@ -10159,6 +10178,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     this.shopKey,
     required this.amountVaries,
     this.paidPaise,
+    this.earlierPaise,
     this.repeatOf,
     required this.createdAt,
     required this.updatedAt,
@@ -10202,6 +10222,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || paidPaise != null) {
       map['paid_paise'] = Variable<int>(paidPaise);
     }
+    if (!nullToAbsent || earlierPaise != null) {
+      map['earlier_paise'] = Variable<String>(earlierPaise);
+    }
     if (!nullToAbsent || repeatOf != null) {
       map['repeat_of'] = Variable<String>(repeatOf);
     }
@@ -10228,6 +10251,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       shopKey: shopKey == null && nullToAbsent ? const Value.absent() : Value(shopKey),
       amountVaries: Value(amountVaries),
       paidPaise: paidPaise == null && nullToAbsent ? const Value.absent() : Value(paidPaise),
+      earlierPaise: earlierPaise == null && nullToAbsent ? const Value.absent() : Value(earlierPaise),
       repeatOf: repeatOf == null && nullToAbsent ? const Value.absent() : Value(repeatOf),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -10253,6 +10277,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       shopKey: serializer.fromJson<String?>(json['shopKey']),
       amountVaries: serializer.fromJson<bool>(json['amountVaries']),
       paidPaise: serializer.fromJson<int?>(json['paidPaise']),
+      earlierPaise: serializer.fromJson<String?>(json['earlierPaise']),
       repeatOf: serializer.fromJson<String?>(json['repeatOf']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -10278,6 +10303,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'shopKey': serializer.toJson<String?>(shopKey),
       'amountVaries': serializer.toJson<bool>(amountVaries),
       'paidPaise': serializer.toJson<int?>(paidPaise),
+      'earlierPaise': serializer.toJson<String?>(earlierPaise),
       'repeatOf': serializer.toJson<String?>(repeatOf),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -10301,6 +10327,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     Value<String?> shopKey = const Value.absent(),
     bool? amountVaries,
     Value<int?> paidPaise = const Value.absent(),
+    Value<String?> earlierPaise = const Value.absent(),
     Value<String?> repeatOf = const Value.absent(),
     int? createdAt,
     int? updatedAt,
@@ -10321,6 +10348,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     shopKey: shopKey.present ? shopKey.value : this.shopKey,
     amountVaries: amountVaries ?? this.amountVaries,
     paidPaise: paidPaise.present ? paidPaise.value : this.paidPaise,
+    earlierPaise: earlierPaise.present ? earlierPaise.value : this.earlierPaise,
     repeatOf: repeatOf.present ? repeatOf.value : this.repeatOf,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -10343,6 +10371,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       shopKey: data.shopKey.present ? data.shopKey.value : this.shopKey,
       amountVaries: data.amountVaries.present ? data.amountVaries.value : this.amountVaries,
       paidPaise: data.paidPaise.present ? data.paidPaise.value : this.paidPaise,
+      earlierPaise: data.earlierPaise.present ? data.earlierPaise.value : this.earlierPaise,
       repeatOf: data.repeatOf.present ? data.repeatOf.value : this.repeatOf,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -10368,6 +10397,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('shopKey: $shopKey, ')
           ..write('amountVaries: $amountVaries, ')
           ..write('paidPaise: $paidPaise, ')
+          ..write('earlierPaise: $earlierPaise, ')
           ..write('repeatOf: $repeatOf, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -10393,6 +10423,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     shopKey,
     amountVaries,
     paidPaise,
+    earlierPaise,
     repeatOf,
     createdAt,
     updatedAt,
@@ -10417,6 +10448,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.shopKey == this.shopKey &&
           other.amountVaries == this.amountVaries &&
           other.paidPaise == this.paidPaise &&
+          other.earlierPaise == this.earlierPaise &&
           other.repeatOf == this.repeatOf &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -10439,6 +10471,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<String?> shopKey;
   final Value<bool> amountVaries;
   final Value<int?> paidPaise;
+  final Value<String?> earlierPaise;
   final Value<String?> repeatOf;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -10460,6 +10493,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.shopKey = const Value.absent(),
     this.amountVaries = const Value.absent(),
     this.paidPaise = const Value.absent(),
+    this.earlierPaise = const Value.absent(),
     this.repeatOf = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -10482,6 +10516,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.shopKey = const Value.absent(),
     this.amountVaries = const Value.absent(),
     this.paidPaise = const Value.absent(),
+    this.earlierPaise = const Value.absent(),
     this.repeatOf = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -10510,6 +10545,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<String>? shopKey,
     Expression<bool>? amountVaries,
     Expression<int>? paidPaise,
+    Expression<String>? earlierPaise,
     Expression<String>? repeatOf,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -10532,6 +10568,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (shopKey != null) 'shop_key': shopKey,
       if (amountVaries != null) 'amount_varies': amountVaries,
       if (paidPaise != null) 'paid_paise': paidPaise,
+      if (earlierPaise != null) 'earlier_paise': earlierPaise,
       if (repeatOf != null) 'repeat_of': repeatOf,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -10556,6 +10593,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<String?>? shopKey,
     Value<bool>? amountVaries,
     Value<int?>? paidPaise,
+    Value<String?>? earlierPaise,
     Value<String?>? repeatOf,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -10578,6 +10616,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       shopKey: shopKey ?? this.shopKey,
       amountVaries: amountVaries ?? this.amountVaries,
       paidPaise: paidPaise ?? this.paidPaise,
+      earlierPaise: earlierPaise ?? this.earlierPaise,
       repeatOf: repeatOf ?? this.repeatOf,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -10636,6 +10675,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (paidPaise.present) {
       map['paid_paise'] = Variable<int>(paidPaise.value);
     }
+    if (earlierPaise.present) {
+      map['earlier_paise'] = Variable<String>(earlierPaise.value);
+    }
     if (repeatOf.present) {
       map['repeat_of'] = Variable<String>(repeatOf.value);
     }
@@ -10670,6 +10712,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('shopKey: $shopKey, ')
           ..write('amountVaries: $amountVaries, ')
           ..write('paidPaise: $paidPaise, ')
+          ..write('earlierPaise: $earlierPaise, ')
           ..write('repeatOf: $repeatOf, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -10862,6 +10905,686 @@ class PaymentRefusalsCompanion extends UpdateCompanion<PaymentRefusal> {
     return (StringBuffer('PaymentRefusalsCompanion(')
           ..write('expenseId: $expenseId, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BankDebitsTable extends BankDebits with TableInfo<$BankDebitsTable, BankDebitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankDebitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shopKeyMeta = const VerificationMeta('shopKey');
+  @override
+  late final GeneratedColumn<String> shopKey = GeneratedColumn<String>(
+    'shop_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta('amountPaise');
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(amountPaise).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta('dueDate');
+  @override
+  late final GeneratedColumn<String> dueDate = GeneratedColumn<String>(
+    'due_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toldAtMeta = const VerificationMeta('toldAt');
+  @override
+  late final GeneratedColumn<int> toldAt = GeneratedColumn<int>(
+    'told_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, shopKey, amountPaise, dueDate, reference, taskId, toldAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_debits';
+  @override
+  VerificationContext validateIntegrity(Insertable<BankDebitRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('shop_key')) {
+      context.handle(_shopKeyMeta, shopKey.isAcceptableOrUnknown(data['shop_key']!, _shopKeyMeta));
+    } else if (isInserting) {
+      context.missing(_shopKeyMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(_amountPaiseMeta, amountPaise.isAcceptableOrUnknown(data['amount_paise']!, _amountPaiseMeta));
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(_dueDateMeta, dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+    } else if (isInserting) {
+      context.missing(_dueDateMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    }
+    if (data.containsKey('told_at')) {
+      context.handle(_toldAtMeta, toldAt.isAcceptableOrUnknown(data['told_at']!, _toldAtMeta));
+    } else if (isInserting) {
+      context.missing(_toldAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankDebitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankDebitRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      shopKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}shop_key'])!,
+      amountPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_paise'])!,
+      dueDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}due_date'])!,
+      reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
+      taskId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}task_id']),
+      toldAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}told_at'])!,
+    );
+  }
+
+  @override
+  $BankDebitsTable createAlias(String alias) {
+    return $BankDebitsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
+  final String id;
+
+  /// The shop as the bank writes it, and with capitals and spaces ignored.
+  final String name;
+  final String shopKey;
+  final int amountPaise;
+
+  /// The day it is due by, yyyy-mm-dd.
+  final String dueDate;
+
+  /// The bank's reference for the standing instruction, the same each time.
+  final String? reference;
+
+  /// The payment the owner saved it as. Not a foreign key: if that is
+  /// deleted, the bank's row shows again.
+  final String? taskId;
+
+  /// When the bank first told of it, UTC milliseconds.
+  final int toldAt;
+  const BankDebitRow({
+    required this.id,
+    required this.name,
+    required this.shopKey,
+    required this.amountPaise,
+    required this.dueDate,
+    this.reference,
+    this.taskId,
+    required this.toldAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['shop_key'] = Variable<String>(shopKey);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['due_date'] = Variable<String>(dueDate);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    map['told_at'] = Variable<int>(toldAt);
+    return map;
+  }
+
+  BankDebitsCompanion toCompanion(bool nullToAbsent) {
+    return BankDebitsCompanion(
+      id: Value(id),
+      name: Value(name),
+      shopKey: Value(shopKey),
+      amountPaise: Value(amountPaise),
+      dueDate: Value(dueDate),
+      reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
+      taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
+      toldAt: Value(toldAt),
+    );
+  }
+
+  factory BankDebitRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankDebitRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      shopKey: serializer.fromJson<String>(json['shopKey']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      dueDate: serializer.fromJson<String>(json['dueDate']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
+      toldAt: serializer.fromJson<int>(json['toldAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'shopKey': serializer.toJson<String>(shopKey),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'dueDate': serializer.toJson<String>(dueDate),
+      'reference': serializer.toJson<String?>(reference),
+      'taskId': serializer.toJson<String?>(taskId),
+      'toldAt': serializer.toJson<int>(toldAt),
+    };
+  }
+
+  BankDebitRow copyWith({
+    String? id,
+    String? name,
+    String? shopKey,
+    int? amountPaise,
+    String? dueDate,
+    Value<String?> reference = const Value.absent(),
+    Value<String?> taskId = const Value.absent(),
+    int? toldAt,
+  }) => BankDebitRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    shopKey: shopKey ?? this.shopKey,
+    amountPaise: amountPaise ?? this.amountPaise,
+    dueDate: dueDate ?? this.dueDate,
+    reference: reference.present ? reference.value : this.reference,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    toldAt: toldAt ?? this.toldAt,
+  );
+  BankDebitRow copyWithCompanion(BankDebitsCompanion data) {
+    return BankDebitRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      shopKey: data.shopKey.present ? data.shopKey.value : this.shopKey,
+      amountPaise: data.amountPaise.present ? data.amountPaise.value : this.amountPaise,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      toldAt: data.toldAt.present ? data.toldAt.value : this.toldAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankDebitRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('shopKey: $shopKey, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('reference: $reference, ')
+          ..write('taskId: $taskId, ')
+          ..write('toldAt: $toldAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, shopKey, amountPaise, dueDate, reference, taskId, toldAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankDebitRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.shopKey == this.shopKey &&
+          other.amountPaise == this.amountPaise &&
+          other.dueDate == this.dueDate &&
+          other.reference == this.reference &&
+          other.taskId == this.taskId &&
+          other.toldAt == this.toldAt);
+}
+
+class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> shopKey;
+  final Value<int> amountPaise;
+  final Value<String> dueDate;
+  final Value<String?> reference;
+  final Value<String?> taskId;
+  final Value<int> toldAt;
+  final Value<int> rowid;
+  const BankDebitsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.shopKey = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.toldAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankDebitsCompanion.insert({
+    required String id,
+    required String name,
+    required String shopKey,
+    required int amountPaise,
+    required String dueDate,
+    this.reference = const Value.absent(),
+    this.taskId = const Value.absent(),
+    required int toldAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       shopKey = Value(shopKey),
+       amountPaise = Value(amountPaise),
+       dueDate = Value(dueDate),
+       toldAt = Value(toldAt);
+  static Insertable<BankDebitRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? shopKey,
+    Expression<int>? amountPaise,
+    Expression<String>? dueDate,
+    Expression<String>? reference,
+    Expression<String>? taskId,
+    Expression<int>? toldAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (shopKey != null) 'shop_key': shopKey,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (dueDate != null) 'due_date': dueDate,
+      if (reference != null) 'reference': reference,
+      if (taskId != null) 'task_id': taskId,
+      if (toldAt != null) 'told_at': toldAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankDebitsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? shopKey,
+    Value<int>? amountPaise,
+    Value<String>? dueDate,
+    Value<String?>? reference,
+    Value<String?>? taskId,
+    Value<int>? toldAt,
+    Value<int>? rowid,
+  }) {
+    return BankDebitsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      shopKey: shopKey ?? this.shopKey,
+      amountPaise: amountPaise ?? this.amountPaise,
+      dueDate: dueDate ?? this.dueDate,
+      reference: reference ?? this.reference,
+      taskId: taskId ?? this.taskId,
+      toldAt: toldAt ?? this.toldAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (shopKey.present) {
+      map['shop_key'] = Variable<String>(shopKey.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (toldAt.present) {
+      map['told_at'] = Variable<int>(toldAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankDebitsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('shopKey: $shopKey, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('reference: $reference, ')
+          ..write('taskId: $taskId, ')
+          ..write('toldAt: $toldAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RepeatAnswersTable extends RepeatAnswers with TableInfo<$RepeatAnswersTable, RepeatAnswerRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RepeatAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _shopKeyMeta = const VerificationMeta('shopKey');
+  @override
+  late final GeneratedColumn<String> shopKey = GeneratedColumn<String>(
+    'shop_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answeredAtMeta = const VerificationMeta('answeredAt');
+  @override
+  late final GeneratedColumn<int> answeredAt = GeneratedColumn<int>(
+    'answered_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _neverMeta = const VerificationMeta('never');
+  @override
+  late final GeneratedColumn<bool> never = GeneratedColumn<bool>(
+    'never',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("never" IN (0, 1))'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [shopKey, answeredAt, never];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'repeat_answers';
+  @override
+  VerificationContext validateIntegrity(Insertable<RepeatAnswerRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('shop_key')) {
+      context.handle(_shopKeyMeta, shopKey.isAcceptableOrUnknown(data['shop_key']!, _shopKeyMeta));
+    } else if (isInserting) {
+      context.missing(_shopKeyMeta);
+    }
+    if (data.containsKey('answered_at')) {
+      context.handle(_answeredAtMeta, answeredAt.isAcceptableOrUnknown(data['answered_at']!, _answeredAtMeta));
+    }
+    if (data.containsKey('never')) {
+      context.handle(_neverMeta, never.isAcceptableOrUnknown(data['never']!, _neverMeta));
+    } else if (isInserting) {
+      context.missing(_neverMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {shopKey};
+  @override
+  RepeatAnswerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RepeatAnswerRow(
+      shopKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}shop_key'])!,
+      answeredAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}answered_at']),
+      never: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}never'])!,
+    );
+  }
+
+  @override
+  $RepeatAnswersTable createAlias(String alias) {
+    return $RepeatAnswersTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class RepeatAnswerRow extends DataClass implements Insertable<RepeatAnswerRow> {
+  final String shopKey;
+
+  /// When "Yes" or "No" was tapped, UTC milliseconds, for the three a day;
+  /// null for a payment stopped or deleted without being asked.
+  final int? answeredAt;
+
+  /// "No", or its payment was stopped or deleted.
+  final bool never;
+  const RepeatAnswerRow({required this.shopKey, this.answeredAt, required this.never});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['shop_key'] = Variable<String>(shopKey);
+    if (!nullToAbsent || answeredAt != null) {
+      map['answered_at'] = Variable<int>(answeredAt);
+    }
+    map['never'] = Variable<bool>(never);
+    return map;
+  }
+
+  RepeatAnswersCompanion toCompanion(bool nullToAbsent) {
+    return RepeatAnswersCompanion(
+      shopKey: Value(shopKey),
+      answeredAt: answeredAt == null && nullToAbsent ? const Value.absent() : Value(answeredAt),
+      never: Value(never),
+    );
+  }
+
+  factory RepeatAnswerRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RepeatAnswerRow(
+      shopKey: serializer.fromJson<String>(json['shopKey']),
+      answeredAt: serializer.fromJson<int?>(json['answeredAt']),
+      never: serializer.fromJson<bool>(json['never']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'shopKey': serializer.toJson<String>(shopKey),
+      'answeredAt': serializer.toJson<int?>(answeredAt),
+      'never': serializer.toJson<bool>(never),
+    };
+  }
+
+  RepeatAnswerRow copyWith({String? shopKey, Value<int?> answeredAt = const Value.absent(), bool? never}) =>
+      RepeatAnswerRow(
+        shopKey: shopKey ?? this.shopKey,
+        answeredAt: answeredAt.present ? answeredAt.value : this.answeredAt,
+        never: never ?? this.never,
+      );
+  RepeatAnswerRow copyWithCompanion(RepeatAnswersCompanion data) {
+    return RepeatAnswerRow(
+      shopKey: data.shopKey.present ? data.shopKey.value : this.shopKey,
+      answeredAt: data.answeredAt.present ? data.answeredAt.value : this.answeredAt,
+      never: data.never.present ? data.never.value : this.never,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepeatAnswerRow(')
+          ..write('shopKey: $shopKey, ')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('never: $never')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(shopKey, answeredAt, never);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RepeatAnswerRow &&
+          other.shopKey == this.shopKey &&
+          other.answeredAt == this.answeredAt &&
+          other.never == this.never);
+}
+
+class RepeatAnswersCompanion extends UpdateCompanion<RepeatAnswerRow> {
+  final Value<String> shopKey;
+  final Value<int?> answeredAt;
+  final Value<bool> never;
+  final Value<int> rowid;
+  const RepeatAnswersCompanion({
+    this.shopKey = const Value.absent(),
+    this.answeredAt = const Value.absent(),
+    this.never = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RepeatAnswersCompanion.insert({
+    required String shopKey,
+    this.answeredAt = const Value.absent(),
+    required bool never,
+    this.rowid = const Value.absent(),
+  }) : shopKey = Value(shopKey),
+       never = Value(never);
+  static Insertable<RepeatAnswerRow> custom({
+    Expression<String>? shopKey,
+    Expression<int>? answeredAt,
+    Expression<bool>? never,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (shopKey != null) 'shop_key': shopKey,
+      if (answeredAt != null) 'answered_at': answeredAt,
+      if (never != null) 'never': never,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RepeatAnswersCompanion copyWith({
+    Value<String>? shopKey,
+    Value<int?>? answeredAt,
+    Value<bool>? never,
+    Value<int>? rowid,
+  }) {
+    return RepeatAnswersCompanion(
+      shopKey: shopKey ?? this.shopKey,
+      answeredAt: answeredAt ?? this.answeredAt,
+      never: never ?? this.never,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (shopKey.present) {
+      map['shop_key'] = Variable<String>(shopKey.value);
+    }
+    if (answeredAt.present) {
+      map['answered_at'] = Variable<int>(answeredAt.value);
+    }
+    if (never.present) {
+      map['never'] = Variable<bool>(never.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepeatAnswersCompanion(')
+          ..write('shopKey: $shopKey, ')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('never: $never, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12381,6 +13104,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NoteItemsTable noteItems = $NoteItemsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
   late final $PaymentRefusalsTable paymentRefusals = $PaymentRefusalsTable(this);
+  late final $BankDebitsTable bankDebits = $BankDebitsTable(this);
+  late final $RepeatAnswersTable repeatAnswers = $RepeatAnswersTable(this);
   late final $VaultCategoriesTable vaultCategories = $VaultCategoriesTable(this);
   late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
   late final $UsageDaysTable usageDays = $UsageDaysTable(this);
@@ -12416,6 +13141,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     noteItems,
     tasks,
     paymentRefusals,
+    bankDebits,
+    repeatAnswers,
     vaultCategories,
     vaultDocuments,
     usageDays,
@@ -18708,6 +19435,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> shopKey,
   Value<bool> amountVaries,
   Value<int?> paidPaise,
+  Value<String?> earlierPaise,
   Value<String?> repeatOf,
   required int createdAt,
   required int updatedAt,
@@ -18730,6 +19458,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> shopKey,
   Value<bool> amountVaries,
   Value<int?> paidPaise,
+  Value<String?> earlierPaise,
   Value<String?> repeatOf,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -18790,6 +19519,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<int> get paidPaise =>
       $composableBuilder(column: $table.paidPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get earlierPaise =>
+      $composableBuilder(column: $table.earlierPaise, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get repeatOf =>
       $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnFilters(column));
@@ -18856,6 +19588,9 @@ class $$TasksTableOrderingComposer extends Composer<_$AppDatabase, $TasksTable> 
   ColumnOrderings<int> get paidPaise =>
       $composableBuilder(column: $table.paidPaise, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get earlierPaise =>
+      $composableBuilder(column: $table.earlierPaise, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get repeatOf =>
       $composableBuilder(column: $table.repeatOf, builder: (column) => ColumnOrderings(column));
 
@@ -18907,6 +19642,9 @@ class $$TasksTableAnnotationComposer extends Composer<_$AppDatabase, $TasksTable
 
   GeneratedColumn<int> get paidPaise => $composableBuilder(column: $table.paidPaise, builder: (column) => column);
 
+  GeneratedColumn<String> get earlierPaise =>
+      $composableBuilder(column: $table.earlierPaise, builder: (column) => column);
+
   GeneratedColumn<String> get repeatOf => $composableBuilder(column: $table.repeatOf, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -18955,6 +19693,7 @@ class $$TasksTableTableManager
                 Value<String?> shopKey = const Value.absent(),
                 Value<bool> amountVaries = const Value.absent(),
                 Value<int?> paidPaise = const Value.absent(),
+                Value<String?> earlierPaise = const Value.absent(),
                 Value<String?> repeatOf = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -18976,6 +19715,7 @@ class $$TasksTableTableManager
                 shopKey: shopKey,
                 amountVaries: amountVaries,
                 paidPaise: paidPaise,
+                earlierPaise: earlierPaise,
                 repeatOf: repeatOf,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -18999,6 +19739,7 @@ class $$TasksTableTableManager
                 Value<String?> shopKey = const Value.absent(),
                 Value<bool> amountVaries = const Value.absent(),
                 Value<int?> paidPaise = const Value.absent(),
+                Value<String?> earlierPaise = const Value.absent(),
                 Value<String?> repeatOf = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -19020,6 +19761,7 @@ class $$TasksTableTableManager
                 shopKey: shopKey,
                 amountVaries: amountVaries,
                 paidPaise: paidPaise,
+                earlierPaise: earlierPaise,
                 repeatOf: repeatOf,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -19164,6 +19906,336 @@ typedef $$PaymentRefusalsTableProcessedTableManager =
       $$PaymentRefusalsTableUpdateCompanionBuilder,
       (PaymentRefusal, BaseReferences<_$AppDatabase, $PaymentRefusalsTable, PaymentRefusal>),
       PaymentRefusal,
+      PrefetchHooks Function()
+    >;
+typedef $$BankDebitsTableCreateCompanionBuilder = BankDebitsCompanion Function({
+  required String id,
+  required String name,
+  required String shopKey,
+  required int amountPaise,
+  required String dueDate,
+  Value<String?> reference,
+  Value<String?> taskId,
+  required int toldAt,
+  Value<int> rowid,
+});
+typedef $$BankDebitsTableUpdateCompanionBuilder = BankDebitsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> shopKey,
+  Value<int> amountPaise,
+  Value<String> dueDate,
+  Value<String?> reference,
+  Value<String?> taskId,
+  Value<int> toldAt,
+  Value<int> rowid,
+});
+
+class $$BankDebitsTableFilterComposer extends Composer<_$AppDatabase, $BankDebitsTable> {
+  $$BankDebitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get shopKey =>
+      $composableBuilder(column: $table.shopKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get toldAt =>
+      $composableBuilder(column: $table.toldAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BankDebitsTableOrderingComposer extends Composer<_$AppDatabase, $BankDebitsTable> {
+  $$BankDebitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get shopKey =>
+      $composableBuilder(column: $table.shopKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountPaise =>
+      $composableBuilder(column: $table.amountPaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get toldAt =>
+      $composableBuilder(column: $table.toldAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BankDebitsTableAnnotationComposer extends Composer<_$AppDatabase, $BankDebitsTable> {
+  $$BankDebitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get shopKey => $composableBuilder(column: $table.shopKey, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(column: $table.amountPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get dueDate => $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get reference => $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId => $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<int> get toldAt => $composableBuilder(column: $table.toldAt, builder: (column) => column);
+}
+
+class $$BankDebitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankDebitsTable,
+          BankDebitRow,
+          $$BankDebitsTableFilterComposer,
+          $$BankDebitsTableOrderingComposer,
+          $$BankDebitsTableAnnotationComposer,
+          $$BankDebitsTableCreateCompanionBuilder,
+          $$BankDebitsTableUpdateCompanionBuilder,
+          (BankDebitRow, BaseReferences<_$AppDatabase, $BankDebitsTable, BankDebitRow>),
+          BankDebitRow,
+          PrefetchHooks Function()
+        > {
+  $$BankDebitsTableTableManager(_$AppDatabase db, $BankDebitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BankDebitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BankDebitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BankDebitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> shopKey = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String> dueDate = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<int> toldAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BankDebitsCompanion(
+                id: id,
+                name: name,
+                shopKey: shopKey,
+                amountPaise: amountPaise,
+                dueDate: dueDate,
+                reference: reference,
+                taskId: taskId,
+                toldAt: toldAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String shopKey,
+                required int amountPaise,
+                required String dueDate,
+                Value<String?> reference = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                required int toldAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BankDebitsCompanion.insert(
+                id: id,
+                name: name,
+                shopKey: shopKey,
+                amountPaise: amountPaise,
+                dueDate: dueDate,
+                reference: reference,
+                taskId: taskId,
+                toldAt: toldAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BankDebitsTable, BankDebitRow>(table),
+                  BaseReferences<_$AppDatabase, $BankDebitsTable, BankDebitRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BankDebitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankDebitsTable,
+      BankDebitRow,
+      $$BankDebitsTableFilterComposer,
+      $$BankDebitsTableOrderingComposer,
+      $$BankDebitsTableAnnotationComposer,
+      $$BankDebitsTableCreateCompanionBuilder,
+      $$BankDebitsTableUpdateCompanionBuilder,
+      (BankDebitRow, BaseReferences<_$AppDatabase, $BankDebitsTable, BankDebitRow>),
+      BankDebitRow,
+      PrefetchHooks Function()
+    >;
+typedef $$RepeatAnswersTableCreateCompanionBuilder = RepeatAnswersCompanion Function({
+  required String shopKey,
+  Value<int?> answeredAt,
+  required bool never,
+  Value<int> rowid,
+});
+typedef $$RepeatAnswersTableUpdateCompanionBuilder = RepeatAnswersCompanion Function({
+  Value<String> shopKey,
+  Value<int?> answeredAt,
+  Value<bool> never,
+  Value<int> rowid,
+});
+
+class $$RepeatAnswersTableFilterComposer extends Composer<_$AppDatabase, $RepeatAnswersTable> {
+  $$RepeatAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get shopKey =>
+      $composableBuilder(column: $table.shopKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get answeredAt =>
+      $composableBuilder(column: $table.answeredAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get never => $composableBuilder(column: $table.never, builder: (column) => ColumnFilters(column));
+}
+
+class $$RepeatAnswersTableOrderingComposer extends Composer<_$AppDatabase, $RepeatAnswersTable> {
+  $$RepeatAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get shopKey =>
+      $composableBuilder(column: $table.shopKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get answeredAt =>
+      $composableBuilder(column: $table.answeredAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get never =>
+      $composableBuilder(column: $table.never, builder: (column) => ColumnOrderings(column));
+}
+
+class $$RepeatAnswersTableAnnotationComposer extends Composer<_$AppDatabase, $RepeatAnswersTable> {
+  $$RepeatAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get shopKey => $composableBuilder(column: $table.shopKey, builder: (column) => column);
+
+  GeneratedColumn<int> get answeredAt => $composableBuilder(column: $table.answeredAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get never => $composableBuilder(column: $table.never, builder: (column) => column);
+}
+
+class $$RepeatAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RepeatAnswersTable,
+          RepeatAnswerRow,
+          $$RepeatAnswersTableFilterComposer,
+          $$RepeatAnswersTableOrderingComposer,
+          $$RepeatAnswersTableAnnotationComposer,
+          $$RepeatAnswersTableCreateCompanionBuilder,
+          $$RepeatAnswersTableUpdateCompanionBuilder,
+          (RepeatAnswerRow, BaseReferences<_$AppDatabase, $RepeatAnswersTable, RepeatAnswerRow>),
+          RepeatAnswerRow,
+          PrefetchHooks Function()
+        > {
+  $$RepeatAnswersTableTableManager(_$AppDatabase db, $RepeatAnswersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$RepeatAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$RepeatAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$RepeatAnswersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> shopKey = const Value.absent(),
+            Value<int?> answeredAt = const Value.absent(),
+            Value<bool> never = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => RepeatAnswersCompanion(shopKey: shopKey, answeredAt: answeredAt, never: never, rowid: rowid),
+          createCompanionCallback: ({
+            required String shopKey,
+            Value<int?> answeredAt = const Value.absent(),
+            required bool never,
+            Value<int> rowid = const Value.absent(),
+          }) => RepeatAnswersCompanion.insert(shopKey: shopKey, answeredAt: answeredAt, never: never, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RepeatAnswersTable, RepeatAnswerRow>(table),
+                  BaseReferences<_$AppDatabase, $RepeatAnswersTable, RepeatAnswerRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RepeatAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RepeatAnswersTable,
+      RepeatAnswerRow,
+      $$RepeatAnswersTableFilterComposer,
+      $$RepeatAnswersTableOrderingComposer,
+      $$RepeatAnswersTableAnnotationComposer,
+      $$RepeatAnswersTableCreateCompanionBuilder,
+      $$RepeatAnswersTableUpdateCompanionBuilder,
+      (RepeatAnswerRow, BaseReferences<_$AppDatabase, $RepeatAnswersTable, RepeatAnswerRow>),
+      RepeatAnswerRow,
       PrefetchHooks Function()
     >;
 typedef $$VaultCategoriesTableCreateCompanionBuilder = VaultCategoriesCompanion Function({
@@ -20252,6 +21324,8 @@ class $AppDatabaseManager {
   $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db, _db.tasks);
   $$PaymentRefusalsTableTableManager get paymentRefusals =>
       $$PaymentRefusalsTableTableManager(_db, _db.paymentRefusals);
+  $$BankDebitsTableTableManager get bankDebits => $$BankDebitsTableTableManager(_db, _db.bankDebits);
+  $$RepeatAnswersTableTableManager get repeatAnswers => $$RepeatAnswersTableTableManager(_db, _db.repeatAnswers);
   $$VaultCategoriesTableTableManager get vaultCategories =>
       $$VaultCategoriesTableTableManager(_db, _db.vaultCategories);
   $$VaultDocumentsTableTableManager get vaultDocuments => $$VaultDocumentsTableTableManager(_db, _db.vaultDocuments);

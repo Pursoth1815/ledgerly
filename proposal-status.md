@@ -584,7 +584,7 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 
 | Part | What | State |
 | --- | --- | --- |
-| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner on 26 Dec 2026. PR C not started |
+| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner and merged on 26 Dec 2026 (#146). PR C drawn as round 56 (group 27), approved on 26 Dec 2026 with the middle amount and five fixes, built on `feat/agenda-repeat` (database version 33), approved by the owner on 27 Dec 2026 |
 | 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Not started |
 | 3 | Show tickets from SMS and Gmail, each one confirmed | Not started; waits for the owner's real messages |
 | 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Not started |
@@ -603,6 +603,17 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **For PR B:** SIP and PLI confirmations count as proof of payment, never twice with the bank's own debit. A changed amount asks the first time, then is remembered and closed after Looks Good with Undo; it still asks if the owner also buys other things there, or more than one payment or item could match. If Gmail is connected, it is checked before Not seen yet shows.
 - **For PR C:** "Repeat?" after three payments about a month apart, or two of the same amount at least 60 days apart; one question at a time, and never again for a shop after No. An upcoming-debit SMS shows as information only, "from your bank", and goes after three days without a payment.
 
+**The owner's answers for PR C (26 Dec 2026)**
+
+- **When "Repeat?" asks** (replaces the line above): three payments of the same amount about a month apart, in any category; or, only for Bills, Rent, Subscriptions, Insurance and Investments, two of the same amount at least 60 days apart, or three of different amounts about one or two months apart ("Usually about ₹225", the middle of the last three). Not when the owner also buys other things there, the shop is in the Agenda or was stopped, or the next date is long past.
+- At most three "Repeat?" questions a day, one at a time, after any "Was this it?", which doesn't count towards them. No is for good, for that shop.
+- **Yes** adds the payment at once, with the category and icon of the past payments and the 09:00 reminder, and Undo.
+- **The bank's row** has no Paid and no notification, counts once in the totals, and opens New payment filled in; a saved payment replaces it. The same debit told again never makes a second row. Only ICICI's card wording is read.
+- **An amount that changes** is the middle of the last three everywhere: the question, the row ("about ₹225") and the totals. "More" or "less than usual" is only for fixed amounts.
+- **"Due"** counts only overdue and today's items; a payment due tomorrow comes after today's tasks.
+- **A payment already in the Agenda** stays one row and keeps its own reminder. It shows the bank's amount for this time only, with "₹50 more than usual" or less.
+- **Tried on the owner's saved payments, on the phone, counts only:** 121 payments, 62 shops, 9 of them paid three times or more; no question now or on any earlier day, and none wrong. Loopd held 50 days of payments, too few for any of the rules, so whether they ask wrongly is Not Yet Verified. The first real question can come in January 2027 at the earliest.
+
 **Part 1, PR A, as built (approved by the owner on 26 Dec 2026)**
 
 Built on `feat/agenda` (database version 31: a task may have an amount, a category, a linked expense and a number of days or months). A payment is a task with an amount, and never money itself (ADR 0021). Existing tasks, repeats and reminders are copied as they are; the update is tested with old rows of every kind. What was settled while building is in `docs/mockups/README.md`, "Phase 12, part 1".
@@ -617,3 +628,11 @@ Built on `feat/agenda-matching` (database version 32: a payment remembers its sh
 - **Found while building:** a fund's SIP message gives the amount after the 0.005% stamp duty (₹1,749.91 for ₹1,750), so Loopd puts the duty back. Without that, the bank's debit and the Agenda would never match it.
 
 Not Yet Verified: the database update on the owner's own data; the next real SIP and PLI message, and the bank's own debit for one, whose wording has not been seen; Looks Good on a notification, which closes the payment only when Loopd next opens; and everything else on the phone. iOS: Not Yet Verified.
+
+**Part 1, PR C, as built (approved by the owner on 27 Dec 2026)**
+
+Built on `feat/agenda-repeat` (database version 33: the debits the bank tells of, the answers to "Repeat?", and what was paid before a payment was added). The rules are in ADR 0021, and what was settled while building in `docs/mockups/README.md`, "\"Repeat?\" and the bank's row, as built".
+
+Installed on the owner's phone on 27 Dec 2026, where it opened with no errors in its log.
+
+Not Yet Verified: a real question, before enough months are saved; the next real ICICI message about a debit still to come, and its row on the phone. iOS: Not Yet Verified.

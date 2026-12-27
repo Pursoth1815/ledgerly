@@ -50,9 +50,12 @@
 </span>
 </sc-if>
 <sc-if value="{{t.pay}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{t.tap}}" aria-expanded="{{t.expanded}}" aria-label="{{t.rowLabel}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px">
+<button onClick="{{t.tap}}" aria-expanded="{{t.expanded}}" aria-label="{{t.rowLabel}}" style="flex: 1; min-width: 0; min-height: 44px; padding: {{t.pad}}; border: 0; background: transparent; font-family: inherit; text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: {{t.gap}}">
 <span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: {{t.titleColor}}; text-decoration: {{t.strike}}; transition: color 200ms ease">{{t.title}}</span>
 <span style="font-size: 12px; font-weight: 600; color: {{t.subColor}}">{{t.sub}}</span>
+<sc-if value="{{t.note}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; font-weight: {{t.noteWeight}}; color: {{t.noteColor}}">{{t.note}}</span>
+</sc-if>
 </button>
 <span style="flex-shrink: 0; font-size: 15px; font-weight: 800; color: {{c.t1}}">{{t.amount}}</span>
 </sc-if>
@@ -71,11 +74,13 @@
 </sc-if>
 </div>
 </sc-for>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}">
 <a href="Agenda.dc.html" style="min-height: 44px; margin-bottom: -6px; padding-left: 48px; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: {{c.t2}}; text-decoration: none">{{more}}</a>
+</sc-if>
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"seen":{"editor":"enum","options":["all","late","was","closed"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":290}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"seen":{"editor":"enum","options":["all","late","was","closed","repeat","usual","bank"],"default":"all"},"open":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":290}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -98,12 +103,19 @@ class Component extends DCLogic {
     };
     const open = (this.state || {}).open || '';
     const late = this.props.seen === 'late';
-    const was = this.props.seen === 'was', closed = this.props.seen === 'closed';
+    const was = this.props.seen === 'was';
+    // "Repeat?" comes after "Was this it?", at most three a day. The bank's
+    // row is information only: no Paid. An amount that is not the usual one
+    // is said under the date, on the owner's own payment.
+    const repeat = this.props.seen === 'repeat', usual = this.props.seen === 'usual', bank = this.props.seen === 'bank';
+    const closed = this.props.seen === 'closed' || repeat || usual;
     // One question at a time, after Looks Good. Yes is tinted, as Paid.
     const say = (label, yes) => ({ label, bg: yes ? c.moneyT : c.s1, fg: yes ? c.money : c.t1 });
     const which = this.props.ask === 'which';
     const ask = which
       ? { title: 'Which one was it?', sub: '₹859 to Skytel today', label: 'Which payment was it?', answers: [say('Skytel recharge', true), say('Skytel, home', true), say('Neither')] }
+      : repeat ? { title: 'Repeat Skytel every 84 days?', sub: '₹859 on 23 Aug and today', label: 'Repeat Skytel every 84 days?', answers: [say('Yes', true), say('No')] }
+      : usual ? { title: 'Repeat Lakenet every month?', sub: 'Usually about ₹225 · last 3 months', label: 'Repeat Lakenet every month?', answers: [say('Yes', true), say('No')] }
       : { title: 'Was this Lakeflix?', sub: '₹249 to Lakeflix today, not ₹199', label: 'Was this Lakeflix?', answers: [say('Yes', true), say('No')] };
     // Three rows at most, the most urgent first; the rest are counted.
     // Payments not seen yet, payments due today, overdue tasks, today's
@@ -113,6 +125,10 @@ class Component extends DCLogic {
       { id: 'sip', title: 'Lake Fund SIP', sub: 'Not seen yet · 11 Nov', pay: '₹1,750', cat: 'invest', act: true, warn: true },
       { id: 'premium', title: 'Health premium', sub: 'Not seen yet · 14 Nov', pay: '₹1,140', cat: 'cover', act: true },
       skytel
+    ] : bank ? [
+      { id: 'cloudbox', title: 'Cloudbox', sub: 'Due today', note: '₹50 more than usual', pay: '₹249', cat: 'subs', act: true },
+      { id: 'elec', title: 'Call electrician', sub: 'Today · 18:00' },
+      { id: 'lakeflix', title: 'Lakeflix', sub: 'Due tomorrow · from your bank', pay: '₹199', cat: 'fresh', bank: true }
     ] : closed ? [
       { id: 'book1', title: 'Return library book', sub: 'Overdue · yesterday', overdue: true },
       { id: 'elec', title: 'Call electrician', sub: 'Today · 18:00' },
@@ -129,8 +145,10 @@ class Component extends DCLogic {
         task: !t.pay, pay: !!t.pay, amount: t.pay || '', act: !!t.act,
             tile: (cats[t.cat] || cats.bills)[0], ink: (cats[t.cat] || cats.bills)[2] || '#0D0F14', icon: (cats[t.cat] || cats.bills)[1],
             open: open === t.id, early: !t.act, expanded: open === t.id ? 'true' : 'false',
-            tap: () => this.setState({ open: open === t.id ? '' : t.id }),
-            rowLabel: t.title + ', ' + t.pay + ', ' + t.sub + '. Show actions',
+            tap: () => t.bank || this.setState({ open: open === t.id ? '' : t.id }),
+            rowLabel: t.title + ', ' + t.pay + ', ' + t.sub + (t.note ? ', ' + t.note : '') + (t.bank ? '. Add as a payment' : '. Show actions'),
+            note: t.note || '', pad: t.note ? '8px 0' : '0', gap: t.note ? '4px' : '2px',
+            noteWeight: t.less ? '600' : '700', noteColor: t.less ? c.t3 : c.t1,
             paidLabel: 'Paid: ' + t.title, skipLabel: 'Skip this time: ' + t.title, editLabel: 'Edit: ' + t.title,
             pressed: d ? 'true' : 'false',
         a11y: (d ? 'Mark not done: ' : 'Mark done: ') + t.title,
@@ -144,8 +162,8 @@ class Component extends DCLogic {
         subColor: t.warn ? c.review : t.overdue && !d ? c.red : c.t3
       };
     });
-    const left = (late ? 7 : closed ? 4 : 5) - taskDefs.filter((t) => done[t.id]).length;
-    return { c, tasks, tasksLeft: left + ' due', ask, hasAsk: was, more: (late ? 4 : closed ? 1 : 2) + ' more', h: (this.props.h || '290') + 'px' };
+    const left = (late ? 7 : closed ? 4 : bank ? 2 : 5) - taskDefs.filter((t) => done[t.id]).length;
+    return { c, tasks, tasksLeft: left + ' due', ask, hasMore: !bank, hasAsk: was || repeat || usual, more: (late ? 4 : closed ? 1 : 2) + ' more', h: (this.props.h || '290') + 'px' };
   }
 }
 </script>

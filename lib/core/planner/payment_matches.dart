@@ -38,8 +38,9 @@ PaymentFit? fitOf(Task payment, {required String? shop, required int paise, requ
   if (taskDay(day).isBefore(firstPaidDay(payment))) return null;
   final key = SpendingEntry.shopKeyOf(shop);
   final fit = PaymentFit(
-    sameShop: key != null && (key == payment.shopKey || _sameWords(payment.title, key)),
-    sameAmount: paise == payment.amountPaise,
+    sameShop: key != null && (key == payment.shopKey || sameShop(payment.title, key)),
+    // What the bank said it will take this time is its amount too.
+    sameAmount: paise == payment.amountPaise || paise == payment.bank?.amountPaise,
   );
   return fit.sameShop || fit.sameAmount ? fit : null;
 }
@@ -47,7 +48,7 @@ PaymentFit? fitOf(Task payment, {required String? shop, required int paise, requ
 final _notWord = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
 
 /// Whether every word of one name is in the other.
-bool _sameWords(String a, String b) {
+bool sameShop(String a, String b) {
   Set<String> words(String name) => {
     for (final word in name.toLowerCase().split(_notWord))
       if (word.isNotEmpty) word,

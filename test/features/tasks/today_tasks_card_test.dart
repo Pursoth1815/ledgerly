@@ -155,6 +155,39 @@ void main() {
   Future<void> addPayment(TasksEngine tasks, String title, int offset, {int rupees = 859}) =>
       tasks.add(TaskInput(title: title, due: DateTime(2026, 12, 15 + offset), amountPaise: rupees * 100));
 
+  testWidgets('a payment due tomorrow is not due yet: not counted, nor in "more", and last', (tester) async {
+    await pumpToday(
+      tester,
+      seed: (tasks) async {
+        await tasks.noteBankDebit(name: 'Lake Play', amountPaise: 64000, due: DateTime(2026, 12, 16), toldAt: now);
+        await tasks.add(TaskInput(title: 'Call electrician', due: today));
+        await addPayment(tasks, 'Skytel recharge', 0);
+      },
+    );
+    expect(find.text('Agenda · 2 due'), findsOneWidget);
+    expect(rows(tester), ['Skytel recharge', 'Call electrician', 'Lake Play']);
+    expect(find.text('Due tomorrow · from your bank'), findsOneWidget);
+    expect(find.textContaining('more'), findsNothing);
+  });
+
+  testWidgets('more than usual is bold; less than usual is as grey as the date', (tester) async {
+    await pumpToday(
+      tester,
+      seed: (tasks) async {
+        for (final (shop, told) in [('Lake Play', 90900), ('Skytel', 80900)]) {
+          await addPayment(tasks, shop, 0);
+          await tasks.noteBankDebit(name: shop, amountPaise: told, due: today, toldAt: now);
+        }
+      },
+    );
+    TextStyle style(String text) => tester.widget<Text>(find.text(text)).style!;
+    final date = tester.widget<Text>(find.text('Due today').first).style!;
+    expect(style('₹50 less than usual').color, date.color);
+    expect(style('₹50 less than usual').fontWeight, date.fontWeight);
+    expect(style('₹50 more than usual').fontWeight, FontWeight.w700);
+    expect(style('₹50 more than usual').color, isNot(date.color));
+  });
+
   testWidgets('payments first: not seen, due today, then overdue and today\'s tasks; three rows and "more"', (
     tester,
   ) async {

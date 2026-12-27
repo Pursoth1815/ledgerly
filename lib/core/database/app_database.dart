@@ -47,6 +47,8 @@ part 'app_database.g.dart';
     NoteItems,
     Tasks,
     PaymentRefusals,
+    BankDebits,
+    RepeatAnswers,
     VaultCategories,
     VaultDocuments,
     UsageDays,
@@ -57,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 32;
+  int get schemaVersion => 33;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -255,6 +257,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(tasks, tasks.amountVaries);
         await migrator.addColumn(tasks, tasks.paidPaise);
         await migrator.createTable(schema.paymentRefusals);
+      },
+      // Phase 12, part 1, PR C: debits the bank tells of, the answers to
+      // "Repeat?", and the amounts paid before a payment was added.
+      from32To33: (migrator, schema) async {
+        await migrator.addColumn(schema.tasks, schema.tasks.earlierPaise);
+        await migrator.createTable(schema.bankDebits);
+        await migrator.createTable(schema.repeatAnswers);
       },
     ),
     beforeOpen: (details) async {

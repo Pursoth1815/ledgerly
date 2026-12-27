@@ -5,8 +5,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../database/app_database.dart';
 import '../errors/app_exception.dart';
+import '../ledger/ledger_types.dart';
+import 'bank_debits.dart';
 import 'planner_dao.dart';
 import 'planner_types.dart';
+import 'repeat_questions.dart';
 
 part 'tasks_engine.g.dart';
 
@@ -38,20 +41,151 @@ class TasksEngine {
   /// Every task, open and done, as they change.
   Stream<List<Task>> watchTasks() => _dao.watchTaskChanges().asyncMap((_) => tasks());
 
-  /// Every task, open and done.
-  Future<List<Task>> tasks() async => [for (final row in await _dao.allTasks()) _task(row)];
+  /// Every task, open and done, each payment with what the bank said about it.
+  Future<List<Task>> tasks() async => (await placed()).tasks;
 
-  Future<Task?> task(String id) async {
-    final row = await _dao.taskById(id);
-    return row == null ? null : _task(row);
-  }
+  /// The same, and the bank's debits that are not one of the payments.
+  Future<({List<Task> tasks, List<BankDebit> alone})> placed() async => placeBankDebits(
+    [for (final row in await _dao.allTasks()) _task(row)],
+    [for (final row in await _dao.allBankDebits()) _debit(row)],
+  );
 
-  /// Saves a new task and returns its id.
-  Future<String> add(TaskInput input) async {
+  Future<Task?> task(String id) async => (await tasks()).where((task) => task.id == id).firstOrNull;
+
+  /// Saves a new task and returns its id. One added from the bank's row takes
+  /// that row's place.
+  Future<String> add(TaskInput input, {BankDebit? from}) => _dao.inTransaction(() async {
     final id = _newId();
     final now = _now;
-    await _dao.insertTask(_row(_checked(input), id: id, createdAt: now, updatedAt: now));
+    final checked = _checked(input);
+    final takes = from != null && checked.amountPaise != null;
+    await _dao.insertTask(
+      _row(checked, id: id, createdAt: now, updatedAt: now).copyWith(shopKey: takes ? Value(from.shopKey) : null),
+    );
+    if (takes) await _dao.changeBankDebit(from.id, BankDebitsCompanion(taskId: Value(id)));
     return id;
+  });
+
+  // --- Debits the bank tells of (PR C) --------------------------------------
+
+  /// How long a debit is kept after its date, so its message read again does
+  /// not bring it back.
+  static const _keptDays = 60;
+
+  /// Two messages about one debit can name dates a few days apart.
+  static const _sameDebitDays = 3;
+
+  /// Notes a debit the bank said is still to come. Told again, it stays one:
+  /// the same shop within a few days, with the same reference, or the same
+  /// amount when a message has none. The later message's amount and date count.
+  Future<void> noteBankDebit({
+    required String name,
+    required int amountPaise,
+    required DateTime due,
+    required DateTime toldAt,
+    String? reference,
+  }) => _dao.inTransaction(() async {
+    final today = taskDay(_clock());
+    final key = SpendingEntry.shopKeyOf(name);
+    if (key == null || daysBetween(due, today) > BankDebit.daysKept) return;
+    await _dao.removeBankDebitsBefore(_date(DateTime(today.year, today.month, today.day - _keptDays)));
+    for (final row in await _dao.allBankDebits()) {
+      final same = reference != null && row.reference != null
+          ? reference == row.reference
+          : amountPaise == row.amountPaise;
+      if (row.shopKey != key || !same || daysBetween(_parse(row.dueDate), due).abs() > _sameDebitDays) continue;
+      await _dao.changeBankDebit(
+        row.id,
+        BankDebitsCompanion(amountPaise: Value(amountPaise), dueDate: Value(_date(due))),
+      );
+      return;
+    }
+    await _dao.insertBankDebit(
+      BankDebitsCompanion.insert(
+        id: _newId(),
+        name: name.trim(),
+        shopKey: key,
+        amountPaise: amountPaise,
+        dueDate: _date(due),
+        reference: Value(reference),
+        toldAt: toldAt.toUtc().millisecondsSinceEpoch,
+      ),
+    );
+  });
+
+  // --- "Repeat?" (PR C) -----------------------------------------------------
+
+  /// The shops never to ask about, and how many questions were answered today.
+  Future<({Set<String> never, int today})> repeatAnswers() async {
+    final today = taskDay(_clock());
+    final rows = await _dao.allRepeatAnswers();
+    return (
+      never: {
+        for (final row in rows)
+          if (row.never) row.shopKey,
+      },
+      today: rows.where((row) {
+        final at = row.answeredAt;
+        return at != null && taskDay(DateTime.fromMillisecondsSinceEpoch(at)) == today;
+      }).length,
+    );
+  }
+
+  /// "Yes": adds the payment, due next, with its category and the reminder on
+  /// its day. Returns its id, for [undoRepeat].
+  Future<String> addRepeat(RepeatQuestion question) => _dao.inTransaction(() async {
+    // A second tap before the question is gone adds nothing.
+    final added = (await _dao.allTasks()).where((row) => row.doneAt == null && row.shopKey == question.shopKey);
+    if (added.isNotEmpty) return added.first.id;
+    final id = _newId();
+    final now = _now;
+    final input = _checked(
+      TaskInput(
+        title: question.name,
+        due: question.next,
+        remind: TaskRemind.atTime,
+        repeat: question.repeat,
+        every: question.every,
+        amountPaise: question.amountPaise,
+      ),
+    );
+    await _dao.insertTask(
+      _row(input, id: id, createdAt: now, updatedAt: now).copyWith(
+        categoryId: Value(question.categoryId),
+        shopKey: Value(question.shopKey),
+        amountVaries: Value(question.varies),
+        earlierPaise: Value(question.varies ? question.paid.join(',') : null),
+      ),
+    );
+    await _dao.putRepeatAnswer(_answer(question.shopKey, now, never: false));
+    return id;
+  });
+
+  /// Undo after "Yes": the payment goes, and the question comes back.
+  Future<void> undoRepeat(String id, String shopKey) => _dao.inTransaction(() async {
+    await _dao.removeTask(id);
+    await _dao.removeRepeatAnswer(shopKey);
+  });
+
+  /// "No": never ask about [shopKey] again. [undoRefuseRepeat] takes it back.
+  Future<void> refuseRepeat(String shopKey) => _dao.putRepeatAnswer(_answer(shopKey, _now, never: true));
+
+  Future<void> undoRefuseRepeat(String shopKey) => _dao.removeRepeatAnswer(shopKey);
+
+  static RepeatAnswersCompanion _answer(String shopKey, int? at, {required bool never}) =>
+      RepeatAnswersCompanion(shopKey: Value(shopKey), answeredAt: Value(at), never: Value(never));
+
+  /// Notes that the shop of [payment], stopped or deleted, is not asked about,
+  /// or may be again. An answer given today still counts towards the day's.
+  Future<void> _neverRepeat(Task payment, {required bool never}) async {
+    final key = payment.shopKey ?? SpendingEntry.shopKeyOf(payment.title);
+    if (key == null) return;
+    final before = (await _dao.allRepeatAnswers()).where((row) => row.shopKey == key).firstOrNull;
+    if (!never && before?.answeredAt == null) {
+      await _dao.removeRepeatAnswer(key);
+    } else {
+      await _dao.putRepeatAnswer(_answer(key, before?.answeredAt, never: never));
+    }
   }
 
   /// Changes task [id]. Given a new date or repeat, a monthly task takes that
@@ -73,21 +207,27 @@ class TasksEngine {
         shopKey: Value(existing.shopKey),
         amountVaries: Value(existing.amountVaries),
         paidPaise: Value(existing.paidPaise),
+        earlierPaise: Value(existing.earlierPaise),
       ),
     );
   }
 
-  /// Deletes task [id] and returns it, so Undo can put it back.
-  Future<Task> delete(String id) async {
+  /// Deletes task [id] and returns it, so Undo can put it back. Deleting a
+  /// repeating payment says its shop is not to be asked about.
+  Future<Task> delete(String id) => _dao.inTransaction(() async {
     final existing = await task(id);
     if (existing == null) throw const PlannerException(PlannerFailure.notFound);
     await _dao.removeTask(id);
+    if (_repeats(existing)) await _neverRepeat(existing, never: true);
     return existing;
-  }
+  });
+
+  static bool _repeats(Task task) => task.isPayment && task.repeat != TaskRepeat.none;
 
   /// Puts back a task that [delete] removed.
-  Future<void> restore(Task task) async {
+  Future<void> restore(Task task) => _dao.inTransaction(() async {
     if (await _dao.taskById(task.id) != null) return;
+    if (_repeats(task)) await _neverRepeat(task, never: false);
     await _dao.insertTask(
       _row(task.input, id: task.id, createdAt: task.createdAt.toUtc().millisecondsSinceEpoch, updatedAt: _now).copyWith(
         repeatDay: Value(task.monthDay),
@@ -98,9 +238,10 @@ class TasksEngine {
         shopKey: Value(task.shopKey),
         amountVaries: Value(task.amountVaries),
         paidPaise: Value(task.paidPaise),
+        earlierPaise: Value(task.earlier.isEmpty ? null : task.earlier.join(',')),
       ),
     );
-  }
+  });
 
   /// Ticks task [id]. A task that repeats moves to its next date, and a
   /// done copy of this time goes to Completed.
@@ -114,8 +255,8 @@ class TasksEngine {
   });
 
   /// Closes [task] for this time. One that repeats moves to its next date and
-  /// leaves a done copy. A payment whose amount changes expects what was just
-  /// paid the next time.
+  /// leaves a done copy. A payment whose amount changes expects the usual
+  /// amount the next time ([usualPaise]).
   Future<TaskTick> _close(
     Task task, {
     required DateTime closedOn,
@@ -168,11 +309,20 @@ class TasksEngine {
         dueDate: Value(_date(next)),
         categoryId: category,
         expenseId: const Value(null),
-        amountPaise: task.amountVaries && paid != null ? Value(paid) : const Value.absent(),
+        amountPaise: task.amountVaries && paid != null ? Value(await _usual(task)) : const Value.absent(),
         updatedAt: Value(now),
       ),
     );
     return TaskTick(taskId: id, copyId: copyId, previousDue: task.due, next: next);
+  }
+
+  /// The usual amount of [payment], from what was paid for it so far.
+  Future<int> _usual(Task payment) async {
+    final paid = [
+      for (final row in await _dao.allTasks())
+        if (row.repeatOf == payment.id && row.doneAt != null && row.expenseId != null) row,
+    ]..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    return usualPaise([...payment.earlier, for (final row in paid) row.paidPaise ?? row.amountPaise!]);
   }
 
   /// Payment [id] as it is, still open.
@@ -286,16 +436,16 @@ class TasksEngine {
       }
       final isLast = !all.any((task) => task.repeatOf == seriesId && task.dueDate.compareTo(row.dueDate) > 0);
       if (isLast && series.repeat != TaskRepeat.none.db && row.dueDate.compareTo(series.dueDate) < 0) {
+        // The amount this time taught is taken back too, unless the owner has
+        // typed another since.
+        final taught = series.amountVaries && series.amountPaise == await _usual(_task(series));
         await _dao.removeTask(id);
         await _dao.changeTask(
           seriesId,
           TasksCompanion(
             dueDate: Value(row.dueDate),
             expenseId: Value(row.expenseId),
-            // The amount this time taught is taken back too.
-            amountPaise: row.paidPaise != null && series.amountPaise == row.paidPaise
-                ? Value(row.amountPaise)
-                : const Value.absent(),
+            amountPaise: taught ? Value(row.amountPaise) : const Value.absent(),
             updatedAt: now,
           ),
         );
@@ -313,16 +463,19 @@ class TasksEngine {
     );
   });
 
-  /// Ends the repeats of payment [id]: it stays once, on its date. Returns it
-  /// as it was, for [undoStop].
+  /// Ends the repeats of payment [id]: it stays once, on its date, and its
+  /// shop is not asked about. Returns it as it was, for [undoStop].
   Future<Task> stopRepeating(String id) => _dao.inTransaction(() async {
     final payment = await _openPayment(id);
     await _writeRepeat(id, TaskRepeat.none, null, null);
+    await _neverRepeat(payment, never: true);
     return payment;
   });
 
-  Future<void> undoStop(Task before) =>
-      _writeRepeat(before.id, before.repeat, before.repeat.counted ? before.every : null, before.monthDay);
+  Future<void> undoStop(Task before) => _dao.inTransaction(() async {
+    await _writeRepeat(before.id, before.repeat, before.repeat.counted ? before.every : null, before.monthDay);
+    await _neverRepeat(before, never: false);
+  });
 
   Future<void> _writeRepeat(String id, TaskRepeat repeat, int? every, int? day) => _dao.changeTask(
     id,
@@ -429,11 +582,22 @@ class TasksEngine {
     shopKey: row.shopKey,
     amountVaries: row.amountVaries,
     paidPaise: row.paidPaise,
+    earlier: [for (final paise in row.earlierPaise?.split(',') ?? const <String>[]) int.parse(paise)],
     doneAt: row.doneAt == null ? null : DateTime.fromMillisecondsSinceEpoch(row.doneAt!, isUtc: true).toLocal(),
     repeatOf: row.repeatOf,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true).toLocal(),
   );
 }
+
+BankDebit _debit(BankDebitRow row) => BankDebit(
+  id: row.id,
+  name: row.name,
+  shopKey: row.shopKey,
+  amountPaise: row.amountPaise,
+  due: TasksEngine._parse(row.dueDate),
+  toldAt: DateTime.fromMillisecondsSinceEpoch(row.toldAt, isUtc: true).toLocal(),
+  taskId: row.taskId,
+);
 
 @Riverpod(keepAlive: true)
 TasksEngine tasksEngine(Ref ref) => TasksEngine(ref.watch(appDatabaseProvider));

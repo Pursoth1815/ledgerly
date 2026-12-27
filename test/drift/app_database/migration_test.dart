@@ -341,7 +341,7 @@ void main() {
   });
 
   test(
-    '31 to 32 keeps every task and payment, with nothing learnt yet',
+    '31 to 33 keeps every task and payment, with nothing learnt yet',
     () async {
       final schema = await verifier.schemaAt(31);
       schema.rawDatabase.execute(
@@ -358,7 +358,7 @@ void main() {
           Map<String, Object?>.of(row),
       ];
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
       expect([
         for (final row in await db.customSelect(old).get()) row.data,
       ], before);
@@ -381,7 +381,7 @@ void main() {
   );
 
   test(
-    '30 to 32 keeps every task, reminder and repeat, none a payment',
+    '30 to 33 keeps every task, reminder and repeat, none a payment',
     () async {
       final schema = await verifier.schemaAt(30);
       schema.rawDatabase.execute(
@@ -400,7 +400,7 @@ void main() {
           Map<String, Object?>.of(row),
       ];
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
       final after = await db.customSelect(old).get();
       expect([for (final row in after) row.data], before);
       expect(after, hasLength(5));
@@ -425,6 +425,41 @@ void main() {
       await db.close();
     },
   );
+
+  test('32 to 33 keeps every task, match and refusal', () async {
+    final schema = await verifier.schemaAt(32);
+    schema.rawDatabase.execute(
+      'INSERT INTO tasks (id, title, details, due_date, repeat, repeat_every, done_at, amount_paise, category_id, expense_id, repeat_of, shop_key, amount_varies, paid_paise, created_at, updated_at) VALUES '
+      "('t-1', 'Call electrician', 'Fan', '2026-12-15', 'none', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 1, 2), "
+      "('t-2', 'Green Gas', '', '2027-01-10', 'monthly', NULL, NULL, 24000, 'category-bills', NULL, NULL, 'green gas', 1, NULL, 1, 2), "
+      "('t-3', 'Green Gas', '', '2026-12-10', 'none', NULL, 5, 21000, 'category-bills', 'e-1', 't-2', NULL, 0, 24000, 1, 2)",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO payment_refusals VALUES ('e-9', 7)",
+    );
+    const old =
+        'SELECT id, title, details, due_date, repeat, repeat_every, done_at, amount_paise, category_id, expense_id, repeat_of, shop_key, amount_varies, paid_paise, created_at, updated_at '
+        'FROM tasks ORDER BY id';
+    final before = [
+      for (final row in schema.rawDatabase.select(old))
+        Map<String, Object?>.of(row),
+    ];
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 33);
+    expect([
+      for (final row in await db.customSelect(old).get()) row.data,
+    ], before);
+    final engine = TasksEngine(db, clock: () => DateTime(2027, 1, 10, 9));
+    expect(
+      (await engine.tasks()).every(
+        (task) => task.earlier.isEmpty && task.bank == null,
+      ),
+      isTrue,
+    );
+    expect(await engine.refusedExpenses(), {'e-9'});
+    expect((await engine.repeatAnswers()).never, isEmpty);
+    await db.close();
+  });
 
   test('19 to 20 keeps every account and card, with no alert email', () async {
     final schema = await verifier.schemaAt(19);

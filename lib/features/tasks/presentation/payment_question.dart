@@ -8,39 +8,29 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'payment_row.dart';
 
-/// Asks whether a saved expense is an Agenda payment, or which one it is
-/// (mockups 26b and 26c). [onCard] is on Today's card; otherwise it is a card
-/// of its own at the top of the Agenda.
+/// One answer on a question card; the ones that say yes are tinted.
+typedef QuestionAnswer = ({String label, VoidCallback onTap, bool yes});
+
+/// A question about a payment: whether an expense was it, or which one it was
+/// (mockups 26b and 26c), or whether to repeat it (27 and 27b). [onCard] is on
+/// Today's card; otherwise it is a card of its own at the top of the Agenda.
 class PaymentQuestionCard extends StatelessWidget {
   const PaymentQuestionCard({
-    required this.question,
-    required this.now,
-    required this.onYes,
-    required this.onNo,
+    required this.title,
+    required this.line,
+    required this.answers,
     this.onCard = false,
     super.key,
   });
 
-  final PaymentQuestion question;
-  final DateTime now;
-  final void Function(Task payment) onYes;
-  final VoidCallback onNo;
+  final String title;
+  final String line;
+  final List<QuestionAnswer> answers;
   final bool onCard;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final only = question.only;
-    final title = only == null ? 'Which one was it?' : 'Was this ${only.title}?';
-    Widget answer(String label, VoidCallback onTap, {bool yes = false}) => PaymentPill(
-      label: label,
-      spoken: label,
-      onTap: onTap,
-      minWidth: 64,
-      height: 36,
-      background: yes ? c.moneyTint : (onCard ? c.surface : c.surfaceRaised),
-      foreground: yes ? c.money : c.textPrimary,
-    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -69,20 +59,23 @@ class PaymentQuestionCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              questionLine(question, now),
+              line,
               style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: LoopdSpace.xs),
             Wrap(
               spacing: LoopdSpace.sm,
               children: [
-                if (only != null) ...[
-                  answer('Yes', () => onYes(only), yes: true),
-                  answer('No', onNo),
-                ] else ...[
-                  for (final payment in question.payments) answer(payment.title, () => onYes(payment), yes: true),
-                  answer('Neither', onNo),
-                ],
+                for (final answer in answers)
+                  PaymentPill(
+                    label: answer.label,
+                    spoken: answer.label,
+                    onTap: answer.onTap,
+                    minWidth: 64,
+                    height: 36,
+                    background: answer.yes ? c.moneyTint : (onCard ? c.surface : c.surfaceRaised),
+                    foreground: answer.yes ? c.money : c.textPrimary,
+                  ),
               ],
             ),
           ],
@@ -92,7 +85,8 @@ class PaymentQuestionCard extends StatelessWidget {
   }
 }
 
-/// "₹249 to Lakeflix today, not ₹199".
+/// "₹249 to Lakeflix today, not ₹199", or "usually about ₹225" when its
+/// amount changes.
 String questionLine(PaymentQuestion question, DateTime now) {
   final expense = question.expense;
   final day = taskDay(expense.occurredAt.toLocal());
@@ -103,7 +97,7 @@ String questionLine(PaymentQuestion question, DateTime now) {
       ? 'yesterday'
       : 'on ${shortDate(day)}';
   final shop = expense.merchant?.trim() ?? '';
-  final expected = question.only?.amountPaise;
+  final only = question.only;
   return '${formatRupees(expense.billPaise)}${shop.isEmpty ? '' : ' to $shop'} $when'
-      '${expected == null || expected == expense.billPaise ? '' : ', not ${formatRupees(expected)}'}';
+      '${only == null || only.shownPaise == expense.billPaise ? '' : ', ${only.amountVaries ? 'usually' : 'not'} ${only.amountText}'}';
 }

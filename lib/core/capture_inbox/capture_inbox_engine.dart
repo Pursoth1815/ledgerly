@@ -35,7 +35,7 @@ final _log = Logger('core.capture_inbox');
 class CaptureInboxEngine {
   CaptureInboxEngine(this._db, this._ledger, {DateTime Function()? clock, Random? random})
     : _dao = CaptureDao(_db),
-      _tasks = TasksEngine(_db),
+      _tasks = TasksEngine(_db, clock: clock),
       _clock = clock ?? DateTime.now,
       _random = random ?? Random.secure();
 
@@ -43,7 +43,8 @@ class CaptureInboxEngine {
   final LedgerEngine _ledger;
   final CaptureDao _dao;
 
-  /// Only to read which expenses paid an Agenda payment.
+  /// To read which expenses paid an Agenda payment, and to note the debits a
+  /// bank says are still to come.
   final TasksEngine _tasks;
   final DateTime Function() _clock;
   final Random _random;
@@ -79,7 +80,19 @@ class CaptureInboxEngine {
     const skipped = IngestReport(read: 1, skipped: 1);
     final parsed = parseSms(address: message.address, body: message.body, receivedAt: message.receivedAt);
     final from = parsed?.senderCode;
-    if (parsed == null || from == null) return skipped;
+    if (parsed == null || from == null) {
+      // Not a payment yet: information for the Agenda, never an item here.
+      if (parseUpcomingDebit(address: message.address, body: message.body) case final debit?) {
+        await _tasks.noteBankDebit(
+          name: debit.payee,
+          amountPaise: debit.amountPaise,
+          due: debit.due,
+          toldAt: message.receivedAt,
+          reference: debit.reference,
+        );
+      }
+      return skipped;
+    }
     final identity = smsIdentity(from, message.body);
     if (await _dao.hasIdentity({identity, _pastedIdentity(message.body)})) return skipped;
     // The bank it is about: an app that paid a card bill names the card's.

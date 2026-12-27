@@ -1,4 +1,6 @@
+import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
+import '../../../core/planner/repeat_questions.dart';
 import '../../../core/travel/travel_types.dart';
 
 /// "18:00", as the mockups write a task's time.
@@ -83,16 +85,25 @@ String laterLine(Task task) => [
   weekdayDate(task.due),
   if (task.minute case final minute? when !task.isPayment) taskTime(minute),
   ?repeatText(task)?.toLowerCase(),
+  if (task.isFromBank) _fromBank,
 ].join(' · ');
+
+const _fromBank = 'from your bank';
+
+/// [due], and that the bank told of it: "Due today · from your bank".
+String _dueText(Task payment, String due) => payment.isFromBank ? '$due · $_fromBank' : due;
 
 /// The line under a payment due by now in the Agenda (mockups 25 and 25c):
 /// "Every 84 days", "Due yesterday" or "Due Wed 11 Nov".
 String paymentLine(Task payment, DateTime now) {
   final today = taskDay(now);
-  if (payment.due == today) return repeatText(payment) ?? 'Due today';
-  return payment.due == DateTime(today.year, today.month, today.day - 1)
-      ? 'Due yesterday'
-      : 'Due ${weekdayDate(payment.due)}';
+  if (payment.due == today) return repeatText(payment) ?? _dueText(payment, 'Due today');
+  return _dueText(
+    payment,
+    payment.due == DateTime(today.year, today.month, today.day - 1)
+        ? 'Due yesterday'
+        : 'Due ${weekdayDate(payment.due)}',
+  );
 }
 
 /// The same on Today's card (mockups 25f and 25g): "Due today", "Due
@@ -100,9 +111,39 @@ String paymentLine(Task payment, DateTime now) {
 /// still be found, so it is only "Due 14 Nov" (owner, 26 Dec 2026).
 String todayPaymentLine(Task payment, DateTime now, {bool checking = false}) {
   final today = taskDay(now);
-  if (payment.due == today) return 'Due today';
-  if (payment.due.isAfter(today)) return 'Due tomorrow';
+  if (payment.due == today) return _dueText(payment, 'Due today');
+  if (payment.due.isAfter(today)) return _dueText(payment, 'Due tomorrow');
+  if (payment.isFromBank) return _dueText(payment, 'Due ${shortDate(payment.due)}');
   return checking ? 'Due ${shortDate(payment.due)}' : 'Not seen yet · ${shortDate(payment.due)}';
+}
+
+/// "₹50 more than usual", when the bank will take another amount this time;
+/// null otherwise.
+String? overUsualText(Task payment) => switch (payment.overUsualPaise) {
+  0 => null,
+  final over => '${formatRupees(over.abs())} ${over > 0 ? 'more' : 'less'} than usual',
+};
+
+/// "Repeat Skytel every 84 days?" (mockup 27).
+String repeatTitle(RepeatQuestion question) {
+  final often = switch (question.repeat) {
+    TaskRepeat.monthly => 'every month',
+    TaskRepeat.yearly => 'every year',
+    final repeat => repeatName(repeat, every: question.every).toLowerCase(),
+  };
+  return 'Repeat ${question.name} $often?';
+}
+
+/// "₹859 on 3 Oct and today", or "Usually about ₹225 · last 3 months" when
+/// the amount changes (mockups 27 and 27b).
+String repeatLine(RepeatQuestion question, DateTime now) {
+  if (question.varies) {
+    final last = question.repeat == TaskRepeat.monthly ? 'last 3 months' : 'last 3 payments';
+    return 'Usually about ${formatRupees(question.amountPaise)} · $last';
+  }
+  final days = [for (final day in question.days) day == taskDay(now) ? 'today' : shortDate(day)];
+  return '${formatRupees(question.amountPaise)} on '
+      '${days.sublist(0, days.length - 1).join(', ')} and ${days.last}';
 }
 
 /// A payment not seen for four days or more is orange. Before that it is

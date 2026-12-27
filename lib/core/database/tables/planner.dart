@@ -115,6 +115,11 @@ class Tasks extends Table {
   /// For a closed payment: what was paid, when that is not [amountPaise].
   IntColumn get paidPaise => integer().nullable().check(paidPaise.isBiggerThanValue(0))();
 
+  /// What was paid before a payment was added from "Repeat?", oldest first,
+  /// in paise with commas between (Phase 12, part 1, PR C). With what is paid
+  /// after, it gives the usual amount of one whose amount changes.
+  TextColumn get earlierPaise => text().nullable()();
+
   /// For a done copy of a repeating task, the task it came from. Not a
   /// foreign key: the copy stays in Completed if that task is deleted.
   TextColumn get repeatOf => text().nullable()();
@@ -142,6 +147,57 @@ class PaymentRefusals extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {expenseId};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// Debits the bank said are still to come (Phase 12, part 1, PR C). They are
+/// information, never money: the Agenda shows them until they are paid.
+@DataClassName('BankDebitRow')
+class BankDebits extends Table {
+  TextColumn get id => text()();
+
+  /// The shop as the bank writes it, and with capitals and spaces ignored.
+  TextColumn get name => text()();
+  TextColumn get shopKey => text()();
+  IntColumn get amountPaise => integer().check(amountPaise.isBiggerThanValue(0))();
+
+  /// The day it is due by, yyyy-mm-dd.
+  TextColumn get dueDate => text()();
+
+  /// The bank's reference for the standing instruction, the same each time.
+  TextColumn get reference => text().nullable()();
+
+  /// The payment the owner saved it as. Not a foreign key: if that is
+  /// deleted, the bank's row shows again.
+  TextColumn get taskId => text().nullable()();
+
+  /// When the bank first told of it, UTC milliseconds.
+  IntColumn get toldAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  bool get isStrict => true;
+}
+
+/// What the owner answered to "Repeat?" for a shop, and the shops never to
+/// ask about (Phase 12, part 1, PR C).
+@DataClassName('RepeatAnswerRow')
+class RepeatAnswers extends Table {
+  TextColumn get shopKey => text()();
+
+  /// When "Yes" or "No" was tapped, UTC milliseconds, for the three a day;
+  /// null for a payment stopped or deleted without being asked.
+  IntColumn get answeredAt => integer().nullable()();
+
+  /// "No", or its payment was stopped or deleted.
+  BoolColumn get never => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {shopKey};
 
   @override
   bool get isStrict => true;

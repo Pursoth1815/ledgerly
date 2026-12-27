@@ -115,7 +115,7 @@ void main() {
     expect(find.bySemanticsLabel('Hi Asha'), findsOneWidget);
     await tester.tap(find.byKey(TodayScreen.pictureKey));
     await tester.pumpAndSettle();
-    expect(find.text('Profile'), findsWidgets, reason: 'the Profile sheet is open');
+    expect(find.text('Edit profile'), findsOneWidget, reason: 'nothing is filled in yet');
   });
 
   testWidgets('with no picture, the greeting is one line, as before', (tester) async {

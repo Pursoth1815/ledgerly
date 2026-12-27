@@ -493,6 +493,15 @@ abstract class ShareApi {
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   void shareText(String text);
+
+  /// Copies [text] as it is. A [private] one, such as a phone number, is
+  /// hidden in the preview Android shows.
+  void copyText(String text, bool private);
+
+  /// The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
+  /// while it has a link (Phase 12, part 2). Android keeps these two links
+  /// itself, outside Loopd's encryption.
+  void setCopyLinks(String? linkedIn, String? gitHub);
 }
 
 /// A ticket or Vault file kept encrypted on the phone (ADR 0010, proposal

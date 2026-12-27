@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -12,6 +13,7 @@ import 'package:loopd/core/database/encrypted_executor.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/profile_answers_setting.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/core/vault/vault_engine.dart';
@@ -213,6 +215,9 @@ void main() {
         categoryId: 'category-food',
         occurredAt: now,
       );
+      await ProfileAnswersStore(
+        db,
+      ).save(const ProfileAnswers(linkedIn: 'https://linkedin.com/in/asha', phone: '98765 00000', resumeId: 'doc-1'));
       await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
       await engine.backUpNow();
     });
@@ -244,6 +249,13 @@ void main() {
           reason: 'other phone folder',
         );
         expect(restored.select('SELECT COUNT(*) AS n FROM backup_runs').single['n'], 0);
+        // Profile's links, job answers and resume come back (Phase 12, part 2).
+        final answers = restored.select("SELECT value FROM app_settings WHERE key = 'profile.answers'").single['value'];
+        expect(jsonDecode(answers as String), {
+          'linkedin': 'https://linkedin.com/in/asha',
+          'phone': '98765 00000',
+          'resume': 'doc-1',
+        });
       } finally {
         restored.close();
       }

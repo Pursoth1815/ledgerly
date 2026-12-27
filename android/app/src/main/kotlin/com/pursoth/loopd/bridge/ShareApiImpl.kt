@@ -3,6 +3,7 @@ package com.pursoth.loopd.bridge
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
 
@@ -17,4 +18,9 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
         val loopd = arrayOf(ComponentName(activity, ShareActivity::class.java))
         activity.startActivity(Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, loopd))
     }
+
+    override fun copyText(text: String, private: Boolean) = CopyLinks.copy(activity, text, private)
+
+    override fun setCopyLinks(linkedIn: String?, gitHub: String?) =
+        CopyLinks.set(activity, linkedIn = linkedIn, gitHub = gitHub)
 }

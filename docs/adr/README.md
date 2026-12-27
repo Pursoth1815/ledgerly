@@ -23,3 +23,4 @@ One record per decision, in the order of the Phase 0A discussion. Each has conte
 - [0019 Bank emails fetched from Gmail over IMAP](0019-bank-emails-from-gmail-over-imap.md) · Accepted (8 Dec 2026); screens approved, build to come
 - [0020 Screen time from Android's usage events](0020-screen-time-from-usage-events.md) · Accepted (12 Dec 2026)
 - [0021 Repeating payments are tasks with an amount](0021-repeating-payments-are-tasks.md) · Accepted (26 Dec 2026)
+- [0022 Two links are kept in the icon's menu, outside the encryption](0022-links-in-the-icon-menu.md) · Accepted (27 Dec 2026)

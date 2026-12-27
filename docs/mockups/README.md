@@ -41,6 +41,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 25 · Planner: Agenda and repeating payments | 25 to 25i (rounds 52 to 54) |
 | 26 · Planner: matching a payment | 26 to 26e (round 55) |
 | 27 · Planner: "Repeat?" and debits from the bank | 27 to 27d (round 56) |
+| 28 · Today: Profile, links, job answers and resume | 28 to 28f (round 57) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -123,6 +124,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 26e | Review Inbox: same payment? | 5, 12 | Yes, the same; No, another one |
 | 27, 27b | Repeat? the same amount, and one that changes | 8, 12 | Yes, No |
 | 27c, 27d | From your bank, in Later and on Today | 8, 12 | Tap: New payment, filled in |
+| 28, 28b | Profile, and with its resume deleted | 12 | Copy, Share, Edit, Choose resume |
+| 28c | Edit profile | 12 | Save; the picture; the resume |
+| 28d | Ask once for the links | 12 | Save, Skip |
+| 28e | Choose resume, from the Vault | 12 | A document, or none |
+| 28f | Profile: picture and name, three options (round 57) | 12 | |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -400,6 +406,44 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 57: Profile with Copy (27 Dec 2026)
+
+Phase 12, part 2, group 28. Its use: give a job form each answer with one tap. The five boards are one, `Profile.dc.html`, with a mode.
+
+- **28 · Profile** opens from the picture on Today and from More: the filled links and job answers, each with a Copy icon (owner, 27 Dec 2026, in place of the word), which turns into a tick for a moment. The resume shows its name and date, with Share.
+- **28b · The resume was deleted:** the row says Choose resume. One never chosen is not in the list.
+- **28c · Edit profile** is the sheet used until now, with the new fields. It opens directly while nothing is filled in.
+- **28d · Ask once for the links,** with Skip.
+- **28e · Choose resume** lists the Vault's documents, after the Vault lock.
+- The icon menu (Copy LinkedIn, Copy GitHub) is drawn by Android, so it has no board.
+- **Approved by the owner on 27 Dec 2026.**
+
+### 28f: the picture and name in Profile (27 Dec 2026, option A chosen and built)
+
+Asked by the owner after trying the build. Three options (`ProfileHeadOptions.dc.html`), with nothing added to the picture and name:
+
+- **A · Cover (chosen by the owner, 27 Dec 2026):** the Money card's ocean colours with Loopd's curve across the top of the sheet, the picture in the middle over its edge, the name under it. Edit and Close sit on the cover.
+- **B · Name card:** the same colours on a card under the title, with the picture and name on it.
+- **C · Big name:** no colour; the name large on the left and a square picture on the right.
+
+Boards 28 and 28b still draw the first header, with the title and a small picture. In the app a screen reader still hears "Profile" before the name, and the cover with Edit and Close stays while the rows scroll.
+
+### Profile, as built (27 Dec 2026)
+
+What was settled while building:
+
+- **Edit profile** no longer has the long note about using your real name, as drawn. The first open still has it.
+- **A link that is not whole,** such as only a user name, is not saved: "Paste the whole GitHub link, such as github.com/yourname." `http://` becomes `https://`.
+- **With no resume,** Edit's row says None and Choose.
+- **An empty Vault** in Choose resume says to add the resume there first. "No resume in Profile" shows only when there is one.
+- **While Choose resume is open** screenshots are blocked, as in the Vault, and it closes when Loopd leaves the screen.
+- **Opening the resume** goes to its page in the Vault, and back from there is its category.
+- **The question for the links** does not come when a link is already saved, waits for App lock, and never opens over another sheet: it comes the next time instead. Closing it in any way counts as Skip.
+- **Email, phone and the intro** are hidden in Android's preview of what was copied. The two links are not.
+- **Copy's tick is drawn** (owner, 27 Dec 2026): the copy icon shrinks away, green fills the button from its middle and the tick draws itself with a small pop and a light vibration, then the icon comes back. With animations off it just changes.
+- **The sheets are as tall as their content** (owner, 27 Dec 2026), not the full height drawn, and scroll once that is over the screen.
+- **If all answers are cleared,** the list closes, as there is nothing left to copy.
 
 ## Review round 56: "Repeat?" and debits the bank tells of (26 Dec 2026)
 

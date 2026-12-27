@@ -20,6 +20,7 @@ import 'package:loopd/core/security/device_auth.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/core/settings/bank_mailbox_setting.dart';
 import 'package:loopd/core/settings/notice_setting.dart';
+import 'package:loopd/core/settings/profile_answers_setting.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
@@ -51,6 +52,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeMailApi? mail,
   DateTime Function()? mailClock,
   FakeUsagePlatform? usage,
+  bool askLinks = false,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -58,6 +60,8 @@ Future<AppDatabase> pumpLoopdApp(
   // as still pending.
   final database = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
   addTearDown(database.close);
+  // Profile's question for the links would open over every test's page.
+  if (!askLinks) await ProfileAnswersStore(database).markLinksAsked();
   await seed?.call(database);
   await tester.pumpWidget(
     ProviderScope(

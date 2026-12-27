@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>28f · Profile: picture and name, three options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}input::placeholder,textarea::placeholder{color:inherit;opacity:1}</style>
+</helmet>
+<div style="width: 390px; height: 1140px; box-sizing: border-box; padding: 20px 0; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: {{c.bg}}; color: {{c.t1}}; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; padding: 0 20px; font-size: 13px; font-weight: 700; color: {{c.t2}}">A · Cover</p>
+<section aria-label="Option A" style="box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="position: relative; height: 128px; margin: -10px -20px 0; border-radius: 30px 30px 0 0; overflow: hidden; background: linear-gradient(120deg, #0F766E 0%, #0E7490 45%, #1D4ED8 100%)">
+<svg aria-hidden="true" width="190" height="190" viewBox="14 8 70 70" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: -18px; top: -30px"><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64"></path></svg>
+<div style="position: absolute; left: 0; right: 0; top: 10px; display: flex; flex-direction: column"><span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: rgba(255,255,255,0.55)"></span></div>
+<div style="position: absolute; right: 20px; top: 28px"><div style="display: flex; gap: 8px"><button aria-label="Edit profile" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); color: #FFFFFF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"></path></svg></button><button aria-label="Close" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); color: #FFFFFF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+</div>
+<div style="margin-top: -68px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px"><span style="width: 104px; height: 104px; border-radius: 52px; overflow: hidden; display: flex; flex-shrink: 0; box-shadow: 0 0 0 5px {{c.s1}}; background: linear-gradient(160deg, #F7B267 0%, #F4845F 55%, #C0577A 100%)"><svg aria-hidden="true" width="104" height="104" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7.5" fill="#FFE3CC"></circle><path d="M5 40c1.5-9 7.5-13.5 15-13.5S33.5 31 35 40z" fill="#3B2F4A"></path><path d="M12.5 14.5c0-5 3.4-8 7.5-8s7.5 3 7.5 8c-1.6-2.4-4.4-3.6-7.5-3.6s-5.9 1.2-7.5 3.6z" fill="#2A2033"></path></svg></span><span style="font-size: 26px; font-weight: 800; line-height: 1.2">Asha Kumar</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 700; color: {{c.t3}}">Links</h3>
+<div style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">LinkedIn</span><span style="font-size: 15px; font-weight: 700; line-height: 1.4">linkedin.com/in/ashakumar</span></div>
+<button aria-label="Copy LinkedIn" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s1}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5.5 15H5a1.5 1.5 0 01-1.5-1.5V5A1.5 1.5 0 015 3.5h8.5A1.5 1.5 0 0115 5v.5"></path></svg></button>
+</div>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; padding: 0 20px; font-size: 13px; font-weight: 700; color: {{c.t2}}">B · Name card</p>
+<section aria-label="Option B" style="box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Profile</h2><div style="display: flex; gap: 8px"><button aria-label="Edit profile" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"></path></svg></button><button aria-label="Close" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+<div style="position: relative; overflow: hidden; border-radius: 24px; padding: 20px; display: flex; align-items: center; gap: 16px; background: linear-gradient(120deg, #0F766E 0%, #0E7490 45%, #1D4ED8 100%)">
+<svg aria-hidden="true" width="150" height="150" viewBox="14 8 70 70" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: -14px; top: -14px"><path d="M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64"></path></svg>
+<span style="width: 76px; height: 76px; border-radius: 38px; overflow: hidden; display: flex; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(255,255,255,0.9); background: linear-gradient(160deg, #F7B267 0%, #F4845F 55%, #C0577A 100%)"><svg aria-hidden="true" width="76" height="76" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7.5" fill="#FFE3CC"></circle><path d="M5 40c1.5-9 7.5-13.5 15-13.5S33.5 31 35 40z" fill="#3B2F4A"></path><path d="M12.5 14.5c0-5 3.4-8 7.5-8s7.5 3 7.5 8c-1.6-2.4-4.4-3.6-7.5-3.6s-5.9 1.2-7.5 3.6z" fill="#2A2033"></path></svg></span><span style="position: relative; font-size: 24px; font-weight: 800; line-height: 1.2; color: #FFFFFF">Asha<br>Kumar</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 700; color: {{c.t3}}">Links</h3>
+<div style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">LinkedIn</span><span style="font-size: 15px; font-weight: 700; line-height: 1.4">linkedin.com/in/ashakumar</span></div>
+<button aria-label="Copy LinkedIn" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s1}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5.5 15H5a1.5 1.5 0 01-1.5-1.5V5A1.5 1.5 0 015 3.5h8.5A1.5 1.5 0 0115 5v.5"></path></svg></button>
+</div>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; padding: 0 20px; font-size: 13px; font-weight: 700; color: {{c.t2}}">C · Big name</p>
+<section aria-label="Option C" style="box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 14px; font-weight: 700; color: {{c.t3}}">Profile</h2><div style="display: flex; gap: 8px"><button aria-label="Edit profile" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"></path></svg></button><button aria-label="Close" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><span style="font-size: 34px; font-weight: 800; line-height: 1.12; letter-spacing: -0.5px">Asha<br>Kumar</span><span style="width: 96px; height: 96px; border-radius: 32px; overflow: hidden; display: flex; flex-shrink: 0; background: linear-gradient(160deg, #F7B267 0%, #F4845F 55%, #C0577A 100%)"><svg aria-hidden="true" width="96" height="96" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7.5" fill="#FFE3CC"></circle><path d="M5 40c1.5-9 7.5-13.5 15-13.5S33.5 31 35 40z" fill="#3B2F4A"></path><path d="M12.5 14.5c0-5 3.4-8 7.5-8s7.5 3 7.5 8c-1.6-2.4-4.4-3.6-7.5-3.6s-5.9 1.2-7.5 3.6z" fill="#2A2033"></path></svg></span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 700; color: {{c.t3}}">Links</h3>
+<div style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">LinkedIn</span><span style="font-size: 15px; font-weight: 700; line-height: 1.4">linkedin.com/in/ashakumar</span></div>
+<button aria-label="Copy LinkedIn" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s1}}; color: {{c.t1}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5.5 15H5a1.5 1.5 0 01-1.5-1.5V5A1.5 1.5 0 015 3.5h8.5A1.5 1.5 0 0115 5v.5"></path></svg></button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.theme === 'light'
+      ? {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474'}
+      : {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6'};
+    return { c };
+  }
+}
+</script>
+</body>
+</html>

@@ -19,8 +19,6 @@ import 'package:loopd/core/vault/vault_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 import 'package:loopd/features/vault/presentation/document_sheet.dart';
-import 'package:loopd/features/vault/presentation/providers/vault_providers.dart'
-    show vaultClockProvider, vaultDocumentsProvider;
 import 'package:loopd/features/vault/presentation/vault_category_sheet.dart';
 import 'package:loopd/features/vault/vault.dart';
 

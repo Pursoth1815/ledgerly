@@ -3362,6 +3362,17 @@ interface ShareApi {
    * Loopd sends nothing itself.
    */
   fun shareText(text: String)
+  /**
+   * Copies [text] as it is. A [private] one, such as a phone number, is
+   * hidden in the preview Android shows.
+   */
+  fun copyText(text: String, private: Boolean)
+  /**
+   * The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
+   * while it has a link (Phase 12, part 2). Android keeps these two links
+   * itself, outside Loopd's encryption.
+   */
+  fun setCopyLinks(linkedIn: String?, gitHub: String?)
 
   companion object {
     /** The codec used by ShareApi. */
@@ -3395,6 +3406,44 @@ interface ShareApi {
             val textArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.shareText(textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.copyText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val textArg = args[0] as String
+            val privateArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.copyText(textArg, privateArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.setCopyLinks$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val linkedInArg = args[0] as String?
+            val gitHubArg = args[1] as String?
+            val wrapped: List<Any?> = try {
+              api.setCopyLinks(linkedInArg, gitHubArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
@@ -3691,7 +3740,7 @@ interface JourneyApi {
   /**
    * What a journey notification opened Loopd for: `trip:<id>` for a tap,
    * `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-   * booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+   * booked it, `task:<id>` for a task reminder, `pay:<id>` for its Paid, `tasks:summary` for the
    * daily summary and `document:<id>` for a document's expiry reminder.
    * Null when none did, and once it is read.
    */

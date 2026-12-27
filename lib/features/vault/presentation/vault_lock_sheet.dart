@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/route_paths.dart';
+import '../../../core/settings/vault_lock_setting.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_rising_background.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -20,6 +21,32 @@ Future<void> openVault(BuildContext context) async {
     if (!open || !context.mounted) return;
   }
   context.go(RoutePaths.vault);
+}
+
+/// Runs [action], which shows or shares documents outside the Vault, such as
+/// the resume in Profile (Phase 12, part 2). A locked Vault asks first. Until
+/// it ends, screenshots are blocked as in the Vault; then it locks again.
+Future<void> withVaultOpen(BuildContext context, Future<void> Function() action) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  // Read first, so a Vault lock that is off is not taken as on, and kept
+  // until the end: outside the Vault nothing else may be listening to it.
+  final setting = container.listen(vaultLockSettingProvider, (_, _) {});
+  try {
+    await container.read(vaultLockSettingProvider.future);
+    if (!context.mounted) return;
+    if (!container.read(vaultOpenProvider)) {
+      final open = await showVaultLockSheet(context);
+      if (!open || !context.mounted) return;
+    }
+    final vault = container.read(vaultUnlockProvider.notifier)..setInside(inside: true);
+    try {
+      await action();
+    } finally {
+      vault.setInside(inside: false);
+    }
+  } finally {
+    setting.close();
+  }
 }
 
 /// V1, as a sheet: the Vault is locked, with Unlock, over Loopd's rising

@@ -2958,6 +2958,35 @@ class ShareApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
+
+  /// Copies [text] as it is. A [private] one, such as a phone number, is
+  /// hidden in the preview Android shows.
+  Future<void> copyText(String text, bool private) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.copyText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[text, private]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
+  /// while it has a link (Phase 12, part 2). Android keeps these two links
+  /// itself, outside Loopd's encryption.
+  Future<void> setCopyLinks(String? linkedIn, String? gitHub) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.setCopyLinks$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[linkedIn, gitHub]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
 }
 
 /// Ticket PDFs and photos, encrypted with Tink streaming under a key the
@@ -3327,7 +3356,7 @@ class JourneyApi {
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
-  /// booked it, `task:<id>` for a task reminder, `tasks:summary` for the
+  /// booked it, `task:<id>` for a task reminder, `pay:<id>` for its Paid, `tasks:summary` for the
   /// daily summary and `document:<id>` for a document's expiry reminder.
   /// Null when none did, and once it is read.
   Future<String?> takeOpened() async {

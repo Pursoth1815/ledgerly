@@ -8,7 +8,7 @@ import 'package:loopd/design_system/components/loopd_logo.dart';
 import 'package:loopd/design_system/components/loopd_sheet.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 import 'package:loopd/features/profile/presentation/name_form.dart';
-import 'package:loopd/features/profile/presentation/profile_sheet.dart';
+import 'package:loopd/features/profile/presentation/profile_edit_sheet.dart';
 import 'package:loopd/features/profile/profile.dart';
 
 import '../../support/fake_device_auth.dart';
@@ -95,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.byKey(ProfileSheet.photoKey), findsOneWidget);
+    expect(find.byKey(ProfileEditSheet.photoKey), findsOneWidget);
     await tester.enterText(find.byKey(NameForm.fieldKey), 'Meera Nair');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));

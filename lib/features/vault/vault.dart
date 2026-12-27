@@ -10,7 +10,18 @@ library;
 
 export 'presentation/document_screen.dart' show DocumentScreen;
 export 'presentation/document_sheet.dart' show showAddDocumentSheet;
-export 'presentation/providers/vault_providers.dart' show VaultSummary, vaultSummaryProvider, vaultUnlockProvider;
+export 'presentation/providers/vault_providers.dart'
+    show
+        VaultSummary,
+        vaultCategoriesProvider,
+        vaultClockProvider,
+        vaultDate,
+        vaultDocumentProvider,
+        vaultDocumentsProvider,
+        vaultOpenProvider,
+        vaultSummaryProvider,
+        vaultUnlockProvider;
+export 'presentation/share_sheet.dart' show shareVaultDocument;
 export 'presentation/vault_category_screen.dart' show VaultCategoryScreen;
-export 'presentation/vault_lock_sheet.dart' show openVault;
+export 'presentation/vault_lock_sheet.dart' show openVault, withVaultOpen;
 export 'presentation/vault_screen.dart' show VaultScreen;

@@ -584,8 +584,8 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 
 | Part | What | State |
 | --- | --- | --- |
-| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner and merged on 26 Dec 2026 (#146). PR C drawn as round 56 (group 27), approved on 26 Dec 2026 with the middle amount and five fixes, built on `feat/agenda-repeat` (database version 33), approved by the owner on 27 Dec 2026 |
-| 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Not started |
+| 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner and merged on 26 Dec 2026 (#146). PR C drawn as round 56 (group 27), approved on 26 Dec 2026 with the middle amount and five fixes, built on `feat/agenda-repeat` (database version 33), approved by the owner and merged on 27 Dec 2026 (#147) |
+| 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Drawn as round 57 (group 28) and approved by the owner on 27 Dec 2026; built on `feat/profile` and approved by the owner on 27 Dec 2026 (below) |
 | 3 | Show tickets from SMS and Gmail, each one confirmed | Not started; waits for the owner's real messages |
 | 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Not started |
 | 5 | Job mail alerts, only if part 4 passes: personal build only, Gmail read-only, fixed rules, no AI | Not started |
@@ -613,6 +613,21 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **"Due"** counts only overdue and today's items; a payment due tomorrow comes after today's tasks.
 - **A payment already in the Agenda** stays one row and keeps its own reminder. It shows the bank's amount for this time only, with "₹50 more than usual" or less.
 - **Tried on the owner's saved payments, on the phone, counts only:** 121 payments, 62 shops, 9 of them paid three times or more; no question now or on any earlier day, and none wrong. Loopd held 50 days of payments, too few for any of the rules, so whether they ask wrongly is Not Yet Verified. The first real question can come in January 2027 at the earliest.
+
+**The owner's answers for part 2 (27 Dec 2026)**
+
+- **Job answers** are email, phone and a short intro. Notice period, current and expected salary, and experience are not needed.
+- **Tapping the picture** opens the Copy list, with a pencil for Edit; Edit opens directly while nothing is filled in. Empty rows are hidden.
+- **Copy** gives exactly what was typed, with no label; a link always starts with https://. The button shows a tick for a moment.
+- **The icon menu** has only the links that are filled in. One is removed at once when its link is deleted, and they come back after a restore. Android keeps these two links outside Loopd's encryption, and copying them there skips App lock (accepted by the owner).
+- **The resume** is one document from the Vault, with its name and date in the row. Opening and sharing it follow the Vault lock. If it is deleted, the row says "Choose resume".
+- **Where it is kept:** in `app_settings`, in Loopd's encrypted database, so there is no database update. Backup copies the whole database, so it is included and restored.
+
+**Part 2, as built (approved by the owner on 27 Dec 2026)**
+
+Built on `feat/profile`, with no database update. The icon menu is ADR 0022, and what was settled while building is in `docs/mockups/README.md`, "Profile, as built". The menu was tried on the owner's phone first, with made-up links: it shows, and copies without opening Loopd.
+
+Not Yet Verified: a real backup and restore on the phone with these answers (tested in code), an entry dragged to the home screen, and everything else on the phone. iOS: Not Yet Verified; the icon menu is Coming Soon.
 
 **Part 1, PR A, as built (approved by the owner on 26 Dec 2026)**
 

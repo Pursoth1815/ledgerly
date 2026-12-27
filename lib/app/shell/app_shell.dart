@@ -19,6 +19,7 @@ import '../../features/travel/travel.dart';
 import 'app_tab.dart';
 import 'capture_button_visibility.dart';
 import 'journey_host.dart';
+import 'links_host.dart';
 import 'loopd_tab_bar.dart';
 import 'open_draft.dart';
 import 'open_planner.dart';
@@ -46,7 +47,9 @@ class AppShell extends StatelessWidget {
           children: [
             PaymentNoticeHost(
               child: SharedTextHost(
-                child: SharedFileHost(child: JourneyHost(child: navigationShell)),
+                child: SharedFileHost(
+                  child: JourneyHost(child: LinksHost(child: navigationShell)),
+                ),
               ),
             ),
             const Positioned(right: 20, bottom: 20, child: _CaptureButtonSlot()),

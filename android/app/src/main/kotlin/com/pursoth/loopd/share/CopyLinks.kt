@@ -1,0 +1,56 @@
+package com.pursoth.loopd.share
+
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.os.PersistableBundle
+import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.R
+
+/**
+ * Copy LinkedIn and Copy GitHub in the menu on Loopd's icon (Phase 12, part
+ * 2). Android keeps the two links itself, outside Loopd's encryption, so
+ * nothing but public links goes here (owner, 27 Dec 2026).
+ */
+object CopyLinks {
+    /** Shows an entry for each link there is, and takes the others away. */
+    fun set(context: Context, linkedIn: String?, gitHub: String?) {
+        val manager = context.getSystemService(ShortcutManager::class.java) ?: return
+        val links = mapOf("LinkedIn" to linkedIn, "GitHub" to gitHub)
+        val shown = links.filterValues { it != null }
+        // One the owner dragged to the home screen stays there: it works
+        // again with its link, and is greyed out without it.
+        manager.enableShortcuts(shown.keys.map(::id))
+        manager.dynamicShortcuts = shown.entries.mapIndexed { rank, (name, link) ->
+            ShortcutInfo.Builder(context, id(name))
+                .setActivity(ComponentName(context, MainActivity::class.java))
+                .setShortLabel("Copy $name")
+                .setIcon(Icon.createWithResource(context, R.drawable.shortcut_copy))
+                .setRank(rank)
+                .setIntent(
+                    Intent(Intent.ACTION_VIEW)
+                        .setClass(context, CopyLinkActivity::class.java)
+                        .putExtra(CopyLinkActivity.LINK, link),
+                )
+                .build()
+        }
+        manager.disableShortcuts((links.keys - shown.keys).map(::id), "This link is no longer in Loopd")
+    }
+
+    /** Copies [text]. A [private] one is hidden in Android's preview. */
+    fun copy(context: Context, text: String, private: Boolean) {
+        val clip = ClipData.newPlainText("Loopd", text)
+        if (private) {
+            clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+    }
+
+    private fun id(name: String) = "copy-${name.lowercase()}"
+}

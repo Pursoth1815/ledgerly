@@ -3266,6 +3266,114 @@
       "x": 5170,
       "y": 57918
     },
+    "Profile.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28 · Profile: tap Copy",
+      "w": 390,
+      "x": 0,
+      "y": 59978
+    },
+    "ProfileGone.dc.html": {
+      "h": 622,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28b · Profile: the resume was deleted",
+      "w": 390,
+      "x": 470,
+      "y": 59978
+    },
+    "ProfileEdit.dc.html": {
+      "h": 884,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28c · Edit profile",
+      "w": 390,
+      "x": 940,
+      "y": 59978
+    },
+    "ProfileAsk.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28d · Ask once for the links",
+      "w": 390,
+      "x": 1410,
+      "y": 59978
+    },
+    "ProfilePick.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28e · Choose resume, from the Vault",
+      "w": 390,
+      "x": 1880,
+      "y": 59978
+    },
+    "ProfileHeadOptions.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28f · Profile: picture and name, three options",
+      "w": 390,
+      "x": 2350,
+      "y": 59978
+    },
+    "ProfileLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28 · Profile: tap Copy (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 59978
+    },
+    "ProfileGoneLight.dc.html": {
+      "h": 622,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28b · Profile: the resume was deleted (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 59978
+    },
+    "ProfileEditLight.dc.html": {
+      "h": 884,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28c · Edit profile (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 59978
+    },
+    "ProfileAskLight.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28d · Ask once for the links (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 59978
+    },
+    "ProfilePickLight.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28e · Choose resume, from the Vault (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 59978
+    },
+    "ProfileHeadOptionsLight.dc.html": {
+      "h": 1140,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "28f · Profile: picture and name, three options (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 59978
+    },
     "AgendaMatchClosed.dc.html": {
       "h": 366,
       "is_interactive": true,
@@ -3816,6 +3924,14 @@
       "x": 0,
       "y": 54302
     },
+    "group28Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "28 · Today: Profile, links, job answers and resume (round 57)",
+      "w": 250,
+      "x": 0,
+      "y": 59698
+    },
     "group27Dark": {
       "kind": "title1",
       "maxW": 3200,
@@ -3839,6 +3955,14 @@
       "w": 250,
       "x": 3760,
       "y": 54302
+    },
+    "group28Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "28 · Today: Profile, links, job answers and resume (round 57)",
+      "w": 250,
+      "x": 3760,
+      "y": 59698
     },
     "group27Light": {
       "kind": "title1",
@@ -4250,6 +4374,18 @@
     "AgendaRepeatUsualLight.dc.html",
     "AgendaBankLaterLight.dc.html",
     "AgendaBankTodayLight.dc.html",
+    "Profile.dc.html",
+    "ProfileGone.dc.html",
+    "ProfileEdit.dc.html",
+    "ProfileAsk.dc.html",
+    "ProfilePick.dc.html",
+    "ProfileHeadOptions.dc.html",
+    "ProfileLight.dc.html",
+    "ProfileGoneLight.dc.html",
+    "ProfileEditLight.dc.html",
+    "ProfileAskLight.dc.html",
+    "ProfilePickLight.dc.html",
+    "ProfileHeadOptionsLight.dc.html",
     "AgendaMatchClosed.dc.html",
     "AgendaTodayAsk.dc.html",
     "AgendaWhich.dc.html",

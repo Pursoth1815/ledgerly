@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 
 /// Text shared from another app, without a phone.
@@ -12,6 +13,26 @@ class FakeShareApi extends ShareApi {
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
+
+  /// What was copied, and which of it was private.
+  final copied = <String>[];
+  final private = <String>[];
+
+  /// Copying fails, as when Android refuses.
+  bool copyFails = false;
+
+  /// The links in the icon's menu: LinkedIn's and GitHub's. Null until set.
+  (String?, String?)? links;
+
+  @override
+  Future<void> copyText(String text, bool private) async {
+    if (copyFails) throw PlatformException(code: 'refused');
+    copied.add(text);
+    if (private) this.private.add(text);
+  }
+
+  @override
+  Future<void> setCopyLinks(String? linkedIn, String? gitHub) async => links = (linkedIn, gitHub);
 
   @override
   Future<SharedTextInfo?> takeText() async {

@@ -81,6 +81,15 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <!-- Copy LinkedIn and Copy GitHub in the menu on Loopd's icon (Phase
+             12, part 2). Only Loopd's own entries reach it. -->
+        <activity
+            android:name=".share.CopyLinkActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- The journey alarms and the ticket's Done (ADR 0008). Only Loopd's own
              alarms and buttons reach it. -->
         <receiver

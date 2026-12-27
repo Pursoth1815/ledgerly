@@ -13,6 +13,9 @@ class LoopdLogo extends StatelessWidget {
   /// The tile's blue, the same in both themes. White text is clear on it.
   static const blue = Color(0xFF3B5BDB);
 
+  /// The line that loops into an l, on the 96 by 96 tile.
+  static final line = parseSvgPath('M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64');
+
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
@@ -25,8 +28,6 @@ class LoopdLogo extends StatelessWidget {
 class _LogoPainter extends CustomPainter {
   const _LogoPainter();
 
-  static final _line = parseSvgPath('M19 59C39 58 63 43 63 27C63 14 47 13 44 28C41 45 40 73 56 73C63 73 68 69 71 64');
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas
@@ -37,7 +38,7 @@ class _LogoPainter extends CustomPainter {
         Paint()..color = LoopdLogo.blue,
       )
       ..drawPath(
-        _line,
+        LoopdLogo.line,
         Paint()
           ..color = const Color(0xFFFFFFFF)
           ..style = PaintingStyle.stroke

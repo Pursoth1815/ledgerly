@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>28 · Profile: tap Copy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}input::placeholder,textarea::placeholder{color:inherit;opacity:1}</style>
+</helmet>
+<div style="width: 390px; height: {{h}}px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+<div aria-hidden="true" style="padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 26px; font-weight: 800">{{behind}}</span>
+<span style="height: 190px; border-radius: 20px; background: {{c.s1}}"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section aria-label="{{heading}}" style="position: absolute; left: 0; right: 0; bottom: 0; top: 72px; box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">{{heading}}</h1>
+<div style="display: flex; gap: 8px">
+<sc-if value="{{list}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Edit profile" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"></path></svg></button>
+</sc-if>
+<sc-if value="{{closes}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Close" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: {{c.s2}}; color: {{c.t1}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{list}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 14px"><span style="width: 64px; height: 64px; border-radius: 32px; overflow: hidden; display: flex; background: linear-gradient(160deg, #F7B267 0%, #F4845F 55%, #C0577A 100%)"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7.5" fill="#FFE3CC"></circle><path d="M5 40c1.5-9 7.5-13.5 15-13.5S33.5 31 35 40z" fill="#3B2F4A"></path><path d="M12.5 14.5c0-5 3.4-8 7.5-8s7.5 3 7.5 8c-1.6-2.4-4.4-3.6-7.5-3.6s-5.9 1.2-7.5 3.6z" fill="#2A2033"></path></svg></span>
+<span style="font-size: 20px; font-weight: 800">Asha Kumar</span>
+</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 700; color: {{c.t3}}">{{g.name}}</h2>
+<div style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; flex-direction: column">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: {{r.top}}">
+<div style="flex: 1; min-width: 0; padding: 9px 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{r.label}}</span>
+<span style="font-size: 15px; font-weight: 700; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {{r.lines}}; overflow-wrap: anywhere">{{r.value}}</span>
+</div>
+<button onClick="{{r.copy}}" aria-label="{{r.spoken}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{r.bg}}; color: {{r.fg}}">
+<sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{r.idle}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5.5 15H5a1.5 1.5 0 01-1.5-1.5V5A1.5 1.5 0 015 3.5h8.5A1.5 1.5 0 0115 5v.5"></path></svg></sc-if>
+</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 700; color: {{c.t3}}">Resume</h2>
+<div style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; flex-direction: column">
+<sc-if value="{{hasResume}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 64px">
+<button aria-label="Open Asha Kumar resume, added 12 Dec 2026" style="flex: 1; min-width: 0; min-height: 48px; padding: 9px 0; border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span style="font-size: 15px; font-weight: 700">Asha Kumar resume</span>
+<span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">Added 12 Dec 2026</span>
+</button>
+<button aria-label="Share resume" style="height: 44px; min-width: 72px; padding: 0 16px; border: 0; border-radius: 22px; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{c.s1}}; color: {{c.t1}}">Share</button>
+</div>
+</sc-if>
+<sc-if value="{{noResume}}" hint-placeholder-val="{{ false }}">
+<button style="min-height: 60px; padding: 0 8px 0 0; border: 0; background: transparent; color: {{c.t1}}; font-family: inherit; font-size: 15px; font-weight: 700; text-align: left; display: flex; align-items: center; justify-content: space-between">Choose resume<span aria-hidden="true" style="font-size: 20px; color: {{c.t3}}">›</span></button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{edit}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Change the profile picture" style="align-self: center; position: relative; padding: 0; border: 0; border-radius: 44px; background: transparent"><span style="width: 88px; height: 88px; border-radius: 44px; overflow: hidden; display: flex; background: linear-gradient(160deg, #F7B267 0%, #F4845F 55%, #C0577A 100%)"><svg aria-hidden="true" width="88" height="88" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7.5" fill="#FFE3CC"></circle><path d="M5 40c1.5-9 7.5-13.5 15-13.5S33.5 31 35 40z" fill="#3B2F4A"></path><path d="M12.5 14.5c0-5 3.4-8 7.5-8s7.5 3 7.5 8c-1.6-2.4-4.4-3.6-7.5-3.6s-5.9 1.2-7.5 3.6z" fill="#2A2033"></path></svg></span><span style="position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid {{c.s1}}; background: {{c.vault}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"></path></svg></span></button>
+</sc-if>
+<sc-if value="{{ask}}" hint-placeholder-val="{{ false }}">
+<p style="margin: -6px 0 0; font-size: 14px; font-weight: 500; line-height: 1.5; color: {{c.t2}}">Then hold the Loopd icon to copy one, without opening Loopd. You can add or change them later in Profile.</p>
+</sc-if>
+<sc-if value="{{form}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; padding: 9px 16px 10px; border-radius: 18px; border: 1px solid {{c.line}}">
+<span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{f.label}}</span>
+<sc-if value="{{f.long}}" hint-placeholder-val="{{ false }}">
+<textarea rows="3" style="border: 0; outline: none; background: transparent; color: {{f.fg}}; font-family: inherit; font-size: 15px; font-weight: 600; padding: 0; width: 100%; line-height: 1.45; resize: none">{{f.value}}</textarea>
+</sc-if>
+<sc-if value="{{f.short}}" hint-placeholder-val="{{ true }}">
+<input value="{{f.value}}" placeholder="{{f.hint}}" inputmode="{{f.keys}}" style="border: 0; outline: none; background: transparent; color: {{f.fg}}; font-family: inherit; font-size: 15px; font-weight: 600; padding: 0; width: 100%">
+</sc-if>
+</label>
+</sc-for>
+<sc-if value="{{edit}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Resume: Asha Kumar resume. Change" style="min-height: 60px; box-sizing: border-box; padding: 9px 16px; border-radius: 18px; border: 1px solid {{c.line}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">Resume, from the Vault</span><span style="font-size: 15px; font-weight: 600">Asha Kumar resume</span></span>
+<span style="font-size: 14px; font-weight: 700; color: {{c.t2}}">Change ›</span>
+</button>
+</sc-if>
+</div>
+<button style="margin-top: auto; width: 100%; height: 56px; flex-shrink: 0; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font-family: inherit; font-size: 17px; font-weight: 800">Save</button>
+<sc-if value="{{ask}}" hint-placeholder-val="{{ false }}">
+<button style="height: 44px; flex-shrink: 0; margin-top: -8px; border: 0; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 15px; font-weight: 700">Skip</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{pick}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Choose resume" style="border-radius: 20px; background: {{c.s2}}; padding: 2px 8px 2px 16px; display: flex; flex-direction: column">
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{d.on}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 8px 0 0; border: 0; border-top: {{d.top}}; background: transparent; color: {{c.t1}}; font-family: inherit; text-align: left">
+<span style="color: {{c.t2}}; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{d.name}}</span><span style="font-size: 12px; font-weight: 600; color: {{c.t3}}">{{d.sub}}</span></span>
+<sc-if value="{{d.on}}" hint-placeholder-val="{{ false }}"><span style="color: {{c.money}}; display: flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+</button>
+</sc-for>
+</div>
+<button style="align-self: center; height: 44px; padding: 0 16px; border: 0; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 14px; font-weight: 700">No resume in Profile</button>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["list","gone","edit","ask","pick"],"default":"list"},"h":{"editor":null},"$preview":{"width":390,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // The key just copied: its button is a tick for a moment.
+    this.state = { copied: 'Phone' };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#DFF3EA',vault:'#3B5BDB',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.16)',vault:'#3B5BDB',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme), mode = this.props.mode || 'list';
+    const list = mode === 'list' || mode === 'gone';
+    const copied = (this.state || {}).copied;
+    const line = (i) => (i ? '1px solid ' + c.line : '0');
+    // Only filled rows show. Copy gives exactly what was typed; a link has https:// added.
+    const row = ([label, value, lines], i) => ({
+      label, value, lines: lines || 1, top: line(i), done: copied === label, idle: copied !== label,
+      spoken: copied === label ? label + ' copied' : 'Copy ' + label,
+      bg: copied === label ? c.moneyT : c.s1, fg: copied === label ? c.money : c.t1,
+      copy: () => { this.setState({ copied: label }); setTimeout(() => this.setState({ copied: '' }), 1200); }
+    });
+    const intro = 'Product designer who likes small, clear apps. I work across research, screens and testing.';
+    const field = (label, value, hint, keys, long) => ({ label, value, hint, keys: keys || 'text', long: !!long, short: !long, fg: value ? c.t1 : c.t3 });
+    const links = (full) => [
+      field('LinkedIn', full ? 'https://linkedin.com/in/ashakumar' : '', 'linkedin.com/in/yourname', 'url'),
+      field('GitHub', full ? 'https://github.com/ashakumar' : '', 'github.com/yourname', 'url')
+    ];
+    return {
+      c, h: this.props.h || 760, list,
+      edit: mode === 'edit', ask: mode === 'ask', pick: mode === 'pick',
+      form: mode === 'edit' || mode === 'ask', closes: mode !== 'ask',
+      hasResume: mode === 'list', noResume: mode === 'gone',
+      behind: mode === 'pick' || mode === 'edit' ? 'Profile' : 'Hi, Asha',
+      heading: { edit: 'Edit profile', ask: 'Add your links?', pick: 'Choose resume' }[mode] || 'Profile',
+      groups: [
+        { name: 'Links', rows: [['LinkedIn', 'linkedin.com/in/ashakumar'], ['GitHub', 'github.com/ashakumar']].map(row) },
+        { name: 'Job answers', rows: (mode === 'gone' ? [['Email', 'asha@example.com']] : [['Email', 'asha@example.com'], ['Phone', '98765 00000'], ['Short intro', intro, 2]]).map(row) }
+      ],
+      fields: mode === 'ask' ? links(false) : [
+        field('Name', 'Asha Kumar', ''), ...links(true),
+        field('Email', 'asha@example.com', '', 'email'), field('Phone', '98765 00000', '', 'tel'),
+        field('Short intro', intro, '', 'text', true)
+      ],
+      docs: [['Asha Kumar resume', 'Education · added 12 Dec 2026', true], ['Degree certificate', 'Education · added 11 Dec 2026'], ['Bike insurance', 'Insurance · added 11 Dec 2026'], ['Old resume', 'Other · added 9 Dec 2026']]
+        .map(([name, sub, on], i) => ({ name, sub, on: !!on, top: line(i) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

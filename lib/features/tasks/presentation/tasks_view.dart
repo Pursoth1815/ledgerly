@@ -156,9 +156,8 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
   /// Nothing when there is nothing to pay.
   Widget? _toPay(List<Task> tasks, DateTime now, LoopdColors c) {
     final today = taskDay(now);
-    int sum(Iterable<Task> payments) => payments.fold(0, (sum, payment) => sum + payment.amountPaise!);
     if (_view == _View.today) {
-      final due = sum(TaskLists.toPay(tasks, now));
+      final due = TaskLists.sum(TaskLists.toPay(tasks, now));
       if (due == 0) return null;
       return countDown(
         due,
@@ -182,7 +181,7 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
     if (ahead.isEmpty) return null;
     final categories = ref.watch(expenseCategoriesProvider).value ?? const [];
     return countDown(
-      sum([for (final (_, payment) in ahead) payment]),
+      TaskLists.sumAhead(ahead),
       counts: (paid) => ahead.any((entry) => entry.$2.id == paid.id && entry.$1 == paid.due),
       build: (paise) => PaymentsTotal(ahead: ahead, totalPaise: paise, categories: categories, now: now),
     );

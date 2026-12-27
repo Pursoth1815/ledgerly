@@ -20,7 +20,8 @@ void main() {
   late LedgerEngine ledger;
   late CaptureInboxEngine inbox;
   late String primary;
-  final day = DateTime.now().subtract(const Duration(days: 10));
+  // At noon: an hour later is the same day, also when run late at night.
+  final day = DateUtils.dateOnly(DateTime.now()).subtract(const Duration(days: 10)).add(const Duration(hours: 12));
 
   Future<AppDatabase> start(WidgetTester tester, {Future<void> Function(AppDatabase db)? seed}) => pumpLoopdApp(
     tester,

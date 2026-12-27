@@ -8,16 +8,16 @@ part of 'tasks_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Every task, open and done, as they change.
+/// Every task, open and done, and the bank's rows, as they change.
 
 @ProviderFor(tasks)
 final tasksProvider = TasksProvider._();
 
-/// Every task, open and done, as they change.
+/// Every task, open and done, and the bank's rows, as they change.
 
 final class TasksProvider extends $FunctionalProvider<AsyncValue<List<Task>>, List<Task>, Stream<List<Task>>>
     with $FutureModifier<List<Task>>, $StreamProvider<List<Task>> {
-  /// Every task, open and done, as they change.
+  /// Every task, open and done, and the bank's rows, as they change.
   TasksProvider._()
     : super(
         from: null,
@@ -42,7 +42,7 @@ final class TasksProvider extends $FunctionalProvider<AsyncValue<List<Task>>, Li
   }
 }
 
-String _$tasksHash() => r'2259ca0f0bd0cf0dc369252e3d9b28773ccc5faf';
+String _$tasksHash() => r'1a60d2edcf89a9ba3a5bedb229d2d884585c60ab';
 
 /// Every trip, for the planned trips' Book by days in Tasks (owner, 10 Dec
 /// 2026).

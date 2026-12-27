@@ -531,7 +531,7 @@ A task with an amount is a **payment**, such as rent, a recharge, a subscription
 
 **Matching (built 26 December 2026):** an expense saved from a detected payment, or typed in, closes its Agenda payment when the shop and the amount are the same, and the toast says so with Undo. When only one of them is, Loopd asks once, "Was this Lakeflix?", and after Yes remembers the shop and that the amount changes. When more than one payment fits, it asks which. Paid looks in Money and the Review Inbox first, and a bank message about a payment saved already asks "Is this the same payment?", so nothing is counted twice.
 
-One more pull request follows. **Questions and upcoming debits:** "Repeat?" after payments that look regular, one question at a time and never again after No; and a bank SMS about a debit still to come shows as information only, "from your bank".
+**Questions and upcoming debits (built 26 December 2026):** "Repeat Skytel every 84 days?" after payments that look regular, one question at a time, at most three a day, and never again for that shop after No. Yes adds the payment, with Undo. When the amount changes, the middle of the last three is used everywhere, as "about ₹225". A bank SMS about a debit still to come shows as information only, "from your bank", with no reminder and no Paid; a payment already in the Agenda shows the bank's amount for that time, with "₹50 more than usual". It counts once in the totals, and leaves after three days without a payment.
 
 ### Document Vault
 

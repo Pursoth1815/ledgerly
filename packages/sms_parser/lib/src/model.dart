@@ -42,6 +42,22 @@ const apyPayee = 'APY contribution';
 /// The [ParsedSms.payee] of a Postal Life Insurance premium.
 const pliPayee = 'Postal Life Insurance';
 
+/// A debit the bank says is still to come. It is information, never a payment.
+class UpcomingDebit {
+  const UpcomingDebit({required this.amountPaise, required this.payee, required this.due, this.reference});
+
+  final int amountPaise;
+
+  /// The shop, as the message writes it.
+  final String payee;
+
+  /// The day it is due by, at local midnight.
+  final DateTime due;
+
+  /// The bank's reference for the standing instruction, the same each time.
+  final String? reference;
+}
+
 /// The details read from one transaction SMS. Amounts are in paise.
 class ParsedSms {
   const ParsedSms({

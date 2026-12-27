@@ -40,6 +40,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 24 · Money: shop history | SH1 (three podium styles, C chosen) and SH2 (rounds 50 and 51) |
 | 25 · Planner: Agenda and repeating payments | 25 to 25i (rounds 52 to 54) |
 | 26 · Planner: matching a payment | 26 to 26e (round 55) |
+| 27 · Planner: "Repeat?" and debits from the bank | 27 to 27d (round 56) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -120,6 +121,8 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 26b, 26c | Was this it? on Today, and Which one was it? in the Agenda | 8, 12 | Yes, No, or which payment |
 | 26d | Paid, when the payment is in Money already | 8, 12 | Yes, this one; No, add an expense |
 | 26e | Review Inbox: same payment? | 5, 12 | Yes, the same; No, another one |
+| 27, 27b | Repeat? the same amount, and one that changes | 8, 12 | Yes, No |
+| 27c, 27d | From your bank, in Later and on Today | 8, 12 | Tap: New payment, filled in |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -397,6 +400,30 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 56: "Repeat?" and debits the bank tells of (26 Dec 2026)
+
+Phase 12, part 1, PR C, group 27. Its use: regular payments get into the Agenda with one tap, and the owner knows of a debit before it happens. The question card is 26b's; the rows are 25's.
+
+- **27 · Repeat? the same amount:** "Repeat Skytel every 84 days?", with the days it was paid.
+- **27b · Repeat? the amount changes:** "Usually about ₹225 · last 3 months".
+- **27c · From your bank, Later:** a plain ₹ and "from your bank" for a debit that is not in the Agenda. One that is keeps its row, with "₹50 more than usual" or "₹20 less than usual" under its date.
+- **27d · From your bank, on Today:** the owner's payment keeps Paid; the bank's row has none.
+- **Approved with the middle amount and five fixes** (owner, 26 Dec 2026): 27d counts only overdue and today's items as due, with tomorrow's payment last; an amount that changes is the middle of the last three everywhere, "about ₹225" in the row; the rules' check on the owner's payments was to be reported; "less than usual" is as grey as the date and only "more than usual" is bold; rows with three lines have 2 dp more between them and equal space above and below.
+
+### "Repeat?" and the bank's row, as built (26 Dec 2026)
+
+What was settled while building:
+
+- **How it repeats:** three payments that keep about the same date are monthly, or every 2 months. Three that are 28 days apart are every 28 days. Two are every so many months or yearly when they keep the same date within 3 days, and otherwise every so many days, as 84 for a recharge.
+- **When it is too late to ask:** a week after the next date.
+- **"Also buys other things there"** means another purchase there in the 90 days before the last payment.
+- **Until three were paid,** an amount that changes is expected to be the last one. It is in whole rupees.
+- **When the bank gives the amount** for one that changes, the row shows it without "about".
+- **After No,** the toast says "Won't ask about Skytel again" with Undo. A repeating payment stopped or deleted is not asked about either, until its Undo.
+- **The bank's row and a payment** are the same at the same shop within a week, or with the same amount within 3 days. A row goes when an expense of that amount is saved at that shop, or at any name within a day of its date, as a bank writes a shop in more than one way.
+- **Its message read again** never brings back a row that was paid. A later message about it changes its amount and date.
+- **If a payment added from the bank's row is deleted,** the bank's row shows again.
 
 ## Phase 12, part 1: repeating payments in the Agenda (26 Dec 2026)
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/ledger/ledger_types.dart';
-import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_category_form.dart';
 import '../../../design_system/components/loopd_pressable.dart';
@@ -11,10 +10,12 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../expenses/expenses.dart' show CategoryTile;
 import 'task_row.dart';
+import 'task_text.dart';
 
 /// One payment (mockups 25 to 25i): its category's icon, the name and the
 /// line under it, the amount, and from its due date a Paid button. Tapping
-/// the row shows Skip and Edit under it, and before the due date Paid too.
+/// the row shows Skip and Edit under it, and before the due date Paid too. The
+/// bank's own row (27c) has none of them: a tap adds it as a payment.
 class PaymentRow extends StatelessWidget {
   const PaymentRow({
     required this.payment,
@@ -77,7 +78,8 @@ class PaymentRow extends StatelessWidget {
 
   Widget _row(BuildContext context, double tick) {
     final c = context.colors;
-    final amount = formatRupees(payment.shownPaise!);
+    final amount = payment.amountText;
+    final note = overUsualText(payment);
     final done = payment.isDone;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,12 +93,21 @@ class PaymentRow extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   container: true,
-                  expanded: done ? null : expanded,
+                  expanded: done || payment.isFromBank ? null : expanded,
                   child: LoopdPressable(
                     onTap: onTap,
-                    label: '${payment.title}, $amount. $line',
+                    label:
+                        '${payment.title}, $amount. $line${note == null ? '' : ', $note'}${payment.isFromBank ? '. Add as a payment' : ''}',
                     pressedScale: 0.99,
-                    child: TaskWords(title: payment.title, line: line, done: done, lineColor: lineColor, titleLines: 1),
+                    child: TaskWords(
+                      title: payment.title,
+                      line: line,
+                      done: done,
+                      lineColor: lineColor,
+                      titleLines: 1,
+                      note: note,
+                      strongNote: payment.overUsualPaise > 0,
+                    ),
                   ),
                 ),
               ),

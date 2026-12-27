@@ -135,11 +135,18 @@ class TaskWords extends StatelessWidget {
     this.done = false,
     this.lineColor,
     this.titleLines = 2,
+    this.note,
+    this.strongNote = false,
     super.key,
   });
 
   final String title;
   final String line;
+
+  /// A third line, such as "₹50 more than usual"; as grey as [line] unless
+  /// [strongNote].
+  final String? note;
+  final bool strongNote;
   final bool done;
 
   /// Muted unless given.
@@ -164,11 +171,22 @@ class TaskWords extends StatelessWidget {
             ),
             child: Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),
           ),
-          const SizedBox(height: LoopdSpace.xxs),
+          // Three lines have a little more room between them (owner, 26 Dec 2026).
+          SizedBox(height: note == null ? LoopdSpace.xxs : LoopdSpace.xs),
           Text(
             line,
             style: LoopdType.caption.copyWith(color: lineColor ?? c.textMuted, fontWeight: FontWeight.w600),
           ),
+          if (note case final note?) ...[
+            const SizedBox(height: LoopdSpace.xs),
+            Text(
+              note,
+              style: LoopdType.caption.copyWith(
+                color: strongNote ? c.textPrimary : c.textMuted,
+                fontWeight: strongNote ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ],
         ],
       ),
     );

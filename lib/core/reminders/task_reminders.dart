@@ -6,7 +6,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../background/background_job.dart';
 import '../database/app_database.dart';
 import '../errors/app_exception.dart';
-import '../ledger/rupees.dart';
 import '../planner/planner_types.dart';
 import '../planner/tasks_engine.dart';
 import '../platform/journey_platform.dart';
@@ -72,17 +71,18 @@ String _dueText(Task task, DateTime at) {
   return task.due.isBefore(day) ? 'Was due $date at $time' : 'Due $date at $time';
 }
 
+String _capital(String text) => text[0].toUpperCase() + text.substring(1);
+
 /// The reminder of [task] (10g's preview), or null when it has none. A
 /// payment says its amount: "₹859 due today".
 TaskNotice? taskNotice(Task task, {required bool quietHours}) {
   final at = reminderAt(task, quietHours: quietHours);
   if (at == null) return null;
   final details = task.details.trim();
-  final due = switch (task.amountPaise) {
-    null => _dueText(task, at),
-    // Past midnight only when quiet hours held it to the morning.
-    final paise => '${formatRupees(paise)} ${task.due == taskDay(at) ? 'due today' : 'was due yesterday'}',
-  };
+  // Past midnight only when quiet hours held it to the morning.
+  final due = task.isPayment
+      ? '${_capital(task.amountText)} ${task.due == taskDay(at) ? 'due today' : 'was due yesterday'}'
+      : _dueText(task, at);
   final text = [due, if (details.isNotEmpty) details].join('\n');
   final date = dayKey(at);
   final minute = at.hour * 60 + at.minute;

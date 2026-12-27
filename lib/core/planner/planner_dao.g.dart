@@ -8,6 +8,8 @@ mixin _$PlannerDaoMixin on DatabaseAccessor<AppDatabase> {
   $NoteItemsTable get noteItems => attachedDatabase.noteItems;
   $TasksTable get tasks => attachedDatabase.tasks;
   $PaymentRefusalsTable get paymentRefusals => attachedDatabase.paymentRefusals;
+  $BankDebitsTable get bankDebits => attachedDatabase.bankDebits;
+  $RepeatAnswersTable get repeatAnswers => attachedDatabase.repeatAnswers;
   PlannerDaoManager get managers => PlannerDaoManager(this);
 }
 
@@ -19,4 +21,7 @@ class PlannerDaoManager {
   $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db.attachedDatabase, _db.tasks);
   $$PaymentRefusalsTableTableManager get paymentRefusals =>
       $$PaymentRefusalsTableTableManager(_db.attachedDatabase, _db.paymentRefusals);
+  $$BankDebitsTableTableManager get bankDebits => $$BankDebitsTableTableManager(_db.attachedDatabase, _db.bankDebits);
+  $$RepeatAnswersTableTableManager get repeatAnswers =>
+      $$RepeatAnswersTableTableManager(_db.attachedDatabase, _db.repeatAnswers);
 }

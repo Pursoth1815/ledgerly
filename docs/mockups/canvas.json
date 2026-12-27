@@ -3194,6 +3194,78 @@
       "x": 6110,
       "y": 54992
     },
+    "AgendaRepeat.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27 · Repeat? the same amount",
+      "w": 390,
+      "x": 0,
+      "y": 57918
+    },
+    "AgendaRepeatUsual.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27b · Repeat? the amount changes",
+      "w": 390,
+      "x": 470,
+      "y": 57918
+    },
+    "AgendaBankLater.dc.html": {
+      "h": 1460,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27c · From your bank, Later",
+      "w": 390,
+      "x": 940,
+      "y": 57918
+    },
+    "AgendaBankToday.dc.html": {
+      "h": 270,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27d · From your bank, on Today",
+      "w": 390,
+      "x": 1410,
+      "y": 57918
+    },
+    "AgendaRepeatLight.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27 · Repeat? the same amount (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 57918
+    },
+    "AgendaRepeatUsualLight.dc.html": {
+      "h": 390,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27b · Repeat? the amount changes (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 57918
+    },
+    "AgendaBankLaterLight.dc.html": {
+      "h": 1460,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27c · From your bank, Later (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 57918
+    },
+    "AgendaBankTodayLight.dc.html": {
+      "h": 270,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "27d · From your bank, on Today (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 57918
+    },
     "AgendaMatchClosed.dc.html": {
       "h": 366,
       "is_interactive": true,
@@ -3744,6 +3816,14 @@
       "x": 0,
       "y": 54302
     },
+    "group27Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "27 · Planner: Repeat? and debits your bank tells of (round 56)",
+      "w": 250,
+      "x": 0,
+      "y": 57638
+    },
     "group26Dark": {
       "kind": "title1",
       "maxW": 3200,
@@ -3759,6 +3839,14 @@
       "w": 250,
       "x": 3760,
       "y": 54302
+    },
+    "group27Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "27 · Planner: Repeat? and debits your bank tells of (round 56)",
+      "w": 250,
+      "x": 3760,
+      "y": 57638
     },
     "group26Light": {
       "kind": "title1",
@@ -4154,6 +4242,14 @@
     "AgendaTodayNotSeenLight.dc.html",
     "AgendaPaidLight.dc.html",
     "AgendaRowTappedLight.dc.html",
+    "AgendaRepeat.dc.html",
+    "AgendaRepeatUsual.dc.html",
+    "AgendaBankLater.dc.html",
+    "AgendaBankToday.dc.html",
+    "AgendaRepeatLight.dc.html",
+    "AgendaRepeatUsualLight.dc.html",
+    "AgendaBankLaterLight.dc.html",
+    "AgendaBankTodayLight.dc.html",
     "AgendaMatchClosed.dc.html",
     "AgendaTodayAsk.dc.html",
     "AgendaWhich.dc.html",

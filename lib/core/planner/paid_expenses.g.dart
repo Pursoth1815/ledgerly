@@ -81,3 +81,86 @@ final class PaymentQuestionProvider
 }
 
 String _$paymentQuestionHash() => r'0858aaddc598e678f5fcf3a34b4bd87daf9208ac';
+
+/// The one "Repeat?" to ask on [day]; null for none, and while there is a
+/// question about a payment, which comes first. Kept by day, so a new day
+/// brings its own three.
+
+@ProviderFor(repeatQuestion)
+final repeatQuestionProvider = RepeatQuestionFamily._();
+
+/// The one "Repeat?" to ask on [day]; null for none, and while there is a
+/// question about a payment, which comes first. Kept by day, so a new day
+/// brings its own three.
+
+final class RepeatQuestionProvider
+    extends $FunctionalProvider<AsyncValue<RepeatQuestion?>, RepeatQuestion?, Stream<RepeatQuestion?>>
+    with $FutureModifier<RepeatQuestion?>, $StreamProvider<RepeatQuestion?> {
+  /// The one "Repeat?" to ask on [day]; null for none, and while there is a
+  /// question about a payment, which comes first. Kept by day, so a new day
+  /// brings its own three.
+  RepeatQuestionProvider._({required RepeatQuestionFamily super.from, required DateTime super.argument})
+    : super(
+        retry: null,
+        name: r'repeatQuestionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$repeatQuestionHash();
+
+  @override
+  String toString() {
+    return r'repeatQuestionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<RepeatQuestion?> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<RepeatQuestion?> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return repeatQuestion(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RepeatQuestionProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$repeatQuestionHash() => r'7ef3b7b4fd254e3da855d994c9f734eaacdbe691';
+
+/// The one "Repeat?" to ask on [day]; null for none, and while there is a
+/// question about a payment, which comes first. Kept by day, so a new day
+/// brings its own three.
+
+final class RepeatQuestionFamily extends $Family with $FunctionalFamilyOverride<Stream<RepeatQuestion?>, DateTime> {
+  RepeatQuestionFamily._()
+    : super(
+        retry: null,
+        name: r'repeatQuestionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The one "Repeat?" to ask on [day]; null for none, and while there is a
+  /// question about a payment, which comes first. Kept by day, so a new day
+  /// brings its own three.
+
+  RepeatQuestionProvider call(DateTime day) => RepeatQuestionProvider._(argument: day, from: this);
+
+  @override
+  String toString() => r'repeatQuestionProvider';
+}

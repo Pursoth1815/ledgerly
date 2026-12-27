@@ -156,7 +156,7 @@ final class TodayTasksProvider extends $FunctionalProvider<AsyncValue<List<Task>
   }
 }
 
-String _$todayTasksHash() => r'86ddb867052b16d5f155a2e4e2e4ac16df1897b9';
+String _$todayTasksHash() => r'5a190ad992457c9f9261b091253105c594694f99';
 
 /// Where backup stands, for the Backup card.
 

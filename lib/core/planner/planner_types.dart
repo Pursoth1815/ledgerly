@@ -1,6 +1,8 @@
 /// Notes and tasks (proposal section 8, mockups 8, 8b, 9, 9b and 9c).
 library;
 
+import '../ledger/rupees.dart';
+
 /// A note's six colours, in the order the colour dots show them. The
 /// design system keeps the colours themselves in the same order.
 enum NoteColour {
@@ -147,6 +149,10 @@ enum TaskRemind {
   static TaskRemind? fromDb(String? value) => values.where((remind) => remind.db == value).firstOrNull;
 }
 
+/// Whole days from [from] to [to], whatever the clocks do between.
+int daysBetween(DateTime from, DateTime to) =>
+    DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// [day] at local midnight.
 DateTime taskDay(DateTime day) => DateTime(day.year, day.month, day.day);
 
@@ -225,6 +231,48 @@ class TaskInput {
   final int? amountPaise;
 }
 
+/// A debit the bank said is still to come (Phase 12, part 1, PR C). It is
+/// information, never money.
+class BankDebit {
+  const BankDebit({
+    required this.id,
+    required this.name,
+    required this.shopKey,
+    required this.amountPaise,
+    required this.due,
+    required this.toldAt,
+    this.taskId,
+  });
+
+  final String id;
+
+  /// The shop as the bank writes it, and with capitals and spaces ignored.
+  final String name;
+  final String shopKey;
+  final int amountPaise;
+
+  /// Local midnight.
+  final DateTime due;
+
+  /// When the bank first told of it, local time.
+  final DateTime toldAt;
+
+  /// The payment the owner saved it as.
+  final String? taskId;
+
+  /// It stays this many days after its date when no payment comes.
+  static const daysKept = 3;
+}
+
+/// What a payment whose amount changes is expected to cost: the middle of the
+/// last three paid, so one odd month does not mislead, or the last one until
+/// there are three (owner, 26 Dec 2026). In whole rupees, as it is "about".
+int usualPaise(List<int> paid) {
+  final last = paid.length < 3 ? [paid.last] : (paid.sublist(paid.length - 3)..sort());
+  final rupees = (last[last.length ~/ 2] / 100).round();
+  return rupees < 1 ? 100 : rupees * 100;
+}
+
 /// A saved task or payment: open, or done.
 class Task {
   const Task({
@@ -246,7 +294,29 @@ class Task {
     this.shopKey,
     this.amountVaries = false,
     this.paidPaise,
+    this.earlier = const [],
+    this.bank,
+    this.isFromBank = false,
   });
+
+  /// The row of a [debit] that is not one of the owner's payments. It is not
+  /// saved as a task: it has no Paid, Skip or Edit.
+  Task.fromBank(BankDebit debit)
+    : this(
+        id: 'bank-${debit.id}',
+        title: debit.name,
+        details: '',
+        due: debit.due,
+        minute: null,
+        remind: null,
+        repeat: TaskRepeat.none,
+        doneAt: null,
+        repeatOf: null,
+        createdAt: debit.toldAt,
+        amountPaise: debit.amountPaise,
+        bank: debit,
+        isFromBank: true,
+      );
 
   final String id;
   final String title;
@@ -282,8 +352,25 @@ class Task {
   /// What a closed one was paid with, when that is not [amountPaise].
   final int? paidPaise;
 
-  /// What it shows: what was paid once closed, and what is expected before.
-  int? get shownPaise => paidPaise ?? amountPaise;
+  /// What was paid before it was added from "Repeat?", oldest first.
+  final List<int> earlier;
+
+  /// What the bank said it will take this time.
+  final BankDebit? bank;
+  final bool isFromBank;
+
+  /// What it shows and counts for this time: what was paid once closed, and
+  /// before that what the bank said, or what is expected.
+  int? get shownPaise => paidPaise ?? (isDone ? null : bank?.amountPaise) ?? amountPaise;
+
+  /// [shownPaise] in words: "₹859", or "about ₹225" for an amount that
+  /// changes and is not known yet.
+  String get amountText => '${!isDone && amountVaries && bank == null ? 'about ' : ''}${formatRupees(shownPaise!)}';
+
+  /// How much more the bank will take than usual, or less when negative; 0
+  /// when it is the same, not known, or the amount changes anyway.
+  int get overUsualPaise =>
+      isDone || amountVaries || bank == null || amountPaise == null ? 0 : bank!.amountPaise - amountPaise!;
 
   /// When it was ticked, local time; null while open.
   final DateTime? doneAt;
@@ -317,6 +404,30 @@ class Task {
     repeat: repeat,
     every: every,
     amountPaise: amountPaise,
+  );
+
+  /// The same payment, with what the bank said about it.
+  Task withBank(BankDebit debit) => Task(
+    id: id,
+    title: title,
+    details: details,
+    due: due,
+    minute: minute,
+    remind: remind,
+    repeat: repeat,
+    doneAt: doneAt,
+    repeatOf: repeatOf,
+    createdAt: createdAt,
+    monthDay: monthDay,
+    every: every,
+    amountPaise: amountPaise,
+    categoryId: categoryId,
+    expenseId: expenseId,
+    shopKey: shopKey,
+    amountVaries: amountVaries,
+    paidPaise: paidPaise,
+    earlier: earlier,
+    bank: debit,
   );
 }
 
@@ -374,9 +485,14 @@ abstract final class TaskLists {
       if (task.isPayment && !task.isDone && when(task.due)) task,
   ]);
 
-  /// Open payments due before today, oldest first.
-  static List<Task> notSeen(List<Task> tasks, DateTime now) =>
-      _openPayments(tasks, (due) => due.isBefore(taskDay(now)));
+  /// Open payments due before today, oldest first. The bank's own row goes
+  /// when no payment came for [BankDebit.daysKept] days.
+  static List<Task> notSeen(List<Task> tasks, DateTime now) => [
+    for (final task in _openPayments(tasks, (due) => due.isBefore(taskDay(now))))
+      if (!_isGone(task, now)) task,
+  ];
+
+  static bool _isGone(Task task, DateTime now) => task.isFromBank && daysBetween(task.due, now) > BankDebit.daysKept;
 
   /// Open payments due today.
   static List<Task> toPay(List<Task> tasks, DateTime now) => _openPayments(tasks, (due) => due == taskDay(now));
@@ -445,7 +561,14 @@ abstract final class TaskLists {
 
   /// How many tasks and payments are due by today and still open.
   static int due(List<Task> tasks, DateTime now) =>
-      tasks.where((task) => !task.isDone && !task.due.isAfter(taskDay(now))).length;
+      tasks.where((task) => !task.isDone && !task.due.isAfter(taskDay(now)) && !_isGone(task, now)).length;
+
+  /// What [payments] come to: each as it shows, once.
+  static int sum(Iterable<Task> payments) => payments.fold(0, (sum, payment) => sum + payment.shownPaise!);
+
+  /// The same for [paymentsAhead]. What the bank said is for one time only.
+  static int sumAhead(List<(DateTime, Task)> ahead) =>
+      ahead.fold(0, (sum, entry) => sum + (entry.$1 == entry.$2.due ? entry.$2.shownPaise! : entry.$2.amountPaise!));
 
   /// Whether Today has anything to show: something due, or a payment due
   /// tomorrow.

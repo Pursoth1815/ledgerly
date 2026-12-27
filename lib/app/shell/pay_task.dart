@@ -66,7 +66,7 @@ Future<bool> payTask(BuildContext context, Task payment) async {
       onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
       draft: ExpenseDraft(
         id: expenseId,
-        amountPaise: payment.amountPaise,
+        amountPaise: payment.shownPaise,
         merchant: payment.title,
         // One removed since is chosen again.
         categoryId: categoryOf(payment.categoryId)?.id,

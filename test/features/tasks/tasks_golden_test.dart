@@ -12,6 +12,7 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/planner/notes_engine.dart';
+import 'package:loopd/core/planner/paid_expenses.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
@@ -271,6 +272,102 @@ void main() {
       ).ignore();
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/already_paid_$name.png'));
+    });
+
+    // "Repeat?" and the bank's row (group 27, Phase 12, part 1, PR C).
+    Future<void> regular(LedgerEngine ledger, String shop, List<(DateTime, int)> paid) async {
+      for (final (day, rupees) in paid) {
+        await ledger.recordExpense(
+          amountPaise: rupees * 100,
+          method: PaymentMethod.cash,
+          fundingAccountId: SystemAccounts.cash,
+          categoryId: 'category-bills',
+          occurredAt: day.add(const Duration(hours: 8)),
+          merchant: shop,
+        );
+      }
+    }
+
+    Widget todayCard() => Builder(
+      builder: (context) => Scaffold(
+        backgroundColor: context.colors.background,
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: TodayTasksCard(onOpenAll: (_) {}, onPay: (_, _) async => false, clock: () => now),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('Repeat? on Today (27), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        todayCard,
+        seeded: false,
+        spend: (ledger, tasks) async {
+          await tasks.add(TaskInput(title: 'Call electrician', due: day(0), minute: 18 * 60));
+          await regular(ledger, 'Skytel', [(DateTime(2026, 8, 23), 859), (day(0), 859)]);
+        },
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_repeat_$name.png'));
+    });
+
+    testWidgets('Repeat? in the Agenda, the amount changes (27b), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        planner,
+        spend: (ledger, _) =>
+            regular(ledger, 'Green Gas', [(DateTime(2026, 9, 14), 210), (DateTime(2026, 10, 15), 235), (day(0), 225)]),
+      );
+      await openTasks(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_repeat_usual_$name.png'));
+    });
+
+    Future<void> told(TasksEngine tasks, String shop, int rupees, DateTime due) =>
+        tasks.noteBankDebit(name: shop, amountPaise: rupees * 100, due: due, toldAt: now);
+
+    testWidgets('From your bank, in Later (27c), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        planner,
+        spend: (ledger, tasks) async {
+          await regular(ledger, 'Green Gas', [
+            (DateTime(2026, 9, 14), 210),
+            (DateTime(2026, 10, 14), 235),
+            (DateTime(2026, 11, 14), 225),
+          ]);
+          final question = await PaidExpenses(tasks, ledger).repeatQuestion(day(0));
+          await tasks.addRepeat(question!);
+          await told(tasks, 'Lakeflix', 249, day(1));
+          await told(tasks, 'Lake Play', 640, day(3));
+          await told(tasks, 'APY', 190, DateTime(2026, 12, 5));
+        },
+      );
+      await openTasks(tester);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_bank_later_$name.png'));
+    });
+
+    testWidgets('From your bank, on Today (27d), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        todayCard,
+        seeded: false,
+        spend: (_, tasks) async {
+          await tasks.add(TaskInput(title: 'Call electrician', due: day(0), minute: 18 * 60));
+          await tasks.add(TaskInput(title: 'Lakeflix', due: day(1), repeat: TaskRepeat.monthly, amountPaise: 19900));
+          await told(tasks, 'Lake Play', 640, day(0));
+          await told(tasks, 'Lakeflix', 249, day(1));
+        },
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_bank_$name.png'));
     });
 
     testWidgets('A payment tapped in Later, $name', (tester) async {

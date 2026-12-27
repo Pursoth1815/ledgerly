@@ -147,7 +147,7 @@ final class CaptureAnswerProvider
   }
 }
 
-String _$captureAnswerHash() => r'7ba6cb8fd42d956d738eeb810571ba452998104b';
+String _$captureAnswerHash() => r'23da6321e3549b0f5508e28459a84ff4b7f36a32';
 
 /// The answer to a question typed on the capture line (Phase 10, part 2),
 /// worked out from the owner's data when asked; nothing is saved.

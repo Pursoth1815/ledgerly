@@ -46,6 +46,13 @@ DateTime _clockReading(DateTime day, (int, int, int, bool) time, DateTime receiv
   return written;
 }
 
+/// The first date in [text], which may be still to come; null when there is
+/// none with its year.
+DateTime? readDay(String text) {
+  final day = _readDate(text)?.$1;
+  return day == null || day.year == 1 ? null : day;
+}
+
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 const _months = {

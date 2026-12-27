@@ -6,7 +6,7 @@ library;
 export 'src/email.dart' show looksLikeEmail;
 export 'src/identity.dart' show smsIdentity;
 export 'src/model.dart';
-export 'src/parse.dart' show parseEmail, parsePasted, parseSms;
+export 'src/parse.dart' show parseEmail, parsePasted, parseSms, parseUpcomingDebit;
 export 'src/pattern.dart' show SmsPatternPart, smsPattern, smsPatternIdentity;
 export 'src/sender.dart' show isPromotional, senderCode;
 export 'src/ticket.dart' show ParsedTicket, TicketSmsKind, TrainSeat, parsePastedTicket, parseTicketSms;

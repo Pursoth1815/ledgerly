@@ -209,7 +209,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final taskList = allTasks.value ?? const <Task>[];
     // Shown while a task or payment is due, or a payment is due tomorrow: with all of today's ticked, it has
     // nothing to say (proposal section 3; owner, 10 Dec 2026).
-    final asking = ref.watch(paymentQuestionProvider).value != null;
+    final asking =
+        ref.watch(paymentQuestionProvider).value != null ||
+        ref.watch(repeatQuestionProvider(taskDay(now))).value != null;
     final tasking = ready && tasks != null && (asking || TaskLists.showOnToday(taskList, now));
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
     final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);

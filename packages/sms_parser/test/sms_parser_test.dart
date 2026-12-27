@@ -534,6 +534,31 @@ void main() {
       }
     });
 
+    test('is told to the Agenda, only in the one wording seen', () {
+      const notice =
+          'Payment of INR 1,640.50 towards Merchant Lake Play to be debited from ICICI Bank Credit Card 7781, '
+          'as per Standing Instruction AbCdEf1234, is due by 18/11/2026. To cancel this debit, visit the bank.';
+      UpcomingDebit? read(String body, {String from = 'AX-ICICIT-S'}) => parseUpcomingDebit(address: from, body: body);
+
+      final debit = read(notice)!;
+      expect((debit.amountPaise, debit.payee, debit.due), (164050, 'Lake Play', DateTime(2026, 11, 18)));
+      expect(debit.reference, 'AbCdEf1234');
+      expect(read(notice.replaceAll(' towards', '\ntowards'))?.amountPaise, 164050);
+
+      for (final body in [
+        notice.replaceAll(', is due by 18/11/2026', ''),
+        notice.replaceAll('18/11/2026', 'the due date'),
+        notice.replaceAll('1,640.50', '0'),
+        notice.replaceAll('to be debited', 'debited'),
+        'Rs.640.00 is to be auto-debited from A/c XX864 on 18-11-26 for LakeGold.',
+        'Rs.640.00 debited from A/c XX864 on 14-11-26 to Lake Play.',
+      ]) {
+        expect(read(body), isNull, reason: body);
+      }
+      expect(read(notice, from: '+919876500000'), isNull, reason: 'a person is not a bank');
+      expect(read(notice, from: 'AX-ICICIT-P'), isNull, reason: 'an advert');
+    });
+
     test('a real payment that only mentions one is still read', () {
       for (final body in [
         'Rs.640.00 debited from A/c XX864 on 14-11-26. If you did not authorise it to be debited, call us.',

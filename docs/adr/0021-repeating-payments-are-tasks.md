@@ -26,7 +26,17 @@ The owner wants to see what is coming and what is still to pay: rent, a prepaid 
 - **What was paid** is kept on the closed time (`paid_paise`) beside what was expected, so opening it again restores the expected amount.
 - **One payment told twice** is ADR 0007's side: a waiting message that may be saved already is asked about (`InboxView.same`), and Yes keeps it as evidence.
 
+## "Repeat?" and debits still to come (PR C, 26 Dec 2026)
+
+- **Questions are worked out, not stored,** by `repeatQuestions` from two years of spending. Only answers are stored (`repeat_answers`): when "Yes" or "No" was tapped, for the three a day, and the shops never to ask about. Database version 33.
+- **A changing amount** expects `usualPaise`, the middle of the last three paid. What was paid before "Yes" is kept on the payment (`earlier_paise`), as those expenses are not linked to it. Deleting an expense works it out again.
+- **A debit the bank tells of is information** (`bank_debits`), never a task, an expense or an inbox item, so it can have no reminder and no Paid. `placeBankDebits` puts each one in one place: on the payment it is about, or on a row of its own. That is what keeps it from counting twice.
+- **`PaidExpenses.agenda` is what screens show.** `TasksEngine.tasks` leaves out the bank's own rows, so reminders never see them.
+- **The same debit told twice** is the same shop within 3 days, with the same reference, or the same amount when there is none. It is kept for 60 days after its date, so an old message read again adds nothing.
+
 ## Alternatives considered
+
+- **Saving the bank's debit as a task.** Every list, reminder and total would need to leave it out, and the owner did not confirm it.
 
 - **Storing each question.** It would need clearing whenever the expense, the payment or another match changed. Worked out each time, it is never out of date.
 

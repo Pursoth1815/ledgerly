@@ -83,6 +83,32 @@ ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   );
 }
 
+// --- Still to come ----------------------------------------------------------
+
+/// Reads a debit that has not happened yet (Phase 12, part 1, PR C). Only the
+/// one wording the owner's banks have sent is read, ICICI's for a card:
+///
+/// "Payment of INR 640.00 towards Merchant Lake Play to be debited from ICICI
+/// Bank Credit Card 7781, as per Standing Instruction AbCdEf1234, is due by
+/// 18/11/2026."
+UpcomingDebit? parseUpcomingDebit({required String address, required String body}) {
+  if (senderCode(address) == null || isPromotional(address)) return null;
+  final m = _upcoming.firstMatch(body.replaceAll(RegExp(r'\s+'), ' '));
+  if (m == null) return null;
+  final amount = _amount('Rs ${m[1]}');
+  final due = readDay(m[4]!);
+  if (amount == null || amount <= 0 || due == null) return null;
+  return UpcomingDebit(amountPaise: amount, payee: m[2]!.trim(), due: due, reference: m[3]);
+}
+
+final _upcoming = RegExp(
+  r'\bpayment of '
+  '$_rupees'
+  r' towards (?:merchant )?(.{2,60}?),? to be debited from ICICI Bank Credit Card\b.{0,20}?,? as per'
+  r' standing instruction (\w+),? is due by (\d{1,2}[/-]\d{1,2}[/-]\d{2,4})',
+  caseSensitive: false,
+);
+
 // --- Told by who was paid ---------------------------------------------------
 
 /// An auto-debit told by who received it, not by the bank: a pension (APY)

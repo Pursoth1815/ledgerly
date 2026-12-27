@@ -174,7 +174,7 @@ class CaptureAnswer {
             CaptureAnswerRow(
               task.title,
               '${_dayOrToday(task.due, now)} · ${task.isPayment ? 'payment' : 'task'}',
-              task.isPayment ? formatRupees(task.amountPaise!) : _taskTime(task),
+              task.isPayment ? task.amountText : _taskTime(task),
               CaptureTone.task,
             ),
           ),

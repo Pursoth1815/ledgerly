@@ -18,5 +18,11 @@ object FlavorSpikes {
         lab.addButton(column, "18 · Sample payment notifications in 5 s (made up; saves nothing)") {
             lab.runSpike("Sample notifications") { report -> NoticeSamples(lab.applicationContext).show(report) }
         }
+        lab.addButton(column, "19 · Background test: start (4 checks a day, 3 days)") {
+            lab.runSpike("Background test") { report -> BackgroundChecks(lab.applicationContext).start(report) }
+        }
+        lab.addButton(column, "20 · Background test: results") {
+            lab.runSpike("Background test") { report -> BackgroundChecks(lab.applicationContext).results(report) }
+        }
     }
 }

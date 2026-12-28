@@ -586,8 +586,8 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 | --- | --- | --- |
 | 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner and merged on 26 Dec 2026 (#146). PR C drawn as round 56 (group 27), approved on 26 Dec 2026 with the middle amount and five fixes, built on `feat/agenda-repeat` (database version 33), approved by the owner and merged on 27 Dec 2026 (#147) |
 | 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Drawn as round 57 (group 28) and approved by the owner on 27 Dec 2026; built on `feat/profile`, approved by the owner on 27 Dec 2026 and merged (#148; below) |
-| 3 | Show tickets from BookMyShow's and District's emails, each one confirmed | Drawn as rounds 58 and 59 (group 29) and approved by the owner on 28 Dec 2026, with 29e's option A; built on `feat/show-tickets` (database version 35). The owner tested it on 28 Dec 2026 and asked for design changes, approved as round 63 (29f, 29g, 29j and 29k) and built the same day; it waits for their test (below) |
-| 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Not started |
+| 3 | Show tickets from BookMyShow's and District's emails, each one confirmed | Drawn as rounds 58 and 59 (group 29) and approved by the owner on 28 Dec 2026, with 29e's option A; built on `feat/show-tickets` (database version 35). The owner tested it on 28 Dec 2026 and asked for design changes, approved as rounds 63 to 65 and built the same day; approved by the owner and merged on 28 Dec 2026 (#149; below) |
+| 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Built on `spike/background-checks` (28 Dec 2026), in Loopd Spikes only; the three days have not started (below) |
 | 5 | Job mail alerts, only if part 4 passes: personal build only, Gmail read-only, fixed rules, no AI | Not started |
 
 **The owner's answers for part 1 (26 Dec 2026)**
@@ -613,6 +613,14 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **"Due"** counts only overdue and today's items; a payment due tomorrow comes after today's tasks.
 - **A payment already in the Agenda** stays one row and keeps its own reminder. It shows the bank's amount for this time only, with "₹50 more than usual" or less.
 - **Tried on the owner's saved payments, on the phone, counts only:** 121 payments, 62 shops, 9 of them paid three times or more; no question now or on any earlier day, and none wrong. Loopd held 50 days of payments, too few for any of the rules, so whether they ask wrongly is Not Yet Verified. The first real question can come in January 2027 at the earliest.
+
+**Part 4, the background test, as built (28 Dec 2026)**
+
+- **Where:** Loopd Spikes, buttons 19 (start) and 20 (results), in the personal profile build only. Nothing in Loopd itself changed.
+- **What it does:** 12 normal background jobs, at 9:00, 13:00, 17:00 and 21:00 for three whole days, from the next 9:00. Each one only writes down the time it ran, then lets Loopd close.
+- **Pass (owner):** at least 3 of the 4 checks each day run within an hour of their time, and payment SMS come as fast as before. The results show the payment SMS heard at once and their delay, for the 3 days before and during the test; the owner and Claude compare them.
+- **Limits:** the checks don't use the network, and Loopd has unrestricted battery use on the owner's phone. A pass says nothing about a phone with the default battery setting.
+- **Not Yet Verified:** the result itself. Part 5 waits for it.
 
 **The owner's answers for part 3 (28 Dec 2026)**
 

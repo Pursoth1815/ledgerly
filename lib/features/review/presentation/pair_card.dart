@@ -1,30 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
-import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import 'pair_parts.dart';
 import 'pair_route.dart';
 import 'review_look.dart';
 
-/// Today's usual card for a self transfer or a card bill (screen S11; owner,
-/// 30 Nov 2026), with the route in place of the bank strip. It has no
-/// category and no Looks Good, so it can never be taken for a payment.
-class PairCard extends ConsumerWidget {
+/// The card of a self transfer or a card bill (screen S11; owner, 30 Nov
+/// 2026), with the route in place of the bank strip. It has no category and
+/// can't be saved, so it is never taken for a payment.
+class PairCard extends StatelessWidget {
   const PairCard({required this.pair, required this.accounts, super.key});
 
   final InboxPair pair;
   final Map<String, LedgerAccount> accounts;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = context.colors;
-    void open() => openPair(context, pair, accounts);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -77,25 +73,6 @@ class PairCard extends ConsumerWidget {
               height: 1.45,
             ),
           ),
-          const SizedBox(height: LoopdSpace.lg),
-          if (pair.isSure)
-            Row(
-              children: [
-                Expanded(
-                  child: LoopdButton(label: 'Review', style: LoopdButtonStyle.outlined, onTap: open),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LoopdButton(
-                    label: 'Dismiss',
-                    style: LoopdButtonStyle.solid,
-                    onTap: () => dismissPair(context, ref, pair),
-                  ),
-                ),
-              ],
-            )
-          else
-            LoopdButton(label: 'Review', accent: c.review, trailingIcon: Icons.arrow_forward_rounded, onTap: open),
         ],
       ),
     );

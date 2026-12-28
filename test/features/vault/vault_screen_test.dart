@@ -19,7 +19,6 @@ import 'package:loopd/features/vault/presentation/providers/vault_providers.dart
 import 'package:loopd/features/vault/presentation/share_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_category_sheet.dart';
 import 'package:loopd/features/vault/presentation/vault_lock_sheet.dart';
-import 'package:loopd/features/vault/presentation/vault_parts.dart';
 import 'package:loopd/features/vault/vault.dart';
 
 import '../../support/fake_device_auth.dart';
@@ -347,8 +346,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.text('Passport'), const Offset(-200, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentListRow.deleteKey(id)));
-      await tester.pumpAndSettle();
       expect(await VaultEngine(db).documents(), isEmpty);
       expect(find.text('Deleted Passport'), findsOneWidget);
       expect(find.text('No documents yet'), findsOneWidget);
@@ -359,18 +356,14 @@ void main() {
     });
 
     testWidgets('a document in Recent can be swiped away too', (tester) async {
-      late String id;
       final db = await pump(
         tester,
-        seed: (vault) async =>
-            id = await vault.addDocument(pdf, const DocumentInput(name: 'Passport', categoryId: 'vault-identity')),
+        seed: (vault) => vault.addDocument(pdf, const DocumentInput(name: 'Passport', categoryId: 'vault-identity')),
       );
       await openVault(tester);
       await tester.ensureVisible(find.text('Passport'));
       await tester.pumpAndSettle();
       await tester.drag(find.text('Passport'), const Offset(-200, 0));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentListRow.deleteKey(id)));
       await tester.pumpAndSettle();
       expect(await VaultEngine(db).documents(), isEmpty);
       expect(find.text('Add your first document'), findsOneWidget);

@@ -42,6 +42,7 @@ Arranged by feature on 30 Nov 2026, at the owner's request. Each group is one ro
 | 26 · Planner: matching a payment | 26 to 26e (round 55) |
 | 27 · Planner: "Repeat?" and debits from the bank | 27 to 27d (round 56) |
 | 28 · Today: Profile, links, job answers and resume | 28 to 28f (round 57) |
+| 29 · Show tickets from BookMyShow | 29 to 29d (round 58), 29e (round 59) |
 
 Put a new screen at the end of its group, in both themes, and not at the end of the canvas. Screens are 470 px apart, the light side starts at x 3760, and there is room for eight screens in a row. A full group gets a second row under its first (7b, round 22). If a new screen is taller than its row, move the rows below it down. Add it to the table above too.
 
@@ -98,7 +99,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | T1 | Add trip (sheet) | 7 | Train or Bus; only from, to, date and time are needed; attach the ticket PDF or photo |
 | T2 | Plan a trip, no ticket yet (the same sheet) | 7 | Travel date, Book by date and a reminder time; a train adds General or Tatkal, then AC or Non-AC (shown: Tatkal Non-AC) |
 | T3 | Planned trip details | 7 | I booked it · add the ticket; Delete |
-| T4 | Review Inbox: tickets from SMS | 5, 7 | Review only, never Looks Good; orange when something is missing |
+| T4 | Review Inbox: tickets from SMS | 5, 7 | Replaced by 29j; orange when something is missing |
 | T5 | Check a ticket from an SMS (the same sheet) | 7 | What the SMS doesn’t say is orange; Save ticket once it is filled in |
 | T6 | Show ticket, full brightness | 7 | The ticket PDF or photo; Big pass dropped 7 Dec 2026 |
 | T7 | Allow alarms, asked once | 7 | Open Android settings, or Not now |
@@ -129,6 +130,18 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 28d | Ask once for the links | 12 | Save, Skip |
 | 28e | Choose resume, from the Vault | 12 | A document, or none |
 | 28f | Profile: picture and name, three options (round 57) | 12 | |
+| 29 | Today: a show on its day | 12 | Open app |
+| 29b | Travel: shows in Upcoming and Earlier, with a Shows filter | 12 | Slide to delete (29k) |
+| 29c | Review Inbox: a show from email | 12 | Replaced by 29j |
+| 29d | The ticket: BookMyShow red and District purple (round 58) | 12 | |
+| 29e | District: no movie picture, two options (round 59) | 12 | |
+| 29f | Today: the fan (rounds 60 to 63) | 12 | A tap opens the Review Inbox |
+| 29g | The ticket: soft box, dashes, recliner seats when there is no QR code | 12 | |
+| 29j | Review Inbox: one card at a time | 12 | Slide right to save, left to delete; tap to review |
+| 29k | The slide to delete, in every list | 12 | Slide left; Undo |
+| 29l | While sliding: a narrow light at the side, and the handle under the card (round 64) | 12 | Drag the card or the handle; tap Delete or Save |
+| 29o | The same slide on every list (round 64) | 12 | Slide left; Undo |
+| 29p | Notifications: a show, and a bus with the call button (round 65) | 12 | Show ticket, Done; the white circle calls the conductor |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -178,8 +191,8 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | B5 | Paid more: card bill adjustment to confirm, on Today | 4, Phase 6 | Review or Looks Good |
 | B6 | Notification: bill paid, more than your expenses | 4, Phase 6 | Review or Dismiss |
 | S6 | Review Inbox, by shop | 5 | Pick category for all, then one category saves them all, with Undo |
-| S5 | Review Inbox after an import, by bank | 5 | Bank filter chips, Looks Good tick, Review, Dismiss, Show all, Undo at the top |
-| S7 | Review Inbox, Self transfer above the banks | 5 | Review, delete or Dismiss; Undo |
+| S5 | Review Inbox after an import, by bank | 5 | Replaced by 29j; the bank chips and Looks Good all stay under the card |
+| S7 | Review Inbox, Self transfer above the banks | 5 | Replaced by 29j |
 | S8 | Self transfer with the same reference | 5 | Yes, a self transfer, or No, it’s a payment |
 | S9 | Self transfer? Only the amount matches | 5 | Yes, a self transfer, or No, it’s a payment |
 | S10 | ~~Not a payment: ignore messages like this~~ (removed, round 31) | 5 | Cancel, or Ignore these |
@@ -406,6 +419,96 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 65: the show's notification, and calling the conductor (28 Dec 2026)
+
+Asked for by the owner: the movie ticket had no notification, and **Call conductor** went away with the 2-hour reminder (12 Dec 2026). **Approved and built,** with the call button white like Show ticket (owner).
+
+- **29p · A show:** one notification, 30 minutes before it starts (owner), in the ticket's own colours: a countdown, the movie, the cinema, screen, seats and class. **Show ticket** opens the ticket, and **Done** removes it. It works as the train and bus ticket does: it stays until Done, and once the show starts it says the start time.
+- **29p · The bus ticket:** a white round call button beside Show ticket and Done. It opens the phone's dialer with the conductor's number, and comes only when the bus SMS gave one. A train has none.
+- **More than two seats** show as "C3 +2"; the ticket has them all.
+- **The tab Travel is now Tickets** (owner, the same day), on the bar, the screen and the bus's notification. The older drawings still say Travel.
+- **No "new ticket found" notification:** Loopd reads Gmail only while it is open, where Today shows the ticket.
+
+## Review round 64: a light at the side, and a handle under the card (28 Dec 2026)
+
+Asked for by the owner after their phone test of round 63: the slide moves well, but the red and green tint sat behind the card and could not be seen, and the "Delete, Tap a card to review, Save" line needed another design. Three ideas were drawn (29l to 29n). **The owner chose 29l's light, much narrower, with 29m's handle; both are built.** The colour over the card (29m) and the glowing edge (29n) were removed.
+
+- **29l · The light:** a narrow band down that side of the whole screen, over everything, the card too. Green saves, red deletes, orange opens Review. It grows with the slide. It is brightest at the very edge and fades slowly and evenly (owner, 28 Dec 2026).
+- **29l · The handle:** Delete at one end, Save at the other. It moves with the card; dragging it moves the card, and a tap on an end does the same as a slide. The words "Tap a card to review" are gone; a tap still opens Review.
+- **The small cards on top:** payments, and everything else about money, are in the review orange (owner, 28 Dec 2026). Tickets keep their own colours, and the fan on Today stays as it was.
+- **29o · On a list:** the same light in Travel, the Vault and the Agenda, always the full height of the screen (owner). It is one shared part (`LoopdThrow`).
+- **Open app** (owner, the same day): opens the booking's own page in the BookMyShow app, not just the app. See ADR 0023.
+
+## Review round 63: the owner's picks, and one slide to delete everywhere (28 Dec 2026)
+
+29f, 29g, 29j and the new 29k. **The owner chose the fan, the recliner seat and 29j, and approved 29k with the Agenda added (28 Dec 2026). All four are built.** 29h (seal and tear) and the other two seats were removed.
+
+- **29j · One card at a time:** no small Save or Delete tag on the card while it slides (owner); a green or red glow at the screen's edge shows which it is. The words under the card work without swiping.
+- **A tap opens Review** for a payment, a train ticket or a bus ticket. A movie ticket has nothing to review, because its email says everything and the whole ticket is on the card. Swiping right on one that needs a look opens Review instead of saving it.
+- **29k · Slide to delete:** the whole row is thrown away to the left and the list closes up, with Undo. No red button appears. It replaces the old slide in Travel (upcoming trips, shows and Earlier) and the Vault (Recent and inside a category), which is one shared part in the code. The Agenda had no slide before; it has the same one now, for tasks and payments (owner, 28 Dec 2026).
+
+### Round 63, as built (28 Dec 2026)
+
+What differs from the drawings, or was settled while building:
+
+- **Today's front card is the first card in the Review Inbox,** so a tap opens the same one.
+- **The words under the card** follow it: Dismiss for a card that isn't spending, and an orange Review in place of Save when it needs a look. A self transfer where only the amounts match has no Delete, because it would take two messages.
+- **Question cards** (Same payment?, Is this lending?, Money back?, Lent) have no slide; the small cards on top move past them.
+- **A complete train or bus ticket** is saved as its SMS says. When Travel has a ticket with that PNR, it changes that one, and Undo puts it back as it was.
+- **By bank and By shop** are under the card, only when more than one payment waits. Looks Good all shows for a chosen bank, or when only one bank has payments.
+- **Many seats** go under the screen, on as many lines as they need. The ticket's date has no year.
+- **The bank's own upcoming debits and Book by days** in the Agenda can't be thrown away: they are not tasks.
+- **With Reduce Motion on,** a card goes at once. A screen reader gets Delete as an action on each row.
+
+## Review round 62: the fan, smaller seats, and Save and Delete that move (28 Dec 2026)
+
+29f, 29g, 29h and 29j, redrawn after round 61. **The owner chose the fan, seat 2 and 29j (round 63).**
+
+- **29f · Today, the fan:** the cards behind are turned a little, plain, each in its own colour. A tap opens the Review Inbox. With only one waiting there is no fan.
+- **29g · Smaller seats, three designs:** 1 shell, 2 recliner, 3 round. The ticket shows 1.
+- **29h and 29j now move,** in a loop of four steps: save a ticket, delete a ticket, save a payment, delete a payment, with Undo after each. With Reduce Motion on, they stand still.
+- **Payments show their full card** in the Review Inbox (owner): name, amount, account and category. This replaces the short rows. One that needs a look has the orange edge and "Tap to review".
+- **29i, lift and slide,** was removed (owner).
+
+## Review round 61: new stacks, sofa seats, and a premium Save and Delete (28 Dec 2026)
+
+29f to 29j, redrawn after round 60. **Changed again the same day, in round 62.**
+
+- **29f · Today, three stacks.** No buttons on the card in any of them; a tap opens the Review Inbox. **Fan:** the cards behind are turned a little, like tickets held in a hand. **Wallet:** each card behind shows its name and its amount or date above the front card. **Side deck:** the next cards stand behind it on the right.
+- **29g · The ticket, look A** (the owner's choice): date, time and tickets in one soft box, short dashes between the halves instead of dots, and half the space around the QR. With no QR, the seats are sofa chairs with their numbers, in the ticket's own colour; the booking ID and total are under them. The lower half is one part with two forms, for either app.
+- **29h · Save and delete, idea 1, seal and tear:** a swipe right presses a green seal onto the ticket; a swipe left tears it along its own line. A payment's circle turns into the seal, or its row is crossed out. No coloured side panel.
+- **29i · Idea 2, lift and slide:** a tap lifts the card over a blurred list, and a round knob slides to Save or Delete. A tap on either word works too.
+- **29j · Idea 3, one card at a time:** the card is thrown right to save or left to delete, the next one comes up, and small cards on top show what is left.
+- **In every idea:** Undo stays, a payment that needs a look opens for review instead of being saved, and there is a way without swiping.
+
+## Review round 60: a clean stack and Save and Delete off the cards (28 Dec 2026)
+
+From the owner's phone test of part 3. **Turned down by the owner the same day, except the ticket's look A:** edges under the card on Today, a coloured side panel when swiping, a bar at the bottom, and look B (a calendar leaf with a large booking ID). Redrawn as round 61.
+
+## Review round 59: a ticket with no movie picture (28 Dec 2026)
+
+The owner's District email has no movie picture (29e). **The owner chose option A on 28 Dec 2026, built on `feat/show-tickets`.**
+
+- **One ticket for both apps** (owner, 28 Dec 2026): the app sets only its colours. The movie picture shows whenever there is one, from either app, and the ticket changes to the no-picture design when there is none.
+- **Option A:** the name takes the picture's place, larger, over a faint film strip. **Option B:** the picture's place shows a small cinema screen with the movie's first letters.
+- **District's email has the language and 2D/3D,** so they are chips beside the certificate. BookMyShow's has neither.
+- **A poster is looked for first** on District's public movies page, for either app's booking (owner, 28 Dec 2026); option A is what shows when none is found.
+- **As built:** District's email doesn't say what its QR holds, so its ticket has no QR yet. The screen, booking ID (larger) and total take the whole width.
+
+## Review round 58: show tickets from BookMyShow (28 Dec 2026)
+
+Phase 12, part 3, group 29. Its use: on the day of a show, its details are in Loopd without searching. **Approved by the owner on 28 Dec 2026 and built on `feat/show-tickets`.**
+
+- **The ticket** follows a picture the owner sent (28 Dec 2026): the movie picture, name, certificate and place on top; date, time and number of tickets under a white line; round cuts at the sides, with no outline across them; then the QR code, screen, seats, booking ID and total. An earlier version without the picture and QR (dark or all red) was replaced the same day.
+- **One ticket, two colours (29d):** BookMyShow red, from the owner's picture, and District purple. District's purple is a close match, not an official colour code. The names are plain text; no logos.
+- **Only what the email says is shown.** BookMyShow's emails have no language or 2D/3D, so the chip is the certificate. With no picture (not downloaded, or the store build), the ticket changes to 29e's option A (round 59).
+- **29 · Today** shows the full ticket on the show day only, with Open app under it.
+- **29b · Travel** keeps upcoming shows with the trips, in date order, with a Shows filter. The card is the ticket's top part; a tap opens the full ticket. The show moves to Earlier the next day.
+- **29c · Review Inbox** shows the full ticket, with delete and a green Save under it. Nothing is saved before that.
+- **The total** is for information; the spend still comes from the bank's message, so it is never counted twice.
+- **Not drawn, on purpose:** reminders, and adding a show by hand.
+- **As built:** the total's amount is in Plus Jakarta Sans, because the bundled JetBrains Mono has no ₹. With large text the movie picture gets smaller, so the name keeps its room. Travel's Shows filter is there only when this build can read emails, or a show is saved.
 
 ## Review round 57: Profile with Copy (27 Dec 2026)
 

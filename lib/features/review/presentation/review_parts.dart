@@ -9,7 +9,6 @@ import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/paid_expenses.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../design_system/components/loopd_chip.dart';
-import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
@@ -30,8 +29,8 @@ BuildContext pageOf(BuildContext context) => ModalRoute.of(context)?.subtreeCont
 
 /// Looks Good on a ready item: saves it as detected, with Undo. When it paid
 /// an Agenda payment, the toast says which one closed (mockup 26), and Undo
-/// takes back both.
-Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {String? categoryName}) async {
+/// takes back both. Says whether it was saved.
+Future<bool> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {String? categoryName}) async {
   final inbox = ref.read(captureInboxEngineProvider);
   final paid = ref.read(paidExpensesProvider);
   final page = pageOf(context);
@@ -40,15 +39,15 @@ Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
     saved = await inbox.confirm(item.id);
   } on InboxException {
     if (context.mounted) showLoopdToast(context, 'This payment was already dealt with', kind: LoopdToastKind.problem);
-    return;
+    return false;
   } on LedgerException {
     if (context.mounted) {
       showLoopdToast(context, 'Could not save this one. Open it with Review.', kind: LoopdToastKind.problem);
     }
-    return;
+    return false;
   }
   final closed = await paid.closedBy([saved]);
-  if (!page.mounted) return;
+  if (!page.mounted) return true;
   showLoopdToast(
     page,
     'Saved ${formatRupees(item.amountPaise)} · '
@@ -56,18 +55,19 @@ Future<void> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
     action: 'Undo',
     onAction: () => undoInboxAction(page, () => inbox.undoConfirm(item.id)),
   );
+  return true;
 }
 
-/// Dismiss on a not-spending item, with Undo.
-Future<void> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) async {
+/// Dismiss on a not-spending item, with Undo. Says whether it is gone.
+Future<bool> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) async {
   final inbox = ref.read(captureInboxEngineProvider);
   try {
     await inbox.dismiss(item.id);
   } on InboxException {
     if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
-    return;
+    return false;
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return true;
   showLoopdToast(
     context,
     'Dismissed · not spending',
@@ -75,6 +75,7 @@ Future<void> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) as
     onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
     kind: LoopdToastKind.deleted,
   );
+  return true;
 }
 
 /// Looks Good all: saves every ready item of one bank in one tap, with one
@@ -122,17 +123,17 @@ Future<void> looksGoodAll(
   );
 }
 
-/// Deletes an unclear item from the inbox without opening it (owner, 29 Nov
-/// 2026), with Undo.
-Future<void> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item) async {
+/// Deletes an item from the inbox without opening it (owner, 29 Nov 2026),
+/// with Undo. Says whether it is gone.
+Future<bool> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item) async {
   final inbox = ref.read(captureInboxEngineProvider);
   try {
     await inbox.deleteItem(item.id);
   } on InboxException {
     if (context.mounted) showLoopdToast(context, 'This one was already dealt with', kind: LoopdToastKind.problem);
-    return;
+    return false;
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return true;
   showLoopdToast(
     context,
     'Deleted from inbox',
@@ -140,6 +141,7 @@ Future<void> deleteFromInbox(BuildContext context, WidgetRef ref, InboxItem item
     onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
     kind: LoopdToastKind.deleted,
   );
+  return true;
 }
 
 /// Runs an Undo from a toast, and says so if it cannot be done.
@@ -185,13 +187,15 @@ class InboxAvatar extends StatelessWidget {
   }
 }
 
-/// The top of a full card, on Today and in the paste sheet: the avatar, the
-/// name, where it came from and when, and the amount.
+/// The top of a full card, in the Review Inbox and the paste sheet: the
+/// avatar, the name, where it came from and when, and the amount. On Today it
+/// is [brief]: the amount is on the name's line.
 class InboxItemHead extends StatelessWidget {
-  const InboxItemHead({required this.item, this.category, super.key});
+  const InboxItemHead({required this.item, this.category, this.brief = false, super.key});
 
   final InboxItem item;
   final LedgerCategory? category;
+  final bool brief;
 
   @override
   Widget build(BuildContext context) {
@@ -215,27 +219,44 @@ class InboxItemHead extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${foundIn(item)} · ${shortDayTime(item.occurredAt)}',
+                    '${brief ? foundInBrief(item) : foundIn(item)} · ${shortDayTime(item.occurredAt)}',
                     style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
             ),
+            if (brief) ...[
+              const SizedBox(width: LoopdSpace.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 130),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    formatRupees(item.amountPaise),
+                    style: LoopdType.amountLarge.copyWith(color: c.textPrimary, fontSize: 24),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
-        const SizedBox(height: LoopdSpace.lg),
-        Text(formatRupees(item.amountPaise), style: LoopdType.amountLarge.copyWith(color: c.textPrimary)),
+        if (!brief) ...[
+          const SizedBox(height: LoopdSpace.lg),
+          Text(formatRupees(item.amountPaise), style: LoopdType.amountLarge.copyWith(color: c.textPrimary)),
+        ],
       ],
     );
   }
 }
 
-/// The account or card of a full card, and how it was paid.
+/// The account or card of a full card, and how it was paid. With [category]
+/// its name is at the right end, in place of the method's badge.
 class InboxSourceStrip extends StatelessWidget {
-  const InboxSourceStrip({required this.item, this.account, super.key});
+  const InboxSourceStrip({required this.item, this.account, this.category, super.key});
 
   final InboxItem item;
   final LedgerAccount? account;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +281,10 @@ class InboxSourceStrip extends StatelessWidget {
               'Credit card ••${account?.last4 ?? item.last4 ?? ''}'
             else
               ['Bank account', if (account?.last4 ?? item.last4 case final last4?) '••$last4'].join(' '),
-            if (item.channel == 'upi_qr') 'paid by UPI QR',
+            if (item.channel == 'upi_qr')
+              'paid by UPI QR'
+            else if (category != null && item.method?.shownAs == PaymentMethod.upi)
+              'UPI',
           ].join(' · ');
     return LoopdSourceStrip(
       leading: account == null
@@ -273,166 +297,58 @@ class InboxSourceStrip extends StatelessWidget {
           : LoopdMiniCard(color: bankColour(account.bankName, c), lastFour: account.last4),
       title: title,
       subtitle: line,
-      trailing: chip == null ? null : LoopdBadge(label: chip, color: chipColour, tint: chipTint),
+      trailing: category != null
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 110),
+              child: Text(
+                category!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w700),
+              ),
+            )
+          : chip == null
+          ? null
+          : LoopdBadge(label: chip, color: chipColour, tint: chipTint),
     );
   }
 }
 
-/// One compact row in the Review Inbox by bank (mockup S5): the avatar, the
-/// name and amount, the line under it, and one action: a green tick for a
-/// ready one, an orange Review for one that needs a look, Dismiss for one
-/// that is not spending. Tapping the row opens its details.
-class InboxRow extends ConsumerWidget {
-  const InboxRow({required this.item, required this.onReview, this.account, this.category, super.key});
+/// A payment's card (29f and 29j): what it is, and the account with its
+/// category. Unclear ones have an orange border. The slides, and the tap that
+/// opens it, are its owner's.
+class InboxItemCard extends StatelessWidget {
+  const InboxItemCard({required this.item, this.account, this.category, this.brief = false, super.key});
 
   final InboxItem item;
   final LedgerAccount? account;
   final LedgerCategory? category;
-  final OpenReviewItem onReview;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final title = itemTitle(item);
-    final amount = formatRupees(item.amountPaise);
-    final line = itemLine(item, account: account, categoryName: category?.name);
-    final look = item.state == InboxState.needsLook;
-    final Widget action = switch (item.state) {
-      InboxState.ready => Semantics(
-        button: true,
-        label: 'Looks Good, $title',
-        excludeSemantics: true,
-        child: LoopdPressable(
-          onTap: () => looksGood(context, ref, item, categoryName: category?.name),
-          child: Container(
-            width: LoopdSize.minTouch,
-            height: LoopdSize.minTouch,
-            decoration: BoxDecoration(color: c.moneyTint, shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, size: 22, color: c.money),
-          ),
-        ),
-      ),
-      // A small red bin deletes it without opening it (owner, 29 Nov 2026),
-      // then the orange Review.
-      InboxState.needsLook => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InboxDeleteButton(label: title, onTap: () => deleteFromInbox(context, ref, item)),
-          const SizedBox(width: LoopdSpace.xs),
-          LoopdPressable(
-            onTap: () => onReview(context, item.id),
-            label: 'Review $title',
-            child: Container(
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.review, borderRadius: BorderRadius.circular(18)),
-              child: Text(
-                'Review',
-                style: LoopdType.small.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-        ],
-      ),
-      InboxState.notSpending => LoopdPressable(
-        onTap: () => dismissItem(context, ref, item),
-        label: 'Dismiss $title',
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.md),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: c.line, width: 1.5),
-          ),
-          child: Text('Dismiss', style: LoopdType.small.copyWith(color: c.textPrimary)),
-        ),
-      ),
-    };
-    return Container(
-      constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, LoopdSpace.sm, LoopdSpace.md, LoopdSpace.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: LoopdPressable(
-              onTap: () => onReview(context, item.id),
-              pressedScale: 1,
-              label: '$title, $amount${look ? ', needs your review' : ''}. Open details',
-              child: Row(
-                children: [
-                  InboxAvatar(item: item, category: category),
-                  const SizedBox(width: LoopdSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: LoopdType.label.copyWith(color: c.textPrimary),
-                              ),
-                            ),
-                            const SizedBox(width: LoopdSpace.sm),
-                            Text(amount, style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 14)),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          line,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LoopdType.caption.copyWith(
-                            color: look ? c.review : c.textMuted,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: LoopdSpace.md),
-          action,
-        ],
-      ),
-    );
-  }
-}
-
-/// The small red bin: deletes an unclear one without opening it (owner,
-/// 29 Nov 2026).
-class InboxDeleteButton extends StatelessWidget {
-  const InboxDeleteButton({required this.label, required this.onTap, super.key});
-
-  /// What it deletes, for screen readers.
-  final String label;
-  final VoidCallback onTap;
+  /// Today's lower one.
+  final bool brief;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return LoopdPressable(
-      onTap: onTap,
-      label: 'Delete $label from the inbox',
-      child: SizedBox(
-        width: LoopdSize.minTouch,
-        height: LoopdSize.minTouch,
-        child: Center(
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: c.dangerTint, shape: BoxShape.circle),
-            child: Icon(Icons.delete_outline_rounded, size: 18, color: c.danger),
+    final look = item.state == InboxState.needsLook;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(LoopdRadius.section),
+        border: Border.all(color: look ? c.review : c.line, width: look ? 1.5 : 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InboxItemHead(item: item, category: category, brief: brief),
+          SizedBox(height: brief ? 14 : LoopdSpace.lg),
+          InboxSourceStrip(
+            item: item,
+            account: account,
+            category: item.state == InboxState.ready ? category?.name ?? 'Misc' : null,
           ),
-        ),
+        ],
       ),
     );
   }

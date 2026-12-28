@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A BookMyShow ticket (mockup 29p): its red, with a glow in the top corner.
+     The same in both themes. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="315"
+                android:centerColor="#FFA3222B"
+                android:endColor="#FFCB393D"
+                android:startColor="#FF5E1119"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:centerX="1"
+                android:centerY="0"
+                android:endColor="#00FF968C"
+                android:gradientRadius="230dp"
+                android:startColor="#6BFF968C"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

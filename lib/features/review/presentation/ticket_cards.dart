@@ -3,82 +3,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capture_inbox/ticket_inbox.dart';
 import '../../../core/capture_inbox/ticket_types.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/travel/travel_types.dart';
-import '../../../design_system/components/loopd_button.dart';
-import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import '../../travel/travel.dart';
+import '../../tickets/tickets.dart';
 import 'review_parts.dart';
 
 /// Opens a ticket SMS as "Check this ticket" (mockup T5). The trip sheet
-/// belongs to Travel, so `app/` passes it in (architecture rule 3).
+/// belongs to Tickets, so `app/` passes it in (architecture rule 3).
 typedef OpenTicketReview = Future<void> Function(BuildContext context, TicketDraft draft);
 
-/// The Review Inbox's Tickets section (mockup T4): one card for each ticket
-/// SMS, newest first.
-class TicketSection extends StatelessWidget {
-  const TicketSection({required this.tickets, required this.onReview, this.clock = DateTime.now, super.key});
+/// Saves a ticket SMS that says everything a ticket needs, with Undo. Says
+/// whether it was saved.
+Future<bool> saveTicket(BuildContext context, WidgetRef ref, TicketDraft ticket) async {
+  final tickets = ref.read(ticketInboxProvider);
+  final ({String tripId, Trip? before}) saved;
+  try {
+    saved = await tickets.saveAsRead(ticket);
+  } on TravelException {
+    if (context.mounted) {
+      showLoopdToast(context, 'Could not save this one. Tap it to review.', kind: LoopdToastKind.problem);
+    }
+    return false;
+  }
+  if (!context.mounted) return true;
+  showLoopdToast(
+    context,
+    '${saved.before == null ? 'Saved ticket' : 'Saved changes to'} ${ticket.from} → ${ticket.to}',
+    action: 'Undo',
+    onAction: () =>
+        undoInboxAction(context, () => tickets.undoSave(ticket.id, tripId: saved.tripId, before: saved.before)),
+  );
+  return true;
+}
 
-  final List<TicketDraft> tickets;
-  final OpenTicketReview onReview;
+/// Takes a ticket SMS out of the inbox, with Undo.
+Future<bool> deleteTicket(BuildContext context, WidgetRef ref, TicketDraft ticket) async {
+  final tickets = ref.read(ticketInboxProvider);
+  await tickets.delete(ticket.id);
+  if (!context.mounted) return true;
+  showLoopdToast(
+    context,
+    'Deleted the ticket SMS',
+    action: 'Undo',
+    onAction: () => undoInboxAction(context, () => tickets.restore(ticket.id)),
+    kind: LoopdToastKind.deleted,
+  );
+  return true;
+}
+
+/// One ticket SMS (mockup T4): where, when and the seat. Orange when the SMS
+/// does not say something a ticket needs.
+class TicketCard extends StatelessWidget {
+  const TicketCard({required this.ticket, this.clock = DateTime.now, super.key});
+
+  final TicketDraft ticket;
   final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      container: true,
-      label: 'Tickets, ${tickets.length}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: c.travel, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: LoopdSpace.sm),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text('Tickets', style: LoopdType.small.copyWith(color: c.textPrimary)),
-                ),
-              ),
-              Text('${tickets.length}', style: LoopdType.small.copyWith(color: c.textMuted)),
-            ],
-          ),
-          for (final ticket in tickets) ...[
-            const SizedBox(height: 10),
-            TicketCard(key: ValueKey(ticket.id), ticket: ticket, onReview: onReview, clock: clock),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// One ticket SMS (mockup T4): where, when and the seat, with the bin and
-/// Review only, never Looks Good: the SMS has no ticket PDF (owner, 3 Dec
-/// 2026). Orange when the SMS does not say something a ticket needs.
-///
-/// Without [onReview] it is the paste sheet's preview, with no buttons.
-class TicketCard extends ConsumerWidget {
-  const TicketCard({required this.ticket, this.onReview, this.clock = DateTime.now, super.key});
-
-  final TicketDraft ticket;
-  final OpenTicketReview? onReview;
-  final DateTime Function() clock;
-
-  static const deleteKey = ValueKey('ticket-delete');
-  static const reviewKey = ValueKey('ticket-review');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final now = clock();
     final ask = ticket.isMissing;
@@ -189,32 +175,6 @@ class TicketCard extends ConsumerWidget {
                 ),
               ),
             ),
-            if (onReview case final onReview?) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  LoopdRoundButton(
-                    key: deleteKey,
-                    icon: Icons.delete_outline_rounded,
-                    label: 'Delete from the inbox',
-                    background: c.dangerTint,
-                    foreground: c.danger,
-                    size: 48,
-                    iconSize: 20,
-                    onTap: () => _delete(context, ref),
-                  ),
-                  const SizedBox(width: LoopdSpace.sm),
-                  Expanded(
-                    child: LoopdButton(
-                      key: reviewKey,
-                      label: 'Review',
-                      accent: ask ? c.review : c.travel,
-                      onTap: () => onReview(context, ticket),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
         ),
       ),
@@ -236,18 +196,5 @@ class TicketCard extends ConsumerWidget {
       TicketDraft(seat: final seat?) => ('Seat', seat),
       _ => ('PNR', ticket.reference),
     };
-  }
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final tickets = ref.read(ticketInboxProvider);
-    await tickets.delete(ticket.id);
-    if (!context.mounted) return;
-    showLoopdToast(
-      context,
-      'Deleted the ticket SMS',
-      action: 'Undo',
-      onAction: () => undoInboxAction(context, () => tickets.restore(ticket.id)),
-      kind: LoopdToastKind.deleted,
-    );
   }
 }

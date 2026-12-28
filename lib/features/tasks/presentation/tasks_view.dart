@@ -13,6 +13,7 @@ import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_shimmer.dart';
+import '../../../design_system/components/loopd_throw.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -30,7 +31,7 @@ import 'task_text.dart';
 /// payments in Today, Later and Completed. Today holds payments not seen
 /// yet, overdue tasks and what is due today, ticked tasks too until the day
 /// ends. Later holds the days after, with the next 30 days' payments added
-/// up and planned trips' Book by days from Travel (owner, 10 Dec 2026).
+/// up and planned trips' Book by days from Tickets (owner, 10 Dec 2026).
 class TasksView extends ConsumerStatefulWidget {
   const TasksView({required this.onPay, this.clock = DateTime.now, super.key});
 
@@ -81,18 +82,27 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
 
   Widget _row(Task task, DateTime now, {bool overdue = false, String? line}) {
     final text = line ?? taskLine(task, now, all: _all);
-    if (task.isPayment) return paymentRow(task, line: text, keyPrefix: 'task-');
-    return TaskRow(
-      key: ValueKey('task-${task.id}'),
-      task: task,
-      line: text,
-      overdue: overdue,
-      onToggle: () => unawaited(toggleTask(context, ref, task)),
-      onOpen: () => _open(task),
+    final row = task.isPayment
+        ? paymentRow(task, line: text, keyPrefix: 'task-')
+        : TaskRow(
+            key: ValueKey('task-${task.id}'),
+            task: task,
+            line: text,
+            overdue: overdue,
+            onToggle: () => unawaited(toggleTask(context, ref, task)),
+            onOpen: () => _open(task),
+          );
+    // The bank's own debit is not in the Agenda, so it can't be deleted.
+    if (task.isFromBank) return row;
+    return LoopdThrow.row(
+      key: ValueKey('throw-${task.id}'),
+      onSurface: true,
+      onLeft: () => deleteTask(context, ref, task),
+      child: row,
     );
   }
 
-  Widget _bookBy(Trip trip, {String line = 'Book-by date from Travel'}) => BookByRow(
+  Widget _bookBy(Trip trip, {String line = 'Book-by date from Tickets'}) => BookByRow(
     key: ValueKey('book-by-${trip.id}'),
     title: bookByTitle(trip),
     line: line,
@@ -136,7 +146,7 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
         for (final trip in bookBy) {
           final day = taskDay(trip.bookBy!);
           if (day.isAfter(today)) {
-            (days[day] ??= []).add(_bookBy(trip, line: '${weekdayDate(day)} · from Travel'));
+            (days[day] ??= []).add(_bookBy(trip, line: '${weekdayDate(day)} · from Tickets'));
           }
         }
         final groups = <String, List<Widget>>{};

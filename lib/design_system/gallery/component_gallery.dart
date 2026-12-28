@@ -101,8 +101,14 @@ class _ComponentGalleryState extends State<ComponentGallery> {
 
             heading('Review stack'),
             LoopdCardStack(
-              behind: 2,
-              openLabel: 'Open Review Inbox, 2 more waiting',
+              behind: [
+                BoxDecoration(
+                  color: c.surfaceRaised,
+                  border: Border.all(color: c.line),
+                ),
+                BoxDecoration(color: c.travel),
+              ],
+              openLabel: 'Sample, 3 waiting, open the Review Inbox',
               onOpen: () => _toast(context, 'Opens the Review Inbox'),
               top: LoopdCard(
                 semanticLabel: 'New transaction detected, 705 rupees',
@@ -154,26 +160,6 @@ class _ComponentGalleryState extends State<ComponentGallery> {
                           ),
                         ),
                         const LoopdChip(label: 'Travel', dotColor: Color(0xFF60A5FA)),
-                      ],
-                    ),
-                    const SizedBox(height: LoopdSpace.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: LoopdButton(
-                            label: 'Review',
-                            style: LoopdButtonStyle.outlined,
-                            onTap: () => _toast(context, 'Review'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: LoopdButton(
-                            label: 'Looks Good',
-                            trailingIcon: Icons.check_rounded,
-                            onTap: () => _toast(context, 'Looks Good'),
-                          ),
-                        ),
                       ],
                     ),
                   ],

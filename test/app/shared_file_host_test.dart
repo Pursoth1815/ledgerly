@@ -7,7 +7,7 @@ import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/core/vault/vault_engine.dart';
 import 'package:loopd/features/capture/capture.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 import 'package:loopd/features/vault/presentation/document_sheet.dart';
 
 import '../support/fake_ticket_files.dart';

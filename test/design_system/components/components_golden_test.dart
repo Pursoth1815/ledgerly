@@ -40,7 +40,15 @@ Widget _sample(Brightness brightness) => MaterialApp(
               Text('Today', style: LoopdType.display.copyWith(color: c.textPrimary)),
               const SizedBox(height: LoopdSpace.md),
               LoopdCardStack(
-                behind: 2,
+                behind: [
+                  BoxDecoration(
+                    color: c.surfaceRaised,
+                    border: Border.all(color: c.line),
+                  ),
+                  BoxDecoration(color: c.travel),
+                ],
+                onOpen: () {},
+                openLabel: 'Open Review Inbox',
                 top: LoopdCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,21 +62,20 @@ Widget _sample(Brightness brightness) => MaterialApp(
                         subtitle: 'Credit card ••1234 · paid by UPI QR',
                         trailing: LoopdBadge(label: 'CC', color: c.creditCard, tint: c.creditCardTint),
                       ),
-                      const SizedBox(height: LoopdSpace.md),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: LoopdButton(label: 'Review', style: LoopdButtonStyle.outlined, onTap: () {}),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: LoopdButton(label: 'Looks Good', onTap: () {}),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: LoopdButton(label: 'Review', style: LoopdButtonStyle.outlined, onTap: () {}),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: LoopdButton(label: 'Looks Good', onTap: () {}),
+                  ),
+                ],
               ),
               const SizedBox(height: LoopdSpace.lg),
               Wrap(

@@ -1,6 +1,7 @@
 import 'package:sms_parser/sms_parser.dart' show SmsPatternPart;
 
 import '../ledger/ledger_types.dart';
+import '../shows/show_types.dart';
 import 'own_name.dart';
 import 'ticket_types.dart';
 
@@ -275,6 +276,7 @@ class InboxView {
     this.same = const [],
     this.lent = const [],
     this.tickets = const [],
+    this.shows = const [],
   });
 
   /// Newest first.
@@ -292,8 +294,11 @@ class InboxView {
   /// Ticket SMS, newest first: the Tickets section (mockup T4).
   final List<TicketDraft> tickets;
 
+  /// Show tickets from BookMyShow's emails, newest first (29c).
+  final List<ShowTicket> shows;
+
   /// How many cards wait for an answer.
-  int get count => items.length + pairs.length + same.length + tickets.length;
+  int get count => items.length + pairs.length + same.length + tickets.length + shows.length;
 
   bool get isEmpty => count == 0;
 
@@ -308,6 +313,7 @@ class InboxView {
     same: same,
     lent: lent,
     tickets: tickets,
+    shows: shows,
   );
 }
 
@@ -421,7 +427,7 @@ enum PasteOutcome {
 
 /// What reading a set of messages found.
 class IngestReport {
-  const IngestReport({this.read = 0, this.added = 0, this.matched = 0, this.skipped = 0});
+  const IngestReport({this.read = 0, this.added = 0, this.matched = 0, this.skipped = 0, this.shows = 0});
 
   /// Messages looked at.
   final int read;
@@ -435,11 +441,16 @@ class IngestReport {
   /// Not transactions, or already kept.
   final int skipped;
 
+  /// New show tickets in the Review Inbox. They are not payments, so they
+  /// are not in [added].
+  final int shows;
+
   IngestReport operator +(IngestReport other) => IngestReport(
     read: read + other.read,
     added: added + other.added,
     matched: matched + other.matched,
     skipped: skipped + other.skipped,
+    shows: shows + other.shows,
   );
 }
 

@@ -12,9 +12,12 @@ import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/review/presentation/pair_card.dart';
+import 'package:loopd/features/review/presentation/review_deck.dart';
 import 'package:loopd/features/review/review.dart';
 
 import '../../support/find_toast.dart';
+import '../../support/review_deck.dart';
 
 /// Pairs (mockup `ReviewPairs.dc.html`, S7 to S9), and Lent this to
 /// someone? in Transaction details (round 31).
@@ -101,14 +104,11 @@ void main() {
     final inbox = await pump(tester, bill);
     expect(find.text('1 New'), findsOneWidget);
     expect(find.text('Between your accounts'), findsNothing);
-    expect(find.text('Card bill'), findsOneWidget);
     expect(find.text('Card bill paid'), findsOneWidget);
     expect(find.text('Primary'), findsOneWidget);
     expect(find.text('Kiwi'), findsOneWidget);
-    expect(find.text('Bank and card messages match'), findsOneWidget);
     expect(find.text('By shop'), findsNothing);
-    await tester.tap(find.text('Dismiss'));
-    await tester.pumpAndSettle();
+    await tester.slideLeft();
     expect(find.text('All caught up'), findsOneWidget);
     expect(findToast('Card bill · not spending'), findsOneWidget);
     await tester.tap(find.text('Undo'));
@@ -119,11 +119,10 @@ void main() {
   testWidgets('only the amount matches: Review alone, and a payment stays a payment', (tester) async {
     final inbox = await pump(tester, unsure);
     expect(find.text('Self transfer?'), findsOneWidget);
-    expect(find.text('Same amount, 1 day apart'), findsOneWidget);
-    expect(find.text('Dismiss'), findsNothing);
-    expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
-    await tester.tap(find.text('Review'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(ReviewDeck.leftKey), findsNothing);
+    await tester.slideLeft();
+    expect((await inbox.view()).pairs, hasLength(1), reason: 'it would take two messages');
+    await tester.slideRight();
     expect(find.text('Sent to grocer@okaxis'), findsOneWidget);
     expect(find.text('Received from friend@okaxis'), findsOneWidget);
     await tester.tap(find.text('No, it’s a payment'));
@@ -137,15 +136,12 @@ void main() {
   });
 
   group('sent to your own name, in one SMS', () {
-    testWidgets('it is above the banks, with the bin and Review', (tester) async {
+    testWidgets('it asks, and Looks Good all leaves it alone', (tester) async {
       final inbox = await pump(tester, [toMe, ...ready], name: 'Asha');
-      expect(find.text('Self transfer'), findsOneWidget);
-      expect(find.text('Self transfer?'), findsOneWidget);
+      expect(find.text('Self transfer?'), findsOneWidget, reason: 'the newest');
       expect(find.text('Savings'), findsOneWidget);
       expect(find.text('ASHA KUMAR'), findsOneWidget);
       expect(find.text('Part of your name'), findsOneWidget);
-      expect(find.text('Is this you?'), findsOneWidget);
-      expect(tester.getTopLeft(find.text('Self transfer')).dy, lessThan(tester.getTopLeft(find.text('YES BANK')).dy));
       // Looks Good all takes the two payments only.
       await tester.scrollUntilVisible(find.text('Looks Good all 2'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
@@ -157,9 +153,8 @@ void main() {
     testWidgets('Yes saves nothing at once, with no bank to pick, and has Undo', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha Kumar');
       expect(find.text('Matches your name'), findsOneWidget);
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Someone else can have the same name'), findsOneWidget);
+      await tester.tapRight('Review');
+      expect(find.textContaining('Someone else can have the same name'), findsNWidgets(2), reason: 'card and sheet');
       // The pick was never saved, so it is not asked for (owner, 3 Dec 2026).
       expect(find.text('Which bank?'), findsNothing);
       expect(find.text('Which of your banks got it?'), findsNothing);
@@ -175,8 +170,7 @@ void main() {
 
     testWidgets('with no other bank saved, Yes still works', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha', onlySender: true);
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
+      await tester.tapRight('Review');
       expect(find.text('+ Add bank'), findsNothing);
       await tester.tap(find.text('Yes, a self transfer'));
       await tester.pumpAndSettle();
@@ -185,8 +179,7 @@ void main() {
 
     testWidgets('I lent it keeps it in the inbox, never as spending, and Not lent asks again', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha');
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
+      await tester.tapRight('Review');
       await tester.tap(find.text('No, I lent it'));
       await tester.pumpAndSettle();
       // The toast, and the card's heading.
@@ -206,8 +199,7 @@ void main() {
 
     testWidgets('No, a payment keeps it as a payment', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha');
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
+      await tester.tapRight('Review');
       await tester.tap(find.text('No, a payment'));
       await tester.pumpAndSettle();
       final view = await inbox.view();
@@ -215,10 +207,9 @@ void main() {
       expect(view.items, hasLength(1));
     });
 
-    testWidgets('the bin deletes it, and has Undo', (tester) async {
+    testWidgets('a slide to the left deletes it, and has Undo', (tester) async {
       final inbox = await pump(tester, [toMe], name: 'Asha');
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
-      await tester.pumpAndSettle();
+      await tester.slideLeft();
       expect(await inbox.pending(), isEmpty);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -230,9 +221,7 @@ void main() {
     final inbox = await pump(tester, [bill.first]);
     expect(find.text('Card bill?'), findsOneWidget);
     expect(find.text('Which card?'), findsOneWidget);
-    expect(find.text('The SMS doesn’t say which card'), findsOneWidget);
-    await tester.tap(find.text('Review'));
-    await tester.pumpAndSettle();
+    await tester.tapRight('Review');
     expect(find.text('Which card did you pay?'), findsNothing);
     expect(find.text('No, I lent it'), findsNothing);
     expect(find.textContaining('••4417'), findsNothing);
@@ -245,22 +234,14 @@ void main() {
     expect((await inbox.view()).pairs, hasLength(1));
   });
 
-  testWidgets('Looks Good all, By shop and the bank filter leave them alone', (tester) async {
+  testWidgets('Looks Good all and the bank filter leave them alone', (tester) async {
     final inbox = await pump(tester, [...bill, ...unsure, ...ready]);
     expect(find.text('4 New'), findsOneWidget);
-    expect(find.text('Self transfer and card bill'), findsOneWidget);
-    await tester.tap(find.text('By shop'));
-    await tester.pumpAndSettle();
-    expect(find.text('Self transfer and card bill'), findsNothing);
-    await tester.tap(find.text('By bank'));
-    await tester.pumpAndSettle();
-    // The banks are below them, so scroll down to the filter.
-    await tester.scrollUntilVisible(find.text('YES 2'), 200, scrollable: find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
     expect(find.text('All 2'), findsOneWidget);
+    await tester.ensureVisible(find.text('YES 2'));
     await tester.tap(find.text('YES 2'));
     await tester.pumpAndSettle();
-    expect(find.text('Self transfer and card bill'), findsNothing);
+    expect(find.byType(PairCard), findsNothing);
     await tester.ensureVisible(find.text('Looks Good all 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Looks Good all 2'));
@@ -275,17 +256,13 @@ void main() {
       sms('AD-HDFCBK-S', 'Rs 500.00 credited to A/c XX8124 on 14-11-26 from VPA cousin@okaxis'),
     ]);
     expect(find.text('Self transfer'), findsNothing);
-    // Both credits ask Is this lending? first (owner, 6 Dec 2026).
-    expect(find.text('Is this lending?'), findsNWidgets(2));
-    await tester.scrollUntilVisible(
-      find.text('A payment, or a self transfer?'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
+    // Both credits ask Is this lending? (owner, 6 Dec 2026).
+    expect(find.text('Is this lending?'), findsOneWidget);
+    await tester.bringUp(2);
+    expect(find.text('Is this lending?'), findsOneWidget);
+    await tester.bringUp(3);
     expect(find.text('A payment, or a self transfer?'), findsOneWidget);
-    expect(find.text('Review'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    await tester.tapRight('Review');
   });
 
   testWidgets('Lent this to someone? replaces Not a payment and opens the lending sheet', (tester) async {
@@ -293,10 +270,9 @@ void main() {
       points(75),
       ...ready,
     ], home: ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview));
-    await tester.ensureVisible(find.text('Review').first);
+    await tester.tap(find.bySemanticsLabel(RegExp('needs your review')).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Review').first);
-    await tester.pumpAndSettle();
+    await tester.tapRight('Review');
     expect(find.text('Lent this to someone?'), findsOneWidget);
     expect(find.text('Move it to Dues · never spending'), findsOneWidget);
     final form = find.descendant(of: find.byKey(ExpenseSheet.formKey), matching: find.byType(Scrollable)).first;
@@ -319,20 +295,13 @@ void main() {
 
   testWidgets('the form shows no Lent this? without a lending action', (tester) async {
     await pump(tester, [points(75)]);
-    await tester.ensureVisible(find.text('Review').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Review').first);
-    await tester.pumpAndSettle();
+    await tester.tapRight('Review');
     expect(find.byKey(ExpenseSheet.formKey), findsOneWidget);
     expect(find.text('Lent this to someone?'), findsNothing);
   });
 
   group('on Today', () {
-    final today = Scaffold(
-      body: SingleChildScrollView(
-        child: ReviewStack(onReview: (context, id) async {}, onReviewTicket: (context, ticket) async {}),
-      ),
-    );
+    final today = Scaffold(body: SingleChildScrollView(child: const ReviewStack()));
     final transfer = [
       sms('AD-HDFCBK-S', 'Rs 150.00 debited from A/c XX8124 to ASHA K. UPI Ref No 633400000001', 15),
       sms('VM-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210. UPI Ref No 633400000001', 15),
@@ -351,15 +320,11 @@ void main() {
       expect(find.text('Both accounts are yours, so this is not spending.'), findsOneWidget);
       expect(find.text('Looks Good'), findsNothing);
       expect(find.text('Category'), findsNothing);
-      await tester.tap(find.text('Dismiss'));
+      expect(find.text('Dismiss'), findsNothing, reason: 'no buttons on Today');
+      await inbox.dismissPair((await inbox.view()).pairs.single);
       await tester.pumpAndSettle();
-      // Only the toast's title says it now.
-      expect(findToast('Self transfer · not spending'), findsOneWidget);
-      expect(find.text('Self transfer'), findsOneWidget);
+      expect(find.text('Self transfer'), findsNothing);
       expect(find.text('STATE TRANSPORT CO'), findsOneWidget);
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-      expect((await inbox.view()).pairs, hasLength(1));
     });
 
     testWidgets('what was lent is not on Today', (tester) async {
@@ -371,17 +336,16 @@ void main() {
     });
 
     testWidgets('it still shows when the money-in SMS was dismissed first', (tester) async {
-      final inbox = await pump(tester, transfer, home: today);
+      final inbox = await pump(tester, transfer);
       await inbox.dismiss((await inbox.view()).pairs.single.into!.id);
       await tester.pumpAndSettle();
       expect(find.text('Self transfer'), findsOneWidget);
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
+      await tester.tapRight('Review');
       expect(find.textContaining('· dismissed'), findsOneWidget);
       await tester.tap(find.text('No, it’s a payment'));
       await tester.pumpAndSettle();
       expect(find.text('Kept as a payment'), findsOneWidget);
-      expect(find.text('Looks Good'), findsOneWidget);
+      expect((await inbox.view()).items, hasLength(1));
     });
 
     testWidgets('one SMS to your own name shows your name in place of a bank', (tester) async {
@@ -389,7 +353,6 @@ void main() {
       expect(find.text('Self transfer?'), findsOneWidget);
       expect(find.text('ASHA KUMAR'), findsOneWidget);
       expect(find.text('Part of your name'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
       expect(find.text('Looks Good'), findsNothing);
       expect(find.text('Category'), findsNothing);
     });
@@ -408,14 +371,14 @@ void main() {
       await inbox.ingest([sms('AD-INDBNK-S', 'Sent Rs.90.00 from A/c *6630 on 14-11-26 to GROCER.RRN 633400000002.')]);
       await tester.pumpAndSettle();
       expect(find.text('Indian Bank'), findsOneWidget);
-      expect(find.text('Bank account ••6630'), findsOneWidget);
+      expect(find.text('Bank account ••6630 · UPI'), findsOneWidget);
       expect(find.textContaining('Indian Bank ·'), findsNothing);
     });
 
-    testWidgets('an unsure one asks, with one orange Review', (tester) async {
+    testWidgets('an unsure one asks, with no buttons', (tester) async {
       await pump(tester, unsure, home: today);
       expect(find.text('Self transfer?'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.text('Review'), findsNothing);
       expect(find.text('Dismiss'), findsNothing);
     });
 
@@ -445,8 +408,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(find.text('Review'), 100, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Review'));
-    await tester.pumpAndSettle();
+    await tester.tapRight('Review');
     expect(tester.takeException(), isNull);
     expect(find.text('No, a payment').hitTestable(), findsOneWidget);
     expect(find.text('No, I lent it').hitTestable(), findsOneWidget);
@@ -461,12 +423,11 @@ void main() {
     final pairs = (await inbox.view()).pairs;
     await inbox.markLent(pairs.firstWhere((pair) => pair.kind == PairKind.transfer).out.id);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Not lent'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.bringUp(2);
+    expect(find.text('Not lent'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.text('Review'), -100, scrollable: find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Review'));
-    await tester.pumpAndSettle();
+    await tester.bringUp(1);
+    await tester.tapRight('Review');
     expect(tester.takeException(), isNull);
     expect(find.text('Yes, a card bill').hitTestable(), findsOneWidget);
     expect(find.text('No, it’s a payment').hitTestable(), findsOneWidget);
@@ -482,8 +443,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Review'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Review'));
-      await tester.pumpAndSettle();
+      await tester.tapRight('Review');
       expect(tester.takeException(), isNull);
       expect(find.text('Yes, a self transfer').hitTestable(), findsOneWidget);
       expect(find.text('No, it’s a payment').hitTestable(), findsOneWidget);

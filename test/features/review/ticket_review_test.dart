@@ -16,9 +16,10 @@ import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 
 import '../../support/fake_ticket_files.dart';
+import '../../support/review_deck.dart';
 
 /// Ticket SMS in the Review Inbox (mockup T4) and "Check this ticket" (T5).
 /// Every message, number and code is made up.
@@ -77,21 +78,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a ticket SMS waits in Tickets, with the bin and Review only', (tester) async {
+  testWidgets('a ticket SMS waits as a card', (tester) async {
     await pump(tester, [train]);
-    expect(find.text('Tickets'), findsOneWidget);
     expect(find.text('1 New'), findsOneWidget);
     expect(find.text('MS → TPJ'), findsOneWidget);
     expect(find.textContaining('Train 12653 · railway SMS'), findsOneWidget);
     expect(find.textContaining('· 23:30'), findsOneWidget);
     expect(find.text('S7 / 80 · SL'), findsOneWidget);
-    expect(find.byKey(TicketCard.reviewKey), findsOneWidget);
-    expect(find.text('Looks Good'), findsNothing);
   });
 
-  testWidgets('Review opens Check this ticket, filled in; Save ticket saves it to Travel', (tester) async {
+  testWidgets('a tap opens Check this ticket, filled in; Save ticket saves it to Tickets', (tester) async {
     await pump(tester, [train]);
-    await tester.tap(find.byKey(TicketCard.reviewKey));
+    await tester.tap(find.byType(TicketCard));
     await tester.pumpAndSettle();
     final sheet = find.byType(TripSheet);
     expect(find.descendant(of: sheet, matching: find.text('Check this ticket')), findsOneWidget);
@@ -129,7 +127,7 @@ void main() {
     expect(find.textContaining('· time?'), findsOneWidget);
     expect(find.text('TN00AA0005'), findsOneWidget);
 
-    await tester.tap(find.byKey(TicketCard.reviewKey));
+    await tester.tap(find.byType(TicketCard));
     await tester.pumpAndSettle();
     expect(find.text('The SMS doesn’t say'), findsOneWidget);
     expect(find.text('Route'), findsNothing, reason: 'the route comes on the day (owner, 9 Dec 2026)');
@@ -174,7 +172,7 @@ void main() {
     );
     await tickets.ingest([train]);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(TicketCard.reviewKey));
+    await tester.tap(find.byType(TicketCard));
     await tester.pumpAndSettle();
     // The SMS's seat number replaces the saved one (owner, 19 Dec 2026: the
     // number is the seat).
@@ -187,10 +185,59 @@ void main() {
     expect(trips.single.departMinute, 23 * 60 + 30);
   });
 
-  testWidgets('the bin takes it out, with Undo', (tester) async {
+  testWidgets('a slide to the right saves a complete one as the SMS says, and Undo takes it back', (tester) async {
     await pump(tester, [train]);
-    await tester.tap(find.byKey(TicketCard.deleteKey));
+    await tester.slideRight();
+    expect(find.text('Saved ticket MS → TPJ'), findsOneWidget);
+    expect(find.text('All caught up'), findsOneWidget);
+    Future<List<Trip>> trips() async => (await tester.runAsync(() => travel.watchTrips().first))!;
+    final saved = (await trips()).single;
+    expect((saved.number, saved.coach, saved.seat, saved.departMinute), ('12653', 'S7', '80', 23 * 60 + 30));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
+    expect(await trips(), isEmpty);
+    expect(find.byType(TicketCard), findsOneWidget);
+  });
+
+  testWidgets('saved over the ticket with its PNR, Undo puts that one back as it was', (tester) async {
+    await pump(tester, []);
+    final id = await travel.add(
+      TripInput(
+        kind: TripKind.train,
+        planned: false,
+        from: 'MS',
+        to: 'TPJ',
+        date: DateTime(2026, 11, 19),
+        departMinute: 23 * 60,
+        arriveMinute: 5 * 60,
+        seat: '12',
+        reference: '4300000003',
+      ),
+    );
+    await tickets.ingest([train]);
+    await tester.pumpAndSettle();
+    await tester.slideRight();
+    expect(find.text('Saved changes to MS → TPJ'), findsOneWidget);
+    Future<Trip> trip() async => (await tester.runAsync(() => travel.watchTrips().first))!.single;
+    final changed = await trip();
+    expect((changed.id, changed.seat, changed.arriveMinute), (id, '80', 5 * 60), reason: 'the arrival is kept');
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    final back = await trip();
+    expect((back.id, back.seat, back.departMinute), (id, '12', 23 * 60));
+    expect(find.byType(TicketCard), findsOneWidget);
+  });
+
+  testWidgets('one with something missing opens instead of saving', (tester) async {
+    await pump(tester, [bus]);
+    await tester.slideRight();
+    expect(find.text('Check this ticket'), findsOneWidget);
+    expect((await tester.runAsync(() => travel.watchTrips().first))!, isEmpty);
+  });
+
+  testWidgets('a slide to the left takes it out, with Undo', (tester) async {
+    await pump(tester, [train]);
+    await tester.slideLeft();
     expect(find.text('Deleted the ticket SMS'), findsOneWidget);
     expect(find.text('MS → TPJ'), findsNothing);
     await tester.tap(find.text('Undo'));
@@ -199,15 +246,7 @@ void main() {
   });
 
   testWidgets("with only tickets waiting, Today's stack shows the ticket", (tester) async {
-    await pump(
-      tester,
-      [train],
-      home: const Scaffold(
-        body: SingleChildScrollView(
-          child: ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
-        ),
-      ),
-    );
+    await pump(tester, [train], home: const Scaffold(body: SingleChildScrollView(child: ReviewStack())));
     expect(find.text('Waiting for confirmation'), findsOneWidget);
     expect(find.byType(TicketCard), findsOneWidget);
   });

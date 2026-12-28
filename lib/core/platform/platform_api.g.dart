@@ -931,10 +931,10 @@ class JourneyCell {
   }
 }
 
-/// A saved ticket, for its two journey notifications (proposal section 7,
-/// "The two journey notifications", mockup T8): the reminder 2 hours before
-/// departure and the ticket 15 minutes before. Dart says what they show;
-/// Kotlin works out when, in the phone's time zone.
+/// A saved ticket, for its notification (proposal section 7, mockups T8 and
+/// 29p): a train or bus 15 minutes before it leaves, a show 30 minutes before
+/// it starts. Dart says what it shows; Kotlin works out when, in the phone's
+/// time zone.
 class JourneyNotice {
   JourneyNotice({
     required this.tripId,
@@ -948,6 +948,7 @@ class JourneyNotice {
     required this.cells,
     this.reference,
     this.conductor,
+    this.show,
     required this.version,
   });
 
@@ -973,16 +974,19 @@ class JourneyNotice {
   /// The line under the route, such as "Thu 10 Dec · SL".
   String detail;
 
-  /// Up to two details for the ticket, such as the coach and berth. The
-  /// reminder shows none (owner, 7 Dec 2026).
+  /// The ticket's details: up to two, such as the coach and berth, or a
+  /// show's screen, seats and class.
   List<JourneyCell> cells;
 
   /// The PNR or the bus ticket's reference, in the ticket's third cell.
   JourneyCell? reference;
 
   /// A bus conductor's phone, digits only, from the travel-day SMS: the
-  /// reminder then has Call conductor (mockup T8).
+  /// ticket then has the call button (mockup 29p).
   String? conductor;
+
+  /// `bookMyShow` or `district` for a show; null for a train or bus.
+  String? show;
 
   /// Changes whenever anything above changes.
   String version;
@@ -1000,6 +1004,7 @@ class JourneyNotice {
       cells,
       reference,
       conductor,
+      show,
       version,
     ];
   }
@@ -1022,7 +1027,8 @@ class JourneyNotice {
       cells: (result[8]! as List<Object?>).cast<JourneyCell>(),
       reference: result[9] as JourneyCell?,
       conductor: result[10] as String?,
-      version: result[11]! as String,
+      show: result[11] as String?,
+      version: result[12]! as String,
     );
   }
 
@@ -1046,6 +1052,7 @@ class JourneyNotice {
         _deepEquals(cells, other.cells) &&
         _deepEquals(reference, other.reference) &&
         _deepEquals(conductor, other.conductor) &&
+        _deepEquals(show, other.show) &&
         _deepEquals(version, other.version);
   }
 
@@ -1055,7 +1062,7 @@ class JourneyNotice {
 
   @override
   String toString() {
-    return 'JourneyNotice(tripId: $tripId, train: $train, date: $date, departMinute: $departMinute, departText: $departText, kicker: $kicker, route: $route, detail: $detail, cells: $cells, reference: $reference, conductor: $conductor, version: $version)';
+    return 'JourneyNotice(tripId: $tripId, train: $train, date: $date, departMinute: $departMinute, departText: $departText, kicker: $kicker, route: $route, detail: $detail, cells: $cells, reference: $reference, conductor: $conductor, show: $show, version: $version)';
   }
 }
 
@@ -1527,23 +1534,33 @@ class MailConnectResult {
   }
 }
 
-/// One bank alert email, as plain text.
+/// One bank alert email as plain text, or one BookMyShow or District booking email.
 class MailMessage {
-  MailMessage({required this.uid, required this.sender, required this.text, required this.receivedAt});
+  MailMessage({
+    required this.uid,
+    required this.sender,
+    required this.text,
+    required this.isShow,
+    required this.receivedAt,
+  });
 
   int uid;
 
   /// The From header's name, such as "YES BANK Alerts", or its address.
   String sender;
 
-  /// The email's text part, or its HTML part turned into text.
+  /// A bank email's text part, or its HTML part turned into text. A booking
+  /// email's HTML as it came: the ticket is read from the data inside it.
   String text;
+
+  /// From BookMyShow or District, not a bank (Phase 12, part 3).
+  bool isShow;
 
   /// When Gmail received it, in milliseconds since 1970 (UTC).
   int receivedAt;
 
   List<Object?> _toList() {
-    return <Object?>[uid, sender, text, receivedAt];
+    return <Object?>[uid, sender, text, isShow, receivedAt];
   }
 
   Object encode() {
@@ -1556,7 +1573,8 @@ class MailMessage {
       uid: result[0]! as int,
       sender: result[1]! as String,
       text: result[2]! as String,
-      receivedAt: result[3]! as int,
+      isShow: result[3]! as bool,
+      receivedAt: result[4]! as int,
     );
   }
 
@@ -1572,6 +1590,7 @@ class MailMessage {
     return _deepEquals(uid, other.uid) &&
         _deepEquals(sender, other.sender) &&
         _deepEquals(text, other.text) &&
+        _deepEquals(isShow, other.isShow) &&
         _deepEquals(receivedAt, other.receivedAt);
   }
 
@@ -1581,7 +1600,7 @@ class MailMessage {
 
   @override
   String toString() {
-    return 'MailMessage(uid: $uid, sender: $sender, text: $text, receivedAt: $receivedAt)';
+    return 'MailMessage(uid: $uid, sender: $sender, text: $text, isShow: $isShow, receivedAt: $receivedAt)';
   }
 }
 
@@ -1597,7 +1616,8 @@ class MailFetchResult {
 
   int lastUid;
 
-  /// New emails from the banks' alert addresses, oldest first.
+  /// New emails from the banks' alert addresses, BookMyShow and District, oldest
+  /// first.
   List<MailMessage> messages;
 
   List<Object?> _toList() {
@@ -2987,6 +3007,26 @@ class ShareApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
+
+  /// Opens [page] in the app [packageName], or just that app when it doesn't
+  /// know such a page, or [page] in the browser when it is not installed
+  /// (Phase 12, part 3). False when nothing could be opened.
+  Future<bool> openApp(String packageName, String page) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.openApp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName, page]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }
 
 /// Ticket PDFs and photos, encrypted with Tink streaming under a key the
@@ -3473,6 +3513,45 @@ class MailApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// District's public movies page, to find a poster in when an email, from
+  /// either app, has no picture (ADR 0023). Null when it could not be read. No movie is named.
+  Future<String?> moviePage() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.moviePage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// Downloads a show's picture from its app's picture server and keeps it
+  /// encrypted with the ticket files (ADR 0023). Returns its file id, or null
+  /// when it could not. Nothing about the booking is sent.
+  Future<String?> savePicture(String url) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.MailApi.savePicture$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[url]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
   }
 }
 

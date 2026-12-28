@@ -16,14 +16,14 @@ import com.pursoth.loopd.R
 import kotlin.math.ceil
 
 /**
- * Draws the two journey notifications (mockup T8, lock screen 7): a
- * coloured train or bus card under Android's own top row, with a countdown
- * that Android keeps ticking while HiOS has Loopd frozen. Nothing in them is
- * logged.
+ * Draws the ticket notification (mockups T8 and 29p, lock screen 7): a
+ * coloured train, bus or show card under Android's own top row, with a
+ * countdown that Android keeps ticking while HiOS has Loopd frozen. Nothing
+ * in it is logged.
  *
- * - The reminder shows the route and the countdown only (owner, 7 Dec 2026).
- *   A bus adds Call conductor once its travel-day SMS has come.
- * - The ticket adds the coach, berth and PNR, Show ticket and Done. It is
+ * - The ticket has the coach, berth and PNR, or a show's screen, seats and
+ *   class, then Show ticket and Done. A bus adds the call button once its
+ *   travel-day SMS gave the conductor's number (owner, 28 Dec 2026). It is
  *   ongoing, so it can't be swiped away while the phone is locked.
  * - A lock screen that hides sensitive content shows the card without the
  *   ticket's details or any button.
@@ -68,13 +68,13 @@ class JourneyNotices(context: Context) {
 
     /**
      * The parts both versions share. [full] adds the ticket's details;
-     * [buttons] its buttons, or the reminder's Call conductor.
+     * [buttons] its buttons.
      */
     private fun base(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean, buttons: Boolean) =
         Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notice)
             .setColor(ACCENT)
-            .setSubText("Travel")
+            .setSubText(if (record.show == null) "Tickets" else "Shows")
             .setShowWhen(true)
             .setContentTitle(title(record, left))
             .setContentText(record.route)
@@ -84,43 +84,45 @@ class JourneyNotices(context: Context) {
 
     /** What TalkBack and a watch read: "Train 12653 leaves at 23:30". */
     private fun title(record: JourneyRecord, left: Boolean): String {
+        if (record.show != null) {
+            return "${record.route.substringBeforeLast(" · ")} ${if (left) "started" else "starts"} at ${record.departText}"
+        }
         val what = record.kicker.lowercase().replaceFirstChar { it.uppercase() }
         return "$what ${if (left) "left" else "leaves"} at ${record.departText}"
     }
 
     private fun small(record: JourneyRecord, departAt: Long, left: Boolean) =
         RemoteViews(context.packageName, R.layout.journey_small).apply {
-            paintCard(this, record.train)
+            paintCard(this, record.look)
             setTextViewText(R.id.journey_route, record.route)
-            countdown(this, departAt, left, format = "Leaves in %s", leftText = "Left at ${record.departText}")
+            val (leaves, gone) = if (record.show == null) "Leaves in" to "Left at" else "Starts in" to "Started at"
+            countdown(this, departAt, left, format = "$leaves %s", leftText = "$gone ${record.departText}")
         }
 
     private fun big(record: JourneyRecord, departAt: Long, left: Boolean, full: Boolean, buttons: Boolean) =
         RemoteViews(context.packageName, R.layout.journey_big).apply {
-            paintCard(this, record.train)
-            setImageViewResource(R.id.journey_pattern, if (record.train) R.drawable.journey_rail else R.drawable.journey_road)
-            setTextViewText(R.id.journey_kicker, "${record.kicker} · ${if (left) "LEFT AT" else "LEAVES IN"}")
+            paintCard(this, record.look)
+            setImageViewResource(R.id.journey_pattern, record.look.pattern)
+            val (leaves, gone) = if (record.show == null) "LEAVES IN" to "LEFT AT" else "STARTS IN" to "STARTED AT"
+            setTextViewText(R.id.journey_kicker, "${record.kicker} · ${if (left) gone else leaves}")
             countdown(this, departAt, left, format = null, leftText = record.departText)
             setTextViewText(R.id.journey_route, record.route)
             setTextViewText(R.id.journey_detail, record.detail)
-            cells(this, if (full) record else null)
-            val call = record.conductor?.takeIf { !record.train && !full && buttons }
+            if (record.show != null) plainCells(this, if (full) record.cells else emptyList()) else cells(this, if (full) record else null)
             if (full && buttons) {
                 setViewVisibility(R.id.journey_actions, View.VISIBLE)
-                solidButton(context, this, "Show ticket", if (record.train) TRAIN_INK else BUS_INK)
+                solidButton(context, this, "Show ticket", record.look.ink)
                 setTextViewText(R.id.journey_done, "Done")
                 setOnClickPendingIntent(R.id.journey_show, Journeys.open(context, record.tripId, show = true))
                 setOnClickPendingIntent(
                     R.id.journey_done,
                     Journeys.broadcast(context, JourneyReceiver.ACTION_DONE, record.tripId),
                 )
-            } else if (call != null) {
-                // One glass button across the card (T8).
-                setViewVisibility(R.id.journey_actions, View.VISIBLE)
-                setViewVisibility(R.id.journey_show, View.GONE)
-                setViewLayoutMargin(R.id.journey_done, RemoteViews.MARGIN_START, 0f, TypedValue.COMPLEX_UNIT_DIP)
-                setTextViewText(R.id.journey_done, "Call conductor")
-                setOnClickPendingIntent(R.id.journey_done, Journeys.dial(context, call))
+                record.conductor?.takeIf { !record.train }?.let { number ->
+                    setViewVisibility(R.id.journey_call, View.VISIBLE)
+                    setImageViewBitmap(R.id.journey_call, picture(context, R.drawable.journey_call, 21))
+                    setOnClickPendingIntent(R.id.journey_call, Journeys.dial(context, number))
+                }
             } else {
                 setViewVisibility(R.id.journey_actions, View.GONE)
             }
@@ -174,8 +176,8 @@ class JourneyNotices(context: Context) {
 
     /** One channel: each notification sounds once when it comes. */
     fun createChannel() = manager.createNotificationChannel(
-        NotificationChannel(CHANNEL, "Journey reminders", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "The reminder 2 hours before a trip, and the ticket 15 minutes before"
+        NotificationChannel(CHANNEL, "Ticket reminders", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "A train or bus ticket 15 minutes before it leaves, and a show 30 minutes before it starts"
         },
     )
 
@@ -185,9 +187,41 @@ class JourneyNotices(context: Context) {
         private const val CHANNEL = "journeys"
         internal const val GROUP = "loopd.journeys"
         internal const val ACCENT = 0xFF4338CA.toInt()
-        internal const val TRAIN_INK = 0xFF312E81.toInt()
-        internal const val BUS_INK = 0xFF1E3A8A.toInt()
     }
+}
+
+/** A card's colours, icon and pattern, and the ink on its white button. */
+internal enum class Look(val card: Int, val icon: Int, val pattern: Int, val ink: Int) {
+    /** A train in indigo and violet, a bus in blue and indigo. */
+    TRAIN(R.drawable.journey_train_bg, R.drawable.journey_train, R.drawable.journey_rail, 0xFF312E81.toInt()),
+    BUS(R.drawable.journey_bus_bg, R.drawable.journey_bus, R.drawable.journey_road, 0xFF1E3A8A.toInt()),
+
+    /** Each app's own colour, as on its ticket (29p). */
+    BOOKMYSHOW(R.drawable.journey_bookmyshow_bg, R.drawable.journey_show, R.drawable.journey_film, 0xFF7E1A22.toInt()),
+    DISTRICT(R.drawable.journey_district_bg, R.drawable.journey_show, R.drawable.journey_film, 0xFF4C1D95.toInt()),
+    ;
+
+    companion object {
+        fun trip(train: Boolean) = if (train) TRAIN else BUS
+    }
+}
+
+private val JourneyRecord.look: Look
+    get() = when (show) {
+        null -> Look.trip(train)
+        "district" -> Look.DISTRICT
+        else -> Look.BOOKMYSHOW
+    }
+
+/**
+ * A drawable as a picture, [size] dp wide, for an icon on white: HiOS's dark
+ * mode leaves pictures alone (see [solidButton]).
+ */
+private fun picture(context: Context, drawable: Int, size: Int): Bitmap {
+    val side = ceil(size * context.resources.displayMetrics.density).toInt()
+    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    context.getDrawable(drawable)!!.apply { setBounds(0, 0, side, side) }.draw(Canvas(bitmap))
+    return bitmap
 }
 
 /**
@@ -210,8 +244,31 @@ internal fun solidButton(context: Context, views: RemoteViews, text: String, ink
     views.setContentDescription(R.id.journey_show, text)
 }
 
-/** A train in indigo and violet, a bus in blue and indigo. */
-internal fun paintCard(views: RemoteViews, train: Boolean) {
-    views.setInt(R.id.journey_card, "setBackgroundResource", if (train) R.drawable.journey_train_bg else R.drawable.journey_bus_bg)
-    views.setImageViewResource(R.id.journey_icon, if (train) R.drawable.journey_train else R.drawable.journey_bus)
+internal fun paintCard(views: RemoteViews, look: Look) {
+    views.setInt(R.id.journey_card, "setBackgroundResource", look.card)
+    views.setImageViewResource(R.id.journey_icon, look.icon)
+}
+
+/** Up to three plain details: Travel, Booking and Opens, or a show's Screen, Seats and Class. */
+internal fun plainCells(views: RemoteViews, cells: List<Cell>) {
+    val slots = listOf(
+        Triple(R.id.journey_cell1, R.id.journey_cell1_label, R.id.journey_cell1_value),
+        Triple(R.id.journey_cell2, R.id.journey_cell2_label, R.id.journey_cell2_value),
+        Triple(R.id.journey_cell3, R.id.journey_cell3_label, R.id.journey_cell3_text),
+    )
+    if (cells.isEmpty()) {
+        views.setViewVisibility(R.id.journey_cells, View.GONE)
+        return
+    }
+    views.setViewVisibility(R.id.journey_cells, View.VISIBLE)
+    views.setViewVisibility(R.id.journey_cell3_value, View.GONE)
+    views.setViewVisibility(R.id.journey_cell3_text, View.VISIBLE)
+    slots.forEachIndexed { index, (box, label, value) ->
+        val cell = cells.getOrNull(index)
+        views.setViewVisibility(box, if (cell == null) View.GONE else View.VISIBLE)
+        if (cell != null) {
+            views.setTextViewText(label, cell.label)
+            views.setTextViewText(value, cell.value)
+        }
+    }
 }

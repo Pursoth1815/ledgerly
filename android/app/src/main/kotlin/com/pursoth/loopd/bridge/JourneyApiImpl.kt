@@ -108,6 +108,7 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
         reference = notice.reference?.let { Cell(it.label, it.value) },
         version = notice.version,
         conductor = notice.conductor,
+        show = notice.show,
     )
 
     private fun bookByOf(notice: BookByNotice) = BookByRecord(

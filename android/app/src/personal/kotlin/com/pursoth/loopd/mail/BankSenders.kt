@@ -38,7 +38,10 @@ object BankSenders {
         return name.ifEmpty { addressOf(from) ?: from.trim() }
     }
 
-    fun isBank(from: String): Boolean {
+    fun isBank(from: String): Boolean = isFrom(from, domains)
+
+    /** Whether the address in [from] is at one of [domains], or under one. */
+    fun isFrom(from: String, domains: List<String>): Boolean {
         val domain = addressOf(from)?.substringAfterLast('@') ?: return false
         return domains.any { domain == it || domain.endsWith(".$it") }
     }

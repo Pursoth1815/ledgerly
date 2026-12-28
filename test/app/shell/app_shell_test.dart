@@ -12,7 +12,7 @@ import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 
 import '../../support/pump_loopd_app.dart';
 
@@ -25,7 +25,7 @@ void main() {
     final labels = tester
         .widgetList<Text>(find.descendant(of: find.byType(LoopdTabBar), matching: find.byType(Text)))
         .map((text) => text.data);
-    expect(labels, ['Today', 'Money', 'Travel', 'Planner', 'More']);
+    expect(labels, ['Today', 'Money', 'Tickets', 'Planner', 'More']);
     expect(find.text('All clear'), findsOneWidget);
   });
 
@@ -51,13 +51,13 @@ void main() {
     expect(find.text('No notes yet'), findsOneWidget);
   });
 
-  testWidgets("the Travel tab lists trips, and the capture sheet's Trip opens the trip sheet (Phase 5)", (
+  testWidgets("the Tickets tab lists trips, and the capture sheet's Trip opens the trip sheet (Phase 5)", (
     tester,
   ) async {
     await pumpLoopdApp(tester);
-    await tester.tap(tabButton('Travel'));
+    await tester.tap(tabButton('Tickets'));
     await tester.pumpAndSettle();
-    expect(find.byType(TravelScreen), findsOneWidget);
+    expect(find.byType(TicketsScreen), findsOneWidget);
     expect(find.text('No upcoming trips'), findsOneWidget);
     await tester.tap(tabButton('Today'));
     await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
     expect(find.byType(LendSheet), findsOneWidget);
     await close();
 
-    await tester.tap(tabButton('Travel'));
+    await tester.tap(tabButton('Tickets'));
     await tester.pumpAndSettle();
     await press('Add trip');
     expect(find.byType(TripSheet), findsOneWidget);
@@ -146,8 +146,8 @@ void main() {
     expect(at('/money'), isA<CaptureExpense>());
     expect(at('/money', lending: true), isA<CaptureLend>());
     expect(at('/money/lending/p-1'), isA<CaptureLend>().having((t) => t.personId, 'person', 'p-1'));
-    expect(at('/travel'), isA<CaptureTrip>());
-    expect(at('/travel/planned/t-1'), isA<CaptureTrip>());
+    expect(at('/tickets'), isA<CaptureTrip>());
+    expect(at('/tickets/planned/t-1'), isA<CaptureTrip>());
     expect(at('/moneybox'), isA<CaptureAnything>());
   });
 
@@ -195,7 +195,7 @@ void main() {
   // Owner, 12 Dec 2026: on Bus, the round button adds a bus ticket.
   testWidgets('on Travel, the round button starts the trip on the kind showing', (tester) async {
     await pumpLoopdApp(tester);
-    await tester.tap(tabButton('Travel'));
+    await tester.tap(tabButton('Tickets'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bus'));
     await tester.pumpAndSettle();

@@ -5,7 +5,8 @@
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
     <!-- Bank alert emails, fetched from the owner's Gmail over IMAP, read-only,
-         when Loopd opens (Phase 6, ADR 0019). Only to imap.gmail.com. The
+         when Loopd opens (Phase 6, ADR 0019), only to imap.gmail.com, and a
+         show's picture from BookMyShow or District (ADR 0023). The
          store build never has the internet (ADR 0017). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application>

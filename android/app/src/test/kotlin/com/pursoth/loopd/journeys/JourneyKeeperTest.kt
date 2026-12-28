@@ -61,6 +61,22 @@ class JourneyKeeperTest {
     }
 
     @Test
+    fun `a show comes 30 minutes before, or 40 without exact alarms`() {
+        val show = journey().copy(train = false, show = "bookMyShow")
+        keeper.sync(listOf(show))
+        assertEquals(at(10, 23, 0), output.alarms["t1"])
+        fireAt(at(10, 23, 0))
+        assertEquals(listOf("t1 ticket alert"), output.drawn)
+        assertEquals(departAt, output.alarms["t1"])
+
+        store.records.clear()
+        now = at(10, 12, 0)
+        exact = false
+        keeper.sync(listOf(show))
+        assertEquals(at(10, 22, 50), output.alarms["t1"])
+    }
+
+    @Test
     fun `at departure the ticket says it left, quietly, and stays`() {
         keeper.sync(listOf(journey()))
         fireAt(at(10, 23, 15))
@@ -191,8 +207,11 @@ class JourneyKeeperTest {
         val record = journey().copy(reminder = Stage.GONE, ticket = Stage.SHOWN, shownBoot = 4, drawnLeft = true)
         val noReference = journey(id = "t2").copy(reference = null, cells = emptyList())
         val bus = journey(id = "t3").copy(train = false, conductor = "9000000001")
-        val text = JourneyRecord.listToJson(listOf(record, noReference, bus))
-        assertEquals(listOf(record, noReference, bus), JourneyRecord.listFromJson(text))
+        val show = journey(id = "t4").copy(train = false, show = "district")
+        val text = JourneyRecord.listToJson(listOf(record, noReference, bus, show))
+        assertEquals(listOf(record, noReference, bus, show), JourneyRecord.listFromJson(text))
+        // What an older Loopd kept has no "show".
+        assertFalse(record.toJson().has("show"))
         assertEquals(emptyList<JourneyRecord>(), JourneyRecord.listFromJson(null))
     }
 

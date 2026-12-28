@@ -13,6 +13,7 @@ import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import '../planner/tasks_engine.dart';
 import '../settings/profile_name_setting.dart';
+import '../shows/shows_engine.dart';
 import 'bill_copies.dart';
 import 'capture_dao.dart';
 import 'capture_types.dart';
@@ -741,7 +742,7 @@ class CaptureInboxEngine {
   }
 
   /// What waits for the owner, as it changes: single items, the pairs
-  /// shown as one card each, and ticket SMS.
+  /// shown as one card each, ticket SMS and show tickets.
   Stream<InboxView> watchView() => _dao.watchInboxChanges().asyncMap((_) => view());
 
   /// The same, read once. A second message about one card bill is left out:
@@ -775,6 +776,7 @@ class CaptureInboxEngine {
       ],
       lent: view.lent,
       tickets: [for (final row in await _dao.pendingTickets()) ticketDraftOf(row)],
+      shows: await ShowsEngine(_db).pending(),
     );
   }
 

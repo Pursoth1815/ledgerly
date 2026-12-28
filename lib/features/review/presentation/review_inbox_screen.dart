@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/repayment_matches.dart';
+import '../../../core/capture_inbox/ticket_types.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/shows/show_types.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_error_note.dart';
@@ -13,22 +15,27 @@ import '../../../design_system/components/loopd_page_header.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_segmented.dart';
 import '../../../design_system/components/loopd_shimmer.dart';
-import '../../../design_system/components/loopd_source_strip.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
+import '../../tickets/tickets.dart';
 import 'lending_card.dart';
+import 'pair_card.dart';
 import 'pair_parts.dart';
+import 'review_deck.dart';
 import 'review_look.dart';
 import 'review_parts.dart';
 import 'same_payment_card.dart';
+import 'show_cards.dart';
 import 'ticket_cards.dart';
+import 'waiting.dart';
 
-/// The Review Inbox, grouped by bank (mockup `ReviewImport.dc.html`, S5;
-/// owner, 29 Nov 2026): filter chips by bank, then one section per bank.
-/// Nothing in it is saved until Looks Good.
+/// The Review Inbox, one card at a time (29j; owner, 28 Dec 2026): see
+/// [ReviewDeck]. Under it, when several payments wait, By bank shows one bank's
+/// and saves its ready ones together, and By shop saves a shop's in one
+/// category. Nothing in it is saved until the owner says so.
 class ReviewInboxScreen extends ConsumerStatefulWidget {
   const ReviewInboxScreen({
     required this.onReview,
@@ -54,9 +61,6 @@ class ReviewInboxScreen extends ConsumerStatefulWidget {
   /// Today, for the tickets' days.
   final DateTime Function() clock;
 
-  /// Rows shown for each bank before "Show all".
-  static const rowsPerBank = 3;
-
   @override
   ConsumerState<ReviewInboxScreen> createState() => _ReviewInboxScreenState();
 }
@@ -67,29 +71,86 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
   /// By bank, or By shop (owner, 29 Nov 2026).
   bool _byShop = false;
 
+  /// [one] as a card of the deck, with what a slide each way and a tap do.
+  DeckCard _card(
+    Object one, {
+    required Map<String, LedgerAccount> accounts,
+    required List<LedgerCategory> categories,
+    required Map<String, RepaymentMatch> matches,
+    required Set<String> questions,
+  }) {
+    DeckCard card(Widget child, {DeckAction? left, DeckAction? right, VoidCallback? onOpen}) => DeckCard(
+      id: waitingKey(one),
+      label: waitingLabel(one),
+      // Payments in the review orange (owner, 28 Dec 2026).
+      paper: waitingPaper(one, context.colors, money: context.colors.review),
+      left: left,
+      right: right,
+      onOpen: onOpen,
+      child: child,
+    );
+    switch (one) {
+      case InboxItem(isLent: true):
+        return card(LendingCard.lent(item: one, account: accounts[one.accountId], onLend: widget.onLend));
+      case InboxItem() when questions.contains(one.id):
+        return card(LendingCard.question(item: one, account: accounts[one.accountId], onLend: widget.onLend));
+      case InboxItem() when matches[one.id] != null:
+        return card(
+          LendingCard.repayment(
+            match: matches[one.id]!,
+            account: accounts[one.accountId],
+            onLend: widget.onLend,
+            onReview: widget.onReview,
+          ),
+        );
+      case InboxItem():
+        final category = one.categoryId == null ? null : categoryLook(one.categoryId!, categories);
+        return card(
+          InboxItemCard(item: one, account: accounts[one.accountId], category: category),
+          left: one.state == InboxState.notSpending
+              ? (label: 'Dismiss', run: () => dismissItem(context, ref, one))
+              : (label: 'Delete', run: () => deleteFromInbox(context, ref, one)),
+          right: one.state == InboxState.ready
+              ? (label: 'Save', run: () => looksGood(context, ref, one, categoryName: category?.name))
+              : null,
+          onOpen: () => widget.onReview(context, one.id),
+        );
+      case final InboxPair pair:
+        return card(
+          PairCard(pair: pair, accounts: accounts),
+          // Where only the amount matches there is nothing to slide away: it
+          // would take two messages, and one may be a real payment.
+          left: pair.isSure
+              ? (label: 'Dismiss', run: () => dismissPair(context, ref, pair))
+              : pair.into == null
+              ? (label: 'Delete', run: () => deleteFromInbox(context, ref, pair.out))
+              : null,
+          onOpen: () => openPair(context, pair, accounts),
+        );
+      case final SamePayment same:
+        return card(SamePaymentCard(same: same, account: accounts[same.item.accountId], onReview: widget.onReview));
+      case final TicketDraft ticket:
+        return card(
+          TicketCard(ticket: ticket, clock: widget.clock),
+          left: (label: 'Delete', run: () => deleteTicket(context, ref, ticket)),
+          right: ticket.isMissing ? null : (label: 'Save', run: () => saveTicket(context, ref, ticket)),
+          onOpen: () => widget.onReviewTicket(context, ticket),
+        );
+      case final ShowTicket show:
+        return card(
+          ShowTicketView(show: show, clock: widget.clock),
+          left: (label: 'Delete', run: () => moveShow(context, ref, show, ShowStatus.deleted)),
+          right: (label: 'Save', run: () => moveShow(context, ref, show, ShowStatus.saved)),
+        );
+    }
+    throw ArgumentError.value(one);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final viewAsync = ref.watch(inboxViewProvider);
-    final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
-    final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
-    final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
-    final accounts = {
-      for (final a in [...banks, ...cards]) a.id: a,
-    };
     final view = viewAsync.value;
-    // Money from someone who owes money has its own card, and so does other
-    // money in that may be lending (owner, 6 Dec 2026), so it is not in its
-    // bank's section too.
-    final matches = view == null ? const <RepaymentMatch>[] : ref.watch(repaymentMatchesProvider);
-    final questions = view == null ? const <InboxItem>[] : ref.watch(lendingQuestionsProvider);
-    final matched = {for (final match in matches) match.item.id, for (final item in questions) item.id};
-    final items = view?.items.where((item) => !matched.contains(item.id)).toList();
-    final groups = items == null ? const <BankGroup>[] : groupByBank(items);
-    // A bank emptied by Looks Good falls back to all.
-    final bank = groups.any((g) => g.code == _bank) ? _bank : null;
-    final shown = bank == null ? groups : groups.where((g) => g.code == bank).toList();
-
     final children = <Widget>[
       // Back, the title and the count on one line (owner, 12 Dec 2026).
       LoopdPageHeader(
@@ -98,101 +159,77 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
             ? null
             : LoopdBadge(label: view.isEmpty ? 'Done' : '${view.count} New', color: c.review, tint: c.reviewTint),
       ),
-      const SizedBox(height: LoopdSpace.sm),
-      Text(
-        'Nothing is saved until you confirm it.',
-        textAlign: TextAlign.center,
-        style: LoopdType.body.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-      ),
       const SizedBox(height: 18),
+      if (viewAsync.hasError)
+        const LoopdErrorNote('The Review Inbox could not be read. Close it and open it again.')
+      else if (view == null)
+        // A shimmer until it has loaded, so the card never fills in in steps.
+        const LoopdSkeletonCard(height: 236, label: 'Loading the Review Inbox')
+      else if (view.isEmpty && view.lent.isEmpty)
+        const _AllCaughtUp()
+      else
+        ..._waiting(view),
     ];
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 60),
+          children: children,
+        ),
+      ),
+    );
+  }
 
-    if (viewAsync.hasError) {
-      children.add(const LoopdErrorNote('The Review Inbox could not be read. Close it and open it again.'));
-    } else if (view == null) {
-      // A shimmer until it has loaded, so the list never fills in in steps.
-      children.addAll(const [
-        LoopdSkeletonCard(height: 236, label: 'Loading the Review Inbox'),
-        SizedBox(height: LoopdSpace.lg),
-        LoopdSkeletonCard(height: 236, label: 'Loading the Review Inbox'),
-      ]);
-    } else if (view.isEmpty) {
-      if (view.lent.isEmpty) children.add(const _AllCaughtUp());
-    } else if (items!.isNotEmpty) {
-      children
-        ..add(
-          LoopdSegmented<bool>(
-            segments: [
-              LoopdSegment(value: false, label: 'By bank', color: c.textPrimary),
-              LoopdSegment(value: true, label: 'By shop', color: c.textPrimary),
-            ],
-            selected: _byShop,
-            onChanged: (byShop) => setState(() => _byShop = byShop),
-          ),
-        )
-        ..add(const SizedBox(height: 18));
-    }
-    // Is this lending? (L4c) and Money back? (L4) are first, and like self
-    // transfers only with every bank shown, and never in By shop.
-    if (bank == null && (!_byShop || items!.isEmpty)) {
-      for (final item in questions) {
-        children
-          ..add(
-            LendingCard.question(
-              key: ValueKey(item.id),
-              item: item,
-              account: accounts[item.accountId],
-              onLend: widget.onLend,
-            ),
-          )
-          ..add(const SizedBox(height: 18));
-      }
-      for (final match in matches) {
-        children
-          ..add(
-            LendingCard.repayment(
-              key: ValueKey(match.item.id),
-              match: match,
-              account: accounts[match.item.accountId],
-              onLend: widget.onLend,
-              onReview: widget.onReview,
-            ),
-          )
-          ..add(const SizedBox(height: 18));
-      }
-    }
-    // Same payment? (26e), like every question only with every bank shown.
-    if (view != null && bank == null && (!_byShop || items!.isEmpty)) {
-      for (final same in view.same) {
-        children
-          ..add(
-            SamePaymentCard(
-              key: ValueKey(same.item.id),
-              same: same,
-              account: accounts[same.item.accountId],
-              onReview: widget.onReview,
-            ),
-          )
-          ..add(const SizedBox(height: 18));
-      }
-    }
-    // Self transfers come first, above the banks (owner, 30 Nov 2026), and
-    // only with all of them shown. Never in By shop.
-    if (view != null && view.pairs.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
-      children
-        ..add(SelfTransferSection(pairs: view.pairs, accounts: accounts))
-        ..add(const SizedBox(height: 18));
-    }
-    // Tickets from SMS (T4), like self transfers only with every bank shown.
-    if (view != null && view.tickets.isNotEmpty && bank == null && (!_byShop || items!.isEmpty)) {
-      children
-        ..add(TicketSection(tickets: view.tickets, onReview: widget.onReviewTicket, clock: widget.clock))
-        ..add(const SizedBox(height: 18));
-    }
-    if (items != null && items.isNotEmpty && _byShop) {
-      final shops = groupByShop(items);
-      children
-        ..add(
+  List<Widget> _waiting(InboxView view) {
+    final c = context.colors;
+    final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
+    final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
+    final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
+    final accounts = {
+      for (final a in [...banks, ...cards]) a.id: a,
+    };
+    // Money from someone who owes money asks if it is money back, and other
+    // money in if it is lending (owner, 6 Dec 2026), so neither is one of its
+    // bank's payments.
+    final matches = {for (final match in ref.watch(repaymentMatchesProvider)) match.item.id: match};
+    final questions = {for (final item in ref.watch(lendingQuestionsProvider)) item.id};
+    final items = [
+      for (final item in view.items)
+        if (!matches.containsKey(item.id) && !questions.contains(item.id)) item,
+    ];
+    final groups = groupByBank(items);
+    // A bank emptied by Looks Good falls back to all.
+    final bank = groups.where((group) => group.code == _bank).firstOrNull;
+    final shown = [
+      for (final one in bank == null ? waitingOf(view) : bank.items)
+        _card(one, accounts: accounts, categories: categories, matches: matches, questions: questions),
+    ];
+    // One tap for every ready one of a bank (owner, 29 Nov 2026).
+    final together = bank ?? (groups.length == 1 ? groups.single : null);
+    final shops = _byShop ? groupByShop(items) : const <ShopGroup>[];
+    return [
+      ReviewDeck(
+        // Another bank is another deck.
+        key: ValueKey(bank?.code),
+        cards: shown,
+        // Room for a whole show ticket when there is one.
+        minHeight: bank == null && view.shows.isNotEmpty ? 440 : 300,
+      ),
+      if (items.length > 1 || bank != null) ...[
+        const SizedBox(height: LoopdSpace.xl),
+        LoopdSegmented<bool>(
+          segments: [
+            LoopdSegment(value: false, label: 'By bank', color: c.textPrimary),
+            LoopdSegment(value: true, label: 'By shop', color: c.textPrimary),
+          ],
+          selected: _byShop,
+          onChanged: (byShop) => setState(() {
+            _byShop = byShop;
+            _bank = null;
+          }),
+        ),
+        const SizedBox(height: 18),
+        if (_byShop) ...[
           Text(
             shops.isEmpty
                 ? 'No shop has more than one payment waiting.'
@@ -200,18 +237,14 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
                       'remembers it for that shop.',
             style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500, height: 1.5),
           ),
-        )
-        ..add(const SizedBox(height: LoopdSpace.lg));
-      for (final shop in shops) {
-        children
-          // Keyed by shop, so a saved card's open picker never passes to the
-          // card that takes its place.
-          ..add(_ShopCard(key: ValueKey(shop.name), shop: shop, categories: categories))
-          ..add(const SizedBox(height: LoopdSpace.lg));
-      }
-    } else if (items != null && items.isNotEmpty) {
-      children
-        ..add(
+          const SizedBox(height: LoopdSpace.lg),
+          for (final shop in shops) ...[
+            // Keyed by shop, so a saved card's open picker never passes to the
+            // card that takes its place.
+            _ShopCard(key: ValueKey(shop.name), shop: shop, categories: categories),
+            const SizedBox(height: LoopdSpace.lg),
+          ],
+        ] else ...[
           Semantics(
             container: true,
             label: 'Filter by bank',
@@ -228,172 +261,23 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
                   LoopdChip(
                     label: '${group.shortName} ${group.items.length}',
                     dotColor: group.colourIn(c),
-                    selected: bank == group.code,
+                    selected: bank == group,
                     onTap: () => setState(() => _bank = group.code),
                   ),
               ],
             ),
           ),
-        )
-        ..add(const SizedBox(height: 18));
-      for (final group in shown) {
-        children
-          ..add(
-            _BankSection(
-              group: group,
-              limit: bank == null ? ReviewInboxScreen.rowsPerBank : null,
-              accounts: accounts,
-              categories: categories,
-              onReview: widget.onReview,
-              onShowAll: () => setState(() => _bank = group.code),
+          if (together != null && together.readyCount > 1) ...[
+            const SizedBox(height: 14),
+            LoopdButton(
+              label: 'Looks Good all ${together.readyCount}',
+              trailingIcon: Icons.check_rounded,
+              onTap: () => looksGoodAll(context, ref, together.items),
             ),
-          )
-          ..add(const SizedBox(height: LoopdSpace.lg));
-      }
-    }
-
-    // Last: they are never New, and wait only to be added to Lending (L4).
-    if (view != null && bank == null && (!_byShop || items!.isEmpty)) {
-      for (final item in view.lent) {
-        children
-          ..add(
-            LendingCard.lent(
-              key: ValueKey(item.id),
-              item: item,
-              account: accounts[item.accountId],
-              onLend: widget.onLend,
-            ),
-          )
-          ..add(const SizedBox(height: 18));
-      }
-    }
-
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 60),
-          children: children,
-        ),
-      ),
-    );
-  }
-}
-
-class _BankSection extends StatelessWidget {
-  const _BankSection({
-    required this.group,
-    required this.limit,
-    required this.accounts,
-    required this.categories,
-    required this.onReview,
-    required this.onShowAll,
-  });
-
-  final BankGroup group;
-
-  /// How many rows to show; null for all.
-  final int? limit;
-  final Map<String, LedgerAccount> accounts;
-  final List<LedgerCategory> categories;
-  final OpenReviewItem onReview;
-  final VoidCallback onShowAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final items = limit == null ? group.items : group.items.take(limit!).toList();
-    final more = group.items.length - items.length;
-    return Semantics(
-      container: true,
-      label: '${group.name}, ${group.items.length} payments',
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(LoopdRadius.section),
-          border: Border.all(color: c.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
-              child: Row(
-                children: [
-                  LoopdMiniCard(color: group.colourIn(c)),
-                  const SizedBox(width: LoopdSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(group.name, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          groupLine(group),
-                          style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // A dot is enough (owner, 29 Nov 2026).
-                  if (group.needsLook)
-                    Semantics(
-                      label: 'Some to check',
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(color: c.review, shape: BoxShape.circle),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            // One tap for every ready one of this bank (owner, 29 Nov 2026).
-            if (group.readyCount >= 2) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 0, LoopdSpace.lg, 14),
-                child: _LooksGoodAll(group: group),
-              ),
-            ],
-            for (final item in items) ...[
-              Divider(height: 1, thickness: 1, color: c.line),
-              // Money sent to a person has its own card (L4), in its bank.
-              if (item.reasons.firstOrNull == LookReason.toPerson)
-                Padding(
-                  padding: const EdgeInsets.all(LoopdSpace.md),
-                  child: LendingCard.ask(item: item, account: accounts[item.accountId], onReview: onReview),
-                )
-              else
-                InboxRow(
-                  item: item,
-                  account: accounts[item.accountId],
-                  category: item.categoryId == null ? null : categoryLook(item.categoryId!, categories),
-                  onReview: onReview,
-                ),
-            ],
-            if (more > 0) ...[
-              Divider(height: 1, thickness: 1, color: c.line),
-              LoopdPressable(
-                onTap: onShowAll,
-                pressedScale: 1,
-                label: 'Show all ${group.items.length} from ${group.name}',
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'Show all ${group.items.length} from ${group.name}',
-                    style: LoopdType.small.copyWith(color: c.textPrimary),
-                  ),
-                ),
-              ),
-            ],
           ],
-        ),
-      ),
-    );
+        ],
+      ],
+    ];
   }
 }
 
@@ -534,19 +418,6 @@ class _ShopCardState extends ConsumerState<_ShopCard> {
       ),
     );
   }
-}
-
-class _LooksGoodAll extends ConsumerWidget {
-  const _LooksGoodAll({required this.group});
-
-  final BankGroup group;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => LoopdButton(
-    label: 'Looks Good all ${group.readyCount}',
-    trailingIcon: Icons.check_rounded,
-    onTap: () => looksGoodAll(context, ref, group.items),
-  );
 }
 
 class _AllCaughtUp extends StatelessWidget {

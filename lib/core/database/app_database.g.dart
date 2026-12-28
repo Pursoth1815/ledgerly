@@ -9036,6 +9036,1109 @@ class TicketDraftsCompanion extends UpdateCompanion<TicketDraftRow> {
   }
 }
 
+class $ShowsTable extends Shows with TableInfo<$ShowsTable, ShowRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appMeta = const VerificationMeta('app');
+  @override
+  late final GeneratedColumn<String> app = GeneratedColumn<String>(
+    'app',
+    aliasedName,
+    false,
+    check: () => app.isIn(const ['bookMyShow', 'district']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bookingIdMeta = const VerificationMeta('bookingId');
+  @override
+  late final GeneratedColumn<String> bookingId = GeneratedColumn<String>(
+    'booking_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _certificateMeta = const VerificationMeta('certificate');
+  @override
+  late final GeneratedColumn<String> certificate = GeneratedColumn<String>(
+    'certificate',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta('language');
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formatMeta = const VerificationMeta('format');
+  @override
+  late final GeneratedColumn<String> format = GeneratedColumn<String>(
+    'format',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _venueMeta = const VerificationMeta('venue');
+  @override
+  late final GeneratedColumn<String> venue = GeneratedColumn<String>(
+    'venue',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _screenMeta = const VerificationMeta('screen');
+  @override
+  late final GeneratedColumn<String> screen = GeneratedColumn<String>(
+    'screen',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  @override
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _showDateMeta = const VerificationMeta('showDate');
+  @override
+  late final GeneratedColumn<String> showDate = GeneratedColumn<String>(
+    'show_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta('startMinute');
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(startMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seatClassMeta = const VerificationMeta('seatClass');
+  @override
+  late final GeneratedColumn<String> seatClass = GeneratedColumn<String>(
+    'seat_class',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seatsMeta = const VerificationMeta('seats');
+  @override
+  late final GeneratedColumn<String> seats = GeneratedColumn<String>(
+    'seats',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ticketsMeta = const VerificationMeta('tickets');
+  @override
+  late final GeneratedColumn<int> tickets = GeneratedColumn<int>(
+    'tickets',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _qrTextMeta = const VerificationMeta('qrText');
+  @override
+  late final GeneratedColumn<String> qrText = GeneratedColumn<String>(
+    'qr_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalPaiseMeta = const VerificationMeta('totalPaise');
+  @override
+  late final GeneratedColumn<int> totalPaise = GeneratedColumn<int>(
+    'total_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pictureUrlMeta = const VerificationMeta('pictureUrl');
+  @override
+  late final GeneratedColumn<String> pictureUrl = GeneratedColumn<String>(
+    'picture_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pictureIdMeta = const VerificationMeta('pictureId');
+  @override
+  late final GeneratedColumn<String> pictureId = GeneratedColumn<String>(
+    'picture_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ticketUrlMeta = const VerificationMeta('ticketUrl');
+  @override
+  late final GeneratedColumn<String> ticketUrl = GeneratedColumn<String>(
+    'ticket_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.isIn(const ['pending', 'saved', 'deleted']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta('receivedAt');
+  @override
+  late final GeneratedColumn<int> receivedAt = GeneratedColumn<int>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    app,
+    bookingId,
+    title,
+    certificate,
+    language,
+    format,
+    venue,
+    screen,
+    city,
+    showDate,
+    startMinute,
+    seatClass,
+    seats,
+    tickets,
+    qrText,
+    totalPaise,
+    pictureUrl,
+    pictureId,
+    ticketUrl,
+    status,
+    receivedAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shows';
+  @override
+  VerificationContext validateIntegrity(Insertable<ShowRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('app')) {
+      context.handle(_appMeta, app.isAcceptableOrUnknown(data['app']!, _appMeta));
+    } else if (isInserting) {
+      context.missing(_appMeta);
+    }
+    if (data.containsKey('booking_id')) {
+      context.handle(_bookingIdMeta, bookingId.isAcceptableOrUnknown(data['booking_id']!, _bookingIdMeta));
+    } else if (isInserting) {
+      context.missing(_bookingIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('certificate')) {
+      context.handle(_certificateMeta, certificate.isAcceptableOrUnknown(data['certificate']!, _certificateMeta));
+    }
+    if (data.containsKey('language')) {
+      context.handle(_languageMeta, language.isAcceptableOrUnknown(data['language']!, _languageMeta));
+    }
+    if (data.containsKey('format')) {
+      context.handle(_formatMeta, format.isAcceptableOrUnknown(data['format']!, _formatMeta));
+    }
+    if (data.containsKey('venue')) {
+      context.handle(_venueMeta, venue.isAcceptableOrUnknown(data['venue']!, _venueMeta));
+    } else if (isInserting) {
+      context.missing(_venueMeta);
+    }
+    if (data.containsKey('screen')) {
+      context.handle(_screenMeta, screen.isAcceptableOrUnknown(data['screen']!, _screenMeta));
+    }
+    if (data.containsKey('city')) {
+      context.handle(_cityMeta, city.isAcceptableOrUnknown(data['city']!, _cityMeta));
+    }
+    if (data.containsKey('show_date')) {
+      context.handle(_showDateMeta, showDate.isAcceptableOrUnknown(data['show_date']!, _showDateMeta));
+    } else if (isInserting) {
+      context.missing(_showDateMeta);
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(_startMinuteMeta, startMinute.isAcceptableOrUnknown(data['start_minute']!, _startMinuteMeta));
+    } else if (isInserting) {
+      context.missing(_startMinuteMeta);
+    }
+    if (data.containsKey('seat_class')) {
+      context.handle(_seatClassMeta, seatClass.isAcceptableOrUnknown(data['seat_class']!, _seatClassMeta));
+    }
+    if (data.containsKey('seats')) {
+      context.handle(_seatsMeta, seats.isAcceptableOrUnknown(data['seats']!, _seatsMeta));
+    } else if (isInserting) {
+      context.missing(_seatsMeta);
+    }
+    if (data.containsKey('tickets')) {
+      context.handle(_ticketsMeta, tickets.isAcceptableOrUnknown(data['tickets']!, _ticketsMeta));
+    }
+    if (data.containsKey('qr_text')) {
+      context.handle(_qrTextMeta, qrText.isAcceptableOrUnknown(data['qr_text']!, _qrTextMeta));
+    }
+    if (data.containsKey('total_paise')) {
+      context.handle(_totalPaiseMeta, totalPaise.isAcceptableOrUnknown(data['total_paise']!, _totalPaiseMeta));
+    }
+    if (data.containsKey('picture_url')) {
+      context.handle(_pictureUrlMeta, pictureUrl.isAcceptableOrUnknown(data['picture_url']!, _pictureUrlMeta));
+    }
+    if (data.containsKey('picture_id')) {
+      context.handle(_pictureIdMeta, pictureId.isAcceptableOrUnknown(data['picture_id']!, _pictureIdMeta));
+    }
+    if (data.containsKey('ticket_url')) {
+      context.handle(_ticketUrlMeta, ticketUrl.isAcceptableOrUnknown(data['ticket_url']!, _ticketUrlMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(_receivedAtMeta, receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta));
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ShowRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ShowRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      app: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app'])!,
+      bookingId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}booking_id'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      certificate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}certificate']),
+      language: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}language']),
+      format: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}format']),
+      venue: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}venue'])!,
+      screen: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}screen']),
+      city: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}city']),
+      showDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}show_date'])!,
+      startMinute: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}start_minute'])!,
+      seatClass: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seat_class']),
+      seats: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}seats'])!,
+      tickets: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}tickets']),
+      qrText: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}qr_text']),
+      totalPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}total_paise']),
+      pictureUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}picture_url']),
+      pictureId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}picture_id']),
+      ticketUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ticket_url']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      receivedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}received_at'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ShowsTable createAlias(String alias) {
+    return $ShowsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class ShowRow extends DataClass implements Insertable<ShowRow> {
+  final String id;
+
+  /// Where it was booked; it sets the ticket's colours and Open app.
+  final String app;
+
+  /// One booking is one ticket, however many emails tell of it.
+  final String bookingId;
+  final String title;
+  final String? certificate;
+  final String? language;
+  final String? format;
+  final String venue;
+  final String? screen;
+  final String? city;
+
+  /// The show's day, yyyy-mm-dd, and its start in minutes after midnight, by
+  /// the venue's clock.
+  final String showDate;
+  final int startMinute;
+  final String? seatClass;
+
+  /// The seats, split by commas.
+  final String seats;
+  final int? tickets;
+
+  /// What the ticket's QR code says; null when the email doesn't tell.
+  final String? qrText;
+
+  /// Shown on the ticket only: the spend comes from the bank's message.
+  final int? totalPaise;
+
+  /// Where the movie's picture is, and its file id once it is downloaded and
+  /// kept encrypted (ADR 0010). An empty address means it was looked for and
+  /// not found, so it is not looked for again.
+  final String? pictureUrl;
+  final String? pictureId;
+
+  /// The booking's own page on BookMyShow, which its app opens on the ticket.
+  /// It is private, so it is never logged or shown.
+  final String? ticketUrl;
+  final String status;
+
+  /// UTC milliseconds.
+  final int receivedAt;
+  final int createdAt;
+  final int updatedAt;
+  const ShowRow({
+    required this.id,
+    required this.app,
+    required this.bookingId,
+    required this.title,
+    this.certificate,
+    this.language,
+    this.format,
+    required this.venue,
+    this.screen,
+    this.city,
+    required this.showDate,
+    required this.startMinute,
+    this.seatClass,
+    required this.seats,
+    this.tickets,
+    this.qrText,
+    this.totalPaise,
+    this.pictureUrl,
+    this.pictureId,
+    this.ticketUrl,
+    required this.status,
+    required this.receivedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['app'] = Variable<String>(app);
+    map['booking_id'] = Variable<String>(bookingId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || certificate != null) {
+      map['certificate'] = Variable<String>(certificate);
+    }
+    if (!nullToAbsent || language != null) {
+      map['language'] = Variable<String>(language);
+    }
+    if (!nullToAbsent || format != null) {
+      map['format'] = Variable<String>(format);
+    }
+    map['venue'] = Variable<String>(venue);
+    if (!nullToAbsent || screen != null) {
+      map['screen'] = Variable<String>(screen);
+    }
+    if (!nullToAbsent || city != null) {
+      map['city'] = Variable<String>(city);
+    }
+    map['show_date'] = Variable<String>(showDate);
+    map['start_minute'] = Variable<int>(startMinute);
+    if (!nullToAbsent || seatClass != null) {
+      map['seat_class'] = Variable<String>(seatClass);
+    }
+    map['seats'] = Variable<String>(seats);
+    if (!nullToAbsent || tickets != null) {
+      map['tickets'] = Variable<int>(tickets);
+    }
+    if (!nullToAbsent || qrText != null) {
+      map['qr_text'] = Variable<String>(qrText);
+    }
+    if (!nullToAbsent || totalPaise != null) {
+      map['total_paise'] = Variable<int>(totalPaise);
+    }
+    if (!nullToAbsent || pictureUrl != null) {
+      map['picture_url'] = Variable<String>(pictureUrl);
+    }
+    if (!nullToAbsent || pictureId != null) {
+      map['picture_id'] = Variable<String>(pictureId);
+    }
+    if (!nullToAbsent || ticketUrl != null) {
+      map['ticket_url'] = Variable<String>(ticketUrl);
+    }
+    map['status'] = Variable<String>(status);
+    map['received_at'] = Variable<int>(receivedAt);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ShowsCompanion toCompanion(bool nullToAbsent) {
+    return ShowsCompanion(
+      id: Value(id),
+      app: Value(app),
+      bookingId: Value(bookingId),
+      title: Value(title),
+      certificate: certificate == null && nullToAbsent ? const Value.absent() : Value(certificate),
+      language: language == null && nullToAbsent ? const Value.absent() : Value(language),
+      format: format == null && nullToAbsent ? const Value.absent() : Value(format),
+      venue: Value(venue),
+      screen: screen == null && nullToAbsent ? const Value.absent() : Value(screen),
+      city: city == null && nullToAbsent ? const Value.absent() : Value(city),
+      showDate: Value(showDate),
+      startMinute: Value(startMinute),
+      seatClass: seatClass == null && nullToAbsent ? const Value.absent() : Value(seatClass),
+      seats: Value(seats),
+      tickets: tickets == null && nullToAbsent ? const Value.absent() : Value(tickets),
+      qrText: qrText == null && nullToAbsent ? const Value.absent() : Value(qrText),
+      totalPaise: totalPaise == null && nullToAbsent ? const Value.absent() : Value(totalPaise),
+      pictureUrl: pictureUrl == null && nullToAbsent ? const Value.absent() : Value(pictureUrl),
+      pictureId: pictureId == null && nullToAbsent ? const Value.absent() : Value(pictureId),
+      ticketUrl: ticketUrl == null && nullToAbsent ? const Value.absent() : Value(ticketUrl),
+      status: Value(status),
+      receivedAt: Value(receivedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ShowRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ShowRow(
+      id: serializer.fromJson<String>(json['id']),
+      app: serializer.fromJson<String>(json['app']),
+      bookingId: serializer.fromJson<String>(json['bookingId']),
+      title: serializer.fromJson<String>(json['title']),
+      certificate: serializer.fromJson<String?>(json['certificate']),
+      language: serializer.fromJson<String?>(json['language']),
+      format: serializer.fromJson<String?>(json['format']),
+      venue: serializer.fromJson<String>(json['venue']),
+      screen: serializer.fromJson<String?>(json['screen']),
+      city: serializer.fromJson<String?>(json['city']),
+      showDate: serializer.fromJson<String>(json['showDate']),
+      startMinute: serializer.fromJson<int>(json['startMinute']),
+      seatClass: serializer.fromJson<String?>(json['seatClass']),
+      seats: serializer.fromJson<String>(json['seats']),
+      tickets: serializer.fromJson<int?>(json['tickets']),
+      qrText: serializer.fromJson<String?>(json['qrText']),
+      totalPaise: serializer.fromJson<int?>(json['totalPaise']),
+      pictureUrl: serializer.fromJson<String?>(json['pictureUrl']),
+      pictureId: serializer.fromJson<String?>(json['pictureId']),
+      ticketUrl: serializer.fromJson<String?>(json['ticketUrl']),
+      status: serializer.fromJson<String>(json['status']),
+      receivedAt: serializer.fromJson<int>(json['receivedAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'app': serializer.toJson<String>(app),
+      'bookingId': serializer.toJson<String>(bookingId),
+      'title': serializer.toJson<String>(title),
+      'certificate': serializer.toJson<String?>(certificate),
+      'language': serializer.toJson<String?>(language),
+      'format': serializer.toJson<String?>(format),
+      'venue': serializer.toJson<String>(venue),
+      'screen': serializer.toJson<String?>(screen),
+      'city': serializer.toJson<String?>(city),
+      'showDate': serializer.toJson<String>(showDate),
+      'startMinute': serializer.toJson<int>(startMinute),
+      'seatClass': serializer.toJson<String?>(seatClass),
+      'seats': serializer.toJson<String>(seats),
+      'tickets': serializer.toJson<int?>(tickets),
+      'qrText': serializer.toJson<String?>(qrText),
+      'totalPaise': serializer.toJson<int?>(totalPaise),
+      'pictureUrl': serializer.toJson<String?>(pictureUrl),
+      'pictureId': serializer.toJson<String?>(pictureId),
+      'ticketUrl': serializer.toJson<String?>(ticketUrl),
+      'status': serializer.toJson<String>(status),
+      'receivedAt': serializer.toJson<int>(receivedAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ShowRow copyWith({
+    String? id,
+    String? app,
+    String? bookingId,
+    String? title,
+    Value<String?> certificate = const Value.absent(),
+    Value<String?> language = const Value.absent(),
+    Value<String?> format = const Value.absent(),
+    String? venue,
+    Value<String?> screen = const Value.absent(),
+    Value<String?> city = const Value.absent(),
+    String? showDate,
+    int? startMinute,
+    Value<String?> seatClass = const Value.absent(),
+    String? seats,
+    Value<int?> tickets = const Value.absent(),
+    Value<String?> qrText = const Value.absent(),
+    Value<int?> totalPaise = const Value.absent(),
+    Value<String?> pictureUrl = const Value.absent(),
+    Value<String?> pictureId = const Value.absent(),
+    Value<String?> ticketUrl = const Value.absent(),
+    String? status,
+    int? receivedAt,
+    int? createdAt,
+    int? updatedAt,
+  }) => ShowRow(
+    id: id ?? this.id,
+    app: app ?? this.app,
+    bookingId: bookingId ?? this.bookingId,
+    title: title ?? this.title,
+    certificate: certificate.present ? certificate.value : this.certificate,
+    language: language.present ? language.value : this.language,
+    format: format.present ? format.value : this.format,
+    venue: venue ?? this.venue,
+    screen: screen.present ? screen.value : this.screen,
+    city: city.present ? city.value : this.city,
+    showDate: showDate ?? this.showDate,
+    startMinute: startMinute ?? this.startMinute,
+    seatClass: seatClass.present ? seatClass.value : this.seatClass,
+    seats: seats ?? this.seats,
+    tickets: tickets.present ? tickets.value : this.tickets,
+    qrText: qrText.present ? qrText.value : this.qrText,
+    totalPaise: totalPaise.present ? totalPaise.value : this.totalPaise,
+    pictureUrl: pictureUrl.present ? pictureUrl.value : this.pictureUrl,
+    pictureId: pictureId.present ? pictureId.value : this.pictureId,
+    ticketUrl: ticketUrl.present ? ticketUrl.value : this.ticketUrl,
+    status: status ?? this.status,
+    receivedAt: receivedAt ?? this.receivedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ShowRow copyWithCompanion(ShowsCompanion data) {
+    return ShowRow(
+      id: data.id.present ? data.id.value : this.id,
+      app: data.app.present ? data.app.value : this.app,
+      bookingId: data.bookingId.present ? data.bookingId.value : this.bookingId,
+      title: data.title.present ? data.title.value : this.title,
+      certificate: data.certificate.present ? data.certificate.value : this.certificate,
+      language: data.language.present ? data.language.value : this.language,
+      format: data.format.present ? data.format.value : this.format,
+      venue: data.venue.present ? data.venue.value : this.venue,
+      screen: data.screen.present ? data.screen.value : this.screen,
+      city: data.city.present ? data.city.value : this.city,
+      showDate: data.showDate.present ? data.showDate.value : this.showDate,
+      startMinute: data.startMinute.present ? data.startMinute.value : this.startMinute,
+      seatClass: data.seatClass.present ? data.seatClass.value : this.seatClass,
+      seats: data.seats.present ? data.seats.value : this.seats,
+      tickets: data.tickets.present ? data.tickets.value : this.tickets,
+      qrText: data.qrText.present ? data.qrText.value : this.qrText,
+      totalPaise: data.totalPaise.present ? data.totalPaise.value : this.totalPaise,
+      pictureUrl: data.pictureUrl.present ? data.pictureUrl.value : this.pictureUrl,
+      pictureId: data.pictureId.present ? data.pictureId.value : this.pictureId,
+      ticketUrl: data.ticketUrl.present ? data.ticketUrl.value : this.ticketUrl,
+      status: data.status.present ? data.status.value : this.status,
+      receivedAt: data.receivedAt.present ? data.receivedAt.value : this.receivedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShowRow(')
+          ..write('id: $id, ')
+          ..write('app: $app, ')
+          ..write('bookingId: $bookingId, ')
+          ..write('title: $title, ')
+          ..write('certificate: $certificate, ')
+          ..write('language: $language, ')
+          ..write('format: $format, ')
+          ..write('venue: $venue, ')
+          ..write('screen: $screen, ')
+          ..write('city: $city, ')
+          ..write('showDate: $showDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('seatClass: $seatClass, ')
+          ..write('seats: $seats, ')
+          ..write('tickets: $tickets, ')
+          ..write('qrText: $qrText, ')
+          ..write('totalPaise: $totalPaise, ')
+          ..write('pictureUrl: $pictureUrl, ')
+          ..write('pictureId: $pictureId, ')
+          ..write('ticketUrl: $ticketUrl, ')
+          ..write('status: $status, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    app,
+    bookingId,
+    title,
+    certificate,
+    language,
+    format,
+    venue,
+    screen,
+    city,
+    showDate,
+    startMinute,
+    seatClass,
+    seats,
+    tickets,
+    qrText,
+    totalPaise,
+    pictureUrl,
+    pictureId,
+    ticketUrl,
+    status,
+    receivedAt,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ShowRow &&
+          other.id == this.id &&
+          other.app == this.app &&
+          other.bookingId == this.bookingId &&
+          other.title == this.title &&
+          other.certificate == this.certificate &&
+          other.language == this.language &&
+          other.format == this.format &&
+          other.venue == this.venue &&
+          other.screen == this.screen &&
+          other.city == this.city &&
+          other.showDate == this.showDate &&
+          other.startMinute == this.startMinute &&
+          other.seatClass == this.seatClass &&
+          other.seats == this.seats &&
+          other.tickets == this.tickets &&
+          other.qrText == this.qrText &&
+          other.totalPaise == this.totalPaise &&
+          other.pictureUrl == this.pictureUrl &&
+          other.pictureId == this.pictureId &&
+          other.ticketUrl == this.ticketUrl &&
+          other.status == this.status &&
+          other.receivedAt == this.receivedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ShowsCompanion extends UpdateCompanion<ShowRow> {
+  final Value<String> id;
+  final Value<String> app;
+  final Value<String> bookingId;
+  final Value<String> title;
+  final Value<String?> certificate;
+  final Value<String?> language;
+  final Value<String?> format;
+  final Value<String> venue;
+  final Value<String?> screen;
+  final Value<String?> city;
+  final Value<String> showDate;
+  final Value<int> startMinute;
+  final Value<String?> seatClass;
+  final Value<String> seats;
+  final Value<int?> tickets;
+  final Value<String?> qrText;
+  final Value<int?> totalPaise;
+  final Value<String?> pictureUrl;
+  final Value<String?> pictureId;
+  final Value<String?> ticketUrl;
+  final Value<String> status;
+  final Value<int> receivedAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ShowsCompanion({
+    this.id = const Value.absent(),
+    this.app = const Value.absent(),
+    this.bookingId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.certificate = const Value.absent(),
+    this.language = const Value.absent(),
+    this.format = const Value.absent(),
+    this.venue = const Value.absent(),
+    this.screen = const Value.absent(),
+    this.city = const Value.absent(),
+    this.showDate = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.seatClass = const Value.absent(),
+    this.seats = const Value.absent(),
+    this.tickets = const Value.absent(),
+    this.qrText = const Value.absent(),
+    this.totalPaise = const Value.absent(),
+    this.pictureUrl = const Value.absent(),
+    this.pictureId = const Value.absent(),
+    this.ticketUrl = const Value.absent(),
+    this.status = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ShowsCompanion.insert({
+    required String id,
+    required String app,
+    required String bookingId,
+    required String title,
+    this.certificate = const Value.absent(),
+    this.language = const Value.absent(),
+    this.format = const Value.absent(),
+    required String venue,
+    this.screen = const Value.absent(),
+    this.city = const Value.absent(),
+    required String showDate,
+    required int startMinute,
+    this.seatClass = const Value.absent(),
+    required String seats,
+    this.tickets = const Value.absent(),
+    this.qrText = const Value.absent(),
+    this.totalPaise = const Value.absent(),
+    this.pictureUrl = const Value.absent(),
+    this.pictureId = const Value.absent(),
+    this.ticketUrl = const Value.absent(),
+    required String status,
+    required int receivedAt,
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       app = Value(app),
+       bookingId = Value(bookingId),
+       title = Value(title),
+       venue = Value(venue),
+       showDate = Value(showDate),
+       startMinute = Value(startMinute),
+       seats = Value(seats),
+       status = Value(status),
+       receivedAt = Value(receivedAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ShowRow> custom({
+    Expression<String>? id,
+    Expression<String>? app,
+    Expression<String>? bookingId,
+    Expression<String>? title,
+    Expression<String>? certificate,
+    Expression<String>? language,
+    Expression<String>? format,
+    Expression<String>? venue,
+    Expression<String>? screen,
+    Expression<String>? city,
+    Expression<String>? showDate,
+    Expression<int>? startMinute,
+    Expression<String>? seatClass,
+    Expression<String>? seats,
+    Expression<int>? tickets,
+    Expression<String>? qrText,
+    Expression<int>? totalPaise,
+    Expression<String>? pictureUrl,
+    Expression<String>? pictureId,
+    Expression<String>? ticketUrl,
+    Expression<String>? status,
+    Expression<int>? receivedAt,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (app != null) 'app': app,
+      if (bookingId != null) 'booking_id': bookingId,
+      if (title != null) 'title': title,
+      if (certificate != null) 'certificate': certificate,
+      if (language != null) 'language': language,
+      if (format != null) 'format': format,
+      if (venue != null) 'venue': venue,
+      if (screen != null) 'screen': screen,
+      if (city != null) 'city': city,
+      if (showDate != null) 'show_date': showDate,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (seatClass != null) 'seat_class': seatClass,
+      if (seats != null) 'seats': seats,
+      if (tickets != null) 'tickets': tickets,
+      if (qrText != null) 'qr_text': qrText,
+      if (totalPaise != null) 'total_paise': totalPaise,
+      if (pictureUrl != null) 'picture_url': pictureUrl,
+      if (pictureId != null) 'picture_id': pictureId,
+      if (ticketUrl != null) 'ticket_url': ticketUrl,
+      if (status != null) 'status': status,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ShowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? app,
+    Value<String>? bookingId,
+    Value<String>? title,
+    Value<String?>? certificate,
+    Value<String?>? language,
+    Value<String?>? format,
+    Value<String>? venue,
+    Value<String?>? screen,
+    Value<String?>? city,
+    Value<String>? showDate,
+    Value<int>? startMinute,
+    Value<String?>? seatClass,
+    Value<String>? seats,
+    Value<int?>? tickets,
+    Value<String?>? qrText,
+    Value<int?>? totalPaise,
+    Value<String?>? pictureUrl,
+    Value<String?>? pictureId,
+    Value<String?>? ticketUrl,
+    Value<String>? status,
+    Value<int>? receivedAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ShowsCompanion(
+      id: id ?? this.id,
+      app: app ?? this.app,
+      bookingId: bookingId ?? this.bookingId,
+      title: title ?? this.title,
+      certificate: certificate ?? this.certificate,
+      language: language ?? this.language,
+      format: format ?? this.format,
+      venue: venue ?? this.venue,
+      screen: screen ?? this.screen,
+      city: city ?? this.city,
+      showDate: showDate ?? this.showDate,
+      startMinute: startMinute ?? this.startMinute,
+      seatClass: seatClass ?? this.seatClass,
+      seats: seats ?? this.seats,
+      tickets: tickets ?? this.tickets,
+      qrText: qrText ?? this.qrText,
+      totalPaise: totalPaise ?? this.totalPaise,
+      pictureUrl: pictureUrl ?? this.pictureUrl,
+      pictureId: pictureId ?? this.pictureId,
+      ticketUrl: ticketUrl ?? this.ticketUrl,
+      status: status ?? this.status,
+      receivedAt: receivedAt ?? this.receivedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (app.present) {
+      map['app'] = Variable<String>(app.value);
+    }
+    if (bookingId.present) {
+      map['booking_id'] = Variable<String>(bookingId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (certificate.present) {
+      map['certificate'] = Variable<String>(certificate.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (format.present) {
+      map['format'] = Variable<String>(format.value);
+    }
+    if (venue.present) {
+      map['venue'] = Variable<String>(venue.value);
+    }
+    if (screen.present) {
+      map['screen'] = Variable<String>(screen.value);
+    }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
+    if (showDate.present) {
+      map['show_date'] = Variable<String>(showDate.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (seatClass.present) {
+      map['seat_class'] = Variable<String>(seatClass.value);
+    }
+    if (seats.present) {
+      map['seats'] = Variable<String>(seats.value);
+    }
+    if (tickets.present) {
+      map['tickets'] = Variable<int>(tickets.value);
+    }
+    if (qrText.present) {
+      map['qr_text'] = Variable<String>(qrText.value);
+    }
+    if (totalPaise.present) {
+      map['total_paise'] = Variable<int>(totalPaise.value);
+    }
+    if (pictureUrl.present) {
+      map['picture_url'] = Variable<String>(pictureUrl.value);
+    }
+    if (pictureId.present) {
+      map['picture_id'] = Variable<String>(pictureId.value);
+    }
+    if (ticketUrl.present) {
+      map['ticket_url'] = Variable<String>(ticketUrl.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<int>(receivedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShowsCompanion(')
+          ..write('id: $id, ')
+          ..write('app: $app, ')
+          ..write('bookingId: $bookingId, ')
+          ..write('title: $title, ')
+          ..write('certificate: $certificate, ')
+          ..write('language: $language, ')
+          ..write('format: $format, ')
+          ..write('venue: $venue, ')
+          ..write('screen: $screen, ')
+          ..write('city: $city, ')
+          ..write('showDate: $showDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('seatClass: $seatClass, ')
+          ..write('seats: $seats, ')
+          ..write('tickets: $tickets, ')
+          ..write('qrText: $qrText, ')
+          ..write('totalPaise: $totalPaise, ')
+          ..write('pictureUrl: $pictureUrl, ')
+          ..write('pictureId: $pictureId, ')
+          ..write('ticketUrl: $ticketUrl, ')
+          ..write('status: $status, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -13100,6 +14203,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $IgnoredPatternsTable ignoredPatterns = $IgnoredPatternsTable(this);
   late final $TripsTable trips = $TripsTable(this);
   late final $TicketDraftsTable ticketDrafts = $TicketDraftsTable(this);
+  late final $ShowsTable shows = $ShowsTable(this);
   late final $NotesTable notes = $NotesTable(this);
   late final $NoteItemsTable noteItems = $NoteItemsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
@@ -13137,6 +14241,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ignoredPatterns,
     trips,
     ticketDrafts,
+    shows,
     notes,
     noteItems,
     tasks,
@@ -18913,6 +20018,435 @@ typedef $$TicketDraftsTableProcessedTableManager =
       TicketDraftRow,
       PrefetchHooks Function()
     >;
+typedef $$ShowsTableCreateCompanionBuilder = ShowsCompanion Function({
+  required String id,
+  required String app,
+  required String bookingId,
+  required String title,
+  Value<String?> certificate,
+  Value<String?> language,
+  Value<String?> format,
+  required String venue,
+  Value<String?> screen,
+  Value<String?> city,
+  required String showDate,
+  required int startMinute,
+  Value<String?> seatClass,
+  required String seats,
+  Value<int?> tickets,
+  Value<String?> qrText,
+  Value<int?> totalPaise,
+  Value<String?> pictureUrl,
+  Value<String?> pictureId,
+  Value<String?> ticketUrl,
+  required String status,
+  required int receivedAt,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$ShowsTableUpdateCompanionBuilder = ShowsCompanion Function({
+  Value<String> id,
+  Value<String> app,
+  Value<String> bookingId,
+  Value<String> title,
+  Value<String?> certificate,
+  Value<String?> language,
+  Value<String?> format,
+  Value<String> venue,
+  Value<String?> screen,
+  Value<String?> city,
+  Value<String> showDate,
+  Value<int> startMinute,
+  Value<String?> seatClass,
+  Value<String> seats,
+  Value<int?> tickets,
+  Value<String?> qrText,
+  Value<int?> totalPaise,
+  Value<String?> pictureUrl,
+  Value<String?> pictureId,
+  Value<String?> ticketUrl,
+  Value<String> status,
+  Value<int> receivedAt,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$ShowsTableFilterComposer extends Composer<_$AppDatabase, $ShowsTable> {
+  $$ShowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get app => $composableBuilder(column: $table.app, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get bookingId =>
+      $composableBuilder(column: $table.bookingId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get certificate =>
+      $composableBuilder(column: $table.certificate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get venue =>
+      $composableBuilder(column: $table.venue, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get screen =>
+      $composableBuilder(column: $table.screen, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get city => $composableBuilder(column: $table.city, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get showDate =>
+      $composableBuilder(column: $table.showDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get startMinute =>
+      $composableBuilder(column: $table.startMinute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get seatClass =>
+      $composableBuilder(column: $table.seatClass, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get seats =>
+      $composableBuilder(column: $table.seats, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get tickets =>
+      $composableBuilder(column: $table.tickets, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get qrText =>
+      $composableBuilder(column: $table.qrText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get totalPaise =>
+      $composableBuilder(column: $table.totalPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get pictureUrl =>
+      $composableBuilder(column: $table.pictureUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get pictureId =>
+      $composableBuilder(column: $table.pictureId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ticketUrl =>
+      $composableBuilder(column: $table.ticketUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ShowsTableOrderingComposer extends Composer<_$AppDatabase, $ShowsTable> {
+  $$ShowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get app =>
+      $composableBuilder(column: $table.app, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get bookingId =>
+      $composableBuilder(column: $table.bookingId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get certificate =>
+      $composableBuilder(column: $table.certificate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get venue =>
+      $composableBuilder(column: $table.venue, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get screen =>
+      $composableBuilder(column: $table.screen, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get showDate =>
+      $composableBuilder(column: $table.showDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get startMinute =>
+      $composableBuilder(column: $table.startMinute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get seatClass =>
+      $composableBuilder(column: $table.seatClass, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get seats =>
+      $composableBuilder(column: $table.seats, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get tickets =>
+      $composableBuilder(column: $table.tickets, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get qrText =>
+      $composableBuilder(column: $table.qrText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get totalPaise =>
+      $composableBuilder(column: $table.totalPaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get pictureUrl =>
+      $composableBuilder(column: $table.pictureUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get pictureId =>
+      $composableBuilder(column: $table.pictureId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ticketUrl =>
+      $composableBuilder(column: $table.ticketUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get receivedAt =>
+      $composableBuilder(column: $table.receivedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ShowsTableAnnotationComposer extends Composer<_$AppDatabase, $ShowsTable> {
+  $$ShowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get app => $composableBuilder(column: $table.app, builder: (column) => column);
+
+  GeneratedColumn<String> get bookingId => $composableBuilder(column: $table.bookingId, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get certificate =>
+      $composableBuilder(column: $table.certificate, builder: (column) => column);
+
+  GeneratedColumn<String> get language => $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get format => $composableBuilder(column: $table.format, builder: (column) => column);
+
+  GeneratedColumn<String> get venue => $composableBuilder(column: $table.venue, builder: (column) => column);
+
+  GeneratedColumn<String> get screen => $composableBuilder(column: $table.screen, builder: (column) => column);
+
+  GeneratedColumn<String> get city => $composableBuilder(column: $table.city, builder: (column) => column);
+
+  GeneratedColumn<String> get showDate => $composableBuilder(column: $table.showDate, builder: (column) => column);
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(column: $table.startMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get seatClass => $composableBuilder(column: $table.seatClass, builder: (column) => column);
+
+  GeneratedColumn<String> get seats => $composableBuilder(column: $table.seats, builder: (column) => column);
+
+  GeneratedColumn<int> get tickets => $composableBuilder(column: $table.tickets, builder: (column) => column);
+
+  GeneratedColumn<String> get qrText => $composableBuilder(column: $table.qrText, builder: (column) => column);
+
+  GeneratedColumn<int> get totalPaise => $composableBuilder(column: $table.totalPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get pictureUrl => $composableBuilder(column: $table.pictureUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get pictureId => $composableBuilder(column: $table.pictureId, builder: (column) => column);
+
+  GeneratedColumn<String> get ticketUrl => $composableBuilder(column: $table.ticketUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get receivedAt => $composableBuilder(column: $table.receivedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ShowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ShowsTable,
+          ShowRow,
+          $$ShowsTableFilterComposer,
+          $$ShowsTableOrderingComposer,
+          $$ShowsTableAnnotationComposer,
+          $$ShowsTableCreateCompanionBuilder,
+          $$ShowsTableUpdateCompanionBuilder,
+          (ShowRow, BaseReferences<_$AppDatabase, $ShowsTable, ShowRow>),
+          ShowRow,
+          PrefetchHooks Function()
+        > {
+  $$ShowsTableTableManager(_$AppDatabase db, $ShowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ShowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ShowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ShowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> app = const Value.absent(),
+                Value<String> bookingId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> certificate = const Value.absent(),
+                Value<String?> language = const Value.absent(),
+                Value<String?> format = const Value.absent(),
+                Value<String> venue = const Value.absent(),
+                Value<String?> screen = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String> showDate = const Value.absent(),
+                Value<int> startMinute = const Value.absent(),
+                Value<String?> seatClass = const Value.absent(),
+                Value<String> seats = const Value.absent(),
+                Value<int?> tickets = const Value.absent(),
+                Value<String?> qrText = const Value.absent(),
+                Value<int?> totalPaise = const Value.absent(),
+                Value<String?> pictureUrl = const Value.absent(),
+                Value<String?> pictureId = const Value.absent(),
+                Value<String?> ticketUrl = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> receivedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShowsCompanion(
+                id: id,
+                app: app,
+                bookingId: bookingId,
+                title: title,
+                certificate: certificate,
+                language: language,
+                format: format,
+                venue: venue,
+                screen: screen,
+                city: city,
+                showDate: showDate,
+                startMinute: startMinute,
+                seatClass: seatClass,
+                seats: seats,
+                tickets: tickets,
+                qrText: qrText,
+                totalPaise: totalPaise,
+                pictureUrl: pictureUrl,
+                pictureId: pictureId,
+                ticketUrl: ticketUrl,
+                status: status,
+                receivedAt: receivedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String app,
+                required String bookingId,
+                required String title,
+                Value<String?> certificate = const Value.absent(),
+                Value<String?> language = const Value.absent(),
+                Value<String?> format = const Value.absent(),
+                required String venue,
+                Value<String?> screen = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                required String showDate,
+                required int startMinute,
+                Value<String?> seatClass = const Value.absent(),
+                required String seats,
+                Value<int?> tickets = const Value.absent(),
+                Value<String?> qrText = const Value.absent(),
+                Value<int?> totalPaise = const Value.absent(),
+                Value<String?> pictureUrl = const Value.absent(),
+                Value<String?> pictureId = const Value.absent(),
+                Value<String?> ticketUrl = const Value.absent(),
+                required String status,
+                required int receivedAt,
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ShowsCompanion.insert(
+                id: id,
+                app: app,
+                bookingId: bookingId,
+                title: title,
+                certificate: certificate,
+                language: language,
+                format: format,
+                venue: venue,
+                screen: screen,
+                city: city,
+                showDate: showDate,
+                startMinute: startMinute,
+                seatClass: seatClass,
+                seats: seats,
+                tickets: tickets,
+                qrText: qrText,
+                totalPaise: totalPaise,
+                pictureUrl: pictureUrl,
+                pictureId: pictureId,
+                ticketUrl: ticketUrl,
+                status: status,
+                receivedAt: receivedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ShowsTable, ShowRow>(table),
+                  BaseReferences<_$AppDatabase, $ShowsTable, ShowRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ShowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ShowsTable,
+      ShowRow,
+      $$ShowsTableFilterComposer,
+      $$ShowsTableOrderingComposer,
+      $$ShowsTableAnnotationComposer,
+      $$ShowsTableCreateCompanionBuilder,
+      $$ShowsTableUpdateCompanionBuilder,
+      (ShowRow, BaseReferences<_$AppDatabase, $ShowsTable, ShowRow>),
+      ShowRow,
+      PrefetchHooks Function()
+    >;
 typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required String id,
   required String title,
@@ -21319,6 +22853,7 @@ class $AppDatabaseManager {
       $$IgnoredPatternsTableTableManager(_db, _db.ignoredPatterns);
   $$TripsTableTableManager get trips => $$TripsTableTableManager(_db, _db.trips);
   $$TicketDraftsTableTableManager get ticketDrafts => $$TicketDraftsTableTableManager(_db, _db.ticketDrafts);
+  $$ShowsTableTableManager get shows => $$ShowsTableTableManager(_db, _db.shows);
   $$NotesTableTableManager get notes => $$NotesTableTableManager(_db, _db.notes);
   $$NoteItemsTableTableManager get noteItems => $$NoteItemsTableTableManager(_db, _db.noteItems);
   $$TasksTableTableManager get tasks => $$TasksTableTableManager(_db, _db.tasks);

@@ -28,8 +28,10 @@ data class JourneyRecord(
     val cells: List<Cell>,
     val reference: Cell?,
     val version: String,
-    /** A bus conductor's phone, for Call conductor on the reminder. */
+    /** A bus conductor's phone, for the call button on the ticket (29p). */
     val conductor: String? = null,
+    /** `bookMyShow` or `district` for a show; null for a train or bus. */
+    val show: String? = null,
     val reminder: Stage = Stage.WAITING,
     val ticket: Stage = Stage.WAITING,
     /** The phone's boot count when its notification was last drawn. */
@@ -40,6 +42,9 @@ data class JourneyRecord(
     /** When it leaves, in the phone's time zone now. */
     fun departAt(zone: ZoneId): Long =
         LocalDate.parse(date).atStartOfDay(zone).plusMinutes(departMinute.toLong()).toInstant().toEpochMilli()
+
+    /** A show's ticket comes 30 minutes before, a trip's 15 (owner, 28 Dec 2026). */
+    val ticketBefore: Long get() = (if (show == null) 15 else 30) * 60_000L
 
     val showing: Boolean get() = reminder == Stage.SHOWN || ticket == Stage.SHOWN
 
@@ -73,7 +78,10 @@ data class JourneyRecord(
         .put("ticket", ticket.name)
         .put("boot", shownBoot)
         .put("left", drawnLeft)
-        .apply { conductor?.let { put("conductor", it) } }
+        .apply {
+            conductor?.let { put("conductor", it) }
+            show?.let { put("show", it) }
+        }
 
     companion object {
         fun fromJson(json: JSONObject) = JourneyRecord(
@@ -93,6 +101,8 @@ data class JourneyRecord(
             shownBoot = json.getInt("boot"),
             drawnLeft = json.getBoolean("left"),
             conductor = if (json.has("conductor")) json.getString("conductor") else null,
+            // Missing in what an older Loopd kept.
+            show = if (json.has("show")) json.getString("show") else null,
         )
 
         fun listToJson(records: List<JourneyRecord>): String =

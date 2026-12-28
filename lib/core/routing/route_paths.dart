@@ -3,7 +3,7 @@
 abstract final class RoutePaths {
   static const today = '/today';
   static const money = '/money';
-  static const travel = '/travel';
+  static const tickets = '/tickets';
   static const planner = '/planner';
   static const more = '/more';
 
@@ -17,14 +17,14 @@ abstract final class RoutePaths {
   /// One person's lending, inside the Money tab.
   static String lendingPerson(String personId) => '$money/lending/$personId';
 
-  /// A planned trip, inside the Travel tab. With [addTicket], the sheet to
+  /// A planned trip, inside the Tickets tab. With [addTicket], the sheet to
   /// add its ticket opens over it (the Book by reminder's I booked it, T9).
   static String plannedTrip(String tripId, {bool addTicket = false}) =>
-      '$travel/planned/$tripId${addTicket ? '?$addTicketQuery=1' : ''}';
+      '$tickets/planned/$tripId${addTicket ? '?$addTicketQuery=1' : ''}';
   static const addTicketQuery = 'add';
 
-  /// A ticket's details, inside the Travel tab (mockups 6b and 6c).
-  static String ticket(String tripId) => '$travel/ticket/$tripId';
+  /// A ticket's details, inside the Tickets tab (mockups 6b and 6c).
+  static String ticket(String tripId) => '$tickets/ticket/$tripId';
 
   /// Show ticket, full screen over the tabs (mockup T6): the ticket's PDF or
   /// photo.

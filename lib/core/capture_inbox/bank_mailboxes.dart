@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sms_parser/sms_parser.dart' show findPoster, isShowPicture;
 
 import '../database/app_database.dart';
 import '../ledger/alert_email.dart';
@@ -8,6 +9,7 @@ import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import '../platform/platform_api.g.dart';
 import '../settings/bank_mailbox_setting.dart';
+import '../shows/shows_engine.dart';
 import 'bank_emails.dart';
 import 'capture_inbox_engine.dart';
 import 'capture_types.dart';
@@ -53,13 +55,14 @@ class MailboxView {
 /// goes to the Review Inbox ([CaptureInboxEngine.ingestEmails]). Only
 /// Android's personal build; the store build has no internet.
 class BankMailboxes {
-  BankMailboxes(this._api, this._store, this._inbox, this._ledger, {DateTime Function()? clock})
+  BankMailboxes(this._api, this._store, this._inbox, this._ledger, this._shows, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final MailApi _api;
   final BankMailboxStore _store;
   final CaptureInboxEngine _inbox;
   final LedgerEngine _ledger;
+  final ShowsEngine _shows;
   final DateTime Function() _clock;
 
   /// Checks run one at a time.
@@ -149,8 +152,33 @@ class BankMailboxes {
   /// Reads every connected mailbox whose address is still an alert email.
   Future<IngestReport> checkAll() {
     final run = _queue.then((_) => _checkAll());
-    _queue = run.then((_) {}, onError: (_) {});
+    // The report never waits for a picture; the next check does.
+    _queue = run.then((_) => _fetchPictures()).catchError((Object error) {
+      _log.warning('after_check_failed type=${error.runtimeType}');
+    });
     return run;
+  }
+
+  /// Downloads each show's picture that is still missing (ADR 0023): once
+  /// when its email came, and again at each check until it is here. When an
+  /// email had no picture, from either app, its poster is looked for once on
+  /// District's public movies page, by name, here on the phone.
+  Future<void> _fetchPictures() async {
+    String? page;
+    for (final (:id, :title, :url) in await _shows.missingPictures()) {
+      var address = url;
+      if (address == null) {
+        page ??= await _api.moviePage();
+        if (page == null) return;
+        address = findPoster(page, title);
+        await _shows.setPictureUrl(id, address);
+      }
+      if (address == null || !isShowPicture(address)) continue;
+      final fileId = await _api.savePicture(address);
+      // Offline, most likely: the rest wait for the next check too.
+      if (fileId == null) return;
+      await _shows.setPicture(id, fileId);
+    }
   }
 
   Future<IngestReport> _checkAll() async {
@@ -186,14 +214,23 @@ class BankMailboxes {
     }
     final emails = [
       for (final message in result.messages)
-        IncomingEmail(
-          address: mailbox.address,
-          text: _cut(message.text),
-          postedAt: DateTime.fromMillisecondsSinceEpoch(message.receivedAt),
-          sender: message.sender,
-        ),
+        if (!message.isShow)
+          IncomingEmail(
+            address: mailbox.address,
+            text: _cut(message.text),
+            postedAt: DateTime.fromMillisecondsSinceEpoch(message.receivedAt),
+            sender: message.sender,
+          ),
     ];
-    final report = emails.isEmpty ? const IngestReport() : await _inbox.ingestEmails(emails);
+    var report = emails.isEmpty ? const IngestReport() : await _inbox.ingestEmails(emails);
+    for (final message in result.messages) {
+      if (!message.isShow) continue;
+      final added = await _shows.ingest(
+        message.text,
+        receivedAt: DateTime.fromMillisecondsSinceEpoch(message.receivedAt),
+      );
+      if (added) report += const IngestReport(shows: 1);
+    }
     // Saved only once the emails are in the inbox: a check cut short reads them again.
     await _store.save(
       mailbox.copyWith(
@@ -203,7 +240,9 @@ class BankMailboxes {
         lastFound: report.added,
       ),
     );
-    if (emails.isNotEmpty) _log.info('checked read=${emails.length} added=${report.added}');
+    if (result.messages.isNotEmpty) {
+      _log.info('checked read=${result.messages.length} added=${report.added} shows=${report.shows}');
+    }
     return report;
   }
 
@@ -220,6 +259,7 @@ BankMailboxes bankMailboxes(Ref ref) => BankMailboxes(
   BankMailboxStore(ref.watch(appDatabaseProvider)),
   ref.watch(captureInboxEngineProvider),
   ref.watch(ledgerEngineProvider),
+  ref.watch(showsEngineProvider),
 );
 
 /// The mailboxes as the Bank emails sheet and More show them. Refreshed

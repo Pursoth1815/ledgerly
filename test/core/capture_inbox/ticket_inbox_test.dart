@@ -53,7 +53,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('a railway ticket SMS waits in the Review Inbox, and nothing is saved to Travel', () async {
+  test('a railway ticket SMS waits in the Review Inbox, and nothing is saved to Tickets', () async {
     expect(await tickets.ingest([train]), 1);
     final view = await inbox.view();
     expect(view.count, 1);

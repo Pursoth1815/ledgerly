@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/reminders/journey_reminders.dart';
+import 'package:loopd/core/shows/show_types.dart';
+import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 
 import '../../support/fake_journey_platform.dart';
+import '../../support/show_email.dart';
 
 /// The two journey notifications' schedule (proposal section 7, mockup T8).
 /// Every place, number and reference is made up.
@@ -156,6 +159,65 @@ void main() {
     });
   });
 
+  group('showNotices', () {
+    ShowTicket show({
+      ShowApp app = ShowApp.bookMyShow,
+      List<String> seats = const ['F7', 'F8'],
+      String? screen = 'SCREEN 4',
+      String? seatClass = 'Gold',
+    }) => ShowTicket(
+      id: 's1',
+      app: app,
+      bookingId: 'TESTAA1',
+      title: 'Moonlit Harbour',
+      venue: 'Galaxy Cinemas, Lakeside Mall',
+      day: DateTime(2026, 11, 21),
+      startMinute: 19 * 60 + 30,
+      screen: screen,
+      seatClass: seatClass,
+      seats: seats,
+    );
+    String cells(JourneyNotice notice) => [for (final cell in notice.cells) '${cell.label} ${cell.value}'].join(', ');
+
+    test('a show has its app, movie, time and cinema, then screen, seats and class (29p)', () {
+      final notice = showNotices([show()]).single;
+      expect(notice.tripId, 's1');
+      expect(notice.show, 'bookMyShow');
+      expect(notice.train, isFalse);
+      expect(notice.date, '2026-11-21');
+      expect(notice.departMinute, 19 * 60 + 30);
+      expect(notice.departText, '19:30');
+      expect(notice.kicker, 'BOOKMYSHOW');
+      expect(notice.route, 'Moonlit Harbour · 19:30');
+      expect(notice.detail, 'Galaxy Cinemas, Lakeside Mall');
+      expect(cells(notice), 'Screen 4, Seats F7, F8, Class Gold');
+      expect(notice.reference, isNull);
+      expect(notice.conductor, isNull);
+    });
+
+    test('District has its own name; more than two seats are counted; only what is known is shown', () {
+      final district = showNotices([show(app: ShowApp.district)]).single;
+      expect((district.show, district.kicker), ('district', 'DISTRICT'));
+      expect(
+        cells(
+          showNotices([
+            show(seats: ['C3', 'C4', 'C5']),
+          ]).single,
+        ),
+        'Screen 4, Seats C3 +2, Class Gold',
+      );
+      expect(
+        cells(
+          showNotices([
+            show(seats: ['C3'], screen: null, seatClass: null),
+          ]).single,
+        ),
+        'Seat C3',
+      );
+      expect(showNotices([show()]).single.version, isNot(district.version));
+    });
+  });
+
   group('bookByNotices', () {
     Trip planned({
       TripKind kind = TripKind.train,
@@ -231,14 +293,16 @@ void main() {
   group('JourneyReminders', () {
     late AppDatabase db;
     late TravelEngine travel;
+    late ShowsEngine shows;
     late FakeJourneyPlatform platform;
     late JourneyReminders reminders;
 
     setUp(() {
       db = AppDatabase(NativeDatabase.memory());
       travel = TravelEngine(db, clock: () => now);
+      shows = ShowsEngine(db, clock: () => now);
       platform = FakeJourneyPlatform();
-      reminders = JourneyReminders(platform, travel);
+      reminders = JourneyReminders(platform, travel, shows);
     });
     tearDown(() async {
       await reminders.stop();
@@ -277,6 +341,23 @@ void main() {
       expect(platform.synced.last, isEmpty);
     });
 
+    test('a saved show goes with the tickets in one list, and leaves it when deleted', () async {
+      final trip = await travel.add(ticket());
+      reminders.start();
+      await shows.ingest(showEmailOn(DateTime(2026, 11, 21)), receivedAt: now);
+      await settle();
+      expect(ids(platform.synced.last), [trip], reason: 'it still waits in the Review Inbox');
+      final show = (await shows.pending()).single.id;
+
+      await shows.setStatus(show, ShowStatus.saved);
+      await settle();
+      expect(ids(platform.synced.last), [trip, show]);
+
+      await shows.setStatus(show, ShowStatus.deleted);
+      await settle();
+      expect(ids(platform.synced.last), [trip]);
+    });
+
     test("sends every planned trip's Book by reminder, and none once it has its ticket", () async {
       final id = await travel.add(
         TripInput(kind: TripKind.train, planned: true, from: 'MS', to: 'MDU', date: DateTime(2026, 11, 21)),
@@ -309,7 +390,7 @@ void main() {
       expect(platform.synced, hasLength(1));
 
       final elsewhere = FakeJourneyPlatform()..isAvailable = false;
-      final none = JourneyReminders(elsewhere, travel)..start();
+      final none = JourneyReminders(elsewhere, travel, shows)..start();
       await settle();
       expect(elsewhere.synced, isEmpty);
       await none.stop();

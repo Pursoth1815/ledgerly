@@ -31,26 +31,29 @@ void main() {
       expect(
         importProblems(
           'lib/features/today/presentation/today_screen.dart',
-          'package:loopd/features/travel/travel.dart',
+          'package:loopd/features/tickets/tickets.dart',
         ),
         isEmpty,
       );
       expect(
-        importProblems('lib/features/today/presentation/today_screen.dart', '../../travel/data/travel_repository.dart'),
-        [contains('import only lib/features/travel/travel.dart')],
+        importProblems(
+          'lib/features/today/presentation/today_screen.dart',
+          '../../tickets/data/travel_repository.dart',
+        ),
+        [contains('import only lib/features/tickets/tickets.dart')],
       );
     });
 
     test('a feature may use its own internals and core', () {
-      expect(importProblems('lib/features/travel/presentation/x.dart', '../data/travel_repository.dart'), isEmpty);
+      expect(importProblems('lib/features/tickets/presentation/x.dart', '../data/travel_repository.dart'), isEmpty);
       expect(
-        importProblems('lib/features/travel/data/x.dart', 'package:loopd/core/database/app_database.dart'),
+        importProblems('lib/features/tickets/data/x.dart', 'package:loopd/core/database/app_database.dart'),
         isEmpty,
       );
     });
 
     test('features may not depend on app', () {
-      expect(importProblems('lib/features/travel/travel.dart', 'package:loopd/app/app.dart'), [
+      expect(importProblems('lib/features/tickets/tickets.dart', 'package:loopd/app/app.dart'), [
         contains('features must not depend on app'),
       ]);
     });
@@ -69,7 +72,7 @@ void main() {
     });
 
     test('app may use everything', () {
-      expect(importProblems('lib/app/router/app_router.dart', 'package:loopd/features/travel/data/x.dart'), isEmpty);
+      expect(importProblems('lib/app/router/app_router.dart', 'package:loopd/features/tickets/data/x.dart'), isEmpty);
     });
   });
 

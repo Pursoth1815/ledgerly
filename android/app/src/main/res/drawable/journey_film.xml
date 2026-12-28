@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The film strip in a show card's corner (mockup 29p). The layout shows it
+     faintly. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="190dp"
+    android:height="150dp"
+    android:viewportWidth="190"
+    android:viewportHeight="150">
+    <group
+        android:rotation="18"
+        android:translateX="92"
+        android:translateY="-10">
+        <path
+            android:pathData="M4,0h66a4,4 0,0 1,4 4v182a4,4 0,0 1,-4 4h-66a4,4 0,0 1,-4 -4v-182a4,4 0,0 1,4 -4z"
+            android:strokeWidth="3"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:pathData="M14,0v9M14,17v9M14,34v9M14,51v9M14,68v9M14,85v9M14,102v9M14,119v9M14,136v9M14,153v9M14,170v9M14,187v3M60,0v9M60,17v9M60,34v9M60,51v9M60,68v9M60,85v9M60,102v9M60,119v9M60,136v9M60,153v9M60,170v9M60,187v3"
+            android:strokeWidth="7"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:pathData="M18,44h38M18,88h38M18,132h38"
+            android:strokeWidth="3"
+            android:strokeColor="#FFFFFF" />
+    </group>
+</vector>

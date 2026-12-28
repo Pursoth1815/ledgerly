@@ -24,8 +24,8 @@ class FakeMailApi extends MailApi {
   int connects = 0;
   int opened = 0;
 
-  void receive(int uid, String text, DateTime at, {String sender = 'Bank Alerts'}) =>
-      mail[uid] = MailMessage(uid: uid, sender: sender, text: text, receivedAt: at.millisecondsSinceEpoch);
+  void receive(int uid, String text, DateTime at, {String sender = 'Bank Alerts', bool isShow = false}) => mail[uid] =
+      MailMessage(uid: uid, sender: sender, text: text, receivedAt: at.millisecondsSinceEpoch, isShow: isShow);
 
   int get _next => mail.isEmpty ? 1 : mail.keys.reduce((a, b) => a > b ? a : b) + 1;
 
@@ -75,4 +75,24 @@ class FakeMailApi extends MailApi {
 
   @override
   Future<void> openAppPasswords() async => opened++;
+
+  /// District's movies page; null while offline.
+  String? movies;
+  int moviePages = 0;
+
+  @override
+  Future<String?> moviePage() async {
+    moviePages++;
+    return movies;
+  }
+
+  /// The file id each picture downloads as; null while offline.
+  String? picture;
+  final pictures = <String>[];
+
+  @override
+  Future<String?> savePicture(String url) async {
+    pictures.add(url);
+    return picture;
+  }
 }

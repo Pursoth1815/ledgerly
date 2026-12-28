@@ -84,7 +84,7 @@ class TaskRow extends StatelessWidget {
 /// ticket icon where the tick would be, because it is done by booking.
 /// Tapping it opens the trip.
 class BookByRow extends StatelessWidget {
-  const BookByRow({required this.title, required this.onOpen, this.line = 'Book-by date from Travel', super.key});
+  const BookByRow({required this.title, required this.onOpen, this.line = 'Book-by date from Tickets', super.key});
 
   final String title;
   final String line;
@@ -97,7 +97,7 @@ class BookByRow extends StatelessWidget {
       container: true,
       child: LoopdPressable(
         onTap: onOpen,
-        label: '$title. Book-by date from Travel. Open the trip',
+        label: '$title. Book-by date from Tickets. Open the trip',
         pressedScale: 0.99,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),

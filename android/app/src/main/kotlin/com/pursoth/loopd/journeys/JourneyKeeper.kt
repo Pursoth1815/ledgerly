@@ -27,7 +27,8 @@ interface JourneyOutput {
 /**
  * The journey notification (proposal section 7, mockup T8, ADR 0008):
  *
- * - The ticket comes 15 minutes before departure, and stays until Done.
+ * - The ticket comes 15 minutes before departure, or 30 before a show, and
+ *   stays until Done.
  * - The reminder with a countdown 2 hours before was removed (owner,
  *   12 Dec 2026): a reminder still waiting, or showing, from before is
  *   dropped.
@@ -92,15 +93,15 @@ class JourneyKeeper(
         settle(store.load().map { if (it.tripId == tripId) it.dismissed() else it }, emptySet())
     }
 
-    /** When the reminder and the ticket come for a departure at [departAt]. */
-    fun times(departAt: Long, exact: Boolean = exact()): Pair<Long, Long> {
+    /** When the reminder and the ticket come for [record], leaving at [departAt]. */
+    private fun times(record: JourneyRecord, departAt: Long, exact: Boolean = exact()): Pair<Long, Long> {
         val early = if (exact) 0 else EARLIER
-        return (departAt - REMINDER_BEFORE - early) to (departAt - TICKET_BEFORE - early)
+        return (departAt - REMINDER_BEFORE - early) to (departAt - record.ticketBefore - early)
     }
 
     /** A ticket seen for the first time: anything already past is skipped. */
     private fun fresh(record: JourneyRecord): JourneyRecord {
-        val (_, ticketAt) = times(record.departAt(zone()))
+        val (_, ticketAt) = times(record, record.departAt(zone()))
         val at = now()
         return record.copy(
             reminder = Stage.GONE,
@@ -123,7 +124,7 @@ class JourneyKeeper(
                 record = record.copy(reminder = Stage.GONE)
             }
             val departAt = record.departAt(zone())
-            val (remindAt, ticketAt) = times(departAt, isExact)
+            val (remindAt, ticketAt) = times(record, departAt, isExact)
             var draw: Boolean? = null // true sounds, false is quiet
             if (record.showing && record.tripId !in showing) {
                 // Gone from the screen. In the same boot it was swiped away;
@@ -178,7 +179,6 @@ class JourneyKeeper(
 
     companion object {
         const val REMINDER_BEFORE = 2 * 60 * 60_000L
-        const val TICKET_BEFORE = 15 * 60_000L
 
         /** How much earlier both come without exact alarms (owner, 17 Nov 2026). */
         const val EARLIER = 10 * 60_000L

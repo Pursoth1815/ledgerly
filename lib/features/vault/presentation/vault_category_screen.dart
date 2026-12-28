@@ -100,6 +100,7 @@ class _Body extends ConsumerWidget {
                   children: [
                     for (final (i, d) in documents.indexed)
                       DocumentListRow(
+                        key: ValueKey(d.id),
                         document: d,
                         colour: category.colour,
                         today: today,

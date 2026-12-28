@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 
 import '../support/fake_journey_platform.dart';
 import '../support/pump_loopd_app.dart';

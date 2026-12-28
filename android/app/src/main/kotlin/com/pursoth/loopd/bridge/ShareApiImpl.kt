@@ -1,8 +1,10 @@
 package com.pursoth.loopd.bridge
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
@@ -23,4 +25,19 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
 
     override fun setCopyLinks(linkedIn: String?, gitHub: String?) =
         CopyLinks.set(activity, linkedIn = linkedIn, gitHub = gitHub)
+
+    override fun openApp(packageName: String, page: String): Boolean {
+        val browser = Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val inApp = Intent(browser).setPackage(packageName)
+        val app = activity.packageManager.getLaunchIntentForPackage(packageName)
+        for (intent in listOfNotNull(inApp, app, browser)) {
+            try {
+                activity.startActivity(intent)
+                return true
+            } catch (_: ActivityNotFoundException) {
+                // The app is not here or doesn't know the page, or there is no browser.
+            }
+        }
+        return false
+    }
 }

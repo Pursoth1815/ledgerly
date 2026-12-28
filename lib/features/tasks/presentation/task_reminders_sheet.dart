@@ -55,7 +55,7 @@ class TaskRemindersSheet extends ConsumerWidget {
         ),
         const SizedBox(height: LoopdSpace.sm),
         Text(
-          'Only tasks use these times. Travel and payment alerts follow their own rules.',
+          'Only tasks use these times. Ticket and payment alerts follow their own rules.',
           style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),
@@ -162,7 +162,7 @@ class TaskRemindersSheet extends ConsumerWidget {
                       Divider(height: 1, thickness: 1, color: c.line),
                       _SwitchLine(
                         label: 'Quiet hours',
-                        hint: '22:00 to 07:00 · tasks only; travel and payment alerts still come',
+                        hint: '22:00 to 07:00 · tasks only; ticket and payment alerts still come',
                         value: settings.quietHours,
                         onChanged: (value) => save(settings.copyWith(quietHours: value)),
                       ),

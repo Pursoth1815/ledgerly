@@ -12,12 +12,14 @@ import java.net.UnknownHostException
 import java.security.GeneralSecurityException
 
 /**
- * Reads new bank alert emails from Gmail (Phase 6, ADR 0019), read-only.
+ * Reads new bank alert emails (ADR 0019) and BookMyShow booking emails (ADR
+ * 0023) from Gmail, read-only.
  * Nothing about an email is logged; only problems reach Dart, by kind.
  */
 class GmailMailReader(
     private val passwords: MailPasswords,
     private val imap: GmailImap = GmailImap(),
+    private val pictures: ShowPictures = ShowPictures(),
 ) : MailReader {
     override fun connect(address: String, appPassword: String): MailConnectResult {
         // Google shows the code in groups of four; Gmail wants it without spaces.
@@ -49,7 +51,7 @@ class GmailMailReader(
             return MailFetchResult(MailProblem.NONE, position.uidValidity, newest, emptyList())
         }
         if (newest <= lastUid) return MailFetchResult(MailProblem.NONE, uidValidity, lastUid, emptyList())
-        val found = session.searchFrom(lastUid, BankSenders.domains)
+        val found = session.searchFrom(lastUid, BankSenders.domains + ShowSenders.domains)
         val batch = found.take(MAX_PER_CHECK)
         val messages = session.outlines(batch).mapNotNull { outline -> message(session, outline) }
         // More than one check's worth: carry on from the last one read next time.
@@ -58,17 +60,26 @@ class GmailMailReader(
     }
 
     private fun message(session: GmailImap.Session, outline: MailOutline): MailMessage? {
-        if (!BankSenders.isBank(outline.from)) return null
-        val part = outline.part ?: return null
+        val isShow = ShowSenders.isShow(outline.from)
+        if (!isShow && !BankSenders.isBank(outline.from)) return null
+        val part = (if (isShow) outline.html else outline.part) ?: return null
         val bytes = session.part(outline.uid, part.section) ?: return null
-        val text = MailText.decode(bytes, part.encoding, part.charset, part.html).take(MAX_TEXT)
+        val text = if (isShow) {
+            MailText.source(bytes, part.encoding, part.charset).take(MAX_HTML)
+        } else {
+            MailText.decode(bytes, part.encoding, part.charset, part.html).take(MAX_TEXT)
+        }
         if (text.isBlank()) return null
-        return MailMessage(outline.uid, BankSenders.nameOf(outline.from), text, outline.receivedAt)
+        return MailMessage(outline.uid, BankSenders.nameOf(outline.from), text, isShow, outline.receivedAt)
     }
 
     override fun hasPassword(address: String): Boolean = passwords.has(address)
 
     override fun forget(address: String) = passwords.forget(address)
+
+    override fun picture(url: String): ByteArray? = pictures.fetch(url)
+
+    override fun moviePage(): String? = pictures.moviePage()
 
     companion object {
         /** Emails read in one check; the rest wait for the next. */
@@ -76,6 +87,9 @@ class GmailMailReader(
 
         /** Characters of an email's text sent to Dart. The payment comes first. */
         const val MAX_TEXT = 8_000
+
+        /** Characters of a booking email's HTML; the real ones have about 40,000. */
+        const val MAX_HTML = 200_000
 
         fun problemOf(error: Throwable): MailProblem = when (error) {
             is LoginRefused -> if (NOT_ALLOWED.containsMatchIn(error.text)) {

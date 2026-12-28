@@ -23,6 +23,7 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../expenses/expenses.dart' show RupeeInputFormatter, amountFieldText;
 import 'summary_question.dart';
+import 'task_actions.dart';
 import 'task_choices.dart';
 import 'task_text.dart';
 
@@ -75,13 +76,7 @@ Future<void> showTaskSheet(
     return;
   }
   if (closed.deleted case final deleted?) {
-    showLoopdToast(
-      context,
-      deleted.isPayment ? 'Payment deleted' : 'Task deleted',
-      action: 'Undo',
-      onAction: () => unawaited(engine.restore(deleted)),
-      kind: LoopdToastKind.deleted,
-    );
+    showDeletedTask(context, engine, deleted);
     return;
   }
   if (!closed.reminder) return;
@@ -220,7 +215,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     setState(() => _due = taskDay(date));
   }
 
-  /// The 24-hour time picker, as Travel's.
+  /// The 24-hour time picker, as Tickets'.
   Future<bool> _pickTime() async {
     FocusScope.of(context).unfocus();
     final start = _isPayment ? _payMinute : _minute ?? 9 * 60;

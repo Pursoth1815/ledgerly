@@ -64,6 +64,7 @@ class GmailMailReaderTest {
         assertEquals(listOf(100L, 102L), result.messages.map { it.uid })
         assertEquals(card, result.messages[0].text)
         assertEquals("YES BANK Alerts", result.messages[0].sender)
+        assertFalse(result.messages[0].isShow)
         assertEquals("Rs.640.00 is debited", result.messages[1].text)
         assertEquals(102L, result.lastUid)
         assertEquals(1796629380000L, result.messages[0].receivedAt)
@@ -71,6 +72,23 @@ class GmailMailReaderTest {
         val again = reader.fetch(address, 7, result.lastUid)
         assertTrue(again.messages.isEmpty())
         assertEquals(102L, again.lastUid)
+    }
+
+    @Test
+    fun aBookingEmailComesWithItsHtml() {
+        val reader = reader()
+        reader.connect(address, "abcdefghijklmnop")
+        val html = "<p itemprop=\"name\">Moonlit Harbour</p>"
+        gmail.mails += FakeGmail.Mail(100, "BookMyShow <tickets@bookmyshow.email>", html, html = true)
+        gmail.mails += FakeGmail.Mail(101, "BookMyShow <tickets@bookmyshow.com.example.com>", html, html = true)
+        gmail.mails += FakeGmail.Mail(102, "BookMyShow <tickets@bookmyshow.com>", "no HTML part")
+        gmail.mails += FakeGmail.Mail(103, "District <tickets@district.in>", html, html = true)
+        gmail.uidNext = 104
+
+        val result = reader.fetch(address, 7, 99)
+        assertEquals(listOf(100L, 103L), result.messages.map { it.uid })
+        assertTrue(result.messages.all { it.isShow && it.text == html })
+        assertEquals(103L, result.lastUid)
     }
 
     @Test

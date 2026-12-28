@@ -34,6 +34,16 @@ class FakeShareApi extends ShareApi {
   @override
   Future<void> setCopyLinks(String? linkedIn, String? gitHub) async => links = (linkedIn, gitHub);
 
+  /// Apps opened from Loopd, and whether Android can open them.
+  final openedApps = <(String, String)>[];
+  bool canOpen = true;
+
+  @override
+  Future<bool> openApp(String packageName, String page) async {
+    openedApps.add((packageName, page));
+    return canOpen;
+  }
+
   @override
   Future<SharedTextInfo?> takeText() async {
     final taken = text;

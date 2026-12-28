@@ -7,7 +7,7 @@ Nov 16, 2026 · @Pursoth · Revision 3.6
 This is revision 3.8 of the proposal (Phase 12 chosen and investments removed, 26 December 2026; revision 3.7 moved recurring payments to Phase 12). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
-- **Navigation.** Five tabs: Today, Money, Travel, Planner (Notes and Agenda) and More (Vault, Screen time and settings).
+- **Navigation.** Five tabs: Today, Money, Tickets (called Travel until 28 December 2026), Planner (Notes and Agenda) and More (Vault, Screen time and settings).
 - **Expenses.** Three payment methods: UPI, Credit Card and Cash. A credit card paid by UPI QR counts as Credit Card. Loopd records spending only: it keeps no bank balances and no Cash in hand (owner, 23 November 2026). Accounts and cards are added from a sheet with a searchable bank list.
 - **SMS detection.** Feasible on Android in a build you install yourself. Every detected payment becomes a card you confirm, and nothing is saved until you do. Unclear items get a single Review button instead of half-filled choices. Google Play approval is not assumed, and iOS has no equivalent. Banks are stopping SMS for small payments, so the personal build fetches their alert emails from your Gmail, read-only, when Loopd starts and when you pull Today down (Phase 6, added 8 December 2026; changed to fetching in revision 3.5).
 - **Lending.** Money lent to friends, with no due dates or overdue state. Money you borrowed and pay back comes in Phase 11 (19 December 2026).
@@ -61,7 +61,7 @@ This is revision 3.8 of the proposal (Phase 12 chosen and investments removed, 2
 | Why | | Reading Gmail's notification (ADR 0018), built as Phase 6, part 2 (#94), was not reliable on your phone: with the phone locked, after Gmail was swiped away, or with another account open in Gmail, no notification came, so there was nothing to read |
 | Bank emails | Read from the mail app's notification | Fetched by Loopd from your Gmail over IMAP, read-only, when Loopd starts, when you pull Today down and when you tap Check now (owner, 13 December 2026; until then also each time Loopd came back). Only emails from your banks' alert addresses, and only those that arrive after you connect the mailbox (ADR 0019) |
 | Sign-in | None | A Gmail app password for each alert email, made in your Google Account (it needs 2-Step Verification) and kept encrypted on the phone, never in a backup |
-| Network | None | The personal build asks for the internet permission, and connects only to `imap.gmail.com`. The store build stays offline. Dart still has no networking package |
+| Network | None | The personal build asks for the internet permission, and connects only to `imap.gmail.com` and, for a show's movie picture, BookMyShow's and District's own servers (28 December 2026, ADR 0023). The store build stays offline. Dart still has no networking package |
 | Notification reading | Allowed for bank alert emails | Removed again, with its setup sheet (E1 to E5) and the Bank emails switch |
 | Kept | | The alert email on accounts and cards, the email templates for your banks, one card for an SMS and its email, and paste or share of an email |
 
@@ -121,7 +121,7 @@ Each row comes from the owner's review of the mockups between 14 and 16 November
 
 | Area | Revision 2 | Revision 3 |
 | --- | --- | --- |
-| Tabs | Today, Money, Travel, Notes, Vault | Today, Money, Travel, **Planner**, **More**. The Vault, Screen time and all settings live in More |
+| Tabs | Today, Money, Travel, Notes, Vault | Today, Money, Tickets (Travel until 28 December 2026), **Planner**, **More**. The Vault, Screen time and all settings live in More |
 | Today header | Wellbeing and Settings in the corner | Wellbeing and a light or dark **theme switch**. Settings moved to More |
 | Review on Today | One card with a link to the inbox | A stack of cards with a count badge ("4 New"). Tapping the stack opens the Review Inbox, which plays the opening animation |
 | Unclear detected items | "Choose" in the field and a disabled Looks Good | An orange border and a single orange **Review** button. No pickers on the card |
@@ -150,7 +150,7 @@ Every decision in your final instructions is applied below. Rejected features ar
 | --- | --- | --- |
 | Modules | Money, People, Trips, optional AI assistant | Nine core modules: Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing, offline assistant |
 | Payment methods | Cash, bank, card and wallet accounts | Only UPI and Credit Card, each with multiple accounts or cards, nicknames, last four digits and a default |
-| SMS capture | High-confidence matches saved automatically with Undo | Every detected transaction shows a card with Review and Looks Good. Nothing is saved without your confirmation |
+| SMS capture | High-confidence matches saved automatically with Undo | Every detected transaction shows a card in the Review Inbox: slide it right to save, left to delete, or tap it to review (owner, 28 December 2026). Nothing is saved without your confirmation |
 | Final travel reminder | 30 minutes before departure, cleared at arrival or by "Journey started" | 15 minutes before departure, stays until you press Done, never cleared by the clock |
 | Assistant | Claude API behind a proxy with a spending cap | Offline and rule-based only. No AI API, no proxy, no key, no usage metering |
 | Grammar fix, rewriting, free-text summaries | Core assistant features | Removed. They need a language model |
@@ -194,7 +194,7 @@ Today is the home screen and shows only what needs your attention, in this order
 
 | Card | Shows | Fed by |
 | --- | --- | --- |
-| Waiting for confirmation | The newest detected item in full, with the others stacked behind it. The badge reads "N New", or "New" for one. Tapping the stack opens the Review Inbox | Review Inbox |
+| Waiting for confirmation | The newest detected item, with up to two plain cards fanned out behind it, each in its own colour, and no buttons (owner, 28 December 2026). The badge reads "N New", or "New" for one. Tapping it opens the Review Inbox | Review Inbox |
 | Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, what is left, or Check bill). Tapping it shows the details, then View expenses and Mark as paid as two equal buttons (round 40, P3) (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026). A card can also have a due date, as days after its billing date: its bill then shows from the day after the billing date ("Bill ready"), is due on the due date and overdue only after it, and its 9:00 am reminder moves to the due date (round 39, owner, 13 December 2026). Paid more than its expenses: the difference waits as a card bill adjustment, saved as a spend on that card only with Looks Good, and a notification asks to check the bill (B5, B6, 10 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
 | Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
@@ -215,7 +215,13 @@ Navigation has five tabs and one capture button.
 
 The capture button is reachable from every tab and opens one sheet for a new expense, loan, trip, note or task, plus the command line described in section 10. It stays on every tab (confirmed by you on 17 November 2026, after trying the sheet in Phase 1). It steps aside while any sheet or dialog is open, and on any full page listed as hiding it; none is listed yet (your decision, 18 November 2026).
 
-The Review Inbox opens from the stack on Today. It holds every item that is detected but not yet confirmed. On opening, its cards start stacked and slide down one after another.
+The Review Inbox opens from the stack on Today. It holds every item that is detected but not yet confirmed. It shows **one card at a time** (owner, 28 December 2026):
+
+- **Slide right** to save, **left** to delete, then the next card comes up. Undo brings the last one back. Two words under the card, Delete and Save, do the same without a slide.
+- **Tap** the card to review it. A card that needs a look opens instead of saving. A movie ticket has nothing to review.
+- **Small cards on top** show what is left. Tapping one brings it to the front.
+- **Questions,** such as "Same payment?" or "Is this lending?", keep their answers on the card and have no slide.
+- **By bank and By shop** are under the card when more than one payment waits: one bank's cards alone, Looks Good all for its ready ones, or one category for all of a shop's.
 
 ## 4. Expenses: UPI, Credit Card and Cash
 
@@ -316,12 +322,12 @@ Both triggers feed the same scan. A new transaction always stops at the card and
 | Amount | Large, for example ₹705.00 |
 | Payment source | A strip with a mini card in the bank's colour, the account or card nickname, its last four digits, how it was paid, and a UPI, CC or Cash chip |
 | Category | The category learned from earlier payments at that shop. For a new shop, one-tap category chips; choosing one is optional. It is remembered for the shop under the name in its SMS, even if you rename the shop. Changing it later in Money updates it, and Misc is remembered only when you pick it |
-| Review | Opens the transaction details, where every field can be edited |
-| Looks Good ✓ | Confirms the details and saves the transaction to Money, with Undo |
-| Delete | Removes the item from the inbox, with Undo |
+| Review (a tap) | Opens the transaction details, where every field can be edited |
+| Save (slide right) | Confirms the details and saves the transaction to Money, with Undo. On a notification the button is Looks Good |
+| Delete (slide left) | Removes the item from the inbox, with Undo |
 | An unclear item | When the method is unknown, or money went to a person (loan or expense?), the card gets an orange border and a single orange Review button. The missing part shows as a dashed "?" strip or a short note. Nothing is half-filled on the card |
 
-The card appears in three places: on Today, in the Review Inbox, and as an Android notification, so you can confirm without opening the app. A notification is **ready** (green tick, with Looks Good, Review and Delete) only when the shop's category is already known. Anything that needs an answer (orange !) has only Review, and the category is picked in Loopd. The exception is a payment sent to your own name ("Is this you?"), which also has Yes, self transfer: nothing is saved (owner, 3 December 2026). Money in, ATM cash, and sure self transfers and card bills also notify, with Dismiss and Review. Looks Good and Delete take one tap, with no message after, and every button that changes something needs the phone to be unlocked. The lock screen shows the amount and shop (owner, 30 November 2026). An unconfirmed card stays in the Review Inbox until you act on it. Inside Review a payment out can also be moved to Lending with "Lent this to someone?" ("Not a payment · ignore messages like this" was removed on 10 December 2026).
+The card appears in three places: on Today, where a tap opens the Review Inbox; in the Review Inbox; and as an Android notification, so you can confirm without opening the app. A notification is **ready** (green tick, with Looks Good, Review and Delete) only when the shop's category is already known. Anything that needs an answer (orange !) has only Review, and the category is picked in Loopd. The exception is a payment sent to your own name ("Is this you?"), which also has Yes, self transfer: nothing is saved (owner, 3 December 2026). Money in, ATM cash, and sure self transfers and card bills also notify, with Dismiss and Review. Looks Good and Delete take one tap, with no message after, and every button that changes something needs the phone to be unlocked. The lock screen shows the amount and shop (owner, 30 November 2026). An unconfirmed card stays in the Review Inbox until you act on it. Inside Review a payment out can also be moved to Lending with "Lent this to someone?" ("Not a payment · ignore messages like this" was removed on 10 December 2026).
 
 ### Edge cases
 
@@ -415,7 +421,9 @@ The mirror of lending: money you borrowed from someone and give back. Owing is n
 
 A ticket is typed in, detected from an SMS, or shared into the app as a file. Fifteen minutes before departure it is on your lock screen, and it stays there until you press Done.
 
-### The Travel tab
+### The Tickets tab
+
+It was called Travel until 28 December 2026 (owner): it holds show tickets too.
 
 | Part | Detail |
 | --- | --- |
@@ -430,7 +438,7 @@ A ticket is typed in, detected from an SMS, or shared into the app as a file. Fi
 | Path | How it works | Where |
 | --- | --- | --- |
 | Manual entry | A form; only date, time, from and to are required | Android and iOS |
-| SMS detection | Booking messages from the railway and bus operators become a ticket draft with Review only, never Looks Good, since the SMS has no ticket PDF (owner, 3 Dec 2026). Later messages for the same ticket, such as the bus number or crew contact, update it by ticket reference | Android personal build |
+| SMS detection | Booking messages from the railway and bus operators become a ticket draft in the Review Inbox. A complete one can be saved with a slide, as every card there (owner, 28 Dec 2026; before, Review only); one with something missing opens to be filled in. Later messages for the same ticket, such as the bus number or crew contact, update it by ticket reference | Android personal build |
 | Share to app | A PDF, image or text shared from any app creates a draft | Android; Coming Soon on iOS |
 
 No paid booking API is used and no PNR status is scraped. A waitlist or RAC change is updated by hand.
@@ -456,11 +464,12 @@ Changed again on 12 December 2026 (owner): the reminder 2 hours before is remove
 | # | When | What it is |
 | --- | --- | --- |
 | ~~1~~ | ~~2 hours before departure~~ | Removed (owner, 12 December 2026). It was the reminder. A coloured card for a train or a bus, with the round train or bus icon, the route, the departure time and a live countdown. No ticket details and no Show ticket (owner, 7 December 2026); a bus has Call conductor once its travel-day SMS has come. It sounds once |
-| 2 | 15 minutes before departure | The ticket notification, with Show ticket and Done. It stays until Done |
+| 2 | 15 minutes before departure | The ticket notification, with Show ticket and Done. It stays until Done. A bus adds a round white call button when its travel-day SMS gave the conductor's number (owner, 28 December 2026) |
+| 3 | 30 minutes before a show starts | The same notification for a BookMyShow or District ticket, in that app's colour, with the cinema, screen, seats and class (owner, 28 December 2026) |
 
 A trip can leave at any hour, so it is counted from the departure time. There are no fixed clock times and no travel time setting, and quiet hours do not apply to travel. A notification whose time has already passed when the ticket is added is skipped. Editing a ticket reschedules it and cancelling the ticket removes it.
 
-**The look (mockups T8 and 7):** Android draws the top row of every notification (the app icon, Loopd, Travel and the time), so the coloured card fills the space below it, not the whole notification. A train is deep indigo and violet with a rail pattern; a bus is deep blue and indigo with a road pattern. The countdown is Android's own timer (1:59:42, then 14:48), so it keeps ticking while HiOS has Loopd frozen. At departure the countdown stops and the card says "Left at 23:30", from an alarm at departure; the ticket notification still stays until Done.
+**The look (mockups T8 and 7):** Android draws the top row of every notification (the app icon, Loopd, Tickets or Shows, and the time), so the coloured card fills the space below it, not the whole notification. A train is deep indigo and violet with a rail pattern; a bus is deep blue and indigo with a road pattern. The countdown is Android's own timer (1:59:42, then 14:48), so it keeps ticking while HiOS has Loopd frozen. At departure the countdown stops and the card says "Left at 23:30", from an alarm at departure; the ticket notification still stays until Done.
 
 ### The final ticket notification
 
@@ -538,7 +547,7 @@ A task with an amount is a **payment**, such as rent, a recharge, a subscription
 | Feature | Detail |
 | --- | --- |
 | Add | From files, from a camera photo, or by sharing into the app. A PDF or photo shared into Loopd asks Ticket or Document (owner, 11 December 2026) |
-| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Vehicle, Medical, Education and Other. Other replaced Travel (owner, 11 December 2026): tickets live in the Travel tab, and a passport in Identity. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
+| Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Vehicle, Medical, Education and Other. Other replaced Travel (owner, 11 December 2026): tickets live in the Tickets tab, and a passport in Identity. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
 | View | PDFs and images open inside the app |
 | Expiry date, optional | One reminder at 9:00 am, 14 days before a passport, licence or policy expires, through the shared reminder engine (owner, 11 December 2026) |
 | Share | An explicit action that hands a readable copy to the app you pick in Android's share sheet, asked about once (owner, 11 December 2026: in place of Export, which wrote a copy where you chose) |
@@ -656,7 +665,7 @@ These apply to every module and are built before the modules that depend on them
 | App lock | Fingerprint, face or device PIN on opening and after a timeout you set |
 | App-switcher privacy | Content hidden and screenshots blocked on Android. On iOS a cover screen is shown when the app leaves the foreground, Not Yet Verified |
 | Permissions in context | Each permission is asked at the moment its feature needs it, with a one-sentence reason. Every feature still works in a reduced way if you refuse |
-| Internet permission | The store build declares no network access, so it has no way to send your data anywhere. The personal build connects only to Gmail, read-only, to fetch bank alert emails for the mailboxes you connected (Phase 6, ADR 0019). Nothing is ever sent from Loopd to any server |
+| Internet permission | The store build declares no network access, so it has no way to send your data anywhere. The personal build connects only to Gmail, read-only, to fetch bank alert, BookMyShow and District booking emails for the mailboxes you connected (ADRs 0019 and 0023), and to BookMyShow's and District's own servers, once for each show's movie picture. Your data is never sent to any server |
 | Gmail app passwords | Personal build only. Kept encrypted with a Keystore key, never shown again, never in a backup, the logs or an export. Disconnect forgets one at once |
 | Logs | Kept on the phone with amounts, names, account digits and message text redacted. The Export logs screen picks a time range and which parts to include, shows a redacted preview and the file size, and saves a plain text file where you choose. There are no health screens |
 
@@ -1277,7 +1286,7 @@ The main rule: Loopd finds it, you tap once, and typing is the last option. Noth
 | Item | Detail |
 | --- | --- |
 | Objective | Build what you chose, each part agreed and drawn before its code |
-| Features | In this order. **1. Repeating payments** in the Planner's Agenda (section 8), in three pull requests: the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; then matching detected payments; then "Repeat?" questions and upcoming debits. **2. A profile sheet:** your links and job answers, each with Copy, and your resume from the Vault. **3. Show tickets** from SMS and Gmail, each one confirmed by you. **4. A background test:** does Loopd wake four times a day for three days on your phone, with normal background jobs and no icon. **5. Job mail alerts,** only if part 4 passes: the personal build only, Gmail read-only, fixed rules |
+| Features | In this order. **1. Repeating payments** in the Planner's Agenda (section 8), in three pull requests: the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; then matching detected payments; then "Repeat?" questions and upcoming debits. **2. A profile sheet:** your links and job answers, each with Copy, and your resume from the Vault. **3. Show tickets** from BookMyShow's and District's emails in Gmail, each one confirmed by you (28 December 2026). **4. A background test:** does Loopd wake four times a day for three days on your phone, with normal background jobs and no icon. **5. Job mail alerts,** only if part 4 passes: the personal build only, Gmail read-only, fixed rules |
 | Technical dependencies | Planner, the expense form and the ledger (part 1); the Vault and its lock (part 2); the capture inbox, your real messages and Gmail (part 3); the background engine (parts 4 and 5) |
 | Risks and platform restrictions | HiOS freezes Loopd soon after it leaves the screen, so part 5 waits for part 4. Banks and ticket sellers word their messages differently, so each needs a real example |
 | Tested on Android | Everything, on your phone |

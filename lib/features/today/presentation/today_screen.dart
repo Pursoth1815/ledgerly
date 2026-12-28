@@ -20,6 +20,8 @@ import '../../../core/settings/bank_mailbox_setting.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/profile_photo_setting.dart';
 import '../../../core/settings/theme_setting.dart';
+import '../../../core/shows/show_types.dart';
+import '../../../core/shows/shows_engine.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_card.dart';
@@ -43,7 +45,7 @@ typedef OpenBackup = Future<void> Function(BuildContext context);
 
 /// Today shows only what needs attention (proposal section 3), and hides a
 /// card that has nothing to say. So far the payments to confirm, card bills,
-/// Travel, Tasks, Screen time, Lending, Spending and Backup feed it; the other cards
+/// Tickets, Tasks, Screen time, Lending, Spending and Backup feed it; the other cards
 /// arrive with their modules. With nothing to show it is all clear.
 ///
 /// It moves to the new day by itself, at midnight and when Loopd is opened
@@ -54,6 +56,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.onViewBillExpenses,
     this.onReviewBillAdjustment,
     this.review,
+    this.shows,
     this.trips,
     this.tasks,
     this.screenTime,
@@ -80,7 +83,11 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// while anything waits.
   final Widget? review;
 
-  /// Trips this week (Phase 5). It belongs to Travel, so `app/` passes it
+  /// Today's show ticket (Phase 12, part 3). It belongs to Tickets, so `app/`
+  /// passes it in; it shows on the show's day only.
+  final Widget? shows;
+
+  /// Trips this week (Phase 5). It belongs to Tickets, so `app/` passes it
   /// in; Today shows it second, while a ticket is to come in the next seven
   /// days.
   final Widget? trips;
@@ -176,7 +183,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :trips, :tasks, :screenTime, :lending, :clock) = widget;
+    final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :shows, :trips, :tasks, :screenTime, :lending, :clock) =
+        widget;
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
@@ -189,6 +197,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final waiting = ref.watch(inboxViewProvider);
     final lent = ref.watch(lendingReportProvider);
     final allTrips = ref.watch(todayTripsProvider);
+    final allShows = ref.watch(savedShowsProvider);
     final allTasks = ref.watch(todayTasksProvider);
     final billsAsync = ref.watch(todayBillsProvider(DateTime(now.year, now.month, now.day)));
     // Read once is enough: while one is read again (Riverpod's isLoading is
@@ -201,10 +210,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         read(waiting) &&
         read(lent) &&
         read(allTrips) &&
+        read(allShows) &&
         read(allTasks) &&
         read(billsAsync);
     // A bill that cannot be worked out shows no card.
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
+    final showing = ready && shows != null && showsToday(allShows.value ?? const [], now).isNotEmpty;
     final travelling = ready && trips != null && tripsThisWeek(allTrips.value ?? const [], now).isNotEmpty;
     final taskList = allTasks.value ?? const <Task>[];
     // Shown while a task or payment is due, or a payment is due tomorrow: with all of today's ticked, it has
@@ -298,6 +309,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ),
                 const SizedBox(height: LoopdSpace.lg),
               ],
+              if (showing) ...[shows, const SizedBox(height: LoopdSpace.lg)],
               if (travelling) ...[trips, const SizedBox(height: LoopdSpace.lg)],
               // Spending before Tasks (owner, 11 Dec 2026).
               if (spending) ...[SpendingCard(month: month, now: now), const SizedBox(height: LoopdSpace.lg)],
@@ -305,7 +317,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               if (ready && screenTime != null) screenTime,
               if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
               if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
-              if (ready && bills.isEmpty && !reviewing && !travelling && !tasking && !owed && !spending && !backupDue)
+              if (ready &&
+                  bills.isEmpty &&
+                  !reviewing &&
+                  !showing &&
+                  !travelling &&
+                  !tasking &&
+                  !owed &&
+                  !spending &&
+                  !backupDue)
                 const _AllClear(),
             ],
           ),
@@ -353,6 +373,12 @@ class _MailPull extends ConsumerWidget {
         final report = await ref.read(mailboxViewsProvider.notifier).check();
         final after = await ref.read(mailboxViewsProvider.future);
         final troubles = {for (final view in after) ?view.mailbox?.trouble};
+        if (report.added == 0 && report.shows > 0) {
+          return PullOutcome(
+            report.shows == 1 ? '1 new show ticket to save' : '${report.shows} new show tickets to save',
+            detail: 'Checked just now',
+          );
+        }
         if (report.added > 0) {
           final n = report.added;
           return PullOutcome(

@@ -10,7 +10,7 @@ import '../../../design_system/components/loopd_chip.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_rising_background.dart';
 import '../../../design_system/components/loopd_round_button.dart';
-import '../../../design_system/components/loopd_swipe_action.dart';
+import '../../../design_system/components/loopd_throw.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -105,11 +105,9 @@ class DocumentListRow extends StatelessWidget {
   final DateTime today;
   final VoidCallback onTap;
 
-  /// Swiping the row left shows Delete, as for a trip in Travel (owner, 11
-  /// Dec 2026).
-  final VoidCallback? onDelete;
-
-  static Key deleteKey(String documentId) => ValueKey('vault-delete-$documentId');
+  /// Throwing the row to the left deletes it, as for a trip in Tickets. It
+  /// says whether it is gone.
+  final Future<bool> Function()? onDelete;
 
   /// The category's name, on the Vault's own lists.
   final String? category;
@@ -124,9 +122,7 @@ class DocumentListRow extends StatelessWidget {
       label: document.name,
       child: Container(
         constraints: const BoxConstraints(minHeight: 72),
-        // Solid, so the row covers Delete until it slides.
         decoration: BoxDecoration(
-          color: c.surface,
           border: divider ? Border(bottom: BorderSide(color: c.line)) : null,
         ),
         padding: const EdgeInsets.symmetric(vertical: LoopdSpace.md),
@@ -159,27 +155,21 @@ class DocumentListRow extends StatelessWidget {
     );
     final delete = onDelete;
     if (delete == null) return row;
-    return LoopdSwipeAction(
-      label: 'Delete',
-      actionKey: deleteKey(document.id),
-      radius: LoopdRadius.tile,
-      onAction: delete,
-      child: row,
-    );
+    return LoopdThrow.row(onLeft: delete, onSurface: true, child: row);
   }
 }
 
 /// Deletes [document], with Undo on the toast (V6, and a swipe on a row).
-Future<void> deleteVaultDocument(BuildContext context, WidgetRef ref, VaultDocument document) async {
+Future<bool> deleteVaultDocument(BuildContext context, WidgetRef ref, VaultDocument document) async {
   final vault = ref.read(vaultEngineProvider);
   final VaultDocument deleted;
   try {
     deleted = await vault.deleteDocument(document.id);
   } on VaultException {
     // Already gone.
-    return;
+    return false;
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return true;
   showLoopdToast(
     context,
     'Deleted ${deleted.name}',
@@ -187,6 +177,7 @@ Future<void> deleteVaultDocument(BuildContext context, WidgetRef ref, VaultDocum
     onAction: () => vault.restoreDocument(deleted),
     kind: LoopdToastKind.deleted,
   );
+  return true;
 }
 
 /// A list of rows on a card (10b's Recent, V3).
@@ -199,8 +190,6 @@ class VaultListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      // A row sliding left to show Delete stays inside the card.
-      clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.xs),
       decoration: BoxDecoration(
         color: c.surface,

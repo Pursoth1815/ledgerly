@@ -7,6 +7,8 @@ import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
+import 'package:loopd/design_system/components/loopd_card_stack.dart';
+import 'package:loopd/design_system/components/loopd_throw.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 
 import '../support/find_toast.dart';
@@ -100,10 +102,14 @@ void main() {
       id = await payment('Skytel recharge', 859);
       await detect('SKYTEL', 859);
     });
-    await tester.ensureVisible(find.text('Looks Good'));
-    await tester.tap(find.text('Looks Good'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.byType(LoopdCardStack));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(LoopdCardStack));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(LoopdThrow), const Offset(250, 0));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
     expect(findToast('Saved ₹859 · ${line('Skytel recharge')}'), findsOneWidget);
     expect((await series(id)).due, next);
 
@@ -111,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     expect((await series(id)).due, today);
     expect(await spent(), 0);
-    expect(find.text('Looks Good'), findsOneWidget);
+    expect(find.byType(LoopdThrow), findsOneWidget);
   });
 
   testWidgets('Was this it? on Today: Yes closes it, Undo asks again, No keeps it as spending', (tester) async {

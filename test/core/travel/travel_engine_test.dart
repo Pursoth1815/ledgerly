@@ -184,7 +184,7 @@ void main() {
     await expectLater(travel.edit('missing', ticket()), fails(TravelFailure.notFound));
   });
 
-  group('the Travel list', () {
+  group('the Tickets list', () {
     Trip trip(String id, {int day = 19, int? minute}) => Trip(
       id: id,
       kind: TripKind.train,

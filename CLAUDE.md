@@ -49,7 +49,7 @@ The owner reviews and merges everything. Claude never merges its own work.
 
 ## Product guardrails
 
-- **No network,** with one exception. The store build ships without the internet permission. The personal build may ask for it only to fetch bank alert emails from the owner's own Gmail, read-only, over IMAP to `imap.gmail.com` (Phase 6, ADR 0019, owner, 8 Dec 2026). Nothing else may use the network, and Dart gets no networking package.
+- **No network,** with one exception. The store build ships without the internet permission. The personal build may ask for it only to fetch bank alert emails from the owner's own Gmail, read-only, over IMAP to `imap.gmail.com` (Phase 6, ADR 0019, owner, 8 Dec 2026). The same check may read BookMyShow's and District's booking emails and download each show's movie picture, once, from that app's own picture server; for an email with no picture, from either app, it may read District's public movies page once to find the poster, never sending the movie's name (Phase 12, ADR 0023, owner, 28 Dec 2026). Nothing else may use the network, and Dart gets no networking package.
 - **No AI services** of any kind: no cloud APIs, no proxy, no keys. The assistant is rule-based and never called AI in the UI.
 - **Nothing detected is saved silently.** Every detected item goes to the Review Inbox for the owner to confirm.
 - **Money rules** go only through the ledger engine. Loopd records spending only: no bank balances, no Cash in hand, and no income, own-transfer, ATM or card bill entries (owner, 23 Nov 2026). Those SMS come to the Review Inbox to dismiss or correct. Lending is never an expense or income, with one exception: a split bill counts whole as the owner's spending until each friend pays their share back, and money paid back comes off the bill's own month (owner, 20 Dec 2026).
@@ -77,12 +77,13 @@ The repository is private, but treat it as if it might become public later.
 
 ## Design rules from the review
 
-- Tabs: Today, Money, Travel, Planner (Notes and Agenda), More (Vault, Screen time, settings). The Agenda holds tasks and payments (a task with an amount); its filters are Today, Later and Completed, never "Upcoming".
+- Tabs: Today, Money, Tickets (called Travel until 28 Dec 2026), Planner (Notes and Agenda), More (Vault, Screen time, settings). The Agenda holds tasks and payments (a task with an amount); its filters are Today, Later and Completed, never "Upcoming".
 - Colours: one accent per module. UPI is green, Credit Card is violet and Cash is sky blue everywhere. Red for overdue and delete; orange for "needs review"; green for Save and Looks Good.
 - Type: Plus Jakarta Sans, tabular figures for amounts; JetBrains Mono for PNRs and the command line.
-- Detected items are never saved silently. Unclear ones get one orange Review button, not half-filled pickers.
+- Detected items are never saved silently. Unclear ones get one orange Review button, not half-filled pickers. The Review Inbox shows one card at a time: slide right to save, left to delete, tap to review; Today's stack has no buttons (owner, 28 Dec 2026).
+- One slide to delete everywhere (Tickets, Vault, Agenda): the row is thrown to the left, with Undo and no red button.
 - A credit card paid by UPI QR is a Credit Card expense. SMS senders are matched on the six-letter bank code.
 - Lending has no due dates. Notes have no folders. Accounts have no archived state.
 - Payment methods are UPI, Credit Card and Cash. Cash records a spend and keeps no balance.
-- Travel reminders are counted from departure and have no time setting. The one exception is a planned trip's Book by reminder, which defaults to when booking opens (train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00) and can be changed. Otherwise only task and payment reminders use times the owner picks (a payment: its due day, 09:00 unless changed, or none), and quiet hours apply to tasks only.
+- Ticket notifications are counted from the start and have no time setting: a train or bus 15 minutes before it leaves, a show 30 minutes before (owner, 28 Dec 2026). The one exception is a planned trip's Book by reminder, which defaults to when booking opens (train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00) and can be changed. Otherwise only task and payment reminders use times the owner picks (a payment: its due day, 09:00 unless changed, or none), and quiet hours apply to tasks only.
 - Mockups and the repo use made-up names and digits only.

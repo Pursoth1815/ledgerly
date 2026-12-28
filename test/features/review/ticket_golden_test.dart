@@ -16,10 +16,11 @@ import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 
 import '../../support/fake_ticket_files.dart';
 import '../../support/golden_fonts.dart';
+import '../../support/review_deck.dart';
 
 /// Visual tests for ticket SMS: the Review Inbox's Tickets section (mockup
 /// T4) and Check this ticket (T5), in both themes (Mac only), and on a small
@@ -96,8 +97,8 @@ void main() {
   }
 
   Future<void> review(WidgetTester tester, String route) async {
-    final card = find.ancestor(of: find.text(route), matching: find.byType(TicketCard));
-    await tester.tap(find.descendant(of: card, matching: find.byKey(TicketCard.reviewKey)));
+    if (find.text(route).evaluate().isEmpty) await tester.bringUp(2);
+    await tester.tap(find.text(route));
     await tester.pumpAndSettle();
   }
 

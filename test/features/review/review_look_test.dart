@@ -51,11 +51,6 @@ void main() {
     expect(groups.single.shortName, 'SBI');
   });
 
-  test('a group adds up only its spending', () {
-    final group = groupByBank([item('a', paise: 70500), item('b', kind: InboxKind.atm, paise: 200000)]).single;
-    expect(groupLine(group), '2 payments · ₹705');
-  });
-
   test('the line under a row says why it needs a look', () {
     expect(itemLine(item('a', account: null)), 'Card ••9021 isn’t saved · add it?');
     expect(itemLine(item('a', method: null, account: null)), 'UPI or card? The SMS doesn’t say');

@@ -2,7 +2,7 @@
 
 Notes for Claude between chats. There is one handoff file, this one; the old private archive was removed at the owner's request (19 Dec 2026). It is in git (owner, 12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount. Keep only the current state and the rules that still apply: when a phase closes, replace START HERE instead of stacking new sections on top.
 
-## START HERE (28 Dec 2026): Phase 12, part 1 (repeating payments, #145 to #147) and part 2 (the profile sheet, #148) are done and merged; part 3, show tickets, is approved and pushed on `feat/show-tickets` (28 Dec 2026), waiting for the owner to merge it. Next is part 4, the background test, once the owner says start; the plan is at revision 3.8
+## START HERE (28 Dec 2026): Phase 12, part 1 (repeating payments, #145 to #147) and part 2 (the profile sheet, #148) are done and merged; part 3 (show tickets, #149) is done and merged; part 4, the background test, is built on `spike/background-checks` (28 Dec 2026): buttons 19 and 20 in Loopd Spikes (`spikes/BackgroundChecks.kt`). Read its results on the third evening before starting part 5, and don't install a new build while it runs; the plan is at revision 3.8
 
 - Phases 0 to 11 are done and merged (#144 was the last). How each was built: `proposal-status.md` and `docs/architecture.md`.
 - **Phase 12 (owner, 26 Dec 2026):** 1 repeating payments (PRs A, B, C), 2 a profile sheet, 3 show tickets, 4 a background test, 5 job mail alerts only if 4 passes. Investments are removed. Phase 13 is later ideas, not scheduled; hardening is Phase 14, widgets Phase 15. The owner's answers, with those for PRs B and C, are in `proposal-status.md`, "Phase 12".

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/components/loopd_card.dart';
@@ -9,6 +10,7 @@ import 'package:loopd/design_system/components/loopd_error_note.dart';
 import 'package:loopd/design_system/components/loopd_pressable.dart';
 import 'package:loopd/design_system/components/loopd_sheet.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
+import 'package:loopd/design_system/components/loopd_throw.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_spacing.dart';
 
@@ -127,29 +129,112 @@ void main() {
     );
   });
 
-  testWidgets('the stack shows two edges for cards waiting behind, and opens the list', (tester) async {
+  testWidgets('the fan is one button over the card and the two behind it', (tester) async {
     var opened = false;
+    const plain = BoxDecoration(color: Color(0xFF334155));
     await tester.pumpWidget(
       loopdTestApp(
         SizedBox(
           width: 360,
           child: LoopdCardStack(
-            behind: 4,
-            openLabel: 'Open Review Inbox, 4 more waiting',
+            behind: const [plain, plain, plain],
+            openLabel: 'Zomato. 4 waiting, open the Review Inbox',
             onOpen: () => opened = true,
             top: const LoopdCard(child: SizedBox(height: 80)),
           ),
         ),
       ),
     );
-    expect(find.bySemanticsLabel('Open Review Inbox, 4 more waiting'), findsOneWidget);
-    await tester.tapAt(tester.getBottomLeft(find.byType(LoopdCardStack)) + const Offset(180, -2));
+    expect(find.bySemanticsLabel('Zomato. 4 waiting, open the Review Inbox'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(LoopdCardStack), matching: find.byType(Positioned)),
+      findsNWidgets(2),
+      reason: 'never more than two behind',
+    );
+    await tester.tap(find.byType(LoopdCard));
     expect(opened, isTrue);
   });
 
-  testWidgets('a stack with nothing behind is just the card', (tester) async {
-    await tester.pumpWidget(loopdTestApp(const LoopdCardStack(behind: 0, top: Text('only'))));
+  testWidgets('with nothing behind it is just the card, and still opens the list', (tester) async {
+    var opened = false;
+    await tester.pumpWidget(
+      loopdTestApp(LoopdCardStack(top: const Text('only'), openLabel: 'Open', onOpen: () => opened = true)),
+    );
     expect(find.descendant(of: find.byType(LoopdCardStack), matching: find.byType(Stack)), findsNothing);
+    await tester.tap(find.text('only'));
+    expect(opened, isTrue);
+  });
+
+  group('a thrown row', () {
+    /// Two rows; the action of the first says [works].
+    Future<List<String>> pump(WidgetTester tester, {bool works = true}) async {
+      final gone = <String>[];
+      await tester.pumpWidget(
+        loopdTestApp(
+          StatefulBuilder(
+            builder: (context, setState) => SizedBox(
+              width: 360,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final name in ['one', 'two'])
+                    if (!gone.contains(name))
+                      LoopdThrow.row(
+                        key: ValueKey(name),
+                        onLeft: () async {
+                          if (works) setState(() => gone.add(name));
+                          return works;
+                        },
+                        child: SizedBox(height: 60, child: Center(child: Text(name))),
+                      ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      return gone;
+    }
+
+    testWidgets('one slide to the left deletes it, and the next row is not thrown', (tester) async {
+      final gone = await pump(tester);
+      await tester.drag(find.text('one'), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(gone, ['one']);
+      expect(find.text('one'), findsNothing);
+      expect(tester.getCenter(find.text('two')).dx, tester.getCenter(find.byType(Column)).dx);
+    });
+
+    testWidgets('a short slide, or one to the right, brings it back', (tester) async {
+      final gone = await pump(tester);
+      final place = tester.getCenter(find.text('one'));
+      for (final way in const [Offset(-60, 0), Offset(250, 0)]) {
+        await tester.drag(find.text('one'), way);
+        await tester.pumpAndSettle();
+        expect(gone, isEmpty);
+        expect(tester.getCenter(find.text('one')), place);
+      }
+    });
+
+    testWidgets('it comes back when it could not be deleted', (tester) async {
+      await pump(tester, works: false);
+      final place = tester.getCenter(find.text('one'));
+      await tester.drag(find.text('one'), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('one')), place);
+      expect(tester.getSize(find.byType(LoopdThrow).first).height, 60);
+    });
+
+    testWidgets('a screen reader can delete it without a slide', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final gone = await pump(tester);
+      final node = tester.getSemantics(find.text('one'));
+      tester.semantics.customAction(find.semantics.byLabel('one'), const CustomSemanticsAction(label: 'Delete'));
+      expect(node.label, 'one');
+      await tester.pumpAndSettle();
+      expect(gone, ['one']);
+      semantics.dispose();
+    });
   });
 
   testWidgets('a sheet opens with one handle and its title', (tester) async {
@@ -179,29 +264,6 @@ void main() {
     expect((box.decoration! as BoxDecoration).color, LoopdColors.dark.money);
     final fade = tester.widget<Opacity>(find.descendant(of: find.byType(LoopdButton), matching: find.byType(Opacity)));
     expect(fade.opacity, 0.4);
-  });
-
-  testWidgets("the stack's open area does not cover the card's buttons", (tester) async {
-    var opened = false;
-    var reviewed = false;
-    await tester.pumpWidget(
-      loopdTestApp(
-        SizedBox(
-          width: 360,
-          child: LoopdCardStack(
-            behind: 2,
-            onOpen: () => opened = true,
-            top: LoopdCard(
-              child: LoopdButton(label: 'Review', onTap: () => reviewed = true),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Review'));
-    expect(reviewed, isTrue);
-    expect(opened, isFalse);
-    expect(tester.getSize(find.byType(LoopdPressable).last).height, greaterThanOrEqualTo(LoopdSize.minTouch));
   });
 
   testWidgets('an error note shows its message with an icon, in a bordered red box, and is announced', (tester) async {

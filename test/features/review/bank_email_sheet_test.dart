@@ -10,6 +10,7 @@ import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/settings/bank_mailbox_setting.dart';
+import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/review/review.dart';
 
@@ -38,7 +39,14 @@ void main() {
     late final BankMailboxes mailboxes;
     await tester.runAsync(() async {
       // Built here, so its check queue runs outside the test's fake time.
-      mailboxes = BankMailboxes(api, BankMailboxStore(database), inbox, ledger, clock: () => at);
+      mailboxes = BankMailboxes(
+        api,
+        BankMailboxStore(database),
+        inbox,
+        ledger,
+        ShowsEngine(database, clock: () => at),
+        clock: () => at,
+      );
       await ledger.ensureDefaults();
       await ledger.addAccount(
         kind: AccountKind.creditCard,

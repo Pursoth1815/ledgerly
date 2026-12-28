@@ -12,8 +12,8 @@ import '../../features/lending/lending.dart';
 import '../../features/notes/notes.dart';
 import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
+import '../../features/tickets/tickets.dart';
 import '../../features/today/today.dart';
-import '../../features/travel/travel.dart';
 import '../../features/vault/vault.dart';
 import '../../features/wellbeing/wellbeing.dart';
 import '../shell/app_shell.dart';
@@ -65,13 +65,14 @@ GoRouter appRouter(Ref ref) {
                               onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                             ),
                         onReviewBillAdjustment: openReviewItem,
-                        review: const ReviewStack(onReview: openReviewItem, onReviewTicket: openTicketReview),
+                        review: const ReviewStack(),
                         lending: LentCard(
                           onOpen: (context) {
                             ref.read(moneyShowsLendingProvider.notifier).set(lending: true);
                             context.go(RoutePaths.money);
                           },
                         ),
+                        shows: const TodayShows(),
                         trips: const TripsWeekCard(),
                         screenTime: ScreenTimeTodayCard(onOpen: (context) => context.push(RoutePaths.screenTime)),
                         tasks: TodayTasksCard(
@@ -89,7 +90,7 @@ GoRouter appRouter(Ref ref) {
                         lending: const LendingView(),
                         onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                       ),
-                      AppTab.travel => const TravelScreen(),
+                      AppTab.tickets => const TicketsScreen(),
                       AppTab.planner => PlannerScreen(
                         tasks: const TasksView(onPay: payTask),
                         onMakeTask: makeTaskFromNote,
@@ -131,7 +132,7 @@ GoRouter appRouter(Ref ref) {
                           ),
                         ),
                       ),
-                    if (tab == AppTab.travel)
+                    if (tab == AppTab.tickets)
                       GoRoute(
                         path: 'planned/:trip',
                         pageBuilder: (context, state) => TabPage(
@@ -143,7 +144,7 @@ GoRouter appRouter(Ref ref) {
                           ),
                         ),
                       ),
-                    if (tab == AppTab.travel)
+                    if (tab == AppTab.tickets)
                       GoRoute(
                         path: 'ticket/:trip',
                         pageBuilder: (context, state) => TabPage(
@@ -238,7 +239,7 @@ GoRouter appRouter(Ref ref) {
       if (lastTab case final left?) {
         visits.left(left);
         if (left == AppTab.planner) ref.read(plannerShowsTasksProvider.notifier).set(tasks: false);
-        if (left == AppTab.travel) ref.read(travelShowsProvider.notifier).set(null);
+        if (left == AppTab.tickets) ref.read(ticketsShowsProvider.notifier).set(null);
       }
     }
     if (tab != null) lastTab = tab;

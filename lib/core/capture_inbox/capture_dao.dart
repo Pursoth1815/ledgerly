@@ -193,6 +193,7 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
       captureDrafts,
       splitPairs,
       ticketDrafts,
+      attachedDatabase.shows,
       attachedDatabase.appSettings,
       attachedDatabase.accounts,
       // A payment saved another way may be one that waits ("Same payment?").

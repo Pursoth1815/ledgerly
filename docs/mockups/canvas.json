@@ -3374,6 +3374,222 @@
       "x": 6110,
       "y": 59978
     },
+    "ShowToday.dc.html": {
+      "h": 612,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29 · Today: a show on its day",
+      "w": 390,
+      "x": 0,
+      "y": 61518
+    },
+    "ShowUpcoming.dc.html": {
+      "h": 770,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29b · Travel: shows in Upcoming and Earlier",
+      "w": 390,
+      "x": 470,
+      "y": 61518
+    },
+    "ShowReview.dc.html": {
+      "h": 650,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29c · Review Inbox: a show from email",
+      "w": 390,
+      "x": 940,
+      "y": 61518
+    },
+    "ShowTicketOptions.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29d · The ticket: two styles",
+      "w": 390,
+      "x": 1410,
+      "y": 61518
+    },
+    "ShowNoPicture.dc.html": {
+      "h": 1434,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29e · District: no movie picture, two options",
+      "w": 390,
+      "x": 1880,
+      "y": 61518
+    },
+    "ShowStack.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29f · Today: the fan",
+      "w": 390,
+      "x": 0,
+      "y": 63050
+    },
+    "ShowLookA.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29g · The ticket: look A with recliner seats",
+      "w": 390,
+      "x": 470,
+      "y": 63050
+    },
+    "ShowDeck.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29j · Save and delete: one card at a time (moving)",
+      "w": 390,
+      "x": 940,
+      "y": 63050
+    },
+    "SlideDelete.dc.html": {
+      "h": 990,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29k · Slide to delete on every list (moving)",
+      "w": 390,
+      "x": 1410,
+      "y": 63050
+    },
+    "SlideSide.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29l · Slide: a narrow light at the side, and the handle (moving)",
+      "w": 390,
+      "x": 1880,
+      "y": 63050
+    },
+    "SlideRows.dc.html": {
+      "h": 744,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29o · The same slide on every list (moving)",
+      "w": 390,
+      "x": 2350,
+      "y": 63050
+    },
+    "ShowNotice.dc.html": {
+      "h": 1210,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29p · Notifications: a show, and a bus with the call button",
+      "w": 390,
+      "x": 2820,
+      "y": 63050
+    },
+    "ShowTodayLight.dc.html": {
+      "h": 612,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29 · Today: a show on its day (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 61518
+    },
+    "ShowUpcomingLight.dc.html": {
+      "h": 770,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29b · Travel: shows in Upcoming and Earlier (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 61518
+    },
+    "ShowReviewLight.dc.html": {
+      "h": 650,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29c · Review Inbox: a show from email (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 61518
+    },
+    "ShowTicketOptionsLight.dc.html": {
+      "h": 1010,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29d · The ticket: two styles (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 61518
+    },
+    "ShowNoPictureLight.dc.html": {
+      "h": 1434,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29e · District: no movie picture, two options (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 61518
+    },
+    "ShowStackLight.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29f · Today: the fan (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 63050
+    },
+    "ShowLookALight.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29g · The ticket: look A with recliner seats (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 63050
+    },
+    "ShowDeckLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29j · Save and delete: one card at a time (moving) (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 63050
+    },
+    "SlideDeleteLight.dc.html": {
+      "h": 990,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29k · Slide to delete on every list (moving) (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 63050
+    },
+    "SlideSideLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29l · Slide: a narrow light at the side, and the handle (moving) (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 63050
+    },
+    "SlideRowsLight.dc.html": {
+      "h": 744,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29o · The same slide on every list (moving) (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 63050
+    },
+    "ShowNoticeLight.dc.html": {
+      "h": 1210,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "29p · Notifications: a show, and a bus with the call button (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 63050
+    },
     "AgendaMatchClosed.dc.html": {
       "h": 366,
       "is_interactive": true,
@@ -3964,6 +4180,22 @@
       "x": 3760,
       "y": 59698
     },
+    "group29Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "29 · Show tickets from BookMyShow (round 58)",
+      "w": 250,
+      "x": 0,
+      "y": 61238
+    },
+    "group29Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "29 · Show tickets from BookMyShow (round 58)",
+      "w": 250,
+      "x": 3760,
+      "y": 61238
+    },
     "group27Light": {
       "kind": "title1",
       "maxW": 3200,
@@ -4386,6 +4618,30 @@
     "ProfileAskLight.dc.html",
     "ProfilePickLight.dc.html",
     "ProfileHeadOptionsLight.dc.html",
+    "ShowToday.dc.html",
+    "ShowUpcoming.dc.html",
+    "ShowReview.dc.html",
+    "ShowTicketOptions.dc.html",
+    "ShowNoPicture.dc.html",
+    "ShowStack.dc.html",
+    "ShowLookA.dc.html",
+    "ShowDeck.dc.html",
+    "SlideDelete.dc.html",
+    "SlideSide.dc.html",
+    "SlideRows.dc.html",
+    "ShowNotice.dc.html",
+    "ShowTodayLight.dc.html",
+    "ShowUpcomingLight.dc.html",
+    "ShowReviewLight.dc.html",
+    "ShowTicketOptionsLight.dc.html",
+    "ShowNoPictureLight.dc.html",
+    "ShowStackLight.dc.html",
+    "ShowLookALight.dc.html",
+    "ShowDeckLight.dc.html",
+    "SlideDeleteLight.dc.html",
+    "SlideSideLight.dc.html",
+    "SlideRowsLight.dc.html",
+    "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",
     "AgendaTodayAsk.dc.html",
     "AgendaWhich.dc.html",

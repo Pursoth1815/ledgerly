@@ -43,7 +43,7 @@ final class BankMailboxesProvider extends $FunctionalProvider<BankMailboxes, Ban
   }
 }
 
-String _$bankMailboxesHash() => r'6bbf181cbfb9d6bc935c0a8ace5fb86846d75a4b';
+String _$bankMailboxesHash() => r'631722849547ed3ac68385d7484da4083a75e984';
 
 /// The mailboxes as the Bank emails sheet and More show them. Refreshed
 /// after each change and each check.

@@ -22,7 +22,7 @@ As of 2026-12-26. Stage reached: revision 3.8 of the proposal (Phase 12 chosen a
 ## Decisions from the design review (2026-11-14 to 16)
 
 - Minimum Android 15 (API 35).
-- Tabs: Today, Money, Travel, Planner (Notes and Tasks), More (Vault, Screen time, settings). Today header has Wellbeing and a theme switch.
+- Tabs: Today, Money, Tickets (Travel until 28 Dec 2026), Planner (Notes and Tasks), More (Vault, Screen time, settings). Today header has Wellbeing and a theme switch.
 - Review cards: stacked on Today, opening the Review Inbox; red delete with Undo; unclear items get one orange Review button.
 - A credit card paid by UPI QR is a Credit Card expense. SMS senders are matched on the six-letter bank code.
 - Add expense and transaction details are one shared form with a single green Save button.
@@ -585,8 +585,8 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 | Part | What | State |
 | --- | --- | --- |
 | 1 | Repeating payments in the Planner's Agenda, in three PRs: A the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; B matching detected payments and never counting twice; C "Repeat?" questions and upcoming debits | PR A drawn as rounds 52 to 54 (group 25), approved on 26 Dec 2026, built on `feat/agenda` (database version 31), approved by the owner and merged on 26 Dec 2026 (#145). PR B drawn as round 55 (group 26), approved on 26 Dec 2026 with both suggestions, built on `feat/agenda-matching` (database version 32), approved by the owner and merged on 26 Dec 2026 (#146). PR C drawn as round 56 (group 27), approved on 26 Dec 2026 with the middle amount and five fixes, built on `feat/agenda-repeat` (database version 33), approved by the owner and merged on 27 Dec 2026 (#147) |
-| 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Drawn as round 57 (group 28) and approved by the owner on 27 Dec 2026; built on `feat/profile` and approved by the owner on 27 Dec 2026 (below) |
-| 3 | Show tickets from SMS and Gmail, each one confirmed | Not started; waits for the owner's real messages |
+| 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Drawn as round 57 (group 28) and approved by the owner on 27 Dec 2026; built on `feat/profile`, approved by the owner on 27 Dec 2026 and merged (#148; below) |
+| 3 | Show tickets from BookMyShow's and District's emails, each one confirmed | Drawn as rounds 58 and 59 (group 29) and approved by the owner on 28 Dec 2026, with 29e's option A; built on `feat/show-tickets` (database version 35). The owner tested it on 28 Dec 2026 and asked for design changes, approved as round 63 (29f, 29g, 29j and 29k) and built the same day; it waits for their test (below) |
 | 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Not started |
 | 5 | Job mail alerts, only if part 4 passes: personal build only, Gmail read-only, fixed rules, no AI | Not started |
 
@@ -613,6 +613,29 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **"Due"** counts only overdue and today's items; a payment due tomorrow comes after today's tasks.
 - **A payment already in the Agenda** stays one row and keeps its own reminder. It shows the bank's amount for this time only, with "₹50 more than usual" or less.
 - **Tried on the owner's saved payments, on the phone, counts only:** 121 payments, 62 shops, 9 of them paid three times or more; no question now or on any earlier day, and none wrong. Loopd held 50 days of payments, too few for any of the rules, so whether they ask wrongly is Not Yet Verified. The first real question can come in January 2027 at the earliest.
+
+**The owner's answers for part 3 (28 Dec 2026)**
+
+- **BookMyShow comes by Gmail only**, so there is no SMS reader for it. **District** gets the same ticket in purple, but its reader waits for a real District message; the owner has none yet.
+- **The ticket has its own design**, like the picture the owner sent, with the movie picture, QR code, booking ID and total. This replaces "Don't copy the QR".
+- **The movie picture** may be downloaded (owner: Loopd will be online). The limit (approved): the personal build only, one download from BookMyShow's picture server when a show is found, kept encrypted, nothing else sent; the store build stays offline.
+- **The Gmail address** that gets the bookings is already connected in Loopd.
+- **After the show,** the ticket moves to Travel's Earlier list the next day.
+- **The real emails** are in `private-sms/` (two). They hold the name, start time, place, screen, seats and booking ID, but no end time.
+- **Approved with the drawings:** the personal build's Gmail fetch also reads BookMyShow's emails (ADR 0023), and Open app opens the BookMyShow app or its website, not the exact ticket, because the email's ticket link goes through a tracking address (changed the same day: see "as built").
+
+**Part 3, as built (28 Dec 2026)**
+
+- **Reading:** the same Gmail check as the bank emails also fetches BookMyShow's and District's, only those that arrive after the mailbox was connected. The parser reads the booking data inside the email; the three real emails were read right on the Mac.
+- **One booking is one ticket,** found by its booking ID, even after it was deleted. A show whose day is over is not added.
+- **Saving** from the Review Inbox puts it in Travel; Delete and Undo work as for tickets.
+- **Design changes after the owner's test (round 63):** the fan on Today with no buttons; the Review Inbox one card at a time, for every kind of card; the ticket's soft box, dashes and recliner seats; and one slide to delete in Travel, the Vault and the Agenda. This replaces "Review only" for a train or bus ticket SMS (3 Dec 2026): a complete one can now be saved with a slide. What differs from the drawings is in `docs/mockups/README.md`, "Round 63, as built".
+- **After the owner's second test (round 64):** while sliding, a narrow light shows down that side of the screen, over the card, on every list too; under the card a handle moves with it, in place of the words. **Open app** opens the booking's own page in the BookMyShow app: its address is read out of the email's link, and the tracking address is never opened. An older booking opens the list of bookings, and District only its app or website.
+- **Notifications (round 65, approved and built, 28 Dec 2026):** a show's ticket comes 30 minutes before it starts, in BookMyShow's red or District's purple, with Show ticket and Done. The bus ticket's notification has a round white call button when the bus SMS gave the conductor's number (Call conductor went away with the 2-hour reminder). **Not Yet Verified:** both on the phone.
+- **Travel is now Tickets** (owner, 28 Dec 2026): the tab, its screen and `lib/features/tickets/`. The expense category Travel, `core/travel/` and the database keep their names.
+- **District (added 28 Dec 2026, from the owner's real email):** the same ticket in purple, with the language and 2D/3D. Its email has no movie picture. For any booking email without one, from either app, Loopd looks for the poster once on District's public movies page, matching the whole name on the phone; when there is none, the ticket uses 29e's option A.
+- **Open, for the owner:** is the text in District's QR the same as the Booking ID? Until then a District ticket shows the ID and no QR.
+- **Not Yet Verified:** a real booking email on the phone, the picture's download, the QR code at a cinema, Open app with BookMyShow or District installed; a District event that is not a movie (its email may look different); iOS.
 
 **The owner's answers for part 2 (27 Dec 2026)**
 

@@ -42,7 +42,7 @@ class _TabIconPainter extends CustomPainter {
     // A card: rect 3,6 18x13 r3, a stripe and a short line.
     AppTab.money => [_rounded(3, 6, 18, 13, 3), _line(3, 10, 21, 10), _line(16, 15, 18, 15)],
     // A ticket with a notch on each side and a dashed tear line.
-    AppTab.travel => [
+    AppTab.tickets => [
       Path()
         ..moveTo(4, 7)
         ..lineTo(20, 7)

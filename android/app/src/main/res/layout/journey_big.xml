@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A journey notification, opened (mockup T8). Android draws the top row
-     (Loopd, Travel, the time); this card fills the space under it. Only
+     (Loopd, Tickets, the time); this card fills the space under it. Only
      views that notifications allow. -->
 <!-- The card keeps its own colours in dark mode: HiOS's dark mode lightened
      the Show ticket text on its white button until it could not be seen
@@ -257,6 +257,17 @@
                 android:textColor="#FFFFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <!-- Call conductor on a bus ticket (29p): white, like Show ticket. -->
+            <ImageView
+                android:id="@+id/journey_call"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/journey_button_solid"
+                android:contentDescription="Call conductor"
+                android:scaleType="center"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -135,6 +135,7 @@ class _VaultBody extends ConsumerWidget {
                   children: [
                     for (final (i, d) in documents.take(_recent).indexed)
                       DocumentListRow(
+                        key: ValueKey(d.id),
                         document: d,
                         colour: byId[d.categoryId]?.colour ?? 0,
                         category: byId[d.categoryId]?.name,

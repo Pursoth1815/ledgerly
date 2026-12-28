@@ -367,8 +367,7 @@ void main() {
     testWidgets('money sent to a person asks, and the name from the SMS is filled in', (tester) async {
       await start(tester, seed: (db) => detect(db, 'out', InboxKind.spend, 150000, 'MEENA R'));
       await openInbox(tester);
-      expect(find.text('Lent or expense?'), findsOneWidget);
-      expect(find.text('From Primary'), findsOneWidget);
+      expect(find.text('Sent to a person · loan or expense?'), findsOneWidget);
       await tap(tester, find.text('Review'));
       expect(find.text('Money you lent is never counted as spending.'), findsOneWidget);
       await tap(tester, find.text('I lent it'));

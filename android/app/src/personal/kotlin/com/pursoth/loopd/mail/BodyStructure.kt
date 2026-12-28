@@ -9,11 +9,14 @@ data class TextPart(val section: String, val html: Boolean, val encoding: String
  * downloads attachments or other parts. A forwarded email inside is skipped.
  */
 object BodyStructure {
-    fun textPart(structure: List<*>): TextPart? {
-        val parts = mutableListOf<TextPart>()
-        walk(structure, "", parts)
-        return parts.firstOrNull { !it.html } ?: parts.firstOrNull()
+    fun textPart(structure: List<*>): TextPart? = parts(structure).let { all ->
+        all.firstOrNull { !it.html } ?: all.firstOrNull()
     }
+
+    /** The HTML part, for a booking email. */
+    fun htmlPart(structure: List<*>): TextPart? = parts(structure).firstOrNull { it.html }
+
+    private fun parts(structure: List<*>): List<TextPart> = mutableListOf<TextPart>().also { walk(structure, "", it) }
 
     private fun walk(node: List<*>, path: String, into: MutableList<TextPart>) {
         if (node.firstOrNull() is List<*>) {

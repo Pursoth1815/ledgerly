@@ -51,7 +51,7 @@ class BookByNotices(context: Context) {
         Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notice)
             .setColor(JourneyNotices.ACCENT)
-            .setSubText("Travel")
+            .setSubText("Tickets")
             .setShowWhen(true)
             .setContentTitle(record.title)
             .setContentText(record.route)
@@ -61,7 +61,7 @@ class BookByNotices(context: Context) {
 
     private fun small(record: BookByRecord) =
         RemoteViews(context.packageName, R.layout.journey_small).apply {
-            paintCard(this, record.train)
+            paintCard(this, Look.trip(record.train))
             setTextViewText(R.id.journey_route, record.route)
             setViewVisibility(R.id.journey_countdown, View.GONE)
             setViewVisibility(R.id.journey_left, View.VISIBLE)
@@ -70,48 +70,24 @@ class BookByNotices(context: Context) {
 
     private fun big(record: BookByRecord, buttons: Boolean) =
         RemoteViews(context.packageName, R.layout.journey_big).apply {
-            paintCard(this, record.train)
-            setImageViewResource(R.id.journey_pattern, if (record.train) R.drawable.journey_rail else R.drawable.journey_road)
+            paintCard(this, Look.trip(record.train))
+            setImageViewResource(R.id.journey_pattern, Look.trip(record.train).pattern)
             setTextViewText(R.id.journey_kicker, record.kicker)
             setViewVisibility(R.id.journey_countdown, View.GONE)
             setViewVisibility(R.id.journey_left, View.VISIBLE)
             setTextViewText(R.id.journey_left, record.headline)
             setTextViewText(R.id.journey_route, record.route)
             setViewVisibility(R.id.journey_detail, View.GONE)
-            cells(this, record.cells)
+            plainCells(this, record.cells)
             if (buttons) {
                 setViewVisibility(R.id.journey_actions, View.VISIBLE)
-                solidButton(context, this, "I booked it", if (record.train) JourneyNotices.TRAIN_INK else JourneyNotices.BUS_INK)
+                solidButton(context, this, "I booked it", Look.trip(record.train).ink)
                 setOnClickPendingIntent(R.id.journey_show, Journeys.open(context, "book:" + record.tripId))
                 setViewVisibility(R.id.journey_done, View.GONE)
             } else {
                 setViewVisibility(R.id.journey_actions, View.GONE)
             }
         }
-
-    /** Up to three plain details: Travel, Booking and Opens. */
-    private fun cells(views: RemoteViews, cells: List<Cell>) {
-        val slots = listOf(
-            Triple(R.id.journey_cell1, R.id.journey_cell1_label, R.id.journey_cell1_value),
-            Triple(R.id.journey_cell2, R.id.journey_cell2_label, R.id.journey_cell2_value),
-            Triple(R.id.journey_cell3, R.id.journey_cell3_label, R.id.journey_cell3_text),
-        )
-        if (cells.isEmpty()) {
-            views.setViewVisibility(R.id.journey_cells, View.GONE)
-            return
-        }
-        views.setViewVisibility(R.id.journey_cells, View.VISIBLE)
-        views.setViewVisibility(R.id.journey_cell3_value, View.GONE)
-        views.setViewVisibility(R.id.journey_cell3_text, View.VISIBLE)
-        slots.forEachIndexed { index, (box, label, value) ->
-            val cell = cells.getOrNull(index)
-            views.setViewVisibility(box, if (cell == null) View.GONE else View.VISIBLE)
-            if (cell != null) {
-                views.setTextViewText(label, cell.label)
-                views.setTextViewText(value, cell.value)
-            }
-        }
-    }
 
     /** Its own channel, so it can be turned off apart from the journey ones. */
     fun createChannel() = manager.createNotificationChannel(

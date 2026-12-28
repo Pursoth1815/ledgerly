@@ -15,7 +15,7 @@ import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/notes/notes.dart';
 import '../../features/tasks/tasks.dart';
-import '../../features/travel/travel.dart';
+import '../../features/tickets/tickets.dart';
 import 'app_tab.dart';
 import 'capture_button_visibility.dart';
 import 'journey_host.dart';
@@ -111,14 +111,14 @@ class _CaptureButtonSlot extends ConsumerWidget {
 }
 
 /// What the capture button does where it is (owner, 6 Dec 2026): on Money
-/// and Travel it adds what that tab holds; on Planner it adds a note or a
+/// and Tickets it adds what that tab holds; on Planner it adds a note or a
 /// task, as its switch shows (owner, 12 Dec 2026); on Today and More it
 /// opens the capture sheet with every choice.
 sealed class CaptureTarget {
   const CaptureTarget();
 
   /// For the page at [path]. [lending] is Money showing Lending; [tasks] is
-  /// the Planner showing Tasks; [trips] is what Travel shows.
+  /// the Planner showing Tasks; [trips] is what Tickets shows.
   factory CaptureTarget.at(String path, {required bool lending, bool tasks = false, TripKind? trips}) {
     bool under(String tab) => path == tab || path.startsWith('$tab/');
     if (under(RoutePaths.money)) {
@@ -127,7 +127,7 @@ sealed class CaptureTarget {
       if (person != null) return CaptureLend(personId: person);
       return lending ? const CaptureLend() : const CaptureExpense();
     }
-    if (under(RoutePaths.travel)) return CaptureTrip(kind: trips);
+    if (under(RoutePaths.tickets)) return CaptureTrip(kind: trips);
     if (under(RoutePaths.planner)) return tasks ? const CaptureTask() : const CaptureNote();
     return const CaptureAnything();
   }
@@ -162,7 +162,7 @@ final class CaptureLend extends CaptureTarget {
 final class CaptureTrip extends CaptureTarget {
   const CaptureTrip({this.kind});
 
-  /// Train or Bus, as the Travel tab shows (owner, 12 Dec 2026).
+  /// Train or Bus, as the Tickets tab shows (owner, 12 Dec 2026).
   final TripKind? kind;
 
   @override
@@ -198,7 +198,7 @@ class CaptureButton extends ConsumerWidget {
       ref.watch(shellLocationProvider),
       lending: ref.watch(moneyShowsLendingProvider),
       tasks: ref.watch(plannerShowsTasksProvider),
-      trips: ref.watch(travelShowsProvider),
+      trips: ref.watch(ticketsShowsProvider)?.kind,
     );
     return LoopdPressable(
       onTap: () => switch (target) {

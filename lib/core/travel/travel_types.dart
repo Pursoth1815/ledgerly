@@ -234,11 +234,11 @@ class Trip extends TripInput {
   };
 
   /// When it leaves, or the start of its day for a planned trip: the order
-  /// of the Travel list.
+  /// of the Tickets list.
   DateTime get sortTime => departsAt ?? date;
 }
 
-/// The Travel list's two parts: what is still to come, soonest first, and
+/// The Tickets list's two parts: what is still to come, soonest first, and
 /// what is over, newest first.
 ({List<Trip> upcoming, List<Trip> earlier}) splitTrips(List<Trip> trips, DateTime now) {
   final upcoming = [

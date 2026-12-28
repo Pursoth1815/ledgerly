@@ -18,11 +18,14 @@ import 'review_parts.dart';
 /// saved already, such as the bank's debit after a SIP's own message. Yes adds
 /// nothing; No opens it to review, as any other payment.
 class SamePaymentCard extends ConsumerWidget {
-  const SamePaymentCard({required this.same, required this.account, required this.onReview, super.key});
+  const SamePaymentCard({required this.same, required this.account, this.onReview, super.key});
 
   final SamePayment same;
   final LedgerAccount? account;
-  final OpenReviewItem onReview;
+
+  /// Opens it when it is another payment. Without it the card has no answers:
+  /// Today's opens the Review Inbox.
+  final OpenReviewItem? onReview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,10 +78,12 @@ class SamePaymentCard extends ConsumerWidget {
               'Is this the same payment?',
               style: LoopdType.small.copyWith(color: c.textSecondary, height: 1.45),
             ),
-            const SizedBox(height: LoopdSpace.md),
-            _Answer(label: 'Yes, the same', note: 'nothing is added', filled: true, onTap: () => _yes(context, ref)),
-            const SizedBox(height: LoopdSpace.sm),
-            _Answer(label: 'No, another one', note: 'review it', onTap: () => _no(context, ref)),
+            if (onReview case final onReview?) ...[
+              const SizedBox(height: LoopdSpace.md),
+              _Answer(label: 'Yes, the same', note: 'nothing is added', filled: true, onTap: () => _yes(context, ref)),
+              const SizedBox(height: LoopdSpace.sm),
+              _Answer(label: 'No, another one', note: 'review it', onTap: () => _no(context, ref, onReview)),
+            ],
           ],
         ),
       ),
@@ -114,7 +119,7 @@ class SamePaymentCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _no(BuildContext context, WidgetRef ref) async {
+  Future<void> _no(BuildContext context, WidgetRef ref, OpenReviewItem onReview) async {
     final inbox = ref.read(captureInboxEngineProvider);
     final page = pageOf(context);
     try {

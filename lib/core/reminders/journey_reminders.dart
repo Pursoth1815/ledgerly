@@ -5,6 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../platform/journey_platform.dart';
 import '../platform/platform_api.g.dart';
+import '../shows/show_types.dart';
+import '../shows/shows_engine.dart';
 import '../travel/travel_engine.dart';
 import '../travel/travel_types.dart';
 
@@ -14,8 +16,8 @@ final _log = Logger('core.journey_reminders');
 
 /// How long before departure the ticket comes (proposal section 7). It is
 /// the only journey notification: the reminder with a countdown 2 hours
-/// before was removed (owner, 12 Dec 2026). Kotlin's `JourneyKeeper` uses the
-/// same time.
+/// before was removed (owner, 12 Dec 2026). Kotlin's `JourneyRecord` uses the
+/// same time, and 30 minutes for a show (owner, 28 Dec 2026).
 const ticketBefore = Duration(minutes: 15);
 
 /// Without exact alarms it comes this much earlier, so it is never late
@@ -89,8 +91,42 @@ JourneyNotice _notice(Trip trip, int minute) {
     conductor: train ? null : trip.extras.conductorPhone,
     version: '',
   );
-  // Everything shown, so it changes whenever that does and Kotlin draws it
-  // again. Not a hash: Dart seeds those afresh on each start.
+  return _versioned(notice);
+}
+
+/// The notification of every saved show (mockup 29p): "BOOKMYSHOW", the movie
+/// with the time, the cinema, then the screen, seats and class.
+List<JourneyNotice> showNotices(List<ShowTicket> shows) => [
+  for (final show in shows)
+    _versioned(
+      JourneyNotice(
+        tripId: show.id,
+        train: false,
+        show: show.app.name,
+        date: dayKey(show.day),
+        departMinute: show.startMinute,
+        departText: _time(show.startMinute),
+        kicker: show.app == ShowApp.bookMyShow ? 'BOOKMYSHOW' : 'DISTRICT',
+        route: '${show.title} · ${_time(show.startMinute)}',
+        detail: show.place,
+        cells: [
+          if (show.screenNumber case final screen?) JourneyCell(label: 'Screen', value: screen),
+          // Three seats don't fit the cell; the ticket has them all.
+          if (show.seats case [final first, ...final more])
+            JourneyCell(
+              label: more.isEmpty ? 'Seat' : 'Seats',
+              value: more.length > 1 ? '$first +${more.length}' : show.seats.join(', '),
+            ),
+          if (show.seatClass case final seatClass?) JourneyCell(label: 'Class', value: seatClass),
+        ],
+        version: '',
+      ),
+    ),
+];
+
+/// Everything shown, so it changes whenever that does and Kotlin draws it
+/// again. Not a hash: Dart seeds those afresh on each start.
+JourneyNotice _versioned(JourneyNotice notice) {
   notice.version = [
     '${notice.train}',
     notice.date,
@@ -102,6 +138,7 @@ JourneyNotice _notice(Trip trip, int minute) {
     ?notice.reference?.label,
     ?notice.reference?.value,
     ?notice.conductor,
+    ?notice.show,
   ].join('\u0001');
   return notice;
 }
@@ -157,15 +194,19 @@ BookByNotice _bookBy(Trip trip, DateTime bookBy, int minute) {
   return notice;
 }
 
-/// Keeps Kotlin's schedule the same as the saved tickets and planned trips
-/// (ADR 0008): every time the trips change, it sends them all. Kotlin works
+/// Keeps Kotlin's schedule the same as the saved tickets, shows and planned
+/// trips (ADR 0008): every time one changes, it sends them all. Kotlin works
 /// out the rest, and keeps it while Loopd is closed.
 class JourneyReminders {
-  JourneyReminders(this._platform, this._travel);
+  JourneyReminders(this._platform, this._travel, this._shows);
 
   final JourneyPlatform _platform;
   final TravelEngine _travel;
+  final ShowsEngine _shows;
   StreamSubscription<List<Trip>>? _watching;
+  StreamSubscription<List<ShowTicket>>? _watchingShows;
+  List<JourneyNotice>? _trips;
+  List<JourneyNotice>? _showing;
   String? _sent;
   String? _sentBookBy;
 
@@ -175,9 +216,20 @@ class JourneyReminders {
   void start() {
     if (!_platform.isAvailable || _watching != null) return;
     _watching = _travel.watchTrips().listen((trips) {
-      unawaited(_send(journeyNotices(trips)));
+      _trips = journeyNotices(trips);
+      _sendAll();
       unawaited(_sendBookBy(bookByNotices(trips)));
     }, onError: (Object error) => _log.warning('watch_failed type=${error.runtimeType}'));
+    _watchingShows = _shows.watchSaved().listen((shows) {
+      _showing = showNotices(shows);
+      _sendAll();
+    }, onError: (Object error) => _log.warning('watch_shows_failed type=${error.runtimeType}'));
+  }
+
+  /// Both in one list, once both are known: Kotlin takes one left out as
+  /// deleted.
+  void _sendAll() {
+    if ((_trips, _showing) case (final trips?, final shows?)) unawaited(_send([...trips, ...shows]));
   }
 
   Future<void> _send(List<JourneyNotice> notices) async {
@@ -207,7 +259,11 @@ class JourneyReminders {
 
   Future<void> stop() async {
     await _watching?.cancel();
+    await _watchingShows?.cancel();
     _watching = null;
+    _watchingShows = null;
+    _trips = null;
+    _showing = null;
     _sent = null;
     _sentBookBy = null;
   }
@@ -215,7 +271,11 @@ class JourneyReminders {
 
 @Riverpod(keepAlive: true)
 JourneyReminders journeyReminders(Ref ref) {
-  final reminders = JourneyReminders(ref.watch(journeyPlatformProvider), ref.watch(travelEngineProvider));
+  final reminders = JourneyReminders(
+    ref.watch(journeyPlatformProvider),
+    ref.watch(travelEngineProvider),
+    ref.watch(showsEngineProvider),
+  );
   ref.onDispose(reminders.stop);
   return reminders;
 }

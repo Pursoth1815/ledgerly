@@ -35,7 +35,7 @@ typedef OpenLending = Future<void> Function(
 });
 
 /// The Review Inbox card for lending (mockup `LendReview.dc.html`, L4): one
-/// card for all four kinds. Only the heading, the colours and the buttons
+/// card for all three kinds. Only the heading, the colours and the buttons
 /// differ.
 class LendingCard extends ConsumerWidget {
   /// Money back?: from someone who owes money.
@@ -56,13 +56,6 @@ class LendingCard extends ConsumerWidget {
       onReview = null,
       _asksLending = true;
 
-  /// Lent or expense?: money sent to a person, with one Review button. It is
-  /// inside its bank's section, so it has only its own orange border.
-  const LendingCard.ask({required this.item, required this.account, required this.onReview, super.key})
-    : match = null,
-      onLend = null,
-      _asksLending = false;
-
   /// Lent · not spending: waits to be added to Lending.
   const LendingCard.lent({required this.item, required this.account, required this.onLend, super.key})
     : match = null,
@@ -74,7 +67,7 @@ class LendingCard extends ConsumerWidget {
   final RepaymentMatch? match;
   final OpenLending? onLend;
 
-  /// Opens its details, or the Lent or expense? question.
+  /// Opens its details.
   final OpenReviewItem? onReview;
   final bool _asksLending;
 
@@ -83,14 +76,11 @@ class LendingCard extends ConsumerWidget {
     final c = context.colors;
     final (match, onLend, onReview) = (this.match, this.onLend, this.onReview);
     final isIn = match != null || _asksLending;
-    final asks = _asksLending || (!isIn && !item.isLent);
     final (heading, tone) = _asksLending
         ? ('Is this lending?', c.review)
         : isIn
         ? ('Money back?', c.money)
-        : item.isLent
-        ? ('Lent · not spending', c.lending)
-        : ('Lent or expense?', c.review);
+        : ('Lent · not spending', c.lending);
     // The name as the SMS wrote it, as in the mockup: "DEEPA S", not "From
     // DEEPA S".
     final name = match?.person.name ?? (_asksLending ? item.payee : null) ?? itemTitle(item);
@@ -125,12 +115,10 @@ class LendingCard extends ConsumerWidget {
               onTap: () => onLend!(context, item.id, received: true),
             ),
           )
-        : item.isLent
-        ? (
+        : (
             [bin, outlined('Not lent', () => _notLent(context, ref))],
             LoopdButton(label: 'Add to Dues', accent: c.lending, onTap: () => onLend!(context, item.id)),
-          )
-        : ([bin], LoopdButton(label: 'Review', accent: c.review, onTap: () => onReview!(context, item.id)));
+          );
     const gap = SizedBox(width: LoopdSpace.sm);
 
     return Semantics(
@@ -158,7 +146,7 @@ class LendingCard extends ConsumerWidget {
             decoration: BoxDecoration(
               color: c.surface,
               borderRadius: BorderRadius.circular(LoopdRadius.section),
-              border: Border.all(color: asks ? c.review : c.line, width: asks ? 1.5 : 1),
+              border: Border.all(color: _asksLending ? c.review : c.line, width: _asksLending ? 1.5 : 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

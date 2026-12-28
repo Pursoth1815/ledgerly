@@ -10,7 +10,7 @@ abstract final class LoopdType {
   static const sans = 'PlusJakartaSans';
   static const mono = 'JetBrainsMono';
 
-  /// Tab page titles: Today, Money, Travel, Planner, More (34 px, ExtraBold,
+  /// Tab page titles: Today, Money, Tickets, Planner, More (34 px, ExtraBold,
   /// 44 px line).
   static const display = TextStyle(
     fontFamily: sans,

@@ -69,7 +69,7 @@ class CaptureAnswer {
   static CaptureAnswer nextTrip(List<Trip> trips, {required DateTime now}) {
     final next = splitTrips(trips, now).upcoming.firstOrNull;
     if (next == null) {
-      return const CaptureAnswer(big: 'No trips coming up', small: 'Trips you add in Travel show here.');
+      return const CaptureAnswer(big: 'No trips coming up', small: 'Trips you add in Tickets show here.');
     }
     final day = dayText(next.date, now);
     return CaptureAnswer(
@@ -350,7 +350,7 @@ class CaptureAnswer {
   static String _shortDay(DateTime day, DateTime now) =>
       '${day.day} ${_months[day.month - 1]}${day.year == now.year ? '' : ' ${day.year}'}';
 
-  /// "23:30": the 24-hour clock, as in Travel.
+  /// "23:30": the 24-hour clock, as in Tickets.
   static String timeText(int minute) =>
       '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 }

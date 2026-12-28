@@ -23,6 +23,7 @@ import 'package:loopd/core/settings/notice_setting.dart';
 import 'package:loopd/core/settings/profile_answers_setting.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
+import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 
 import 'fake_device_auth.dart';
@@ -88,6 +89,7 @@ Future<AppDatabase> pumpLoopdApp(
               BankMailboxStore(database),
               ref.watch(captureInboxEngineProvider),
               ref.watch(ledgerEngineProvider),
+              ref.watch(showsEngineProvider),
               clock: mailClock,
             ),
           ),

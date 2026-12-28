@@ -23,8 +23,14 @@ class LoginRefused(val text: String) : IOException("login refused")
 /** Where All Mail stands: its UIDVALIDITY and the UID the next email will get. */
 data class MailboxPosition(val uidValidity: Long, val uidNext: Long)
 
-/** One email's outline: when it came, who sent it, and which part holds its text. */
-data class MailOutline(val uid: Long, val receivedAt: Long, val from: String, val part: TextPart?)
+/** One email's outline: when it came, who sent it, and which parts hold its text and its HTML. */
+data class MailOutline(
+    val uid: Long,
+    val receivedAt: Long,
+    val from: String,
+    val part: TextPart?,
+    val html: TextPart?,
+)
 
 /**
  * The few IMAP commands Loopd sends to Gmail (ADR 0019): LOGIN, LIST to find
@@ -153,7 +159,13 @@ class GmailImap(private val open: () -> ImapTransport = ::openTls) {
             val header = items.entries.firstOrNull { it.key.startsWith("BODY[HEADER") }?.value
             val from = MailText.header(imapText(header).orEmpty().substringAfter(':', ""))
             val structure = items["BODYSTRUCTURE"] as? List<*>
-            return MailOutline(uid, received, from, structure?.let(BodyStructure::textPart))
+            return MailOutline(
+                uid,
+                received,
+                from,
+                structure?.let(BodyStructure::textPart),
+                structure?.let(BodyStructure::htmlPart),
+            )
         }
 
         /** A `* n FETCH (…)` line as its items, keyed in upper case. */

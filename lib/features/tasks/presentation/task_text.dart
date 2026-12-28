@@ -166,7 +166,7 @@ String laterGroup(DateTime day, DateTime now) {
 }
 
 /// A planned trip's Book by day shown among the tasks (owner, 10 Dec 2026):
-/// from today until it is booked. Past Book by days are Travel's to show.
+/// from today until it is booked. Past Book by days are Tickets' to show.
 bool showsBookBy(Trip trip, DateTime now) {
   final bookBy = trip.bookBy;
   final today = taskDay(now);

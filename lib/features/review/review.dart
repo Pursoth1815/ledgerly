@@ -3,7 +3,7 @@
 /// `Main.dc.html`). Public file of the feature.
 ///
 /// The Transaction details form belongs to Expenses, the lending sheet to
-/// Lending and the trip sheet to Travel, so `app/` passes them in as an
+/// Lending and the trip sheet to Tickets, so `app/` passes them in as an
 /// [OpenReviewItem], an [OpenLending] and an [OpenTicketReview]
 /// (architecture rule 3).
 library;
@@ -20,4 +20,4 @@ export 'presentation/review_inbox_screen.dart' show ReviewInboxScreen;
 export 'presentation/review_parts.dart' show OpenReviewItem;
 export 'presentation/review_stack.dart' show ReviewStack;
 export 'presentation/sms_setup_sheet.dart' show SmsSetupResult, SmsSetupSheet, showSmsSetupSheet;
-export 'presentation/ticket_cards.dart' show OpenTicketReview, TicketCard, TicketSection;
+export 'presentation/ticket_cards.dart' show OpenTicketReview, TicketCard;

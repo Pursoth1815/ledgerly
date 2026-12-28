@@ -5,7 +5,7 @@ import '../../core/routing/route_paths.dart';
 enum AppTab {
   today('Today', RoutePaths.today),
   money('Money', RoutePaths.money),
-  travel('Travel', RoutePaths.travel),
+  tickets('Tickets', RoutePaths.tickets),
   planner('Planner', RoutePaths.planner),
   more('More', RoutePaths.more);
 

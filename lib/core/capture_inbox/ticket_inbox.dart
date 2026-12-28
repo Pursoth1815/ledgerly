@@ -19,7 +19,7 @@ final _log = Logger('core.ticket_inbox');
 
 /// Ticket SMS (proposal section 7, mockups T4 and T5). A railway or bus
 /// ticket SMS waits in the Review Inbox until it is saved as a ticket, through
-/// the travel engine, or deleted: nothing is saved to Travel on its own.
+/// the travel engine, or deleted: nothing is saved to Tickets on its own.
 ///
 /// The one exception (owner, 3 Dec 2026): a bus operator's journey-day SMS
 /// whose PNR matches a saved ticket adds its bus number, conductor's phone
@@ -240,6 +240,46 @@ class TicketInbox {
       TicketDraftsCompanion(status: const Value('saved'), tripId: Value(savedId), updatedAt: Value(_now)),
     );
     return savedId;
+  });
+
+  /// Saves waiting [draft] just as its SMS says, for a slide in the Review
+  /// Inbox: over the saved ticket with its PNR when there is one, as Save in
+  /// its sheet does. [undoSave] takes it back.
+  Future<({String tripId, Trip? before})> saveAsRead(TicketDraft draft) => _db.transaction(() async {
+    final (from, to, date) = (draft.from, draft.to, draft.date);
+    if (from == null || to == null || date == null) throw const TravelException(TravelFailure.missingPlace);
+    final saved = await savedFor(draft);
+    final tripId = await save(
+      draft.id,
+      TripInput(
+        kind: saved?.kind ?? draft.kind,
+        planned: false,
+        from: from,
+        to: to,
+        date: date,
+        departMinute: draft.departMinute,
+        arriveMinute: saved?.arriveMinute,
+        number: draft.number ?? saved?.number,
+        operator: draft.operator ?? saved?.operator,
+        travelClass: draft.travelClass ?? saved?.travelClass,
+        coach: draft.coach ?? saved?.coach,
+        seat: draft.seat ?? saved?.seat,
+        berth: draft.berth ?? saved?.berth,
+        reference: draft.reference,
+        boardingPoint: saved?.boardingPoint,
+        file: saved?.file,
+      ),
+      tripId: saved?.id,
+    );
+    return (tripId: tripId, before: saved);
+  });
+
+  /// Takes back [saveAsRead]: the ticket goes, or is as it was [before], and
+  /// waiting ticket [id] is in the Review Inbox again.
+  Future<void> undoSave(String id, {required String tripId, Trip? before}) => _db.transaction(() async {
+    await _travel.delete(tripId);
+    if (before != null) await _travel.restore(before);
+    await _setStatus(id, 'pending', from: 'saved');
   });
 
   /// Takes waiting ticket [id] out of the Review Inbox; [restore] puts it

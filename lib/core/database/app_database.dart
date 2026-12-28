@@ -9,6 +9,7 @@ import 'tables/capture.dart';
 import 'tables/ledger.dart';
 import 'tables/planner.dart';
 import 'tables/settings.dart';
+import 'tables/shows.dart';
 import 'tables/travel.dart';
 import 'tables/vault.dart';
 import 'tables/wellbeing.dart';
@@ -43,6 +44,7 @@ part 'app_database.g.dart';
     IgnoredPatterns,
     Trips,
     TicketDrafts,
+    Shows,
     Notes,
     NoteItems,
     Tasks,
@@ -59,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 33;
+  int get schemaVersion => 35;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -264,6 +266,14 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(schema.tasks, schema.tasks.earlierPaise);
         await migrator.createTable(schema.bankDebits);
         await migrator.createTable(schema.repeatAnswers);
+      },
+      // Phase 12, part 3: show tickets (ADR 0023).
+      from33To34: (migrator, schema) async {
+        await migrator.createTable(schema.shows);
+      },
+      // The booking's own page on BookMyShow, for Open app.
+      from34To35: (migrator, schema) async {
+        await migrator.addColumn(schema.shows, schema.shows.ticketUrl);
       },
     ),
     beforeOpen: (details) async {

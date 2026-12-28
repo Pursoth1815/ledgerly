@@ -255,7 +255,7 @@ void main() {
     expect(find.text('Next 30 days'), findsNothing, reason: 'no payments, no total');
     expect(lineOf(tester, 'Pack for the trip'), 'Wed 16 Dec · 20:00');
     expect(find.text('Book CBE ticket'), findsOneWidget);
-    expect(find.text('Fri 18 Dec · from Travel'), findsOneWidget);
+    expect(find.text('Fri 18 Dec · from Tickets'), findsOneWidget);
     expect(find.text('Book TPJ ticket'), findsNothing, reason: 'its Book by day has passed');
     expect(find.text('January'), findsOneWidget);
     expect(lineOf(tester, 'Pay rent'), 'Fri 1 Jan · monthly');
@@ -315,6 +315,26 @@ void main() {
     await tap(tester, find.text('Undo'));
     expect(find.text('Renew bike insurance'), findsOneWidget);
     expect(await tasks.tasks(), hasLength(1));
+  });
+
+  testWidgets('a slide to the left deletes a task or a payment, with Undo (29k)', (tester) async {
+    final tasks = await pumpPlanner(
+      tester,
+      seed: (tasks, _) async {
+        await tasks.add(TaskInput(title: 'Renew bike insurance', due: today));
+        await tasks.add(TaskInput(title: 'Skytel recharge', due: today, amountPaise: 85900));
+      },
+    );
+    for (final (title, toast) in [('Renew bike insurance', 'Task deleted'), ('Skytel recharge', 'Payment deleted')]) {
+      await tester.drag(find.text(title), const Offset(-250, 0));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsNothing);
+      expect(find.text(toast), findsOneWidget);
+      expect(await tasks.tasks(), hasLength(1));
+      await tap(tester, find.text('Undo'));
+      expect(find.text(title), findsOneWidget);
+      await clearToast(tester);
+    }
   });
 
   // Phase 12, part 1: an amount makes it a payment.

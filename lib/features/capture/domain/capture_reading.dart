@@ -278,7 +278,7 @@ class CaptureReading {
     return day.year == now.year ? name : '$name ${day.year}';
   }
 
-  /// "18:00": tasks use the 24-hour clock, as in Travel.
+  /// "18:00": tasks use the 24-hour clock, as in Tickets.
   static String _time(int minute) =>
       '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 }

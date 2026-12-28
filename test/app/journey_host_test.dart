@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/shows/show_types.dart';
+import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/core/vault/vault_engine.dart';
 import 'package:loopd/core/vault/vault_types.dart';
-import 'package:loopd/features/travel/travel.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 import 'package:loopd/features/vault/vault.dart';
 
 import '../support/fake_device_auth.dart';
 import '../support/fake_journey_platform.dart';
 import '../support/pump_loopd_app.dart';
+import '../support/show_email.dart';
 
 /// The app's side of the journey notifications (ADR 0008, mockups T7 and
 /// T8), in the whole app. Everything is made up.
@@ -105,6 +108,47 @@ void main() {
     expect(allowed.asked, isFalse);
   });
 
+  group('a show (29p)', () {
+    late String showId;
+    Future<void> aShow(AppDatabase database, ShowStatus status) async {
+      final shows = ShowsEngine(database);
+      await shows.ingest(showEmailOn(DateTime(2030, 1, 9)), receivedAt: DateTime.now());
+      showId = (await shows.pending()).single.id;
+      await shows.setStatus(showId, status);
+    }
+
+    testWidgets('asks for notifications, and its notification opens its ticket over Tickets', (tester) async {
+      final journeys = FakeJourneyPlatform(needsPermission: true);
+      await pumpLoopdApp(tester, journeys: journeys, seed: (database) => aShow(database, ShowStatus.saved));
+      await settle(tester);
+      expect(journeys.permissionAsks, 1);
+      expect(journeys.synced.last.single.kicker, 'BOOKMYSHOW');
+
+      journeys.opened = 'show:$showId';
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(find.byType(ShowTicketView), findsOneWidget);
+      expect(find.byType(TicketsScreen), findsOneWidget);
+    });
+
+    testWidgets('deleted since, its notification opens the Tickets list only', (tester) async {
+      final journeys = FakeJourneyPlatform();
+      await pumpLoopdApp(
+        tester,
+        journeys: journeys,
+        seed: (database) async {
+          await aShow(database, ShowStatus.deleted);
+          journeys.opened = 'show:$showId';
+        },
+      );
+      await settle(tester);
+      expect(find.byType(TicketsScreen), findsOneWidget);
+      expect(find.byType(ShowTicketView), findsNothing);
+    });
+  });
+
   testWidgets('a tap on the notification opens the ticket', (tester) async {
     final journeys = FakeJourneyPlatform();
     await pumpLoopdApp(
@@ -191,11 +235,11 @@ void main() {
     expect(find.text('Save ticket'), findsOneWidget);
   });
 
-  testWidgets('a deleted ticket opens the Travel list', (tester) async {
+  testWidgets('a deleted ticket opens the Tickets list', (tester) async {
     final journeys = FakeJourneyPlatform()..opened = 'show:gone';
     await pumpLoopdApp(tester, journeys: journeys);
     await settle(tester);
-    expect(find.byType(TravelScreen), findsOneWidget);
+    expect(find.byType(TicketsScreen), findsOneWidget);
     expect(find.byType(TicketPage), findsNothing);
   });
 

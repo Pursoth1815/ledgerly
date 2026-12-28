@@ -13,11 +13,12 @@ import '../../core/reminders/document_reminders.dart';
 import '../../core/reminders/journey_reminders.dart';
 import '../../core/reminders/task_reminders.dart';
 import '../../core/routing/route_paths.dart';
+import '../../core/shows/shows_engine.dart';
 import '../../core/travel/travel_engine.dart';
 import '../../core/vault/vault_engine.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/notes/notes.dart';
-import '../../features/travel/travel.dart';
+import '../../features/tickets/tickets.dart';
 import 'capture_button_visibility.dart';
 import 'pay_task.dart';
 
@@ -33,6 +34,7 @@ final _log = Logger('app.journeys');
 /// - keeps each Vault document's expiry reminder (V10) the same as its date;
 /// - opens what a notification was tapped for, once Loopd is unlocked: the
 ///   ticket's page, or with Show ticket, its PDF or photo over that page; a
+///   show's ticket over Tickets; a
 ///   planned trip's page, or with I booked it, the sheet to add its ticket;
 ///   Planner on the Agenda for a task notification, with a payment's Paid
 ///   its expense form over it; a document's page, after the Vault lock, for
@@ -140,9 +142,14 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     final trip = await _quietly(() => ref.read(travelEngineProvider).trip(id));
     if (!mounted) return;
     final router = GoRouter.of(context);
-    // Deleted since: the Travel list instead.
+    // A show, or deleted since: the Tickets list then.
     if (trip == null) {
-      router.go(RoutePaths.travel);
+      final shows = await _quietly(ref.read(showsEngineProvider).saved) ?? const [];
+      if (!mounted) return;
+      router.go(RoutePaths.tickets);
+      for (final show in shows.where((show) => show.id == id)) {
+        unawaited(showShowSheet(context, show));
+      }
       return;
     }
     if (trip.planned) {
@@ -167,7 +174,8 @@ class _JourneyHostState extends ConsumerState<JourneyHost> {
     final reminding =
         tasks.any((task) => !task.isDone && task.minute != null && task.remind != null) ||
         documents.any((document) => document.expiresOn?.isAfter(today) ?? false);
-    if (!trips.any((trip) => trip.isUpcoming(now)) && !reminding) return;
+    final shows = await _quietly(ref.read(showsEngineProvider).saved) ?? const [];
+    if (!trips.any((trip) => trip.isUpcoming(now)) && !shows.any((show) => show.isUpcoming(now)) && !reminding) return;
     if (!_askedNotifications && mounted && _canSetUp) {
       if (await _quietly(_platform.needsNotificationPermission) ?? false) {
         _askedNotifications = true;

@@ -17,6 +17,9 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
+  # Works out a show ticket's QR code on the phone (ADR 0023): pure Dart, no
+  # network.
+  qr: ^3.0.2
   # Our own pure Dart reader of the capture line (proposal section 10, Phase 10).
   command_parser:
     path: packages/command_parser

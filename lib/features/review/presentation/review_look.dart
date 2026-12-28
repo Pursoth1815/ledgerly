@@ -5,7 +5,6 @@ import '../../../core/capture_inbox/own_name.dart';
 import '../../../core/capture_inbox/payment_notices.dart';
 import '../../../core/ledger/banks.dart';
 import '../../../core/ledger/ledger_types.dart';
-import '../../../core/ledger/rupees.dart';
 import '../../../design_system/loopd_colors.dart';
 
 /// One bank's group in the Review Inbox and the import summary (mockups
@@ -34,9 +33,6 @@ class BankGroup {
 
   /// How many can be saved with one tap.
   int get readyCount => items.where((item) => item.state == InboxState.ready).length;
-
-  /// What its spending adds up to; not-spending items are left out.
-  int get spentPaise => items.where((i) => i.kind == InboxKind.spend).fold(0, (sum, i) => sum + i.amountPaise);
 
   Color colourIn(LoopdColors c) => colour == null ? c.cardBlank : Color(colour!);
 }
@@ -89,6 +85,13 @@ String foundIn(InboxItem item) => item.isPasted
     ? 'Detected from email'
     : 'Detected from SMS';
 
+/// [foundIn] in one word, for Today's lower card.
+String foundInBrief(InboxItem item) => item.isPasted
+    ? 'Message'
+    : item.isEmail
+    ? 'Email'
+    : 'SMS';
+
 /// "14 Nov", as rows show the day.
 String shortDay(DateTime at) => '${at.day} ${_months[at.month - 1]}';
 
@@ -111,30 +114,6 @@ String pairsTitle(List<InboxPair> pairs) {
   final bills = pairs.where((pair) => pair.kind == PairKind.cardBill).length;
   if (bills == 0) return 'Self transfer';
   return bills == pairs.length ? 'Card bill' : 'Self transfer and card bill';
-}
-
-/// Why Loopd thinks so, in a few words.
-String pairWhy(InboxPair pair) {
-  switch (pair.evidence) {
-    case PairEvidence.sameReference:
-      return 'Same reference number';
-    case PairEvidence.bothSides:
-      return 'Bank and card messages match';
-    case PairEvidence.bankSays:
-      return 'The SMS doesn’t say which card';
-    case PairEvidence.yourName:
-      // With one message, the route already says how much of the name matches.
-      return pair.into == null ? 'Is this you?' : 'Your name and the amount match';
-    case PairEvidence.sameAmount:
-      final into = pair.into!;
-      DateTime day(InboxItem item) => DateTime.utc(item.receivedAt.year, item.receivedAt.month, item.receivedAt.day);
-      final days = day(pair.out).difference(day(into)).inDays.abs();
-      return 'Same amount, ${switch (days) {
-        0 => 'same day',
-        1 => '1 day apart',
-        _ => '$days days apart',
-      }}';
-  }
 }
 
 /// What the owner needs to know before they answer.
@@ -189,12 +168,6 @@ String itemLine(InboxItem item, {LedgerAccount? account, String? categoryName}) 
     return [?where, what].join(' · ');
   }
   return [shortDay(item.occurredAt), categoryName ?? 'Misc', ?account?.nickname].join(' · ');
-}
-
-/// "16 payments · ₹14,567".
-String groupLine(BankGroup group) {
-  final n = group.items.length;
-  return '$n ${n == 1 ? 'payment' : 'payments'} · ${formatRupees(group.spentPaise)}';
 }
 
 /// One shop paid more than once, in the By shop view (mockup S6; owner,

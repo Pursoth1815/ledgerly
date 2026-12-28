@@ -162,7 +162,7 @@ class MerchantMemory extends Table {
 
 /// A train or bus ticket read from an SMS (proposal section 7, mockups T4 and
 /// T5). It waits in the Review Inbox's Tickets section until it is saved as
-/// a ticket or deleted; nothing is saved to Travel before that. The message
+/// a ticket or deleted; nothing is saved to Tickets before that. The message
 /// text is not kept: only what was read from it.
 ///
 /// A bus's journey-day message whose reference matches a saved ticket is

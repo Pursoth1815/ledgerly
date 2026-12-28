@@ -14,7 +14,7 @@ import '../../features/accounts/accounts.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/review/review.dart';
-import '../../features/travel/travel.dart';
+import '../../features/tickets/tickets.dart';
 import 'open_accounts.dart';
 
 /// Opens a detected payment's Transaction details: the expense form in
@@ -46,7 +46,7 @@ Future<void> openReviewItem(BuildContext context, String itemId) async {
 }
 
 /// Opens a ticket SMS as "Check this ticket" (mockup T5): the trip sheet,
-/// which belongs to Travel, from the Review Inbox (architecture rule 3).
+/// which belongs to Tickets, from the Review Inbox (architecture rule 3).
 Future<void> openTicketReview(BuildContext context, TicketDraft draft) => showTicketReview(context, draft);
 
 /// Opens the lending sheet for a detected payment: Add to Dues, or with

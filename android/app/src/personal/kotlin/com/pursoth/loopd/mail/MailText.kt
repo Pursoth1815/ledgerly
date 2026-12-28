@@ -7,13 +7,18 @@ import java.util.Base64
 /** An email part's text, turned from its transfer encoding and charset into plain text. */
 object MailText {
     fun decode(bytes: ByteArray, encoding: String?, charset: String?, html: Boolean): String {
+        val text = source(bytes, encoding, charset)
+        return if (html) htmlToText(text) else tidy(text)
+    }
+
+    /** The part as it was written, HTML and all. */
+    fun source(bytes: ByteArray, encoding: String?, charset: String?): String {
         val raw = when (encoding?.lowercase()) {
             "base64" -> runCatching { Base64.getMimeDecoder().decode(bytes) }.getOrDefault(ByteArray(0))
             "quoted-printable" -> quotedPrintable(bytes)
             else -> bytes
         }
-        val text = String(raw, charsetOf(charset))
-        return if (html) htmlToText(text) else tidy(text)
+        return String(raw, charsetOf(charset))
     }
 
     fun quotedPrintable(bytes: ByteArray): ByteArray {

@@ -4,11 +4,14 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.pursoth.loopd.files.FileException
+import com.pursoth.loopd.files.FileStore
 import com.pursoth.loopd.mail.MailFlavor
 import com.pursoth.loopd.mail.MailReader
+import java.io.ByteArrayInputStream
 
 /**
- * Bank emails from Gmail (Phase 6, ADR 0019). Every call but
+ * Bank and booking emails from Gmail (ADR 0019 and 0023). Every call but
  * [openAppPasswords] runs on Pigeon's background thread, so the network is
  * never used on the main thread. In the store build there is no reader and
  * every answer is `unavailable`.
@@ -34,6 +37,17 @@ class MailApiImpl(private val context: Context, private val reader: MailReader?)
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             // No browser: the steps on screen still say where to go.
+        }
+    }
+
+    override fun moviePage(): String? = reader?.moviePage()
+
+    override fun savePicture(url: String): String? {
+        val picture = reader?.picture(url) ?: return null
+        return try {
+            FileApiImpl.shared(context).store.store(ByteArrayInputStream(picture), FileStore.IMAGE).id
+        } catch (_: FileException) {
+            null
         }
     }
 

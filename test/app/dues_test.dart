@@ -244,7 +244,7 @@ void main() {
       await start(tester, seed: (db) => detect(db, 'out', InboxKind.spend, 120000, 'MEENA R'));
       await openInbox(tester);
       await tap(tester, find.text('Review'));
-      expect(find.text('Lent or expense?'), findsNWidgets(2), reason: 'the card, and the sheet over it');
+      expect(find.text('Lent or expense?'), findsOneWidget);
       expect(find.text('Paying back'), findsNothing);
     });
   });

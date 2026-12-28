@@ -12,8 +12,10 @@ import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/settings/bank_mailbox_setting.dart';
 import 'package:loopd/core/settings/settings_dao.dart';
+import 'package:loopd/core/shows/shows_engine.dart';
 
 import '../../support/fake_mail_api.dart';
+import '../../support/show_email.dart';
 
 /// Bank emails fetched from Gmail (Phase 6, part 6, ADR 0019). Every
 /// address, digit, card and shop is made up.
@@ -60,7 +62,7 @@ YES BANK''';
     inbox = CaptureInboxEngine(db, ledger, clock: () => now);
     store = BankMailboxStore(db);
     api = FakeMailApi();
-    mailboxes = BankMailboxes(api, store, inbox, ledger, clock: () => now);
+    mailboxes = BankMailboxes(api, store, inbox, ledger, ShowsEngine(db, clock: () => now), clock: () => now);
   });
 
   tearDown(() => db.close());
@@ -248,6 +250,101 @@ YES BANK''';
       // Check now always runs.
       await mailboxes.checkAll();
       expect(api.fetches, hasLength(3));
+    });
+  });
+
+  group('BookMyShow', () {
+    const url = 'https://in.bmscdn.com/events/moviecard/made-up.jpg';
+    late ShowsEngine shows;
+    setUp(() async {
+      shows = ShowsEngine(db, clock: () => now);
+      await mailboxes.connect(address, code);
+      api.receive(1, showEmailOn(DateTime(now.year, now.month, now.day + 5)), now, isShow: true);
+    });
+
+    /// Until the pictures after the last check are done.
+    Future<void> settled() async {
+      await mailboxes.checkAll();
+      await pumpEventQueue();
+    }
+
+    test('a booking email becomes a show ticket, never a payment', () async {
+      final report = await mailboxes.checkAll();
+      expect((report.shows, report.added), (1, 0));
+      final view = await inbox.view();
+      expect(view.shows.single.title, 'Moonlit Harbour');
+      expect(view.items, isEmpty);
+      expect(view.count, 1);
+      expect((await store.all()).single.lastUid, 1);
+    });
+
+    test('its picture is downloaded once, and tried again after being offline', () async {
+      await settled();
+      expect(api.pictures, [url]);
+      expect((await shows.pending()).single.picture, isNull);
+
+      api.picture = 'p1';
+      await settled();
+      expect(api.pictures, [url, url]);
+      expect((await shows.pending()).single.picture?.id, 'p1');
+
+      await settled();
+      expect(api.pictures, hasLength(2), reason: 'it is here now');
+    });
+  });
+
+  group('An email with no picture', () {
+    const poster = 'https://cdn.district.in/movies-assets/images/cinema/paper.jpg';
+    const page = '<img src="$poster" alt="Paper Boats">';
+    late ShowsEngine shows;
+
+    DateTime day() => DateTime(now.year, now.month, now.day + 5);
+
+    Future<void> receiveEmail(String email) async {
+      shows = ShowsEngine(db, clock: () => now);
+      await mailboxes.connect(address, code);
+      api.receive(1, email, now, isShow: true);
+    }
+
+    Future<void> receive(String movie) => receiveEmail(districtEmailOn(day(), movie: movie));
+
+    Future<String?> check() async {
+      await mailboxes.checkAll();
+      await pumpEventQueue();
+      return (await shows.pending()).single.picture?.id;
+    }
+
+    test("its poster comes from District's movies page, once it can be read", () async {
+      await receive('Paper Boats (UA13+) | Tamil | 2D');
+      expect(await check(), isNull);
+      expect((api.moviePages, api.pictures.length), (1, 0), reason: 'offline');
+
+      api
+        ..movies = page
+        ..picture = 'p1';
+      expect(await check(), 'p1');
+      expect(api.pictures, [poster]);
+      await check();
+      expect((api.moviePages, api.pictures.length), (2, 1), reason: 'it is here now');
+    });
+
+    test("a BookMyShow booking's poster is looked for the same way", () async {
+      await receiveEmail(showEmailOn(day(), title: 'Paper Boats (UA13+)').replaceAll('moviecard', 'banner'));
+      api
+        ..movies = page
+        ..picture = 'p1';
+      expect(await check(), 'p1');
+      expect((api.moviePages, api.pictures.single), (1, poster));
+    });
+
+    test('a movie the page does not list keeps no picture, and is not looked for again', () async {
+      await receive('Another Tide (U) | Tamil | 2D');
+      api
+        ..movies = page
+        ..picture = 'p1';
+      expect(await check(), isNull);
+      expect(await check(), isNull);
+      expect((api.moviePages, api.pictures.length), (1, 0));
     });
   });
 

@@ -213,6 +213,8 @@ class LedgerEngine {
   /// alert email stays as it is. [payDays], when given, sets a card's due
   /// date as days after its billing date, or clears it when null; left out,
   /// it stays, unless the billing date is cleared, which clears it too.
+  /// [forFamily], when given, says whether new payments start as "Not my
+  /// spending"; saved ones stay as they are ([markAllNotMine] changes them).
   Future<void> saveAccountDetails(
     String accountId, {
     required String nickname,
@@ -222,6 +224,7 @@ class LedgerEngine {
     ({String name, String? code})? bank,
     String? last4,
     ({String? address})? alertEmail,
+    bool? forFamily,
   }) => _db.transaction(() async {
     final account = await _dao.getAccount(accountId);
     if (account == null || account.removedAt != null) throw const LedgerException(LedgerFailure.notFound);
@@ -260,6 +263,7 @@ class LedgerEngine {
         bankCode: bank == null ? const Value.absent() : Value(bank.code),
         last4: last4 == null ? const Value.absent() : Value(last4),
         alertEmail: alertEmail == null ? const Value.absent() : Value(email),
+        forFamily: forFamily == null ? const Value.absent() : Value(forFamily),
       ),
     );
   });
@@ -456,6 +460,9 @@ class LedgerEngine {
   ///
   /// A detected payment passes the [id] it was given when it was detected
   /// (ADR 0007), so confirming it twice can never save it twice.
+  ///
+  /// With [notMine] it was paid for someone else, such as family (owner,
+  /// 29 Dec 2026): it counts in its card's bill and in no spending total.
   Future<String> recordExpense({
     required int amountPaise,
     required PaymentMethod method,
@@ -466,6 +473,7 @@ class LedgerEngine {
     String? note,
     String? channel,
     String? id,
+    bool notMine = false,
   }) => _create(
     _expenseEntry(
       amountPaise: amountPaise,
@@ -476,13 +484,14 @@ class LedgerEngine {
       merchant: merchant,
       note: note,
       channel: channel,
+      notMine: notMine,
     ),
     id: id,
   );
 
   /// What was typed in by hand that a bank SMS may be about (proposal
   /// section 5, step 7): the live expenses, loans and money paid back from
-  /// [accountId], or with [moneyIn] the live repayments and borrowings into
+  /// [accountId], or with [moneyIn] the live repayments, borrowings and refunds into
   /// it, for exactly [amountPaise] and dated within [window] of [around]. A
   /// split bill is found by its whole bill: the expense with its friends'
   /// shares, which are never found on their own.
@@ -497,7 +506,7 @@ class LedgerEngine {
     final rows = await _db
         .customSelect(
           'SELECT t.id FROM ledger_transactions t '
-          "WHERE t.kind IN (${moneyIn ? "'repayment', 'borrow'" : "'expense', 'loan', 'pay_back'"}) AND t.deleted_at IS NULL "
+          "WHERE t.kind IN (${moneyIn ? "'repayment', 'borrow', 'refund'" : "'expense', 'loan', 'pay_back'"}) AND t.deleted_at IS NULL "
           'AND t.split_of IS NULL AND t.occurred_at BETWEEN ? AND ? '
           'AND (SELECT SUM(p.amount_paise) FROM postings p JOIN ledger_transactions x ON x.id = p.transaction_id '
           'WHERE p.account_id = ? AND x.deleted_at IS NULL AND (x.id = t.id OR x.split_of = t.id)) = ? '
@@ -516,7 +525,8 @@ class LedgerEngine {
   }
 
   /// Changes an expense: method, account or card, category, amount, date,
-  /// merchant or note. The id, its refunds and its SMS links stay.
+  /// merchant or note. The id, its refunds and its SMS links stay. Without
+  /// [notMine], whether it is the owner's spending stays too.
   Future<void> editExpense(
     String id, {
     required int amountPaise,
@@ -527,7 +537,8 @@ class LedgerEngine {
     String? merchant,
     String? note,
     String? channel,
-  }) => _replace(
+    bool? notMine,
+  }) async => _replace(
     id,
     _expenseEntry(
       amountPaise: amountPaise,
@@ -538,9 +549,38 @@ class LedgerEngine {
       merchant: merchant,
       note: note,
       channel: channel,
+      notMine: notMine ?? (await _dao.getTransaction(id))?.notMine ?? false,
     ),
     action: 'edit',
   );
+
+  /// The saved payments from [accountId] that can still become "Not my
+  /// spending" (30g): how many, and what they count for now. A split bill is
+  /// left out: the owner's share is their own.
+  Future<({int count, int paise})> stillMine(String accountId) async {
+    final entries = await _stillMine(accountId);
+    return (count: entries.length, paise: entries.fold(0, (sum, e) => sum + e.countedPaise));
+  }
+
+  Future<List<SpendingEntry>> _stillMine(String accountId) async => [
+    for (final e in await _spendingEntries('0000-01-01', '9999-12-31'))
+      if (e.accountId == accountId && !e.isRefund && !e.notMine && e.splitPaise == 0) e,
+  ];
+
+  /// "Change all": makes every payment [stillMine] counts "Not my spending",
+  /// as one change. Returns one of them and its new revision, for [undo],
+  /// which takes them all back; null when there is none.
+  Future<({String id, int revision})?> markAllNotMine(String accountId) => _db.transaction(() async {
+    ({String id, int revision})? first;
+    final operation = _newId();
+    for (final e in await _stillMine(accountId)) {
+      final row = (await _dao.getTransaction(e.id))!;
+      final entry = _entryOf(row, await _dao.getPostings(e.id)).asNotMine();
+      await _write(e.id, entry, action: 'edit', existing: row, operation: operation);
+      first ??= (id: e.id, revision: row.revision + 1);
+    }
+    return first;
+  });
 
   LedgerEntry _expenseEntry({
     required int amountPaise,
@@ -551,10 +591,12 @@ class LedgerEngine {
     String? merchant,
     String? note,
     String? channel,
+    bool notMine = false,
   }) {
     _positive(amountPaise);
     return LedgerEntry(
       kind: TransactionKind.expense,
+      notMine: notMine,
       method: method,
       channel: channel,
       occurredAt: occurredAt,
@@ -566,7 +608,8 @@ class LedgerEngine {
 
   /// A refund of [originalId]: the money comes back to [destinationAccountId]
   /// (the same card, a bank account or cash) and the original's category goes
-  /// down. Refunds can never add up to more than the original.
+  /// down. Refunds can never add up to more than the original. A detected
+  /// refund passes its [id], as in [recordExpense].
   Future<String> recordRefund({
     required String originalId,
     required int amountPaise,
@@ -574,6 +617,7 @@ class LedgerEngine {
     required String destinationAccountId,
     required DateTime occurredAt,
     String? note,
+    String? id,
   }) async => _create(
     await _refundEntry(
       originalId: originalId,
@@ -583,7 +627,51 @@ class LedgerEngine {
       occurredAt: occurredAt,
       note: note,
     ),
+    id: id,
   );
+
+  /// Money back onto [cardId] for a purchase Loopd does not have ("Not in
+  /// Loopd", owner, 29 Dec 2026): a correction outside spending, which only
+  /// lowers the card's bill of that day.
+  Future<String> recordBillCredit({
+    required int amountPaise,
+    required String cardId,
+    required DateTime occurredAt,
+    String? id,
+  }) async {
+    _positive(amountPaise);
+    final kinds = await _dao.accountKinds([cardId]);
+    if (kinds[cardId] != AccountKind.creditCard) throw const LedgerException(LedgerFailure.methodMismatch);
+    return _create(
+      LedgerEntry(
+        kind: TransactionKind.adjustment,
+        occurredAt: occurredAt,
+        postings: {cardId: amountPaise, SystemAccounts.adjustment: -amountPaise},
+      ),
+      id: id,
+    );
+  }
+
+  /// The purchases a refund of [amountPaise] onto card [cardId] at [at] may
+  /// be for (30f; owner, 29 Dec 2026): on that card, bought by that day and
+  /// at most 90 days before, with at least that much not refunded yet. The
+  /// same amount first, then the newest.
+  Future<List<SpendingEntry>> refundPurchases({
+    required String cardId,
+    required int amountPaise,
+    required DateTime at,
+  }) async {
+    final day = DateTime(at.year, at.month, at.day);
+    final entries = await _spendingEntries(
+      _localDate(DateTime(day.year, day.month, day.day - 90)),
+      _localDate(DateTime(day.year, day.month, day.day + 1)),
+    );
+    final fits = [
+      for (final e in entries)
+        if (!e.isRefund && e.accountId == cardId && e.amountPaise - e.refundedPaise >= amountPaise) e,
+    ];
+    return [...fits.where((e) => e.amountPaise == amountPaise), ...fits.where((e) => e.amountPaise != amountPaise)];
+  }
 
   /// Changes a refund: the amount, where the money came back to, the date or
   /// the note. It stays linked to the same purchase.
@@ -760,10 +848,11 @@ class LedgerEngine {
   /// Soft-deletes a transaction. A purchase with live refunds is deleted only
   /// together with them, as an explicit choice ([withRefunds]). A split
   /// bill goes with its friends' shares, unless one of them has paid some
-  /// back ([LedgerFailure.loanHasRepayments]).
-  Future<void> delete(String id, {bool withRefunds = false}) => _db.transaction(() async {
+  /// back ([LedgerFailure.loanHasRepayments]). Returns its revision, for
+  /// [undo].
+  Future<int> delete(String id, {bool withRefunds = false}) => _db.transaction(() async {
     final row = await _dao.getTransaction(id) ?? (throw const LedgerException(LedgerFailure.notFound));
-    if (row.deletedAt != null) return;
+    if (row.deletedAt != null) return row.revision;
     final refunds = await _dao.activeRefunds(id);
     if (refunds.isNotEmpty && !withRefunds) throw const LedgerException(LedgerFailure.hasLiveRefunds);
     final operation = _newId();
@@ -774,6 +863,7 @@ class LedgerEngine {
     for (final share in await _dao.splitLoans(id)) {
       await _setDeleted(share, deleted: true, operation: operation);
     }
+    return row.revision + 1;
   });
 
   /// Undoes the latest change to a transaction by applying the snapshot
@@ -864,6 +954,7 @@ class LedgerEngine {
         billPayDays: row.billPayDays,
         alertEmail: row.alertEmail,
         isDefault: row.isDefault,
+        forFamily: row.forFamily,
       ),
   ];
 
@@ -912,6 +1003,7 @@ class LedgerEngine {
       channel: row.channel,
       merchant: row.merchant,
       note: row.note,
+      notMine: row.notMine,
     );
   }
 
@@ -971,6 +1063,7 @@ class LedgerEngine {
       billPayDays: row.billPayDays,
       alertEmail: row.alertEmail,
       isDefault: row.isDefault,
+      forFamily: row.forFamily,
     );
   }
 
@@ -1157,6 +1250,7 @@ class LedgerEngine {
       note: Value(entry.note),
       refundOf: Value(entry.refundOf),
       splitOf: Value(entry.splitOf),
+      notMine: Value(entry.notMine),
       revision: Value(revision),
       createdAt: Value(existing?.createdAt ?? now),
       updatedAt: Value(now),
@@ -1240,6 +1334,7 @@ class LedgerEngine {
     note: row.note,
     refundOf: row.refundOf,
     splitOf: row.splitOf,
+    notMine: row.notMine,
     postings: postings,
   );
 
@@ -1266,6 +1361,7 @@ class _Snapshot {
         note: json['note'] as String?,
         refundOf: json['refundOf'] as String?,
         splitOf: json['splitOf'] as String?,
+        notMine: json['notMine'] as bool? ?? false,
         postings: (json['postings'] as Map<String, dynamic>).map((key, value) => MapEntry(key, value as int)),
       ),
       deleted: json['deleted'] as bool,
@@ -1284,6 +1380,7 @@ class _Snapshot {
     'note': entry.note,
     'refundOf': entry.refundOf,
     if (entry.splitOf != null) 'splitOf': entry.splitOf,
+    if (entry.notMine) 'notMine': true,
     'postings': entry.postings,
     'deleted': deleted,
   });

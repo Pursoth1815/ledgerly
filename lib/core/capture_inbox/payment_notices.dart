@@ -48,7 +48,7 @@ List<InboxNotice> noticesOf(
   required Map<String, LedgerAccount> accounts,
   required Map<String, LedgerCategory> categories,
 }) => [
-  for (final item in view.items) _ofItem(item, accounts, categories),
+  for (final item in view.items) _ofItem(item, accounts, categories, refundFor: view.refunds[item.id]),
   for (final pair in view.pairs) _ofPair(pair, accounts),
   for (final same in view.same)
     _notice(
@@ -60,12 +60,21 @@ List<InboxNotice> noticesOf(
     ),
 ];
 
-InboxNotice _ofItem(InboxItem item, Map<String, LedgerAccount> accounts, Map<String, LedgerCategory> categories) {
+InboxNotice _ofItem(
+  InboxItem item,
+  Map<String, LedgerAccount> accounts,
+  Map<String, LedgerCategory> categories, {
+  SpendingEntry? refundFor,
+}) {
   final where = _account(item, accounts);
   final amount = formatRupees(item.amountPaise);
   InboxNotice notice(NoticeTone tone, String name, String text, String status) =>
       _notice([item], tone, '$amount · $name', text, status);
   switch (item.kind) {
+    // A refund to add: Review opens Add refund, with its purchase chosen.
+    case InboxKind.moneyIn when item.isCardRefund:
+      final shop = refundFor == null ? null : refundFor.merchant ?? categories[refundFor.categoryId]?.name;
+      return notice(NoticeTone.review, 'Refund', where, shop == null ? 'Which purchase was it?' : 'Refund for $shop?');
     case InboxKind.moneyIn:
       return notice(
         NoticeTone.moneyIn,

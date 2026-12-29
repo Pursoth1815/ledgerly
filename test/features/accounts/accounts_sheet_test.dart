@@ -554,7 +554,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('20th of every month ›'), findsOneWidget);
-    await tester.tap(find.byType(LoopdSwitch));
+    await tester.tap(find.byType(LoopdSwitch).first);
     await tester.pumpAndSettle();
     await tapText(tester, 'Save changes');
     expect(find.text('Saved changes'), findsOneWidget);

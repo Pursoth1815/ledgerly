@@ -248,8 +248,11 @@ class SpendingList extends StatelessWidget {
             if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
             _DayHeader(
               label: byMonth ? _monthLabel(day, now) : dayLabel(day, now),
-              // A day with only refunds has nothing counted in it.
-              total: items.every((e) => e.isRefund) ? null : items.fold(0, (sum, e) => sum! + e.countedPaise),
+              // A day with only refunds, or only family's, has nothing
+              // counted in it.
+              total: items.every((e) => e.isRefund || e.notMine)
+                  ? null
+                  : items.fold(0, (sum, e) => sum! + e.countedPaise),
             ),
             for (final e in items)
               _EntryRow(
@@ -322,10 +325,10 @@ class _EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final e = entry;
-    final methodColour = switch (e.method) {
-      PaymentMethod.creditCard => c.creditCard,
-      PaymentMethod.cash => c.cash,
-      _ => c.money,
+    final (methodColour, methodTint) = switch (e.method) {
+      PaymentMethod.creditCard => (c.creditCard, c.creditCardTint),
+      PaymentMethod.cash => (c.cash, c.cashTint),
+      _ => (c.money, c.moneyTint),
     };
     final String title;
     final String sub;
@@ -338,6 +341,7 @@ class _EntryRow extends StatelessWidget {
       final back = DateTime.parse(e.localDate);
       sub = [
         'Back to ${e.method == PaymentMethod.cash ? 'Cash' : e.accountName}',
+        if (e.originalId == null) 'not in Loopd',
         if (bought != null) 'bought ${bought.day} ${monthNames[bought.month - 1].substring(0, 3)}',
       ].join(' · ');
       amount = '+${formatRupees(e.amountPaise)}';
@@ -363,6 +367,9 @@ class _EntryRow extends StatelessWidget {
         split = true;
       }
     }
+    // Not the owner's spending (30d): grey, with a mark in its method's
+    // colour, which also shows on its refund.
+    if (e.notMine) tag = 'Family';
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 60),
       child: Padding(
@@ -417,20 +424,35 @@ class _EntryRow extends StatelessWidget {
               children: [
                 Text(
                   amount,
-                  style: LoopdType.amount.copyWith(color: e.isRefund ? c.money : c.textPrimary, fontSize: 15),
+                  style: LoopdType.amount.copyWith(
+                    color: e.notMine
+                        ? c.textMuted
+                        : e.isRefund
+                        ? c.money
+                        : c.textPrimary,
+                    fontSize: 15,
+                  ),
                 ),
                 if (tag != null) ...[
                   const SizedBox(height: 3),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm, vertical: 1),
                     decoration: BoxDecoration(
-                      color: split ? c.moneyTint : c.surfaceRaised,
+                      color: e.notMine
+                          ? methodTint
+                          : split
+                          ? c.moneyTint
+                          : c.surfaceRaised,
                       borderRadius: BorderRadius.circular(LoopdRadius.pill),
                     ),
                     child: Text(
                       tag,
                       style: LoopdType.micro.copyWith(
-                        color: split ? c.money : c.textSecondary,
+                        color: e.notMine
+                            ? methodColour
+                            : split
+                            ? c.money
+                            : c.textSecondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

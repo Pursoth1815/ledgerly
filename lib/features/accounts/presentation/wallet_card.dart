@@ -93,7 +93,8 @@ class WalletItem {
         digits: digits,
         spentPaise: paise,
         expenses: own.entries.where((e) => !e.isRefund).length,
-        share: total <= 0 ? 0 : (paise / total).clamp(0, 1).toDouble(),
+        // Of the owner's own spending: what is family's is in neither.
+        share: total <= 0 ? 0 : (own.totalPaise / total).clamp(0, 1).toDouble(),
         account: account,
         nextDue: due,
         payBy: payBy,

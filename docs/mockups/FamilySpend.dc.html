@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Not my spending</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{h}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{c.bg}}; color: {{c.t1}}">
+
+<!-- 30 and 30a: the expense form (Add, Edit, or Transaction details). The switch sits under Lent and Split; on, both go, as a payment is only one of the three. -->
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="Transaction details" style="position: absolute; left: 0; right: 0; top: 40px; bottom: 0; box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Transaction details</h2><button aria-label="Close" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Amount</span><span style="font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 54px"><span style="color: {{c.card}}">₹</span>{{form.amount}}</span><sc-if value="{{form.on}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: {{c.card}}">Only in Home card’s bill</span></sc-if></div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{form.off}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: {{c.lendT}}; border: 1px solid {{c.lendLine}}">
+<span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: {{c.lend}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Lent this to someone?</span><span style="font-size: 12px; color: {{c.t2}}">Move it to Dues · never spending</span></span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.lend}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: {{c.moneyT}}; border: 1px solid {{c.moneyLine}}">
+<span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: {{c.money}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><circle cx="17" cy="9" r="2.6"></circle><path d="M3 19c1-3 3.3-4.6 6-4.6s5 1.6 6 4.6M15.5 14.6c2.4-.2 4.3 1.2 5.2 3.9"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Split this bill?</span><span style="font-size: 12px; color: {{c.t2}}">Spending until friends pay you back</span></span>
+<span style="font-size: 13px; font-weight: 800; color: {{c.money}}">Split</span>
+</div>
+</sc-if>
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: {{form.rowBg}}; border: 1px solid {{form.rowLine}}">
+<span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: {{form.tile}}; color: {{form.tileFg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"></path><path d="M12 16.6c-1.6-1-2.4-1.8-2.4-2.8a1.25 1.25 0 0 1 2.4-.5 1.25 1.25 0 0 1 2.4.5c0 1-.8 1.8-2.4 2.8z"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Not my spending</span><span style="font-size: 12px; color: {{c.t2}}">{{form.sub}}</span></span>
+<button role="switch" aria-checked="{{form.checked}}" aria-label="Not my spending" style="width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 3px; background: {{form.switchBg}}; display: flex; justify-content: {{form.switchAlign}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button>
+</label>
+</div>
+
+<div style="display: flex; flex-direction: column; background: {{c.bg}}; border: 1px solid {{c.line}}; border-radius: 20px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-bottom: 1px solid {{c.line}}"><span style="font-size: 12px; color: {{c.t3}}">Paid to</span><span style="font-size: 17px; font-weight: 800">{{form.shop}}</span></div>
+<div style="display: flex; justify-content: space-between; padding: 14px 16px; font-size: 14px"><span style="color: {{c.t2}}">Date and time</span><span style="font-weight: 800">{{form.when}} ›</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: {{c.t3}}">Paid with</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: {{c.s2}}"><span style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{c.t2}}">UPI</span><span style="height: 40px; border-radius: 12px; background: {{c.card}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">Credit Card</span><span style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{c.t2}}">Cash</span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: {{c.cardT}}"><span aria-hidden="true" style="width: 44px; height: 30px; border-radius: 6px; background: {{form.cardColour}}"></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">{{form.card}}</span><span style="font-size: 12px; color: {{c.t2}}">{{form.bank}}</span></span><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; box-sizing: border-box; border: 6px solid {{c.card}}"></span></div>
+</div>
+
+<button style="margin-top: auto; height: 52px; border: 0; border-radius: 26px; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 16px; font-weight: 800">Save ₹{{form.amount}}</button>
+</section>
+</sc-if>
+
+<!-- 30b: Card details, with one more switch. Bank accounts have it too, off unless turned on. -->
+<sc-if value="{{isCard}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="Card details" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Card details</h2><p style="margin: 0; font-size: 13px; font-weight: 500; color: {{c.t2}}">SMS from RBLBNK ending 6642 are linked here.</p></header>
+<div style="display: flex; flex-direction: column; border-radius: 22px; border: 1px solid {{c.line}}; overflow: hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}"><span style="flex-shrink: 0; font-size: 14px; color: {{c.t2}}">{{r.label}}</span><span style="min-width: 0; font-size: 15px; font-weight: 700; font-family: {{r.font}}; letter-spacing: {{r.space}}">{{r.value}}</span></div></sc-for>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid {{c.line}}"><span style="font-size: 14px; color: {{c.t2}}">Default credit card</span><button role="switch" aria-checked="false" aria-label="Default credit card" style="width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 3px; background: {{c.off}}; display: flex; justify-content: flex-start"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: {{c.cardT}}"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Used for family</span><span style="font-size: 12px; line-height: 17px; color: {{c.t2}}">New payments start as “Not my spending”. You can switch it off on each one.</span></span><button role="switch" aria-checked="true" aria-label="Used for family" style="width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 3px; background: {{c.card}}; display: flex; justify-content: flex-end"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button></div>
+</div>
+<button style="height: 52px; border-radius: 26px; border: 1.5px solid {{c.red}}; background: transparent; color: {{c.red}}; font: inherit; font-size: 15px; font-weight: 800">Remove card</button>
+<button style="height: 56px; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 17px; font-weight: 800">Save changes</button>
+</section>
+</sc-if>
+
+<!-- 30c and 30e: the Review Inbox. What one slide will do is said on the card before it is done. -->
+<sc-if value="{{isDeck}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 28px 20px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; align-items: center; gap: 10px"><button aria-label="Back" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{c.s2}}; color: {{c.t1}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button><h1 style="margin: 0; flex: 1; text-align: center; font-size: 20px; font-weight: 800">Review Inbox</h1><span style="padding: 4px 11px; border-radius: 99px; background: {{c.reviewT}}; color: {{c.review}}; font-size: 12px; font-weight: 700">1 New</span></header>
+<section aria-label="{{deck.a11y}}" style="box-sizing: border-box; padding: 20px; border-radius: 24px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 21px; background: {{deck.tile}}; color: {{deck.tileFg}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0"><sc-if value="{{deck.refund}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></sc-if>{{deck.initial}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{deck.title}}</span><span style="font-size: 12px; font-weight: 500; color: {{c.t3}}">{{deck.sub}}</span></span></div>
+<span style="font-size: 34px; font-weight: 800; line-height: 42px; letter-spacing: -0.6px; color: {{deck.amountColour}}">{{deck.amount}}</span>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 15px; background: {{c.s2}}"><span aria-hidden="true" style="width: 44px; height: 30px; flex-shrink: 0; border-radius: 6px; background: {{deck.cardColour}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">{{deck.card}}</span><span style="font-size: 12px; color: {{c.t2}}">{{deck.cardSub}}</span></span><sc-if value="{{deck.family}}" hint-placeholder-val="{{ true }}"><span style="padding: 4px 10px; border-radius: 99px; background: {{c.cardT}}; color: {{c.card}}; font-size: 12px; font-weight: 800">Family</span></sc-if></div>
+<sc-if value="{{deck.refund}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 15px; border: 1px solid {{c.moneyLine}}; background: {{c.moneyT}}"><span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: #60A5FA; color: #0D0F14; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">L</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; color: {{c.money}}">Refund for</span><span style="font-size: 14px; font-weight: 700">Lake Travels · ₹640</span><span style="font-size: 12px; color: {{c.t2}}">18 Dec · same card, same amount</span></span></div></sc-if>
+</section>
+<div role="group" aria-label="Slide" style="height: 58px; box-sizing: border-box; padding: 0 24px; border-radius: 29px; background: {{c.s1}}; border: 1px solid {{c.line}}; display: grid; grid-template-columns: 1fr 58px 1fr; align-items: center"><span style="display: flex; align-items: center; gap: 10px; color: {{c.red}}; font-size: 14px; font-weight: 800"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"></path></svg>{{deck.left}}</span><span aria-hidden="true" style="height: 44px; border-radius: 22px; background: {{c.t1}}; color: {{c.bg}}; display: flex; align-items: center; justify-content: center"><svg width="32" height="16" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5M22 3l5 5-5 5"></path></svg></span><span style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: {{c.money}}; font-size: 14px; font-weight: 800; white-space: nowrap">{{deck.right}}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></div>
+</main>
+</sc-if>
+
+<!-- 30d: Money's list. A family payment stays in the list, quiet, and out of the day's total. -->
+<sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+<main style="padding: 24px 20px; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 44px">Money</h1>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700; color: {{c.t3}}">Expenses</h2><span style="font-size: 13px; color: {{c.t3}}">This week</span></div>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 22px">
+<div style="display: flex; justify-content: space-between; padding: 12px 16px 4px; font-size: 13px; font-weight: 700; color: {{c.t3}}"><span>{{d.day}}</span><span>{{d.total}}</span></div>
+<sc-for list="{{d.rows}}" as="e" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: {{e.divider}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: {{e.tile}}; color: #1A1206; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{e.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">{{e.name}}</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{c.t2}}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{e.dot}}"></span>{{e.sub}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px"><span style="font-size: 16px; font-weight: 800; color: {{e.amountColour}}">{{e.amount}}</span><sc-if value="{{e.family}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 10px; background: {{c.cardT}}; color: {{c.card}}; font-size: 11px; font-weight: 800">Family</span></sc-if></span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</main>
+</sc-if>
+
+<!-- 30f: the refund sheet, opened by a tap on 30e, or by Review when Loopd is not sure which purchase it was. At most 3 purchases: same card, before the refund, in the last 90 days, the same amount or more, not fully refunded; same amount first, then newest. Show more adds 5. Not in Loopd takes it off the card's bill and leaves spending as it is. -->
+<sc-if value="{{isPick}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="Add refund" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Add refund</h2><p style="margin: 0; font-size: 13px; font-weight: 500; color: {{c.t2}}">Came back to Kiwi ••4417 · 27 Dec</p></header>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: {{c.t3}}">Amount</span><span style="font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 54px"><span style="color: {{c.money}}">₹</span>640</span><span style="font-size: 13px; font-weight: 700; color: {{c.money}}">Comes off the bill made on 18 Jan</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 id="which" style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Which purchase was it?</h3>
+<div role="radiogroup" aria-labelledby="which" style="display: flex; flex-direction: column; border-radius: 20px; border: 1px solid {{c.line}}; background: {{c.bg}}; overflow: hidden">
+<sc-for list="{{picks}}" as="p" hint-placeholder-count="3"><button role="radio" aria-checked="{{p.checked}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 0; border-bottom: {{p.divider}}; background: {{p.bg}}; color: {{c.t1}}; font: inherit; text-align: left"><span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: {{p.tile}}; color: #0D0F14; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{p.initial}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">{{p.name}}</span><span style="font-size: 12px; color: {{p.subColour}}">{{p.sub}}</span></span><span style="font-size: 15px; font-weight: 800">{{p.amount}}</span><span aria-hidden="true" style="width: 20px; height: 20px; flex-shrink: 0; border-radius: 10px; box-sizing: border-box; border: {{p.ring}}"></span></button></sc-for>
+<button style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 0; border-bottom: 1px solid {{c.line}}; background: transparent; color: {{c.money}}; font: inherit; font-size: 13px; font-weight: 800">Show more<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button role="radio" aria-checked="false" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 0; background: transparent; color: {{c.t1}}; font: inherit; text-align: left"><span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; box-sizing: border-box; border: 1.5px dashed {{c.t3}}; color: {{c.t2}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M8 12.5h8"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">Not in Loopd</span><span style="font-size: 12px; color: {{c.t2}}">Only take it off the bill</span></span><span aria-hidden="true" style="width: 20px; height: 20px; flex-shrink: 0; border-radius: 10px; box-sizing: border-box; border: 2px solid {{c.t3}}"></span></button>
+</div></div>
+<button style="height: 56px; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 17px; font-weight: 800">Save refund ₹640</button>
+<button style="height: 44px; border: 0; background: transparent; color: {{c.t2}}; font: inherit; font-size: 14px; font-weight: 700">Dismiss</button>
+</section>
+</sc-if>
+
+<!-- 30g: asked once, after Card details is saved with Used for family just turned on, and only when the card has saved payments. Split payments are left as they are. -->
+<sc-if value="{{isAsk}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{c.scrim}}"></div>
+<section role="dialog" aria-label="Change saved payments too?" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: {{c.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Change saved payments too?</h2><p style="margin: 0; font-size: 13px; font-weight: 600; line-height: 19px; color: {{c.t2}}">New payments on Home card are now “Not my spending”.</p></header>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: {{c.cardT}}; border: 1px solid {{c.cardLine}}"><span aria-hidden="true" style="width: 44px; height: 30px; flex-shrink: 0; border-radius: 6px; background: #7C2D12"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">12 saved payments</span><span style="font-size: 12px; color: {{c.t2}}">Home card · RBL Bank ••6642</span></span><span style="font-size: 16px; font-weight: 800">₹18,250</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: {{c.t2}}">They leave your totals, trends and shops. Home card’s bills stay the same.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><button style="height: 56px; border-radius: 28px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; font: inherit; font-size: 17px; font-weight: 800">Change all 12</button><button style="height: 52px; border-radius: 26px; border: 0; background: {{c.s2}}; color: {{c.t1}}; font: inherit; font-size: 15px; font-weight: 800">Only new payments</button></div>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["off","on","card","deck","list","refund","pick","ask"],"default":"off"},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',s1:'#FFFFFF',s2:'#ECEEF3',line:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',moneyT:'#E1F4EA',moneyLine:'#A7DCC3',lend:'#A14A06',lendT:'#FDF0D8',lendLine:'#F2CF8F',card:'#6D28D9',cardT:'#EFE9FD',cardLine:'#CDBBF7',review:'#B03A0A',reviewT:'#FDEADB',red:'#B91C1C',off:'#C3C8D2',onAccent:'#FFFFFF',scrim:'rgba(17,20,27,0.45)'};
+    return {bg:'#0D0F14',s1:'#161922',s2:'#1F2330',line:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',moneyT:'rgba(52,211,153,0.12)',moneyLine:'rgba(52,211,153,0.35)',lend:'#FBBF24',lendT:'rgba(251,191,36,0.12)',lendLine:'rgba(251,191,36,0.4)',card:'#C4A5FF',cardT:'rgba(167,139,250,0.16)',cardLine:'rgba(167,139,250,0.4)',review:'#FF9F5A',reviewT:'rgba(255,159,90,0.15)',red:'#FF7B7B',off:'#3A4050',onAccent:'#0D0F14',scrim:'rgba(0,0,0,0.6)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = this.props.view || 'off';
+    // Made up. Home card (RBL Bank) is used for family; Kiwi (YES BANK) is the owner's own.
+    const RBL = '#7C2D12', YES = '#1D4ED8';
+    const on = view === 'on';
+    const form = on
+      ? { on: true, off: false, amount: '3,400', shop: 'Green Basket', when: '18 Dec, 5:20 pm', card: 'Home card', bank: 'RBL Bank ••6642', cardColour: RBL, sub: 'Home card is used for family', rowBg: c.cardT, rowLine: c.cardLine, tile: c.card, tileFg: c.onAccent, checked: 'true', switchBg: c.card, switchAlign: 'flex-end' }
+      : { on: false, off: true, amount: '1,250', shop: 'Lake Pharmacy', when: '18 Dec, 11:10 am', card: 'Kiwi', bank: 'YES BANK ••4417', cardColour: YES, sub: 'For family · only in the card’s bill', rowBg: c.s2, rowLine: c.line, tile: c.line, tileFg: c.t1, checked: 'false', switchBg: c.off, switchAlign: 'flex-start' };
+    const sans = 'inherit', mono = "'JetBrains Mono', monospace";
+    const rows = [['Nickname', 'Home card', sans, '0'], ['Bank', 'RBL Bank', sans, '0'], ['Last four digits', '6642', mono, '3px'], ['Alert email', 'asha.k@example.com ›', sans, '0'], ['Billing date', '18th of every month ›', sans, '0']].map(([label, value, font, space]) => ({ label, value, font, space }));
+    const deck = view === 'refund'
+      ? { refund: true, family: false, a11y: 'Refund, ₹640, for Lake Travels', initial: '', title: 'Refund', sub: 'Detected from SMS · 27 Dec, 5:10 pm', amount: '₹640', amountColour: c.money, tile: c.moneyT, tileFg: c.money, cardColour: YES, card: 'Kiwi · YES BANK', cardSub: 'Credit card ••4417', left: 'Delete', right: 'Add refund' }
+      : { refund: false, family: true, a11y: 'Green Basket, ₹3,400, family', initial: 'G', title: 'Green Basket', sub: 'Detected from SMS · 18 Dec, 5:20 pm', amount: '₹3,400', amountColour: c.t1, tile: c.s2, tileFg: c.t1, cardColour: RBL, card: 'Home card · RBL Bank', cardSub: 'Credit card ••6642', left: 'Delete', right: 'Save' };
+    const FOOD = 'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-2.5 4-2.5 6.5H17V21';
+    const CART = 'M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01';
+    const FUEL = 'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M5 10h10M15 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3';
+    const days = [
+      { day: 'Today · Fri 18 Dec', total: '₹420', rows: [
+        { name: 'Green Basket', sub: 'Groceries · 5:20 pm', amount: '₹3,400', family: true, dot: c.card, tile: '#A3E635', icon: CART },
+        { name: 'Lake Mess', sub: 'Food · 1:15 pm', amount: '₹420', family: false, dot: c.money, tile: '#FB923C', icon: FOOD }
+      ] },
+      { day: 'Yesterday · Thu 17 Dec', total: '₹1,300', rows: [
+        { name: 'City Fuels', sub: 'Fuel · 6:40 pm', amount: '₹1,300', family: false, dot: c.card, tile: '#F97316', icon: FUEL }
+      ] }
+    ].map(d => ({ ...d, rows: d.rows.map((r, i, a) => ({ ...r, amountColour: r.family ? c.t3 : c.t1, divider: i < a.length - 1 ? '1px solid ' + c.line : '0' })) }));
+    const picks = [
+      { initial: 'L', name: 'Lake Travels', sub: '18 Dec · same amount', amount: '₹640', tile: '#60A5FA', chosen: true },
+      { initial: 'G', name: 'Green Basket', sub: '14 Dec', amount: '₹1,120', tile: '#A3E635', chosen: false },
+      { initial: 'C', name: 'City Fuels', sub: '9 Dec', amount: '₹1,300', tile: '#F97316', chosen: false }
+    ].map((p) => ({ ...p, checked: p.chosen ? 'true' : 'false', bg: p.chosen ? c.moneyT : 'transparent', subColour: p.chosen ? c.money : c.t2, ring: p.chosen ? '6px solid ' + c.money : '2px solid ' + c.t3, divider: '1px solid ' + c.line }));
+    const heights = { off: 900, on: 760, card: 760, deck: 470, list: 520, refund: 560, pick: 760, ask: 520 };
+    return {
+      c, form, rows, deck, days, picks, h: (heights[view] || 900) + 'px',
+      isForm: view === 'off' || view === 'on', isCard: view === 'card', isDeck: view === 'deck' || view === 'refund', isList: view === 'list', isPick: view === 'pick', isAsk: view === 'ask'
+    };
+  }
+}
+</script>
+</body>
+</html>

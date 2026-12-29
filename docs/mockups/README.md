@@ -142,6 +142,13 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 29l | While sliding: a narrow light at the side, and the handle under the card (round 64) | 12 | Drag the card or the handle; tap Delete or Save |
 | 29o | The same slide on every list (round 64) | 12 | Slide left; Undo |
 | 29p | Notifications: a show, and a bus with the call button (round 65) | 12 | Show ticket, Done; the white circle calls the conductor |
+| 30, 30a | Expense form: Not my spending, off and on (round 66) | 12 | The switch; Lent and Split go away while it is on |
+| 30b | Card details: Used for family | 12 | The switch, then Save changes |
+| 30c | Review Inbox: a payment on a family card | 12 | Slide right to save as family |
+| 30d | Money: a family payment in the list | 12 | Tap to open it |
+| 30e | Review Inbox: a card refund | 12 | Slide right to add it; tap to choose |
+| 30f | Add refund: which purchase was it? | 12 | A purchase, Show more, Not in Loopd, Save refund, Dismiss |
+| 30g | Change saved payments too? | 12 | Change all, Only new payments |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -419,6 +426,19 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 66: Not my spending, and refunds from the inbox (29 Dec 2026)
+
+Asked for by the owner: some payments on their cards are for family, and a card refund could not be added from the inbox. **Approved and built** (`FamilySpend`, `RefundInbox`, `RefundPick`).
+
+- **30, 30a · Not my spending:** a switch under Lent and Split, on UPI, Credit Card and Cash. On, the payment leaves Today, Money's totals, trends, categories and shops. A card's bill still counts it, and the line under the amount says so. Its refund follows it. A split payment can't be turned on.
+- **30b · Used for family:** at the end of Card details and Account details. New payments start as not my spending, however they are saved: the form, a slide, Looks Good or the notification. The switch on each payment changes only that one.
+- **30g** is asked once, after saving with the switch newly on, and only when there are saved payments to change. Split ones stay as they are. Undo takes them all back.
+- **30c, 30d · Family** is a small violet mark in the Review Inbox and in Money's list, where the amount is grey.
+- **30e · A card refund** with one purchase of the same amount shows it in green, and a slide right adds it. With none or several, Review opens 30f.
+- **30f** lists purchases on the same card, made before the refund, in the last 90 days, with enough left to refund: the same amount first, then the newest. It shows three, and Show more adds five. **Not in Loopd** only takes the money off the bill.
+- **Built, not drawn:** tapping a "Not in Loopd" refund in Money opens a small sheet with its amount, card and Delete, because it has no purchase to open.
+- **Also changed:** Split's line reads "Spending until friends pay you back", as in 30, and Today's count of expenses leaves out refunds and family payments.
 
 ## Review round 65: the show's notification, and calling the conductor (28 Dec 2026)
 

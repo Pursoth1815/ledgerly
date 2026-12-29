@@ -219,6 +219,7 @@ void main() {
   testWidgets('with no bank account, it offers to add one', (tester) async {
     AccountKind? asked;
     await pumpForm(tester, onAddAccount: (context, kind) async => asked = kind);
+    await scrollFormTo(tester, find.text('+ Add bank account'));
     expect(find.text('No bank accounts yet. UPI is paid from one.'), findsOneWidget);
     await tapText(tester, '+ Add bank account');
     expect(asked, AccountKind.bank);
@@ -295,6 +296,7 @@ void main() {
 
     testWidgets('an account that still exists is not marked Removed', (tester) async {
       await pumpForm(tester, seed: seedOne, expenseId: () => id);
+      await scrollFormTo(tester, find.text('Primary'));
       expect(find.text('Primary'), findsOneWidget);
       expect(find.text('Removed'), findsNothing);
     });
@@ -308,6 +310,7 @@ void main() {
         },
         expenseId: () => id,
       );
+      await scrollFormTo(tester, find.text('Primary'));
       expect(find.text('Primary'), findsOneWidget);
       expect(find.text('Removed'), findsOneWidget);
       expect(save(tester).onTap, isNotNull);

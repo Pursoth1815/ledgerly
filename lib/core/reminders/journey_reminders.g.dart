@@ -43,4 +43,4 @@ final class JourneyRemindersProvider extends $FunctionalProvider<JourneyReminder
   }
 }
 
-String _$journeyRemindersHash() => r'22b0b7b84605873203116eeba078d566f40ca85b';
+String _$journeyRemindersHash() => r'45f0d728d0b78f8c56a7acd336fbb845ba505961';

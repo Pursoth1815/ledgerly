@@ -29,7 +29,7 @@ class SpendingCard extends StatelessWidget {
     final todayPaise = month.entries.where((e) => e.localDate == today).fold(0, (sum, e) => sum + e.countedPaise);
     final methods = month.byMethod;
     final monthLabel = '${monthName(now)} so far';
-    final count = month.entries.length;
+    final count = month.entries.where((e) => !e.isRefund && !e.notMine).length;
     final countText = count == 1 ? '1 expense' : '$count expenses';
     Color colour(PaymentMethod m) => switch (m) {
       PaymentMethod.creditCard => LoopdOceanCard.creditCard,

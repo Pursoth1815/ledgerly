@@ -14,8 +14,9 @@ export 'presentation/expense_sheet.dart'
 export 'presentation/form_parts.dart' show AmountField, DetailsButton, DetailsCard, DetailsField, FormSectionTitle;
 export 'presentation/money_screen.dart' show MoneyScreen, OpenAccounts;
 export 'presentation/providers/expense_providers.dart' show expenseCategoriesProvider, moneyShowsLendingProvider;
+export 'presentation/refund_pick_sheet.dart' show RefundPickSheet, purchaseName, showRefundPickSheet;
 export 'presentation/refund_sheet.dart' show RefundSheet, showRefundSheet;
-export 'presentation/shop_page.dart' show ShopPage;
+export 'presentation/shop_page.dart' show ShopPage, ShopTile;
 export 'presentation/spending_parts.dart' show categoryLook;
 export 'presentation/spending_sheet.dart'
     show SpendingSheet, SpendingView, showAccountExpensesSheet, showBillExpensesSheet;

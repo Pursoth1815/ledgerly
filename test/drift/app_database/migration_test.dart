@@ -621,4 +621,27 @@ void main() {
     );
     await db.close();
   });
+
+  test('35 to 36 keeps every account and payment as the owner’s own', () async {
+    final schema = await verifier.schemaAt(35);
+    schema.rawDatabase.execute(
+      'INSERT INTO accounts (id, kind, name, is_default, created_at) '
+      "VALUES ('card', 'credit_card', 'Kiwi', 1, 10), ('food', 'category', 'Food', 0, 10)",
+    );
+    schema.rawDatabase.execute(
+      'INSERT INTO ledger_transactions (id, kind, payment_method, occurred_at, local_date, revision, created_at, '
+      "updated_at) VALUES ('t-1', 'expense', 'credit_card', 10, '2026-12-20', 1, 10, 10)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 36);
+    final account = await db
+        .customSelect("SELECT name, for_family FROM accounts WHERE id = 'card'")
+        .getSingle();
+    expect(account.data, {'name': 'Kiwi', 'for_family': 0});
+    final payment = await db
+        .customSelect('SELECT id, not_mine FROM ledger_transactions')
+        .getSingle();
+    expect(payment.data, {'id': 't-1', 'not_mine': 0});
+    await db.close();
+  });
 }

@@ -15,12 +15,14 @@ import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_switch.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
+import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'alert_email_sheet.dart';
 import 'bank_field.dart';
 import 'bill_due_sheet.dart';
 import 'digits_text.dart';
+import 'family_sheet.dart';
 import 'providers/accounts_providers.dart';
 
 /// Opens Account details or Card details (mockups A5 and A6). Shows a toast
@@ -34,7 +36,10 @@ Future<void> showAccountDetailsSheet(
     context: context,
     builder: (_) => AccountDetailsSheet(account: account, clock: clock),
   );
-  if (message != null && context.mounted) {
+  if (message == null || !context.mounted) return;
+  // Used for family was just switched on: the saved ones are asked about.
+  if (!account.forFamily && await askSavedPayments(context, account.id)) return;
+  if (context.mounted) {
     showLoopdToast(
       context,
       message,
@@ -44,7 +49,7 @@ Future<void> showAccountDetailsSheet(
 }
 
 /// The nickname, bank, last digits, the alert email (personal build), a
-/// card's bill due date, the default and Remove. Past expenses stay on this account and show the new details.
+/// card's bill due date, the default, Used for family and Remove. Past expenses stay on this account and show the new details.
 /// Digits already used by another account of this kind, or the same ending
 /// at the same bank, cannot be saved, because they link each SMS. Removing asks once more.
 class AccountDetailsSheet extends ConsumerStatefulWidget {
@@ -74,6 +79,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
   late int? _dueDay = widget.account.billDueDay;
   late int? _payDays = widget.account.billPayDays;
   late String? _alertEmail = widget.account.alertEmail;
+  late bool _forFamily = widget.account.forFamily;
   bool _confirmRemove = false;
   bool _saving = false;
   String? _error;
@@ -90,6 +96,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
       _dueDay != _account.billDueDay ||
       (_dueDay != null && _payDays != _account.billPayDays) ||
       _alertEmail != _account.alertEmail ||
+      _forFamily != _account.forFamily ||
       _bankChanged ||
       _digitsChanged;
 
@@ -185,6 +192,7 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
             bank: _bankChanged && _bankName != null ? (name: _bankName!, code: _bankCode) : null,
             last4: _digitsChanged ? _last4.text : null,
             alertEmail: _alertEmail != _account.alertEmail ? (address: _alertEmail) : null,
+            forFamily: _forFamily,
           );
       if (mounted) Navigator.of(context).pop('Saved changes');
     } on LedgerException catch (error) {
@@ -397,6 +405,41 @@ class _AccountDetailsSheetState extends ConsumerState<AccountDetailsSheet> {
                               value: _isDefault,
                               activeColor: accent,
                               onChanged: (value) => setState(() => _isDefault = value),
+                            ),
+                          ],
+                        ),
+                      ),
+                      divider,
+                      // 30b (owner, 29 Dec 2026).
+                      AnimatedContainer(
+                        duration: LoopdMotion.of(context).quick,
+                        color: _forFamily ? (_isCard ? c.creditCardTint : c.moneyTint) : const Color(0x00000000),
+                        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Used for family', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'New payments start as “Not my spending”. You can switch it off on each one.',
+                                    style: LoopdType.caption.copyWith(
+                                      color: c.textSecondary,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: LoopdSpace.md),
+                            LoopdSwitch(
+                              label: 'Used for family',
+                              value: _forFamily,
+                              activeColor: accent,
+                              onChanged: (value) => setState(() => _forFamily = value),
                             ),
                           ],
                         ),

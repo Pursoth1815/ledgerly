@@ -4,7 +4,7 @@ Postponed features for the personal app (Loopd).
 
 Nothing in this file is part of the roadmap. No phase allocates time to it. An item moves into the plan only when you decide to schedule it.
 
-Last updated: 2026-12-26
+Last updated: 2026-12-29
 
 ## Postponed
 
@@ -77,6 +77,7 @@ These are out of scope and must not come back under another name:
 - Budgets: monthly and category limits with alerts (owner, 19 Dec 2026). Spending trends show how spending changes instead
 - Bank statement CSV import (owner, 19 Dec 2026)
 - Investments: a section with what was put in, by month and by fund or scheme (owner, 26 Dec 2026). A SIP, PLI or APY is only a repeating payment in the Agenda
+- Job mail alerts from Gmail (owner, 29 Dec 2026). The background test failed: the phone runs most checks only when Loopd is opened
 
 ## Moved into the plan
 

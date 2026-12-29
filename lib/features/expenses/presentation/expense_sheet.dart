@@ -18,6 +18,7 @@ import '../../../design_system/components/loopd_segmented.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/components/loopd_source_strip.dart';
+import '../../../design_system/components/loopd_switch.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
@@ -206,6 +207,7 @@ class ExpenseSheet extends ConsumerStatefulWidget {
   static const formKey = ValueKey('expense-form');
   static const lentKey = ValueKey('expense-lent');
   static const splitKey = ValueKey('expense-split');
+  static const notMineKey = ValueKey('expense-not-mine');
 
   @override
   ConsumerState<ExpenseSheet> createState() => _ExpenseSheetState();
@@ -228,6 +230,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
   /// The friends the bill is split with (round 49); empty when it is not.
   SplitPlan _split = const SplitPlan([]);
+
+  /// "Not my spending" as the owner set it, or as it was saved; null follows
+  /// the account or card: on when it is used for family (30a).
+  bool? _notMineSet;
+
+  /// A split bill is the owner's: their share is their own.
+  bool _notMine(LedgerAccount? account) => _split.isEmpty && (_notMineSet ?? account?.forFamily ?? false);
 
   /// Its account or card when that has been removed since, so it can still
   /// be shown and kept.
@@ -320,6 +329,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         return;
       }
       _original = expense;
+      _notMineSet = expense.notMine;
       final friends = [
         for (final share in expense.shares)
           SplitFriend(
@@ -456,7 +466,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     });
   }
 
-  Future<void> _save({required int amountPaise, required String fundingId, required String categoryName}) async {
+  Future<void> _save({
+    required int amountPaise,
+    required String fundingId,
+    required String categoryName,
+    required bool notMine,
+  }) async {
     final ledger = ref.read(ledgerEngineProvider);
     final original = _original;
     // A split bill: the amount typed is the whole bill, and what is saved as
@@ -499,6 +514,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             merchant: text(_merchant),
             note: text(_note),
             channel: item.method?.shownAs == _method ? item.channel : null,
+            notMine: notMine,
           ),
           split: shares,
         );
@@ -533,6 +549,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 note: text(_note),
                 channel: channel,
                 id: widget.draft?.id,
+                notMine: notMine,
               );
         done = ExpenseDone(
           id: id,
@@ -565,6 +582,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             merchant: text(_merchant),
             note: text(_note),
             channel: channel,
+            notMine: notMine,
           );
         }
         if (_categoryId != original.categoryId) {
@@ -716,6 +734,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     Widget body;
     String? fundingId;
     var categoryName = '';
+    var notMine = false;
     if (failed) {
       body = const Align(
         alignment: Alignment.topCenter,
@@ -734,6 +753,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         _ => null,
       };
       fundingId = _chosen(choices);
+      final account = choices.where((a) => a.id == fundingId).firstOrNull;
+      notMine = _notMine(account);
+      // It is lent, split or not the owner's: never two of them.
+      final canLend = _canLend && _split.isEmpty && !notMine;
+      final canSplit = _canSplit && !notMine;
       final categories = categoriesAsync.requireValue;
       categoryName = categories.where((k) => k.id == _categoryId).firstOrNull?.name ?? '';
       body = ListView(
@@ -745,7 +769,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             controller: _amount,
             accent: accent,
             autofocus: !_editing && !_reviewing,
-            below: _split.isEmpty || !validAmount
+            below: notMine
+                ? Text(
+                    _method == PaymentMethod.creditCard
+                        ? 'Only in ${account?.nickname ?? 'the card'}’s bill'
+                        : 'Not counted in your spending',
+                    style: LoopdType.small.copyWith(color: accent, fontWeight: FontWeight.w700),
+                  )
+                : _split.isEmpty || !validAmount
                 ? null
                 : Text(
                     'Your share ${formatRupees(_split.ownPaise(amountPaise))} · '
@@ -753,17 +784,35 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                     style: LoopdType.small.copyWith(color: c.money, fontWeight: FontWeight.w700),
                   ),
           ),
-          if (_canLend && _split.isEmpty) ...[
+          if (canLend) ...[
             const SizedBox(height: 18),
             _LentCard(onTap: _saving ? null : () => Navigator.of(context).pop(const _LendInstead())),
           ],
-          if (_canSplit) ...[
-            SizedBox(height: _canLend && _split.isEmpty ? 10 : 18),
+          if (canSplit) ...[
+            SizedBox(height: canLend ? 10 : 18),
             _SplitCard(
               plan: _split,
               onTap: _saving
                   ? null
                   : () => _openSplit(billPaise: amountPaise, fundingId: fundingId, categoryName: categoryName),
+            ),
+          ],
+          if (_split.isEmpty) ...[
+            SizedBox(height: canLend || canSplit ? 10 : 18),
+            _NotMineCard(
+              value: notMine,
+              accent: accent,
+              tint: switch (_method) {
+                PaymentMethod.creditCard => c.creditCardTint,
+                PaymentMethod.cash => c.cashTint,
+                _ => c.moneyTint,
+              },
+              sub: notMine && account != null && account.forFamily
+                  ? '${account.nickname} is used for family'
+                  : _method == PaymentMethod.creditCard
+                  ? 'For family · only in the card’s bill'
+                  : 'For family · not in your totals',
+              onChanged: _saving ? null : (value) => setState(() => _notMineSet = value),
             ),
           ],
           const SizedBox(height: 22),
@@ -913,7 +962,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             // A split bill is saved whole: it is all spending until paid back.
             label: validAmount ? 'Save ${formatRupees(amountPaise)}' : 'Save',
             onTap: canSave
-                ? () => _save(amountPaise: amountPaise, fundingId: fundingId!, categoryName: categoryName)
+                ? () => _save(
+                    amountPaise: amountPaise,
+                    fundingId: fundingId!,
+                    categoryName: categoryName,
+                    notMine: notMine,
+                  )
                 : null,
           ),
         ],
@@ -1418,7 +1472,7 @@ class _SplitCard extends StatelessWidget {
     final split = !plan.isEmpty;
     final title = split ? 'Split with ${names([for (final f in plan.friends) f.name])}' : 'Split this bill?';
     final sub = !split
-        ? 'Their shares go to Dues · spending until paid back'
+        ? 'Spending until friends pay you back'
         // Equal shares can still differ: a friend who paid back more than
         // an equal share keeps that.
         : plan.equal && plan.friends.every((f) => f.amountPaise == plan.friends.first.amountPaise)
@@ -1465,6 +1519,70 @@ class _SplitCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Not my spending" (30 and 30a; owner, 29 Dec 2026): paid for family, so it
+/// counts in the card's bill and nowhere else.
+class _NotMineCard extends StatelessWidget {
+  const _NotMineCard({
+    required this.value,
+    required this.accent,
+    required this.tint,
+    required this.sub,
+    required this.onChanged,
+  });
+
+  final bool value;
+
+  /// The method's colour, and its tint.
+  final Color accent;
+  final Color tint;
+  final String sub;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      key: ExpenseSheet.notMineKey,
+      duration: LoopdMotion.of(context).quick,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: value ? tint : c.surfaceRaised,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: value ? accent.withValues(alpha: 0.35) : c.line),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: value ? accent : c.background.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.home_outlined, size: 22, color: value ? c.background : c.textSecondary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Not my spending',
+                  style: LoopdType.body.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(sub, style: LoopdType.small.copyWith(color: c.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          LoopdSwitch(label: 'Not my spending', value: value, activeColor: accent, onChanged: onChanged),
+        ],
       ),
     );
   }

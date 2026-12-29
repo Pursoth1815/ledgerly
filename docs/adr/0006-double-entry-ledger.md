@@ -51,6 +51,12 @@ Lending, ATM withdrawals, card bills, refunds and Cash in hand must never distor
 - **A write-off** closes what is left in all of a person's loans, against the new `write_off` account. It has no method or bank, is never spending, and can be removed.
 - **One read for every screen:** `watchLending()` gives a `LendingReport`. "Lent" and "back" cover open loans only, so they always differ by what is owed. A changed entry says Edited.
 
+## Not my spending (29 Dec 2026, database version 36)
+
+- **`ledger_transactions.not_mine`** marks an expense paid for family. Its postings are the same as any expense, so the card's bill is right; only `SpendingEntry.countedPaise` is 0, and every spending total reads that. A refund takes the mark from its purchase when it is read. Only an expense may have it, and splitting a bill makes it the owner's again.
+- **`accounts.for_family`** is only the starting value for new payments. Changing it never changes a saved one, except through `markAllNotMine`, which is one operation with one Undo and leaves split bills alone.
+- **A card refund whose purchase isn't in Loopd** is an `adjustment` transaction (`recordBillCredit`): the card gets the money and nothing is spending. It is listed as a refund with no original.
+
 ## Alternatives considered
 
 - Single-entry rows with a kind column: simpler tables, but the rules spread across queries.

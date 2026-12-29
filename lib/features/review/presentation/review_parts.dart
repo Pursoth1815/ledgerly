@@ -58,6 +58,35 @@ Future<bool> looksGood(BuildContext context, WidgetRef ref, InboxItem item, {Str
   return true;
 }
 
+/// Add refund on a refund with one purchase it can be for (30e): saves it
+/// as that [purchase]'s, with Undo. Says whether it was saved.
+Future<bool> addRefund(
+  BuildContext context,
+  WidgetRef ref,
+  InboxItem item,
+  SpendingEntry purchase, {
+  required String name,
+}) async {
+  final inbox = ref.read(captureInboxEngineProvider);
+  final page = pageOf(context);
+  try {
+    await inbox.confirmRefund(item.id, purchaseId: purchase.id);
+  } on Exception {
+    if (context.mounted) {
+      showLoopdToast(context, 'Could not add this one. Tap it to pick the purchase.', kind: LoopdToastKind.problem);
+    }
+    return false;
+  }
+  if (!page.mounted) return true;
+  showLoopdToast(
+    page,
+    'Refund of ${formatRupees(item.amountPaise)} · $name',
+    action: 'Undo',
+    onAction: () => undoInboxAction(page, () => inbox.undoConfirm(item.id)),
+  );
+  return true;
+}
+
 /// Dismiss on a not-spending item, with Undo. Says whether it is gone.
 Future<bool> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) async {
   final inbox = ref.read(captureInboxEngineProvider);
@@ -168,6 +197,14 @@ class InboxAvatar extends StatelessWidget {
     if (category != null && item.state == InboxState.ready) {
       return CategoryTile(colour: category!.colour, icon: category!.icon, size: size);
     }
+    if (item.isCardRefund) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: c.moneyTint, shape: BoxShape.circle),
+        child: Icon(Icons.undo_rounded, size: size * 0.52, color: c.money),
+      );
+    }
     final title = itemTitle(item);
     final (background, foreground, letter) = switch (item) {
       _ when item.state == InboxState.notSpending => (c.surfaceRaised, c.textSecondary, '₹'),
@@ -200,6 +237,7 @@ class InboxItemHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final colour = item.isCardRefund ? c.money : c.textPrimary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -233,7 +271,7 @@ class InboxItemHead extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     formatRupees(item.amountPaise),
-                    style: LoopdType.amountLarge.copyWith(color: c.textPrimary, fontSize: 24),
+                    style: LoopdType.amountLarge.copyWith(color: colour, fontSize: 24),
                   ),
                 ),
               ),
@@ -242,7 +280,7 @@ class InboxItemHead extends StatelessWidget {
         ),
         if (!brief) ...[
           const SizedBox(height: LoopdSpace.lg),
-          Text(formatRupees(item.amountPaise), style: LoopdType.amountLarge.copyWith(color: c.textPrimary)),
+          Text(formatRupees(item.amountPaise), style: LoopdType.amountLarge.copyWith(color: colour)),
         ],
       ],
     );
@@ -250,7 +288,8 @@ class InboxItemHead extends StatelessWidget {
 }
 
 /// The account or card of a full card, and how it was paid. With [category]
-/// its name is at the right end, in place of the method's badge.
+/// its name is at the right end, in place of the method's badge; one that
+/// will be saved as "Not my spending" says Family there (30c).
 class InboxSourceStrip extends StatelessWidget {
   const InboxSourceStrip({required this.item, this.account, this.category, super.key});
 
@@ -297,7 +336,11 @@ class InboxSourceStrip extends StatelessWidget {
           : LoopdMiniCard(color: bankColour(account.bankName, c), lastFour: account.last4),
       title: title,
       subtitle: line,
-      trailing: category != null
+      trailing: item.isCardRefund
+          ? null
+          : item.kind == InboxKind.spend && (account?.forFamily ?? false)
+          ? LoopdBadge(label: 'Family', color: chipColour, tint: chipTint)
+          : category != null
           ? ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 110),
               child: Text(
@@ -315,14 +358,18 @@ class InboxSourceStrip extends StatelessWidget {
 }
 
 /// A payment's card (29f and 29j): what it is, and the account with its
-/// category. Unclear ones have an orange border. The slides, and the tap that
+/// category. Unclear ones have an orange border, and so has a refund with no
+/// [refundFor]. The slides, and the tap that
 /// opens it, are its owner's.
 class InboxItemCard extends StatelessWidget {
-  const InboxItemCard({required this.item, this.account, this.category, this.brief = false, super.key});
+  const InboxItemCard({required this.item, this.account, this.category, this.refundFor, this.brief = false, super.key});
 
   final InboxItem item;
   final LedgerAccount? account;
   final LedgerCategory? category;
+
+  /// For a refund: the one purchase it can be for, and its category (30e).
+  final (SpendingEntry, LedgerCategory)? refundFor;
 
   /// Today's lower one.
   final bool brief;
@@ -330,7 +377,7 @@ class InboxItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final look = item.state == InboxState.needsLook;
+    final look = item.state == InboxState.needsLook || (item.isCardRefund && refundFor == null);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -348,6 +395,44 @@ class InboxItemCard extends StatelessWidget {
             account: account,
             category: item.state == InboxState.ready ? category?.name ?? 'Misc' : null,
           ),
+          if (refundFor case (final purchase, final category)? when !brief) ...[
+            const SizedBox(height: LoopdSpace.md),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: c.moneyTint,
+                borderRadius: BorderRadius.circular(LoopdRadius.inner),
+                border: Border.all(color: c.money.withValues(alpha: 0.35)),
+              ),
+              child: Row(
+                children: [
+                  ShopTile(name: purchaseName(purchase, category), colour: category.colour, size: 38),
+                  const SizedBox(width: LoopdSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Refund for',
+                          style: LoopdType.caption.copyWith(color: c.money, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          '${purchaseName(purchase, category)} · ${formatRupees(purchase.amountPaise)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
+                        ),
+                        Text(
+                          '${shortDay(purchase.occurredAt.toLocal())} · same card, same amount',
+                          style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

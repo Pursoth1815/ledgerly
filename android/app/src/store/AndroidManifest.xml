@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Its own name, to tell it from the personal build on one phone (ADR 0017). -->
+    <application
+        android:label="Loopd Store"
+        tools:replace="android:label" />
+</manifest>

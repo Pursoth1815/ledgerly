@@ -701,7 +701,7 @@ Installed on the owner's phone on 27 Dec 2026, where it opened with no errors in
 
 Not Yet Verified: a real question, before enough months are saved; the next real ICICI message about a debit still to come, and its row on the phone. iOS: Not Yet Verified.
 
-## Phase 14: plan approved by the owner (29 Dec 2026), not started
+## Phase 14: started (30 Dec 2026)
 
 **Purpose:** make Loopd safe to rely on every day, and release it as version 1.0. No new features. Phase 13 is only later ideas, so it is passed over.
 
@@ -739,3 +739,13 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 3. **First run** as in part 3. It is drawn and approved before its code.
 4. **Export logs** as drawn in 10h.
 5. **Three small points:** exact alarms stay as they are now (Loopd asks for the permission); the iOS compile check runs once before each release; if the phone's key store ever fails, Loopd does not open and a backup is restored.
+
+**Part 1, a safe daily build, as built (30 Dec 2026, `chore/release-signing`)**
+
+- **Signing:** `tool/signing.sh` makes Loopd's key once, on the owner's Mac, and signs each build for the phone (ADR 0017).
+- **The store build** is a separate app, Loopd Store, `com.pursoth.loopd.store`.
+- **The background test** is removed from Loopd Spikes. The Spikes and Component gallery icons and buttons are only in test builds, so they leave the phone with this change.
+- **Tried first** with Loopd Store and a throwaway key on the phone: the new key was accepted as an update, the data folder stayed, the encrypted data opened, and the old key was refused afterwards.
+- **The two self transfer problems from Phase 4** are left as they are; the owner reports them if they come back (30 Dec 2026).
+- **Installed on the owner's phone (30 Dec 2026)** with the owner's key, after a backup: the update was accepted, the data folder and permissions stayed, and the encrypted data opened. Approved by the owner the same day, after being asked to test the lock, Gmail, a backup and a payment SMS on the release build.
+- **GitHub's checks failed for #149 to #151** because one generated file, `journey_reminders.g.dart`, was out of date. The app itself was right. #152 brought it up to date; the hand-over checks now always run the generator.

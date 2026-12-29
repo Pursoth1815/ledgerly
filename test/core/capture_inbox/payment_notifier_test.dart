@@ -306,10 +306,9 @@ void main() {
       ],
     );
     expect(only().title, '₹512.40 · Refund');
-    expect(only().status, 'Not spending');
-    for (final action in [NoticeAction.looksGood, NoticeAction.delete]) {
-      expect(await notifier.act(NoticeCommand(action, only().id, only().version)), isFalse);
-    }
+    // Review opens Add refund (30f): only a purchase, or the bill, takes it.
+    expect((only().tone, only().status), (NoticeTone.review, 'Which purchase was it?'));
+    expect(await notifier.act(NoticeCommand(NoticeAction.looksGood, only().id, only().version)), isFalse);
     await expectLater(inbox.confirm((await inbox.pending()).single.id), throwsA(isA<InboxException>()));
     expect(await live(), 0);
   });

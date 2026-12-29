@@ -3473,6 +3473,78 @@
       "x": 2350,
       "y": 63050
     },
+    "FamilySpend.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30 · Expense sheet: Not my spending, off",
+      "w": 390,
+      "x": 0,
+      "y": 64780
+    },
+    "FamilySpendOn.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30a · The same, on (a family card)",
+      "w": 390,
+      "x": 470,
+      "y": 64780
+    },
+    "FamilySpendCard.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30b · Card details: Used for family",
+      "w": 390,
+      "x": 940,
+      "y": 64780
+    },
+    "FamilySpendInbox.dc.html": {
+      "h": 470,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30c · Review Inbox: a payment on a family card",
+      "w": 390,
+      "x": 1410,
+      "y": 64780
+    },
+    "FamilySpendList.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30d · Money: the Family mark",
+      "w": 390,
+      "x": 1880,
+      "y": 64780
+    },
+    "RefundInbox.dc.html": {
+      "h": 560,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30e · Review Inbox: a refund and its purchase",
+      "w": 390,
+      "x": 2350,
+      "y": 64780
+    },
+    "RefundPick.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30f · Add refund: choose the purchase",
+      "w": 390,
+      "x": 2820,
+      "y": 64780
+    },
+    "FamilySpendAsk.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30g · After turning it on: saved payments too?",
+      "w": 390,
+      "x": 3290,
+      "y": 64780
+    },
     "ShowNotice.dc.html": {
       "h": 1210,
       "is_interactive": true,
@@ -3580,6 +3652,78 @@
       "w": 390,
       "x": 6110,
       "y": 63050
+    },
+    "FamilySpendLight.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30 · Expense sheet: Not my spending, off (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 64780
+    },
+    "FamilySpendOnLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30a · The same, on (a family card) (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 64780
+    },
+    "FamilySpendCardLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30b · Card details: Used for family (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 64780
+    },
+    "FamilySpendInboxLight.dc.html": {
+      "h": 470,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30c · Review Inbox: a payment on a family card (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 64780
+    },
+    "FamilySpendListLight.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30d · Money: the Family mark (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 64780
+    },
+    "RefundInboxLight.dc.html": {
+      "h": 560,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30e · Review Inbox: a refund and its purchase (light)",
+      "w": 390,
+      "x": 6110,
+      "y": 64780
+    },
+    "RefundPickLight.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30f · Add refund: choose the purchase (light)",
+      "w": 390,
+      "x": 6580,
+      "y": 64780
+    },
+    "FamilySpendAskLight.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "30g · After turning it on: saved payments too? (light)",
+      "w": 390,
+      "x": 7050,
+      "y": 64780
     },
     "ShowNoticeLight.dc.html": {
       "h": 1210,
@@ -4180,6 +4324,14 @@
       "x": 3760,
       "y": 59698
     },
+    "group30Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "30 · Not my spending, and refunds from the inbox (round 66)",
+      "w": 250,
+      "x": 0,
+      "y": 64500
+    },
     "group29Dark": {
       "kind": "title1",
       "maxW": 3200,
@@ -4187,6 +4339,14 @@
       "w": 250,
       "x": 0,
       "y": 61238
+    },
+    "group30Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "30 · Not my spending, and refunds from the inbox (round 66)",
+      "w": 250,
+      "x": 3760,
+      "y": 64500
     },
     "group29Light": {
       "kind": "title1",
@@ -4629,6 +4789,14 @@
     "SlideDelete.dc.html",
     "SlideSide.dc.html",
     "SlideRows.dc.html",
+    "FamilySpend.dc.html",
+    "FamilySpendOn.dc.html",
+    "FamilySpendCard.dc.html",
+    "FamilySpendInbox.dc.html",
+    "FamilySpendList.dc.html",
+    "RefundInbox.dc.html",
+    "RefundPick.dc.html",
+    "FamilySpendAsk.dc.html",
     "ShowNotice.dc.html",
     "ShowTodayLight.dc.html",
     "ShowUpcomingLight.dc.html",
@@ -4641,6 +4809,14 @@
     "SlideDeleteLight.dc.html",
     "SlideSideLight.dc.html",
     "SlideRowsLight.dc.html",
+    "FamilySpendLight.dc.html",
+    "FamilySpendOnLight.dc.html",
+    "FamilySpendCardLight.dc.html",
+    "FamilySpendInboxLight.dc.html",
+    "FamilySpendListLight.dc.html",
+    "RefundInboxLight.dc.html",
+    "RefundPickLight.dc.html",
+    "FamilySpendAskLight.dc.html",
     "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",
     "AgendaTodayAsk.dc.html",

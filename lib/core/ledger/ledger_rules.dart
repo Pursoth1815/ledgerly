@@ -37,6 +37,8 @@ void checkEntry(LedgerEntry entry, Map<String, AccountKind> kinds) {
 
   // Only a loan can be a friend's share of a split bill.
   if (entry.splitOf != null && entry.kind != TransactionKind.loan) shape(false);
+  // Only an expense can be someone else's.
+  if (entry.notMine && entry.kind != TransactionKind.expense) shape(false);
 
   switch (entry.kind) {
     case TransactionKind.expense:

@@ -777,7 +777,22 @@ class CaptureInboxEngine {
       lent: view.lent,
       tickets: [for (final row in await _dao.pendingTickets()) ticketDraftOf(row)],
       shows: await ShowsEngine(_db).pending(),
+      refunds: {
+        for (final item in view.items)
+          if (item.isCardRefund) item.id: ?await _refundOf(item),
+      },
     );
+  }
+
+  /// The purchases the refund [item] may be for, the likeliest first (30f).
+  Future<List<SpendingEntry>> refundPurchases(InboxItem item) =>
+      _ledger.refundPurchases(cardId: item.accountId!, amountPaise: item.amountPaise, at: item.occurredAt);
+
+  /// The only purchase with [item]'s own amount; null when there is none, or
+  /// more than one.
+  Future<SpendingEntry?> _refundOf(InboxItem item) async {
+    final same = (await refundPurchases(item)).where((e) => e.amountPaise == item.amountPaise).toList();
+    return same.length == 1 ? same.single : null;
   }
 
   /// How far apart the two messages of one payment, or a payment typed in and
@@ -1005,7 +1020,7 @@ class CaptureInboxEngine {
         if (split.isNotEmpty && row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
         return _save(
           row,
-          expense ?? _asDetected(row, await view()),
+          expense ?? _asDetected(row, await view(), await _familyAccounts()),
           // Saved as Misc only because none was chosen: nothing to remember.
           chosen: expense != null || row.categoryId != null,
           split: split,
@@ -1030,6 +1045,7 @@ class CaptureInboxEngine {
         merchant: details.merchant,
         note: details.note,
         channel: details.channel,
+        notMine: details.notMine,
       );
     } else {
       await _ledger.recordSplit(
@@ -1082,6 +1098,7 @@ class CaptureInboxEngine {
     // Read once, before anything is saved: saving one must not change what
     // another one is.
     final before = await view();
+    final family = await _familyAccounts();
     final saved = <String>[];
     final amounts = <int>{};
     for (final id in ids) {
@@ -1090,7 +1107,7 @@ class CaptureInboxEngine {
       if (!amounts.add(row.amountPaise) && (await _savedAlready([_item(row)])).isNotEmpty) continue;
       await _save(
         row,
-        _asDetected(row, before, categoryId: categoryId),
+        _asDetected(row, before, family, categoryId: categoryId),
         chosen: categoryId != null || row.categoryId != null,
       );
       saved.add(id);
@@ -1105,9 +1122,16 @@ class CaptureInboxEngine {
     }
   });
 
+  /// The accounts and cards used for family.
+  Future<Set<String>> _familyAccounts() async => {
+    for (final account in await _accounts())
+      if (account.forFamily) account.id,
+  };
+
   /// The details Looks Good saves without a correction, when [row] is ready
-  /// in [view]. Half of a pair is not one of its items.
-  static InboxExpense _asDetected(CaptureDraft row, InboxView view, {String? categoryId}) {
+  /// in [view]. Half of a pair is not one of its items. From one of the
+  /// [family] accounts it is "Not my spending".
+  static InboxExpense _asDetected(CaptureDraft row, InboxView view, Set<String> family, {String? categoryId}) {
     if (row.kind != InboxKind.spend.db) throw const InboxException(InboxFailure.notSpending);
     final item = view.items.where((item) => item.id == row.id).firstOrNull;
     if (item == null || item.state != InboxState.ready) throw const InboxException(InboxFailure.incomplete);
@@ -1119,10 +1143,39 @@ class CaptureInboxEngine {
       occurredAt: item.occurredAt,
       merchant: item.payee,
       channel: item.channel,
+      notMine: family.contains(item.accountId),
     );
   }
 
-  /// Undo after Looks Good, Add to Lending or Record as repayment: what was
+  /// Add refund (30e and 30f): saves money back onto a card as a refund of
+  /// the purchase [purchaseId], or, without one, only takes it off the
+  /// card's bill ("Not in Loopd"). Returns its id.
+  Future<String> confirmRefund(String id, {String? purchaseId}) => _db.transaction(() async {
+    final row = await _pending(id);
+    final item = _item(row);
+    if (!item.isCardRefund) throw const InboxException(InboxFailure.notMoneyIn);
+    if (purchaseId == null) {
+      await _ledger.recordBillCredit(
+        id: row.transactionId,
+        cardId: item.accountId!,
+        amountPaise: item.amountPaise,
+        occurredAt: item.occurredAt,
+      );
+    } else {
+      await _ledger.recordRefund(
+        id: row.transactionId,
+        originalId: purchaseId,
+        amountPaise: item.amountPaise,
+        method: PaymentMethod.creditCard,
+        destinationAccountId: item.accountId!,
+        occurredAt: item.occurredAt,
+      );
+    }
+    await _confirmed(row, _now);
+    return row.transactionId;
+  });
+
+  /// Undo after Looks Good, Add refund, Add to Lending or Record as repayment: what was
   /// saved is removed and the item waits again (under Lent, if it was there),
   /// with a new id for its next confirmation.
   Future<void> undoConfirm(String id) => _db.transaction(() async {

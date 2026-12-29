@@ -602,6 +602,17 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_default" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _forFamilyMeta = const VerificationMeta('forFamily');
+  @override
+  late final GeneratedColumn<bool> forFamily = GeneratedColumn<bool>(
+    'for_family',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("for_family" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
@@ -632,6 +643,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     billPayDays,
     alertEmail,
     isDefault,
+    forFamily,
     createdAt,
     removedAt,
   ];
@@ -680,6 +692,9 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     if (data.containsKey('is_default')) {
       context.handle(_isDefaultMeta, isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
     }
+    if (data.containsKey('for_family')) {
+      context.handle(_forFamilyMeta, forFamily.isAcceptableOrUnknown(data['for_family']!, _forFamilyMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
@@ -707,6 +722,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
       billPayDays: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}bill_pay_days']),
       alertEmail: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}alert_email']),
       isDefault: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
+      forFamily: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}for_family'])!,
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       removedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}removed_at']),
     );
@@ -758,6 +774,10 @@ class Account extends DataClass implements Insertable<Account> {
   /// to a saved address are read.
   final String? alertEmail;
   final bool isDefault;
+
+  /// Used for family: new payments from it start as "Not my spending"
+  /// (owner, 29 Dec 2026).
+  final bool forFamily;
   final int createdAt;
 
   /// Removed accounts keep their past transactions (no archived state).
@@ -773,6 +793,7 @@ class Account extends DataClass implements Insertable<Account> {
     this.billPayDays,
     this.alertEmail,
     required this.isDefault,
+    required this.forFamily,
     required this.createdAt,
     this.removedAt,
   });
@@ -801,6 +822,7 @@ class Account extends DataClass implements Insertable<Account> {
       map['alert_email'] = Variable<String>(alertEmail);
     }
     map['is_default'] = Variable<bool>(isDefault);
+    map['for_family'] = Variable<bool>(forFamily);
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || removedAt != null) {
       map['removed_at'] = Variable<int>(removedAt);
@@ -820,6 +842,7 @@ class Account extends DataClass implements Insertable<Account> {
       billPayDays: billPayDays == null && nullToAbsent ? const Value.absent() : Value(billPayDays),
       alertEmail: alertEmail == null && nullToAbsent ? const Value.absent() : Value(alertEmail),
       isDefault: Value(isDefault),
+      forFamily: Value(forFamily),
       createdAt: Value(createdAt),
       removedAt: removedAt == null && nullToAbsent ? const Value.absent() : Value(removedAt),
     );
@@ -838,6 +861,7 @@ class Account extends DataClass implements Insertable<Account> {
       billPayDays: serializer.fromJson<int?>(json['billPayDays']),
       alertEmail: serializer.fromJson<String?>(json['alertEmail']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
+      forFamily: serializer.fromJson<bool>(json['forFamily']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       removedAt: serializer.fromJson<int?>(json['removedAt']),
     );
@@ -856,6 +880,7 @@ class Account extends DataClass implements Insertable<Account> {
       'billPayDays': serializer.toJson<int?>(billPayDays),
       'alertEmail': serializer.toJson<String?>(alertEmail),
       'isDefault': serializer.toJson<bool>(isDefault),
+      'forFamily': serializer.toJson<bool>(forFamily),
       'createdAt': serializer.toJson<int>(createdAt),
       'removedAt': serializer.toJson<int?>(removedAt),
     };
@@ -872,6 +897,7 @@ class Account extends DataClass implements Insertable<Account> {
     Value<int?> billPayDays = const Value.absent(),
     Value<String?> alertEmail = const Value.absent(),
     bool? isDefault,
+    bool? forFamily,
     int? createdAt,
     Value<int?> removedAt = const Value.absent(),
   }) => Account(
@@ -885,6 +911,7 @@ class Account extends DataClass implements Insertable<Account> {
     billPayDays: billPayDays.present ? billPayDays.value : this.billPayDays,
     alertEmail: alertEmail.present ? alertEmail.value : this.alertEmail,
     isDefault: isDefault ?? this.isDefault,
+    forFamily: forFamily ?? this.forFamily,
     createdAt: createdAt ?? this.createdAt,
     removedAt: removedAt.present ? removedAt.value : this.removedAt,
   );
@@ -900,6 +927,7 @@ class Account extends DataClass implements Insertable<Account> {
       billPayDays: data.billPayDays.present ? data.billPayDays.value : this.billPayDays,
       alertEmail: data.alertEmail.present ? data.alertEmail.value : this.alertEmail,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      forFamily: data.forFamily.present ? data.forFamily.value : this.forFamily,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       removedAt: data.removedAt.present ? data.removedAt.value : this.removedAt,
     );
@@ -918,6 +946,7 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('billPayDays: $billPayDays, ')
           ..write('alertEmail: $alertEmail, ')
           ..write('isDefault: $isDefault, ')
+          ..write('forFamily: $forFamily, ')
           ..write('createdAt: $createdAt, ')
           ..write('removedAt: $removedAt')
           ..write(')'))
@@ -936,6 +965,7 @@ class Account extends DataClass implements Insertable<Account> {
     billPayDays,
     alertEmail,
     isDefault,
+    forFamily,
     createdAt,
     removedAt,
   );
@@ -953,6 +983,7 @@ class Account extends DataClass implements Insertable<Account> {
           other.billPayDays == this.billPayDays &&
           other.alertEmail == this.alertEmail &&
           other.isDefault == this.isDefault &&
+          other.forFamily == this.forFamily &&
           other.createdAt == this.createdAt &&
           other.removedAt == this.removedAt);
 }
@@ -968,6 +999,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<int?> billPayDays;
   final Value<String?> alertEmail;
   final Value<bool> isDefault;
+  final Value<bool> forFamily;
   final Value<int> createdAt;
   final Value<int?> removedAt;
   final Value<int> rowid;
@@ -982,6 +1014,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.billPayDays = const Value.absent(),
     this.alertEmail = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.forFamily = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.removedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -997,6 +1030,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.billPayDays = const Value.absent(),
     this.alertEmail = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.forFamily = const Value.absent(),
     required int createdAt,
     this.removedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1015,6 +1049,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<int>? billPayDays,
     Expression<String>? alertEmail,
     Expression<bool>? isDefault,
+    Expression<bool>? forFamily,
     Expression<int>? createdAt,
     Expression<int>? removedAt,
     Expression<int>? rowid,
@@ -1030,6 +1065,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (billPayDays != null) 'bill_pay_days': billPayDays,
       if (alertEmail != null) 'alert_email': alertEmail,
       if (isDefault != null) 'is_default': isDefault,
+      if (forFamily != null) 'for_family': forFamily,
       if (createdAt != null) 'created_at': createdAt,
       if (removedAt != null) 'removed_at': removedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1047,6 +1083,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<int?>? billPayDays,
     Value<String?>? alertEmail,
     Value<bool>? isDefault,
+    Value<bool>? forFamily,
     Value<int>? createdAt,
     Value<int?>? removedAt,
     Value<int>? rowid,
@@ -1062,6 +1099,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       billPayDays: billPayDays ?? this.billPayDays,
       alertEmail: alertEmail ?? this.alertEmail,
       isDefault: isDefault ?? this.isDefault,
+      forFamily: forFamily ?? this.forFamily,
       createdAt: createdAt ?? this.createdAt,
       removedAt: removedAt ?? this.removedAt,
       rowid: rowid ?? this.rowid,
@@ -1101,6 +1139,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     if (isDefault.present) {
       map['is_default'] = Variable<bool>(isDefault.value);
     }
+    if (forFamily.present) {
+      map['for_family'] = Variable<bool>(forFamily.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -1126,6 +1167,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('billPayDays: $billPayDays, ')
           ..write('alertEmail: $alertEmail, ')
           ..write('isDefault: $isDefault, ')
+          ..write('forFamily: $forFamily, ')
           ..write('createdAt: $createdAt, ')
           ..write('removedAt: $removedAt, ')
           ..write('rowid: $rowid')
@@ -1526,6 +1568,17 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES ledger_transactions (id)'),
   );
+  static const VerificationMeta _notMineMeta = const VerificationMeta('notMine');
+  @override
+  late final GeneratedColumn<bool> notMine = GeneratedColumn<bool>(
+    'not_mine',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("not_mine" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _revisionMeta = const VerificationMeta('revision');
   @override
   late final GeneratedColumn<int> revision = GeneratedColumn<int>(
@@ -1574,6 +1627,7 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     note,
     refundOf,
     splitOf,
+    notMine,
     revision,
     createdAt,
     updatedAt,
@@ -1629,6 +1683,9 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
     if (data.containsKey('split_of')) {
       context.handle(_splitOfMeta, splitOf.isAcceptableOrUnknown(data['split_of']!, _splitOfMeta));
     }
+    if (data.containsKey('not_mine')) {
+      context.handle(_notMineMeta, notMine.isAcceptableOrUnknown(data['not_mine']!, _notMineMeta));
+    }
     if (data.containsKey('revision')) {
       context.handle(_revisionMeta, revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
     } else if (isInserting) {
@@ -1666,6 +1723,7 @@ class $LedgerTransactionsTable extends LedgerTransactions with TableInfo<$Ledger
       note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
       refundOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}refund_of']),
       splitOf: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}split_of']),
+      notMine: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}not_mine'])!,
       revision: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
@@ -1705,6 +1763,10 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
   /// part 4). The expense is the owner's share; it and its loans are one
   /// split, paid from the same account.
   final String? splitOf;
+
+  /// An expense paid for someone else, such as family (owner, 29 Dec 2026):
+  /// it counts in its card's bill and in no spending total.
+  final bool notMine;
   final int revision;
   final int createdAt;
   final int updatedAt;
@@ -1720,6 +1782,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     this.note,
     this.refundOf,
     this.splitOf,
+    required this.notMine,
     required this.revision,
     required this.createdAt,
     required this.updatedAt,
@@ -1750,6 +1813,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     if (!nullToAbsent || splitOf != null) {
       map['split_of'] = Variable<String>(splitOf);
     }
+    map['not_mine'] = Variable<bool>(notMine);
     map['revision'] = Variable<int>(revision);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
@@ -1771,6 +1835,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       refundOf: refundOf == null && nullToAbsent ? const Value.absent() : Value(refundOf),
       splitOf: splitOf == null && nullToAbsent ? const Value.absent() : Value(splitOf),
+      notMine: Value(notMine),
       revision: Value(revision),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1791,6 +1856,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       note: serializer.fromJson<String?>(json['note']),
       refundOf: serializer.fromJson<String?>(json['refundOf']),
       splitOf: serializer.fromJson<String?>(json['splitOf']),
+      notMine: serializer.fromJson<bool>(json['notMine']),
       revision: serializer.fromJson<int>(json['revision']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -1811,6 +1877,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       'note': serializer.toJson<String?>(note),
       'refundOf': serializer.toJson<String?>(refundOf),
       'splitOf': serializer.toJson<String?>(splitOf),
+      'notMine': serializer.toJson<bool>(notMine),
       'revision': serializer.toJson<int>(revision),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -1829,6 +1896,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     Value<String?> note = const Value.absent(),
     Value<String?> refundOf = const Value.absent(),
     Value<String?> splitOf = const Value.absent(),
+    bool? notMine,
     int? revision,
     int? createdAt,
     int? updatedAt,
@@ -1844,6 +1912,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     note: note.present ? note.value : this.note,
     refundOf: refundOf.present ? refundOf.value : this.refundOf,
     splitOf: splitOf.present ? splitOf.value : this.splitOf,
+    notMine: notMine ?? this.notMine,
     revision: revision ?? this.revision,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1861,6 +1930,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
       note: data.note.present ? data.note.value : this.note,
       refundOf: data.refundOf.present ? data.refundOf.value : this.refundOf,
       splitOf: data.splitOf.present ? data.splitOf.value : this.splitOf,
+      notMine: data.notMine.present ? data.notMine.value : this.notMine,
       revision: data.revision.present ? data.revision.value : this.revision,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1881,6 +1951,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
           ..write('note: $note, ')
           ..write('refundOf: $refundOf, ')
           ..write('splitOf: $splitOf, ')
+          ..write('notMine: $notMine, ')
           ..write('revision: $revision, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1901,6 +1972,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
     note,
     refundOf,
     splitOf,
+    notMine,
     revision,
     createdAt,
     updatedAt,
@@ -1920,6 +1992,7 @@ class LedgerTransaction extends DataClass implements Insertable<LedgerTransactio
           other.note == this.note &&
           other.refundOf == this.refundOf &&
           other.splitOf == this.splitOf &&
+          other.notMine == this.notMine &&
           other.revision == this.revision &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1937,6 +2010,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
   final Value<String?> note;
   final Value<String?> refundOf;
   final Value<String?> splitOf;
+  final Value<bool> notMine;
   final Value<int> revision;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -1953,6 +2027,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     this.note = const Value.absent(),
     this.refundOf = const Value.absent(),
     this.splitOf = const Value.absent(),
+    this.notMine = const Value.absent(),
     this.revision = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1970,6 +2045,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     this.note = const Value.absent(),
     this.refundOf = const Value.absent(),
     this.splitOf = const Value.absent(),
+    this.notMine = const Value.absent(),
     required int revision,
     required int createdAt,
     required int updatedAt,
@@ -1993,6 +2069,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     Expression<String>? note,
     Expression<String>? refundOf,
     Expression<String>? splitOf,
+    Expression<bool>? notMine,
     Expression<int>? revision,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -2010,6 +2087,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
       if (note != null) 'note': note,
       if (refundOf != null) 'refund_of': refundOf,
       if (splitOf != null) 'split_of': splitOf,
+      if (notMine != null) 'not_mine': notMine,
       if (revision != null) 'revision': revision,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2029,6 +2107,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     Value<String?>? note,
     Value<String?>? refundOf,
     Value<String?>? splitOf,
+    Value<bool>? notMine,
     Value<int>? revision,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -2046,6 +2125,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
       note: note ?? this.note,
       refundOf: refundOf ?? this.refundOf,
       splitOf: splitOf ?? this.splitOf,
+      notMine: notMine ?? this.notMine,
       revision: revision ?? this.revision,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2087,6 +2167,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
     if (splitOf.present) {
       map['split_of'] = Variable<String>(splitOf.value);
     }
+    if (notMine.present) {
+      map['not_mine'] = Variable<bool>(notMine.value);
+    }
     if (revision.present) {
       map['revision'] = Variable<int>(revision.value);
     }
@@ -2118,6 +2201,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<LedgerTransaction> {
           ..write('note: $note, ')
           ..write('refundOf: $refundOf, ')
           ..write('splitOf: $splitOf, ')
+          ..write('notMine: $notMine, ')
           ..write('revision: $revision, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -14546,6 +14630,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<int?> billPayDays,
   Value<String?> alertEmail,
   Value<bool> isDefault,
+  Value<bool> forFamily,
   required int createdAt,
   Value<int?> removedAt,
   Value<int> rowid,
@@ -14561,6 +14646,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<int?> billPayDays,
   Value<String?> alertEmail,
   Value<bool> isDefault,
+  Value<bool> forFamily,
   Value<int> createdAt,
   Value<int?> removedAt,
   Value<int> rowid,
@@ -14657,6 +14743,9 @@ class $$AccountsTableFilterComposer extends Composer<_$AppDatabase, $AccountsTab
 
   ColumnFilters<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get forFamily =>
+      $composableBuilder(column: $table.forFamily, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -14774,6 +14863,9 @@ class $$AccountsTableOrderingComposer extends Composer<_$AppDatabase, $AccountsT
   ColumnOrderings<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get forFamily =>
+      $composableBuilder(column: $table.forFamily, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -14808,6 +14900,8 @@ class $$AccountsTableAnnotationComposer extends Composer<_$AppDatabase, $Account
   GeneratedColumn<String> get alertEmail => $composableBuilder(column: $table.alertEmail, builder: (column) => column);
 
   GeneratedColumn<bool> get isDefault => $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get forFamily => $composableBuilder(column: $table.forFamily, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -14923,6 +15017,7 @@ class $$AccountsTableTableManager
                 Value<int?> billPayDays = const Value.absent(),
                 Value<String?> alertEmail = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<bool> forFamily = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int?> removedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -14937,6 +15032,7 @@ class $$AccountsTableTableManager
                 billPayDays: billPayDays,
                 alertEmail: alertEmail,
                 isDefault: isDefault,
+                forFamily: forFamily,
                 createdAt: createdAt,
                 removedAt: removedAt,
                 rowid: rowid,
@@ -14953,6 +15049,7 @@ class $$AccountsTableTableManager
                 Value<int?> billPayDays = const Value.absent(),
                 Value<String?> alertEmail = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<bool> forFamily = const Value.absent(),
                 required int createdAt,
                 Value<int?> removedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -14967,6 +15064,7 @@ class $$AccountsTableTableManager
                 billPayDays: billPayDays,
                 alertEmail: alertEmail,
                 isDefault: isDefault,
+                forFamily: forFamily,
                 createdAt: createdAt,
                 removedAt: removedAt,
                 rowid: rowid,
@@ -15305,6 +15403,7 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder = LedgerTransactionsComp
   Value<String?> note,
   Value<String?> refundOf,
   Value<String?> splitOf,
+  Value<bool> notMine,
   required int revision,
   required int createdAt,
   required int updatedAt,
@@ -15322,6 +15421,7 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder = LedgerTransactionsComp
   Value<String?> note,
   Value<String?> refundOf,
   Value<String?> splitOf,
+  Value<bool> notMine,
   Value<int> revision,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -15422,6 +15522,9 @@ class $$LedgerTransactionsTableFilterComposer extends Composer<_$AppDatabase, $L
       $composableBuilder(column: $table.merchant, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get notMine =>
+      $composableBuilder(column: $table.notMine, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get revision =>
       $composableBuilder(column: $table.revision, builder: (column) => ColumnFilters(column));
@@ -15539,6 +15642,9 @@ class $$LedgerTransactionsTableOrderingComposer extends Composer<_$AppDatabase, 
   ColumnOrderings<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get notMine =>
+      $composableBuilder(column: $table.notMine, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get revision =>
       $composableBuilder(column: $table.revision, builder: (column) => ColumnOrderings(column));
 
@@ -15612,6 +15718,8 @@ class $$LedgerTransactionsTableAnnotationComposer extends Composer<_$AppDatabase
   GeneratedColumn<String> get merchant => $composableBuilder(column: $table.merchant, builder: (column) => column);
 
   GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get notMine => $composableBuilder(column: $table.notMine, builder: (column) => column);
 
   GeneratedColumn<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => column);
 
@@ -15731,6 +15839,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<String?> refundOf = const Value.absent(),
                 Value<String?> splitOf = const Value.absent(),
+                Value<bool> notMine = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -15747,6 +15856,7 @@ class $$LedgerTransactionsTableTableManager
                 note: note,
                 refundOf: refundOf,
                 splitOf: splitOf,
+                notMine: notMine,
                 revision: revision,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -15765,6 +15875,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<String?> refundOf = const Value.absent(),
                 Value<String?> splitOf = const Value.absent(),
+                Value<bool> notMine = const Value.absent(),
                 required int revision,
                 required int createdAt,
                 required int updatedAt,
@@ -15781,6 +15892,7 @@ class $$LedgerTransactionsTableTableManager
                 note: note,
                 refundOf: refundOf,
                 splitOf: splitOf,
+                notMine: notMine,
                 revision: revision,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

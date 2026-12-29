@@ -123,6 +123,7 @@ class LedgerAccount {
     this.billDueDay,
     this.billPayDays,
     this.alertEmail,
+    this.forFamily = false,
   });
 
   final String id;
@@ -160,6 +161,10 @@ class LedgerAccount {
   /// case; null when not set (Phase 6).
   final String? alertEmail;
 
+  /// Used for family: its new payments start as "Not my spending" (owner,
+  /// 29 Dec 2026).
+  final bool forFamily;
+
   /// The next day this card's bill is due, today included; null when no due
   /// day is set. A month too short for the day uses its last day.
   DateTime? nextBillDue(DateTime now) {
@@ -190,19 +195,20 @@ class LedgerAccount {
   /// (owner, 13 Dec 2026, reversing 9 Dec 2026). Null when no billing date
   /// is set.
   DateTime? billStart(DateTime now) {
-    final made = _billMadeAfter(now);
+    final made = billMadeAfter(now);
     return made == null ? null : billFrom(made);
   }
 
   /// The last day of the bill running now: the day before the next billing
   /// date after today. Null when no billing date is set.
   DateTime? billLast(DateTime now) {
-    final made = _billMadeAfter(now);
+    final made = billMadeAfter(now);
     return made == null ? null : DateTime(made.year, made.month, made.day - 1);
   }
 
-  /// The next billing date after today, today not included.
-  DateTime? _billMadeAfter(DateTime now) => nextBillDue(DateTime(now.year, now.month, now.day + 1));
+  /// The billing date of the bill that what happens on [now]'s day is on:
+  /// the next one after it, that day not included.
+  DateTime? billMadeAfter(DateTime now) => nextBillDue(DateTime(now.year, now.month, now.day + 1));
 }
 
 /// An expense category as screens show it: its name, a colour index into
@@ -265,6 +271,7 @@ class ExpenseRecord {
     this.merchant,
     this.note,
     this.shares = const [],
+    this.notMine = false,
   });
 
   final String id;
@@ -287,6 +294,9 @@ class ExpenseRecord {
   /// owner's share only.
   final List<SplitShare> shares;
 
+  /// Paid for someone else, such as family: only in its card's bill.
+  final bool notMine;
+
   /// The whole bill: the owner's share and the friends'.
   int get billPaise => amountPaise + shares.fold<int>(0, (sum, share) => sum + share.amountPaise);
 }
@@ -304,6 +314,7 @@ class LedgerEntry {
     this.note,
     this.refundOf,
     this.splitOf,
+    this.notMine = false,
   });
 
   final TransactionKind kind;
@@ -316,6 +327,9 @@ class LedgerEntry {
 
   /// For a loan: the expense whose bill it is a friend's share of.
   final String? splitOf;
+
+  /// For an expense: "Not my spending" (owner, 29 Dec 2026).
+  final bool notMine;
   final Map<String, int> postings;
 
   /// The same entry with other postings, such as when a deleted category's
@@ -330,6 +344,19 @@ class LedgerEntry {
     note: note,
     refundOf: refundOf,
     splitOf: splitOf,
+    notMine: notMine,
+  );
+
+  /// The same expense as the owner's spending, or not.
+  LedgerEntry asNotMine() => LedgerEntry(
+    kind: kind,
+    occurredAt: occurredAt,
+    postings: postings,
+    method: method,
+    channel: channel,
+    merchant: merchant,
+    note: note,
+    notMine: true,
   );
 }
 
@@ -355,13 +382,21 @@ class SpendingEntry {
     this.originalId,
     this.originalDate,
     this.savedAt,
+    this.notMine = false,
   });
 
   final String id;
 
   /// A refund is listed on the day it came back, but its amount counts in
-  /// its purchase's period ([SpendingReport] totals leave it out).
+  /// its purchase's period ([SpendingReport] totals leave it out). One with
+  /// no [originalId] is for a purchase Loopd does not have: it only lowers
+  /// the card's bill.
   final bool isRefund;
+
+  /// Paid for someone else, such as family, or that purchase's refund
+  /// (owner, 29 Dec 2026): it counts in its card's bill
+  /// ([SpendingReport.paidPaise]) and in no total.
+  final bool notMine;
   final DateTime occurredAt;
 
   /// The local day, YYYY-MM-DD.
@@ -423,6 +458,7 @@ class SpendingEntry {
     originalId: originalId,
     originalDate: originalDate,
     savedAt: savedAt,
+    notMine: notMine,
   );
 
   /// For a refund: the purchase it belongs to, and that purchase's local day.
@@ -432,8 +468,9 @@ class SpendingEntry {
   /// When it was first saved, not when it was paid.
   final DateTime? savedAt;
 
-  /// What a purchase counts for in totals after its refunds; 0 for a refund.
-  int get countedPaise => isRefund ? 0 : spentPaise - refundedPaise;
+  /// What a purchase counts for in totals after its refunds; 0 for a refund
+  /// and for what is not the owner's spending.
+  int get countedPaise => isRefund || notMine ? 0 : spentPaise - refundedPaise;
 
   /// The shop a purchase was paid to (Phase 11, part 5); null for a refund
   /// or a purchase with no Paid to.
@@ -515,7 +552,7 @@ class SpendingReport {
     final shops = <String, ShopSpending>{};
     for (final e in entries) {
       final key = e.shopKey;
-      if (key == null || notShopCategoryIds.contains(e.categoryId)) continue;
+      if (key == null || e.notMine || notShopCategoryIds.contains(e.categoryId)) continue;
       final s = shops[key];
       shops[key] = ShopSpending(
         key: key,

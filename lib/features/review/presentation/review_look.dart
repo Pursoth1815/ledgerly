@@ -159,6 +159,7 @@ String itemLine(InboxItem item, {LedgerAccount? account, String? categoryName}) 
     return lookQuestion(item, reasons.first);
   }
   final where = account == null ? null : '${account.nickname}${account.last4 == null ? '' : ' ••${account.last4}'}';
+  if (item.isCardRefund) return 'Credit card${account?.last4 == null ? '' : ' ••${account!.last4}'}';
   if (item.state == InboxState.notSpending) {
     // A card bill says no more: its title says it was paid (owner, 13 Dec
     // 2026).

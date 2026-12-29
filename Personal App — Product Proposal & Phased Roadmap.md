@@ -26,7 +26,7 @@ This is revision 3.8 of the proposal (Phase 12 chosen and investments removed, 2
 
 | Area | Revision 3.7 | Revision 3.8 (owner, 26 December 2026) |
 | --- | --- | --- |
-| Phase 12 | Investments and recurring payments | Your new picks, in five parts: repeating payments, a profile sheet, show tickets, a background test, and job mail alerts only if that test passes |
+| Phase 12 | Investments and recurring payments | Your new picks, in five parts: repeating payments, a profile sheet, show tickets, and a background test. Job mail alerts, the fifth, were dropped on 29 December 2026 because that test failed |
 | Repeating payments | In a section under More, with Investments | In the Planner: a task with an amount is a payment. The Tasks list is now called Agenda |
 | Investments | Phase 12 | Removed (TO-DO.md). A SIP, PLI or APY is only a repeating payment |
 | Phase 13 | Hardening and release | Later ideas, not scheduled: Where did I park, Decide for me, a hotspot card, one photo a day |
@@ -288,7 +288,8 @@ The app cannot detect cash spending, because no SMS is sent for it, so cash tota
 - Money moved between your own accounts and ATM withdrawals are not expenses, and are not recorded.
 - Money lent and repaid follows the transfer rules in section 6.
 - Money received, such as salary, is not recorded. Loopd tracks spending, not income.
-- A refund is added from its expense. Deleting an expense that has refunds lists them and asks first (screens A9 to A12, owner, 23 November 2026).
+- A payment made for family can be marked **Not my spending**: it leaves every spending total, but a card's bill still counts it. A card or bank account marked **Used for family** starts new payments that way (owner, 29 December 2026).
+- A refund is added from its expense, or for a card from the Review Inbox (owner, 29 December 2026). Deleting an expense that has refunds lists them and asks first (screens A9 to A12, owner, 23 November 2026).
 - Each credit card can have a bill due day, from 1 to 31; a shorter month uses its last day (owner, 23 November 2026).
 
 ### Other bank debits
@@ -859,7 +860,7 @@ It is required for expenses, refunds, loans and repayments, and empty for the ot
 
 **Refunds.**
 
-- A refund always points to its original purchase (`refund_of` is required), and the total refunded can never exceed the original. A credit SMS with no known original stays in the Review Inbox as an unclear item.
+- A refund always points to its original purchase (`refund_of` is required), and the total refunded can never exceed the original. A credit SMS with no known original stays in the Review Inbox as an unclear item. The one exception is a card refund the owner saves as "Not in Loopd": it only comes off that card's bill and is never spending (owner, 29 December 2026).
 - The refund's `payment_method` and funding account describe where the money actually came back: the same card, a bank account, or cash.
 - Spending reports attribute a refund to the **original's** category, method and card. Balances use the **actual** destination. Example: a ₹1,299 card purchase refunded to Savings by UPI gives Savings +129900 and Shopping −129900. Shopping and the card's spending both fall to zero. The card still shows ₹1,299 owed, because that is still true, and the UPI total does not change.
 - On a card's bill, a refund comes off the bill of the day it came back, because the purchase's bill may be made already (owner, 29 December 2026).
@@ -1287,9 +1288,9 @@ The main rule: Loopd finds it, you tap once, and typing is the last option. Noth
 | Item | Detail |
 | --- | --- |
 | Objective | Build what you chose, each part agreed and drawn before its code |
-| Features | In this order. **1. Repeating payments** in the Planner's Agenda (section 8), in three pull requests: the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; then matching detected payments; then "Repeat?" questions and upcoming debits. **2. A profile sheet:** your links and job answers, each with Copy, and your resume from the Vault. **3. Show tickets** from BookMyShow's and District's emails in Gmail, each one confirmed by you (28 December 2026). **4. A background test:** does Loopd wake four times a day for three days on your phone, with normal background jobs and no icon. **5. Job mail alerts,** only if part 4 passes: the personal build only, Gmail read-only, fixed rules |
+| Features | In this order. **1. Repeating payments** in the Planner's Agenda (section 8), in three pull requests: the list, amounts, repeats, Paid, Skip, Stop, Today's card and reminders; then matching detected payments; then "Repeat?" questions and upcoming debits. **2. A profile sheet:** your links and job answers, each with Copy, and your resume from the Vault. **3. Show tickets** from BookMyShow's and District's emails in Gmail, each one confirmed by you (28 December 2026). **4. A background test:** does Loopd wake four times a day for three days on your phone, with normal background jobs and no icon. It failed on its first day. **5. Job mail alerts** depended on it and were dropped (29 December 2026) |
 | Technical dependencies | Planner, the expense form and the ledger (part 1); the Vault and its lock (part 2); the capture inbox, your real messages and Gmail (part 3); the background engine (parts 4 and 5) |
-| Risks and platform restrictions | HiOS freezes Loopd soon after it leaves the screen, so part 5 waits for part 4. Banks and ticket sellers word their messages differently, so each needs a real example |
+| Risks and platform restrictions | HiOS freezes Loopd soon after it leaves the screen, so part 5 was dropped when part 4 failed. Banks and ticket sellers word their messages differently, so each needs a real example |
 | Tested on Android | Everything, on your phone |
 | Needs an iPhone | Not Yet Verified |
 | Moved out | Investments are removed, and the other ideas of 19 December are postponed (TO-DO.md) |
@@ -1471,7 +1472,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Your fixes before Phase 10.** Two rounds of fixes after Phase 9 and drawing rounds 37 to 42 (your picture on Today, pulling Today down to check bank emails, a card's optional due date, the new card face, the bill's buttons, the toast and the ocean spending card) were merged as #124 on 13 December 2026, before Phase 10. Details are in `proposal-status.md`, "Fixes before Phase 10".
 - [x] **Phase 11 and the order after it.** Phase 11 is a ticket from its PDF or a photo, spending trends (month by month, categories this month against last, by weekday), recurring items you add and confirm with upcoming debits, money you owe, split a bill and shop history, the ticket first. Budgets are removed. Investments move up to Phase 12, with more ideas chosen there; hardening becomes Phase 13 and widgets Phase 14 (19 December 2026).
 - [x] **Recurring payments.** Moved from Phase 11 to Phase 12, in the section under More with Investments, not on the Money tab; repeats include every N days for a prepaid SIM recharge. Phase 11 keeps five parts: money you owe, split a bill and shop history are left (revision 3.7, 19 December 2026). **Changed on 26 December 2026 (revision 3.8):** they live in the Planner's Agenda, and there is no Investments section.
-- [x] **Phase 12.** Repeating payments, a profile sheet, show tickets, a background test, and job mail alerts only if the test passes. Investments are removed. Hardening becomes Phase 14 and widgets Phase 15 (26 December 2026).
+- [x] **Phase 12.** Repeating payments, a profile sheet, show tickets, a background test, and job mail alerts only if the test passes. It failed, so job mail alerts were dropped (29 December 2026). Investments are removed. Hardening becomes Phase 14 and widgets Phase 15 (26 December 2026).
 
 ### Still open
 

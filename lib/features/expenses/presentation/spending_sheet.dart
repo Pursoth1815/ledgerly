@@ -11,6 +11,7 @@ import '../../../design_system/loopd_typography.dart';
 import '../../accounts/accounts.dart';
 import 'expense_sheet.dart';
 import 'providers/expense_providers.dart';
+import 'refund_pick_sheet.dart';
 import 'refund_sheet.dart';
 import 'spending_parts.dart';
 import 'spending_period.dart';
@@ -68,14 +69,17 @@ Future<void> showBillExpensesSheet(
   clock: clock,
 );
 
-/// A purchase opens Edit expense; a refund opens its refund form.
+/// A purchase opens Edit expense; a refund opens its refund form, or what it
+/// is when Loopd does not have its purchase.
 void openSpendingEntry(
   BuildContext context,
   SpendingEntry entry, {
   AddAccountAction? onAddAccount,
   DateTime Function() clock = DateTime.now,
 }) {
-  if (entry.isRefund) {
+  if (entry.isRefund && entry.originalId == null) {
+    showBillCreditSheet(context, entry);
+  } else if (entry.isRefund) {
     showRefundSheet(context, expenseId: entry.originalId!, refundId: entry.id, clock: clock);
   } else {
     showExpenseSheet(context, expenseId: entry.id, onAddAccount: onAddAccount, clock: clock);

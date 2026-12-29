@@ -18,8 +18,8 @@ import 'spending_sheet.dart';
 String _payments(int count) => count == 1 ? '1 payment' : '$count payments';
 
 /// The shop's first letter on its latest category's colour.
-class _ShopTile extends StatelessWidget {
-  const _ShopTile({required this.name, required this.colour, required this.size});
+class ShopTile extends StatelessWidget {
+  const ShopTile({required this.name, required this.colour, required this.size, super.key});
 
   final String name;
   final int colour;
@@ -129,7 +129,7 @@ class ShopPage extends ConsumerWidget {
             if (latest != null) ...[
               Row(
                 children: [
-                  _ShopTile(name: latest.merchant!.trim(), colour: category!.colour, size: 56),
+                  ShopTile(name: latest.merchant!.trim(), colour: category!.colour, size: 56),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -172,7 +172,7 @@ class _Total extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final amount = formatRupees(SpendingReport(entries).totalPaise);
-    final count = _payments(entries.length);
+    final count = _payments(entries.where((e) => !e.notMine).length);
     return Semantics(
       container: true,
       label: '$label, $amount, $count',

@@ -59,6 +59,10 @@ class Accounts extends Table {
   /// to a saved address are read.
   TextColumn get alertEmail => text().nullable()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  /// Used for family: new payments from it start as "Not my spending"
+  /// (owner, 29 Dec 2026).
+  BoolColumn get forFamily => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
 
   /// Removed accounts keep their past transactions (no archived state).
@@ -138,6 +142,10 @@ class LedgerTransactions extends Table {
   /// part 4). The expense is the owner's share; it and its loans are one
   /// split, paid from the same account.
   TextColumn get splitOf => text().nullable().references(LedgerTransactions, #id)();
+
+  /// An expense paid for someone else, such as family (owner, 29 Dec 2026):
+  /// it counts in its card's bill and in no spending total.
+  BoolColumn get notMine => boolean().withDefault(const Constant(false))();
   IntColumn get revision => integer()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

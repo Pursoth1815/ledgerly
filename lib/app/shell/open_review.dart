@@ -24,12 +24,14 @@ import 'open_accounts.dart';
 ///
 /// Money sent to a person is asked about first (L5): lent or an expense?
 /// When the owner owes anyone, it can also be money paid back (round 48).
-/// Any other payment out can still be moved to Dues from the form, with
+/// Money back onto a card asks which purchase it was (30f). Any other payment
+/// out can still be moved to Dues from the form, with
 /// "Lent this to someone?" (round 31).
 Future<void> openReviewItem(BuildContext context, String itemId) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final item = await container.read(captureInboxEngineProvider).getItem(itemId);
   if (!context.mounted) return;
+  if (item != null && item.isCardRefund) return showRefundPickSheet(context, item);
   if (item != null && item.kind == InboxKind.spend && item.toPerson) {
     final accountId = item.accountId;
     final ledger = container.read(ledgerEngineProvider);

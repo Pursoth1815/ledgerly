@@ -588,7 +588,7 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 | 2 | A profile sheet: links and job answers with Copy, the resume from the Vault, respecting the Vault lock | Drawn as round 57 (group 28) and approved by the owner on 27 Dec 2026; built on `feat/profile`, approved by the owner on 27 Dec 2026 and merged (#148; below) |
 | 3 | Show tickets from BookMyShow's and District's emails, each one confirmed | Drawn as rounds 58 and 59 (group 29) and approved by the owner on 28 Dec 2026, with 29e's option A; built on `feat/show-tickets` (database version 35). The owner tested it on 28 Dec 2026 and asked for design changes, approved as rounds 63 to 65 and built the same day; approved by the owner and merged on 28 Dec 2026 (#149; below) |
 | 4 | A background test: four checks a day for three days, logging only times, with normal background jobs and no icon. Note the SMS delay before it starts | Built on `spike/background-checks` (28 Dec 2026), in Loopd Spikes only; the first day failed on 29 Dec 2026 (below); merged (#150) |
-| 5 | Job mail alerts, only if part 4 passes: personal build only, Gmail read-only, fixed rules, no AI | Not started |
+| 5 | Job mail alerts, only if part 4 passes: personal build only, Gmail read-only, fixed rules, no AI | Dropped by the owner on 29 Dec 2026, because part 4 failed |
 
 **The owner's answers for part 1 (26 Dec 2026)**
 
@@ -620,16 +620,24 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **What it does:** 12 normal background jobs, at 9:00, 13:00, 17:00 and 21:00 for three whole days, from the next 9:00. Each one only writes down the time it ran, then lets Loopd close.
 - **Pass (owner):** at least 3 of the 4 checks each day run within an hour of their time, and payment SMS come as fast as before. The results show the payment SMS heard at once and their delay, for the 3 days before and during the test; the owner and Claude compare them.
 - **Limits:** the checks don't use the network, and Loopd has unrestricted battery use on the owner's phone. A pass says nothing about a phone with the default battery setting.
-- **Day 1 (29 Dec 2026): FAIL.** All four checks ran, but late: 57, 85, 37 and 78 minutes, so 2 of 4 within an hour. Payment SMS: 1 of 3 heard at once (22 s); in the 3 days before, 3 of 3 (usually 14 s). The sample is small. **Three of the four checks (09:57, 14:25, 22:18) ran in the same minute the owner opened Loopd**, by the phone's own usage record; what started the 17:37 one is not known. So on this phone the checks mostly waited for Loopd to be opened. On 28 Dec the phone froze Loopd 2 minutes after use, and its jobs were missing from Android's schedule until it was opened again.
-- **Part 5 does not start as planned:** the owner's rule was "only if part 4 passes". What happens instead is the owner's choice (pending).
+- **Day 1 (29 Dec 2026): FAIL.** All four checks ran, but late: 57, 85, 37 and 78 minutes, so 2 of 4 within an hour. Payment SMS: 1 of 3 heard at once (22 s); in the 3 days before, 3 of 3 (usually 14 s). The sample is small. **Three of the four checks (09:57, 14:25, 22:18) ran in the same minute the owner opened Loopd**, by the phone's own usage record; what started the 17:37 one is not known. So on this phone the checks mostly waited for Loopd to be opened. On 28 Dec the phone froze Loopd 2 minutes after use, and its jobs were missing from Android's schedule until it was opened again. **Switching phone profiles did not cause it:** at every due time and run time the main profile was in use or the phone was idle, and both profiles kept running.
+- **Part 5 is dropped** (owner, 29 Dec 2026): the owner's rule was "only if part 4 passes".
 
 **A refund on the card (owner, 29 Dec 2026, `fix/card-refunds`)**
 
 - **What was wrong:** YES BANK's "An amount of INR … received on your YES BANK Credit Card … from UPI RF …" also says the total due and the due date, so Loopd skipped it as a bill reminder. And a refund lowered the bill its purchase was on, even one already made.
 - **Now** it waits in the Review Inbox as "Refund" on that card. It is never taken for a bill payment, the other half of a transfer, or a friend paying back. A refund added to a purchase comes off the bill of the day it came back; spending still falls in the month of the purchase (owner, 18 Nov 2026).
 - **RBL's second sender code (owner, 29 Dec 2026):** RBL's card SMS came from RBLCRD, but Loopd knew only RBLBNK. It said the card isn't saved, and the SMS and its email waited as two cards. Now it finds the card, and the two wait once. A pair already waiting is not joined: the owner deletes one.
-- **Still by hand:** the card in the inbox can only be dismissed; the refund is added from its purchase. Adding it from the inbox needs a drawing first (pending).
+- **From the inbox:** see "Not my spending" below, which adds the refund from the Review Inbox.
 - **Limit:** refunds larger than a bill's purchases are not carried into the next bill. **Not Yet Verified:** a real refund SMS on the phone.
+
+**Not my spending, and refunds from the inbox (owner, 29 Dec 2026, `feat/not-my-spending`, database version 36; approved by the owner the same day)**
+
+- **Not my spending** is a switch on a UPI, Credit Card or Cash payment made for family. It leaves the payment out of Today, Money's totals, trends, categories and shops. The card's bill still counts it, and Money still lists it, with a Family mark. Its refund follows it.
+- **Used for family** on a card or bank account starts new payments that way, and asks once about the saved ones: Change all, or Only new payments.
+- **A card refund** in the Review Inbox is added to its purchase: a slide when exactly one purchase has that amount, otherwise a list to choose from. **Not in Loopd** only takes it off the bill. Its notification opens Review; it can't be saved from there.
+- **Screens and rules:** `docs/mockups/README.md`, round 66. **How it is kept:** ADRs 0006 and 0007.
+- **Not Yet Verified:** a real refund SMS arriving by itself; a real RBL SMS and email arriving together; iOS.
 
 
 **The owner's answers for part 3 (28 Dec 2026)**

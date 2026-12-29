@@ -78,6 +78,7 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     required List<LedgerCategory> categories,
     required Map<String, RepaymentMatch> matches,
     required Set<String> questions,
+    required Map<String, SpendingEntry> refunds,
   }) {
     DeckCard card(Widget child, {DeckAction? left, DeckAction? right, VoidCallback? onOpen}) => DeckCard(
       id: waitingKey(one),
@@ -102,6 +103,24 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
             onLend: widget.onLend,
             onReview: widget.onReview,
           ),
+        );
+      case InboxItem(isCardRefund: true):
+        final purchase = refunds[one.id];
+        final category = purchase == null ? null : categoryLook(purchase.categoryId, categories);
+        return card(
+          InboxItemCard(
+            item: one,
+            account: accounts[one.accountId],
+            refundFor: purchase == null ? null : (purchase, category!),
+          ),
+          left: (label: 'Delete', run: () => deleteFromInbox(context, ref, one)),
+          right: purchase == null
+              ? null
+              : (
+                  label: 'Add refund',
+                  run: () => addRefund(context, ref, one, purchase, name: purchaseName(purchase, category!)),
+                ),
+          onOpen: () => widget.onReview(context, one.id),
         );
       case InboxItem():
         final category = one.categoryId == null ? null : categoryLook(one.categoryId!, categories);
@@ -202,7 +221,14 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     final bank = groups.where((group) => group.code == _bank).firstOrNull;
     final shown = [
       for (final one in bank == null ? waitingOf(view) : bank.items)
-        _card(one, accounts: accounts, categories: categories, matches: matches, questions: questions),
+        _card(
+          one,
+          accounts: accounts,
+          categories: categories,
+          matches: matches,
+          questions: questions,
+          refunds: view.refunds,
+        ),
     ];
     // One tap for every ready one of a bank (owner, 29 Nov 2026).
     final together = bank ?? (groups.length == 1 ? groups.single : null);

@@ -152,6 +152,10 @@ class InboxItem {
   /// [body] says why. Looks Good saves it as a spend on that card.
   final bool isBillAdjustment;
 
+  /// Money back onto a saved card (30e): a refund to add, not only to
+  /// dismiss.
+  bool get isCardRefund => kind == InboxKind.moneyIn && method == PaymentMethod.creditCard && accountId != null;
+
   InboxItem asMaybeTransfer() => InboxItem(
     id: id,
     kind: kind,
@@ -277,6 +281,7 @@ class InboxView {
     this.lent = const [],
     this.tickets = const [],
     this.shows = const [],
+    this.refunds = const {},
   });
 
   /// Newest first.
@@ -297,6 +302,10 @@ class InboxView {
   /// Show tickets from BookMyShow's emails, newest first (29c).
   final List<ShowTicket> shows;
 
+  /// For a refund in [items], by its id: the one purchase on its card with
+  /// the same amount (30e). One with none, or with more, is not here.
+  final Map<String, SpendingEntry> refunds;
+
   /// How many cards wait for an answer.
   int get count => items.length + pairs.length + same.length + tickets.length + shows.length;
 
@@ -314,6 +323,7 @@ class InboxView {
     lent: lent,
     tickets: tickets,
     shows: shows,
+    refunds: refunds,
   );
 }
 
@@ -352,6 +362,7 @@ class InboxExpense {
     this.merchant,
     this.note,
     this.channel,
+    this.notMine = false,
   });
 
   final int amountPaise;
@@ -362,6 +373,9 @@ class InboxExpense {
   final String? merchant;
   final String? note;
   final String? channel;
+
+  /// "Not my spending"; never with a split.
+  final bool notMine;
 }
 
 /// One message to read from the SMS inbox.

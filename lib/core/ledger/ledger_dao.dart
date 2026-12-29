@@ -187,7 +187,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
              ), 0)) AS refunded
       FROM ledger_transactions t
       JOIN postings f ON f.transaction_id = t.id
-      WHERE t.kind = 'expense' AND t.deleted_at IS NULL AND f.amount_paise < 0
+      WHERE t.kind = 'expense' AND t.deleted_at IS NULL AND f.amount_paise < 0 AND t.not_mine = 0
         AND t.local_date >= ? AND t.local_date < ?
       GROUP BY f.account_id
       ''',
@@ -200,7 +200,8 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
   /// The rows behind a spending report: live expenses dated from
   /// [fromDate] up to [toDate] (local days, YYYY-MM-DD, end excluded) with
   /// their live refunds so far, and live refunds that came back in those
-  /// days with their purchase's day. Newest first.
+  /// days with their purchase's day. Money back onto a card for a purchase
+  /// Loopd does not have is a refund with no purchase. Newest first.
   Future<List<SpendingEntry>> spendingEntries(String fromDate, String toDate) async {
     // The account a purchase was paid from, or a refund came back to: its
     // posting on a bank account, card or Cash in hand.
@@ -208,7 +209,7 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     final rows = await customSelect(
       '''
       SELECT t.id, t.kind, t.occurred_at, t.created_at, t.local_date, t.payment_method, t.channel, t.merchant, t.note,
-             t.refund_of, o.local_date AS original_date,
+             t.refund_of, o.local_date AS original_date, COALESCE(o.not_mine, t.not_mine) AS not_mine,
              (SELECT p.account_id FROM postings p JOIN accounts a ON a.id = p.account_id
                WHERE p.transaction_id = t.id AND a.kind = 'category') AS category_id,
              (SELECT p.account_id FROM postings p JOIN accounts a ON a.id = p.account_id
@@ -233,7 +234,10 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
              ), 0) AS split
       FROM ledger_transactions t
       LEFT JOIN ledger_transactions o ON o.id = t.refund_of
-      WHERE t.kind IN ('expense', 'refund') AND t.deleted_at IS NULL
+      WHERE (t.kind IN ('expense', 'refund') OR (t.kind = 'adjustment' AND EXISTS (
+               SELECT 1 FROM postings p JOIN accounts a ON a.id = p.account_id
+               WHERE p.transaction_id = t.id AND a.kind = 'credit_card' AND p.amount_paise > 0)))
+        AND t.deleted_at IS NULL
         AND t.local_date >= ? AND t.local_date < ?
       ORDER BY t.occurred_at DESC, t.created_at DESC
       ''',
@@ -244,14 +248,19 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
       for (final row in rows)
         SpendingEntry(
           id: row.read<String>('id'),
-          isRefund: row.read<String>('kind') == TransactionKind.refund.db,
+          isRefund: row.read<String>('kind') != TransactionKind.expense.db,
+          notMine: row.read<bool>('not_mine'),
           occurredAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('occurred_at'), isUtc: true),
           localDate: row.read<String>('local_date'),
           amountPaise: row.read<int>('amount'),
-          method: PaymentMethod.fromDb(row.read<String>('payment_method')).shownAs,
+          // A card's correction has no method and no category.
+          method: switch (row.readNullable<String>('payment_method')) {
+            final method? => PaymentMethod.fromDb(method).shownAs,
+            null => PaymentMethod.creditCard,
+          },
           accountId: row.read<String>('account_id'),
           accountName: row.read<String>('account_name'),
-          categoryId: row.read<String>('category_id'),
+          categoryId: row.readNullable<String>('category_id') ?? '',
           channel: row.readNullable<String>('channel'),
           merchant: row.readNullable<String>('merchant'),
           note: row.readNullable<String>('note'),

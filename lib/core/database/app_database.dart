@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 35;
+  int get schemaVersion => 36;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,6 +274,11 @@ class AppDatabase extends _$AppDatabase {
       // The booking's own page on BookMyShow, for Open app.
       from34To35: (migrator, schema) async {
         await migrator.addColumn(schema.shows, schema.shows.ticketUrl);
+      },
+      // Not my spending, and accounts used for family.
+      from35To36: (migrator, schema) async {
+        await migrator.addColumn(schema.accounts, schema.accounts.forFamily);
+        await migrator.addColumn(schema.ledgerTransactions, schema.ledgerTransactions.notMine);
       },
     ),
     beforeOpen: (details) async {

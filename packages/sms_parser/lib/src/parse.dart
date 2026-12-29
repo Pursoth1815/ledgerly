@@ -30,9 +30,11 @@ ParsedSms? parseEmail({required String body, required DateTime now}) => _parse(n
 ParsedSms? _parse(String? code, String body, DateTime receivedAt) {
   final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
   if (_toldByReceiver(code, text, receivedAt) case final told?) return told;
-  if (text.isEmpty || _ignore.hasMatch(text)) return null;
+  final toCard = _refundToCard.hasMatch(text);
+  // A card's refund also tells what is due on its bill.
+  if (text.isEmpty || (!toCard && _ignore.hasMatch(text))) return null;
 
-  final kind = _kind(text);
+  final kind = toCard ? SmsKind.moneyIn : _kind(text);
   if (kind == null) return null;
   final amount = _amount(text);
   if (amount == null || amount <= 0) return null;
@@ -236,6 +238,18 @@ final _cardPurchase = RegExp(r'\b(spent|used (for|at)|purchase[d]?)\b', caseSens
 /// disputes, or a refund that may come later.
 final _moneyBack = RegExp(
   r'\bwe have (credited|refunded|reversed)\b|\b(has|have) been (refunded|reversed)\b|\bwas (refunded|reversed)\b',
+  caseSensitive: false,
+);
+
+/// YES BANK, for a UPI payment on the card that came back (owner, 29 Dec
+/// 2026): "An amount of INR 512.40 received on your YES BANK Credit Card
+/// ending 4417 from UPI RF 633400000002 on 12-11-26. Current Total Amount Due
+/// is INR 8450.00 and Min Amount Due INR 250 due on 07-12-26." RF is the
+/// refund; a bill payment says "Payment of INR".
+final _refundToCard = RegExp(
+  r'\bamount of '
+  '$_rupees'
+  r' (?:has been |is |was )?(?:received|credited) (?:on|to|in) your .{0,40}?\bcredit card\b.{0,30}?\bfrom upi[ -]?(?:rf|refund)\b',
   caseSensitive: false,
 );
 final _atm = RegExp(r'\batm\b|cash withdrawal|\bwithdrawn\b', caseSensitive: false);
@@ -540,6 +554,6 @@ final _referencePattern = RegExp(
 );
 
 // "UPI:633412345678": a UPI reference is always twelve digits.
-final _upiReference = RegExp(r'\bupi\s*[:/]\s*(\d{12})\b', caseSensitive: false);
+final _upiReference = RegExp(r'\bupi\s*(?:[:/]|rf\b)\s*(\d{12})\b', caseSensitive: false);
 
 String? _reference(String text) => (_upiReference.firstMatch(text) ?? _referencePattern.firstMatch(text))?[1];

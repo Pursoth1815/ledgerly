@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/capture_inbox/payment_notices.dart';
+import 'package:loopd/core/capture_inbox/repayment_matches.dart';
 import 'package:loopd/core/card_bills/card_bills.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
@@ -110,6 +111,48 @@ void main() {
       expect(b.totalPaise, 214700);
       expect(b.paidPaise, 0);
       expect(b.isPaid, isFalse);
+    });
+
+    test("a refund comes off the bill of the day it came back, not its purchase's (owner, 29 Dec 2026)", () async {
+      now = DateTime(2026, 12, 27, 18);
+      final card = (await ledger.accounts(AccountKind.creditCard)).single;
+      final bought = await spend(1540, DateTime(2026, 12, 10, 10));
+      await spend(900, DateTime(2026, 12, 20, 10));
+      final before = await bills.billDue(card, DateTime(2026, 12, 18));
+      await ledger.recordRefund(
+        originalId: bought,
+        amountPaise: 51240,
+        method: PaymentMethod.creditCard,
+        destinationAccountId: kiwi,
+        occurredAt: DateTime(2026, 12, 26, 12),
+      );
+      final made = await bills.billDue(card, DateTime(2026, 12, 18));
+      expect((before!.totalPaise, made!.totalPaise), (154000, 154000), reason: 'the bill of 18 Dec is made already');
+      expect((await bills.billDue(card, DateTime(2027, 1, 18)))!.totalPaise, 38760);
+      // Spending still falls in the month of the purchase, as before.
+      final december = await ledger.spending(DateTime(2026, 12), DateTime(2027));
+      expect(december.totalPaise, 244000 - 51240);
+    });
+
+    test("the bank's refund message waits as a refund on the card, and never pays its bill", () async {
+      now = DateTime(2026, 12, 27, 18);
+      await spend(1540, DateTime(2026, 12, 10, 10));
+      await inbox.ingest([
+        IncomingSms(
+          address: 'AX-YESBNK-S',
+          body:
+              'An amount of INR 512.40 received on your YES BANK Credit Card ending 4417 from UPI RF 633400000002 on '
+              '26-12-26. Current Total Amount Due is INR 1540.00 and Min Amount Due INR 250 due on 05-01-27. '
+              '- YES BANK LTD',
+          receivedAt: DateTime(2026, 12, 26, 17),
+        ),
+      ]);
+      final item = (await inbox.view()).items.single;
+      expect((item.kind, item.accountId, item.amountPaise), (InboxKind.moneyIn, kiwi, 51240));
+      expect(item.state, InboxState.notSpending);
+      expect(mayBeLending(item), isFalse);
+      final card = (await ledger.accounts(AccountKind.creditCard)).single;
+      expect((await bills.billDue(card, DateTime(2027, 1, 18)))!.paidPaise, 0);
     });
 
     test('is paid by the card\'s "payment received" messages from the last billing date, each counted once', () async {

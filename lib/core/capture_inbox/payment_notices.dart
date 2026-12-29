@@ -67,7 +67,12 @@ InboxNotice _ofItem(InboxItem item, Map<String, LedgerAccount> accounts, Map<Str
       _notice([item], tone, '$amount · $name', text, status);
   switch (item.kind) {
     case InboxKind.moneyIn:
-      return notice(NoticeTone.moneyIn, 'Money received', where, _notSpending);
+      return notice(
+        NoticeTone.moneyIn,
+        item.method == PaymentMethod.creditCard ? 'Refund' : 'Money received',
+        where,
+        _notSpending,
+      );
     case InboxKind.atm:
       return notice(NoticeTone.cash, 'ATM cash', where, _notSpending);
     case InboxKind.cardPayment:

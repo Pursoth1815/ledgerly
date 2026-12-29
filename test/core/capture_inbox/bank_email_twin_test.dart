@@ -323,6 +323,36 @@ HDFC Bank""";
     });
   }
 
+  // Owner, 29 Dec 2026: RBL's card SMS comes from RBLCRD, not RBLBNK. It said
+  // the card isn't saved, and its email waited as a second card.
+  for (final emailFirst in [false, true]) {
+    test('an RBL card spend from RBLCRD finds its card, and waits once (email first: $emailFirst)', () async {
+      const rbl = 'rbl.alerts@example.com';
+      final card = await ledger.addAccount(
+        kind: AccountKind.creditCard,
+        name: 'Movies',
+        bankCode: 'RBLBNK',
+        last4: '5566',
+        alertEmail: rbl,
+      );
+      final spent = DateTime(2026, 12, 7, 11, 4);
+      const line =
+          'INR1,275.00 spent at LAKE VIEW MEALS on RBL Bank credit card (5566) on 07-12-2026.AVL limit- INR52,100.00. '
+          'Not you? Call 0220000000';
+      final text = IncomingSms(address: 'AX-RBLCRD-S', body: line, receivedAt: spent);
+      final mail = IncomingEmail(address: rbl, text: 'Dear Customer,\n\n$line', postedAt: spent);
+      if (emailFirst) {
+        await inbox.ingestEmails([mail]);
+        await inbox.ingest([text]);
+      } else {
+        await inbox.ingest([text]);
+        expect((await inbox.pending()).single.accountId, card);
+        await inbox.ingestEmails([mail]);
+      }
+      expect((await inbox.pending()).single.accountId, card);
+    });
+  }
+
   // Owner, 13 Dec 2026: an RBL card bill paid through Kiwi came as Kiwi's
   // SMS, RBL's SMS and RBL's email; the email waited as a card of its own.
   for (final emailFirst in [false, true]) {

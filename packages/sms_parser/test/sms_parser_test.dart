@@ -171,6 +171,27 @@ void main() {
       expect(sms.occurredAt.day, 12);
     });
 
+    test('a refund to the card, though it also says what is due (owner, 29 Dec 2026)', () {
+      final f = fixtures.firstWhere((f) => f.name == 'yes_card_refund');
+      final sms = parse(f.body)!;
+      expect(sms.kind, SmsKind.moneyIn);
+      expect(sms.amountPaise, 51240);
+      expect(sms.method, SmsMethod.card);
+      expect(sms.last4, '4417');
+      expect(sms.payee, isNull);
+      expect(sms.reference, '633400000002');
+      expect(sms.occurredAt, DateTime(2026, 11, 12, 12));
+      // Without the card's digits, it is still read.
+      final bare = parse(f.body.replaceFirst('ending 4417', 'ending '))!;
+      expect((bare.kind, bare.method, bare.last4), (SmsKind.moneyIn, SmsMethod.card, null));
+      // A bill's own message, and a payment towards it, are as before.
+      expect(parse('Current Total Amount Due on your YES BANK Credit Card is INR 8450.00 due on 07-12-26.'), isNull);
+      expect(
+        parse('Payment of INR 8,450.00 has been received on your YES BANK Credit Card X4417 on 10-11-2026.')!.kind,
+        SmsKind.cardPayment,
+      );
+    });
+
     test('a payment that has been reversed or refunded', () {
       for (final done in ['has been reversed', 'has been refunded', 'was reversed']) {
         final sms = parse('Your transaction of Rs 300.00 at BOOK SHOP on YES BANK Card X4417 $done on 12-11-2026.');

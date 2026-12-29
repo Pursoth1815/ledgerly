@@ -114,6 +114,15 @@ final fixtures = <Fixture>[
         'amount to your card account on 12-11-2026. Call 18000000000 for assistance.',
     nov,
   ),
+  // A UPI payment on the card that came back, with the bill's own details
+  // after it (owner, 29 Dec 2026).
+  Fixture(
+    'yes_card_refund',
+    'AX-YESBNK-S',
+    'An amount of INR 512.40 received on your YES BANK Credit Card ending 4417 from UPI RF 633400000002 on 12-11-26. '
+        'Current Total Amount Due is INR 8450.00 and Min Amount Due INR 250 due on 07-12-26. - YES BANK LTD',
+    nov,
+  ),
   // Money in. Only the last two name who sent it.
   Fixture(
     'icici_salary_info',

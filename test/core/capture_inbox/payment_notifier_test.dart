@@ -305,7 +305,7 @@ void main() {
         ),
       ],
     );
-    expect(only().title, '₹512.40 · Money received');
+    expect(only().title, '₹512.40 · Refund');
     expect(only().status, 'Not spending');
     for (final action in [NoticeAction.looksGood, NoticeAction.delete]) {
       expect(await notifier.act(NoticeCommand(action, only().id, only().version)), isFalse);

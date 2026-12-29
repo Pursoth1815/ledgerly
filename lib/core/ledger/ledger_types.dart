@@ -2,6 +2,8 @@
 /// keeps the exact text stored in the database.
 library;
 
+import 'dart:math' as math;
+
 import 'ledger_defaults.dart';
 
 enum AccountKind {
@@ -481,9 +483,12 @@ class SpendingReport {
 
   int get totalPaise => entries.fold(0, (sum, e) => sum + e.countedPaise);
 
-  /// What was paid from the accounts, after refunds: split bills whole,
-  /// however much the friends paid back, as a card's bill counts them.
-  int get paidPaise => entries.fold(0, (sum, e) => sum + (e.isRefund ? 0 : e.billPaise - e.refundedPaise));
+  /// As a card's bill counts them: split bills whole, however much the
+  /// friends paid back, and a refund on the day it came back, not in its
+  /// purchase's bill, which the bank may have made already (owner, 29 Dec
+  /// 2026). Never below 0.
+  // shortcut: refunds beyond a bill's purchases are dropped, carry them into the next bill if that ever happens
+  int get paidPaise => math.max(0, entries.fold(0, (sum, e) => sum + (e.isRefund ? -e.amountPaise : e.billPaise)));
 
   /// UPI, Credit Card and Cash, in that order, each with its total; a method
   /// with nothing is left out.

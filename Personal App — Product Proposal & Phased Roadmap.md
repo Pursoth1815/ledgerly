@@ -1018,7 +1018,7 @@ Changing the passphrase creates a new backup key and an immediate fresh backup. 
 
 ### Build flavours
 
-- Two Android flavours, `personal` and `store`. Both currently use the application id `com.pursoth.loopd`; whether the store build gets its own id is still to decide.
+- Two Android flavours, `personal` and `store`. The personal build is `com.pursoth.loopd`; the store build is `com.pursoth.loopd.store`, so both can sit on one phone (30 December 2026).
 - The flavours differ only in configuration, manifests and the personal-only native source set. The Dart business code is the same.
 - Android's automatic backup and phone-to-phone transfer are switched off for the app, because Keystore keys do not travel.
 

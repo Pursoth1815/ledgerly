@@ -15,8 +15,6 @@ android {
     }
 
     defaultConfig {
-        // Whether the store build gets its own id is a pending decision
-        // (proposal section 19).
         applicationId = "com.pursoth.loopd"
         // Android 15 is the minimum (CLAUDE.md, ADR 0017).
         minSdk = 35
@@ -35,6 +33,8 @@ android {
         }
         create("store") {
             dimension = "distribution"
+            // Sits beside the personal build on one phone (ADR 0017).
+            applicationId = "com.pursoth.loopd.store"
         }
     }
 
@@ -47,8 +47,8 @@ android {
             isDebuggable = false
         }
         release {
-            // TODO(phase 11): a real signing config. Debug keys for now, so
-            // release builds can be produced and checked in CI.
+            // Debug keys, so that CI can build it. tool/signing.sh signs the
+            // one for the phone again with Loopd's own key (ADR 0017).
             signingConfig = signingConfigs.getByName("debug")
         }
     }

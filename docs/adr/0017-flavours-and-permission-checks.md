@@ -9,11 +9,15 @@ A sideloaded personal build has SMS detection; a store build must never carry SM
 ## Decision
 
 - Android product flavours `personal` and `store`, in the `distribution` dimension. Android builds always name the flavour (`flutter run --flavor personal`). A default flavour in `pubspec.yaml` is not used, because Flutter applies it to iOS too, and iOS has no flavours, so its build would fail.
-- Both use the application id `com.pursoth.loopd`. A separate store id is pending.
+- The personal build is `com.pursoth.loopd`. The store build is `com.pursoth.loopd.store`, named "Loopd Store", so both can sit on one phone (owner, 29 Dec 2026). Both had the first id until then.
 - minSdk 35; target and compile SDK follow Flutter's current defaults.
 - Dart reads the flavour into `AppConfig`. A build with no flavour behaves like store, and an unknown flavour is an error.
 - `tool/check_apk_permissions.sh` fails CI if a release APK requests the internet, or if the store APK requests SMS. Debug builds keep the internet permission that Flutter needs for hot reload.
-- Release builds use debug signing until Phase 14, hardening and release (Phase 13 until the plan's revision 3.8, 26 Dec 2026).
+- **Signing (Phase 14, part 1, 30 Dec 2026):** the build for the owner's phone is the personal release, signed by `tool/signing.sh` with Loopd's own key. Gradle still signs with debug keys, so CI can build without the key.
+  - The key stays on the owner's Mac in `~/.loopd-signing`, outside git, with one safe copy elsewhere (owner, 29 Dec 2026). Its password is in the Mac's Keychain. The owner makes both.
+  - The phone's earlier builds had the Mac's debug key. Android takes the new key as an update because of the lineage, a proof signed by the old key. `apksigner` needs both keys and the lineage each time, so the folder holds all three.
+  - After the change, a build with only the debug key is refused. A profile build can no longer go over Loopd on the phone.
+  - Tried on the phone with a throwaway key and the store build: the update kept the data folder, and the database key still opened.
 
 ## Alternatives considered
 

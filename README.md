@@ -4,7 +4,7 @@ A personal, Android-first app that turns bank and ticket SMS into cards you conf
 
 ## Status
 
-Phases 0 to 11 are done: expenses, accounts and cards, backup, app lock, SMS capture and the Review Inbox, dues, travel tickets, bank alert emails, the Planner, the Document Vault, Screen time, the offline assistant, spending trends, split bills and shop history. Phase 12 has started with repeating payments.
+Phases 0 to 12 are done: expenses, accounts and cards, backup, app lock, SMS capture and the Review Inbox, dues, travel tickets, bank alert emails, the Planner, the Document Vault, Screen time, the offline assistant, spending trends, split bills, shop history, repeating payments, a profile sheet, show tickets, and payments made for family. Next is Phase 14, hardening and release.
 
 | Item | Where |
 | --- | --- |
@@ -25,7 +25,7 @@ This is the full plan. Status, above, says what is built.
 | --- | --- |
 | Today | Detected items waiting for confirmation, trips this week, tasks, money lent to friends, spending, screen time, backup nudge |
 | Money | Expenses (UPI, Credit Card or Cash), accounts and cards, dues |
-| Travel | Train and bus trips, ticket details, the ticket on the lock screen 15 minutes before departure |
+| Tickets | Train, bus and show tickets, ticket details, the ticket on the lock screen before it starts |
 | Planner | Notes, and the Agenda: tasks and repeating payments |
 | More | Document Vault, screen time, and settings |
 

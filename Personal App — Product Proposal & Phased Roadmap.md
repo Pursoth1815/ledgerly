@@ -1281,7 +1281,7 @@ docs/architecture.md, docs/adr/
 | Moved out | Recurring items and upcoming debits were part 3; they move to Phase 12 (owner, 19 December 2026) |
 | Status | **Done.** Parts 1 to 5: a ticket from its PDF (#135, #136), spending trends (#137, #138), dues (#140, #141), split a bill (#142, #143) and shop history (#144, merged 20 December 2026) |
 
-### Phase 12: Your next picks: repeating payments, profile, show tickets, background test, job mail (to be sized), chosen by you on 26 December 2026
+### Phase 12: Your next picks: repeating payments, profile, show tickets, background test, job mail (to be sized), chosen by you on 26 December 2026, done
 
 The main rule: Loopd finds it, you tap once, and typing is the last option. Nothing detected is saved without your confirmation.
 
@@ -1304,8 +1304,8 @@ Ideas you want kept for later (26 December 2026). Nothing is designed or built u
 
 | Item | Detail |
 | --- | --- |
-| Objective | Make the app trustworthy enough to rely on daily |
-| Features | Performance pass against the targets; accessibility pass; first-run onboarding and permission walkthrough; the Export logs screen; signed personal APK from the pipeline; README and decision records; a review of TO-DO.md |
+| Objective | Make the app trustworthy enough to rely on daily. Its seven parts are written up in proposal-status.md, "Phase 14", approved by you on 29 December 2026 |
+| Features | Performance pass against the targets; accessibility pass; first-run onboarding and permission walkthrough; the Export logs screen; a personal APK signed on your Mac; README and decision records; a review of TO-DO.md |
 | Technical dependencies | All earlier phases |
 | Risks and platform restrictions | Polish is time-boxed. Android developer verification for sideloaded apps is planned to roll out globally in 2027, and a free limited-distribution account covers a small number of devices ([guide](https://developer.android.com/developer-verification/guides)) |
 | Tested on Android | A full regression checklist, a 24-hour battery check with detection switched on, and a restore drill of a real backup into a second install (an emulator, or the store flavour once it has its own application id) |
@@ -1478,12 +1478,12 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 
 - [ ] **Phase 13's later ideas.** Which of them to build, and when (26 December 2026).
 
-Architecture choices still pending. Nothing that depends on them is built until you decide:
+The last architecture choices were answered on 29 December 2026:
 
-- [ ] **Exact alarms in the personal build:** keep the permission prompt, or use the install-time permission that only sideloaded apps may use. Needed in Phase 5.
-- [ ] **The iOS compile check:** how often it runs in CI. Until you decide, it runs only when started by hand.
-- [ ] **Application ids.** Both flavours use `com.pursoth.loopd` for now. Should the store build get its own id, so both can be installed side by side?
-- [ ] **If the Keystore proves unreliable** on your phone in Phase 0B: refuse to run, or ask for a passphrase at app start.
+- [x] **Exact alarms in the personal build:** keep the permission prompt.
+- [x] **The iOS compile check:** by hand, once before each release.
+- [x] **Application ids.** The store build gets its own id, so both can be installed side by side (built in Phase 14, part 1).
+- [x] **If the Keystore proves unreliable:** Loopd does not open, and a backup is restored.
 
 Defaults taken because nothing was said: Riverpod for state management and no text filter in Notes. The app is named Loopd (16 November 2026).
 

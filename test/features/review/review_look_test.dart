@@ -87,8 +87,12 @@ void main() {
   test('titles for what is not a shop', () {
     expect(itemTitle(item('a', kind: InboxKind.atm)), 'ATM withdrawal');
     expect(itemTitle(item('a', kind: InboxKind.cardPayment)), 'Card bill paid');
-    expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: 'ACME')), 'From ACME');
-    expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: null)), 'From Unknown');
+    const upi = PaymentMethod.upi;
+    expect(itemTitle(item('a', kind: InboxKind.moneyIn, method: upi, payee: 'ACME')), 'From ACME');
+    expect(itemTitle(item('a', kind: InboxKind.moneyIn, method: upi, payee: null)), 'From Unknown');
+    // Money onto a card is a refund (owner, 29 Dec 2026).
+    expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: 'ACME')), 'Refund from ACME');
+    expect(itemTitle(item('a', kind: InboxKind.moneyIn, payee: null)), 'Refund');
     expect(itemTitle(item('a', payee: null)), 'Payment');
   });
 }

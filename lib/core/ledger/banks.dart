@@ -83,9 +83,9 @@ Bank? bankNamedIn(String text) {
 Set<String> get knownSenderCodes => {for (final bank in banks) bank.code, ..._senderAliases.keys};
 
 /// Other six-letter codes a listed bank sends SMS from, such as a card
-/// division, mapped to the code its accounts are saved with. Not Yet
-/// Verified: checked against the owner's messages in Phase 3.
-const _senderAliases = {'SBICRD': 'SBIINB', 'ICICIB': 'ICICIT'};
+/// division, mapped to the code its accounts are saved with. RBLCRD is from
+/// the owner's phone (29 Dec 2026); the others are Not Yet Verified.
+const _senderAliases = {'SBICRD': 'SBIINB', 'ICICIB': 'ICICIT', 'RBLCRD': 'RBLBNK'};
 
 /// The code accounts are saved with for messages from [senderCode].
 String bankCodeOfSender(String senderCode) => _senderAliases[senderCode] ?? senderCode;

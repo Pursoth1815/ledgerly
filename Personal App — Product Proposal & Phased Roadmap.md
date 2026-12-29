@@ -862,6 +862,7 @@ It is required for expenses, refunds, loans and repayments, and empty for the ot
 - A refund always points to its original purchase (`refund_of` is required), and the total refunded can never exceed the original. A credit SMS with no known original stays in the Review Inbox as an unclear item.
 - The refund's `payment_method` and funding account describe where the money actually came back: the same card, a bank account, or cash.
 - Spending reports attribute a refund to the **original's** category, method and card. Balances use the **actual** destination. Example: a ₹1,299 card purchase refunded to Savings by UPI gives Savings +129900 and Shopping −129900. Shopping and the card's spending both fall to zero. The card still shows ₹1,299 owed, because that is still true, and the UPI total does not change.
+- On a card's bill, a refund comes off the bill of the day it came back, because the purchase's bill may be made already (owner, 29 December 2026).
 - A refund counts in the month of the original purchase, so a month's total never changes because of a later month. There is no cash-flow mode (your decision, 18 November 2026, replacing the switch chosen on 17 November). In the Money tab's list, a refund still appears on the day it came back.
 - A purchase with live refunds cannot be deleted directly. You see its refunds and choose to edit the purchase, or to delete it together with its refunds as an explicit action. Nothing is removed silently.
 

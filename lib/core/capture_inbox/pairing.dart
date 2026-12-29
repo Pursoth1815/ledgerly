@@ -143,9 +143,10 @@ bool _leftABank(InboxItem item) =>
     item.method?.fundingKind == AccountKind.bank &&
     (item.kind == InboxKind.spend || item.kind == InboxKind.cardPayment);
 
-/// Money into a saved bank account, or onto a saved card.
+/// Money into a saved bank account, or a bill paid on a saved card. Other
+/// money onto a card is a refund, never the other half of a bill.
 bool _arrived(InboxItem item) =>
-    item.accountId != null && (item.kind == InboxKind.moneyIn || (item.kind == InboxKind.cardPayment && _onCard(item)));
+    item.accountId != null && item.kind == (_onCard(item) ? InboxKind.cardPayment : InboxKind.moneyIn);
 
 _Edge? _edge(InboxItem out, InboxItem into, {required bool named}) {
   if (out.amountPaise != into.amountPaise || out.accountId == into.accountId) return null;

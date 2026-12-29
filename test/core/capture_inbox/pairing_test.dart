@@ -45,6 +45,13 @@ void main() {
     expect(view.count, 1);
   });
 
+  test('a refund onto a card is never the other half of a bill or a transfer', () {
+    final refund = item('b', InboxKind.moneyIn, account: 'kiwi', method: PaymentMethod.creditCard);
+    expect(pairUp([billOut('a'), refund]).pairs.single.into, isNull);
+    expect(pairUp([billOut('a'), refund]).items, [refund]);
+    expect(pairUp([out('a'), refund]).pairs, isEmpty);
+  });
+
   test('a transfer with the same reference is a sure pair', () {
     final view = pairUp([out('a', reference: '612345678901'), into('b', reference: '612345678901')]);
     expect(view.pairs.single.kind, PairKind.transfer);

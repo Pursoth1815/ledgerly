@@ -1,3 +1,4 @@
+import '../ledger/ledger_types.dart';
 import '../ledger/lending_types.dart';
 import 'capture_types.dart';
 import 'own_name.dart';
@@ -60,7 +61,8 @@ List<InboxItem> matchLendingQuestions(List<InboxItem> items, List<RepaymentMatch
 
 /// Whether money in could be a person paying back. See [matchLendingQuestions].
 bool mayBeLending(InboxItem item, {String? ownName}) {
-  if (item.kind != InboxKind.moneyIn) return false;
+  // Money onto a card is a refund.
+  if (item.kind != InboxKind.moneyIn || item.method == PaymentMethod.creditCard) return false;
   final payee = item.payee;
   if (payee != null && matchName(ownName, payee) == NameMatch.full) return false;
   final words = '${payee ?? ''} ${item.body ?? ''}'.toLowerCase();

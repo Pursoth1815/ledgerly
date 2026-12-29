@@ -42,7 +42,7 @@ The SMS parser is Dart. The review-card notification, notification actions, the 
 - **Library:** `androidx.work:work-runtime` 2.12.0, pinned after checking Google's Maven on 17 Nov 2026 (released 23 Sep 2026).
   - It adds `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE`.
   - Its `ACCESS_NETWORK_STATE` is removed in the manifest, because Loopd never uses network constraints.
-- **The four-a-day test** (Phase 12, part 4, 28 Dec 2026, `BackgroundChecks`, personal profile builds only): 12 one-time jobs set at once, so one that comes late never moves the next. Each writes down its time and closes Loopd through `IdleExit`. Results: Not Yet Verified.
+- **The four-a-day test** (Phase 12, part 4, 28 Dec 2026, `BackgroundChecks`, personal profile builds only): 12 one-time jobs set at once, so one that comes late never moves the next. Each writes down its time and closes Loopd through `IdleExit`. **Day 1 failed (29 Dec 2026):** all four ran, 57, 85, 37 and 78 minutes late, with battery use unrestricted, and three of them ran in the minute Loopd was opened. Normal jobs can't be relied on for an alert within an hour on this phone.
 - **Self-test jobs**, in profile builds only, are started from the spike lab:
   - `self_test.quick`: 3 steps of 1 s, about the work of saving one SMS.
   - `self_test.short`: 30 steps of 1 s.

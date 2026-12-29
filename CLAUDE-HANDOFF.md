@@ -2,9 +2,9 @@
 
 Notes for Claude between chats. There is one handoff file, this one; the old private archive was removed at the owner's request (19 Dec 2026). It is in git (owner, 12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount. Keep only the current state and the rules that still apply: when a phase closes, replace START HERE instead of stacking new sections on top.
 
-## START HERE (28 Dec 2026): Phase 12, part 1 (repeating payments, #145 to #147) and part 2 (the profile sheet, #148) are done and merged; part 3 (show tickets, #149) is done and merged; part 4, the background test (#150), failed its first day (29 Dec 2026: 2 of 4 checks within an hour), so part 5, job mail alerts, was dropped by the owner; the card refund fix is merged (#151); `feat/not-my-spending` is approved and pushed, waiting for the owner's merge; the plan is at revision 3.8
+## START HERE (29 Dec 2026): Phase 12 is done and closed (#145 to #152); Phase 14, hardening and release, has an approved plan in seven parts, with the owner's answers (`proposal-status.md`, "Phase 14"); nothing of it is built; the plan is at revision 3.8
 
-- Phases 0 to 11 are done and merged (#144 was the last). How each was built: `proposal-status.md` and `docs/architecture.md`.
+- Phases 0 to 12 are done and merged (#152 was the last). How each was built: `proposal-status.md` and `docs/architecture.md`.
 - **Phase 12 (owner, 26 Dec 2026):** 1 repeating payments (PRs A, B, C), 2 a profile sheet, 3 show tickets, 4 a background test, 5 job mail alerts (dropped, 29 Dec 2026). Investments are removed. Phase 13 is later ideas, not scheduled; hardening is Phase 14, widgets Phase 15. The owner's answers, with those for PRs B and C, are in `proposal-status.md`, "Phase 12".
 - **PR A:** a payment is a task with an amount (ADR 0021, database version 31), never money itself.
   - `core/planner/`: `tasks_engine.dart` (`linkExpense`, `pay`, `skip`, `reopen`, `stopRepeating`), `planner_types.dart` (`nextTaskDate`, `TaskLists`), `paid_expenses.dart` (closes a payment while its expense is saved, opens it when that is deleted; its row holds it back during the Paid moment).

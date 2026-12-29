@@ -1,6 +1,6 @@
 # Personal App: proposal status
 
-As of 2026-12-26. Stage reached: revision 3.8 of the proposal (Phase 12 chosen and investments removed, 26 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, is done** (approved by the owner on 12 Dec 2026; the week-long comparison with Android's Digital Wellbeing is still to come); see "Phase 9" at the end. **The owner's fixes before Phase 10 are merged** (#124, 13 Dec 2026); see "Fixes before Phase 10" at the end. **Phase 10, the offline assistant, is done** (#126 to #131 and part 3, approved by the owner on 19 Dec 2026); see "Phase 10" at the end. **Phase 11, the owner's picks, is done** (#135 to #144, 20 Dec 2026); see "Phase 11". **Phase 12, the owner's new picks, started on 26 Dec 2026**, with the plan at revision 3.8: investments are removed, later ideas are Phase 13, hardening 14 and widgets 15; see "Phase 12" at the end.
+As of 2026-12-29. Stage reached: revision 3.8 of the proposal (Phase 12 chosen and investments removed, 26 Dec 2026). **Phase 0A, the project foundations, is done** (approved and tested on the owner's phone on 17 Nov 2026). **Phase 0B, the native spikes, is done** (tested on the owner's phone and merged on 17 Nov 2026). **Phase 1, the design system and Today shell, is done** (three parts, merged 17 Nov 2026). **Phase 2, expenses with UPI, Credit Card and Cash, is done** (PRs #29 to #43, approved by the owner on 28 Nov 2026). **Phase 3, SMS capture and Review Inbox, is done** (PRs #44 to #57, approved by the owner on 1 Dec 2026); see "Phase 3" at the end. **Phase 4, lending, is done** (#58, with fixes in #59 and #60, approved by the owner on 3 Dec 2026); see "Phase 4" at the end. **Phase 5, Travel tickets and reminders, is done** (#62 to #87, approved by the owner on 8 Dec 2026 after their phone tests); see "Phase 5" at the end. **Phase 6, bank email alerts, is done** (#93 to #104, with the card bills on Today; approved by the owner on 10 Dec 2026); see "Phase 6" at the end. **Phase 7, Planner (Notes and Tasks), is done** (#107 to #110, approved by the owner on 11 Dec 2026); see "Phase 7" at the end. **Phase 8, the Document Vault and backup completion, is done** (#112 to #116, approved by the owner on 12 Dec 2026); see "Phase 8" at the end. **Phase 9, Digital Wellbeing, is done** (approved by the owner on 12 Dec 2026; the week-long comparison with Android's Digital Wellbeing is still to come); see "Phase 9" at the end. **The owner's fixes before Phase 10 are merged** (#124, 13 Dec 2026); see "Fixes before Phase 10" at the end. **Phase 10, the offline assistant, is done** (#126 to #131 and part 3, approved by the owner on 19 Dec 2026); see "Phase 10" at the end. **Phase 11, the owner's picks, is done** (#135 to #144, 20 Dec 2026); see "Phase 11". **Phase 12, the owner's new picks, is done** (#145 to #152, closed by the owner on 29 Dec 2026), with the plan at revision 3.8: investments are removed, later ideas are Phase 13, hardening 14 and widgets 15; see "Phase 12". **Phase 14, hardening and release, is next**: its plan is approved; see "Phase 14" at the end.
 
 - Full proposal: `Personal App — Product Proposal & Phased Roadmap.md` in this repository, mirrored in the Claude Doc at https://claude.ai/artifact/5E9r7cyk2nPgheaf7iyGmj (the repository file is at revision 3.3; the Claude Doc is still at revision 3.1 and is synced only if the owner asks).
 - Mockups and the review record: `docs/mockups/README.md`; canvas at https://claude.ai/artifact/LGbLMacN52Aq8mq8pi7bNa
@@ -77,7 +77,7 @@ Approved by the owner. Details in section 13 of the proposal, `docs/architecture
 
 1. Decided on 18 Dec 2026: the text tools in section 10 are commands typed in the capture line, working on the copied text (drawing round 43).
 2. Decided on 1 Dec 2026: a loan and a repayment show the bank or Cash, only as a label. Loopd never tracks or works out a bank balance.
-3. Architecture choices still pending (listed in section 19 of the proposal): exact alarms in the personal build; iOS compile check frequency; a separate store application id; what to do if the Keystore proves unreliable.
+3. Decided on 29 Dec 2026: exact alarms, the iOS compile check, the store build's own app id, and what happens if the Keystore fails (see "Phase 14").
 4. How the personal build is installed (found in Phase 0B, 17 Nov 2026): Google Play Protect blocks installing it from a file (Files app, browser, messaging app) because it asks for SMS permissions. In India this is Google's anti-fraud rule for sideloaded apps. Installing from the Mac over USB (`adb`) works. Options: install and update over USB, or turn Play Protect scanning off while installing.
 
 ## Next steps
@@ -226,7 +226,7 @@ The owner approved the Travel screens (T1 to T8) on 3 Dec 2026, and T9 (Book by)
 
 **Still open**
 
-- Exact alarms in the personal build (open point above): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
+- Exact alarms in the personal build (decided on 29 Dec 2026: stays as it is): Loopd asks for the permission (T7); without it, reminders come 10 minutes earlier.
 - The two notification problems from Phase 4's test (see "Phase 4").
 
 ## Phase 6: done (approved by the owner on 10 Dec 2026)
@@ -578,7 +578,7 @@ Built on `feat/split-bill` from round 49 (database version 30: a transaction may
 
 Not Yet Verified: everything on iOS.
 
-## Phase 12: started (26 Dec 2026)
+## Phase 12: done (closed by the owner on 29 Dec 2026)
 
 The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Loopd finds it, the owner taps once, and typing is the last option. Each part is written up, drawn and approved before its code.
 
@@ -631,7 +631,7 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **From the inbox:** see "Not my spending" below, which adds the refund from the Review Inbox.
 - **Limit:** refunds larger than a bill's purchases are not carried into the next bill. **Not Yet Verified:** a real refund SMS on the phone.
 
-**Not my spending, and refunds from the inbox (owner, 29 Dec 2026, `feat/not-my-spending`, database version 36; approved by the owner the same day)**
+**Not my spending, and refunds from the inbox (owner, 29 Dec 2026, `feat/not-my-spending`, database version 36; approved by the owner and merged the same day, #152)**
 
 - **Not my spending** is a switch on a UPI, Credit Card or Cash payment made for family. It leaves the payment out of Today, Money's totals, trends, categories and shops. The card's bill still counts it, and Money still lists it, with a Family mark. Its refund follows it.
 - **Used for family** on a card or bank account starts new payments that way, and asks once about the saved ones: Change all, or Only new payments.
@@ -700,3 +700,42 @@ Built on `feat/agenda-repeat` (database version 33: the debits the bank tells of
 Installed on the owner's phone on 27 Dec 2026, where it opened with no errors in its log.
 
 Not Yet Verified: a real question, before enough months are saved; the next real ICICI message about a debit still to come, and its row on the phone. iOS: Not Yet Verified.
+
+## Phase 14: plan approved by the owner (29 Dec 2026), not started
+
+**Purpose:** make Loopd safe to rely on every day, and release it as version 1.0. No new features. Phase 13 is only later ideas, so it is passed over.
+
+**What was found while planning**
+
+- The Loopd on the owner's phone is the test (profile) build, signed with the Mac's debug key. If that key is lost, no new build can update the app without removing it and its data.
+- The release build is made and its permissions are checked, but no record shows it ever ran on the phone. Android shrinks its code, which can break parts that work in the test build.
+- Export logs in More is still a placeholder. Loopd keeps no log on the phone yet.
+- On a new phone, the first screen asks only for the name. Restore is found later, in More.
+- `production` does not exist on GitHub yet.
+
+**The parts,** in this order, one branch and pull request each:
+
+| Part | What | Done when |
+| --- | --- | --- |
+| 1 | **A safe daily build.** Loopd's own signing key, passed on from the debug key so that it installs as an update; the release build in place of the test build; a second app id for the store build. The finished background test is removed from Loopd Spikes | The release build updates Loopd on the phone, with all data kept. The change of key is tried on the second app first |
+| 2 | **The restore drill.** A real backup is restored into the second app, beside Loopd | Totals, tickets, notes and Vault files match, and Loopd itself is untouched |
+| 3 | **First run.** After the name: start new or restore a backup, then one list of permissions, each with why it is needed. Purpose and drawings first | A new install can be set up without looking in More |
+| 4 | **Export logs** (screen 10h, already drawn). A small log on the phone with times and events only, shared by the owner when something fails | An export holds no amount, name, digit or message text |
+| 5 | **Speed and reading.** Today opens within 1.5 s; Money scrolls smoothly with 10,000 made-up payments in the second app; text at 130%, contrast and spoken labels on the main screens | Each is measured on the phone, and what fails is fixed |
+| 6 | **The full phone check.** One checklist of everything still Not Yet Verified, in short sessions, and a 24-hour battery check. What the owner already uses daily is ticked by their word | Each line is Passed, Failed, or waiting for a real event |
+| 7 | **Release 1.0.** README, decision records and a review of `TO-DO.md`; the version becomes 1.0.0 | The owner makes `production` from `develop` |
+
+**Risks**
+
+- **Part 1:** Android accepts a new key as an update only when the old key vouches for it. If the trial fails, Loopd is not touched. A backup comes first in any case.
+- **Part 2:** the second app reads a copy of the backup folder, never the real one, because Loopd removes old backups by itself. The owner types the passphrase. A restored app would also send the same reminders, so it is removed after the drill.
+- **Part 6:** some lines need a real refund, trip or bill day. They stay on the list and don't hold up the release.
+- **Android's developer verification** reaches more countries in 2027. Google says installing over USB (`adb`) stays possible, which is how Loopd is installed. Registering is not part of this phase; part 1 comes first, so that a later registration uses the final key.
+
+**The owner's answers (29 Dec 2026): yes to all five**
+
+1. **The store build gets its own app id,** so it can sit beside Loopd for parts 1, 2 and 5.
+2. **The signing key stays only on the owner's Mac,** with one safe copy elsewhere, not on GitHub. The owner makes the key and its password; Claude never sees the password.
+3. **First run** as in part 3. It is drawn and approved before its code.
+4. **Export logs** as drawn in 10h.
+5. **Three small points:** exact alarms stay as they are now (Loopd asks for the permission); the iOS compile check runs once before each release; if the phone's key store ever fails, Loopd does not open and a backup is restored.

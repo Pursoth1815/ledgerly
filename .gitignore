@@ -44,6 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Loopd Tester, packed into the personal build by tool/tester.sh
+/android/app/src/personal/assets/
+
 # Widget Preview related
 .widget_preview/
 

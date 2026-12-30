@@ -10,9 +10,16 @@ enum Distribution {
 
   /// The build that could go to a store. It never contains SMS code or permissions.
   store,
+
+  /// Loopd Tester, which the owner shares with friends from the personal
+  /// build: SMS detection, but no Gmail and no internet permission.
+  tester;
+
+  /// Whether this build has the SMS permission and code.
+  bool get readsSms => this != store;
 }
 
-/// Build-time configuration. The two builds share all business code; they
+/// Build-time configuration. The builds share all business code; they
 /// differ only in what this says and in their Android manifests.
 @immutable
 class AppConfig {
@@ -23,6 +30,8 @@ class AppConfig {
   /// capabilities.
   factory AppConfig.fromFlavor(String? flavor) => switch (flavor) {
     'personal' => const AppConfig(distribution: Distribution.personal),
+    // Android refuses a flavour name that starts with "test".
+    'loopdtester' => const AppConfig(distribution: Distribution.tester),
     'store' || null => const AppConfig(distribution: Distribution.store),
     _ => throw ArgumentError.value(flavor, 'flavor', 'Unknown build flavour'),
   };

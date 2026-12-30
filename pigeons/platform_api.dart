@@ -502,6 +502,11 @@ abstract class ShareApi {
   /// which only the app picked is let read, until the next share or start.
   void shareTextFile(String name, String text);
 
+  /// Share Loopd Tester (mockup 32): the same with the tester app's APK,
+  /// packed inside the personal build. False when this build has none.
+  @async
+  bool shareTesterApp();
+
   /// Copies [text] as it is. A [private] one, such as a phone number, is
   /// hidden in the preview Android shows.
   void copyText(String text, bool private);

@@ -16,7 +16,9 @@ import 'package:loopd/features/tasks/tasks.dart';
 import 'package:loopd/features/wellbeing/wellbeing.dart';
 
 import '../../support/fake_mail_api.dart';
+import '../../support/fake_share_api.dart';
 import '../../support/fake_usage_platform.dart';
+import '../../support/find_toast.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
@@ -25,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the tiles and the four settings groups', (tester) async {
+  testWidgets('shows the tiles and the settings groups', (tester) async {
     await pumpLoopdApp(tester);
     await openMore(tester);
     for (final text in ['Vault', 'Screen time', 'Money', 'Accounts and cards', 'Expense categories', 'SMS detection']) {
@@ -49,6 +51,41 @@ void main() {
     await pumpLoopdApp(tester, distribution: Distribution.store);
     await openMore(tester);
     expect(find.text('SMS detection'), findsNothing);
+  });
+
+  testWidgets('Setup and help is the last group, and shares Loopd Tester', (tester) async {
+    final share = FakeShareApi();
+    await pumpLoopdApp(tester, share: share);
+    await openMore(tester);
+    final row = find.text('Share Loopd Tester');
+    await tester.scrollUntilVisible(row, 200);
+    double top(String text) =>
+        tester.getTopLeft(find.descendant(of: find.byType(MorePage), matching: find.text(text))).dy;
+    expect(top('Appearance'), lessThan(top('Setup and help')));
+    expect(top('Setup and help'), lessThan(top('Set up Loopd')));
+    expect(top('Set up Loopd'), lessThan(top('Export logs')));
+    expect(top('Export logs'), lessThan(top('Share Loopd Tester')));
+
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(share.testerShared, 1);
+
+    share.hasTester = false;
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(findToast('This build has no tester app in it.'), findsOneWidget);
+  });
+
+  testWidgets('Loopd Tester finds bank SMS, but reads no Gmail and cannot share itself', (tester) async {
+    await pumpLoopdApp(tester, distribution: Distribution.tester);
+    await openMore(tester);
+    expect(find.text('SMS detection'), findsOneWidget);
+    expect(find.text('Bank emails'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Tester build'), 200);
+    expect(find.text('Export logs'), findsOneWidget);
+    expect(find.text('Share Loopd Tester'), findsNothing);
   });
 
   testWidgets('no Bank emails row where Gmail cannot be read', (tester) async {
@@ -178,8 +215,9 @@ void main() {
   testWidgets('Backup & restore opens as a sheet over the tab bar', (tester) async {
     await pumpLoopdApp(tester);
     await openMore(tester);
-    // Scroll to the end, so the row is clear of the floating capture button.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    // Near the top, so the row is clear of the floating capture button.
+    await tester.scrollUntilVisible(find.text('Backup & restore'), 200);
+    await tester.ensureVisible(find.text('Backup & restore'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Backup & restore'));
     await tester.pumpAndSettle();

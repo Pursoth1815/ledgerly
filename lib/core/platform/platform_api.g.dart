@@ -3012,6 +3012,25 @@ class ShareApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// Share Loopd Tester (mockup 32): the same with the tester app's APK,
+  /// packed inside the personal build. False when this build has none.
+  Future<bool> shareTesterApp() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.shareTesterApp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// Copies [text] as it is. A [private] one, such as a phone number, is
   /// hidden in the preview Android shows.
   Future<void> copyText(String text, bool private) async {

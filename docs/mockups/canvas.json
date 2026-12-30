@@ -1129,7 +1129,7 @@
       "is_interactive": true
     },
     "More.dc.html": {
-      "h": 1410,
+      "h": 1480,
       "radius": 28,
       "title": "10 · More (last tab)",
       "w": 390,
@@ -1137,7 +1137,7 @@
       "y": 29920
     },
     "MoreLight.dc.html": {
-      "h": 1410,
+      "h": 1480,
       "radius": 28,
       "title": "10 · More (last tab) (light)",
       "w": 390,
@@ -3573,7 +3573,7 @@
       "y": 66080
     },
     "FirstRunMore.dc.html": {
-      "h": 250,
+      "h": 190,
       "is_interactive": true,
       "radius": 28,
       "title": "31e · More: the Set up Loopd row",
@@ -3798,7 +3798,7 @@
       "y": 66080
     },
     "FirstRunMoreLight.dc.html": {
-      "h": 250,
+      "h": 190,
       "is_interactive": true,
       "radius": 28,
       "title": "31e · More: the Set up Loopd row (light)",
@@ -3931,6 +3931,24 @@
       "w": 390,
       "x": 6110,
       "y": 51694
+    },
+    "ShareTester.dc.html": {
+      "h": 250,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "32 · More: Share Loopd Tester, in your build only",
+      "w": 390,
+      "x": 0,
+      "y": 67380
+    },
+    "ShareTesterLight.dc.html": {
+      "h": 250,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "32 · More: Share Loopd Tester, in your build only (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 67380
     }
   },
   "createdOnFiles": {
@@ -4501,6 +4519,22 @@
       "w": 250,
       "x": 3760,
       "y": 51414
+    },
+    "group32Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "32 · Share Loopd Tester (round 69)",
+      "w": 250,
+      "x": 0,
+      "y": 67100
+    },
+    "group32Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "32 · Share Loopd Tester (round 69)",
+      "w": 250,
+      "x": 3760,
+      "y": 67100
     }
   },
   "order": [
@@ -4932,6 +4966,8 @@
     "FirstRunRestoredLight.dc.html",
     "FirstRunDoneLight.dc.html",
     "FirstRunMoreLight.dc.html",
+    "ShareTester.dc.html",
+    "ShareTesterLight.dc.html",
     "FamilySpendAskLight.dc.html",
     "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",

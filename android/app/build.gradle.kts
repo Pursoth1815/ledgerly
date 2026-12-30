@@ -23,7 +23,7 @@ android {
         versionName = flutter.versionName
     }
 
-    // Two builds from one code base (ADR 0017). They differ only in
+    // Three builds from one code base (ADR 0017). They differ only in
     // configuration, manifests and flavour source sets; personal-only code
     // (SMS, from Phase 3) goes in src/personal.
     flavorDimensions += "distribution"
@@ -36,6 +36,19 @@ android {
             // Sits beside the personal build on one phone (ADR 0017).
             applicationId = "com.pursoth.loopd.store"
         }
+        // Loopd Tester, for friends' phones. Android refuses a flavour name
+        // that starts with "test".
+        create("loopdtester") {
+            dimension = "distribution"
+            applicationId = "com.pursoth.loopd.tester"
+        }
+    }
+
+    // The tester build reads SMS like the personal build, and has the store
+    // build's stand-in for mail.
+    sourceSets {
+        getByName("personal") { kotlin.srcDir("src/sms/kotlin") }
+        getByName("loopdtester") { kotlin.srcDirs("src/sms/kotlin", "src/store/kotlin") }
     }
 
     buildTypes {
@@ -52,6 +65,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+// The spike lab (profile) has no tester half.
+androidComponents {
+    beforeVariants(selector().withFlavor("distribution" to "loopdtester").withBuildType("profile")) { it.enable = false }
 }
 
 kotlin {

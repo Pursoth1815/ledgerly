@@ -50,7 +50,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
   bool _asked = false;
   bool _explained = false;
 
-  bool get _personal => ref.read(appConfigProvider).distribution == Distribution.personal;
+  bool get _readsSms => ref.read(appConfigProvider).distribution.readsSms;
 
   @override
   void initState() {
@@ -75,7 +75,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
   Future<void> _onFront() async {
     // After the lock has had its turn to come back.
     await Future<void>.delayed(Duration.zero);
-    if (!mounted || !_personal || ref.read(appLockProvider).locked) return;
+    if (!mounted || !_readsSms || ref.read(appLockProvider).locked) return;
     if (_busy) {
       _again = true;
       return;
@@ -149,7 +149,7 @@ class _PaymentNoticeHostState extends ConsumerState<PaymentNoticeHost> {
 
   @override
   Widget build(BuildContext context) {
-    if (_personal) {
+    if (_readsSms) {
       ref
         ..listen(inboxViewProvider, (_, next) {
           if (next.hasValue) _quietly(ref.read(paymentNoticesProvider).refresh);

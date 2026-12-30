@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The tester build, for friends' phones (ADR 0017): the personal build's
+         SMS entries, explained there, and no internet. Its name stays Loopd;
+         only inside does it say it is the tester build (owner, 30 Dec 2026). -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <application>
+        <receiver
+            android:name="com.pursoth.loopd.sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.pursoth.loopd.notices.NoticeActionReceiver"
+            android:exported="false"/>
+    </application>
+</manifest>

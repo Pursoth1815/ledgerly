@@ -314,8 +314,9 @@ class SpendingTrendsPage extends ConsumerWidget {
 }
 
 const _white = Color(0xFFFFFFFF);
-const _soft = Color(0xB8FFFFFF);
-const _softer = Color(0xD9FFFFFF);
+
+/// Quieter than white, and still 4.5:1 on every gradient here.
+const _soft = Color(0xE6FFFFFF);
 
 /// One bold gradient card with its small capital heading.
 class _StoryCard extends StatelessWidget {
@@ -370,7 +371,7 @@ class _Pill extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: LoopdType.caption.copyWith(color: strong ? _white : _softer, fontWeight: strong ? FontWeight.w800 : null),
+      style: LoopdType.caption.copyWith(color: strong ? _white : _soft, fontWeight: strong ? FontWeight.w800 : null),
     ),
   );
 }
@@ -399,7 +400,7 @@ class _MonthsCard extends StatelessWidget {
       colours: colours,
       shadow: const Color(0x595B21B6),
       children: [
-        Text('$month so far', style: LoopdType.label.copyWith(color: _softer)),
+        Text('$month so far', style: LoopdType.label.copyWith(color: _soft)),
         const SizedBox(height: 2),
         Text(formatRupees(t.soFarPaise), style: LoopdType.amountLarge.copyWith(color: _white, fontSize: 42)),
         const SizedBox(height: 14),
@@ -424,9 +425,7 @@ class _MonthsCard extends StatelessWidget {
                       child: Text(
                         monthNames[m.month.month - 1].substring(0, 3),
                         textAlign: TextAlign.center,
-                        style: LoopdType.caption.copyWith(
-                          color: i == 5 ? _white : (m.recorded ? _soft : const Color(0x59FFFFFF)),
-                        ),
+                        style: LoopdType.caption.copyWith(color: i == 5 ? _white : _soft),
                       ),
                     ),
                 ],
@@ -558,7 +557,7 @@ class _CategoriesCard extends StatelessWidget {
   final List<LedgerCategory> categories;
 
   /// Orange, rose and pink.
-  static const colours = [Color(0xFFC2410C), Color(0xFFE11D48), Color(0xFFBE185D)];
+  static const colours = [Color(0xFFB93A0B), Color(0xFFD11A42), Color(0xFFBE185D)];
 
   @override
   Widget build(BuildContext context) {
@@ -644,7 +643,7 @@ class _CategoryRow extends StatelessWidget {
       label: ['${category.name}, $now', if (then != null) 'by $by $then'].join(', '),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.md, vertical: 9),
-        decoration: BoxDecoration(color: const Color(0x21FFFFFF), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: const Color(0x21000000), borderRadius: BorderRadius.circular(16)),
         child: Row(
           children: [
             CategoryTile(colour: category.colour, icon: category.icon, size: 30),
@@ -878,7 +877,7 @@ class _ShopsCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: LoopdCategoryColours.expenseAt(categoryLook(s.categoryId, categories).colour),
                         shape: BoxShape.circle,
-                        border: Border.all(color: _softer, width: 3),
+                        border: Border.all(color: _soft, width: 3),
                       ),
                       child: Text(
                         s.name.characters.first.toUpperCase(),
@@ -890,7 +889,7 @@ class _ShopsCard extends StatelessWidget {
                       height: _heights[rank],
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: LoopdSpace.md),
                       decoration: BoxDecoration(
-                        color: rank == 0 ? const Color(0x52FFFFFF) : const Color(0x2EFFFFFF),
+                        color: rank == 0 ? const Color(0x2BFFFFFF) : const Color(0x1FFFFFFF),
                         borderRadius: BorderRadius.circular(22),
                       ),
                       child: Column(
@@ -903,7 +902,7 @@ class _ShopsCard extends StatelessWidget {
                               style: LoopdType.amount.copyWith(color: _white, fontSize: 15),
                             ),
                           ),
-                          Text('${rank + 1}', style: LoopdType.title.copyWith(color: _softer, fontSize: 22)),
+                          Text('${rank + 1}', style: LoopdType.title.copyWith(color: _soft, fontSize: 22)),
                         ],
                       ),
                     ),

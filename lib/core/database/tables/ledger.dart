@@ -101,6 +101,17 @@ class Categories extends Table {
 }
 
 /// One money event. Its postings (at least two) always sum to zero.
+///
+/// The two indexes find a purchase's refunds and a bill's split shares:
+/// every spending total looks for both, for each purchase it reads.
+@TableIndex.sql('''
+  CREATE INDEX ledger_transactions_refund_of ON ledger_transactions (refund_of)
+  WHERE refund_of IS NOT NULL
+''')
+@TableIndex.sql('''
+  CREATE INDEX ledger_transactions_split_of ON ledger_transactions (split_of)
+  WHERE split_of IS NOT NULL
+''')
 @DataClassName('LedgerTransaction')
 class LedgerTransactions extends Table {
   TextColumn get id => text()();

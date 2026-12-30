@@ -1247,7 +1247,7 @@ class _AccountRow extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(account.bankAndDigits, style: LoopdType.caption.copyWith(color: c.textMuted)),
+                  Text(account.bankAndDigits, style: LoopdType.caption.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),

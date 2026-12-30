@@ -32,7 +32,7 @@ class _Colours {
   final (Color, Color, Color, Color) seat;
 
   static const _red = _Colours(
-    paper: [Color(0xFFCB393D), Color(0xFFB3242D), Color(0xFF7E1A22)],
+    paper: [Color(0xFFBF3238), Color(0xFFB3242D), Color(0xFF7E1A22)],
     box: Color(0x73460610),
     total: Color(0xFF4C0F20),
     seat: (Color(0xFFFFE1DE), Color(0xFFF0797B), Color(0xFFA81F2A), Color(0xFF6E1019)),

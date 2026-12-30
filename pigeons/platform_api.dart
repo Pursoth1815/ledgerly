@@ -292,6 +292,10 @@ abstract class DeviceApi {
   /// Turns the screen to full brightness while [full] is true, for Show
   /// ticket (mockup T6); false gives the phone's own brightness back.
   void setFullBrightness(bool full);
+
+  /// Today shows its data for the first time since Loopd was opened: logs
+  /// how long it took.
+  void todayReady();
 }
 
 /// Whether Loopd may read SMS (proposal section 5).

@@ -14298,6 +14298,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
   late final $UsageDaysTable usageDays = $UsageDaysTable(this);
   late final $UsageAppDaysTable usageAppDays = $UsageAppDaysTable(this);
+  late final Index ledgerTransactionsRefundOf = Index(
+    'ledger_transactions_refund_of',
+    'CREATE INDEX ledger_transactions_refund_of ON ledger_transactions (refund_of) WHERE refund_of IS NOT NULL',
+  );
+  late final Index ledgerTransactionsSplitOf = Index(
+    'ledger_transactions_split_of',
+    'CREATE INDEX ledger_transactions_split_of ON ledger_transactions (split_of) WHERE split_of IS NOT NULL',
+  );
   late final Index transactionSourcesOneRole = Index(
     'transaction_sources_one_role',
     'CREATE UNIQUE INDEX transaction_sources_one_role ON transaction_sources (transaction_id, role) WHERE role IN (\'primary\', \'pair_debit\', \'pair_credit\')',
@@ -14336,6 +14344,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vaultDocuments,
     usageDays,
     usageAppDays,
+    ledgerTransactionsRefundOf,
+    ledgerTransactionsSplitOf,
     transactionSourcesOneRole,
   ];
   @override

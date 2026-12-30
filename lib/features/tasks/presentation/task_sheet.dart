@@ -514,6 +514,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     return GestureDetector(
       // The whole row is the field's.
       behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
       onTap: _amountFocus.requestFocus,
       child: Container(
         constraints: const BoxConstraints(minHeight: 52),

@@ -215,6 +215,7 @@ class SpendingList extends StatelessWidget {
     required this.now,
     required this.onEdit,
     this.byMonth = false,
+    this.sliver = false,
     super.key,
   });
 
@@ -227,6 +228,10 @@ class SpendingList extends StatelessWidget {
   /// (round 50, SH2).
   final bool byMonth;
 
+  /// For a [CustomScrollView]: a row is built only when it is about to be
+  /// seen. A month of 374 payments froze for 0.3 s when opened.
+  final bool sliver;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -234,36 +239,43 @@ class SpendingList extends StatelessWidget {
     for (final e in entries) {
       (days[byMonth ? e.localDate.substring(0, 7) : e.localDate] ??= []).add(e);
     }
+    final box = BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
+      border: Border.all(color: c.line),
+    );
+    final rows = <Widget Function()>[
+      for (final (i, MapEntry(key: day, value: items)) in days.entries.indexed) ...[
+        if (i > 0) () => Divider(height: 1, thickness: 1, color: c.line),
+        () => _DayHeader(
+          label: byMonth ? _monthLabel(day, now) : dayLabel(day, now),
+          // A day with only refunds, or only family's, has nothing
+          // counted in it.
+          total: items.every((e) => e.isRefund || e.notMine) ? null : items.fold(0, (sum, e) => sum! + e.countedPaise),
+        ),
+        for (final e in items)
+          () => _EntryRow(
+            entry: e,
+            category: categoryLook(e.categoryId, categories),
+            title: byMonth ? dayLabel(e.localDate, now) : null,
+            onEdit: () => onEdit(e),
+          ),
+      ],
+    ];
+    if (sliver) {
+      return DecoratedSliver(
+        decoration: box,
+        sliver: SliverPadding(
+          // Inside the border.
+          padding: const EdgeInsets.all(1),
+          sliver: SliverList.builder(itemCount: rows.length, itemBuilder: (_, i) => rows[i]()),
+        ),
+      );
+    }
     return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
-        border: Border.all(color: c.line),
-      ),
+      decoration: box,
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, MapEntry(key: day, value: items)) in days.entries.indexed) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
-            _DayHeader(
-              label: byMonth ? _monthLabel(day, now) : dayLabel(day, now),
-              // A day with only refunds, or only family's, has nothing
-              // counted in it.
-              total: items.every((e) => e.isRefund || e.notMine)
-                  ? null
-                  : items.fold(0, (sum, e) => sum! + e.countedPaise),
-            ),
-            for (final e in items)
-              _EntryRow(
-                entry: e,
-                category: categoryLook(e.categoryId, categories),
-                title: byMonth ? dayLabel(e.localDate, now) : null,
-                onEdit: () => onEdit(e),
-              ),
-          ],
-        ],
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final row in rows) row()]),
     );
   }
 }
@@ -669,7 +681,7 @@ class _WalletCard extends StatelessWidget {
     final c = context.colors;
     final base = source.kind == AccountKind.cash ? const Color(0xFF0369A1) : bankColour(source.bankName, c);
     final deep = Color.lerp(base, const Color(0xFF000000), 0.4)!;
-    const soft = Color(0xC7FFFFFF);
+    const soft = Color(0xF2FFFFFF);
     const text = _white;
     return LoopdPressable(
       onTap: onTap,

@@ -236,6 +236,17 @@ Each `*Light.dc.html` file shows the same screen with the light palette.
 
 All names, amounts and numbers in the mockups are made up.
 
+## Phase 14, part 5: colours that read better (30 Dec 2026)
+
+Text under 4.5:1 against its background was made easier to read. The drawings keep the old colours; the app has these:
+
+- **Badges on cards** ("Due tomorrow", "UPI", "Credit card", "Used for UPI", "Off"): white on a dark wash instead of a light one.
+- **Spending trends:** the quiet words are 90% white (72% before), the red card is a little deeper (`#B93A0B`, `#D11A42`, `#BE185D`), its rows are darker than the card instead of lighter, and the months with nothing recorded are as readable as the others.
+- **The spending card:** "12 expenses" is 90% white.
+- **BookMyShow's red** starts a little deeper (`#BF3238`).
+- **The capture line's chips:** AMOUNT, FROM and the others in the full colour. **The Vault's PDF and JPG** are darker in the light theme. **The steps in Usage access** have dark numbers in the dark theme.
+- **More's tiles:** the large faint picture is 8% white (14% before), because it sits behind the words.
+
 ## Review round 1: Today (15 Nov 2026)
 
 The owner reviewed Today and shared real bank, railway and bus SMS as reference. No real message text, account digits or third-party names are copied into this repo.

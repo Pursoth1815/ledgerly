@@ -368,15 +368,16 @@ class _Tile extends StatelessWidget {
     onTap: onTap,
     label: '$title, $subtitle',
     child: Container(
-      height: 148,
+      height: MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(148),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(LoopdRadius.section)),
       child: Stack(
         children: [
-          // As in the mockup: 120 px, 14% white, off the bottom-right corner.
-          Positioned(right: -26, bottom: -28, child: Icon(backdrop, size: 120, color: _white.withValues(alpha: 0.14))),
+          // As in the mockup: 120 px, off the bottom-right corner. 8% white, so the
+          // words over it still read.
+          Positioned(right: -26, bottom: -28, child: Icon(backdrop, size: 120, color: _white.withValues(alpha: 0.08))),
           Padding(
-            padding: const EdgeInsets.all(LoopdSpace.lg),
+            padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -396,7 +397,7 @@ class _Tile extends StatelessWidget {
                     Text(title, style: LoopdType.heading.copyWith(color: _white)),
                     Text(
                       subtitle,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: LoopdType.caption.copyWith(color: _white, fontWeight: FontWeight.w600),
                     ),
@@ -480,17 +481,20 @@ class _RowStart extends StatelessWidget {
           ),
           const SizedBox(width: LoopdSpace.md),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(label, style: LoopdType.body.copyWith(color: c.textPrimary)),
-                if (hint != null)
-                  Text(
-                    hint!,
-                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-                  ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: LoopdSpace.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: LoopdType.body.copyWith(color: c.textPrimary)),
+                  if (hint != null)
+                    Text(
+                      hint!,
+                      style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

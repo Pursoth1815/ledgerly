@@ -962,7 +962,7 @@ class _PaidTiles extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               note,
-              style: LoopdType.micro.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
+              style: LoopdType.micro.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
             ),
           ],
         ),

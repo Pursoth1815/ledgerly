@@ -76,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 36;
+  int get schemaVersion => 37;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -294,6 +294,11 @@ class AppDatabase extends _$AppDatabase {
       from35To36: (migrator, schema) async {
         await migrator.addColumn(schema.accounts, schema.accounts.forFamily);
         await migrator.addColumn(schema.ledgerTransactions, schema.ledgerTransactions.notMine);
+      },
+      // Phase 14, part 5: refunds and split shares are found by index.
+      from36To37: (migrator, schema) async {
+        await migrator.createIndex(schema.ledgerTransactionsRefundOf);
+        await migrator.createIndex(schema.ledgerTransactionsSplitOf);
       },
     ),
     beforeOpen: (details) async {

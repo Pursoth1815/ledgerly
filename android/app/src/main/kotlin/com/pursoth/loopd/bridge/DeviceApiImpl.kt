@@ -5,6 +5,8 @@ import android.content.Context
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
+import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
 import com.pursoth.loopd.background.logEvent
@@ -20,13 +22,21 @@ class DeviceApiImpl private constructor(private val context: Context) : DeviceAp
     private var activity: Activity? = null
     private var private = false
     private var bright = false
+    private var attachedAt = 0L
 
     fun attach(activity: Activity?) {
         this.activity = activity
         activity?.let {
+            attachedAt = SystemClock.uptimeMillis()
             applyPrivate(it)
             applyBrightness(it)
         }
+    }
+
+    override fun todayReady() {
+        // From when Android started Loopd, unless a background job had it running long before.
+        val from = Process.getStartUptimeMillis().takeIf { attachedAt - it < 5_000 } ?: attachedAt
+        context.logEvent(TAG, "today_ready ms=${SystemClock.uptimeMillis() - from}")
     }
 
     override fun canCheckOwner(): Boolean =

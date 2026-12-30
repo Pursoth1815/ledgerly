@@ -55,7 +55,9 @@ class VaultFileTile extends StatelessWidget {
         style: LoopdType.micro.copyWith(
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          color: dark ? Color.lerp(base, const Color(0xFFFFFFFF), 0.4) : base,
+          color: dark
+              ? Color.lerp(base, const Color(0xFFFFFFFF), 0.4)
+              : Color.lerp(base, const Color(0xFF000000), 0.25),
         ),
       ),
     );
@@ -119,7 +121,7 @@ class DocumentListRow extends StatelessWidget {
     final chip = expiryChip(context, document, today);
     final row = LoopdPressable(
       onTap: onTap,
-      label: document.name,
+      label: '${document.name}, ${documentMeta(document, today, category: category)}',
       child: Container(
         constraints: const BoxConstraints(minHeight: 72),
         decoration: BoxDecoration(

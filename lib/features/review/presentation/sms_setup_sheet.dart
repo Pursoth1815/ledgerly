@@ -154,49 +154,52 @@ class _SmsSetupSheetState extends ConsumerState<SmsSetupSheet> {
     return AnimatedSize(
       duration: LoopdMotion.of(context).standard,
       alignment: Alignment.topCenter,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(color: iconTint, borderRadius: BorderRadius.circular(17)),
-                child: Icon(icon, size: 26, color: iconColour),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: LoopdType.title.copyWith(color: c.textPrimary)),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      style: LoopdType.small.copyWith(
-                        color: c.textSecondary,
-                        fontWeight: FontWeight.w500,
-                        height: 1.45,
-                      ),
-                    ),
-                  ],
+      // Scrolls on a small phone, or with large text.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(color: iconTint, borderRadius: BorderRadius.circular(17)),
+                  child: Icon(icon, size: 26, color: iconColour),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          ...switch (_step) {
-            _Step.allow => _allowStep(c),
-            _Step.blocked => _blockedStep(c),
-            _Step.import => _importStep(c),
-            _Step.done => _doneStep(c),
-          },
-        ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: LoopdType.title.copyWith(color: c.textPrimary)),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        subtitle,
+                        style: LoopdType.small.copyWith(
+                          color: c.textSecondary,
+                          fontWeight: FontWeight.w500,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            ...switch (_step) {
+              _Step.allow => _allowStep(c),
+              _Step.blocked => _blockedStep(c),
+              _Step.import => _importStep(c),
+              _Step.done => _doneStep(c),
+            },
+          ],
+        ),
       ),
     );
   }

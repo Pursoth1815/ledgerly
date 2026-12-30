@@ -331,7 +331,7 @@ class _CardPreview extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _white.withValues(alpha: 0.2),
+                  color: const Color(0x33000000),
                   borderRadius: BorderRadius.circular(LoopdRadius.pill),
                 ),
                 child: Text(

@@ -329,7 +329,7 @@ class _FolderChoice extends StatelessWidget {
                 Text(f.name, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
                 Text(
                   'Loopd only writes here; it stays offline',
-                  style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                  style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
                 ),
               ],
             ),

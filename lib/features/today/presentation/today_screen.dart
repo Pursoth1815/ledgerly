@@ -18,6 +18,7 @@ import '../../../core/platform/start_time.dart';
 import '../../../core/platform/usage_platform.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/settings/bank_mailbox_setting.dart';
+import '../../../core/settings/parking_setting.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/profile_photo_setting.dart';
 import '../../../core/settings/theme_setting.dart';
@@ -56,6 +57,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     required this.onBackUp,
     this.onViewBillExpenses,
     this.onReviewBillAdjustment,
+    this.parked,
     this.review,
     this.shows,
     this.trips,
@@ -78,6 +80,11 @@ class TodayScreen extends ConsumerStatefulWidget {
 
   /// Opens a card bill adjustment to review (B5).
   final OpenBillAdjustment? onReviewBillAdjustment;
+
+  /// Where the owner parked (Phase 13). It belongs to Parking, so `app/`
+  /// passes it in; Today shows it above everything else, while something is
+  /// parked.
+  final Widget? parked;
 
   /// Waiting for confirmation: the detected payments (Phase 3). It belongs
   /// to the Review Inbox, so `app/` passes it in; Today shows it first,
@@ -200,6 +207,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final allTrips = ref.watch(todayTripsProvider);
     final allShows = ref.watch(savedShowsProvider);
     final allTasks = ref.watch(todayTasksProvider);
+    final spot = ref.watch(parkingProvider);
     final billsAsync = ref.watch(todayBillsProvider(DateTime(now.year, now.month, now.day)));
     // Read once is enough: while one is read again (Riverpod's isLoading is
     // true then too), the cards stay as they were, so Today never blanks and
@@ -213,6 +221,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         read(allTrips) &&
         read(allShows) &&
         read(allTasks) &&
+        read(spot) &&
         read(billsAsync);
     if (ready) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? ref.read(todayReadyProvider) : null);
     // A bill that cannot be worked out shows no card.
@@ -227,6 +236,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ref.watch(repeatQuestionProvider(taskDay(now))).value != null;
     final tasking = ready && tasks != null && (asking || TaskLists.showOnToday(taskList, now));
     final owed = ready && lending != null && (lent.value?.owedPaise ?? 0) > 0;
+    final parked = ready && spot.value != null ? widget.parked : null;
     final reviewing = ready && review != null && !(waiting.value?.withoutBillAdjustments().isEmpty ?? true);
     final spending = ready && SpendingCard.hasSomething(month);
     final backupDue = ready && backup != null && BackupCard.isDue(backup, now);
@@ -298,6 +308,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               const SizedBox(height: LoopdSpace.xl),
               // In the order of proposal section 3: Lent to friends, then the
               // Backup nudge last (owner, 8 Dec 2026).
+              // The one card looked for in a hurry comes first (Phase 13).
+              if (parked != null) ...[parked, const SizedBox(height: LoopdSpace.lg)],
               if (reviewing) ...[review, const SizedBox(height: LoopdSpace.xxl)],
               // A card bill comes next: it has a due date (round 29).
               // Several are one stack (owner, 9 Dec 2026).
@@ -320,6 +332,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               if (owed) ...[lending, const SizedBox(height: LoopdSpace.lg)],
               if (backupDue) BackupCard(status: backup, now: now, onBackUp: () => onBackUp(context)),
               if (ready &&
+                  parked == null &&
                   bills.isEmpty &&
                   !reviewing &&
                   !showing &&

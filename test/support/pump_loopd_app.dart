@@ -15,6 +15,7 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/logging/log_store.dart';
 import 'package:loopd/core/platform/journey_platform.dart';
+import 'package:loopd/core/platform/place_finder.dart';
 import 'package:loopd/core/platform/shared_text.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
 import 'package:loopd/core/platform/usage_platform.dart';
@@ -36,6 +37,7 @@ import 'fake_device_auth.dart';
 import 'fake_journey_platform.dart';
 import 'fake_mail_api.dart';
 import 'fake_notice_api.dart';
+import 'fake_place_finder.dart';
 import 'fake_share_api.dart';
 import 'fake_sms_api.dart';
 import 'fake_ticket_files.dart';
@@ -57,6 +59,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeTicketFiles? files,
   FakeVaultFiles? vaultFiles,
   FakeJourneyPlatform? journeys,
+  FakePlaceFinder? places,
   FakeMailApi? mail,
   DateTime Function()? mailClock,
   FakeUsagePlatform? usage,
@@ -94,6 +97,7 @@ Future<AppDatabase> pumpLoopdApp(
         shareApiProvider.overrideWithValue(share ?? FakeShareApi()),
         ticketFilesProvider.overrideWithValue(files ?? FakeTicketFiles()),
         vaultFilesProvider.overrideWithValue(vaultFiles ?? FakeVaultFiles()),
+        placeFinderProvider.overrideWithValue(places ?? FakePlaceFinder()),
         journeyPlatformProvider.overrideWithValue(journeys ?? FakeJourneyPlatform()),
         // Screen time: usage access off unless a test turns it on.
         usagePlatformProvider.overrideWithValue(usage ?? FakeUsagePlatform(access: false)),

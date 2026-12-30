@@ -3949,6 +3949,78 @@
       "w": 390,
       "x": 3760,
       "y": 67380
+    },
+    "Parking.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33 · + sheet: Parked here",
+      "w": 390,
+      "x": 0,
+      "y": 68130
+    },
+    "ParkingSaved.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33b · Parked here: place saved",
+      "w": 390,
+      "x": 470,
+      "y": 68130
+    },
+    "ParkingNoPlace.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33c · Parked here: no place, in a basement",
+      "w": 390,
+      "x": 940,
+      "y": 68130
+    },
+    "ParkingCar.dc.html": {
+      "h": 1546,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33d · Today: the parked card",
+      "w": 390,
+      "x": 1410,
+      "y": 68130
+    },
+    "ParkingLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33 · + sheet: Parked here (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 68130
+    },
+    "ParkingSavedLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33b · Parked here: place saved (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 68130
+    },
+    "ParkingNoPlaceLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33c · Parked here: no place, in a basement (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 68130
+    },
+    "ParkingCarLight.dc.html": {
+      "h": 1546,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "33d · Today: the parked card (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 68130
     }
   },
   "createdOnFiles": {
@@ -4535,6 +4607,22 @@
       "w": 250,
       "x": 3760,
       "y": 67100
+    },
+    "group33Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "33 · Where did I park (rounds 70 to 77)",
+      "w": 250,
+      "x": 0,
+      "y": 67850
+    },
+    "group33Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "33 · Where did I park (rounds 70 to 77)",
+      "w": 250,
+      "x": 3760,
+      "y": 67850
     }
   },
   "order": [
@@ -4968,6 +5056,14 @@
     "FirstRunMoreLight.dc.html",
     "ShareTester.dc.html",
     "ShareTesterLight.dc.html",
+    "Parking.dc.html",
+    "ParkingSaved.dc.html",
+    "ParkingNoPlace.dc.html",
+    "ParkingCar.dc.html",
+    "ParkingLight.dc.html",
+    "ParkingSavedLight.dc.html",
+    "ParkingNoPlaceLight.dc.html",
+    "ParkingCarLight.dc.html",
     "FamilySpendAskLight.dc.html",
     "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",

@@ -13,6 +13,7 @@ import 'package:loopd/core/database/encrypted_executor.dart';
 import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/parking_setting.dart';
 import 'package:loopd/core/settings/profile_answers_setting.dart';
 import 'package:loopd/core/settings/profile_photo_setting.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
@@ -181,6 +182,15 @@ void main() {
 
     await engine.backUpNow();
     expect(platform.writtenFileIds, ['file-me']);
+  });
+
+  test("the parked spot's photo goes in the backup", () async {
+    await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
+    const photo = VaultFile(id: 'file-spot', kind: VaultFileKind.image, pages: 1, bytes: 900);
+    await ParkingStore(db).save(ParkedSpot(at: now, photo: photo));
+
+    await engine.backUpNow();
+    expect(platform.writtenFileIds, ['file-spot']);
   });
 
   test('a second Back up now while one runs is refused', () async {

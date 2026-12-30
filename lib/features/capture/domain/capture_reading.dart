@@ -4,7 +4,7 @@ import '../../../core/ledger/rupees.dart';
 import 'capture_answer.dart';
 
 /// Whose colour a chip or the button takes: one accent per module.
-enum CaptureTone { money, card, cash, lending, travel, task, notes, wellbeing }
+enum CaptureTone { money, card, cash, lending, travel, task, notes, wellbeing, parking }
 
 /// One labelled chip under the line, such as AMOUNT ₹250.
 class CaptureChip {

@@ -1120,3 +1120,36 @@ abstract class UsageApi {
   /// WorkManager. Starting it again keeps the one already set.
   void keepDailySave(bool on);
 }
+
+/// How finding this place went. [denied]: Loopd may not see the precise
+/// location. [off]: the phone's location is off. [notFound]: no fix good
+/// enough in time, usual in a basement.
+enum PlaceStatus { found, denied, off, notFound }
+
+/// This place. The figures are 0 unless [status] is found.
+class PlaceResult {
+  PlaceResult({required this.status, required this.latitude, required this.longitude, required this.metres});
+
+  PlaceStatus status;
+  double latitude;
+  double longitude;
+
+  /// The place is right to within this many metres.
+  double metres;
+}
+
+/// Where did I park (Phase 13, ADR 0025). The location is read only when the
+/// owner taps Parked here, never in the background and never logged.
+@HostApi()
+abstract class PlaceApi {
+  /// Asks for the location permission the first time, then finds this place.
+  /// Takes up to 15 seconds.
+  @async
+  PlaceResult find();
+
+  /// Opens the phone's Location page, to turn it on.
+  void openLocationSettings();
+
+  /// Opens the place in the phone's maps app. False when there is none.
+  bool openInMaps(double latitude, double longitude);
+}

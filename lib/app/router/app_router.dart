@@ -10,6 +10,7 @@ import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/notes/notes.dart';
+import '../../features/parking/parking.dart';
 import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
 import '../../features/tickets/tickets.dart';
@@ -65,6 +66,7 @@ GoRouter appRouter(Ref ref) {
                               onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind),
                             ),
                         onReviewBillAdjustment: openReviewItem,
+                        parked: const ParkedCard(),
                         review: const ReviewStack(),
                         lending: LentCard(
                           onOpen: (context) {

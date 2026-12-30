@@ -4,6 +4,7 @@ import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/settings/parking_setting.dart';
 
 import '../support/golden_fonts.dart';
 import '../support/pump_loopd_app.dart';
@@ -45,6 +46,12 @@ void main() {
         merchant: 'Green Basket',
       );
     }
+    await ParkingStore(db).save(
+      ParkedSpot(
+        at: DateTime.now().subtract(const Duration(minutes: 110)),
+        place: (latitude: 10.5, longitude: 20.5, metres: 7.4),
+      ),
+    );
   }
 
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
@@ -82,6 +89,11 @@ void main() {
         }
 
         await check();
+        // The + sheet and the parked spot from its tile.
+        await open('Add anything');
+        await open('Parked here');
+        await tester.tapAt(const Offset(20, 20));
+        await tester.pumpAndSettle();
         await tab('Money');
         await open('Dues');
         await open('Expenses');

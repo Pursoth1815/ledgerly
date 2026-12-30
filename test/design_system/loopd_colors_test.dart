@@ -46,6 +46,7 @@ void main() {
           c.travel,
           c.notes,
           c.vault,
+          c.parking,
           c.danger,
           c.review,
         ]) {

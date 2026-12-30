@@ -11,6 +11,11 @@ void main() {
     expect(AppConfig.fromFlavor(null).distribution, Distribution.store);
   });
 
+  test('the tester flavour reads SMS like the personal build; the store never does', () {
+    expect(AppConfig.fromFlavor('loopdtester').distribution, Distribution.tester);
+    expect(Distribution.values.where((build) => build.readsSms), [Distribution.personal, Distribution.tester]);
+  });
+
   test('an unknown flavour is an error, not a silent default', () {
     expect(() => AppConfig.fromFlavor('beta'), throwsArgumentError);
   });

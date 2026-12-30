@@ -40,8 +40,8 @@
 </sc-if>
 
 <sc-if value="{{isMore}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Privacy and backup" style="padding: 20px; display: flex; flex-direction: column; gap: 8px">
-<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Privacy and backup</h2>
+<section aria-label="Setup and help" style="padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Setup and help</h2>
 <div style="background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 20px; padding: 2px 16px">
 <sc-for list="{{moreRows}}" as="m" hint-placeholder-count="3">
 <button aria-label="{{m.aria}}" style="width: 100%; min-height: 58px; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; border-bottom: {{m.divider}}; background: transparent; color: inherit; font-family: inherit; text-align: left">
@@ -55,7 +55,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["start","restored","done","more"],"default":"start"},"$preview":{"width":390,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["start","restored","done","more","tester"],"default":"start"},"$preview":{"width":390,"height":800}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -78,7 +78,9 @@ class Component extends DCLogic {
       hourglass: 'M7 3h10M7 21h10M8 3v2.5a4 4 0 0 0 1.6 3.2L12 10.5l2.4-1.8A4 4 0 0 0 16 5.5V3M8 21v-2.5a4 4 0 0 1 1.6-3.2L12 13.5l2.4 1.8a4 4 0 0 1 1.6 3.2V21',
       cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1 0 8.5M12 20v-7M9 15.5l3-3 3 3',
       lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
-      list: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17'
+      list: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17',
+      receipt: 'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6',
+      share: 'M18 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1'
     };
     // [name, why, icon, tone, ready in "restored"]
     const spec = [
@@ -107,15 +109,17 @@ class Component extends DCLogic {
     const all = n === rows.length;
     const todo = rows.filter((r) => r.want && !r.ready).length;
     const asked = all || !!was;
+    // 31e and 32: the last group in More. Share Loopd Tester is in the personal build only.
+    const tester = view === 'tester';
     const more = [
-      ['App lock', 'lock', 'On', '', c.t3],
-      ['Backup & restore', 'cloud', '', '', c.t3],
-      ['Set up Loopd', 'list', '2 off', 'What Loopd needs from this phone', c.warn]
+      ['Set up Loopd', 'list', tester ? '' : '2 off', 'What Loopd needs from this phone', c.warn],
+      ['Export logs', 'receipt', '', 'For when something isn\u2019t working', c.t3],
+      ...(tester ? [['Share Loopd Tester', 'share', '', 'The test app, for a friend\u2019s phone', c.t3]] : [])
     ];
     return {
       c, rows,
-      isSheet: view !== 'more', isMore: view === 'more',
-      h: view === 'more' ? '250px' : '800px', rootBg: view === 'more' ? c.bg : c.scrim,
+      isSheet: view !== 'more' && !tester, isMore: view === 'more' || tester,
+      h: tester ? '250px' : view === 'more' ? '190px' : '800px', rootBg: view === 'more' || tester ? c.bg : c.scrim,
       title: all ? 'Loopd is ready' : 'Set up Loopd',
       sub: all ? 'You can change any of these later, in More.'
         : back ? 'Your data is back. This phone needs your OK again.'

@@ -102,11 +102,14 @@ jobs:
         run: |
           flutter build apk --release --flavor personal
           flutter build apk --release --flavor store
+          flutter build apk --release --flavor loopdtester
       - name: Release permissions
         run: |
           # The personal build may use the internet, for bank emails from Gmail only (ADR 0019).
           tool/check_apk_permissions.sh build/app/outputs/flutter-apk/app-store-release.apk \
             android.permission.INTERNET android.permission.RECEIVE_SMS android.permission.READ_SMS
+          # The tester build reads bank SMS, never the internet (ADR 0017).
+          tool/check_apk_permissions.sh build/app/outputs/flutter-apk/app-loopdtester-release.apk android.permission.INTERNET
 
   ios:
     # How often this runs is a pending decision (proposal section 19).

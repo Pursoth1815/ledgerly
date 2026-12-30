@@ -3402,6 +3402,11 @@ interface ShareApi {
    */
   fun shareTextFile(name: String, text: String)
   /**
+   * Share Loopd Tester (mockup 32): the same with the tester app's APK,
+   * packed inside the personal build. False when this build has none.
+   */
+  suspend fun shareTesterApp(): Boolean
+  /**
    * Copies [text] as it is. A [private] one, such as a phone number, is
    * hidden in the preview Android shows.
    */
@@ -3475,6 +3480,23 @@ interface ShareApi {
               PlatformApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.shareTesterApp$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.shareTesterApp())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

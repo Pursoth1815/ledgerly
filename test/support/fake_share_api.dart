@@ -14,6 +14,16 @@ class FakeShareApi extends ShareApi {
   @override
   Future<void> shareText(String text) async => shared.add(text);
 
+  /// Loopd Tester is packed in this build, and how often it was shared.
+  bool hasTester = true;
+  int testerShared = 0;
+
+  @override
+  Future<bool> shareTesterApp() async {
+    if (hasTester) testerShared++;
+    return hasTester;
+  }
+
   /// What was copied, and which of it was private.
   final copied = <String>[];
   final private = <String>[];

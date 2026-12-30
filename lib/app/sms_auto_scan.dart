@@ -53,7 +53,7 @@ class _SmsAutoScanState extends ConsumerState<SmsAutoScan> {
   }
 
   Future<void> _scan({required bool mail}) async {
-    if (ref.read(appConfigProvider).distribution != Distribution.personal) return;
+    if (!ref.read(appConfigProvider).distribution.readsSms) return;
     try {
       await ref.read(smsScannerProvider).scan();
     } on PlatformException catch (error) {

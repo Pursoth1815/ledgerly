@@ -40,7 +40,7 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
   final backup = ref.watch(backupEngineProvider);
   final smsOn = ref.watch(smsCaptureOnProvider.future);
   final mailboxes = ref.watch(bankEmailsAvailableProvider) ? ref.watch(mailboxViewsProvider.future) : null;
-  final personal = ref.watch(appConfigProvider).distribution == Distribution.personal;
+  final readsSms = ref.watch(appConfigProvider).distribution.readsSms;
 
   final (sms, notifications, alarms, battery, gmail, screenTime, weekly) = await (
     _ready(() async => await smsOn && await scanner.access() == SmsAccess.granted),
@@ -52,7 +52,7 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
     _ready(() async => (await backup.watchStatus().first).isSetUp && (await backup.watchWeekly().first).on),
   ).wait;
   final ready = {
-    if (personal) SetupItem.sms: sms,
+    if (readsSms) SetupItem.sms: sms,
     SetupItem.notifications: notifications,
     SetupItem.alarms: alarms,
     SetupItem.battery: battery,

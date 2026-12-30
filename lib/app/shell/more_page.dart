@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logging/logging.dart';
 
 import '../../core/capture_inbox/bank_emails.dart';
 import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/database/app_database.dart';
+import '../../core/platform/shared_text.dart';
 import '../../core/platform/usage_platform.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/settings/task_reminder_setting.dart';
@@ -34,8 +37,10 @@ import 'open_review.dart';
 import 'setup_sheet.dart';
 import 'setup_state.dart';
 
+final _log = Logger('app.more');
+
 /// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
-/// Screen time tiles, then settings in five groups.
+/// Screen time tiles, then settings in six groups.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -43,7 +48,7 @@ class MorePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final personal = ref.watch(appConfigProvider).distribution == Distribution.personal;
+    final build = ref.watch(appConfigProvider).distribution;
     final mailboxes = ref.watch(bankEmailsAvailableProvider)
         ? ref.watch(mailboxViewsProvider).value ?? const <MailboxView>[]
         : const <MailboxView>[];
@@ -131,7 +136,7 @@ class MorePage extends ConsumerWidget {
                   onTap: () => showCategorySheet(context),
                 ),
                 // The store build never reads SMS (ADR 0017).
-                if (personal)
+                if (build.readsSms)
                   _SwitchRow(
                     label: 'SMS detection',
                     icon: Icons.sms_outlined,
@@ -231,28 +236,6 @@ class MorePage extends ConsumerWidget {
                   tint: c.vaultTint,
                   onTap: () => showBackupSheet(context),
                 ),
-                // Set up Loopd (31e), hidden where there is nothing to set up.
-                if (setup.isNotEmpty)
-                  _LinkRow(
-                    label: 'Set up Loopd',
-                    icon: Icons.checklist_rounded,
-                    hint: 'What Loopd needs from this phone',
-                    value: setupOff == 0 ? null : '$setupOff off',
-                    valueColor: c.warning,
-                    dot: c.vault,
-                    tint: c.vaultTint,
-                    onTap: () => openSetup(context),
-                  ),
-                // Sharing the log is built for Android only (iOS: Coming Soon).
-                if (defaultTargetPlatform == TargetPlatform.android)
-                  _LinkRow(
-                    label: 'Export logs',
-                    icon: Icons.receipt_long_outlined,
-                    hint: 'For when something isn’t working',
-                    dot: c.vault,
-                    tint: c.vaultTint,
-                    onTap: () => showExportLogsSheet(context),
-                  ),
               ],
             ),
             _Group(
@@ -269,12 +252,50 @@ class MorePage extends ConsumerWidget {
                 ),
               ],
             ),
+            // Android only for now, like all of its rows (iOS: Coming Soon).
+            if (defaultTargetPlatform == TargetPlatform.android)
+              _Group(
+                name: 'Setup and help',
+                rows: [
+                  // Set up Loopd (31e), hidden where there is nothing to set up.
+                  if (setup.isNotEmpty)
+                    _LinkRow(
+                      label: 'Set up Loopd',
+                      icon: Icons.checklist_rounded,
+                      hint: 'What Loopd needs from this phone',
+                      value: setupOff == 0 ? null : '$setupOff off',
+                      valueColor: c.warning,
+                      dot: c.vault,
+                      tint: c.vaultTint,
+                      onTap: () => openSetup(context),
+                    ),
+                  _LinkRow(
+                    label: 'Export logs',
+                    icon: Icons.receipt_long_outlined,
+                    hint: 'For when something isn’t working',
+                    dot: c.vault,
+                    tint: c.vaultTint,
+                    onTap: () => showExportLogsSheet(context),
+                  ),
+                  // The tester app is packed inside the personal build (32).
+                  if (build == Distribution.personal)
+                    _LinkRow(
+                      label: 'Share Loopd Tester',
+                      icon: Icons.share_outlined,
+                      hint: 'The test app, for a friend’s phone',
+                      dot: c.vault,
+                      tint: c.vaultTint,
+                      onTap: () => _shareTester(context, ref),
+                    ),
+                ],
+              ),
             const SizedBox(height: LoopdSpace.xxl),
             Center(
-              child: Text(
-                personal ? 'Personal build' : 'Store build',
-                style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-              ),
+              child: Text(switch (build) {
+                Distribution.personal => 'Personal build',
+                Distribution.store => 'Store build',
+                Distribution.tester => 'Tester build',
+              }, style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500)),
             ),
             if (!kReleaseMode) ...[
               const SizedBox(height: LoopdSpace.md),
@@ -289,6 +310,18 @@ class MorePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Loopd sends nothing itself: Android's share sheet opens with the APK.
+Future<void> _shareTester(BuildContext context, WidgetRef ref) async {
+  String? problem;
+  try {
+    if (!await ref.read(shareApiProvider).shareTesterApp()) problem = 'This build has no tester app in it.';
+  } on PlatformException catch (error, stack) {
+    _log.warning('share_tester_failed', error, stack);
+    problem = 'The tester app couldn’t be shared. Try again.';
+  }
+  if (problem != null && context.mounted) showLoopdToast(context, problem, kind: LoopdToastKind.problem);
 }
 
 /// The Vault tile's line, such as "27 documents · 1 expiring".

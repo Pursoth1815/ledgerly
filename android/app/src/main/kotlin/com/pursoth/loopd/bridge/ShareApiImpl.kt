@@ -11,9 +11,14 @@ import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
 import java.io.File
+import java.io.FileNotFoundException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Pigeon host implementation of [ShareApi]. */
 class ShareApiImpl(private val activity: Activity) : ShareApi {
+    private var packing = false
+
     override fun takeText(): SharedTextInfo? = SharedText.take()?.let { SharedTextInfo(it.text, it.selected) }
 
     /** Opens Android's share sheet. The owner picks where it goes, if anywhere. */
@@ -21,14 +26,35 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
         share(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
     }
 
-    /** The same folder as a shared document's copy: `FileApiImpl` empties it at every start. */
-    override fun shareTextFile(name: String, text: String) {
+    override fun shareTextFile(name: String, text: String) = send(copy(name) { it.writeText(text) }, "text/plain")
+
+    override suspend fun shareTesterApp(): Boolean {
+        // A second tap while the first is still copying.
+        if (packing) return true
+        packing = true
+        try {
+            withContext(Dispatchers.IO) {
+                activity.assets.open(TESTER).use { packed -> copy(TESTER) { file -> file.outputStream().use(packed::copyTo) } }
+            }.let { send(it, "application/vnd.android.package-archive") }
+            return true
+        } catch (_: FileNotFoundException) {
+            return false
+        } finally {
+            packing = false
+        }
+    }
+
+    /** A copy to share, in the same folder as a shared document's: `FileApiImpl` empties it at every start. */
+    private fun copy(name: String, write: (File) -> Unit): File {
         val folder = File(activity.cacheDir, "shared")
         folder.deleteRecursively()
         folder.mkdirs()
-        val file = File(folder, name).apply { writeText(text) }
+        return File(folder, name).also(write)
+    }
+
+    private fun send(file: File, type: String) {
         val link = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, link)
+        val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, link)
         send.clipData = ClipData.newRawUri("", link)
         share(send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
@@ -57,5 +83,10 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
             }
         }
         return false
+    }
+
+    private companion object {
+        /** Packed into the personal build by tool/tester.sh. */
+        const val TESTER = "loopd-tester.apk"
     }
 }

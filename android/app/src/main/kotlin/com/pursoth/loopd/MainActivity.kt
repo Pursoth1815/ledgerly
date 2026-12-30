@@ -83,7 +83,7 @@ class MainActivity : FlutterActivity() {
         val runtime = BackgroundRuntime.get(applicationContext)
         val app = packageManager.getPackageInfo(packageName, 0)
         runtime.log.add(
-            "opened version=${app.versionName}+${app.longVersionCode} store=${packageName.endsWith(".store")} " +
+            "opened version=${app.versionName}+${app.longVersionCode} app=${packageName.substringAfterLast('.')} " +
                 "android=${Build.VERSION.RELEASE} maker=${Build.MANUFACTURER} model=${Build.MODEL} device=${Build.DEVICE}",
         )
         val appConnection = EngineConnection("app", messenger)

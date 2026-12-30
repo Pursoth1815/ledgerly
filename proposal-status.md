@@ -779,9 +779,13 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 - **No database change.** Android only; iOS: Coming Soon.
 - **Not Yet Verified:** a real crash or freeze in the log, and the 30-day clean-up on the phone.
 
-**Loopd Tester (owner, 30 Dec 2026): the next branch, after Export logs is merged**
+- **Part 4** is merged (#157).
+
+**Loopd Tester, as built (30 Dec 2026, `feat/loopd-tester`, mockup 32, ADR 0017)**
 
 - **Its use:** friends try Loopd on other phones and send back the file from Export logs.
-- **A third build,** with its own app id: everything the personal build has, including bank SMS, but no Gmail, so no internet permission, and no Share Loopd Tester row.
+- **A third build,** with its own app id, called Loopd on the phone and "Tester build" only inside (owner): everything the personal build has, including bank SMS, but no Gmail, so no internet permission, and no Share Loopd Tester row.
 - **Share Loopd Tester,** a row in More in the personal build only, opens Android's share sheet with the tester app's APK. The APK is a file packed inside the personal build. It is never installed on the owner's phone, which has only Loopd (owner).
-- The row is drawn and approved before its code. Friends get it after part 6, the full phone check.
+- **More is tidier:** Set up Loopd, Export logs and Share Loopd Tester are in a new last group, Setup and help (owner).
+- Friends get it after part 6, the full phone check.
+- **Not Yet Verified:** the tester app on any phone.

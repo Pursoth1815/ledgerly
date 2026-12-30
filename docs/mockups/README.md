@@ -154,6 +154,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 31c | Set up Loopd: after a restore | 14 | The same |
 | 31d | Set up Loopd: all ready | 14 | Done |
 | 31e | More: the Set up Loopd row | 14 | Opens 31b |
+| 32 | More: the Share Loopd Tester row, personal build only (round 69) | 14 | Android's share sheet |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -431,6 +432,14 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 69: Share Loopd Tester (30 Dec 2026)
+
+Its use: send the test app to a friend from Loopd itself. The owner agreed the write-up on 30 Dec 2026. Drawn as a view of `FirstRun.dc.html`, approved the same day.
+
+- **32 · In More,** under Export logs, in the personal build only. Set up Loopd, Export logs and this row are a group of their own at the end, **Setup and help**; Privacy and backup keeps App lock, Vault lock and Backup & restore (owner, 30 Dec 2026). A tap opens Android's share sheet with the tester app's APK; there is no screen of Loopd's in between.
+- **The tester app** is packed inside the personal build as a file. It is never installed on the owner's phone.
+- **On a friend's phone** nothing new is drawn: the app is called Loopd, like the owner's (owner, 30 Dec 2026); only the last line of More, "Tester build", says which it is, and Set up Loopd has six switches, without Gmail alerts.
 
 ## Review round 67: first run (30 Dec 2026)
 

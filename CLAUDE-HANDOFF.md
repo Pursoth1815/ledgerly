@@ -2,7 +2,7 @@
 
 Notes for Claude between chats. There is one handoff file, this one; the old private archive was removed at the owner's request (19 Dec 2026). It is in git (owner, 12 Dec 2026), so it never holds the phone's serial, the private SMS, their file names, or any real name, digit or amount. Keep only the current state and the rules that still apply: when a phase closes, replace START HERE instead of stacking new sections on top.
 
-## START HERE (29 Dec 2026): Phase 12 is done and closed (#145 to #152); Phase 14, hardening and release, has an approved plan in seven parts, with the owner's answers (`proposal-status.md`, "Phase 14"); part 1, signing, is on `chore/release-signing`; the plan is at revision 3.8
+## START HERE (30 Dec 2026): Phase 12 is done and closed (#145 to #152); Phase 14, hardening and release, has an approved plan in seven parts, with the owner's answers (`proposal-status.md`, "Phase 14"); part 1, signing, is merged (#154); part 2, the restore drill, found the profile picture missing from backups, fixed on `fix/profile-photo-backup` (approved; the drill passed when repeated); part 3, first run, is next; the plan is at revision 3.8
 
 - Phases 0 to 12 are done and merged (#152 was the last). How each was built: `proposal-status.md` and `docs/architecture.md`.
 - **Phase 12 (owner, 26 Dec 2026):** 1 repeating payments (PRs A, B, C), 2 a profile sheet, 3 show tickets, 4 a background test, 5 job mail alerts (dropped, 29 Dec 2026). Investments are removed. Phase 13 is later ideas, not scheduled; hardening is Phase 14, widgets Phase 15. The owner's answers, with those for PRs B and C, are in `proposal-status.md`, "Phase 12".

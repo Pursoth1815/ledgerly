@@ -381,7 +381,7 @@ Fifteen points the owner listed after trying Phase 9, built on one branch, `fix/
 - **Planner:** no + Note and + Task buttons; Loopd's round button adds a note on Notes and a task on Tasks. "No notes yet" and an empty Today or Upcoming are dashed boxes that open the sheet when tapped, without a + in the words. Ticking a checklist row no longer counts as an edit, so the note keeps its place in the list.
 - **Notes:** a long press shows the whole note in a window as wide as the screen, and never opens it for editing; a tap closes it. The note sheet has a Share button beside Close, more room inside the card and between checklist rows, and larger text (changed in the second round below).
 - **Accounts and cards:** the round Add button rises sooner and faster (280 ms, once the cards are just over half dealt).
-- **More › Profile** replaces Your name. It opens a sheet with a round picture (Take a photo, Choose a photo or Remove picture), the name under it, and Save. The first run still asks only for the name. The picture is kept encrypted with the Vault's files, and is not in the backup yet.
+- **More › Profile** replaces Your name. It opens a sheet with a round picture (Take a photo, Choose a photo or Remove picture), the name under it, and Save. The first run still asks only for the name. The picture is kept encrypted with the Vault's files, and is in the backup from 30 Dec 2026.
 - **Portrait only**, for the whole app.
 
 The owner tried these on the phone (12 Dec 2026) and asked for a second round, on the same branch:

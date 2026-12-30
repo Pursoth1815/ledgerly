@@ -14,6 +14,7 @@ import 'package:loopd/core/errors/app_exception.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/settings/profile_answers_setting.dart';
+import 'package:loopd/core/settings/profile_photo_setting.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/core/vault/vault_engine.dart';
@@ -172,6 +173,14 @@ void main() {
     await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
     await engine.backUpNow();
     expect(platform.writtenFileIds, ['file-a', 'file-c', 'file-d']);
+  });
+
+  test('the profile picture goes in the backup', () async {
+    await engine.setUp(passphrase: 'a long made up phrase', folder: folder);
+    await ProfilePhotoStore(db).save(const VaultFile(id: 'file-me', kind: VaultFileKind.image, pages: 1, bytes: 900));
+
+    await engine.backUpNow();
+    expect(platform.writtenFileIds, ['file-me']);
   });
 
   test('a second Back up now while one runs is refused', () async {

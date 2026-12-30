@@ -749,3 +749,10 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 - **The two self transfer problems from Phase 4** are left as they are; the owner reports them if they come back (30 Dec 2026).
 - **Installed on the owner's phone (30 Dec 2026)** with the owner's key, after a backup: the update was accepted, the data folder and permissions stayed, and the encrypted data opened. Approved by the owner the same day, after being asked to test the lock, Gmail, a backup and a payment SMS on the release build.
 - **GitHub's checks failed for #149 to #151** because one generated file, `journey_reminders.g.dart`, was out of date. The app itself was right. #152 brought it up to date; the hand-over checks now always run the generator.
+
+**Part 2, the restore drill (30 Dec 2026, `fix/profile-photo-backup`)**
+
+- **How:** a new backup from Loopd was copied, and the copy restored into Loopd Store on the same phone. The owner typed the passphrase and compared the two apps.
+- **Result (owner):** everything matched except the profile picture, which was missing. The backup had never included it.
+- **Fix:** the picture's file now goes in every backup, like tickets and Vault files. A backup made before this restores without it. The drill was repeated with a new backup, and the picture came back (owner, 30 Dec 2026). Loopd Store was then removed from the phone.
+- **Part 1** is merged (#154).

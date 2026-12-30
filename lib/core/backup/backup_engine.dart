@@ -15,6 +15,7 @@ import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
+import '../settings/profile_photo_setting.dart';
 import '../settings/weekly_backup_setting.dart';
 import '../shows/shows_engine.dart';
 import '../travel/travel_engine.dart';
@@ -171,13 +172,14 @@ class BackupEngine {
   /// but a restore or a new phone starts without it. Run when Loopd opens.
   Future<void> syncWeekly() async => _platform.scheduleWeekly(on: await _weekly.isOn());
 
-  /// Every stored file the data uses: ticket files, Vault documents
-  /// and shows' pictures
-  /// (ADR 0010). Each goes in the backup next to the database.
+  /// Every stored file the data uses: ticket files, Vault documents, shows'
+  /// pictures and the profile picture (ADR 0010). Each goes in the backup
+  /// next to the database.
   Future<Set<String>> _storedFileIds() async => {
     ...await TravelEngine(_db).fileIds(),
     ...await VaultEngine(_db).fileIds(),
     ...await ShowsEngine(_db).fileIds(),
+    ?(await ProfilePhotoStore(_db).load())?.id,
   };
 
   /// Copies the database and the stored files, encrypts them into the

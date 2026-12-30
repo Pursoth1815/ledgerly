@@ -11,7 +11,7 @@ part 'profile_photo_setting.g.dart';
 /// The owner's profile picture (owner, 12 Dec 2026): optional, added later
 /// from More › Profile, never asked on the first open. The photo itself is
 /// in the encrypted file store with the Vault's and the tickets' files (ADR
-/// 0010); this keeps only which file it is. It is not in the backup yet.
+/// 0010); this keeps only which file it is. Backups include it (ADR 0011).
 class ProfilePhotoStore {
   ProfilePhotoStore(AppDatabase database) : _dao = SettingsDao(database);
 

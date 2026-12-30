@@ -9,11 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
 import 'package:loopd/app/shell/more_page.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/platform/journey_platform.dart';
 import 'package:loopd/core/platform/usage_platform.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/capture/capture.dart';
 import 'package:loopd/features/today/today.dart';
 
+import '../../support/fake_journey_platform.dart';
 import '../../support/fake_usage_platform.dart';
 import '../../support/golden_fonts.dart';
 
@@ -36,6 +38,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(database),
           // Screen time as on mockup 10's tile: 3 h 12 m today.
           usagePlatformProvider.overrideWithValue(FakeUsagePlatform()),
+          journeyPlatformProvider.overrideWithValue(FakeJourneyPlatform()),
         ],
         child: MaterialApp(debugShowCheckedModeBanner: false, theme: loopdTheme(brightness), home: screen),
       ),

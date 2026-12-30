@@ -19,6 +19,10 @@
          (ADR 0008). Android 14 and later leave it off until the owner allows
          it (Allow alarms, T7); without it they come 10 minutes earlier. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Set up Loopd's Battery row (Phase 14, part 3, ADR 0024): Android's own
+         question to let Loopd run in the background, so reminders come on
+         time. A normal permission: it only allows asking. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Screen time (Phase 9, ADR 0020): usage access is not asked for. The
          owner turns it on for Loopd in Android's Usage access list. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />

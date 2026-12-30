@@ -3203,6 +3203,8 @@ interface NoticeApi {
   fun lockScreenExplained()
   /** Opens Loopd's notifications in the phone's settings. */
   fun openSettings()
+  /** Whether Android shows Loopd's notifications now (Set up Loopd, 31b). */
+  fun allowed(): Boolean
   /** The payment notifications showing now; a swiped-away one is not. */
   fun shown(): List<ShownNotice>
   /**
@@ -3282,6 +3284,21 @@ interface NoticeApi {
             val wrapped: List<Any?> = try {
               api.openSettings()
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.NoticeApi.allowed$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.allowed())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }
@@ -3777,6 +3794,10 @@ interface JourneyApi {
   fun markAlarmsAsked()
   /** Opens Android's "Alarms & reminders" page for Loopd. */
   fun openAlarmSettings()
+  /** Whether Loopd's battery use is Unrestricted (Set up Loopd, 31b). */
+  fun batteryUnrestricted(): Boolean
+  /** Shows Android's question to let Loopd always run in the background. */
+  fun askBatteryUnrestricted()
   /**
    * What a journey notification opened Loopd for: `trip:<id>` for a tap,
    * `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I
@@ -3958,6 +3979,37 @@ interface JourneyApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.openAlarmSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.batteryUnrestricted$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.batteryUnrestricted())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.askBatteryUnrestricted$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.askBatteryUnrestricted()
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

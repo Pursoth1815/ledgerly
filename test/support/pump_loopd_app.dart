@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/app.dart';
 import 'package:loopd/app/config/app_config.dart';
+import 'package:loopd/core/backup/backup_platform.dart';
 import 'package:loopd/core/capture_inbox/bank_emails.dart';
 import 'package:loopd/core/capture_inbox/bank_mailboxes.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
 import 'package:loopd/core/capture_inbox/payment_notifier.dart';
+import 'package:loopd/core/capture_inbox/sms_scanner.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/platform/journey_platform.dart';
@@ -22,15 +24,19 @@ import 'package:loopd/core/settings/bank_mailbox_setting.dart';
 import 'package:loopd/core/settings/notice_setting.dart';
 import 'package:loopd/core/settings/profile_answers_setting.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
+import 'package:loopd/core/settings/setup_setting.dart';
+import 'package:loopd/core/settings/sms_capture_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 
+import 'fake_backup_platform.dart';
 import 'fake_device_auth.dart';
 import 'fake_journey_platform.dart';
 import 'fake_mail_api.dart';
 import 'fake_notice_api.dart';
 import 'fake_share_api.dart';
+import 'fake_sms_api.dart';
 import 'fake_ticket_files.dart';
 import 'fake_usage_platform.dart';
 import 'fake_vault_files.dart';
@@ -54,6 +60,9 @@ Future<AppDatabase> pumpLoopdApp(
   DateTime Function()? mailClock,
   FakeUsagePlatform? usage,
   bool askLinks = false,
+  SetupReason? setup,
+  FakeSmsApi? sms,
+  FakeBackupPlatform? backup,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -72,6 +81,12 @@ Future<AppDatabase> pumpLoopdApp(
         initialThemeModeProvider.overrideWithValue(theme),
         initialAppLockProvider.overrideWithValue(appLock),
         initialProfileNameProvider.overrideWithValue(name),
+        initialSetupProvider.overrideWithValue(setup),
+        if (sms != null)
+          smsScannerProvider.overrideWith(
+            (ref) => SmsScanner(sms, ref.watch(captureInboxEngineProvider), SmsCaptureSettingStore(database)),
+          ),
+        if (backup != null) backupPlatformProvider.overrideWithValue(backup),
         deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
         shareApiProvider.overrideWithValue(share ?? FakeShareApi()),
         ticketFilesProvider.overrideWithValue(files ?? FakeTicketFiles()),

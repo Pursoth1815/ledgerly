@@ -53,6 +53,15 @@ abstract interface class JourneyPlatform {
   /// Asks it, and returns once it is answered.
   Future<void> askNotificationPermission();
 
+  /// Whether Android shows Loopd's notifications, and its page to change that.
+  Future<bool> notificationsAllowed();
+  Future<void> openNotificationSettings();
+
+  /// Whether Loopd's battery use is Unrestricted, and Android's question to
+  /// make it so.
+  Future<bool> batteryUnrestricted();
+  Future<void> askBatteryUnrestricted();
+
   /// What a journey notification opened Loopd for, once: `trip:<id>`,
   /// `show:<id>`, or `book:<id>` for the Book by reminder's I booked it;
   /// `task:<id>`, `pay:<id>` for a payment's Paid, or `tasks:summary` for a
@@ -113,6 +122,18 @@ class PigeonJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> askNotificationPermission() => OutsideActivity.during(_notices.askPermission);
+
+  @override
+  Future<bool> notificationsAllowed() => _notices.allowed();
+
+  @override
+  Future<void> openNotificationSettings() => _notices.openSettings();
+
+  @override
+  Future<bool> batteryUnrestricted() => _api.batteryUnrestricted();
+
+  @override
+  Future<void> askBatteryUnrestricted() => _api.askBatteryUnrestricted();
 
   @override
   Future<String?> takeOpened() => _api.takeOpened();

@@ -20,6 +20,7 @@ import '../core/platform/platform_api.g.dart';
 import '../core/security/database_key_store.dart';
 import '../core/settings/app_lock_setting.dart';
 import '../core/settings/profile_name_setting.dart';
+import '../core/settings/setup_setting.dart';
 import '../core/settings/theme_setting.dart';
 import '../core/vault/vault_engine.dart';
 import '../design_system/font_licenses.dart';
@@ -88,6 +89,7 @@ Future<void> bootstrap() async {
   final themeMode = await ThemeSettingStore(database).load();
   final appLock = await AppLockSettingStore(database).load();
   final name = await ProfileNameStore(database).load();
+  final setup = await SetupStore(database).load();
 
   runApp(
     ProviderScope(
@@ -100,6 +102,7 @@ Future<void> bootstrap() async {
         initialThemeModeProvider.overrideWithValue(themeMode),
         initialAppLockProvider.overrideWithValue(appLock),
         initialProfileNameProvider.overrideWithValue(name),
+        initialSetupProvider.overrideWithValue(setup),
       ],
       child: const LoopdApp(),
     ),

@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../database/app_database.dart';
 import 'settings_dao.dart';
+import 'setup_setting.dart';
 
 part 'profile_name_setting.g.dart';
 
@@ -34,6 +35,8 @@ class ProfileName extends _$ProfileName {
   /// Saves the name with its spaces tidied. It is shown only once it is saved.
   Future<void> save(String name) async {
     final tidy = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    // The first name: Set up Loopd comes next (31b).
+    if (state == null) await ref.read(pendingSetupProvider.notifier).start(SetupReason.firstOpen);
     await ProfileNameStore(ref.read(appDatabaseProvider)).save(tidy);
     state = tidy;
   }

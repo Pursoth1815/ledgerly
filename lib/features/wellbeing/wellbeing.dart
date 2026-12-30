@@ -12,3 +12,4 @@ export 'presentation/providers/screen_time_providers.dart' show screenTimeDataPr
 export 'presentation/screen_time_catch_up.dart' show ScreenTimeCatchUp;
 export 'presentation/screen_time_screen.dart' show ScreenTimeScreen;
 export 'presentation/screen_time_today_card.dart' show ScreenTimeTodayCard;
+export 'presentation/usage_access_sheet.dart' show UsageAccessSheet, showUsageAccessSheet;

@@ -149,6 +149,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 30e | Review Inbox: a card refund | 12 | Slide right to add it; tap to choose |
 | 30f | Add refund: which purchase was it? | 12 | A purchase, Show more, Not in Loopd, Save refund, Dismiss |
 | 30g | Change saved payments too? | 12 | Change all, Only new payments |
+| 31 | First open: your name, or restore a backup (round 67) | 14 | Continue, or Restore a backup (opens 10j) |
+| 31b | Set up Loopd: the first time | 14 | A switch chooses; Turn on asks for each one in order |
+| 31c | Set up Loopd: after a restore | 14 | The same |
+| 31d | Set up Loopd: all ready | 14 | Done |
+| 31e | More: the Set up Loopd row | 14 | Opens 31b |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -426,6 +431,19 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 67: first run (30 Dec 2026)
+
+Phase 14, part 3. Its use: on a new phone, or after a reset, get Loopd working fully from one place. The owner agreed the write-up on 30 Dec 2026. The owner asked for switches instead of Turn on buttons, all on at the start, and then the code, the same day. Drawn in `FirstRun.dc.html`; 31 is the name screen of 10o with one more line.
+
+- **31 · First open:** "Used Loopd before? Restore a backup" under Continue. It opens the restore sheet that is already built. The name comes back with the backup.
+- **31b · Set up Loopd:** seven rows, each with one reason and a switch: Bank SMS, Notifications, Exact alarms, Battery: Unrestricted, Gmail alerts, Screen time and Weekly backup. Android never lets an app switch these on by itself, so the switches say what you want, and **all start on**. Turn on all 7 then opens the sheet or phone setting of each one, in order. With none left on, the button is Skip for now.
+- **Ready:** a row the phone has allowed says Ready in green, and its part of the bar fills in its colour. What you refused is switched off at the end. From then on, and from More, a switch does its own step at once.
+- **It opens once,** after the name or after a restore, then stays in More.
+- **31c · After a restore:** Gmail asks for its app password again and the backup for its passphrase and folder, because none of them can leave the old phone.
+- **31e · In More,** under Backup & restore: how many are off, in orange, or nothing when all are on.
+- **Loopd Store** has no Bank SMS or Gmail rows.
+- **Not part of it:** no welcome slides, no tour, and nothing is turned on without your OK on the phone.
 
 ## Review round 66: Not my spending, and refunds from the inbox (29 Dec 2026)
 

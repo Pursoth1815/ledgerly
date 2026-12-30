@@ -14,9 +14,7 @@ import 'package:loopd/core/backup/backup_engine.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/backup/backup.dart';
-import 'package:loopd/features/backup/presentation/backup_setup_sheet.dart';
 import 'package:loopd/features/backup/presentation/passphrase_sheet.dart';
-import 'package:loopd/features/backup/presentation/restore_sheet.dart';
 
 import '../../support/fake_backup_platform.dart';
 import '../../support/golden_fonts.dart';

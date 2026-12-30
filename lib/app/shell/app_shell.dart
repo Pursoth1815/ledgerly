@@ -25,6 +25,7 @@ import 'open_draft.dart';
 import 'open_planner.dart';
 import 'open_review.dart';
 import 'payment_notice_host.dart';
+import 'setup_host.dart';
 import 'shared_file_host.dart';
 import 'shared_text_host.dart';
 import 'tab_reset.dart';
@@ -45,10 +46,12 @@ class AppShell extends StatelessWidget {
       Scaffold(
         body: Stack(
           children: [
-            PaymentNoticeHost(
-              child: SharedTextHost(
-                child: SharedFileHost(
-                  child: JourneyHost(child: LinksHost(child: navigationShell)),
+            SetupHost(
+              child: PaymentNoticeHost(
+                child: SharedTextHost(
+                  child: SharedFileHost(
+                    child: JourneyHost(child: LinksHost(child: navigationShell)),
+                  ),
                 ),
               ),
             ),

@@ -85,6 +85,8 @@ class NoticeApiImpl private constructor(private val context: Context) : NoticeAp
         }
     }
 
+    override fun allowed(): Boolean = notices.enabled
+
     private fun isGranted() = context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
     override fun shown(): List<ShownNotice> = notices.shown()

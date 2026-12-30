@@ -30,6 +30,8 @@ import '../../features/wellbeing/wellbeing.dart';
 import '../config/app_config.dart';
 import 'open_accounts.dart';
 import 'open_review.dart';
+import 'setup_sheet.dart';
+import 'setup_state.dart';
 
 /// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
 /// Screen time tiles, then settings in five groups. Rows not built yet show
@@ -49,6 +51,8 @@ class MorePage extends ConsumerWidget {
     final on = mailboxes.any((view) => view.connected);
     final trouble = mailboxes.any((view) => view.needsPassword);
     final reminders = ref.watch(taskReminderSettingsProvider).value;
+    final setup = ref.watch(setupStateProvider).value ?? const {};
+    final setupOff = setup.values.where((ready) => !ready).length;
     final appLockOn = ref.watch(appLockProvider.select((s) => s.settings.enabled));
     // Screen time is Android only (proposal section 9).
     final screenTime = ref.watch(usagePlatformProvider).isAvailable;
@@ -228,6 +232,18 @@ class MorePage extends ConsumerWidget {
                   tint: c.vaultTint,
                   onTap: () => showBackupSheet(context),
                 ),
+                // Set up Loopd (31e), hidden where there is nothing to set up.
+                if (setup.isNotEmpty)
+                  _LinkRow(
+                    label: 'Set up Loopd',
+                    icon: Icons.checklist_rounded,
+                    hint: 'What Loopd needs from this phone',
+                    value: setupOff == 0 ? null : '$setupOff off',
+                    valueColor: c.warning,
+                    dot: c.vault,
+                    tint: c.vaultTint,
+                    onTap: () => openSetup(context),
+                  ),
                 _LinkRow(
                   label: 'Export logs',
                   icon: Icons.receipt_long_outlined,
@@ -457,10 +473,14 @@ class _LinkRow extends StatelessWidget {
     required this.tint,
     required this.onTap,
     this.value,
+    this.valueColor,
     this.hint,
   });
 
   final String label;
+
+  /// Stands out, such as what is still off; muted when null.
+  final Color? valueColor;
 
   /// Muted text before the chevron, such as the phase that builds the row.
   final String? value;
@@ -485,7 +505,10 @@ class _LinkRow extends StatelessWidget {
             if (value != null)
               Text(
                 value!,
-                style: LoopdType.small.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                style: LoopdType.small.copyWith(
+                  color: valueColor ?? c.textMuted,
+                  fontWeight: valueColor == null ? FontWeight.w500 : FontWeight.w800,
+                ),
               ),
             const SizedBox(width: 6),
             Icon(Icons.chevron_right_rounded, size: 18, color: c.textMuted),

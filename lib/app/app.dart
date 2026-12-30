@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/settings/theme_setting.dart';
 import '../design_system/loopd_theme.dart';
 import '../features/app_lock/app_lock.dart';
+import '../features/backup/backup.dart';
 import '../features/profile/profile.dart';
 import '../features/wellbeing/wellbeing.dart';
 import 'router/app_router.dart';
@@ -30,6 +31,7 @@ class LoopdApp extends ConsumerWidget {
     // Screen time's finished days are saved (Phase 9, part 2).
     builder: (context, child) => AppLockGate(
       child: NameGate(
+        onRestore: (context) => showRestoreSheet(context).ignore(),
         child: SmsAutoScan(child: ScreenTimeCatchUp(child: child ?? const SizedBox.shrink())),
       ),
     ),

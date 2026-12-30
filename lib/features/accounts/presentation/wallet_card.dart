@@ -313,10 +313,7 @@ class WalletCard extends StatelessWidget {
                                   item.subLine,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: LoopdType.caption.copyWith(
-                                    color: fg.withValues(alpha: 0.92),
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: LoopdType.caption.copyWith(color: fg, fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),
@@ -421,7 +418,7 @@ class _Tag extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           decoration: BoxDecoration(
-            color: cash ? c.cash : const Color(0x38FFFFFF),
+            color: cash ? c.cash : const Color(0x33000000),
             borderRadius: BorderRadius.circular(LoopdRadius.pill),
           ),
           child: Text(
@@ -606,7 +603,7 @@ class _HoloSeal extends StatelessWidget {
 }
 
 /// A small badge under a card's amount, such as "Due 5 Dec" with a
-/// calendar (round 29, A1): white on a light wash, so it reads on every
+/// calendar (round 29, A1): white on a dark wash, so it reads on every
 /// card colour; or [solid], dark on white (B2).
 class WalletBadge extends StatelessWidget {
   const WalletBadge({
@@ -628,13 +625,14 @@ class WalletBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const white = Color(0xFFFFFFFF);
     final fg = solid ? const Color(0xFF11141B) : colour;
     return ExcludeSemantics(
       child: Container(
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
         decoration: BoxDecoration(
-          color: solid ? const Color(0xFFFFFFFF) : colour.withValues(alpha: 0.22),
+          color: solid ? white : (colour == white ? const Color(0x33000000) : colour.withValues(alpha: 0.22)),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(

@@ -308,7 +308,10 @@ class _StatusCard extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: LoopdSpace.xs),
-                  decoration: BoxDecoration(color: _white22, borderRadius: BorderRadius.circular(LoopdRadius.pill)),
+                  decoration: BoxDecoration(
+                    color: const Color(0x33000000),
+                    borderRadius: BorderRadius.circular(LoopdRadius.pill),
+                  ),
                   child: Text(
                     chip,
                     style: LoopdType.caption.copyWith(color: _white, fontWeight: FontWeight.w800),

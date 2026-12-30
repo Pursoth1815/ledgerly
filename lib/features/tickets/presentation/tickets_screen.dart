@@ -347,9 +347,11 @@ class _ShowRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Row(
     onDelete: onDelete,
-    child: LoopdPressable(
-      onTap: onTap,
-      child: ShowPass(show: show, now: now),
+    child: MergeSemantics(
+      child: LoopdPressable(
+        onTap: onTap,
+        child: ShowPass(show: show, now: now),
+      ),
     ),
   );
 }

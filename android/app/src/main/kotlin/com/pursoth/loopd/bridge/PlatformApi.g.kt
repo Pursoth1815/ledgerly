@@ -2980,6 +2980,11 @@ interface DeviceApi {
    * ticket (mockup T6); false gives the phone's own brightness back.
    */
   fun setFullBrightness(full: Boolean)
+  /**
+   * Today shows its data for the first time since Loopd was opened: logs
+   * how long it took.
+   */
+  fun todayReady()
 
   companion object {
     /** The codec used by DeviceApi. */
@@ -3051,6 +3056,22 @@ interface DeviceApi {
             val fullArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setFullBrightness(fullArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.DeviceApi.todayReady$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.todayReady()
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

@@ -141,32 +141,37 @@ class SpendingSheet extends ConsumerWidget {
           ? (count == 1 ? 'category' : 'categories')
           : (count == 1 ? 'entry' : 'entries');
       subtitle = '${period.title()} · $count $noun';
-      body = ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          SpendSourceCard(
-            source: source,
-            // "On this bill" counts a split bill whole, as Today's bill does;
-            // "Spent …" is the owner's share, as on Money (round 49).
-            paise: period.isBill ? report.paidPaise : report.totalPaise,
-            caption: period.spentLabel(now),
-            methods: report.byMethod,
+      body = CustomScrollView(
+        // The list lies over the edge of the card, as in a ListView.
+        paintOrder: SliverPaintOrder.lastIsTop,
+        slivers: [
+          SliverToBoxAdapter(
+            child: SpendSourceCard(
+              source: source,
+              // "On this bill" counts a split bill whole, as Today's bill does;
+              // "Spent …" is the owner's share, as on Money (round 49).
+              paise: period.isBill ? report.paidPaise : report.totalPaise,
+              caption: period.spentLabel(now),
+              methods: report.byMethod,
+            ),
           ),
-          const SizedBox(height: LoopdSpace.lg),
+          const SliverToBoxAdapter(child: SizedBox(height: LoopdSpace.lg)),
           if (view == SpendingView.categories)
-            SpendingBox(
-              children: [
-                for (final (id, paise) in byCategory)
-                  CategoryShareRow(
-                    category: categoryLook(id, categories),
-                    paise: paise,
-                    totalPaise: report.totalPaise,
-                    largestPaise: byCategory.first.$2,
-                  ),
-              ],
+            SliverToBoxAdapter(
+              child: SpendingBox(
+                children: [
+                  for (final (id, paise) in byCategory)
+                    CategoryShareRow(
+                      category: categoryLook(id, categories),
+                      paise: paise,
+                      totalPaise: report.totalPaise,
+                      largestPaise: byCategory.first.$2,
+                    ),
+                ],
+              ),
             )
           else
-            SpendingList(entries: report.entries, categories: categories, now: now, onEdit: onEdit),
+            SpendingList(entries: report.entries, categories: categories, now: now, onEdit: onEdit, sliver: true),
         ],
       );
     }

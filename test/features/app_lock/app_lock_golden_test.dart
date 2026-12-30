@@ -54,7 +54,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('App lock'));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Lock Loopd'));
+      await tester.tap(find.bySemanticsLabel('Lock Loopd').last);
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_lock_on_$name.png'));
     });

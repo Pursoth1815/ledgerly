@@ -241,7 +241,7 @@ class _TypedOption extends StatelessWidget {
                   const SizedBox(height: LoopdSpace.xxs),
                   Text(
                     'Not in the list yet',
-                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                    style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),

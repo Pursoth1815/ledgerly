@@ -789,3 +789,22 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 - **More is tidier:** Set up Loopd, Export logs and Share Loopd Tester are in a new last group, Setup and help (owner).
 - Friends get it after part 6, the full phone check.
 - **Not Yet Verified:** the tester app on any phone.
+- **Loopd Tester** is merged (#158).
+
+**Part 5, speed and reading, as built (30 Dec 2026, `feat/speed-and-reading`, database version 37)**
+
+- **Its use:** Loopd opens quickly, stays quick after years of payments, and can be read with large text or by a screen reader.
+- **Why it was slow:** for every payment, each spending total searched all payments for its refunds and split shares. Two indexes (`refund_of` and `split_of`) end that. No figure changes.
+
+| On the Mac | 300 payments, before | 10,000, before | 10,000, now |
+| --- | --- | --- | --- |
+| Money's month | 85 ms | 4.5 s | 4 ms |
+| Spending trends | 97 ms | 24.3 s | 20 ms |
+| Card bills on Today | 244 ms | 31.4 s | 49 ms |
+
+- **Opening is now measured:** Today writes `today_ready ms=` to the log the first time it shows its data, so a friend's log says it too. On the owner's phone, with the aim at 1.5 s: 1.9 to 2.0 s before, 0.6 to 0.8 s now.
+- **10,000 made-up payments on the owner's phone,** in Loopd Store, removed right after (30 Dec 2026): Today opens in 0.8 to 1.1 s, and Money, the full month's list of 374 and Spending trends move smoothly (about 3 frames in 100 a little late in that list). Opening that list froze for 0.3 s, because every row was built at once; rows are now built as they are seen, and the slowest frame is 0.02 s.
+- **Large text:** at 130% and 150%, the tiles in More, the Accounts banner and cards, the Vault's tiles, the hours in Screen time, and the SMS and Usage access sheets had cut or hidden text. Each now grows or scrolls.
+- **Contrast (4.5:1):** all picture tests were measured. Spending trends, the small badges on cards, the Vault's PDF tile, the capture line's chips and a few small lines are changed (`docs/mockups/README.md`).
+- **Spoken labels:** the main screens already had them. Added: a show's card and a ticket in the Review Inbox are read as one thing that opens, the Vault says how many documents a category has and when one expires, and a sheet's empty space is no longer read out as a button.
+- **`test/app/reading_test.dart`** keeps the main screens at 130% and 150%, in both themes.

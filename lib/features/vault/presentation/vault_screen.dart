@@ -166,14 +166,21 @@ class _CategoryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // A tile is as tall as its text, which grows with the phone's text size.
+    final height = MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(76);
+    String count(VaultCategory k) => switch (k.documents) {
+      0 => 'None yet',
+      1 => '1 document',
+      final n => '$n documents',
+    };
     final tiles = <Widget>[
       for (final k in categories)
         LoopdPressable(
           key: ValueKey('vault-category-tile-${k.id}'),
           onTap: () => onOpen(k),
-          label: k.name,
+          label: '${k.name}, ${count(k)}',
           child: Container(
-            height: 76,
+            height: height,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               color: c.surface,
@@ -193,13 +200,14 @@ class _CategoryGrid extends StatelessWidget {
                         k.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        // Grows less, so "Insurance" still fits.
+                        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                         style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
                       ),
-                      Text(switch (k.documents) {
-                        0 => 'None yet',
-                        1 => '1 document',
-                        final n => '$n documents',
-                      }, style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500)),
+                      Text(
+                        count(k),
+                        style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
+                      ),
                     ],
                   ),
                 ),
@@ -214,7 +222,7 @@ class _CategoryGrid extends StatelessWidget {
         child: CustomPaint(
           painter: LoopdDashedBorder(c.vault, LoopdRadius.card),
           child: Container(
-            height: 76,
+            height: height,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
@@ -282,7 +290,7 @@ class _SoonRow extends StatelessWidget {
         : 'Expires ${vaultDate(expires, today)}';
     return LoopdPressable(
       onTap: onTap,
-      label: document.name,
+      label: '${document.name}, $when',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 14),
         decoration: BoxDecoration(

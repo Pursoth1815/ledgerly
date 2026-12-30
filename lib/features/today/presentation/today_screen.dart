@@ -14,6 +14,7 @@ import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/paid_expenses.dart';
 import '../../../core/planner/planner_types.dart';
+import '../../../core/platform/start_time.dart';
 import '../../../core/platform/usage_platform.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/settings/bank_mailbox_setting.dart';
@@ -213,6 +214,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         read(allShows) &&
         read(allTasks) &&
         read(billsAsync);
+    if (ready) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? ref.read(todayReadyProvider) : null);
     // A bill that cannot be worked out shows no card.
     final bills = ready && onViewBillExpenses != null ? (billsAsync.value ?? const <TodayBill>[]) : const <TodayBill>[];
     final showing = ready && shows != null && showsToday(allShows.value ?? const [], now).isNotEmpty;

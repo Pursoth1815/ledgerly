@@ -606,7 +606,7 @@ class _Chip extends StatelessWidget {
             Text(
               chip.label.toUpperCase(),
               style: LoopdType.micro.copyWith(
-                color: color.withValues(alpha: 0.8),
+                color: color,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,

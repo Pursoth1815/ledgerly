@@ -17,6 +17,7 @@ Logs must help find problems without ever holding money, account digits, names o
 - **Caught errors are logged at a few central places** (owner, 30 Dec 2026), not at each of the hundred or so screens that catch one: every database transaction (`AppDatabase.transaction`), every provider (`LogObserver`), and `logEvent` in Kotlin for files, backups and keys. A catch that hides an unexpected failure logs it itself.
 - **What Android knows:** each start adds how Loopd ended before (froze, crashed in native code, closed by the phone), from `ApplicationExitInfo`.
 - **Which phone:** the "opened" line has Loopd's version, Android's version, and the phone's make and model. "allowed" says which of the Set up Loopd items are on.
+- **How long opening takes:** `today_ready ms=`, once for each start, from the process starting to Today showing its data (30 Dec 2026, Phase 14, part 5).
 - **Export logs** (mockup 10h) joins both sides, passes each line through `redactSensitive` again, and hands a text file to the app the owner picks in Android's share sheet (owner, 30 Dec 2026). Loopd sends it nowhere itself.
 
 ## Alternatives considered

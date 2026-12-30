@@ -644,4 +644,32 @@ void main() {
     expect(payment.data, {'id': 't-1', 'not_mine': 0});
     await db.close();
   });
+
+  test('36 to 37 finds refunds and split shares by index', () async {
+    final schema = await verifier.schemaAt(36);
+    schema.rawDatabase.execute(
+      'INSERT INTO ledger_transactions (id, kind, payment_method, occurred_at, local_date, revision, created_at, '
+      "updated_at) VALUES ('t-1', 'expense', 'credit_card', 10, '2026-12-20', 1, 10, 10)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 37);
+    expect(
+      await db.customSelect('SELECT id FROM ledger_transactions').get(),
+      hasLength(1),
+    );
+    // Without them, every spending total reads all payments again for each
+    // payment: 10,000 of them took 24 seconds for Spending trends.
+    for (final column in ['refund_of', 'split_of']) {
+      final plan = await db
+          .customSelect(
+            "EXPLAIN QUERY PLAN SELECT id FROM ledger_transactions WHERE $column = 't-1'",
+          )
+          .get();
+      expect(
+        plan.single.data['detail'],
+        contains('INDEX ledger_transactions_$column'),
+      );
+    }
+    await db.close();
+  });
 }

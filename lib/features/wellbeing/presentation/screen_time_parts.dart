@@ -125,7 +125,7 @@ class DayPanel extends StatelessWidget {
           // its own hour.
           ExcludeSemantics(
             child: SizedBox(
-              height: 14,
+              height: MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(14),
               child: Row(
                 children: [
                   for (var h = 0; h < 24; h++) ...[
@@ -490,7 +490,7 @@ class _AppRow extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           SizedBox(
-                            width: 62,
+                            width: MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(62),
                             child: Text(
                               opens,
                               textAlign: TextAlign.right,

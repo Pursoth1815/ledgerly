@@ -171,7 +171,12 @@ class _ReviewDeckState extends State<ReviewDeck> with SingleTickerProviderStateM
                 onRight: right?.run,
                 onOpen: open,
                 onMove: (way) => _way.value = way,
-                child: open == null ? card.child : LoopdPressable(onTap: open, pressedScale: 1, child: card.child),
+                // Read out as one: the card's words, and that it opens.
+                child: open == null
+                    ? card.child
+                    : MergeSemantics(
+                        child: LoopdPressable(onTap: open, pressedScale: 1, child: card.child),
+                      ),
               ),
             ),
           ),

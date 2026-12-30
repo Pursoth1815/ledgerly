@@ -113,7 +113,7 @@ class SetupStep extends StatelessWidget {
             decoration: BoxDecoration(color: c.vault, shape: BoxShape.circle),
             child: Text(
               number,
-              style: LoopdType.small.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w800),
+              style: LoopdType.small.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
             ),
           ),
           const SizedBox(width: LoopdSpace.md),

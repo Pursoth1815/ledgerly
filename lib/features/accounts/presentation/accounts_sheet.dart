@@ -82,7 +82,10 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
 
   /// Space above the first title, below the banner (owner, 7 Dec 2026).
   static const _topGap = 16.0;
-  static const _bannerHeight = 124.0;
+
+  /// Taller with the phone's text size, so its three lines fit.
+  static double _bannerHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(124);
   static const _barHeight = 44.0;
   static const _openTime = Duration(milliseconds: 1040);
   static const _closeTime = Duration(milliseconds: 900);
@@ -245,7 +248,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
               progress: _open.value,
               deal: _deal.value,
               height: lerpDouble(
-                _bannerHeight,
+                _bannerHeight(context),
                 _barHeight,
                 const Interval(0, 0.42, curve: _easeOut).transform(_open.value),
               )!,
@@ -319,7 +322,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
   /// Where each card rests, and each section title: Cards, Accounts (bank
   /// accounts), then Cash, each its own stack (owner, 7 Dec 2026). A section
   /// with nothing in it is left out.
-  static ({List<double> tops, List<bool> first, List<(String, double)> titles, double height}) _layout(
+  ({List<double> tops, List<bool> first, List<(String, double)> titles, double height}) _layout(
     List<WalletItem> items,
   ) {
     final tops = <double>[];
@@ -336,7 +339,9 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
       if (titles.isNotEmpty) y += _sectionGap;
       titles.add((title, y));
       y += _titleHeight;
-      final step = section.first.isCard ? _cardStep : _step;
+      final step = section.first.isCard
+          ? MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1).scale(_cardStep)
+          : _step;
       for (final (k, _) in section.indexed) {
         tops.add(y + k * step);
         first.add(k == 0);
@@ -557,7 +562,7 @@ class _Header extends StatelessWidget {
               left: 0,
               right: 0,
               top: -10 * (1 - bannerShown),
-              height: _AccountsSheetState._bannerHeight,
+              height: _AccountsSheetState._bannerHeight(context),
               child: Opacity(
                 opacity: bannerShown,
                 child: Semantics(

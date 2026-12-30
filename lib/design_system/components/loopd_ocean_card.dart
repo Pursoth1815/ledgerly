@@ -31,7 +31,7 @@ class LoopdOceanCard extends StatelessWidget {
 
   /// The text on the card: white and softer white.
   static const white = Color(0xFFFFFFFF);
-  static const soft = Color(0xC7FFFFFF);
+  static const soft = Color(0xE6FFFFFF);
 
   /// UPI, Credit Card and Cash as dots on the water: light enough to read
   /// on teal and blue.

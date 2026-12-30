@@ -26,6 +26,10 @@
     <!-- Screen time (Phase 9, ADR 0020): usage access is not asked for. The
          owner turns it on for Loopd in Android's Usage access list. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Where did I park (Phase 13, ADR 0025): asked on the first Parked here,
+         only while Loopd is used. Never the background location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Sets the journey alarms again, and puts the ticket back, after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application

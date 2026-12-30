@@ -14,7 +14,7 @@ import '../domain/capture_reading.dart';
 import 'providers/capture_providers.dart';
 
 /// Opens the capture sheet, reachable from every tab (round 44, A with B's
-/// line: six tiles, then the line at the bottom).
+/// line: the tiles, then the line at the bottom).
 ///
 /// The line is read on every keystroke by the offline assistant's rules
 /// (`packages/command_parser`, never called AI), which show what they
@@ -40,8 +40,9 @@ Future<void> showCaptureSheet(
   builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft),
 );
 
-/// The five shortcut tiles before Paste, in the mockup's order.
-enum CaptureShortcut { expense, lent, trip, note, task }
+/// The shortcut tiles in the mockup's order, with Paste before [parked], the
+/// wide one at the end (33). Without a callback, [parked] is not shown.
+enum CaptureShortcut { expense, lent, trip, note, task, parked }
 
 class _CaptureSheet extends ConsumerStatefulWidget {
   const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft});
@@ -189,6 +190,17 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
               ),
             ),
           ],
+          if (widget.shortcuts[CaptureShortcut.parked] case final parked?) ...[
+            const SizedBox(height: 10),
+            _Tile(
+              label: 'Parked here',
+              hint: 'Saves this place, so you can find it again',
+              semantics: 'Parked here',
+              tone: CaptureTone.parking,
+              icon: Icons.local_parking_rounded,
+              onTap: () => open(parked, 'Parked here', 13),
+            ),
+          ],
           const SizedBox(height: 18),
           _Understood(
             reading: reading,
@@ -233,6 +245,7 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   CaptureTone.task => (c.task, c.taskTint),
   CaptureTone.notes => (c.notes, c.notesTint),
   CaptureTone.wellbeing => (c.wellbeing, c.wellbeingTint),
+  CaptureTone.parking => (c.parking, c.parkingTint),
 };
 
 /// What the line was read as, above it (mockups 12 to 12e): its chips and

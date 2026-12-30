@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../../core/database/app_database.dart';
 import '../../core/platform/ticket_files.dart';
 import '../../core/routing/route_paths.dart';
+import '../../core/settings/parking_setting.dart';
 import '../../core/settings/profile_photo_setting.dart';
 import '../../core/shows/shows_engine.dart';
 import '../../core/travel/travel_engine.dart';
@@ -55,9 +56,9 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
   }
 
   /// Once per start, before a shared file is taken: Kotlin keeps the one
-  /// still waiting. Tickets, the Vault, shows and the profile picture share the
-  /// file store (ADR 0010), so all keep their files; if either list cannot be read, nothing is
-  /// deleted.
+  /// still waiting. Tickets, the Vault, shows, the profile picture and the
+  /// parked spot share the file store (ADR 0010), so all keep their files; if
+  /// any list cannot be read, nothing is deleted.
   Future<void> _sweep() async {
     final files = ref.read(ticketFilesProvider);
     if (!files.isAvailable) return;
@@ -66,7 +67,8 @@ class _SharedFileHostState extends ConsumerState<SharedFileHost> {
       final vault = await ref.read(vaultEngineProvider).fileIds();
       final shows = await ref.read(showsEngineProvider).fileIds();
       final photo = await ProfilePhotoStore(ref.read(appDatabaseProvider)).load();
-      await files.keepOnly({...tickets, ...vault, ...shows, ?photo?.id});
+      final parked = await ParkingStore(ref.read(appDatabaseProvider)).load();
+      await files.keepOnly({...tickets, ...vault, ...shows, ?photo?.id, ?parked?.photo?.id});
     } on Object catch (error) {
       _log.warning('sweep_failed type=${error.runtimeType}');
     }

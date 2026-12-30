@@ -191,6 +191,11 @@ enum MailProblem {
   unavailable,
 }
 
+/// How finding this place went. [denied]: Loopd may not see the precise
+/// location. [off]: the phone's location is off. [notFound]: no fix good
+/// enough in time, usual in a basement.
+enum PlaceStatus { found, denied, off, notFound }
+
 /// The result of one job run. [detail] holds safe fields only, such as
 /// `step=412/900`, never personal data.
 class JobResult {
@@ -1865,6 +1870,62 @@ class UsageAppInfo {
   }
 }
 
+/// This place. The figures are 0 unless [status] is found.
+class PlaceResult {
+  PlaceResult({required this.status, required this.latitude, required this.longitude, required this.metres});
+
+  PlaceStatus status;
+
+  double latitude;
+
+  double longitude;
+
+  /// The place is right to within this many metres.
+  double metres;
+
+  List<Object?> _toList() {
+    return <Object?>[status, latitude, longitude, metres];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PlaceResult decode(Object result) {
+    result as List<Object?>;
+    return PlaceResult(
+      status: result[0]! as PlaceStatus,
+      latitude: result[1]! as double,
+      longitude: result[2]! as double,
+      metres: result[3]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PlaceResult || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(status, other.status) &&
+        _deepEquals(latitude, other.latitude) &&
+        _deepEquals(longitude, other.longitude) &&
+        _deepEquals(metres, other.metres);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PlaceResult(status: $status, latitude: $latitude, longitude: $longitude, metres: $metres)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -1890,83 +1951,89 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is MailProblem) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is JobResult) {
+    } else if (value is PlaceStatus) {
       buffer.putUint8(135);
-      writeValue(buffer, value.encode());
-    } else if (value is BackupFolderInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is JobResult) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is BackupRequest) {
+    } else if (value is BackupFolderInfo) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is BackupWritten) {
+    } else if (value is BackupRequest) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is FoundBackupInfo) {
+    } else if (value is BackupWritten) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is OpenedBackupInfo) {
+    } else if (value is FoundBackupInfo) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is InboxSms) {
+    } else if (value is OpenedBackupInfo) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is PaymentNotice) {
+    } else if (value is InboxSms) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is ShownNotice) {
+    } else if (value is PaymentNotice) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is SharedTextInfo) {
+    } else if (value is ShownNotice) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is StoredFileInfo) {
+    } else if (value is SharedTextInfo) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is SharedFileInfo) {
+    } else if (value is StoredFileInfo) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyCell) {
+    } else if (value is SharedFileInfo) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is JourneyNotice) {
+    } else if (value is JourneyCell) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is BookByNotice) {
+    } else if (value is JourneyNotice) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is BillNotice) {
+    } else if (value is BookByNotice) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is TaskNotice) {
+    } else if (value is BillNotice) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is TaskSummaryNotice) {
+    } else if (value is TaskNotice) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is DocumentNotice) {
+    } else if (value is TaskSummaryNotice) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is MailConnectResult) {
+    } else if (value is DocumentNotice) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is MailMessage) {
+    } else if (value is MailConnectResult) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is MailFetchResult) {
+    } else if (value is MailMessage) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is UsageAppDay) {
+    } else if (value is MailFetchResult) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is UsageDayReport) {
+    } else if (value is UsageAppDay) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is UsageReport) {
+    } else if (value is UsageDayReport) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    } else if (value is UsageAppInfo) {
+    } else if (value is UsageReport) {
       buffer.putUint8(160);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageAppInfo) {
+      buffer.putUint8(161);
+      writeValue(buffer, value.encode());
+    } else if (value is PlaceResult) {
+      buffer.putUint8(162);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1995,57 +2062,62 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : MailProblem.values[value];
       case 135:
-        return JobResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PlaceStatus.values[value];
       case 136:
-        return BackupFolderInfo.decode(readValue(buffer)!);
+        return JobResult.decode(readValue(buffer)!);
       case 137:
-        return BackupRequest.decode(readValue(buffer)!);
+        return BackupFolderInfo.decode(readValue(buffer)!);
       case 138:
-        return BackupWritten.decode(readValue(buffer)!);
+        return BackupRequest.decode(readValue(buffer)!);
       case 139:
-        return FoundBackupInfo.decode(readValue(buffer)!);
+        return BackupWritten.decode(readValue(buffer)!);
       case 140:
-        return OpenedBackupInfo.decode(readValue(buffer)!);
+        return FoundBackupInfo.decode(readValue(buffer)!);
       case 141:
-        return InboxSms.decode(readValue(buffer)!);
+        return OpenedBackupInfo.decode(readValue(buffer)!);
       case 142:
-        return PaymentNotice.decode(readValue(buffer)!);
+        return InboxSms.decode(readValue(buffer)!);
       case 143:
-        return ShownNotice.decode(readValue(buffer)!);
+        return PaymentNotice.decode(readValue(buffer)!);
       case 144:
-        return SharedTextInfo.decode(readValue(buffer)!);
+        return ShownNotice.decode(readValue(buffer)!);
       case 145:
-        return StoredFileInfo.decode(readValue(buffer)!);
+        return SharedTextInfo.decode(readValue(buffer)!);
       case 146:
-        return SharedFileInfo.decode(readValue(buffer)!);
+        return StoredFileInfo.decode(readValue(buffer)!);
       case 147:
-        return JourneyCell.decode(readValue(buffer)!);
+        return SharedFileInfo.decode(readValue(buffer)!);
       case 148:
-        return JourneyNotice.decode(readValue(buffer)!);
+        return JourneyCell.decode(readValue(buffer)!);
       case 149:
-        return BookByNotice.decode(readValue(buffer)!);
+        return JourneyNotice.decode(readValue(buffer)!);
       case 150:
-        return BillNotice.decode(readValue(buffer)!);
+        return BookByNotice.decode(readValue(buffer)!);
       case 151:
-        return TaskNotice.decode(readValue(buffer)!);
+        return BillNotice.decode(readValue(buffer)!);
       case 152:
-        return TaskSummaryNotice.decode(readValue(buffer)!);
+        return TaskNotice.decode(readValue(buffer)!);
       case 153:
-        return DocumentNotice.decode(readValue(buffer)!);
+        return TaskSummaryNotice.decode(readValue(buffer)!);
       case 154:
-        return MailConnectResult.decode(readValue(buffer)!);
+        return DocumentNotice.decode(readValue(buffer)!);
       case 155:
-        return MailMessage.decode(readValue(buffer)!);
+        return MailConnectResult.decode(readValue(buffer)!);
       case 156:
-        return MailFetchResult.decode(readValue(buffer)!);
+        return MailMessage.decode(readValue(buffer)!);
       case 157:
-        return UsageAppDay.decode(readValue(buffer)!);
+        return MailFetchResult.decode(readValue(buffer)!);
       case 158:
-        return UsageDayReport.decode(readValue(buffer)!);
+        return UsageAppDay.decode(readValue(buffer)!);
       case 159:
-        return UsageReport.decode(readValue(buffer)!);
+        return UsageDayReport.decode(readValue(buffer)!);
       case 160:
+        return UsageReport.decode(readValue(buffer)!);
+      case 161:
         return UsageAppInfo.decode(readValue(buffer)!);
+      case 162:
+        return PlaceResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -3786,5 +3858,72 @@ class UsageApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[on]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Where did I park (Phase 13, ADR 0025). The location is read only when the
+/// owner taps Parked here, never in the background and never logged.
+class PlaceApi {
+  /// Constructor for [PlaceApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PlaceApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Asks for the location permission the first time, then finds this place.
+  /// Takes up to 15 seconds.
+  Future<PlaceResult> find() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.PlaceApi.find$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as PlaceResult;
+  }
+
+  /// Opens the phone's Location page, to turn it on.
+  Future<void> openLocationSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.loopd.PlaceApi.openLocationSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Opens the place in the phone's maps app. False when there is none.
+  Future<bool> openInMaps(double latitude, double longitude) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.PlaceApi.openInMaps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[latitude, longitude]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
   }
 }

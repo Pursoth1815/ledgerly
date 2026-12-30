@@ -26,3 +26,4 @@ One record per decision, in the order of the Phase 0A discussion. Each has conte
 - [0022 Two links are kept in the icon's menu, outside the encryption](0022-links-in-the-icon-menu.md) · Accepted (27 Dec 2026)
 - [0023 Show tickets from BookMyShow's and District's emails](0023-show-tickets-from-booking-emails.md) · Accepted (28 Dec 2026)
 - [0024 Set up Loopd asks for unrestricted battery use](0024-ask-for-unrestricted-battery.md) · Accepted (30 Dec 2026)
+- [0025 The parked place is read once, on a tap](0025-the-parked-place.md) · Accepted (30 Dec 2026)

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capture_inbox/bank_mailboxes.dart';
+import '../../core/platform/place_finder.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/travel/travel_types.dart';
 import '../../design_system/components/loopd_edge_glow.dart';
@@ -14,6 +15,7 @@ import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/notes/notes.dart';
+import '../../features/parking/parking.dart';
 import '../../features/tasks/tasks.dart';
 import '../../features/tickets/tickets.dart';
 import 'app_tab.dart';
@@ -219,6 +221,8 @@ class CaptureButton extends ConsumerWidget {
             CaptureShortcut.trip: () => showTripSheet(context),
             CaptureShortcut.note: () => openNewNote(context),
             CaptureShortcut.task: () => showTaskSheet(context),
+            // Android only (ADR 0025).
+            if (ref.read(placeFinderProvider).isAvailable) CaptureShortcut.parked: () => showParkedSheet(context),
           },
           onDraft: (draft) => openDraft(context, draft),
         ),

@@ -824,7 +824,7 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 
 The owner's answers (30 Dec 2026), one branch and pull request for each part:
 
-1. **Where did I park.** One tap on Parked here saves the place and time; a photo is optional. The location is asked for only while Loopd is used. Today's card has Open in Maps and Found it. The drawings are approved (30 Dec 2026); they come with the code, on `feat/where-did-i-park`.
+1. **Where did I park.** One tap on Parked here saves the place and time; a photo is optional. The location is asked for only while Loopd is used. Today's card has Open in Maps and Found it. Drawn in rounds 70 to 77 and approved on 30 Dec 2026. Built on `feat/where-did-i-park` with no database update (ADR 0025), and approved on 30 Dec 2026. After the owner's first try, turning the location on was added: coming back to Loopd finds the place by itself. **Not Yet Verified:** how near the place is and how long it takes, outside and in a basement, and Open in Maps, all on the owner's phone. iOS: Coming Soon.
 2. **Decide for me.** Type "dosa or biryani" in the + line and Loopd picks one, with Again. No new screen; nothing is saved.
 3. **One photo a day.** A picture diary with a month calendar, encrypted and in the backup.
 4. **The hotspot card is dropped:** Android's hotspot settings can usually show that QR already.

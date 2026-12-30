@@ -16,6 +16,7 @@ import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
+import '../settings/parking_setting.dart';
 import '../settings/profile_photo_setting.dart';
 import '../settings/setup_setting.dart';
 import '../settings/weekly_backup_setting.dart';
@@ -177,13 +178,14 @@ class BackupEngine {
   Future<void> syncWeekly() async => _platform.scheduleWeekly(on: await _weekly.isOn());
 
   /// Every stored file the data uses: ticket files, Vault documents, shows'
-  /// pictures and the profile picture (ADR 0010). Each goes in the backup
+  /// pictures, the profile picture and the parked spot's photo (ADR 0010). Each goes in the backup
   /// next to the database.
   Future<Set<String>> _storedFileIds() async => {
     ...await TravelEngine(_db).fileIds(),
     ...await VaultEngine(_db).fileIds(),
     ...await ShowsEngine(_db).fileIds(),
     ?(await ProfilePhotoStore(_db).load())?.id,
+    ?(await ParkingStore(_db).load())?.photo?.id,
   };
 
   /// Copies the database and the stored files, encrypts them into the

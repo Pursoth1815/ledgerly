@@ -49,6 +49,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     required this.wellbeing,
     required this.wellbeingTint,
     required this.wellbeingSoft,
+    required this.parking,
+    required this.parkingTint,
     required this.danger,
     required this.dangerTint,
     required this.review,
@@ -130,6 +132,10 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
   final Color wellbeingTint;
   final Color wellbeingSoft;
 
+  /// Where did I park (Phase 13): a pink-violet.
+  final Color parking;
+  final Color parkingTint;
+
   // Reserved colours.
   final Color danger;
   final Color dangerTint;
@@ -195,6 +201,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     wellbeing: Color(0xFF2DD4BF),
     wellbeingTint: Color(0x242DD4BF),
     wellbeingSoft: Color(0xFF1F6B63),
+    parking: Color(0xFFF0ABFC),
+    parkingTint: Color(0x26F0ABFC),
     danger: Color(0xFFFF7B7B),
     dangerTint: Color(0x29FF7B7B),
     overdueTop: Color(0xFF4A1420),
@@ -255,6 +263,8 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
     wellbeing: Color(0xFF0F766E),
     wellbeingTint: Color(0xFFDBF3EF),
     wellbeingSoft: Color(0xFF9ED9D0),
+    parking: Color(0xFFA21CAF),
+    parkingTint: Color(0xFFFAE8FF),
     danger: Color(0xFFB91C1C),
     dangerTint: Color(0xFFFBE3E3),
     overdueTop: Color(0xFFFFF1F2),

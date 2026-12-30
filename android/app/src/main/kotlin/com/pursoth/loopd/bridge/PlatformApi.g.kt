@@ -351,6 +351,26 @@ enum class MailProblem(val raw: Int) {
 }
 
 /**
+ * How finding this place went. [denied]: Loopd may not see the precise
+ * location. [off]: the phone's location is off. [notFound]: no fix good
+ * enough in time, usual in a basement.
+ */
+enum class PlaceStatus(val raw: Int) {
+  FOUND(0),
+  DENIED(1),
+  OFF(2),
+  NOT_FOUND(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): PlaceStatus? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/**
  * The result of one job run. [detail] holds safe fields only, such as
  * `step=412/900`, never personal data.
  *
@@ -1939,6 +1959,60 @@ data class UsageAppInfo (
     return "UsageAppInfo(packageName=$packageName, label=$label, icon=${icon?.contentToString()})"
   }
 }
+
+/**
+ * This place. The figures are 0 unless [status] is found.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PlaceResult (
+  val status: PlaceStatus,
+  val latitude: Double,
+  val longitude: Double,
+  /** The place is right to within this many metres. */
+  val metres: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PlaceResult {
+      val status = pigeonVar_list[0] as PlaceStatus
+      val latitude = pigeonVar_list[1] as Double
+      val longitude = pigeonVar_list[2] as Double
+      val metres = pigeonVar_list[3] as Double
+      return PlaceResult(status, latitude, longitude, metres)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      status,
+      latitude,
+      longitude,
+      metres,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PlaceResult
+    return PlatformApiPigeonUtils.deepEquals(this.status, other.status) && PlatformApiPigeonUtils.deepEquals(this.latitude, other.latitude) && PlatformApiPigeonUtils.deepEquals(this.longitude, other.longitude) && PlatformApiPigeonUtils.deepEquals(this.metres, other.metres)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.status)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.latitude)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.longitude)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.metres)
+    return result
+  }
+  override fun toString(): String {
+    return "PlaceResult(status=$status, latitude=$latitude, longitude=$longitude, metres=$metres)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -1973,133 +2047,143 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       135.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          JobResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          PlaceStatus.ofRaw(it.toInt())
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupFolderInfo.fromList(it)
+          JobResult.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupRequest.fromList(it)
+          BackupFolderInfo.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BackupWritten.fromList(it)
+          BackupRequest.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FoundBackupInfo.fromList(it)
+          BackupWritten.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          OpenedBackupInfo.fromList(it)
+          FoundBackupInfo.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          InboxSms.fromList(it)
+          OpenedBackupInfo.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PaymentNotice.fromList(it)
+          InboxSms.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ShownNotice.fromList(it)
+          PaymentNotice.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          SharedTextInfo.fromList(it)
+          ShownNotice.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StoredFileInfo.fromList(it)
+          SharedTextInfo.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          SharedFileInfo.fromList(it)
+          StoredFileInfo.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyCell.fromList(it)
+          SharedFileInfo.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          JourneyNotice.fromList(it)
+          JourneyCell.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BookByNotice.fromList(it)
+          JourneyNotice.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BillNotice.fromList(it)
+          BookByNotice.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TaskNotice.fromList(it)
+          BillNotice.fromList(it)
         }
       }
       152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          TaskSummaryNotice.fromList(it)
+          TaskNotice.fromList(it)
         }
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DocumentNotice.fromList(it)
+          TaskSummaryNotice.fromList(it)
         }
       }
       154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailConnectResult.fromList(it)
+          DocumentNotice.fromList(it)
         }
       }
       155.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailMessage.fromList(it)
+          MailConnectResult.fromList(it)
         }
       }
       156.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MailFetchResult.fromList(it)
+          MailMessage.fromList(it)
         }
       }
       157.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UsageAppDay.fromList(it)
+          MailFetchResult.fromList(it)
         }
       }
       158.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UsageDayReport.fromList(it)
+          UsageAppDay.fromList(it)
         }
       }
       159.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UsageReport.fromList(it)
+          UsageDayReport.fromList(it)
         }
       }
       160.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          UsageReport.fromList(it)
+        }
+      }
+      161.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           UsageAppInfo.fromList(it)
+        }
+      }
+      162.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PlaceResult.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -2131,108 +2215,116 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(134)
         writeValue(stream, value.raw.toLong())
       }
-      is JobResult -> {
+      is PlaceStatus -> {
         stream.write(135)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BackupFolderInfo -> {
+      is JobResult -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is BackupRequest -> {
+      is BackupFolderInfo -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is BackupWritten -> {
+      is BackupRequest -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is FoundBackupInfo -> {
+      is BackupWritten -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is OpenedBackupInfo -> {
+      is FoundBackupInfo -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is InboxSms -> {
+      is OpenedBackupInfo -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is PaymentNotice -> {
+      is InboxSms -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is ShownNotice -> {
+      is PaymentNotice -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is SharedTextInfo -> {
+      is ShownNotice -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is StoredFileInfo -> {
+      is SharedTextInfo -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is SharedFileInfo -> {
+      is StoredFileInfo -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is JourneyCell -> {
+      is SharedFileInfo -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is JourneyNotice -> {
+      is JourneyCell -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is BookByNotice -> {
+      is JourneyNotice -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is BillNotice -> {
+      is BookByNotice -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is TaskNotice -> {
+      is BillNotice -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is TaskSummaryNotice -> {
+      is TaskNotice -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is DocumentNotice -> {
+      is TaskSummaryNotice -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is MailConnectResult -> {
+      is DocumentNotice -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is MailMessage -> {
+      is MailConnectResult -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is MailFetchResult -> {
+      is MailMessage -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is UsageAppDay -> {
+      is MailFetchResult -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is UsageDayReport -> {
+      is UsageAppDay -> {
         stream.write(158)
         writeValue(stream, value.toList())
       }
-      is UsageReport -> {
+      is UsageDayReport -> {
         stream.write(159)
         writeValue(stream, value.toList())
       }
-      is UsageAppInfo -> {
+      is UsageReport -> {
         stream.write(160)
+        writeValue(stream, value.toList())
+      }
+      is UsageAppInfo -> {
+        stream.write(161)
+        writeValue(stream, value.toList())
+      }
+      is PlaceResult -> {
+        stream.write(162)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -4429,6 +4521,86 @@ interface UsageApi {
             val wrapped: List<Any?> = try {
               api.keepDailySave(onArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Where did I park (Phase 13, ADR 0025). The location is read only when the
+ * owner taps Parked here, never in the background and never logged.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface PlaceApi {
+  /**
+   * Asks for the location permission the first time, then finds this place.
+   * Takes up to 15 seconds.
+   */
+  suspend fun find(): PlaceResult
+  /** Opens the phone's Location page, to turn it on. */
+  fun openLocationSettings()
+  /** Opens the place in the phone's maps app. False when there is none. */
+  fun openInMaps(latitude: Double, longitude: Double): Boolean
+
+  companion object {
+    /** The codec used by PlaceApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `PlaceApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: PlaceApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.PlaceApi.find$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.find())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.PlaceApi.openLocationSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openLocationSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.PlaceApi.openInMaps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val latitudeArg = args[0] as Double
+            val longitudeArg = args[1] as Double
+            val wrapped: List<Any?> = try {
+              listOf(api.openInMaps(latitudeArg, longitudeArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

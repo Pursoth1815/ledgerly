@@ -24,6 +24,8 @@ import com.pursoth.loopd.bridge.MailApi
 import com.pursoth.loopd.bridge.MailApiImpl
 import com.pursoth.loopd.bridge.NoticeApi
 import com.pursoth.loopd.bridge.NoticeApiImpl
+import com.pursoth.loopd.bridge.PlaceApi
+import com.pursoth.loopd.bridge.PlaceApiImpl
 import com.pursoth.loopd.bridge.ShareApi
 import com.pursoth.loopd.bridge.ShareApiImpl
 import com.pursoth.loopd.bridge.SmsApi
@@ -77,6 +79,8 @@ class MainActivity : FlutterActivity() {
         MailApi.setUp(messenger, MailApiImpl.shared(applicationContext))
         // Screen time: Usage access and app info open from here (ADR 0020).
         UsageApi.setUp(messenger, UsageApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Where did I park: the location prompt and the maps app open from here (ADR 0025).
+        PlaceApi.setUp(messenger, PlaceApiImpl.shared(applicationContext).also { it.attach(this) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -106,6 +110,7 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (SmsApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
         if (NoticeApiImpl.shared(applicationContext).onPermissionResult(requestCode, grantResults)) return
+        if (PlaceApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
@@ -118,6 +123,7 @@ class MainActivity : FlutterActivity() {
         FileApiImpl.shared(applicationContext).attach(null)
         JourneyApiImpl.shared(applicationContext).attach(null)
         UsageApiImpl.shared(applicationContext).attach(null)
+        PlaceApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

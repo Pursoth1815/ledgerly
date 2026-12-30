@@ -155,6 +155,10 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 31d | Set up Loopd: all ready | 14 | Done |
 | 31e | More: the Set up Loopd row | 14 | Opens 31b |
 | 32 | More: the Share Loopd Tester row, personal build only (round 69) | 14 | Android's share sheet |
+| 33 | The + sheet with Parked here (round 70) | 13 | Opens 33b |
+| 33b | Parked here: place saved | 13 | Add a photo, Done |
+| 33c | Parked here: no place, as in a basement | 13 | Take a photo, Try again |
+| 33d | Today: the parked card, with the car's trail of light (round 77) | 13 | Open in Maps; slide the car for Found it; the photo opens large |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -443,6 +447,38 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review rounds 71 to 77: the parked card (30 Dec 2026)
+
+- **The parking bay is chosen** (round 71): the photo between painted lines, dark like a road in both themes. The other cards of rounds 70 and 71 (a short card, a plain large photo, a ring that points to the vehicle, a billboard) are removed from the canvas.
+- **The car stays as first drawn,** seen from above, with "Found it? Drive off". Round 72's headlights, key and gate were turned down: the owner wanted only the road under the car designed again.
+- **Round 73's three roads** (a painted lane, a kerb, the bay opening into the road) were turned down too: "try different, or old is good".
+- **Round 74's curved road** was turned down: a straight road only, a little shorter, or a bike.
+- **Round 75's shorter road** with a car or a bike was turned down: "nothing looks good, remove bikes".
+- **Round 76** drew a clean road with a green end, and two plain buttons whose car drove off after the tap, leaving a trail of light. The owner picked that last strip: "try like this in bottom".
+- **Round 77 · 33d, approved** (30 Dec 2026). The strip is the slider: the car waits at the left with Found it at the right. As it slides, the words fade and a trail of light follows it; at the end it is found. There is no road and no dashes. With no photo, the car stands parked in the bay.
+- Letting go early brings the car back. A screen reader finds a plain Found it button. Undo follows.
+
+### The parked card, as built (30 Dec 2026)
+
+What the drawings did not show:
+
+- **While it looks for the place,** 33b shows the pin with "Finding your place…". The place is saved even if the sheet is closed meanwhile; if it can't be found then, a toast says so.
+- **33c has two more reasons,** each with its own words: Loopd may not see the precise location, and the phone's location is off. The green button is then Allow location or Turn on location, with Take a photo under it. Coming back to Loopd finds the place by itself (owner, 30 Dec 2026).
+- **After a photo,** the sheet shows the photo in place of the pin, and the row says "Take another photo". With no place it says "Photo saved".
+- **On Today it is the first card,** above the Review Inbox's stack.
+- **From the next day on,** it says "2 days" and "Parked on 28 Dec at 6:40 pm".
+
+## Review round 70: Where did I park (30 Dec 2026)
+
+Phase 13, part 1. Its use: find your vehicle again after parking. The owner agreed the write-up on 30 Dec 2026, with the location as well as a photo. Drawn in `Parking.dc.html`.
+
+- **33 · Parked here** is a seventh, wide tile in the + sheet. One tap saves the place; nothing is typed.
+- **33b · Place saved.** Closing the sheet in any way keeps it. A photo is optional. There is no map or address, as both need the internet. The first time, Android asks for the location, only while Loopd is used.
+- **33c · No place,** in a basement or without the permission: a photo does it.
+- **The card on Today** shows place and photo, place only, or photo only (the bay without Open in Maps). Open in Maps hands the place to the maps app. Found it deletes the place and the photo, with Undo.
+- **One vehicle at a time.** While something is parked, the tile opens that spot, so it is never replaced by mistake.
+- **Its colour** is a new pink-violet, as every module has its own.
 
 ## Review round 69: Share Loopd Tester (30 Dec 2026)
 

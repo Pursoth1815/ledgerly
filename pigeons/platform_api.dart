@@ -497,6 +497,11 @@ abstract class ShareApi {
   /// Loopd sends nothing itself.
   void shareText(String text);
 
+  /// Export logs (mockup 10h): opens Android's share sheet with [text] as a
+  /// plain text file called [name]. The file sits in Loopd's private cache,
+  /// which only the app picked is let read, until the next share or start.
+  void shareTextFile(String name, String text);
+
   /// Copies [text] as it is. A [private] one, such as a phone number, is
   /// hidden in the preview Android shows.
   void copyText(String text, bool private);

@@ -7,6 +7,7 @@ import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
 import android.util.Log
 import android.view.WindowManager
+import com.pursoth.loopd.background.logEvent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -35,7 +36,7 @@ class DeviceApiImpl private constructor(private val context: Context) : DeviceAp
     override suspend fun checkOwner(title: String, subtitle: String): Boolean {
         val host = activity ?: return false
         val ok = OwnerCheck.ask(host, title, subtitle)
-        Log.i(TAG, "owner_check passed=$ok")
+        context.logEvent(TAG, "owner_check passed=$ok")
         return ok
     }
 

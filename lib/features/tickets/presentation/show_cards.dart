@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/platform/shared_text.dart';
 import '../../../core/shows/show_types.dart';
@@ -11,6 +12,8 @@ import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import 'show_ticket.dart';
+
+final _log = Logger('features.tickets');
 
 /// Today's show (mockup 29): the full ticket with Open app under it, on the
 /// show's day only. Two shows on one day are one below the other.
@@ -62,7 +65,8 @@ class _TicketWithApp extends ConsumerWidget {
     var opened = false;
     try {
       opened = await ref.read(shareApiProvider).openApp(app, page);
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('open_app_failed', error, stack);
       // Told below.
     }
     if (!opened && context.mounted) {

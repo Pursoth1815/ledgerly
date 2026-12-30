@@ -2,12 +2,15 @@ package com.pursoth.loopd.bridge
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
+import java.io.File
 
 /** Pigeon host implementation of [ShareApi]. */
 class ShareApiImpl(private val activity: Activity) : ShareApi {
@@ -15,7 +18,22 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
 
     /** Opens Android's share sheet. The owner picks where it goes, if anywhere. */
     override fun shareText(text: String) {
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        share(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
+    }
+
+    /** The same folder as a shared document's copy: `FileApiImpl` empties it at every start. */
+    override fun shareTextFile(name: String, text: String) {
+        val folder = File(activity.cacheDir, "shared")
+        folder.deleteRecursively()
+        folder.mkdirs()
+        val file = File(folder, name).apply { writeText(text) }
+        val link = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, link)
+        send.clipData = ClipData.newRawUri("", link)
+        share(send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    private fun share(send: Intent) {
         // Loopd reads shared bank messages, so it is not a place to send this.
         val loopd = arrayOf(ComponentName(activity, ShareActivity::class.java))
         activity.startActivity(Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, loopd))

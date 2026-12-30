@@ -16,6 +16,7 @@ import 'capture_button_visibility.dart';
 part 'setup_state.g.dart';
 
 final _log = Logger('app.setup');
+String? _logged;
 
 /// What Loopd needs from the phone, in the order Set up Loopd asks for it
 /// (Phase 14, part 3, mockup 31b).
@@ -50,7 +51,7 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
     _ready(usage.hasAccess),
     _ready(() async => (await backup.watchStatus().first).isSetUp && (await backup.watchWeekly().first).on),
   ).wait;
-  return {
+  final ready = {
     if (personal) SetupItem.sms: sms,
     SetupItem.notifications: notifications,
     SetupItem.alarms: alarms,
@@ -59,6 +60,10 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
     SetupItem.screenTime: screenTime,
     SetupItem.backup: weekly,
   };
+  // What this phone allows explains many problems: logged when it changes.
+  final now = [for (final MapEntry(:key, :value) in ready.entries) '${key.name}=$value'].join(' ');
+  if (now != _logged) _log.info('allowed ${_logged = now}');
+  return ready;
 }
 
 /// One that can't be read shows as off, and never hides the others.

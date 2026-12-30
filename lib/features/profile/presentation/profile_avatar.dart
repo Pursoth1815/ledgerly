@@ -2,11 +2,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/platform/vault_files.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_shimmer.dart';
 import '../../../design_system/loopd_colors.dart';
+
+final _log = Logger('features.profile');
 
 /// The profile picture in a circle, or a person on the Vault's tint when
 /// there is none (owner, 12 Dec 2026). [photo] is the file to show; the
@@ -34,7 +37,8 @@ class _ProfileAvatarState extends ConsumerState<ProfileAvatar> {
       for (var attempt = 0; attempt < 2; attempt++) {
         try {
           return (await files.open(file, px)).firstOrNull;
-        } on Object {
+        } on Object catch (error, stack) {
+          _log.warning('picture_failed', error, stack);
           if (attempt == 0) await Future<void>.delayed(const Duration(milliseconds: 400));
         }
       }

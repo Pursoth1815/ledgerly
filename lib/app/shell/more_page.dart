@@ -22,6 +22,7 @@ import '../../design_system/loopd_typography.dart';
 import '../../features/app_lock/app_lock.dart';
 import '../../features/backup/backup.dart';
 import '../../features/expenses/expenses.dart';
+import '../../features/logs/logs.dart';
 import '../../features/profile/profile.dart';
 import '../../features/review/review.dart';
 import '../../features/tasks/tasks.dart';
@@ -34,8 +35,7 @@ import 'setup_sheet.dart';
 import 'setup_state.dart';
 
 /// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
-/// Screen time tiles, then settings in five groups. Rows not built yet show
-/// which phase builds them.
+/// Screen time tiles, then settings in five groups.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -44,7 +44,6 @@ class MorePage extends ConsumerWidget {
     final c = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final personal = ref.watch(appConfigProvider).distribution == Distribution.personal;
-    void soon(String what, String when) => showLoopdToast(context, '$what is built $when', kind: LoopdToastKind.info);
     final mailboxes = ref.watch(bankEmailsAvailableProvider)
         ? ref.watch(mailboxViewsProvider).value ?? const <MailboxView>[]
         : const <MailboxView>[];
@@ -244,14 +243,16 @@ class MorePage extends ConsumerWidget {
                     tint: c.vaultTint,
                     onTap: () => openSetup(context),
                   ),
-                _LinkRow(
-                  label: 'Export logs',
-                  icon: Icons.receipt_long_outlined,
-                  value: 'Phase 14',
-                  dot: c.textMuted,
-                  tint: c.surfaceRaised,
-                  onTap: () => soon('Export logs', 'in Phase 14'),
-                ),
+                // Sharing the log is built for Android only (iOS: Coming Soon).
+                if (defaultTargetPlatform == TargetPlatform.android)
+                  _LinkRow(
+                    label: 'Export logs',
+                    icon: Icons.receipt_long_outlined,
+                    hint: 'For when something isn’t working',
+                    dot: c.vault,
+                    tint: c.vaultTint,
+                    onTap: () => showExportLogsSheet(context),
+                  ),
               ],
             ),
             _Group(

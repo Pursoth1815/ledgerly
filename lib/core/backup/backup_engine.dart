@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
+import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -25,6 +26,8 @@ import 'backup_dao.dart';
 import 'backup_platform.dart';
 
 part 'backup_engine.g.dart';
+
+final _log = Logger('core.backup');
 
 /// Where backup stands, for the Backup & restore page.
 class BackupStatus {
@@ -229,9 +232,12 @@ class BackupEngine {
 
       onStage?.call(BackupStage.tidying);
       await _keepLastGood();
-    } on BackupException {
+      _log.info('backup_done');
+    } on BackupException catch (e) {
+      _log.warning('backup_failed code=${e.failure.code}');
       rethrow;
-    } on Exception {
+    } on Exception catch (e) {
+      _log.warning('backup_failed type=${e.runtimeType}');
       throw const BackupException(BackupFailure.writeFailed);
     } finally {
       _running = false;
@@ -269,9 +275,11 @@ class BackupEngine {
       if (outcome == WeeklyOutcome.done) await _weekly.setFailure(null);
       return outcome;
     } on BackupException catch (e) {
+      _log.warning('weekly_failed code=${e.failure.code}');
       await _weekly.setFailure(e.failure.code);
       rethrow;
-    } on Exception {
+    } on Exception catch (e) {
+      _log.warning('weekly_failed type=${e.runtimeType}');
       await _weekly.setFailure(BackupFailure.writeFailed.code);
       throw const BackupException(BackupFailure.writeFailed);
     } finally {
@@ -455,9 +463,12 @@ class BackupEngine {
       final ready = File(p.join(dir.path, restoreFileName));
       if (ready.existsSync()) ready.deleteSync();
       incoming.renameSync(ready.path);
-    } on BackupException {
+      _log.info('restore_ready');
+    } on BackupException catch (e) {
+      _log.warning('restore_failed code=${e.failure.code}');
       rethrow;
-    } on Exception {
+    } on Exception catch (e) {
+      _log.warning('restore_failed type=${e.runtimeType}');
       throw const BackupException(BackupFailure.writeFailed);
     } finally {
       _running = false;

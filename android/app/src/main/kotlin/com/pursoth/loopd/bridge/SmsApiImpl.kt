@@ -8,7 +8,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.provider.Telephony
-import android.util.Log
+import com.pursoth.loopd.background.BackgroundRunLog
+import com.pursoth.loopd.background.logEvent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -57,7 +58,7 @@ class SmsApiImpl private constructor(private val context: Context) : SmsApi {
             continuation.invokeOnCancellation { pending = null }
             host.requestPermissions(PERMISSIONS, REQUEST_CODE)
         }
-        Log.i(TAG, "sms_access granted=$ok")
+        context.logEvent(TAG, "sms_access granted=$ok", BackgroundRunLog.SMS)
         return if (ok) SmsAccess.GRANTED else SmsAccess.DENIED
     }
 

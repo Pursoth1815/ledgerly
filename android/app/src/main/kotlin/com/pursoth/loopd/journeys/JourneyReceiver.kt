@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.pursoth.loopd.background.BackgroundRunLog
+import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bills.Bills
 import com.pursoth.loopd.documents.Documents
@@ -46,6 +48,7 @@ class JourneyReceiver : BroadcastReceiver() {
 class JourneySystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
+        BackgroundRuntime.get(context).log.add("alarms_set_again after=${intent.action?.substringAfterLast('.')}", BackgroundRunLog.REMIND)
         IdleExit.poke(context)
         Journeys.keeper(context).refresh()
         Journeys.bookKeeper(context).refresh()

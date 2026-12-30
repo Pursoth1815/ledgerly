@@ -12,8 +12,10 @@ import android.graphics.drawable.Icon
 import android.provider.Settings
 import com.pursoth.loopd.R
 import com.pursoth.loopd.background.BackgroundJobWorker
+import com.pursoth.loopd.background.BackgroundRunLog
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
+import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
 import java.time.ZoneId
 
@@ -30,8 +32,10 @@ object Tasks {
             store = PrefsTaskStore(app),
             output = object : TaskOutput {
                 override fun showing() = notices.showing()
-                override fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int) =
+                override fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int) {
                     notices.draw(record, alert, snoozeMinutes)
+                    if (alert) context.logPosted("task")
+                }
                 override fun remove(key: String) = notices.remove(key)
                 override fun setAlarm(key: String, at: Long, exact: Boolean) = alarms.set(key, at, exact)
                 override fun cancelAlarm(key: String) = alarms.cancel(key)
@@ -79,7 +83,7 @@ class TaskReceiver : BroadcastReceiver() {
             action.startsWith("$ACTION_DONE.") -> {
                 val record = Tasks.keeper(context).done(key) ?: return
                 if (record.isSummary) return
-                BackgroundRuntime.get(context).log.add("task_action action=done start_job=$JOB")
+                BackgroundRuntime.get(context).log.add("task_action action=done start_job=$JOB", BackgroundRunLog.REMIND)
                 BackgroundJobWorker.enqueue(
                     context,
                     JOB,

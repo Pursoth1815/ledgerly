@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../security/device_auth.dart';
 import 'platform_api.g.dart';
 
 part 'contact_picker.g.dart';
+
+final _log = Logger('core.contacts');
 
 /// The phone's own contact picker, which needs no contacts permission. Only
 /// the name is read. Android only (iOS: Coming Soon).
@@ -20,7 +23,8 @@ class ContactPicker {
   Future<String?> pickName() => OutsideActivity.during(() async {
     try {
       return await _api.pickName();
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('pick_failed', error, stack);
       return null;
     }
   });

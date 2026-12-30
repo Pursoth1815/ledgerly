@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.pursoth.loopd.background.BackgroundJobWorker
+import com.pursoth.loopd.background.BackgroundRunLog
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
 
@@ -18,7 +19,7 @@ class NoticeActionReceiver : BroadcastReceiver() {
         val action = intent.getStringExtra(PaymentNotices.EXTRA_ACTION)
         val id = intent.getStringExtra(PaymentNotices.EXTRA_ID)
         val payload = NoticeContent.payload(action, id, intent.getStringExtra(PaymentNotices.EXTRA_VERSION)) ?: return
-        BackgroundRuntime.get(context).log.add("notice_action action=$action start_job=$JOB")
+        BackgroundRuntime.get(context).log.add("notice_action action=$action start_job=$JOB", BackgroundRunLog.SMS)
         // Queued first, so the tap is never lost. A second one on the same
         // payment runs after the first, and checks the inbox again.
         BackgroundJobWorker.enqueue(

@@ -101,10 +101,10 @@ Future<AppDatabase> _open(DatabaseKeyStore keys, Directory directory) async {
     if (version == null || version.data.values.first == null) {
       throw const DatabaseOpenException(DatabaseOpenFailure.encryptionUnavailable);
     }
-  } on Object catch (error) {
+  } on Object catch (error, stack) {
     await _closeQuietly(database);
     final failure = classifyOpenFailure(error);
-    _log.severe('open_failed code=${failure.code}');
+    _log.severe('open_failed code=${failure.code}', error, stack);
     throw failure;
   }
   _log.info('opened schema=${database.schemaVersion} new=$isNew');

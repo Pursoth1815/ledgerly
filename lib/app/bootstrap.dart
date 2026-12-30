@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/background/job_runner.dart';
@@ -15,6 +17,7 @@ import '../core/database/app_database.dart';
 import '../core/database/database_opener.dart';
 import '../core/errors/app_exception.dart';
 import '../core/ledger/ledger_engine.dart';
+import '../core/logging/log_store.dart';
 import '../core/logging/logging_setup.dart';
 import '../core/platform/platform_api.g.dart';
 import '../core/security/database_key_store.dart';
@@ -43,7 +46,9 @@ Future<void> bootstrap() async {
   // Portrait only, on every screen (owner, 12 Dec 2026). The manifest says
   // so too, so Android never turns the first frame sideways.
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
-  configureLogging();
+  final directory = await getApplicationSupportDirectory();
+  final logs = LogStore(Directory(p.join(directory.path, 'logs')));
+  configureLogging(logs);
   final config = AppConfig.fromFlavor(appFlavor);
   registerFontLicenses();
   // iOS has no background engine yet (Not Yet Verified).
@@ -52,10 +57,7 @@ Future<void> bootstrap() async {
 
   final AppDatabase database;
   try {
-    database = await openAppDatabase(
-      keys: DatabaseKeyStore(KeyStoreApi()),
-      directory: await getApplicationSupportDirectory(),
-    );
+    database = await openAppDatabase(keys: DatabaseKeyStore(KeyStoreApi()), directory: directory);
   } on AppException catch (error) {
     _log.severe('startup_failed code=${error.code}');
     await background?.engineFailed(error.code);
@@ -93,12 +95,14 @@ Future<void> bootstrap() async {
 
   runApp(
     ProviderScope(
+      observers: const [LogObserver()],
       overrides: [
         appConfigProvider.overrideWithValue(config),
         bankEmailsAvailableProvider.overrideWithValue(
           config.distribution == Distribution.personal && defaultTargetPlatform == TargetPlatform.android,
         ),
         appDatabaseProvider.overrideWithValue(database),
+        logStoreProvider.overrideWithValue(logs),
         initialThemeModeProvider.overrideWithValue(themeMode),
         initialAppLockProvider.overrideWithValue(appLock),
         initialProfileNameProvider.overrideWithValue(name),

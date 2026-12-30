@@ -668,7 +668,7 @@ These apply to every module and are built before the modules that depend on them
 | Permissions in context | Each permission is asked at the moment its feature needs it, with a one-sentence reason. Every feature still works in a reduced way if you refuse |
 | Internet permission | The store build declares no network access, so it has no way to send your data anywhere. The personal build connects only to Gmail, read-only, to fetch bank alert, BookMyShow and District booking emails for the mailboxes you connected (ADRs 0019 and 0023), and to BookMyShow's and District's own servers, once for each show's movie picture. Your data is never sent to any server |
 | Gmail app passwords | Personal build only. Kept encrypted with a Keystore key, never shown again, never in a backup, the logs or an export. Disconnect forgets one at once |
-| Logs | Kept on the phone with amounts, names, account digits and message text redacted. The Export logs screen picks a time range and which parts to include, shows a redacted preview and the file size, and saves a plain text file where you choose. There are no health screens |
+| Logs | Kept on the phone with amounts, names, account digits and message text redacted. The Export logs screen picks a time range and which parts to include, shows a redacted preview and the file size, and shares a plain text file with the app you pick. There are no health screens |
 
 ### Settings in the More tab
 
@@ -1124,7 +1124,7 @@ lib/
     database/     AppDatabase, encrypted opening, migrations
     security/     database key access through the bridge
     platform/     Pigeon-generated interface
-    logging/      structured logs with redaction
+    logging/      structured logs with redaction, and the log on the phone
     errors/       app exceptions
     routing/      route path constants
 pigeons/          the Pigeon interface definition

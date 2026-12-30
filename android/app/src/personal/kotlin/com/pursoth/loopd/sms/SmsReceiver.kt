@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import com.pursoth.loopd.background.BackgroundJobWorker
+import com.pursoth.loopd.background.BackgroundRunLog
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bridge.SmsApiImpl
@@ -21,7 +22,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
         val first = Telephony.Sms.Intents.getMessagesFromIntent(intent)?.firstOrNull() ?: return
         if (!SmsApiImpl.isBusiness(first.originatingAddress)) return
-        BackgroundRuntime.get(context).log.add("sms_received start_job=$JOB")
+        BackgroundRuntime.get(context).log.add("sms_received start_job=$JOB", BackgroundRunLog.SMS)
         BackgroundJobWorker.enqueue(context, JOB, uniqueName = "sms_scan", expedited = true)
     }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
@@ -21,6 +22,8 @@ import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
 import 'review_parts.dart';
 import 'ticket_cards.dart';
+
+final _log = Logger('features.review');
 
 /// How the paste sheet closed. `app/` opens what comes next.
 enum PasteResult {
@@ -139,7 +142,8 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
         case PasteOutcome.none:
           _show(const PastedMessage(PasteStatus.none), text);
       }
-    } on Exception {
+    } on Exception catch (error, stack) {
+      _log.warning('paste_failed', error, stack);
       if (!mounted) return;
       setState(() => _adding = false);
       showLoopdToast(context, 'Could not add it. Try again.', kind: LoopdToastKind.problem);

@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 
 import '../loopd_colors.dart';
 import '../loopd_motion.dart';
 import '../loopd_typography.dart';
+
+final _log = Logger('app.pull_to_check');
 
 /// Two lines beside the envelope: what is happening, and a quieter detail.
 class PullText {
@@ -164,7 +167,8 @@ class _LoopdPullToCheckState extends State<LoopdPullToCheck> with TickerProvider
     PullOutcome outcome;
     try {
       outcome = await check();
-    } on Object {
+    } on Object catch (error, stack) {
+      _log.warning('check_failed', error, stack);
       outcome = const PullOutcome('Couldn’t check', detail: 'Try again in a moment', good: false);
     }
     await settled;

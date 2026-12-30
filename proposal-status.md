@@ -768,3 +768,20 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 - **New permission,** in both builds: asking Android to let Loopd run in the background. It gives no access to any data.
 - **The owner's test (30 Dec 2026):** the first run in Loopd Store, and Set up Loopd from More in Loopd, passed on the phone.
 - **Not Yet Verified:** the seven-switch first run with Bank SMS and Gmail on a real phone, the sheet after a real restore, and whether HiOS keeps Loopd awake longer with the battery Unrestricted.
+- **Part 3** is merged (#156).
+
+**Part 4, Export logs, as built (30 Dec 2026, `feat/export-logs`, mockup 10h, ADR 0014)**
+
+- **Its use:** when something isn't working, the owner shares a small file that shows what Loopd did and when.
+- **The log:** events and times only, on the phone, for 30 days. It is outside the database and never in a backup. It starts with this version, so earlier days are empty.
+- **What is in it:** SMS and email checks with counts, reminders set and sounded, backups, Loopd and its database opening, the phone's make and model, what Set up Loopd has on, and the type and place of an error, crash, freeze or refused save, also when the screen already dealt with it (owner, 30 Dec 2026).
+- **Export logs in More** opens a sheet: Today, 7 days or 30 days; four parts to include, with their line counts; a preview; and Share logs, which opens Android's share sheet with a plain text file (owner, 30 Dec 2026, in place of saving it to a folder).
+- **No database change.** Android only; iOS: Coming Soon.
+- **Not Yet Verified:** a real crash or freeze in the log, and the 30-day clean-up on the phone.
+
+**Loopd Tester (owner, 30 Dec 2026): the next branch, after Export logs is merged**
+
+- **Its use:** friends try Loopd on other phones and send back the file from Export logs.
+- **A third build,** with its own app id: everything the personal build has, including bank SMS, but no Gmail, so no internet permission, and no Share Loopd Tester row.
+- **Share Loopd Tester,** a row in More in the personal build only, opens Android's share sheet with the tester app's APK. The APK is a file packed inside the personal build. It is never installed on the owner's phone, which has only Loopd (owner).
+- The row is drawn and approved before its code. Friends get it after part 6, the full phone check.

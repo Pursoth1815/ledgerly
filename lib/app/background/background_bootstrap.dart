@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/background/job_runner.dart';
 import '../../core/database/database_opener.dart';
 import '../../core/errors/app_exception.dart';
+import '../../core/logging/log_store.dart';
 import '../../core/logging/logging_setup.dart';
 import '../../core/platform/platform_api.g.dart';
 import '../../core/security/database_key_store.dart';
@@ -25,10 +26,10 @@ final _log = Logger('app.background');
 Future<void> backgroundBootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  configureLogging();
   final host = BackgroundHostApi();
 
   final directory = await getApplicationSupportDirectory();
+  configureLogging(LogStore(Directory(p.join(directory.path, 'logs'))));
   if (!File(p.join(directory.path, databaseFileName)).existsSync()) {
     _log.warning('background_not_started reason=no_database');
     await host.engineFailed('database.missing');

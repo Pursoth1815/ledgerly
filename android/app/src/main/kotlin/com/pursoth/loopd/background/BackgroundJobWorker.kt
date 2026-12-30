@@ -38,16 +38,17 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
         val runtime = BackgroundRuntime.get(applicationContext)
         val runId = id.toString()
         val started = SystemClock.elapsedRealtime()
+        val part = BackgroundRunLog.partOf(kind)
         val tag = "kind=$kind run=${runId.take(8)} attempt=$runAttemptCount"
         val notBefore = inputData.getLong(KEY_NOT_BEFORE, 0)
         val late = if (notBefore > 0) " late_s=${(System.currentTimeMillis() - notBefore) / 1000}" else ""
-        runtime.log.add("start $tag locked=${isDeviceLocked()} screen_on=${isScreenOn()}$late")
+        runtime.log.add("job_start $tag locked=${isDeviceLocked()} screen_on=${isScreenOn()}$late", part)
         IdleExit.poke(applicationContext)
 
         var engineName = "none"
         fun took() = "took_s=${(SystemClock.elapsedRealtime() - started) / 1000}"
         fun end(result: Result, outcome: String): Result {
-            runtime.log.add("end $tag engine=$engineName $outcome ${took()}")
+            runtime.log.add("job_end $tag engine=$engineName $outcome ${took()}", part)
             return result
         }
 
@@ -81,13 +82,13 @@ class BackgroundJobWorker(context: Context, params: WorkerParameters) : Coroutin
                         if (!runtime.gate.appWantsWriter) {
                             return end(Result.retry(), "outcome=stopped ${result.detail}")
                         }
-                        runtime.log.add("handover $tag from=$engineName ${result.detail}")
+                        runtime.log.add("handover $tag from=$engineName ${result.detail}", part)
                     }
                 }
             }
             return end(Result.retry(), "outcome=retry reason=too_many_handovers")
         } catch (e: CancellationException) {
-            runtime.log.add("stopped_by_android $tag engine=$engineName reason=${stopReasonName(stopReason)} ${took()}")
+            runtime.log.add("stopped_by_android $tag engine=$engineName reason=${stopReasonName(stopReason)} ${took()}", part)
             throw e
         } finally {
             // Close Loopd if it was started only for this work (IdleExit).

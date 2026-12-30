@@ -2997,6 +2997,21 @@ class ShareApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// Export logs (mockup 10h): opens Android's share sheet with [text] as a
+  /// plain text file called [name]. The file sits in Loopd's private cache,
+  /// which only the app picked is let read, until the next share or start.
+  Future<void> shareTextFile(String name, String text) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.shareTextFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[name, text]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   /// Copies [text] as it is. A [private] one, such as a phone number, is
   /// hidden in the preview Android shows.
   Future<void> copyText(String text, bool private) async {

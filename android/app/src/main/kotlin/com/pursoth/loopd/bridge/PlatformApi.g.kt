@@ -3396,6 +3396,12 @@ interface ShareApi {
    */
   fun shareText(text: String)
   /**
+   * Export logs (mockup 10h): opens Android's share sheet with [text] as a
+   * plain text file called [name]. The file sits in Loopd's private cache,
+   * which only the app picked is let read, until the next share or start.
+   */
+  fun shareTextFile(name: String, text: String)
+  /**
    * Copies [text] as it is. A [private] one, such as a phone number, is
    * hidden in the preview Android shows.
    */
@@ -3445,6 +3451,25 @@ interface ShareApi {
             val textArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.shareText(textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.shareTextFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val nameArg = args[0] as String
+            val textArg = args[1] as String
+            val wrapped: List<Any?> = try {
+              api.shareTextFile(nameArg, textArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

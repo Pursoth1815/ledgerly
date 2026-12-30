@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.FileProvider
+import com.pursoth.loopd.background.logEvent
 import com.pursoth.loopd.files.FileException
 import com.pursoth.loopd.files.FileFailure
 import com.pursoth.loopd.files.FileKeys
@@ -78,7 +79,7 @@ class FileApiImpl private constructor(context: Context) : FileApi {
         try {
             SharedFile.keep(store.import(app.contentResolver, uri), displayName(uri))
         } catch (e: FileException) {
-            Log.w(TAG, "share_failed code=${e.failure.code}")
+            app.logEvent(TAG, "share_failed code=${e.failure.code}")
             SharedFile.fail(e.failure)
         }
     }
@@ -236,7 +237,7 @@ class FileApiImpl private constructor(context: Context) : FileApi {
         try {
             block()
         } catch (e: FileException) {
-            Log.w(TAG, "${step}_failed code=${e.failure.code}")
+            app.logEvent(TAG, "${step}_failed code=${e.failure.code}")
             throw FlutterError(e.failure.code, e.failure.code)
         }
 

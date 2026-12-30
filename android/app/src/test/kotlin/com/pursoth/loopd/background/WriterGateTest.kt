@@ -108,14 +108,21 @@ class WriterGateTest {
     }
 
     @Test
-    fun theRunLogKeepsOnlyTheNewestLines() {
-        val log = BackgroundRunLog(File(temp.root, "runs.log"), maxLines = 8)
-        repeat(30) { log.add("event=$it") }
+    fun theLogKeepsOneFileADayWithEachLinesPart() {
+        var now = java.util.Date(126, 11, 29, 23, 59, 58)
+        val folder = File(temp.root, "logs")
+        val log = BackgroundRunLog(folder) { now }
+        log.add("job_start kind=sms.scan", BackgroundRunLog.partOf("sms.scan"))
+        now = java.util.Date(126, 11, 30, 0, 0, 3)
+        log.add("opened\nversion=1")
 
-        val lines = log.read().trim().lines()
-        assertTrue(lines.size <= 10)
-        assertTrue(lines.last().endsWith("event=29"))
-        assertFalse(lines.any { it.endsWith("event=0") })
+        assertEquals(listOf("2026-12-29-phone.log", "2026-12-30-phone.log"), folder.list()!!.sorted())
+        assertEquals(
+            "2026-12-29 23:59:58 SMS    job_start kind=sms.scan\n2026-12-30 00:00:03 APP    opened version=1\n",
+            log.read(),
+        )
+        assertEquals(BackgroundRunLog.REMIND, BackgroundRunLog.partOf("task.act"))
+        assertEquals(BackgroundRunLog.BACKUP, BackgroundRunLog.partOf("backup.weekly"))
     }
 }
 

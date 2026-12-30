@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.background.logPosted
 import java.time.ZoneId
 
 /**
@@ -25,8 +26,10 @@ object Journeys {
             store = PrefsJourneyStore(app),
             output = object : JourneyOutput {
                 override fun showing() = notices.showing()
-                override fun draw(record: JourneyRecord, departAt: Long, left: Boolean, alert: Boolean) =
+                override fun draw(record: JourneyRecord, departAt: Long, left: Boolean, alert: Boolean) {
                     notices.draw(record, departAt, left, alert)
+                    if (alert) context.logPosted("ticket")
+                }
                 override fun remove(tripId: String) = notices.remove(tripId)
                 override fun setAlarm(tripId: String, at: Long, exact: Boolean) = alarms.set(tripId, at, exact)
                 override fun cancelAlarm(tripId: String) = alarms.cancel(tripId)
@@ -47,7 +50,10 @@ object Journeys {
             store = PrefsBookByStore(app),
             output = object : BookByOutput {
                 override fun showing() = notices.showing()
-                override fun draw(record: BookByRecord, alert: Boolean) = notices.draw(record, alert)
+                override fun draw(record: BookByRecord, alert: Boolean) {
+                    notices.draw(record, alert)
+                    if (alert) context.logPosted("book_by")
+                }
                 override fun remove(tripId: String) = notices.remove(tripId)
                 override fun setAlarm(tripId: String, at: Long, exact: Boolean) = alarms.set(tripId, at, exact)
                 override fun cancelAlarm(tripId: String) = alarms.cancel(tripId)

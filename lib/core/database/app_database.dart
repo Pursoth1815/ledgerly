@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app_database.steps.dart';
@@ -15,6 +16,8 @@ import 'tables/vault.dart';
 import 'tables/wellbeing.dart';
 
 part 'app_database.g.dart';
+
+final _log = Logger('core.database');
 
 /// The app's single database (ADR 0004).
 ///
@@ -59,6 +62,18 @@ part 'app_database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
+
+  /// The engines save in transactions, so this one place logs each save that
+  /// failed or was refused. The screen that asked still tells the owner.
+  @override
+  Future<T> transaction<T>(Future<T> Function() action, {bool requireNew = false}) async {
+    try {
+      return await super.transaction(action, requireNew: requireNew);
+    } on Object catch (error, stack) {
+      _log.warning('save_failed', error, stack);
+      rethrow;
+    }
+  }
 
   @override
   int get schemaVersion => 36;

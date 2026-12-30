@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
@@ -21,6 +22,8 @@ import 'lend_sheet.dart';
 import 'lending_parts.dart';
 import 'statement.dart';
 import 'write_off_sheet.dart';
+
+final _log = Logger('features.lending');
 
 /// One person (mockup `Dues.dc.html`, DU2, round 48): what is owed between
 /// the two, lent and borrowed offset, and one list of everything with the
@@ -324,7 +327,8 @@ class PersonPage extends ConsumerWidget {
   Future<void> _share(BuildContext context, WidgetRef ref, LendingPerson person) async {
     try {
       await ref.read(shareApiProvider).shareText(lendingStatement(person, now: clock()));
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('share_failed', error, stack);
       if (context.mounted) showLoopdToast(context, 'Could not open the share screen', kind: LoopdToastKind.problem);
     }
   }

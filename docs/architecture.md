@@ -120,6 +120,7 @@ How features talk to each other:
 
 - Raw exceptions are turned into an `AppException` at the data and platform edges.
 - Log events carry safe fields only (`open_failed code=database.key_mismatch`). Errors are logged as their type, and every line passes through `redactSensitive`.
+- The log on the phone (ADR 0014) is `core/logging/log_store.dart` for Dart and `background/BackgroundRunLog.kt` for Kotlin: one file a day each, 30 days, outside the database and the backup. A logger's name decides its part (SMS, REMIND, BACKUP or APP), so a new logger outside `app.`, `core.`, `features.`, `profile.` and `wellbeing.` is not stored. `features/logs/` is the Export logs sheet.
 
 ## Commands
 

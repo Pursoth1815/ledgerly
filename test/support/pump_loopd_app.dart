@@ -13,6 +13,7 @@ import 'package:loopd/core/capture_inbox/payment_notifier.dart';
 import 'package:loopd/core/capture_inbox/sms_scanner.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/logging/log_store.dart';
 import 'package:loopd/core/platform/journey_platform.dart';
 import 'package:loopd/core/platform/shared_text.dart';
 import 'package:loopd/core/platform/ticket_files.dart';
@@ -63,6 +64,7 @@ Future<AppDatabase> pumpLoopdApp(
   SetupReason? setup,
   FakeSmsApi? sms,
   FakeBackupPlatform? backup,
+  LogStore? logs,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -86,6 +88,7 @@ Future<AppDatabase> pumpLoopdApp(
           smsScannerProvider.overrideWith(
             (ref) => SmsScanner(sms, ref.watch(captureInboxEngineProvider), SmsCaptureSettingStore(database)),
           ),
+        if (logs != null) logStoreProvider.overrideWithValue(logs),
         if (backup != null) backupPlatformProvider.overrideWithValue(backup),
         deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
         shareApiProvider.overrideWithValue(share ?? FakeShareApi()),

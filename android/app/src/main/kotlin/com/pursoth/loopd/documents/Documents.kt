@@ -11,6 +11,7 @@ import android.content.Intent
 import android.provider.Settings
 import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
+import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
 import java.time.ZoneId
 
@@ -28,8 +29,10 @@ object Documents {
             store = PrefsDocumentStore(app),
             output = object : DocumentOutput {
                 override fun showing() = notices.showing()
-                override fun draw(record: DocumentRecord, title: String, text: String, alert: Boolean) =
+                override fun draw(record: DocumentRecord, title: String, text: String, alert: Boolean) {
                     notices.draw(record.documentId, title, text, alert)
+                    if (alert) context.logPosted("document")
+                }
                 override fun remove(documentId: String) = notices.remove(documentId)
                 override fun setAlarm(documentId: String, at: Long, exact: Boolean) = alarms.set(documentId, at, exact)
                 override fun cancelAlarm(documentId: String) = alarms.cancel(documentId)

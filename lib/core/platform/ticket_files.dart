@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../errors/app_exception.dart';
@@ -9,6 +10,8 @@ import '../vault/vault_types.dart';
 import 'platform_api.g.dart';
 
 part 'ticket_files.g.dart';
+
+final _log = Logger('core.files');
 
 /// A PDF or photo shared into Loopd, already encrypted, before the owner
 /// says whether it is a ticket or a document (mockup V9).
@@ -113,7 +116,8 @@ class PigeonTicketFiles implements TicketFiles {
     if (file.kind != TicketFileKind.pdf) return null;
     try {
       return await _api.readPdfText(file.id);
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('read_pdf_failed', error, stack);
       // A damaged or locked PDF is typed in, like a scan.
       return null;
     }

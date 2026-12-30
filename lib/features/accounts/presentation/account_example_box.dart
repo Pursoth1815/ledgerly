@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/capture_inbox/account_example.dart';
 import '../../../core/capture_inbox/sms_scanner.dart';
@@ -13,6 +14,8 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'short_dates.dart';
+
+final _log = Logger('features.accounts');
 
 /// Checks three [digits] of a new bank account against an example SMS
 /// (mockups A13 and A14; owner, 1 Dec 2026). Loopd looks for one on this
@@ -83,7 +86,8 @@ class _AccountExampleBoxState extends ConsumerState<AccountExampleBox> {
       found = await ref
           .read(smsScannerProvider)
           .findExample(bankCode: widget.bank.code, digits: widget.digits, stop: () => !mounted || turn != _turn);
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('example_failed', error, stack);
       found = const AccountExample(ExampleStatus.none);
     }
     if (mounted && turn == _turn) setState(() => _example = found);

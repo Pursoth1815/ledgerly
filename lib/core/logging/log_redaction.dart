@@ -7,7 +7,8 @@ library;
 
 final _amount = RegExp(r'(?:₹|\bRs\.?|\bINR)\s?\d[\d,]*(?:\.\d+)?', caseSensitive: false);
 final _handle = RegExp(r'[\w.+\-]+@[\w.\-]+');
-final _digitRun = RegExp(r'\d(?:[\s\-]?\d){3,}');
+// Not a line number in Loopd's own code, such as ledger_engine.dart:1149.
+final _digitRun = RegExp(r'(?<!\.dart:)\d(?:[\s\-]?\d){3,}');
 
 /// Returns [text] with sensitive-looking parts replaced by placeholders.
 String redactSensitive(String text) =>

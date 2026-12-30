@@ -1,6 +1,7 @@
 package com.pursoth.loopd
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.EngineConnection
@@ -80,6 +81,11 @@ class MainActivity : FlutterActivity() {
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
         val runtime = BackgroundRuntime.get(applicationContext)
+        val app = packageManager.getPackageInfo(packageName, 0)
+        runtime.log.add(
+            "opened version=${app.versionName}+${app.longVersionCode} store=${packageName.endsWith(".store")} " +
+                "android=${Build.VERSION.RELEASE} maker=${Build.MANUFACTURER} model=${Build.MODEL} device=${Build.DEVICE}",
+        )
         val appConnection = EngineConnection("app", messenger)
         connection = appConnection
         BackgroundHostApi.setUp(

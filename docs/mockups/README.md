@@ -932,6 +932,8 @@ Built from screens V7 to V10 (`VaultDoc.dc.html`, `VaultExport.dc.html`, `ShareF
 
 All three are one component, `SettingsPage.dc.html`, with a `page` of `backup`, `tasks` or `logs`. In More, tapping the Task reminders label opens its screen while the switch still turns reminders on or off.
 
+**10h as built (30 Dec 2026, Phase 14, part 4):** a sheet, like Backup & restore and Task reminders. These wordings changed, in the drawing too: "SMS detection" is "SMS and bank emails", because Gmail was added later; "App errors" is "App and errors", because it also holds when Loopd and its database opened; and the note says the private details "are never in it", because they are not written in the first place. The button is "Share logs" and opens Android's share sheet with the text file, in place of a save screen (owner, 30 Dec 2026: the file is for finding a problem, not for the owner to keep). With nothing logged, the preview says "Nothing was logged in this time." and the button is off.
+
 Decisions that change the plan, to be folded into the proposal:
 
 - **A credit card paid through UPI is a Credit Card expense.** The method is where the money comes from. The card shows "paid by UPI QR". The SMS rule checks for a card before UPI markers.

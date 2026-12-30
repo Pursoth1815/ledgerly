@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/platform/shared_text.dart';
 import '../../../core/routing/route_paths.dart';
@@ -21,6 +22,8 @@ import 'choose_resume_sheet.dart';
 import 'copy_button.dart';
 import 'profile_cover.dart';
 import 'profile_edit_sheet.dart';
+
+final _log = Logger('features.profile');
 
 /// Profile, from the picture on Today and from More (Phase 12, part 2, 28):
 /// the links and job answers to copy, and the resume. While nothing is
@@ -66,7 +69,8 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   Future<void> _copy(String label, String value, {required bool private}) async {
     try {
       await ref.read(shareApiProvider).copyText(value, private);
-    } on PlatformException {
+    } on PlatformException catch (error, stack) {
+      _log.warning('copy_failed', error, stack);
       if (mounted) showLoopdToast(context, 'Could not copy. Try again.', kind: LoopdToastKind.problem);
       return;
     }

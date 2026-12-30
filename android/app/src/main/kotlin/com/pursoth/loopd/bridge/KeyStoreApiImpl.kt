@@ -2,6 +2,7 @@ package com.pursoth.loopd.bridge
 
 import android.content.Context
 import android.util.Log
+import com.pursoth.loopd.background.logEvent
 import com.pursoth.loopd.security.DatabaseKeyStore
 import com.pursoth.loopd.security.KeyAccessException
 import com.pursoth.loopd.security.KeyFailure
@@ -17,7 +18,7 @@ import java.io.File
  *
  * Logs only what happened (created, unwrapped, failure code), never key bytes.
  */
-class KeyStoreApiImpl private constructor(context: Context) : KeyStoreApi {
+class KeyStoreApiImpl private constructor(private val context: Context) : KeyStoreApi {
     private val keyFile = File(context.noBackupFilesDir, "keys/database.key")
     private val databaseKeys = DatabaseKeyStore(
         wrapper = KeystoreKeyWrapper(MASTER_KEY_ALIAS),
@@ -31,10 +32,10 @@ class KeyStoreApiImpl private constructor(context: Context) : KeyStoreApi {
                 Log.i(TAG, if (existed) "key_unwrapped by=android_keystore" else "key_created wrapped_by=android_keystore")
             }
         } catch (e: KeyAccessException) {
-            Log.w(TAG, "key_failed code=${e.failure.code}")
+            context.logEvent(TAG, "key_failed code=${e.failure.code}")
             throw FlutterError(e.failure.code, e.message)
         } catch (e: RuntimeException) {
-            Log.w(TAG, "key_failed code=${KeyFailure.KEYSTORE_UNAVAILABLE.code} type=${e.javaClass.simpleName}")
+            context.logEvent(TAG, "key_failed code=${KeyFailure.KEYSTORE_UNAVAILABLE.code} type=${e.javaClass.simpleName}")
             throw FlutterError(KeyFailure.KEYSTORE_UNAVAILABLE.code, e.javaClass.simpleName)
         }
 

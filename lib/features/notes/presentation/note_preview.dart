@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../../core/planner/notes_engine.dart';
 import '../../../core/planner/planner_types.dart';
@@ -15,6 +16,8 @@ import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'note_look.dart';
 import 'providers/notes_providers.dart';
+
+final _log = Logger('features.notes');
 
 /// A note as plain text, to share (owner, 12 Dec 2026): the title, then the
 /// words, or one line a row with ☐ or ☑.
@@ -39,7 +42,8 @@ Future<void> shareNote(BuildContext context, WidgetRef ref, NoteInput note) asyn
   }
   try {
     await ref.read(shareApiProvider).shareText(text);
-  } on PlatformException {
+  } on PlatformException catch (error, stack) {
+    _log.warning('share_failed', error, stack);
     if (context.mounted) showLoopdToast(context, 'Could not open the share screen', kind: LoopdToastKind.problem);
   }
 }

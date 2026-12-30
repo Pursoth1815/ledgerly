@@ -12,6 +12,7 @@ import android.provider.Settings
 import com.pursoth.loopd.MainActivity
 import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
+import com.pursoth.loopd.background.logPosted
 import java.time.ZoneId
 
 /**
@@ -28,7 +29,10 @@ object Bills {
             store = PrefsBillStore(app),
             output = object : BillOutput {
                 override fun showing() = notices.showing()
-                override fun draw(record: BillRecord, alert: Boolean) = notices.draw(record, alert)
+                override fun draw(record: BillRecord, alert: Boolean) {
+                    notices.draw(record, alert)
+                    if (alert) context.logPosted("card_bill")
+                }
                 override fun remove(accountId: String) = notices.remove(accountId)
                 override fun setAlarm(accountId: String, at: Long, exact: Boolean) = alarms.set(accountId, at, exact)
                 override fun cancelAlarm(accountId: String) = alarms.cancel(accountId)

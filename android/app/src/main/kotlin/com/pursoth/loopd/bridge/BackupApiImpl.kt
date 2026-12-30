@@ -7,6 +7,8 @@ import android.os.SystemClock
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
+import com.pursoth.loopd.background.BackgroundRunLog
+import com.pursoth.loopd.background.logEvent
 import com.pursoth.loopd.MainActivity
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.backup.BackupException
@@ -80,7 +82,7 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         }
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         val kept = runCatching { context.contentResolver.takePersistableUriPermission(tree, flags) }.isSuccess
-        Log.i(TAG, "folder_picked kept=$kept")
+        context.logEvent(TAG, "folder_picked kept=$kept", BackgroundRunLog.BACKUP)
         waiting.resume(if (kept) BackupFolderInfo(tree.toString(), displayName(tree)) else null)
         return true
     }
@@ -350,27 +352,27 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         try {
             block().also { Log.i(TAG, "${step}_done") }
         } catch (e: FlutterError) {
-            Log.w(TAG, "${step}_failed code=${e.code}")
+            context.logEvent(TAG, "${step}_failed code=${e.code}", BackgroundRunLog.BACKUP)
             throw e
         } catch (e: BackupException) {
-            Log.w(TAG, "${step}_failed code=${e.failure.code}")
+            context.logEvent(TAG, "${step}_failed code=${e.failure.code}", BackgroundRunLog.BACKUP)
             throw FlutterError(e.failure.code, e.message)
         } catch (e: SecurityException) {
-            Log.w(TAG, "${step}_failed code=folder_lost")
+            context.logEvent(TAG, "${step}_failed code=folder_lost", BackgroundRunLog.BACKUP)
             throw FlutterError(BackupFailure.FOLDER_LOST.code, "No access to the folder")
         } catch (e: FileNotFoundException) {
-            Log.w(TAG, "${step}_failed code=folder_lost")
+            context.logEvent(TAG, "${step}_failed code=folder_lost", BackgroundRunLog.BACKUP)
             throw FlutterError(BackupFailure.FOLDER_LOST.code, "The folder is gone")
         } catch (e: IOException) {
             val full = e.message?.contains("ENOSPC") == true || e.message?.contains("No space", ignoreCase = true) == true
             val code = if (full) BackupFailure.OUT_OF_SPACE.code else BackupFailure.WRITE_FAILED.code
-            Log.w(TAG, "${step}_failed code=$code type=${e.javaClass.simpleName}")
+            context.logEvent(TAG, "${step}_failed code=$code type=${e.javaClass.simpleName}", BackgroundRunLog.BACKUP)
             throw FlutterError(code, e.javaClass.simpleName)
         } catch (e: OutOfMemoryError) {
-            Log.w(TAG, "${step}_failed code=write_failed type=out_of_memory")
+            context.logEvent(TAG, "${step}_failed code=write_failed type=out_of_memory", BackgroundRunLog.BACKUP)
             throw FlutterError(BackupFailure.WRITE_FAILED.code, "Out of memory")
         } catch (e: RuntimeException) {
-            Log.w(TAG, "${step}_failed code=write_failed type=${e.javaClass.simpleName}")
+            context.logEvent(TAG, "${step}_failed code=write_failed type=${e.javaClass.simpleName}", BackgroundRunLog.BACKUP)
             throw FlutterError(BackupFailure.WRITE_FAILED.code, e.javaClass.simpleName)
         }
     }

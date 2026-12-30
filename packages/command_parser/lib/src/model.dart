@@ -399,3 +399,21 @@ class ToolCommand extends Command {
   @override
   String toString() => 'ToolCommand(${tool.name})';
 }
+
+/// A few things to pick one from, such as "dosa or biryani" (Decide for me,
+/// Phase 13). Nothing is saved.
+class ChoiceCommand extends Command {
+  const ChoiceCommand(this.choices);
+
+  /// Two or more, each once, in the order typed.
+  final List<String> choices;
+
+  @override
+  bool operator ==(Object other) => other is ChoiceCommand && other.choices.join('\n') == choices.join('\n');
+
+  @override
+  int get hashCode => Object.hashAll(choices);
+
+  @override
+  String toString() => 'ChoiceCommand($choices)';
+}

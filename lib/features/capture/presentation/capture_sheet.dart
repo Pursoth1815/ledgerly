@@ -1,4 +1,5 @@
 import 'package:command_parser/command_parser.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +8,12 @@ import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/components/loopd_sheet.dart';
 import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
+import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
+import 'decide_deck.dart';
 import 'providers/capture_providers.dart';
 
 /// Opens the capture sheet, reachable from every tab (round 44, A with B's
@@ -24,7 +27,9 @@ import 'providers/capture_providers.dart';
 /// summary is answered above the line from the owner's data (mockup 12c).
 /// A text tool works on the text copied in another app, read only once a
 /// tool is typed, and Copy result puts its result back (mockup 12d). A line
-/// it doesn't understand shows examples to tap (mockup 12b).
+/// it doesn't understand shows examples to tap (mockup 12b). Choices such as
+/// "dosa or biryani" are dealt as cards in place of the tiles, and Pick one
+/// picks one (mockup 34).
 ///
 /// [shortcuts] says what each shortcut opens and [onDraft] what each draft
 /// opens. `app/` passes them in, because the forms belong to other features
@@ -62,6 +67,29 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   /// doesn't flash away on every key.
   CaptureAnswer? _shown;
 
+  /// Decide for me: the choices on the cards, and the answer once picked.
+  final _deck = GlobalKey<DecideDeckState>();
+  List<String> _choices = const [];
+  int? _picked;
+  bool _picking = false;
+
+  /// What is above the line, and how high it was before the last key.
+  final _above = GlobalKey();
+  double? _aboveHeight;
+
+  Future<void> _pick() async {
+    // The keyboard makes room for the cards.
+    FocusScope.of(context).unfocus();
+    final picked = ref.read(decideRandomProvider).nextInt(_choices.length);
+    setState(() => _picking = true);
+    if (await _deck.currentState!.pick(picked) && mounted) {
+      setState(() {
+        _picked = picked;
+        _picking = false;
+      });
+    }
+  }
+
   /// The text copied in another app: null until a text tool asks for it,
   /// then read once, and again when Loopd comes back to the front, as the
   /// owner may have copied something new. Android shows its own notice
@@ -86,7 +114,9 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
   @override
   void initState() {
     super.initState();
-    _input.addListener(() => setState(() {}));
+    _input.addListener(
+      () => setState(() => _aboveHeight = (_above.currentContext?.findRenderObject() as RenderBox?)?.size.height),
+    );
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (!_askedCopied) return;
@@ -119,6 +149,12 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
       _shown = ref.watch(captureAnswerProvider(command)).value ?? _shown;
     } else {
       _shown = null;
+    }
+    final deciding = command is ChoiceCommand;
+    if (!listEquals(_choices, deciding ? command.choices : const <String>[])) {
+      _choices = deciding ? command.choices : const [];
+      _picked = null;
+      _picking = false;
     }
     final accent = reading == null ? null : _toneColors(reading.tone, c).$1;
     final draft = reading?.draft;
@@ -176,46 +212,71 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          for (var row = 0; row < tiles.length; row += 2) ...[
-            if (row > 0) const SizedBox(height: 10),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: tiles[row]),
-                  const SizedBox(width: 10),
-                  Expanded(child: tiles[row + 1]),
-                ],
-              ),
-            ),
-          ],
-          if (widget.shortcuts[CaptureShortcut.parked] case final parked?) ...[
-            const SizedBox(height: 10),
-            _Tile(
-              label: 'Parked here',
-              hint: 'Saves this place, so you can find it again',
-              semantics: 'Parked here',
-              tone: CaptureTone.parking,
-              icon: Icons.local_parking_rounded,
-              onTap: () => open(parked, 'Parked here', 13),
-            ),
-          ],
-          const SizedBox(height: 18),
-          _Understood(
-            reading: reading,
-            answer: reading?.answer ?? _shown,
-            // Once a second word is typed; a half-typed first word keeps the
-            // hint.
-            notUnderstood: reading == null && _input.text.trim().contains(RegExp(r'\s')),
-            onExample: _fill,
+          KeyedSubtree(
+            key: _above,
+            child: deciding
+                // The tiles fold away as the cards are dealt.
+                ? TweenAnimationBuilder(
+                    tween: Tween(begin: _aboveHeight, end: DecideDeck.height),
+                    duration: LoopdMotion.of(context).standard,
+                    curve: Curves.easeOut,
+                    builder: (context, height, deck) => SizedBox(height: height, child: deck),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: DecideDeck(key: _deck, choices: _choices, picked: _picked),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 18),
+                      for (var row = 0; row < tiles.length; row += 2) ...[
+                        if (row > 0) const SizedBox(height: 10),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: tiles[row]),
+                              const SizedBox(width: 10),
+                              Expanded(child: tiles[row + 1]),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (widget.shortcuts[CaptureShortcut.parked] case final parked?) ...[
+                        const SizedBox(height: 10),
+                        _Tile(
+                          label: 'Parked here',
+                          hint: 'Saves this place, so you can find it again',
+                          semantics: 'Parked here',
+                          tone: CaptureTone.parking,
+                          icon: Icons.local_parking_rounded,
+                          onTap: () => open(parked, 'Parked here', 13),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+                      _Understood(
+                        reading: reading,
+                        answer: reading?.answer ?? _shown,
+                        // Once a second word is typed; a half-typed first word keeps the
+                        // hint.
+                        notUnderstood: reading == null && _input.text.trim().contains(RegExp(r'\s')),
+                        onExample: _fill,
+                      ),
+                    ],
+                  ),
           ),
           const SizedBox(height: 18),
           _LineBar(
+            // Keeps the keyboard open while what is above it changes.
+            key: const ValueKey('capture-line'),
+            decide: deciding ? (picking: _picking, again: _picked != null) : null,
             controller: _input,
             accent: accent,
             reading: reading,
             onGo: switch (reading?.copy) {
+              _ when deciding => _picking ? null : _pick,
               final copy? => () async {
                 await Clipboard.setData(ClipboardData(text: copy));
                 if (!context.mounted) return;
@@ -406,12 +467,23 @@ class _Examples extends StatelessWidget {
 /// the button inside it: "Add ₹250 →". The button is grey and does nothing
 /// until there is a draft to open.
 class _LineBar extends StatelessWidget {
-  const _LineBar({required this.controller, required this.accent, required this.reading, required this.onGo});
+  const _LineBar({
+    required this.controller,
+    required this.accent,
+    required this.reading,
+    required this.onGo,
+    this.decide,
+    super.key,
+  });
 
   final TextEditingController controller;
   final Color? accent;
   final CaptureReading? reading;
   final VoidCallback? onGo;
+
+  /// For Decide for me: the button says Pick one, shows dots while picking,
+  /// then Again.
+  final ({bool picking, bool again})? decide;
 
   static const goKey = ValueKey('capture-go');
 
@@ -419,9 +491,12 @@ class _LineBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final onGo = this.onGo;
-    final short = onGo == null ? null : reading?.short;
-    final fill = onGo == null ? c.line : (accent ?? c.line);
-    final ink = onGo == null ? c.textMuted : c.onAccent;
+    final picking = decide?.picking ?? false;
+    final again = decide?.again ?? false;
+    final grey = onGo == null && !picking;
+    final short = grey || picking ? null : (again ? 'Again' : reading?.short);
+    final fill = grey ? c.line : (accent ?? c.line);
+    final ink = grey ? c.textMuted : c.onAccent;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       constraints: const BoxConstraints(minHeight: 60),
@@ -449,7 +524,7 @@ class _LineBar extends StatelessWidget {
           Semantics(
             button: true,
             enabled: onGo != null,
-            label: onGo == null ? 'Add' : reading?.button,
+            label: picking ? 'Picking' : (grey ? 'Add' : (again ? 'Pick again' : reading?.button)),
             excludeSemantics: true,
             onTap: onGo,
             child: GestureDetector(
@@ -459,14 +534,18 @@ class _LineBar extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 height: 44,
-                constraints: const BoxConstraints(minWidth: 44),
+                // One width for all three, so it doesn't jump.
+                constraints: BoxConstraints(minWidth: decide == null ? 44 : 116),
                 padding: EdgeInsets.symmetric(horizontal: short == null ? 0 : 14),
                 decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(22)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
+                  // The arrow points on from the words; Again's circle is in front.
+                  spacing: 6,
                   children: [
-                    if (short != null) ...[
+                    if (again && !picking) Icon(Icons.refresh_rounded, size: 18, color: ink),
+                    if (short != null)
                       Text(
                         short,
                         style: LoopdType.label.copyWith(
@@ -475,9 +554,10 @@ class _LineBar extends StatelessWidget {
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                    ],
-                    Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
+                    if (picking)
+                      Icon(Icons.more_horiz_rounded, size: 28, color: ink)
+                    else if (!again)
+                      Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
                   ],
                 ),
               ),

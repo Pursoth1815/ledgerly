@@ -1,6 +1,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -108,6 +110,7 @@ void main() {
           appConfigProvider.overrideWithValue(const AppConfig(distribution: Distribution.personal)),
           appDatabaseProvider.overrideWithValue(database),
           captureClockProvider.overrideWithValue(() => now),
+          decideRandomProvider.overrideWithValue(Random(1)),
           cardBillsProvider.overrideWithValue(
             CardBills(LedgerEngine(database), CaptureInboxEngine(database, LedgerEngine(database)), clock: () => now),
           ),
@@ -147,11 +150,19 @@ void main() {
       ('tool', 'remove repeats'),
       ('words', 'count words'),
       ('unknown', 'blue sky please'),
+      ('choices', 'dosa, biryani or idli'),
     ]) {
       testWidgets('Capture sheet, $state, $name', (tester) async {
         await pumpTyped(tester, line, brightness);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/capture_${state}_$name.png'));
       });
     }
+
+    testWidgets('Capture sheet, picked, $name', (tester) async {
+      await pumpTyped(tester, 'dosa, biryani or idli', brightness);
+      await tester.tap(find.text('Pick one'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/capture_picked_$name.png'));
+    });
   }
 }

@@ -159,6 +159,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 33b | Parked here: place saved | 13 | Add a photo, Done |
 | 33c | Parked here: no place, as in a basement | 13 | Take a photo, Try again |
 | 33d | Today: the parked card, with the car's trail of light (round 77) | 13 | Open in Maps; slide the car for Found it; the photo opens large |
+| 34 | The + sheet: Decide for me, the deck (round 79, approved) | 13 | Pick one, then Again |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -447,6 +448,28 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review rounds 78 and 79: Decide for me (30 and 31 Dec 2026)
+
+Phase 13, part 2. Its use: you can't choose between a few things, so Loopd picks one. The owner agreed the write-up on 30 Dec 2026, and asked for premium animations. Drawn in `Decide.dc.html`; each board plays by itself.
+
+- Type `dosa or biryani` in the + line. While choices are in the line, the tiles make room for them. Loopd picks only when Pick one is tapped; Again picks again, and may give the same answer, as each pick is fair.
+- **Round 78: the deck is chosen.** The choices are dealt as cards, turn over, shuffle, and the picked card rises and turns face up. A light that jumps between tiles and a reel of names are removed from the canvas.
+- **Round 79: the card.** The owner asked why it had an infinity sign: it meant nothing, and is gone. A question mark is on the back instead. **The dark card lit from below is chosen and approved** (31 Dec 2026); a big letter on colour and a playing card are removed from the canvas.
+- Its colour is Parked here's pink-violet. With animations turned off on the phone, the answer shows at once.
+- Nothing is saved, and no new screen is opened.
+
+### Decide for me, as built (31 Dec 2026)
+
+What the drawings did not show:
+
+- **Any number of choices** from two up. More than three lie closer together, so the names in the middle are partly covered until one is picked. Behind the answer there is only one card on each side.
+- **The colours** go on with green, yellow and rose after the third card.
+- **Long names** wrap, and get smaller rather than being cut.
+- **A pick takes about 2 seconds,** and Again about 1.5. The phone gives a light vibration as the answer lands. A screen reader hears "Loopd picked Biryani".
+- **Changing the line** clears the answer. Emptying it brings the tiles back.
+- **The keyboard closes** on Pick one, so the cards have room.
+- Its example, "dosa or biryani", is on the list for a line Loopd doesn't understand (12b).
 
 ## Review rounds 71 to 77: the parked card (30 Dec 2026)
 

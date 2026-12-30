@@ -36,6 +36,7 @@ const captureExamples = [
   ('who owes me', CaptureTone.lending),
   ('week ahead', CaptureTone.travel),
   ('sort lines', CaptureTone.notes),
+  ('dosa or biryani', CaptureTone.parking),
 ];
 
 /// What the capture sheet shows for a typed line (mockups 12, 12d and
@@ -91,6 +92,13 @@ class CaptureReading {
         TaskCommand() => _task(command, now),
         Question() => CaptureReading(tone: toneOf(command), chips: const []),
         ToolCommand(:final tool) => _tool(tool, copied),
+        // In Parked here's colour (owner, 30 Dec 2026). The deck shows the rest.
+        ChoiceCommand() => const CaptureReading(
+          tone: CaptureTone.parking,
+          chips: [],
+          button: 'Pick one',
+          short: 'Pick one',
+        ),
         NoteCommand(:final text) => CaptureReading(
           tone: CaptureTone.notes,
           chips: [if (text.isNotEmpty) CaptureChip('Note', _short(text), CaptureTone.notes)],

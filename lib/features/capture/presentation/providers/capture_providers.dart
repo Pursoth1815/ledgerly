@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:command_parser/command_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -48,6 +50,11 @@ Future<CommandWords> commandWords(Ref ref) async {
 /// The time the capture line reads against; fixed in tests.
 @Riverpod(keepAlive: true)
 DateTime Function() captureClock(Ref ref) => DateTime.now;
+
+/// Picks for Decide for me, each choice as likely as the others; fixed in
+/// tests.
+@Riverpod(keepAlive: true)
+Random decideRandom(Ref ref) => Random();
 
 /// The answer to a question typed on the capture line (Phase 10, part 2),
 /// worked out from the owner's data when asked; nothing is saved.

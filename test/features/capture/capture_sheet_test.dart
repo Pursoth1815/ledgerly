@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/features/capture/domain/capture_reading.dart';
+import 'package:loopd/features/capture/presentation/decide_deck.dart';
 import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
@@ -16,9 +19,14 @@ import '../../support/pump_loopd_app.dart';
 /// The capture sheet (mockups 12 and 12e) with the offline assistant's
 /// rules (Phase 10, part 1). Made-up names, accounts and amounts.
 void main() {
-  Future<AppDatabase> openSheet(WidgetTester tester, {Future<void> Function(LedgerEngine ledger)? seed}) async {
+  Future<AppDatabase> openSheet(
+    WidgetTester tester, {
+    Future<void> Function(LedgerEngine ledger)? seed,
+    Random? random,
+  }) async {
     final database = await pumpLoopdApp(
       tester,
+      random: random,
       seed: seed == null
           ? null
           : (database) async {
@@ -343,6 +351,90 @@ void main() {
     expect(find.bySemanticsLabel('Record loan · ₹600'), findsOneWidget);
   });
 
+  group('Decide for me (Phase 13, part 2)', () {
+    Finder deck(String label) => find.descendant(of: find.byType(DecideDeck), matching: find.bySemanticsLabel(label));
+
+    testWidgets('deals the choices, picks only on the tap, and picks again', (tester) async {
+      await openSheet(tester, random: _Picks([1, 0, 0]));
+      await type(tester, 'dosa, biryani or idli');
+      expect(deck('Dosa, Biryani, Idli'), findsOneWidget, reason: 'nothing is picked while typing');
+      expect(find.text('Expense'), findsNothing, reason: 'the tiles make room');
+      expect(find.text('Pick one'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Pick one'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.bySemanticsLabel('Picking'), findsOneWidget);
+      expect(find.text('Biryani'), findsNothing, reason: 'the cards are face down');
+      await tester.pumpAndSettle();
+      expect(deck('Loopd picked Biryani'), findsOneWidget);
+      expect(find.text('Again'), findsOneWidget);
+
+      await press(tester, 'Pick again');
+      expect(deck('Loopd picked Dosa'), findsOneWidget);
+      await press(tester, 'Pick again');
+      expect(deck('Loopd picked Dosa'), findsOneWidget, reason: 'the same answer may come twice');
+
+      await type(tester, '');
+      expect(find.byType(DecideDeck), findsNothing);
+      expect(find.text('Expense'), findsOneWidget);
+      expectNoDraft();
+    });
+
+    testWidgets('a changed line forgets the answer, also in the middle of a pick', (tester) async {
+      await openSheet(tester, random: _Picks([0, 1, 0]));
+      await type(tester, 'tea or coffee');
+      await press(tester, 'Pick one');
+      expect(deck('Loopd picked Tea'), findsOneWidget);
+      await type(tester, 'tea or milk');
+      expect(deck('Tea, Milk'), findsOneWidget);
+      expect(find.text('Pick one'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Pick one'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      await type(tester, 'tea or juice');
+      expect(deck('Tea, Juice'), findsOneWidget);
+      expect(find.text('Pick one'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Pick one'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await type(tester, 'spent 250 on lunch');
+      expect(find.byType(DecideDeck), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with animations off the answer shows at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await openSheet(tester, random: _Picks([1]));
+      await type(tester, 'tea or coffee');
+      await tester.tap(find.bySemanticsLabel('Pick one'));
+      await tester.pump();
+      await tester.pump();
+      expect(deck('Loopd picked Coffee'), findsOneWidget);
+    });
+
+    testWidgets('many long choices fit a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(320, 720);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openSheet(tester, random: _Picks([3]));
+      await type(
+        tester,
+        'pick walk home, take the very late night bus, autorickshaw, call Arun for a lift or sleep there',
+      );
+      expect(tester.takeException(), isNull);
+      await press(tester, 'Pick one');
+      expect(deck('Loopd picked Call Arun for a lift'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('a question it cannot answer shows the examples too', (tester) async {
     await openSheet(tester);
     await type(tester, 'what is the weather');
@@ -369,4 +461,20 @@ Future<void> _lend(LedgerEngine ledger, String person, int rupees) async {
     fromAccountId: from,
     occurredAt: DateTime(now.year, now.month, now.day),
   );
+}
+
+/// Picks what the test says, in turn.
+class _Picks implements Random {
+  _Picks(this._next);
+
+  final List<int> _next;
+
+  @override
+  int nextInt(int max) => _next.removeAt(0);
+
+  @override
+  bool nextBool() => throw UnimplementedError();
+
+  @override
+  double nextDouble() => throw UnimplementedError();
 }

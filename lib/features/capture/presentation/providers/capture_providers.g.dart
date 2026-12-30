@@ -93,6 +93,49 @@ final class CaptureClockProvider
 
 String _$captureClockHash() => r'6bcb44a317c9f5cb5b875eb1ae2a159f4f06523c';
 
+/// Picks for Decide for me, each choice as likely as the others; fixed in
+/// tests.
+
+@ProviderFor(decideRandom)
+final decideRandomProvider = DecideRandomProvider._();
+
+/// Picks for Decide for me, each choice as likely as the others; fixed in
+/// tests.
+
+final class DecideRandomProvider extends $FunctionalProvider<Random, Random, Random> with $Provider<Random> {
+  /// Picks for Decide for me, each choice as likely as the others; fixed in
+  /// tests.
+  DecideRandomProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'decideRandomProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$decideRandomHash();
+
+  @$internal
+  @override
+  $ProviderElement<Random> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  Random create(Ref ref) {
+    return decideRandom(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Random value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Random>(value));
+  }
+}
+
+String _$decideRandomHash() => r'4bfe8816379a99e00d4cbe61fb6bcf0b00af8e2f';
+
 /// The answer to a question typed on the capture line (Phase 10, part 2),
 /// worked out from the owner's data when asked; nothing is saved.
 

@@ -53,7 +53,7 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
   NoteCommand() => openNewNote(context, text: draft.text),
   // A question is answered in the sheet, and a text tool copies its result
   // there: neither opens a form.
-  Question() || ToolCommand() => Future<void>.value(),
+  Question() || ToolCommand() || ChoiceCommand() => Future<void>.value(),
 });
 
 /// The parser's Cash is the ledger's Cash.

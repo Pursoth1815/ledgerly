@@ -10,6 +10,7 @@ import 'tools.dart';
 import 'when.dart';
 
 part 'ask.dart';
+part 'choose.dart';
 
 /// The id Cash has in the ledger: a loan or repayment typed with "cash".
 const cashAccountId = 'cash';
@@ -29,13 +30,19 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   if (_task(_Line(text), now) case final task?) return task;
   if (toolOf(text) case final tool?) return ToolCommand(tool);
   if (_question(_Line(text), words, now) case final question?) return question;
-  if (_isQuestion(l, text)) return null;
-  return _loan(_Line(text), words) ?? _repayment(_Line(text), words) ?? _expense(_Line(text), words, now);
+  // "pick" or "should I" says it is a choice, whatever else is in it.
+  final asked = _choiceStart.hasMatch(text);
+  if (asked) return _choices(text);
+  if (_questionWords.contains(l.low[0])) return null;
+  if (text.endsWith('?')) return _choices(text);
+  // Money first: "spent 250 on tea or coffee" is an expense.
+  return _loan(_Line(text), words) ??
+      _repayment(_Line(text), words) ??
+      _expense(_Line(text), words, now) ??
+      _choices(text);
 }
 
-bool _isQuestion(_Line l, String text) =>
-    text.endsWith('?') ||
-    const {'how', 'what', 'who', 'whom', 'when', 'where', 'which', 'why', 'show'}.contains(l.low[0]);
+const _questionWords = {'how', 'what', 'who', 'whom', 'when', 'where', 'which', 'why', 'show'};
 
 // --- Tasks ------------------------------------------------------------------
 

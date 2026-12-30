@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +33,7 @@ import 'package:loopd/core/settings/sms_capture_setting.dart';
 import 'package:loopd/core/settings/theme_setting.dart';
 import 'package:loopd/core/shows/shows_engine.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
+import 'package:loopd/features/capture/presentation/providers/capture_providers.dart';
 
 import 'fake_backup_platform.dart';
 import 'fake_device_auth.dart';
@@ -68,6 +71,7 @@ Future<AppDatabase> pumpLoopdApp(
   FakeSmsApi? sms,
   FakeBackupPlatform? backup,
   LogStore? logs,
+  Random? random,
   Future<void> Function(AppDatabase database)? seed,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -91,6 +95,7 @@ Future<AppDatabase> pumpLoopdApp(
           smsScannerProvider.overrideWith(
             (ref) => SmsScanner(sms, ref.watch(captureInboxEngineProvider), SmsCaptureSettingStore(database)),
           ),
+        if (random != null) decideRandomProvider.overrideWithValue(random),
         if (logs != null) logStoreProvider.overrideWithValue(logs),
         if (backup != null) backupPlatformProvider.overrideWithValue(backup),
         deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),

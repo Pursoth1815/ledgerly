@@ -4021,6 +4021,24 @@
       "w": 390,
       "x": 5170,
       "y": 68130
+    },
+    "Decide.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "34 · Decide for me",
+      "w": 390,
+      "x": 0,
+      "y": 70236
+    },
+    "DecideLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "34 · Decide for me (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 70236
     }
   },
   "createdOnFiles": {
@@ -4623,6 +4641,22 @@
       "w": 250,
       "x": 3760,
       "y": 67850
+    },
+    "group34Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "34 · Decide for me (round 79, approved): the deck, plays by itself",
+      "w": 250,
+      "x": 0,
+      "y": 69956
+    },
+    "group34Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "34 · Decide for me (round 79, approved): the deck, plays by itself",
+      "w": 250,
+      "x": 3760,
+      "y": 69956
     }
   },
   "order": [
@@ -5064,6 +5098,8 @@
     "ParkingSavedLight.dc.html",
     "ParkingNoPlaceLight.dc.html",
     "ParkingCarLight.dc.html",
+    "Decide.dc.html",
+    "DecideLight.dc.html",
     "FamilySpendAskLight.dc.html",
     "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",
@@ -5133,6 +5169,8 @@
     "group22Dark",
     "group22Light",
     "round44Dark",
-    "round44Light"
+    "round44Light",
+    "group34Dark",
+    "group34Light"
   ]
 }

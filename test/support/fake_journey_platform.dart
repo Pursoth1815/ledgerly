@@ -71,7 +71,10 @@ class FakeJourneyPlatform implements JourneyPlatform {
   Future<void> markAlarmsAsked() async => asked = true;
 
   @override
-  Future<void> openAlarmSettings() async => settingsOpened++;
+  Future<void> openAlarmSettings() async {
+    settingsOpened++;
+    opens.add('alarms');
+  }
 
   @override
   Future<bool> needsNotificationPermission() async => needsPermission;
@@ -80,7 +83,27 @@ class FakeJourneyPlatform implements JourneyPlatform {
   Future<void> askNotificationPermission() async {
     permissionAsks++;
     needsPermission = false;
+    allowed = true;
   }
+
+  /// Whether notifications are allowed and the battery is Unrestricted.
+  bool allowed = true;
+  bool unrestricted = true;
+
+  /// Android's pages opened, in order.
+  final opens = <String>[];
+
+  @override
+  Future<bool> notificationsAllowed() async => allowed;
+
+  @override
+  Future<void> openNotificationSettings() async => opens.add('notifications');
+
+  @override
+  Future<bool> batteryUnrestricted() async => unrestricted;
+
+  @override
+  Future<void> askBatteryUnrestricted() async => opens.add('battery');
 
   @override
   Future<String?> takeOpened() async {

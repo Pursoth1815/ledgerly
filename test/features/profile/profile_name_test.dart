@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
+import 'package:loopd/app/shell/setup_sheet.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/core/settings/profile_name_setting.dart';
+import 'package:loopd/core/settings/setup_setting.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/components/loopd_logo.dart';
 import 'package:loopd/design_system/components/loopd_sheet.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
+import 'package:loopd/features/backup/backup.dart';
 import 'package:loopd/features/profile/presentation/name_form.dart';
 import 'package:loopd/features/profile/presentation/profile_edit_sheet.dart';
 import 'package:loopd/features/profile/profile.dart';
@@ -46,8 +49,27 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.byType(NameScreen), findsNothing);
+    // Set up Loopd comes next, once.
+    expect(find.byType(SetupSheet), findsOneWidget);
+    expect(await SetupStore(database).load(), SetupReason.firstOpen);
+    Navigator.of(tester.element(find.byType(SetupSheet))).pop();
+    await tester.pumpAndSettle();
+    expect(await SetupStore(database).load(), isNull);
     expect(find.bySemanticsLabel('Hi Asha'), findsOneWidget);
     expect(await ProfileNameStore(database).load(), 'Asha Kumar');
+  });
+
+  testWidgets('Restore a backup opens the restore sheet, and back closes it', (tester) async {
+    await still(tester);
+    await pumpLoopdApp(tester, name: null);
+    await tester.tap(find.byKey(NameScreen.restoreKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(RestoreSheet), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(RestoreSheet), findsNothing);
+    expect(find.byType(NameScreen), findsOneWidget);
   });
 
   testWidgets('a name that bank SMS could never have is not accepted', (tester) async {

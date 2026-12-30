@@ -3536,6 +3536,51 @@
       "x": 2820,
       "y": 64780
     },
+    "FirstRunWelcome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31 · First open: your name, or restore a backup",
+      "w": 390,
+      "x": 0,
+      "y": 66080
+    },
+    "FirstRun.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31b · Set up Loopd: the first time",
+      "w": 390,
+      "x": 470,
+      "y": 66080
+    },
+    "FirstRunRestored.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31c · Set up Loopd: after a restore, two on",
+      "w": 390,
+      "x": 940,
+      "y": 66080
+    },
+    "FirstRunDone.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31d · Set up Loopd: all on",
+      "w": 390,
+      "x": 1410,
+      "y": 66080
+    },
+    "FirstRunMore.dc.html": {
+      "h": 250,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31e · More: the Set up Loopd row",
+      "w": 390,
+      "x": 1880,
+      "y": 66080
+    },
     "FamilySpendAsk.dc.html": {
       "h": 520,
       "is_interactive": true,
@@ -3715,6 +3760,51 @@
       "w": 390,
       "x": 6580,
       "y": 64780
+    },
+    "FirstRunWelcomeLight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31 · First open: your name, or restore a backup (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 66080
+    },
+    "FirstRunLight.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31b · Set up Loopd: the first time (light)",
+      "w": 390,
+      "x": 4230,
+      "y": 66080
+    },
+    "FirstRunRestoredLight.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31c · Set up Loopd: after a restore, two on (light)",
+      "w": 390,
+      "x": 4700,
+      "y": 66080
+    },
+    "FirstRunDoneLight.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31d · Set up Loopd: all on (light)",
+      "w": 390,
+      "x": 5170,
+      "y": 66080
+    },
+    "FirstRunMoreLight.dc.html": {
+      "h": 250,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "31e · More: the Set up Loopd row (light)",
+      "w": 390,
+      "x": 5640,
+      "y": 66080
     },
     "FamilySpendAskLight.dc.html": {
       "h": 520,
@@ -4332,6 +4422,22 @@
       "x": 0,
       "y": 64500
     },
+    "group31Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "31 · First run: restore, and Set up Loopd (round 67)",
+      "w": 250,
+      "x": 0,
+      "y": 65800
+    },
+    "group31Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "31 · First run: restore, and Set up Loopd (round 67)",
+      "w": 250,
+      "x": 3760,
+      "y": 65800
+    },
     "group29Dark": {
       "kind": "title1",
       "maxW": 3200,
@@ -4796,6 +4902,11 @@
     "FamilySpendList.dc.html",
     "RefundInbox.dc.html",
     "RefundPick.dc.html",
+    "FirstRunWelcome.dc.html",
+    "FirstRun.dc.html",
+    "FirstRunRestored.dc.html",
+    "FirstRunDone.dc.html",
+    "FirstRunMore.dc.html",
     "FamilySpendAsk.dc.html",
     "ShowNotice.dc.html",
     "ShowTodayLight.dc.html",
@@ -4816,6 +4927,11 @@
     "FamilySpendListLight.dc.html",
     "RefundInboxLight.dc.html",
     "RefundPickLight.dc.html",
+    "FirstRunWelcomeLight.dc.html",
+    "FirstRunLight.dc.html",
+    "FirstRunRestoredLight.dc.html",
+    "FirstRunDoneLight.dc.html",
+    "FirstRunMoreLight.dc.html",
     "FamilySpendAskLight.dc.html",
     "ShowNoticeLight.dc.html",
     "AgendaMatchClosed.dc.html",

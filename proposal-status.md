@@ -756,3 +756,15 @@ Not Yet Verified: a real question, before enough months are saved; the next real
 - **Result (owner):** everything matched except the profile picture, which was missing. The backup had never included it.
 - **Fix:** the picture's file now goes in every backup, like tickets and Vault files. A backup made before this restores without it. The drill was repeated with a new backup, and the picture came back (owner, 30 Dec 2026). Loopd Store was then removed from the phone.
 - **Part 1** is merged (#154).
+- **Part 2** is merged (#155).
+
+**Part 3, first run, as built (30 Dec 2026, `feat/first-run`, mockups 31 to 31e, ADR 0024)**
+
+- **Its use:** on a new phone, or after a restore, get everything Loopd needs from one place, without looking in More.
+- **The name screen** also has "Used Loopd before? Restore a backup". It opens the restore sheet that More has.
+- **Set up Loopd** opens once by itself, after the first name or after a restore, and stays in More. Seven switches, all on at the start (owner, 30 Dec 2026): Bank SMS, Notifications, Exact alarms, Battery: Unrestricted, Gmail alerts, Screen time and Weekly backup. One button then asks for each, in order. What was refused ends up off.
+- **Loopd Store** has five: no Bank SMS and no Gmail.
+- **The owner's phone, already set up,** is not asked. More shows how many are off.
+- **New permission,** in both builds: asking Android to let Loopd run in the background. It gives no access to any data.
+- **The owner's test (30 Dec 2026):** the first run in Loopd Store, and Set up Loopd from More in Loopd, passed on the phone.
+- **Not Yet Verified:** the seven-switch first run with Bank SMS and Gmail on a real phone, the sheet after a real restore, and whether HiOS keeps Loopd awake longer with the battery Unrestricted.

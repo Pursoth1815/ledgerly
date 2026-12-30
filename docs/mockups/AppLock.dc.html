@@ -149,12 +149,13 @@ Unlock
 <input aria-label="Your real name" placeholder="Your real name" value="{{name}}" onChange="{{setName}}" style="height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 1.5px solid {{c.line}}; background: {{c.bg}}; color: {{c.t1}}; font-family: inherit; font-size: 17px; font-weight: 800">
 <p style="margin: 0; padding: 12px 14px; border-radius: 16px; background: {{c.blueT}}; font-size: 12px; line-height: 1.5; color: {{c.t1}}">Use your real name, as your bank writes it in SMS. Not a nickname, and not only a surname. Loopd uses it to spot money you send to yourself, and always asks you first. It stays on this phone.</p>
 <button style="height: 48px; border-radius: 24px; border: 0; background: {{c.money}}; color: {{c.onAccent}}; opacity: {{nameOp}}; font-family: inherit; font-size: 15px; font-weight: 800">Continue</button>
+<sc-if value="{{canRestore}}" hint-placeholder-val="{{ false }}"><button style="min-height: 44px; margin: -6px 0 -10px; border: 0; background: transparent; color: {{c.t2}}; font-family: inherit; font-size: 14px; font-weight: 600">Used Loopd before? <span style="font-weight: 800; color: {{c.blueText}}">Restore a backup</span></button></sc-if>
 </section>
 </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["settings","locked","name"],"default":"settings"},"background":{"editor":"enum","options":["glow","icons"],"default":"glow"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"mode":{"editor":"enum","options":["settings","locked","name","welcome"],"default":"settings"},"background":{"editor":"enum","options":["glow","icons"],"default":"glow"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -167,7 +168,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state || {};
     const c = this.pal(this.props.theme);
-    const mode = this.props.mode === 'locked' || this.props.mode === 'name' ? this.props.mode : 'settings';
+    const welcome = this.props.mode === 'welcome';
+    const mode = welcome ? 'name' : this.props.mode === 'locked' || this.props.mode === 'name' ? this.props.mode : 'settings';
     const bg = mode === 'name' || this.props.background === 'icons' ? 'icons' : 'glow';
     // Loopd's own line icons, each in its module's colour, rising slowly.
     const I = {
@@ -197,7 +199,7 @@ class Component extends DCLogic {
     const afterText = s.after === 0 ? 'every time you come back' : 'after ' + s.after + ' min away';
     return {
       c, times,
-      isSettings: mode === 'settings', isLocked: mode === 'locked', isName: mode === 'name',
+      isSettings: mode === 'settings', isLocked: mode === 'locked', isName: mode === 'name', canRestore: welcome,
       hasBackground: mode !== 'settings',
       name: s.name || '', setName: (e) => this.setState({ name: e.target.value }),
       nameOp: /[A-Za-z]{2}/.test(s.name || '') ? '1' : '0.5',

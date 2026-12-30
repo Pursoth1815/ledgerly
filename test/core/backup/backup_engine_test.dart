@@ -266,6 +266,11 @@ void main() {
           'resume': 'doc-1',
         });
       } finally {
+        expect(
+          restored.select("SELECT value FROM app_settings WHERE key = 'setup.pending'").single['value'],
+          'restored',
+          reason: 'Set up Loopd opens after the restart',
+        );
         restored.close();
       }
     });

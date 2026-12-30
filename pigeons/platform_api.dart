@@ -457,6 +457,9 @@ abstract class NoticeApi {
   /// Opens Loopd's notifications in the phone's settings.
   void openSettings();
 
+  /// Whether Android shows Loopd's notifications now (Set up Loopd, 31b).
+  bool allowed();
+
   /// The payment notifications showing now; a swiped-away one is not.
   List<ShownNotice> shown();
 
@@ -882,6 +885,12 @@ abstract class JourneyApi {
 
   /// Opens Android's "Alarms & reminders" page for Loopd.
   void openAlarmSettings();
+
+  /// Whether Loopd's battery use is Unrestricted (Set up Loopd, 31b).
+  bool batteryUnrestricted();
+
+  /// Shows Android's question to let Loopd always run in the background.
+  void askBatteryUnrestricted();
 
   /// What a journey notification opened Loopd for: `trip:<id>` for a tap,
   /// `show:<id>` for Show ticket, `book:<id>` for the Book by reminder's I

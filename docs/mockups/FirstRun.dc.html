@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up Loopd</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: {{h}}; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: {{rootBg}}; color: {{c.t1}}">
+
+<sc-if value="{{isSheet}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Set up Loopd" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 10px 20px 28px; border-radius: 30px 30px 0 0; background: {{c.s1}}">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.line}}"></span>
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 30px">{{title}}</h1>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: {{c.t2}}">{{sub}}</p>
+</header>
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="flex: 1; display: flex; gap: 4px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><span style="flex: 1; height: 6px; border-radius: 3px; background: {{r.bar}}; transition: background 260ms ease"></span></sc-for>
+</span>
+<span aria-live="polite" style="font-size: 13px; font-weight: 800; color: {{countColor}}">{{count}}</span>
+</div>
+<div style="border: 1px solid {{c.line}}; border-radius: 22px; overflow: hidden; background: {{c.card}}">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<div style="min-height: 64px; box-sizing: border-box; padding: 9px 14px; display: flex; align-items: center; gap: 12px; border-bottom: {{r.divider}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.tone}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 700; line-height: 21px">{{r.name}}</span><span style="font-size: 12px; line-height: 17px; font-weight: {{r.whyWeight}}; color: {{r.whyColor}}">{{r.why}}</span></span>
+<button role="switch" aria-checked="{{r.checked}}" aria-label="{{r.name}}" onClick="{{r.tap}}" style="width: 52px; height: 44px; flex-shrink: 0; padding: 6px 0; border: 0; background: transparent"><span style="display: block; width: 52px; height: 32px; border-radius: 16px; background: {{r.track}}; position: relative; transition: background 260ms ease"><span style="position: absolute; top: 3px; left: {{r.knob}}; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 260ms ease"></span></span></button>
+</div>
+</sc-for>
+</div>
+<button onClick="{{main}}" style="height: 48px; border-radius: 24px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnColor}}; font-family: inherit; font-size: 15px; font-weight: 800">{{btn}}</button>
+</section>
+</sc-if>
+
+<sc-if value="{{isMore}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Privacy and backup" style="padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{c.t3}}">Privacy and backup</h2>
+<div style="background: {{c.s1}}; border: 1px solid {{c.line}}; border-radius: 20px; padding: 2px 16px">
+<sc-for list="{{moreRows}}" as="m" hint-placeholder-count="3">
+<button aria-label="{{m.aria}}" style="width: 100%; min-height: 58px; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; border-bottom: {{m.divider}}; background: transparent; color: inherit; font-family: inherit; text-align: left">
+<span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: {{m.tint}}; display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{m.tone}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.icon}}"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">{{m.name}}</span><sc-if value="{{m.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{c.t2}}">{{m.hint}}</span></sc-if></span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: {{m.weight}}; color: {{m.valueColor}}"><span>{{m.value}}</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{c.t3}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["start","restored","done","more"],"default":"start"},"$preview":{"width":390,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { off: {}, ready: null };
+  }
+  pal(t) {
+    if (t === 'light') return {bg:'#F3F4F8',scrim:'#8E9096',s1:'#FFFFFF',card:'#FFFFFF',line:'#DDE1E9',off:'#DDE1E9',t1:'#11141B',t2:'#434A58',t3:'#5D6474',money:'#047857',onAccent:'#FFFFFF',warn:'#A14A06',mint:'#047857',mintT:'#E1F4EA',amber:'#A14A06',amberT:'#FDF0D8',indigo:'#4338CA',indigoT:'#E8E9FD',sky:'#0369A1',skyT:'#E0F2FE',violet:'#6D28D9',violetT:'#EFE7FD',teal:'#0F766E',tealT:'#DDF3F0',blue:'#2F4AC0',blueT:'#E7ECFD'};
+    return {bg:'#0D0F14',scrim:'#07080B',s1:'#161922',card:'#1B1F2A',line:'#2B3040',off:'#2B3040',t1:'#F3F5F9',t2:'#B6BCC9',t3:'#8F96A6',money:'#34D399',onAccent:'#0D0F14',warn:'#FBBF24',mint:'#34D399',mintT:'rgba(52,211,153,0.14)',amber:'#FBBF24',amberT:'rgba(251,191,36,0.13)',indigo:'#8F98FF',indigoT:'rgba(143,152,255,0.16)',sky:'#38BDF8',skyT:'rgba(56,189,248,0.14)',violet:'#C4A5FF',violetT:'rgba(196,165,255,0.15)',teal:'#2DD4BF',tealT:'rgba(45,212,191,0.14)',blue:'#8EA5FF',blueT:'rgba(99,128,255,0.16)'};
+  }
+  renderVals() {
+    const c = this.pal(this.props.theme);
+    const view = this.props.view || 'start';
+    const back = view === 'restored';
+    const I = {
+      sms: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13h5',
+      bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',
+      clock: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M4 4L2 6M20 4l2 2',
+      battery: 'M4 8h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM22 11v2M6 11v2M10 11v2M14 11v2',
+      mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5L12 13l8.5-6.5',
+      hourglass: 'M7 3h10M7 21h10M8 3v2.5a4 4 0 0 0 1.6 3.2L12 10.5l2.4-1.8A4 4 0 0 0 16 5.5V3M8 21v-2.5a4 4 0 0 1 1.6-3.2L12 13.5l2.4 1.8a4 4 0 0 1 1.6 3.2V21',
+      cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1 0 8.5M12 20v-7M9 15.5l3-3 3 3',
+      lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+      list: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17'
+    };
+    // [name, why, icon, tone, ready in "restored"]
+    const spec = [
+      ['Bank SMS', 'Finds your payments', 'sms', 'mint', true],
+      ['Notifications', 'Payments and reminders', 'bell', 'amber', true],
+      ['Exact alarms', 'Reminders on the minute', 'clock', 'indigo', false],
+      ['Battery: Unrestricted', 'Helps alerts come on time', 'battery', 'sky', false],
+      ['Gmail alerts', back ? 'Needs its app password' : 'Payments sent by email', 'mail', 'violet', false],
+      ['Screen time', 'Your daily phone use', 'hourglass', 'teal', false],
+      ['Weekly backup', back ? 'Needs a folder again' : 'Keeps your data safe', 'cloud', 'blue', false]
+    ];
+    // A switch shows what you want, and all start on. Ready is what the phone has allowed.
+    const off = this.state.off, was = this.state.ready;
+    const rows = spec.map(([name, why, icon, tone, kept], i) => {
+      const ready = was ? was[i] : view === 'done' || (back && kept);
+      const want = was ? ready : !off[i];
+      return {
+        name, icon: I[icon], tone: c[tone], tint: c[tone + 'T'], ready, want,
+        why: ready ? 'Ready' : why, whyColor: ready ? c.money : c.t2, whyWeight: ready ? '700' : '400',
+        bar: ready ? c[tone] : c.off, checked: String(want), track: want ? c[tone] : c.off, knob: want ? '23px' : '3px',
+        divider: i === spec.length - 1 ? '0' : '1px solid ' + c.line,
+        tap: () => was ? this.setState({ ready: Object.assign([], was, { [i]: !was[i] }) }) : this.setState({ off: Object.assign({}, off, { [i]: !off[i] }) })
+      };
+    });
+    const n = rows.filter((r) => r.ready).length;
+    const all = n === rows.length;
+    const todo = rows.filter((r) => r.want && !r.ready).length;
+    const asked = all || !!was;
+    const more = [
+      ['App lock', 'lock', 'On', '', c.t3],
+      ['Backup & restore', 'cloud', '', '', c.t3],
+      ['Set up Loopd', 'list', '2 off', 'What Loopd needs from this phone', c.warn]
+    ];
+    return {
+      c, rows,
+      isSheet: view !== 'more', isMore: view === 'more',
+      h: view === 'more' ? '250px' : '800px', rootBg: view === 'more' ? c.bg : c.scrim,
+      title: all ? 'Loopd is ready' : 'Set up Loopd',
+      sub: all ? 'You can change any of these later, in More.'
+        : back ? 'Your data is back. This phone needs your OK again.'
+        : 'Switch off what you don\u2019t want. Your phone then asks you for each one, in order.',
+      btn: asked ? 'Done' : !todo ? 'Skip for now' : todo === rows.length ? 'Turn on all ' + todo : 'Turn on ' + todo,
+      btnBg: asked || todo ? c.money : 'transparent', btnColor: asked || todo ? c.onAccent : c.t1, btnBorder: asked || todo ? '0' : '1.5px solid ' + c.line,
+      main: () => asked ? null : this.setState({ ready: rows.map((r) => r.want) }),
+      count: all ? 'All ready' : n + ' of ' + rows.length + ' ready', countColor: all ? c.money : c.t2,
+      moreRows: more.map(([name, icon, value, hint, valueColor], i) => ({
+        name, icon: I[icon], value, hint, hasHint: !!hint, valueColor, weight: hint ? '800' : '500',
+        tone: c.blue, tint: c.blueT, aria: 'Open ' + name + (value ? ', ' + value : ''),
+        divider: i === more.length - 1 ? '0' : '1px solid ' + c.line
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

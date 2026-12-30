@@ -10,7 +10,6 @@ import 'package:loopd/core/platform/usage_platform.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/wellbeing/presentation/providers/screen_time_providers.dart';
 import 'package:loopd/features/wellbeing/presentation/screen_time_parts.dart';
-import 'package:loopd/features/wellbeing/presentation/usage_access_sheet.dart';
 import 'package:loopd/features/wellbeing/wellbeing.dart';
 
 import '../../support/fake_usage_platform.dart';

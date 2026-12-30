@@ -16,6 +16,7 @@ import '../ledger/ledger_engine.dart';
 import '../platform/platform_api.g.dart';
 import '../security/database_key_store.dart';
 import '../settings/profile_photo_setting.dart';
+import '../settings/setup_setting.dart';
 import '../settings/weekly_backup_setting.dart';
 import '../shows/shows_engine.dart';
 import '../travel/travel_engine.dart';
@@ -501,6 +502,8 @@ class BackupEngine {
         throw const BackupException(BackupFailure.verifyFailed);
       }
       await _forgetUnreachableFolders(restored);
+      // This phone's permissions and passwords are not in a backup (31c).
+      await SetupStore(restored).save(SetupReason.restored);
       final phoneKey = await _phoneKey();
       final hex = phoneKey.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
       await restored.customStatement("PRAGMA rekey = \"x'$hex'\"");

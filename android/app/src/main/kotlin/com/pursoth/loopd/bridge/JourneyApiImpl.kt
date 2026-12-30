@@ -1,10 +1,12 @@
 package com.pursoth.loopd.bridge
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import com.pursoth.loopd.bills.BillRecord
 import com.pursoth.loopd.bills.Bills
@@ -83,8 +85,18 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
 
     override fun markAlarmsAsked() = asked.edit().putBoolean(KEY_ALARMS, true).apply()
 
-    override fun openAlarmSettings() {
-        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+    override fun openAlarmSettings() = open(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+
+    override fun batteryUnrestricted(): Boolean =
+        context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+
+    // Loopd is not on Play, whose rules limit this question.
+    @SuppressLint("BatteryLife")
+    override fun askBatteryUnrestricted() = open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+
+    /** Opens one of Android's pages or questions about Loopd. */
+    private fun open(action: String) {
+        val intent = Intent(action, Uri.parse("package:${context.packageName}"))
         val host = activity
         if (host != null) {
             host.startActivity(intent)

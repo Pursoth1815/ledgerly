@@ -83,7 +83,7 @@ final class ProfileNameProvider extends $NotifierProvider<ProfileName, String?> 
   }
 }
 
-String _$profileNameHash() => r'1cd12a483d0b60bf29674d41e1f0523b68eade60';
+String _$profileNameHash() => r'a722c886fd67084aeee2cb025116b7d8d96e229a';
 
 /// The owner's name; null until they have given it.
 

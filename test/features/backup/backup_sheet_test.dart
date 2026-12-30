@@ -13,7 +13,6 @@ import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/components/loopd_switch.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/backup/backup.dart';
-import 'package:loopd/features/backup/presentation/backup_setup_sheet.dart';
 
 import '../../support/fake_backup_platform.dart';
 

@@ -4,7 +4,7 @@ Postponed features for the personal app (Loopd).
 
 Nothing in this file is part of the roadmap. No phase allocates time to it. An item moves into the plan only when you decide to schedule it.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Postponed
 
@@ -15,7 +15,7 @@ Last updated: 2026-12-29
 
 ### 2. Google Play release
 - **What:** Publish a store build.
-- **Why it waits:** SMS access on Play needs the "SMS-based money management" exception, which is reviewed case by case and is not assumed. Usage access and the overlay bubble also need store review and disclosures.
+- **Why it waits:** SMS access on Play needs the "SMS-based money management" exception, which is reviewed case by case and is not assumed. Usage access also needs store review and disclosures.
 - **Before starting:** The store flavour without SMS code exists from Phase 0. Write a privacy policy and complete the permission declarations.
 
 ### 3. iOS verification on a real iPhone
@@ -46,6 +46,10 @@ Last updated: 2026-12-29
 ### 9. Ideas from 19 December 2026
 - **What:** The last price paid at a shop, shown in Add expense; a bill photo on an expense; no-spend days; a wishlist that opens Add expense when you buy; a spending calendar; one plain line on Today from fixed rules; a category's own page.
 - **Why it waits:** Suggested for Phase 12, not chosen (owner, 26 Dec 2026).
+
+### 10. Home-screen widgets
+- **What:** Next trip, today's tasks and this month's spending on the home screen.
+- **Why it waits:** Notifications, reminders and Today already do their work, and a widget shows its figures outside App lock (owner, 30 Dec 2026).
 
 ## Removed, not postponed
 
@@ -78,8 +82,10 @@ These are out of scope and must not come back under another name:
 - Bank statement CSV import (owner, 19 Dec 2026)
 - Investments: a section with what was put in, by month and by fund or scheme (owner, 26 Dec 2026). A SIP, PLI or APY is only a repeating payment in the Agenda
 - Job mail alerts from Gmail (owner, 29 Dec 2026). The background test failed: the phone runs most checks only when Loopd is opened
+- The floating bubble over other apps (owner, 30 Dec 2026): it needs an overlay permission and a permanent notification. Add expense is in the menu on Loopd's icon instead
+- A hotspot card with a QR code (owner, 30 Dec 2026): Android's hotspot settings can usually show one already
 
 ## Moved into the plan
 
 - Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 (revision 3.7) and are its part 1, repeating payments in the Agenda (revision 3.8).
-- Where did I park, Decide for me, a hotspot card and one photo a day are kept as Phase 13, later ideas (owner, 26 Dec 2026). They are not scheduled.
+- Where did I park, Decide for me and One photo a day are Phase 13, started on 30 Dec 2026.

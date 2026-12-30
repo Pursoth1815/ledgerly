@@ -2997,6 +2997,24 @@ class ShareApi {
     return pigeonVar_replyValue as SharedTextInfo?;
   }
 
+  /// Whether "Add expense" in the icon's menu was tapped. True once.
+  Future<bool> takeAddExpense() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.takeAddExpense$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   Future<void> shareText(String text) async {
@@ -3059,8 +3077,8 @@ class ShareApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  /// The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
-  /// while it has a link (Phase 12, part 2). Android keeps these two links
+  /// The menu on Loopd's icon: "Add expense", then "Copy LinkedIn" and "Copy
+  /// GitHub", each only while it has a link (Phase 12, part 2). Android keeps these two links
   /// itself, outside Loopd's encryption.
   Future<void> setCopyLinks(String? linkedIn, String? gitHub) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.setCopyLinks$pigeonVar_messageChannelSuffix';

@@ -29,14 +29,15 @@ class LoopdTabBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (final tab in AppTab.values)
-                _TabButton(
-                  tab: tab,
-                  selected: tab.index == currentIndex,
-                  colors: colors,
-                  onTap: () => onSelected(tab.index),
+                Expanded(
+                  child: _TabButton(
+                    tab: tab,
+                    selected: tab.index == currentIndex,
+                    colors: colors,
+                    onTap: () => onSelected(tab.index),
+                  ),
                 ),
             ],
           ),
@@ -65,20 +66,21 @@ class _TabButton extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         radius: 32,
-        child: SizedBox(
-          width: 64,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TabIcon(tab: tab, color: color),
-              const SizedBox(height: 4),
-              Text(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TabIcon(tab: tab, color: color),
+            const SizedBox(height: 4),
+            // Shrinks on a narrow phone with large text.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
                 tab.label,
                 maxLines: 1,
                 style: LoopdType.micro.copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: color),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

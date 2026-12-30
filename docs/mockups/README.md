@@ -577,7 +577,7 @@ Phase 12, part 2, group 28. Its use: give a job form each answer with one tap. T
 - **28c · Edit profile** is the sheet used until now, with the new fields. It opens directly while nothing is filled in.
 - **28d · Ask once for the links,** with Skip.
 - **28e · Choose resume** lists the Vault's documents, after the Vault lock.
-- The icon menu (Copy LinkedIn, Copy GitHub) is drawn by Android, so it has no board.
+- The icon menu (Copy LinkedIn, Copy GitHub, and Add expense since 30 Dec 2026) is drawn by Android, so it has no board.
 - **Approved by the owner on 27 Dec 2026.**
 
 ### 28f: the picture and name in Profile (27 Dec 2026, option A chosen and built)

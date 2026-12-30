@@ -1,10 +1,10 @@
 # Personal App — Product Proposal & Phased Roadmap
 
-Nov 16, 2026 · @Pursoth · Revision 3.6
+Nov 16, 2026 · @Pursoth · Revision 3.9
 
 ## Summary
 
-This is revision 3.8 of the proposal (Phase 12 chosen and investments removed, 26 December 2026; revision 3.7 moved recurring payments to Phase 12). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
+This is revision 3.9 of the proposal (Phase 15, widgets and the floating bubble, dropped, 30 December 2026; revision 3.8 chose Phase 12 and removed investments, 26 December 2026; revision 3.7 moved recurring payments to Phase 12). It keeps revision 2's scope, folds in every decision from six rounds of design review on the mockups ([docs/mockups](docs/mockups/README.md)), adds your answers of 16 November (cash, reminder times, the capture sheet and your phone), and records the architecture agreed in Phase 0A (section 13). It describes an Android-first, offline personal app built on capture, confirm, remember, with nine core modules and no paid or cloud dependency of any kind. Its one use of the internet is fetching your bank alert emails from your own Gmail, in the personal build only.
 
 - **Modules.** Today, Expenses, Lending, Travel, Notes, Tasks, Document Vault, Digital Wellbeing and an offline assistant. Notes, Tasks and the Vault are core, not deferred.
 - **Navigation.** Five tabs: Today, Money, Tickets (called Travel until 28 December 2026), Planner (Notes and Agenda) and More (Vault, Screen time and settings).
@@ -15,12 +15,21 @@ This is revision 3.8 of the proposal (Phase 12 chosen and investments removed, 2
 - **Digital Wellbeing.** Feasible on Android through usage access. Not currently feasible on iOS.
 - **Assistant.** One input in the capture sheet that shows what it understood as chips, plus fixed questions answered from your own data. No AI service of any kind.
 - **Platform.** Android 15 (API 35) is the minimum. iOS keeps compiling, and everything on it is marked Not Yet Verified because there is no iPhone to test on.
-- **Plan.** Sixteen phases, 0 to 15: bank email alerts became Phase 6 on 8 December 2026. On 26 December 2026 Phase 12 became your new picks, starting with repeating payments, investments were removed, and a Phase 13 of later ideas was added. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, your Phase 11 picks at day 101, then Phases 12 and 13 (not sized), Android v1.0 7 days after them and widgets with the floating bubble 7 days after that. There are no deadlines; the days only size the work.
+- **Plan.** Fifteen phases, 0 to 14 (Phase 15 was dropped on 30 December 2026): bank email alerts became Phase 6 on 8 December 2026. On 26 December 2026 Phase 12 became your new picks, starting with repeating payments, investments were removed, and a Phase 13 of later ideas was added. The first is an architecture discussion and the folder structure, then native spikes on your phone. Money with SMS capture at day 39, the full core at day 91, your Phase 11 picks at day 101, then Phases 12 and 13 (not sized), and Android v1.0 7 days after them. There are no deadlines; the days only size the work.
 - **Postponed.** Multi-device sync and the other postponed ideas are listed in TO-DO.md and have no time in the roadmap.
 - **Architecture.** Feature-first Flutter with Riverpod and go_router, a double-entry ledger in Drift on SQLCipher, Tink encryption with Keystore-protected keys, Kotlin in the app's own Android project, and a resumable encrypted backup (section 13).
 - **From you.** Open points in section 19: the architecture choices still pending.
 
 ## 1. What changed
+
+### Revision 3.9: no widgets and no floating bubble
+
+| Area | Revision 3.8 | Revision 3.9 (owner, 30 December 2026) |
+| --- | --- | --- |
+| Home-screen widgets | Phase 15 | Postponed (TO-DO.md). Notifications, reminders and Today already do their work, and a widget shows its figures outside App lock |
+| Floating bubble | Phase 15 | Removed (TO-DO.md). It needs an overlay permission and a permanent notification |
+| Add expense | From the + button | Also in the menu on Loopd's icon, for cash, which Loopd can't detect |
+| Order of what is left | Phase 14, then 15 | The Phase 13 ideas you choose, then Phase 14's full phone check and release 1.0 |
 
 ### Revision 3.8: Phase 12 chosen, investments removed
 
@@ -1032,11 +1041,13 @@ Changing the passphrase creates a new backup key and an immediate fresh backup. 
 | Document encryption | Feasible | Tink streaming encryption; speed to be confirmed on your phone in Phase 0B |
 | Encrypted backup to a folder you choose | Feasible | Through the system folder picker, with no cloud API; providers vary |
 | Offline assistant | Feasible as rules | Language features are out |
-| Home-screen widgets | Feasible | Buttons and read-only figures; no typing inside a widget |
-| Floating bubble | Feasible on Android, with a cost | Details below |
+| Home-screen widgets | Feasible; postponed (revision 3.9) | Buttons and read-only figures; no typing inside a widget |
+| Floating bubble | Feasible on Android, with a cost; removed (revision 3.9) | Details below |
 | Fully offline | Feasible | The store build ships without the internet permission, checked on every build. The personal build uses it only for bank emails from Gmail (revision 3.5) |
 
 ### The floating bubble, honestly
+
+**Removed on 30 December 2026 (revision 3.9).** This is why it was built last, and why it was dropped.
 
 A bubble over other apps needs the "Display over other apps" permission, which is a restricted setting for sideloaded apps on Android 15 and later ([explanation](https://androidauthority.com/android-15-restricted-settings-sideloading-3481098)). It also needs a foreground service for as long as the bubble is shown, which Android displays as a permanent notification. That is the only always-on component in the product.
 
@@ -1080,17 +1091,17 @@ Android is where everything is built, tested and used. On iOS, "Not Yet Verified
 | Bank alert emails fetched from Gmail | Yes, personal build (Phase 6) | Not built | Android-specific |
 | Transaction card as a notification | Yes | Not applicable | Android-specific |
 | "Save to Loopd" from selected text | Yes | No equivalent | Android-specific |
-| Floating bubble | Yes, opt-in, final phase | Not possible | Android-specific |
+| Floating bubble | Removed (30 December 2026) | Not possible | Android-specific |
 | Four-stage reminder as one updating notification | Yes | Separate notifications in one group | iOS-limited |
 | Final ticket notification that stays until Done | Yes | A standard notification that cannot be pinned | iOS-limited |
 | Sharing a file or text into the app | Yes | Coming Soon; needs a Swift share extension | iOS-limited |
 | Hiding content in the app switcher | Yes, and screenshots are blocked | Cover screen only, Not Yet Verified | iOS-limited |
-| Home-screen widgets | Yes, final phase | Coming Soon; needs a Swift widget | iOS-limited |
+| Home-screen widgets | Postponed (30 December 2026) | Coming Soon; needs a Swift widget | iOS-limited |
 | Digital Wellbeing | Yes | Hidden | Not currently feasible on iOS |
 
 ## 15. Phased roadmap
 
-Sixteen phases, 0 to 15: the architecture and project structure first, core modules next (with bank email alerts added as Phase 6 on 8 December 2026), then your picks (Phases 11 and 12), later ideas (Phase 13), hardening and release, and widgets with the floating bubble last. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
+Fifteen phases, 0 to 14: the architecture and project structure first, core modules next (with bank email alerts added as Phase 6 on 8 December 2026), then your picks (Phases 11 and 12), later ideas (Phase 13), and hardening and release last. Phase 15, widgets and the floating bubble, was dropped on 30 December 2026. Estimates are focused days of about six hours and carry roughly 30% uncertainty either way. No time is allocated to anything removed in section 12.
 
 [embedded content: Roadmap · 13 phases, 4 release gates
 
@@ -1296,9 +1307,11 @@ The main rule: Loopd finds it, you tap once, and typing is the last option. Noth
 | Moved out | Investments are removed, and the other ideas of 19 December are postponed (TO-DO.md) |
 | Status | **Started 26 December 2026.** Part 1's first pull request is built and approved (26 December 2026) |
 
-### Phase 13: Later ideas (not sized, not scheduled)
+### Phase 13: Your later ideas (not sized)
 
-Ideas you want kept for later (26 December 2026). Nothing is designed or built until you schedule it: **Where did I park**, **Decide for me**, **a hotspot card**, and **one photo a day**.
+**Started on 30 December 2026,** in this order: Where did I park, Decide for me, One photo a day. The hotspot card is dropped. Details are in proposal-status.md, "Phase 13".
+
+The ideas you kept on 26 December 2026: **Where did I park**, **Decide for me**, **a hotspot card**, and **one photo a day**.
 
 ### Phase 14: Hardening and release (7 days)
 
@@ -1311,7 +1324,9 @@ Ideas you want kept for later (26 December 2026). Nothing is designed or built u
 | Tested on Android | A full regression checklist, a 24-hour battery check with detection switched on, and a restore drill of a real backup into a second install (an emulator, or the store flavour once it has its own application id) |
 | Needs an iPhone | Nothing new. The README states that iOS is Not Yet Verified |
 
-### Phase 15: Home-screen widgets and floating bubble (7 days)
+### Phase 15: Home-screen widgets and floating bubble (dropped)
+
+**Dropped on 30 December 2026 (revision 3.9).** Widgets are postponed and the bubble is removed (TO-DO.md). The table below is kept as a record.
 
 | Item | Detail |
 | --- | --- |
@@ -1336,7 +1351,6 @@ There is no deadline. You said on 16 November that time is not a constraint, so 
 | Your Phase 11 picks | 0 to 11 | 101 |
 | Your Phase 12 picks | 0 to 12 | 101 plus Phase 12 |
 | v1.0 Android | 0 to 14 | 108 plus Phases 12 and 13 |
-| v1.1 with widgets and bubble | 0 to 15 | 115 plus Phases 12 and 13 |
 
 Revision 3.8 removes investments, chooses five parts for Phase 12, and adds Phase 13 for later ideas; neither is sized.
 
@@ -1367,7 +1381,7 @@ How revision 2 moved Android v1.0 from 74 days to 86:
 | Global Search removed from the Money phase | -1 |
 | Borrowing removed from the Lending phase | -1 |
 
-Phase 15 adds 7 days for widgets and the bubble (Phase 13 before revision 3.6, Phase 14 before 3.8). The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
+Phase 15, 7 days for widgets and the bubble, was dropped in revision 3.9. The former 8-day iOS phase is gone; keeping the iOS build compiling is part of each phase.
 
 Running cost is zero. There is no API, no server and no subscription. Fees arise only if you later publish to a store.
 
@@ -1383,7 +1397,7 @@ The largest risks are device behaviour on Android and the size of the scope for 
 | The SQLCipher build behind the `sqlite3` package lags or breaks | An upgrade is blocked | Pinned versions; SQLite3MultipleCiphers in SQLCipher 4 mode is the documented fallback |
 | A cloud provider does not offer folder access, or uploads late | Backups do not reach the cloud | Tested in Phase 0B; a local folder plus your own sync app as the fallback; a backup counts only after it is read back |
 | Android stops a long background backup | A backup is left half-written | Backups are written in parts and resume from the last finished part; the last good backup is never touched |
-| Restricted settings on a sideloaded build | SMS, usage access and the bubble stay off until allowed | One guided step covers all of them |
+| Restricted settings on a sideloaded build | SMS and usage access stay off until allowed | One guided step covers all of them |
 | A bank rewords its SMS | Cards from that bank become unclear items that need Review | Generic extractor, then a template update with new fixtures |
 | Google Play refuses SMS access | No store version with detection | The personal build is the product. Play is in TO-DO.md |
 | Android tightens sideloading | More friction installing your own build | Register a limited-distribution developer account before it applies in India |
@@ -1394,7 +1408,6 @@ The largest risks are device behaviour on Android and the size of the scope for 
 | Google stops app passwords for IMAP | Bank emails stop arriving | Paste or share the email text; the choice comes back to you |
 | Cash spending is forgotten | Cash totals are low, because cash spending sends no SMS | Adding a cash expense takes one sheet or one capture line |
 | Usage figures vary between manufacturers | Wellbeing totals differ from the system's | Compared over a week in Phase 9 and stated in the screen |
-| The bubble's service is stopped by the system | The bubble disappears | Opt-in, restarted when the app opens, built last |
 
 ### Dependencies
 
@@ -1472,11 +1485,12 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **Your fixes before Phase 10.** Two rounds of fixes after Phase 9 and drawing rounds 37 to 42 (your picture on Today, pulling Today down to check bank emails, a card's optional due date, the new card face, the bill's buttons, the toast and the ocean spending card) were merged as #124 on 13 December 2026, before Phase 10. Details are in `proposal-status.md`, "Fixes before Phase 10".
 - [x] **Phase 11 and the order after it.** Phase 11 is a ticket from its PDF or a photo, spending trends (month by month, categories this month against last, by weekday), recurring items you add and confirm with upcoming debits, money you owe, split a bill and shop history, the ticket first. Budgets are removed. Investments move up to Phase 12, with more ideas chosen there; hardening becomes Phase 13 and widgets Phase 14 (19 December 2026).
 - [x] **Recurring payments.** Moved from Phase 11 to Phase 12, in the section under More with Investments, not on the Money tab; repeats include every N days for a prepaid SIM recharge. Phase 11 keeps five parts: money you owe, split a bill and shop history are left (revision 3.7, 19 December 2026). **Changed on 26 December 2026 (revision 3.8):** they live in the Planner's Agenda, and there is no Investments section.
+- [x] **Phase 15.** Dropped: widgets are postponed and the floating bubble is removed. Add expense goes in the menu on Loopd's icon instead (30 December 2026).
 - [x] **Phase 12.** Repeating payments, a profile sheet, show tickets, a background test, and job mail alerts only if the test passes. It failed, so job mail alerts were dropped (29 December 2026). Investments are removed. Hardening becomes Phase 14 and widgets Phase 15 (26 December 2026).
 
 ### Still open
 
-- [ ] **Phase 13's later ideas.** Which of them to build, and when (26 December 2026).
+- [x] **Phase 13's later ideas.** Where did I park, Decide for me and One photo a day, in this order; the hotspot card is dropped (30 December 2026).
 
 The last architecture choices were answered on 29 December 2026:
 

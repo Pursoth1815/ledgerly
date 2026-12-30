@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.pursoth.loopd.share.AddExpenseActivity
 import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
@@ -20,6 +21,8 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
     private var packing = false
 
     override fun takeText(): SharedTextInfo? = SharedText.take()?.let { SharedTextInfo(it.text, it.selected) }
+
+    override fun takeAddExpense(): Boolean = AddExpenseActivity.take()
 
     /** Opens Android's share sheet. The owner picks where it goes, if anywhere. */
     override fun shareText(text: String) {

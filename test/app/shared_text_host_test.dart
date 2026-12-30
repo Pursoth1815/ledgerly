@@ -116,6 +116,38 @@ void main() {
     expect(share.text, isNull);
   });
 
+  testWidgets('Add expense in the icon menu opens the empty form once, and waits for App lock', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final share = FakeShareApi()..addExpense = true;
+    final device = FakeDeviceAuth()..passes = false;
+    await pumpLoopdApp(
+      tester,
+      share: share,
+      device: device,
+      appLock: const AppLockSettings(enabled: true),
+      seed: account,
+    );
+    await settle(tester);
+    expect(find.byType(ExpenseSheet), findsNothing);
+    expect(share.addExpense, isTrue);
+    device.passes = true;
+    await tester.tap(find.text('Unlock'));
+    await settle(tester);
+    expect(find.byType(ExpenseSheet), findsOneWidget);
+    expect(share.addExpense, isFalse);
+  });
+
+  testWidgets('Add expense in the icon menu opens the form over an open Loopd', (tester) async {
+    final share = FakeShareApi();
+    await pumpLoopdApp(tester, share: share, seed: account);
+    await settle(tester);
+    share.addExpense = true;
+    await comeBack(tester);
+    await comeBack(tester);
+    expect(find.byType(ExpenseSheet), findsOneWidget);
+  });
+
   testWidgets('Bank message with no payment: Add expense myself opens the form', (tester) async {
     final share = FakeShareApi()..text = 'See you at 5';
     await pumpLoopdApp(tester, share: share, seed: account);

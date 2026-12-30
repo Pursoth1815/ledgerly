@@ -497,6 +497,9 @@ abstract class ShareApi {
   /// has been read. It is kept in memory only.
   SharedTextInfo? takeText();
 
+  /// Whether "Add expense" in the icon's menu was tapped. True once.
+  bool takeAddExpense();
+
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   void shareText(String text);
@@ -515,8 +518,8 @@ abstract class ShareApi {
   /// hidden in the preview Android shows.
   void copyText(String text, bool private);
 
-  /// The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
-  /// while it has a link (Phase 12, part 2). Android keeps these two links
+  /// The menu on Loopd's icon: "Add expense", then "Copy LinkedIn" and "Copy
+  /// GitHub", each only while it has a link (Phase 12, part 2). Android keeps these two links
   /// itself, outside Loopd's encryption.
   void setCopyLinks(String? linkedIn, String? gitHub);
 

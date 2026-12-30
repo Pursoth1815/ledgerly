@@ -3411,6 +3411,8 @@ interface ShareApi {
    * has been read. It is kept in memory only.
    */
   fun takeText(): SharedTextInfo?
+  /** Whether "Add expense" in the icon's menu was tapped. True once. */
+  fun takeAddExpense(): Boolean
   /**
    * Opens Android's share sheet with [text], such as a lending statement.
    * Loopd sends nothing itself.
@@ -3433,8 +3435,8 @@ interface ShareApi {
    */
   fun copyText(text: String, private: Boolean)
   /**
-   * The menu on Loopd's icon: "Copy LinkedIn" and "Copy GitHub", each only
-   * while it has a link (Phase 12, part 2). Android keeps these two links
+   * The menu on Loopd's icon: "Add expense", then "Copy LinkedIn" and "Copy
+   * GitHub", each only while it has a link (Phase 12, part 2). Android keeps these two links
    * itself, outside Loopd's encryption.
    */
   fun setCopyLinks(linkedIn: String?, gitHub: String?)
@@ -3460,6 +3462,21 @@ interface ShareApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.takeText())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.takeAddExpense$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeAddExpense())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

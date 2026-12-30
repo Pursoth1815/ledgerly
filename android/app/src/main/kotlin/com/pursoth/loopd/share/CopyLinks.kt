@@ -14,12 +14,12 @@ import com.pursoth.loopd.MainActivity
 import com.pursoth.loopd.R
 
 /**
- * Copy LinkedIn and Copy GitHub in the menu on Loopd's icon (Phase 12, part
- * 2). Android keeps the two links itself, outside Loopd's encryption, so
+ * The menu on Loopd's icon: Add expense, always, then Copy LinkedIn and Copy
+ * GitHub (Phase 12, part 2). Android keeps the two links itself, outside Loopd's encryption, so
  * nothing but public links goes here (owner, 27 Dec 2026).
  */
 object CopyLinks {
-    /** Shows an entry for each link there is, and takes the others away. */
+    /** Shows Add expense and an entry for each link there is, and takes the others away. */
     fun set(context: Context, linkedIn: String?, gitHub: String?) {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
         val links = mapOf("LinkedIn" to linkedIn, "GitHub" to gitHub)
@@ -27,19 +27,16 @@ object CopyLinks {
         // One the owner dragged to the home screen stays there: it works
         // again with its link, and is greyed out without it.
         manager.enableShortcuts(shown.keys.map(::id))
-        manager.dynamicShortcuts = shown.entries.mapIndexed { rank, (name, link) ->
-            ShortcutInfo.Builder(context, id(name))
-                .setActivity(ComponentName(context, MainActivity::class.java))
-                .setShortLabel("Copy $name")
-                .setIcon(Icon.createWithResource(context, R.drawable.shortcut_copy))
-                .setRank(rank)
-                .setIntent(
+        val addExpense = Intent(Intent.ACTION_VIEW).setClass(context, AddExpenseActivity::class.java)
+        manager.dynamicShortcuts =
+            listOf(entry(context, "add-expense", "Add expense", R.drawable.shortcut_add, 0, addExpense)) +
+            shown.entries.mapIndexed { index, (name, link) ->
+                val copy =
                     Intent(Intent.ACTION_VIEW)
                         .setClass(context, CopyLinkActivity::class.java)
-                        .putExtra(CopyLinkActivity.LINK, link),
-                )
-                .build()
-        }
+                        .putExtra(CopyLinkActivity.LINK, link)
+                entry(context, id(name), "Copy $name", R.drawable.shortcut_copy, index + 1, copy)
+            }
         manager.disableShortcuts((links.keys - shown.keys).map(::id), "This link is no longer in Loopd")
     }
 
@@ -51,6 +48,15 @@ object CopyLinks {
         }
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
+
+    private fun entry(context: Context, id: String, label: String, icon: Int, rank: Int, opens: Intent) =
+        ShortcutInfo.Builder(context, id)
+            .setActivity(ComponentName(context, MainActivity::class.java))
+            .setShortLabel(label)
+            .setIcon(Icon.createWithResource(context, icon))
+            .setRank(rank)
+            .setIntent(opens)
+            .build()
 
     private fun id(name: String) = "copy-${name.lowercase()}"
 }

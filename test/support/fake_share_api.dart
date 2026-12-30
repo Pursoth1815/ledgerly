@@ -54,6 +54,16 @@ class FakeShareApi extends ShareApi {
     return canOpen;
   }
 
+  /// "Add expense" in the icon's menu was tapped.
+  bool addExpense = false;
+
+  @override
+  Future<bool> takeAddExpense() async {
+    final taken = addExpense;
+    addExpense = false;
+    return taken;
+  }
+
   @override
   Future<SharedTextInfo?> takeText() async {
     final taken = text;

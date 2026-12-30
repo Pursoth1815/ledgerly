@@ -49,9 +49,10 @@ void main() {
 
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
     // 130% is the aim; 150% leaves room.
-    for (final size in [1.3, 1.5]) {
-      testWidgets('reads at ${(size * 100).round()}%, ${theme.name}', (tester) async {
-        tester.view.physicalSize = const Size(1080, 2340);
+    // 320 wide is a common phone with Android's largest display size.
+    for (final (size, width) in [(1.3, 392.7), (1.5, 392.7), (1.3, 320.0), (1.5, 320.0)]) {
+      testWidgets('reads at ${(size * 100).round()}%, ${width.round()} wide, ${theme.name}', (tester) async {
+        tester.view.physicalSize = Size(width * 2.75, 2340);
         tester.view.devicePixelRatio = 2.75;
         tester.platformDispatcher.textScaleFactorTestValue = size;
         addTearDown(tester.view.reset);
@@ -61,7 +62,8 @@ void main() {
         Future<void> check({bool contrast = true}) async {
           await tester.pumpAndSettle();
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          if (contrast) await expectLater(tester, meetsGuideline(textContrastGuideline));
+          // Narrow, the rule takes a neighbour's colour for the text's.
+          if (contrast && width > 320) await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
 
         Future<void> open(String name, {bool contrast = true}) async {
@@ -83,8 +85,15 @@ void main() {
         await tab('Money');
         await open('Dues');
         await open('Expenses');
+        // On a narrow phone it starts behind the tab bar.
+        final money = find.byType(Scrollable).hitTestable().first;
+        await tester.drag(money, const Offset(0, -200));
+        await tester.pumpAndSettle();
         await open('Spending trends');
-        await back();
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded).last);
+        await tester.pumpAndSettle();
+        await tester.drag(money, const Offset(0, 400));
+        await tester.pumpAndSettle();
         // The rule takes a card's colour, just under it, for a title's.
         await open('Accounts and cards', contrast: false);
         await tester.tapAt(const Offset(20, 20));

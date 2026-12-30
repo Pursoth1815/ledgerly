@@ -94,6 +94,15 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Add expense in the same menu: it opens the Loopd that is already
+             there with the form. -->
+        <activity
+            android:name=".share.AddExpenseActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- The journey alarms and the ticket's Done (ADR 0008). Only Loopd's own
              alarms and buttons reach it. -->
         <receiver

@@ -1,6 +1,6 @@
 # The full phone check (Phase 14, part 6)
 
-**Paused (owner, 30 Dec 2026):** it runs after the Phase 13 ideas the owner chooses, so that it covers everything once.
+**Next to run.** It was paused on 30 Dec 2026 for Phase 13, which was finished on 31 Dec 2026, so it now covers everything once.
 
 Everything still Not Yet Verified, collected on 30 Dec 2026 from `proposal-status.md` and the ADRs, for the owner's Tecno (HiOS 16.3, Android 16). iOS is not in it: it stays Not Yet Verified or Coming Soon.
 
@@ -72,6 +72,15 @@ Each line ends as **Passed**, **Failed** (fixed, then tried again), or **Waiting
 | 4.1 | Yesterday's total and the top three apps are close to Digital Wellbeing's | |
 | 4.2 | Yesterday's unlocks are close | |
 | 4.3 | A day from two weeks ago still shows | |
+
+## New in Phase 13 (when you are out)
+
+| # | Check | Result |
+| --- | --- | --- |
+| N1 | Parked here outside: how long it takes, and Open in Maps opens near the vehicle | |
+| N2 | Parked here in a basement: a photo does it | |
+| N3 | Decide for me's cards move smoothly, and the vibration comes with the answer | |
+| N4 | Add expense in the menu on Loopd's icon | |
 
 ## Session 5: 24 hours on battery
 

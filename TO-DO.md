@@ -84,8 +84,9 @@ These are out of scope and must not come back under another name:
 - Job mail alerts from Gmail (owner, 29 Dec 2026). The background test failed: the phone runs most checks only when Loopd is opened
 - The floating bubble over other apps (owner, 30 Dec 2026): it needs an overlay permission and a permanent notification. Add expense is in the menu on Loopd's icon instead
 - A hotspot card with a QR code (owner, 30 Dec 2026): Android's hotspot settings can usually show one already
+- One photo a day, a picture diary with a month calendar (owner, 31 Dec 2026), dropped before any drawing
 
 ## Moved into the plan
 
 - Tracking money you owe, and reading a ticket's details from its PDF, are in Phase 11 now (proposal revision 3.6), with spending trends, split a bill and shop history. Recurring items and upcoming debits moved to Phase 12 (revision 3.7) and are its part 1, repeating payments in the Agenda (revision 3.8).
-- Where did I park, Decide for me and One photo a day are Phase 13, started on 30 Dec 2026.
+- Where did I park and Decide for me were Phase 13, finished on 31 Dec 2026.

@@ -77,6 +77,10 @@ Passenger Details
     expect((side.travelClass, side.coach, side.seat, side.berth), ('3A', 'B2', '17', 'SL'));
     final waiting = parseTicketPdf(slip('GNWL/30 GNWL/12'))!;
     expect((waiting.coach, waiting.seat, waiting.berth, waiting.seatStatus), (null, null, null, 'GNWL 12'));
+    final window = parseTicketPdf(slip('CNF/D5/23/WINDOW SIDE CNF/D5/23/WINDOW SIDE'))!;
+    expect((window.coach, window.seat, window.berth), ('D5', '23', 'WS'));
+    final noChoice = parseTicketPdf(slip('CNF/D5/24/NC CNF/D5/24/NC'))!;
+    expect((noChoice.coach, noChoice.seat, noChoice.berth), ('D5', '24', null));
     final rac = parseTicketPdf(slip('RAC/S7/41 RAC/S7/41'))!;
     expect((rac.coach, rac.seat, rac.berth, rac.seatStatus), ('S7', '41', null, 'RAC'));
   });
@@ -100,6 +104,7 @@ Seat No/s : 7LB
       ('CHENNAI-KILAMBAKKAM-KCBT', 'TRICHY KKBT', 'CHENNAI KCBT BAY 2'),
     );
     expect((ticket.seat, ticket.departMinute, ticket.number), ('7LB', 4 * 60 + 30, '852LB'));
+    expect(parseTicketPdf(text.replaceFirst('Seat No/s : 7LB', 'Seat No/s : 7LB, 8lb'))!.seat, '7LB, 8LB');
   });
 
   test('SETC and TNSTC: the e-ticket voucher, with the pickup point and time', () {

@@ -9,7 +9,7 @@ import android.provider.DocumentsContract
 import android.util.Log
 import com.pursoth.loopd.background.BackgroundRunLog
 import com.pursoth.loopd.background.logEvent
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.background.BackgroundJobWorker
 import com.pursoth.loopd.backup.BackupException
 import com.pursoth.loopd.backup.BackupFailure
@@ -44,7 +44,7 @@ import kotlin.coroutines.resume
  *
  * Heavy work (Argon2id, encryption, reading back) runs on one background
  * thread, one call at a time. The folder picker needs the activity, which
- * [MainActivity] hands over with [attach].
+ * [LoopdActivity] hands over with [attach].
  *
  * Logs only what happened and failure codes, never names, keys or sizes of
  * what is inside.
@@ -280,7 +280,7 @@ class BackupApiImpl private constructor(private val context: Context) : BackupAp
         // Loopd's own screen by name: profile builds have a second launcher
         // icon (the Phase 0B spike lab), which the package's launch intent
         // could pick instead.
-        val launch = Intent(context, MainActivity::class.java)
+        val launch = Intent(context, LoopdActivity::class.java)
             .setAction(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

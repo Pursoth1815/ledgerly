@@ -32,10 +32,12 @@ import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
 import com.pursoth.loopd.bridge.UsageApi
 import com.pursoth.loopd.bridge.UsageApiImpl
+import com.pursoth.loopd.icon.FestivalIconWorker
+import com.pursoth.loopd.icon.FestivalIcons
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity() {
+class LoopdActivity : FlutterActivity() {
     private var connection: EngineConnection? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,17 @@ class MainActivity : FlutterActivity() {
             JourneyApiImpl.shared(applicationContext).onIntent(intent)
         }
         super.onCreate(savedInstanceState)
+        FestivalIconWorker.schedule(applicationContext)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        FestivalIcons.onScreen(applicationContext, true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        FestivalIcons.onScreen(applicationContext, false)
     }
 
     override fun onNewIntent(intent: Intent) {

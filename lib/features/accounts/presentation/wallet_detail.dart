@@ -7,12 +7,13 @@ import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
-import 'bill_due_sheet.dart';
+import 'bill_panel.dart';
 import 'short_dates.dart';
 import 'wallet_card.dart';
 
-/// What rises in under an opened card (mockups A2 to A4): its spending with
-/// its ring (a card's bill running now, or this month), the bill due for a card, and the actions.
+/// What rises in under an opened card (mockups A2 to A4): the bill running
+/// now for a card with a billing date ([BillPanel]), else this month's
+/// spending with its ring, and the actions.
 /// [progress] is the wallet's open animation, so Back plays it in reverse.
 class WalletDetail extends StatelessWidget {
   const WalletDetail({
@@ -54,14 +55,13 @@ class WalletDetail extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _rise(0, _SpentTile(item: item, now: now, accent: accent, tint: tint, ring: ring)),
-          if (item.nextDue != null) ...[
-            const SizedBox(height: LoopdSpace.md),
-            _rise(1, _DueTile(item: item, now: now)),
-          ],
+          _rise(0, switch (item.running) {
+            final bill? => BillPanel(item: item, bill: bill, now: now, drawn: ring),
+            null => _SpentTile(item: item, now: now, accent: accent, tint: tint, ring: ring),
+          }),
           const SizedBox(height: LoopdSpace.md),
           _rise(
-            2,
+            1,
             Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(22)),
@@ -116,11 +116,7 @@ class _SpentTile extends StatelessWidget {
     final c = context.colors;
     final amount = formatRupees(item.spentPaise);
     final percent = '${(item.share * 100).round()}%';
-    // A card on a bill counts from the bill's first day (owner, 10 Dec 2026).
-    final title = switch (item.spentFrom) {
-      final from? => 'Spent since ${shortDay(from)}',
-      null => 'Spent in ${longMonth(now)}',
-    };
+    final title = 'Spent in ${longMonth(now)}';
     final count = item.expenses == 1 ? '1 expense' : '${item.expenses} expenses';
     return Semantics(
       container: true,
@@ -206,97 +202,6 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RingPainter oldDelegate) =>
       oldDelegate.value != value || oldDelegate.colour != colour || oldDelegate.track != track;
-}
-
-class _DueTile extends StatelessWidget {
-  const _DueTile({required this.item, required this.now});
-
-  final WalletItem item;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final due = item.nextDue!;
-    final today = DateTime(now.year, now.month, now.day);
-    final days = (due.difference(today).inHours / 24).round();
-    final colour = days <= 7 ? c.review : c.creditCard;
-    final left = days == 0 ? 'Due today' : (days == 1 ? '1 day left' : '$days days left');
-    return Semantics(
-      container: true,
-      label: 'Billing date ${shortDay(due)}, $left',
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(LoopdSpace.md, LoopdSpace.md, LoopdSpace.lg, LoopdSpace.md),
-        decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(22)),
-        child: Row(
-          children: [
-            Container(
-              width: 50,
-              height: 54,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(13)),
-              child: Column(
-                children: [
-                  Container(
-                    height: 18,
-                    width: double.infinity,
-                    color: colour,
-                    alignment: Alignment.center,
-                    child: Text(
-                      shortMonth(due).toUpperCase(),
-                      style: LoopdType.micro.copyWith(
-                        color: c.onAccent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text('${due.day}', style: LoopdType.amount.copyWith(color: c.textPrimary, fontSize: 21)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Billing date ${shortDay(due)}', style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Every month on the ${dayOrdinal(item.account!.billDueDay!)}'
-                    '${item.account!.billPayDays == null ? '' : ' · due ${billPayText(item.account!.billPayDays!)}'}',
-                    style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: LoopdSpace.sm),
-            if (days == 0)
-              Text(
-                'Today',
-                style: LoopdType.bodyStrong.copyWith(color: colour, fontWeight: FontWeight.w800),
-              )
-            else
-              Column(
-                children: [
-                  Text('$days', style: LoopdType.amount.copyWith(color: colour, fontSize: 22, height: 1.1)),
-                  Text(
-                    days == 1 ? 'day left' : 'days left',
-                    style: LoopdType.micro.copyWith(color: c.textMuted, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ActionRow extends StatelessWidget {

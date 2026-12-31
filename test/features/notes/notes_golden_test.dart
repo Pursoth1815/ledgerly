@@ -13,6 +13,7 @@ import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
+import 'package:loopd/features/notes/presentation/note_colour_picker.dart';
 
 import '../../support/golden_fonts.dart';
 
@@ -121,11 +122,9 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/notes_empty_$name.png'));
     });
 
-    testWidgets('Edit note, a checklist, $name', (tester) async {
+    testWidgets('a saved note window, a checklist, $name', (tester) async {
       await pump(tester, brightness);
-      await tester.tap(find.bySemanticsLabel(RegExp('^Trichy trip, ')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Edit note'));
+      await tester.longPress(find.bySemanticsLabel(RegExp('^Trichy trip, ')));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_checklist_$name.png'));
     });
@@ -141,6 +140,20 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_text_$name.png'));
+    });
+
+    testWidgets('any colour, from the wheel, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.longPress(find.bySemanticsLabel(RegExp('^Trichy trip, ')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Any colour'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(find.byKey(NoteColourPicker.wheelKey)) + const Offset(-90, 20));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_wheel_$name.png'));
+      await tester.tap(find.text('Use this colour'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_any_colour_$name.png'));
     });
   }
 }

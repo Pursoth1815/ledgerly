@@ -79,6 +79,21 @@ void main() {
 
   tearDown(() => db.close());
 
+  test('a bill says what the one before it came to, its late refunds taken off', () async {
+    await spend(900, DateTime(2026, 10, 10, 9)); // two bills before
+    final shoes = await spend(2000, DateTime(2026, 11, 2, 9));
+    await spend(500, DateTime(2026, 11, 20, 9));
+    expect((await bill()).lastTotalPaise, 200000);
+    await ledger.recordRefund(
+      originalId: shoes,
+      amountPaise: 30000,
+      method: PaymentMethod.creditCard,
+      destinationAccountId: kiwi,
+      occurredAt: DateTime(2026, 11, 21, 9),
+    );
+    expect((await bill()).lastTotalPaise, 170000, reason: 'the last bill, still owed, took it');
+  });
+
   group('billDueIn', () {
     test('uses the last day of a short month', () {
       expect(billDueIn(31, 2027, 2), DateTime(2027, 2, 28));
@@ -113,25 +128,84 @@ void main() {
       expect(b.isPaid, isFalse);
     });
 
-    test("a refund comes off the bill of the day it came back, not its purchase's (owner, 29 Dec 2026)", () async {
-      now = DateTime(2026, 12, 27, 18);
-      final card = (await ledger.accounts(AccountKind.creditCard)).single;
-      final bought = await spend(1540, DateTime(2026, 12, 10, 10));
-      await spend(900, DateTime(2026, 12, 20, 10));
-      final before = await bills.billDue(card, DateTime(2026, 12, 18));
-      await ledger.recordRefund(
-        originalId: bought,
-        amountPaise: 51240,
+    group('a refund that comes after the bill is made (owner, 31 Dec 2026)', () {
+      final made = DateTime(2026, 12, 18);
+      final running = DateTime(2027, 1, 18);
+      late String bought;
+
+      Future<void> refund(int rupees, DateTime at, {String? of}) => ledger.recordRefund(
+        originalId: of ?? bought,
+        amountPaise: rupees * 100,
         method: PaymentMethod.creditCard,
         destinationAccountId: kiwi,
-        occurredAt: DateTime(2026, 12, 26, 12),
+        occurredAt: at,
       );
-      final made = await bills.billDue(card, DateTime(2026, 12, 18));
-      expect((before!.totalPaise, made!.totalPaise), (154000, 154000), reason: 'the bill of 18 Dec is made already');
-      expect((await bills.billDue(card, DateTime(2027, 1, 18)))!.totalPaise, 38760);
-      // Spending still falls in the month of the purchase, as before.
-      final december = await ledger.spending(DateTime(2026, 12), DateTime(2027));
-      expect(december.totalPaise, 244000 - 51240);
+      Future<CardBill> on(DateTime due) async => (await bills.billDue((await ledger.getAccount(kiwi))!, due))!;
+
+      setUp(() async {
+        now = DateTime(2026, 12, 28, 18);
+        await ledger.saveAccountDetails(kiwi, nickname: 'Kiwi', isDefault: false, billDueDay: 18, payDays: (days: 18));
+        bought = await spend(1540, DateTime(2026, 12, 10, 10));
+        await spend(900, DateTime(2026, 12, 20, 10));
+      });
+
+      test('comes off that bill while it is owed, so the smaller payment pays it in full', () async {
+        await refund(400, DateTime(2026, 12, 26, 12));
+        final owing = (await bills.todayBills()).single.bill;
+        expect((owing.totalPaise, owing.leftPaise), (114000, 114000));
+        expect((await bills.nextBills()).single.leftPaise, 114000, reason: 'its notification asks for the same');
+
+        await cardSays(1140, DateTime(2026, 12, 27, 9));
+        await bills.syncAdjustments();
+        expect(await bills.todayBills(), isEmpty, reason: 'nothing is left to pay, and nothing was paid beyond it');
+        expect((await on(made)).totalPaise, 114000);
+        expect(((await on(running)).totalPaise, (await on(running)).paidPaise), (90000, 0));
+        // Spending still falls in the month of the purchase, as before.
+        expect((await ledger.spending(DateTime(2026, 12), DateTime(2027))).totalPaise, 244000 - 40000);
+      });
+
+      test('comes off the next bill once that one is paid', () async {
+        await cardSays(1540, DateTime(2026, 12, 22, 9));
+        await refund(400, DateTime(2026, 12, 26, 12));
+        expect((await on(made)).totalPaise, 154000);
+        expect((await on(running)).totalPaise, 50000);
+        expect(await bills.todayBills(), isEmpty);
+      });
+
+      test('beyond what is still owed, the rest comes off the next bill', () async {
+        await cardSays(1340, DateTime(2026, 12, 22, 9));
+        await refund(450, DateTime(2026, 12, 26, 12));
+        expect((await on(made)).totalPaise, 134000);
+        expect((await on(running)).totalPaise, 65000);
+        expect(await bills.todayBills(), isEmpty);
+      });
+
+      test('for something bought since, it stays with its own bill', () async {
+        final later = await spend(300, DateTime(2026, 12, 21, 10));
+        await refund(300, DateTime(2026, 12, 26, 12), of: later);
+        expect(((await on(made)).totalPaise, (await on(running)).totalPaise), (154000, 90000));
+      });
+
+      test('a bill marked as paid takes only the ones before its last payment', () async {
+        await refund(400, DateTime(2026, 12, 24, 12));
+        await cardSays(1100, DateTime(2026, 12, 25, 9));
+        await bills.markPaid((await bills.todayBills()).single.bill);
+        await refund(250, DateTime(2026, 12, 26, 12));
+        expect(((await on(made)).totalPaise, (await on(running)).totalPaise), (114000, 65000));
+        expect(await bills.todayBills(), isEmpty);
+      });
+
+      test('is listed inside its expense, or by itself on a bill without it', () async {
+        await refund(400, DateTime(2026, 12, 19, 12));
+        await cardSays(1140, DateTime(2026, 12, 22, 9));
+        await refund(250, DateTime(2026, 12, 26, 12));
+        final first = await on(made);
+        expect((first.entries.length, first.listed.single.id), (2, bought));
+        expect(first.listed.single.refundedPaise, 65000);
+        final next = await on(running);
+        expect([for (final entry in next.listed) entry.isRefund], [true, false]);
+        expect(next.totalPaise, 65000);
+      });
     });
 
     test("the bank's refund message waits as a refund on the card, and never pays its bill", () async {

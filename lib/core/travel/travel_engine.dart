@@ -163,7 +163,8 @@ class TravelEngine {
         arriveMinute: input.arriveMinute,
         number: clean(input.number),
         operator: train ? null : clean(input.operator),
-        travelClass: train ? clean(input.travelClass)?.toUpperCase() : null,
+        // A bus's class of service, as printed, picks its seat plan.
+        travelClass: train ? clean(input.travelClass)?.toUpperCase() : clean(input.travelClass),
         coach: train ? clean(input.coach)?.toUpperCase() : null,
         seat: clean(input.seat),
         berth: train ? clean(input.berth)?.toUpperCase() : null,

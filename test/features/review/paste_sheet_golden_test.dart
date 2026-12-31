@@ -73,7 +73,7 @@ void main() {
               home: Builder(
                 builder: (context) => Scaffold(
                   body: TextButton(
-                    onPressed: () => showPasteSheet(context, text: text),
+                    onPressed: () => showPasteSheet(context, text: text, clock: () => now),
                     child: const Text('open'),
                   ),
                 ),

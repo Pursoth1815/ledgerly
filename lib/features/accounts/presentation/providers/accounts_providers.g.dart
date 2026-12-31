@@ -166,3 +166,77 @@ final class WalletSpendingFamily extends $Family
   @override
   String toString() => r'walletSpendingProvider';
 }
+
+/// Each card's bill running on [day], by card, for the wallet's amounts.
+
+@ProviderFor(runningBills)
+final runningBillsProvider = RunningBillsFamily._();
+
+/// Each card's bill running on [day], by card, for the wallet's amounts.
+
+final class RunningBillsProvider
+    extends $FunctionalProvider<AsyncValue<Map<String, CardBill>>, Map<String, CardBill>, Stream<Map<String, CardBill>>>
+    with $FutureModifier<Map<String, CardBill>>, $StreamProvider<Map<String, CardBill>> {
+  /// Each card's bill running on [day], by card, for the wallet's amounts.
+  RunningBillsProvider._({required RunningBillsFamily super.from, required DateTime super.argument})
+    : super(
+        retry: null,
+        name: r'runningBillsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$runningBillsHash();
+
+  @override
+  String toString() {
+    return r'runningBillsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, CardBill>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, CardBill>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return runningBills(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RunningBillsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$runningBillsHash() => r'39a8bc3722af16d09140db4b1c6c788f31082c44';
+
+/// Each card's bill running on [day], by card, for the wallet's amounts.
+
+final class RunningBillsFamily extends $Family with $FunctionalFamilyOverride<Stream<Map<String, CardBill>>, DateTime> {
+  RunningBillsFamily._()
+    : super(
+        retry: null,
+        name: r'runningBillsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Each card's bill running on [day], by card, for the wallet's amounts.
+
+  RunningBillsProvider call(DateTime day) => RunningBillsProvider._(argument: day, from: this);
+
+  @override
+  String toString() => r'runningBillsProvider';
+}

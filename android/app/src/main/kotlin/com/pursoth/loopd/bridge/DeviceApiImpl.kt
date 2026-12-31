@@ -16,7 +16,7 @@ import kotlin.coroutines.resume
 /**
  * Pigeon host implementation of [DeviceApi]: the phone's own fingerprint,
  * face or PIN check, and the private window (no recent-apps preview, no
- * screenshots). [MainActivity] hands over the activity with [attach].
+ * screenshots). [LoopdActivity] hands over the activity with [attach].
  */
 class DeviceApiImpl private constructor(private val context: Context) : DeviceApi {
     private var activity: Activity? = null

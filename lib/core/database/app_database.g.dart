@@ -1176,6 +1176,277 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   }
 }
 
+class $OwnUpiIdsTable extends OwnUpiIds with TableInfo<$OwnUpiIdsTable, UpiIdRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwnUpiIdsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _upiIdMeta = const VerificationMeta('upiId');
+  @override
+  late final GeneratedColumn<String> upiId = GeneratedColumn<String>(
+    'upi_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES accounts (id)'),
+  );
+  static const VerificationMeta _shownAtMeta = const VerificationMeta('shownAt');
+  @override
+  late final GeneratedColumn<int> shownAt = GeneratedColumn<int>(
+    'shown_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [upiId, accountId, shownAt, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'own_upi_ids';
+  @override
+  VerificationContext validateIntegrity(Insertable<UpiIdRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('upi_id')) {
+      context.handle(_upiIdMeta, upiId.isAcceptableOrUnknown(data['upi_id']!, _upiIdMeta));
+    } else if (isInserting) {
+      context.missing(_upiIdMeta);
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta, accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('shown_at')) {
+      context.handle(_shownAtMeta, shownAt.isAcceptableOrUnknown(data['shown_at']!, _shownAtMeta));
+    } else if (isInserting) {
+      context.missing(_shownAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {upiId};
+  @override
+  UpiIdRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UpiIdRow(
+      upiId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}upi_id'])!,
+      accountId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}account_id'])!,
+      shownAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}shown_at'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $OwnUpiIdsTable createAlias(String alias) {
+    return $OwnUpiIdsTable(attachedDatabase, alias);
+  }
+}
+
+class UpiIdRow extends DataClass implements Insertable<UpiIdRow> {
+  /// In lower case, such as asha@okexample. One ID pays into one account.
+  final String upiId;
+  final String accountId;
+
+  /// When its QR was last shown, in UTC milliseconds: the newest shows first
+  /// next time.
+  final int shownAt;
+  final int createdAt;
+  const UpiIdRow({required this.upiId, required this.accountId, required this.shownAt, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['upi_id'] = Variable<String>(upiId);
+    map['account_id'] = Variable<String>(accountId);
+    map['shown_at'] = Variable<int>(shownAt);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  OwnUpiIdsCompanion toCompanion(bool nullToAbsent) {
+    return OwnUpiIdsCompanion(
+      upiId: Value(upiId),
+      accountId: Value(accountId),
+      shownAt: Value(shownAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory UpiIdRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UpiIdRow(
+      upiId: serializer.fromJson<String>(json['upiId']),
+      accountId: serializer.fromJson<String>(json['accountId']),
+      shownAt: serializer.fromJson<int>(json['shownAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'upiId': serializer.toJson<String>(upiId),
+      'accountId': serializer.toJson<String>(accountId),
+      'shownAt': serializer.toJson<int>(shownAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  UpiIdRow copyWith({String? upiId, String? accountId, int? shownAt, int? createdAt}) => UpiIdRow(
+    upiId: upiId ?? this.upiId,
+    accountId: accountId ?? this.accountId,
+    shownAt: shownAt ?? this.shownAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  UpiIdRow copyWithCompanion(OwnUpiIdsCompanion data) {
+    return UpiIdRow(
+      upiId: data.upiId.present ? data.upiId.value : this.upiId,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      shownAt: data.shownAt.present ? data.shownAt.value : this.shownAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiIdRow(')
+          ..write('upiId: $upiId, ')
+          ..write('accountId: $accountId, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(upiId, accountId, shownAt, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UpiIdRow &&
+          other.upiId == this.upiId &&
+          other.accountId == this.accountId &&
+          other.shownAt == this.shownAt &&
+          other.createdAt == this.createdAt);
+}
+
+class OwnUpiIdsCompanion extends UpdateCompanion<UpiIdRow> {
+  final Value<String> upiId;
+  final Value<String> accountId;
+  final Value<int> shownAt;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const OwnUpiIdsCompanion({
+    this.upiId = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.shownAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OwnUpiIdsCompanion.insert({
+    required String upiId,
+    required String accountId,
+    required int shownAt,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : upiId = Value(upiId),
+       accountId = Value(accountId),
+       shownAt = Value(shownAt),
+       createdAt = Value(createdAt);
+  static Insertable<UpiIdRow> custom({
+    Expression<String>? upiId,
+    Expression<String>? accountId,
+    Expression<int>? shownAt,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (upiId != null) 'upi_id': upiId,
+      if (accountId != null) 'account_id': accountId,
+      if (shownAt != null) 'shown_at': shownAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OwnUpiIdsCompanion copyWith({
+    Value<String>? upiId,
+    Value<String>? accountId,
+    Value<int>? shownAt,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return OwnUpiIdsCompanion(
+      upiId: upiId ?? this.upiId,
+      accountId: accountId ?? this.accountId,
+      shownAt: shownAt ?? this.shownAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (upiId.present) {
+      map['upi_id'] = Variable<String>(upiId.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (shownAt.present) {
+      map['shown_at'] = Variable<int>(shownAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnUpiIdsCompanion(')
+          ..write('upiId: $upiId, ')
+          ..write('accountId: $accountId, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CategoriesTable extends Categories with TableInfo<$CategoriesTable, Category> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -4675,6 +4946,15 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ownTransferToMeta = const VerificationMeta('ownTransferTo');
+  @override
+  late final GeneratedColumn<String> ownTransferTo = GeneratedColumn<String>(
+    'own_transfer_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
@@ -4717,6 +4997,7 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     batch,
     settledWith,
     lentAt,
+    ownTransferTo,
     createdAt,
     updatedAt,
   ];
@@ -4816,6 +5097,12 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
     if (data.containsKey('lent_at')) {
       context.handle(_lentAtMeta, lentAt.isAcceptableOrUnknown(data['lent_at']!, _lentAtMeta));
     }
+    if (data.containsKey('own_transfer_to')) {
+      context.handle(
+        _ownTransferToMeta,
+        ownTransferTo.isAcceptableOrUnknown(data['own_transfer_to']!, _ownTransferToMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
@@ -4857,6 +5144,7 @@ class $CaptureDraftsTable extends CaptureDrafts with TableInfo<$CaptureDraftsTab
       batch: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}batch']),
       settledWith: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}settled_with']),
       lentAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lent_at']),
+      ownTransferTo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}own_transfer_to']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
     );
@@ -4943,6 +5231,11 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
   /// stays pending until it is added to Lending, and is never spending. It
   /// keeps this once added, so Undo puts it back under Lent.
   final int? lentAt;
+
+  /// For money out Loopd closed by itself, as a self transfer there is no
+  /// doubt about (owner, 31 Dec 2026): the account it went to. Null for
+  /// everything the owner answered.
+  final String? ownTransferTo;
   final int createdAt;
   final int updatedAt;
   const CaptureDraft({
@@ -4968,6 +5261,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     this.batch,
     this.settledWith,
     this.lentAt,
+    this.ownTransferTo,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -5020,6 +5314,9 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     if (!nullToAbsent || lentAt != null) {
       map['lent_at'] = Variable<int>(lentAt);
     }
+    if (!nullToAbsent || ownTransferTo != null) {
+      map['own_transfer_to'] = Variable<String>(ownTransferTo);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -5049,6 +5346,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       batch: batch == null && nullToAbsent ? const Value.absent() : Value(batch),
       settledWith: settledWith == null && nullToAbsent ? const Value.absent() : Value(settledWith),
       lentAt: lentAt == null && nullToAbsent ? const Value.absent() : Value(lentAt),
+      ownTransferTo: ownTransferTo == null && nullToAbsent ? const Value.absent() : Value(ownTransferTo),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -5079,6 +5377,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       batch: serializer.fromJson<String?>(json['batch']),
       settledWith: serializer.fromJson<String?>(json['settledWith']),
       lentAt: serializer.fromJson<int?>(json['lentAt']),
+      ownTransferTo: serializer.fromJson<String?>(json['ownTransferTo']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -5109,6 +5408,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       'batch': serializer.toJson<String?>(batch),
       'settledWith': serializer.toJson<String?>(settledWith),
       'lentAt': serializer.toJson<int?>(lentAt),
+      'ownTransferTo': serializer.toJson<String?>(ownTransferTo),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -5137,6 +5437,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     Value<String?> batch = const Value.absent(),
     Value<String?> settledWith = const Value.absent(),
     Value<int?> lentAt = const Value.absent(),
+    Value<String?> ownTransferTo = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => CaptureDraft(
@@ -5162,6 +5463,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     batch: batch.present ? batch.value : this.batch,
     settledWith: settledWith.present ? settledWith.value : this.settledWith,
     lentAt: lentAt.present ? lentAt.value : this.lentAt,
+    ownTransferTo: ownTransferTo.present ? ownTransferTo.value : this.ownTransferTo,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -5189,6 +5491,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
       batch: data.batch.present ? data.batch.value : this.batch,
       settledWith: data.settledWith.present ? data.settledWith.value : this.settledWith,
       lentAt: data.lentAt.present ? data.lentAt.value : this.lentAt,
+      ownTransferTo: data.ownTransferTo.present ? data.ownTransferTo.value : this.ownTransferTo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -5219,6 +5522,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
           ..write('batch: $batch, ')
           ..write('settledWith: $settledWith, ')
           ..write('lentAt: $lentAt, ')
+          ..write('ownTransferTo: $ownTransferTo, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -5249,6 +5553,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
     batch,
     settledWith,
     lentAt,
+    ownTransferTo,
     createdAt,
     updatedAt,
   ]);
@@ -5278,6 +5583,7 @@ class CaptureDraft extends DataClass implements Insertable<CaptureDraft> {
           other.batch == this.batch &&
           other.settledWith == this.settledWith &&
           other.lentAt == this.lentAt &&
+          other.ownTransferTo == this.ownTransferTo &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -5305,6 +5611,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
   final Value<String?> batch;
   final Value<String?> settledWith;
   final Value<int?> lentAt;
+  final Value<String?> ownTransferTo;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -5331,6 +5638,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     this.batch = const Value.absent(),
     this.settledWith = const Value.absent(),
     this.lentAt = const Value.absent(),
+    this.ownTransferTo = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5358,6 +5666,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     this.batch = const Value.absent(),
     this.settledWith = const Value.absent(),
     this.lentAt = const Value.absent(),
+    this.ownTransferTo = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -5395,6 +5704,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     Expression<String>? batch,
     Expression<String>? settledWith,
     Expression<int>? lentAt,
+    Expression<String>? ownTransferTo,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -5422,6 +5732,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
       if (batch != null) 'batch': batch,
       if (settledWith != null) 'settled_with': settledWith,
       if (lentAt != null) 'lent_at': lentAt,
+      if (ownTransferTo != null) 'own_transfer_to': ownTransferTo,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -5451,6 +5762,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     Value<String?>? batch,
     Value<String?>? settledWith,
     Value<int?>? lentAt,
+    Value<String?>? ownTransferTo,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -5478,6 +5790,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
       batch: batch ?? this.batch,
       settledWith: settledWith ?? this.settledWith,
       lentAt: lentAt ?? this.lentAt,
+      ownTransferTo: ownTransferTo ?? this.ownTransferTo,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -5553,6 +5866,9 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
     if (lentAt.present) {
       map['lent_at'] = Variable<int>(lentAt.value);
     }
+    if (ownTransferTo.present) {
+      map['own_transfer_to'] = Variable<String>(ownTransferTo.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -5590,6 +5906,7 @@ class CaptureDraftsCompanion extends UpdateCompanion<CaptureDraft> {
           ..write('batch: $batch, ')
           ..write('settledWith: $settledWith, ')
           ..write('lentAt: $lentAt, ')
+          ..write('ownTransferTo: $ownTransferTo, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -10271,7 +10588,9 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     'colour',
     aliasedName,
     false,
-    check: () => colour.isIn(const ['sand', 'mint', 'sky', 'rose', 'lilac', 'lemon']),
+    check: () =>
+        colour.isIn(const ['sand', 'mint', 'sky', 'rose', 'lilac', 'lemon']) |
+        const CustomExpression<bool>("colour GLOB '#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]'"),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -10395,7 +10714,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   /// A text note's words; empty for a checklist, whose rows are note items.
   final String body;
 
-  /// sand, mint, sky, rose, lilac or lemon.
+  /// One of the planner's six note colours, or any other as "#22D3EE".
   final String colour;
   final bool pinned;
 
@@ -14271,6 +14590,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $JobCheckpointsTable jobCheckpoints = $JobCheckpointsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $AccountsTable accounts = $AccountsTable(this);
+  late final $OwnUpiIdsTable ownUpiIds = $OwnUpiIdsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $LedgerTransactionsTable ledgerTransactions = $LedgerTransactionsTable(this);
   late final $PeopleTable people = $PeopleTable(this);
@@ -14317,6 +14637,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     jobCheckpoints,
     appSettings,
     accounts,
+    ownUpiIds,
     categories,
     ledgerTransactions,
     people,
@@ -14665,6 +14986,19 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
 final class $$AccountsTableReferences extends BaseReferences<_$AppDatabase, $AccountsTable, Account> {
   $$AccountsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<$OwnUpiIdsTable, List<UpiIdRow>> _ownUpiIdsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.ownUpiIds, aliasName: 'accounts__id__own_upi_ids__account_id');
+
+  $$OwnUpiIdsTableProcessedTableManager get ownUpiIdsRefs {
+    final manager = $$OwnUpiIdsTableTableManager(
+      $_db,
+      $_db.ownUpiIds,
+    ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ownUpiIdsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
   static MultiTypedResultKey<$CategoriesTable, List<Category>> _categoriesRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(db.categories, aliasName: 'accounts__id__categories__account_id');
 
@@ -14762,6 +15096,24 @@ class $$AccountsTableFilterComposer extends Composer<_$AppDatabase, $AccountsTab
 
   ColumnFilters<int> get removedAt =>
       $composableBuilder(column: $table.removedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> ownUpiIdsRefs(Expression<bool> Function($$OwnUpiIdsTableFilterComposer f) f) {
+    final $$OwnUpiIdsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownUpiIds,
+      getReferencedColumn: (t) => t.accountId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OwnUpiIdsTableFilterComposer(
+            $db: $db,
+            $table: $db.ownUpiIds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> categoriesRefs(Expression<bool> Function($$CategoriesTableFilterComposer f) f) {
     final $$CategoriesTableFilterComposer composer = $composerBuilder(
@@ -14917,6 +15269,24 @@ class $$AccountsTableAnnotationComposer extends Composer<_$AppDatabase, $Account
 
   GeneratedColumn<int> get removedAt => $composableBuilder(column: $table.removedAt, builder: (column) => column);
 
+  Expression<T> ownUpiIdsRefs<T extends Object>(Expression<T> Function($$OwnUpiIdsTableAnnotationComposer a) f) {
+    final $$OwnUpiIdsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownUpiIds,
+      getReferencedColumn: (t) => t.accountId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OwnUpiIdsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ownUpiIds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> categoriesRefs<T extends Object>(Expression<T> Function($$CategoriesTableAnnotationComposer a) f) {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -15005,7 +15375,13 @@ class $$AccountsTableTableManager
           $$AccountsTableUpdateCompanionBuilder,
           (Account, $$AccountsTableReferences),
           Account,
-          PrefetchHooks Function({bool categoriesRefs, bool loansRefs, bool postingsRefs, bool balanceCheckpointsRefs})
+          PrefetchHooks Function({
+            bool ownUpiIdsRefs,
+            bool categoriesRefs,
+            bool loansRefs,
+            bool postingsRefs,
+            bool balanceCheckpointsRefs,
+          })
         > {
   $$AccountsTableTableManager(_$AppDatabase db, $AccountsTable table)
     : super(
@@ -15083,10 +15459,17 @@ class $$AccountsTableTableManager
               .map((e) => (e.readTable<$AccountsTable, Account>(table), $$AccountsTableReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback:
-              ({categoriesRefs = false, loansRefs = false, postingsRefs = false, balanceCheckpointsRefs = false}) {
+              ({
+                ownUpiIdsRefs = false,
+                categoriesRefs = false,
+                loansRefs = false,
+                postingsRefs = false,
+                balanceCheckpointsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (ownUpiIdsRefs) db.ownUpiIds,
                     if (categoriesRefs) db.categories,
                     if (loansRefs) db.loans,
                     if (postingsRefs) db.postings,
@@ -15095,6 +15478,15 @@ class $$AccountsTableTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (ownUpiIdsRefs)
+                        await $_getPrefetchedDataByColumns<Account, $AccountsTable, UpiIdRow, $OwnUpiIdsTable>(
+                          currentTable: table,
+                          referencedTable: $$AccountsTableReferences._ownUpiIdsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AccountsTableReferences(db, table, p0).ownUpiIdsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'account_id',
+                          typedResults: items,
+                        ),
                       if (categoriesRefs)
                         await $_getPrefetchedDataByColumns<Account, $AccountsTable, Category, $CategoriesTable>(
                           currentTable: table,
@@ -15157,7 +15549,257 @@ typedef $$AccountsTableProcessedTableManager =
       $$AccountsTableUpdateCompanionBuilder,
       (Account, $$AccountsTableReferences),
       Account,
-      PrefetchHooks Function({bool categoriesRefs, bool loansRefs, bool postingsRefs, bool balanceCheckpointsRefs})
+      PrefetchHooks Function({
+        bool ownUpiIdsRefs,
+        bool categoriesRefs,
+        bool loansRefs,
+        bool postingsRefs,
+        bool balanceCheckpointsRefs,
+      })
+    >;
+typedef $$OwnUpiIdsTableCreateCompanionBuilder = OwnUpiIdsCompanion Function({
+  required String upiId,
+  required String accountId,
+  required int shownAt,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$OwnUpiIdsTableUpdateCompanionBuilder = OwnUpiIdsCompanion Function({
+  Value<String> upiId,
+  Value<String> accountId,
+  Value<int> shownAt,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $$OwnUpiIdsTableReferences extends BaseReferences<_$AppDatabase, $OwnUpiIdsTable, UpiIdRow> {
+  $$OwnUpiIdsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AccountsTable _accountIdTable(_$AppDatabase db) =>
+      db.accounts.createAlias('own_upi_ids__account_id__accounts__id');
+
+  $$AccountsTableProcessedTableManager get accountId {
+    final $_column = $_itemColumn<String>('account_id')!;
+
+    final manager = $$AccountsTableTableManager($_db, $_db.accounts).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_accountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$OwnUpiIdsTableFilterComposer extends Composer<_$AppDatabase, $OwnUpiIdsTable> {
+  $$OwnUpiIdsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get upiId =>
+      $composableBuilder(column: $table.upiId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get shownAt =>
+      $composableBuilder(column: $table.shownAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$AccountsTableFilterComposer get accountId {
+    final $$AccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnUpiIdsTableOrderingComposer extends Composer<_$AppDatabase, $OwnUpiIdsTable> {
+  $$OwnUpiIdsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get upiId =>
+      $composableBuilder(column: $table.upiId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get shownAt =>
+      $composableBuilder(column: $table.shownAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$AccountsTableOrderingComposer get accountId {
+    final $$AccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnUpiIdsTableAnnotationComposer extends Composer<_$AppDatabase, $OwnUpiIdsTable> {
+  $$OwnUpiIdsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get upiId => $composableBuilder(column: $table.upiId, builder: (column) => column);
+
+  GeneratedColumn<int> get shownAt => $composableBuilder(column: $table.shownAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AccountsTableAnnotationComposer get accountId {
+    final $$AccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnUpiIdsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwnUpiIdsTable,
+          UpiIdRow,
+          $$OwnUpiIdsTableFilterComposer,
+          $$OwnUpiIdsTableOrderingComposer,
+          $$OwnUpiIdsTableAnnotationComposer,
+          $$OwnUpiIdsTableCreateCompanionBuilder,
+          $$OwnUpiIdsTableUpdateCompanionBuilder,
+          (UpiIdRow, $$OwnUpiIdsTableReferences),
+          UpiIdRow,
+          PrefetchHooks Function({bool accountId})
+        > {
+  $$OwnUpiIdsTableTableManager(_$AppDatabase db, $OwnUpiIdsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$OwnUpiIdsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OwnUpiIdsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$OwnUpiIdsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> upiId = const Value.absent(),
+                Value<String> accountId = const Value.absent(),
+                Value<int> shownAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OwnUpiIdsCompanion(
+                upiId: upiId,
+                accountId: accountId,
+                shownAt: shownAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String upiId,
+                required String accountId,
+                required int shownAt,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OwnUpiIdsCompanion.insert(
+                upiId: upiId,
+                accountId: accountId,
+                shownAt: shownAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$OwnUpiIdsTable, UpiIdRow>(table), $$OwnUpiIdsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({accountId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (accountId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable: $$OwnUpiIdsTableReferences._accountIdTable(db),
+                        referencedColumn: $$OwnUpiIdsTableReferences._accountIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OwnUpiIdsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwnUpiIdsTable,
+      UpiIdRow,
+      $$OwnUpiIdsTableFilterComposer,
+      $$OwnUpiIdsTableOrderingComposer,
+      $$OwnUpiIdsTableAnnotationComposer,
+      $$OwnUpiIdsTableCreateCompanionBuilder,
+      $$OwnUpiIdsTableUpdateCompanionBuilder,
+      (UpiIdRow, $$OwnUpiIdsTableReferences),
+      UpiIdRow,
+      PrefetchHooks Function({bool accountId})
     >;
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String accountId,
@@ -17750,6 +18392,7 @@ typedef $$CaptureDraftsTableCreateCompanionBuilder = CaptureDraftsCompanion Func
   Value<String?> batch,
   Value<String?> settledWith,
   Value<int?> lentAt,
+  Value<String?> ownTransferTo,
   required int createdAt,
   required int updatedAt,
   Value<int> rowid,
@@ -17777,6 +18420,7 @@ typedef $$CaptureDraftsTableUpdateCompanionBuilder = CaptureDraftsCompanion Func
   Value<String?> batch,
   Value<String?> settledWith,
   Value<int?> lentAt,
+  Value<String?> ownTransferTo,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> rowid,
@@ -17899,6 +18543,9 @@ class $$CaptureDraftsTableFilterComposer extends Composer<_$AppDatabase, $Captur
 
   ColumnFilters<int> get lentAt =>
       $composableBuilder(column: $table.lentAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownTransferTo =>
+      $composableBuilder(column: $table.ownTransferTo, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -18034,6 +18681,9 @@ class $$CaptureDraftsTableOrderingComposer extends Composer<_$AppDatabase, $Capt
   ColumnOrderings<int> get lentAt =>
       $composableBuilder(column: $table.lentAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get ownTransferTo =>
+      $composableBuilder(column: $table.ownTransferTo, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -18094,6 +18744,9 @@ class $$CaptureDraftsTableAnnotationComposer extends Composer<_$AppDatabase, $Ca
       $composableBuilder(column: $table.settledWith, builder: (column) => column);
 
   GeneratedColumn<int> get lentAt => $composableBuilder(column: $table.lentAt, builder: (column) => column);
+
+  GeneratedColumn<String> get ownTransferTo =>
+      $composableBuilder(column: $table.ownTransferTo, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -18203,6 +18856,7 @@ class $$CaptureDraftsTableTableManager
                 Value<String?> batch = const Value.absent(),
                 Value<String?> settledWith = const Value.absent(),
                 Value<int?> lentAt = const Value.absent(),
+                Value<String?> ownTransferTo = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -18229,6 +18883,7 @@ class $$CaptureDraftsTableTableManager
                 batch: batch,
                 settledWith: settledWith,
                 lentAt: lentAt,
+                ownTransferTo: ownTransferTo,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -18257,6 +18912,7 @@ class $$CaptureDraftsTableTableManager
                 Value<String?> batch = const Value.absent(),
                 Value<String?> settledWith = const Value.absent(),
                 Value<int?> lentAt = const Value.absent(),
+                Value<String?> ownTransferTo = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -18283,6 +18939,7 @@ class $$CaptureDraftsTableTableManager
                 batch: batch,
                 settledWith: settledWith,
                 lentAt: lentAt,
+                ownTransferTo: ownTransferTo,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -22954,6 +23611,7 @@ class $AppDatabaseManager {
   $$JobCheckpointsTableTableManager get jobCheckpoints => $$JobCheckpointsTableTableManager(_db, _db.jobCheckpoints);
   $$AppSettingsTableTableManager get appSettings => $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$AccountsTableTableManager get accounts => $$AccountsTableTableManager(_db, _db.accounts);
+  $$OwnUpiIdsTableTableManager get ownUpiIds => $$OwnUpiIdsTableTableManager(_db, _db.ownUpiIds);
   $$CategoriesTableTableManager get categories => $$CategoriesTableTableManager(_db, _db.categories);
   $$LedgerTransactionsTableTableManager get ledgerTransactions =>
       $$LedgerTransactionsTableTableManager(_db, _db.ledgerTransactions);

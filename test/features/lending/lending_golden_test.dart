@@ -228,6 +228,9 @@ void main() {
       await pump(tester, blank, brightness: brightness);
       await showPerson(tester);
       await matches('lending_person');
+      await tester.tap(find.text('Bike repair'));
+      await tester.pumpAndSettle();
+      await matches('lending_person_open');
     });
 
     testWidgets('L2, Lend money, $name', (tester) async {
@@ -393,6 +396,8 @@ void main() {
     testWidgets('a person', (tester) async {
       await pump(tester, blank, long: true);
       await showPerson(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp(r'\. Show$')).first);
+      await tester.pumpAndSettle();
       await scrollThrough(tester);
     });
     testWidgets('the Review Inbox', (tester) async {

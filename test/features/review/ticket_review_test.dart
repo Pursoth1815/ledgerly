@@ -67,7 +67,12 @@ void main() {
           theme: loopdTheme(Brightness.dark),
           home:
               home ??
-              const ReviewInboxScreen(onReview: openReviewItem, onLend: openLending, onReviewTicket: openTicketReview),
+              ReviewInboxScreen(
+                onReview: openReviewItem,
+                onLend: openLending,
+                onReviewTicket: (context, draft) => showTicketReview(context, draft, clock: () => now),
+                clock: () => now,
+              ),
         ),
       ),
     );

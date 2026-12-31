@@ -9,7 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
@@ -51,7 +51,7 @@ object Bills {
      * SINGLE_TOP): a second one would be a second database writer (ADR 0013).
      */
     fun open(context: Context): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, LoopdActivity::class.java)
             .setAction("com.pursoth.loopd.bill.open")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/design_system/loopd_colors.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 
@@ -51,6 +52,31 @@ void main() {
           c.review,
         ]) {
           expect(_contrast(accent, c.background), greaterThanOrEqualTo(4.5), reason: '$accent');
+        }
+      });
+
+      test('every note colour has its own look, readable on its card (4.5:1)', () {
+        expect(c.noteColours, hasLength(NoteColour.values.length));
+        expect({for (final look in c.noteColours) look.accent}, hasLength(NoteColour.values.length));
+        for (final look in c.noteColours) {
+          final card = Color.alphaBlend(look.tint, c.background);
+          expect(_contrast(look.accent, card), greaterThanOrEqualTo(4.5), reason: '$look ${look.accent}');
+        }
+      });
+
+      test('any colour picked for a note is readable on its card (4.5:1)', () {
+        for (var hue = 0.0; hue < 360; hue += 15) {
+          for (final strength in [0.0, 0.5, 1.0]) {
+            final picked = HSVColor.fromAHSV(1, hue, strength, 1).toColor();
+            final look = c.noteColour(picked);
+            for (final behind in [c.surface, c.background]) {
+              expect(
+                _contrast(look.accent, Color.alphaBlend(look.tint, behind)),
+                greaterThanOrEqualTo(4.5),
+                reason: '$picked',
+              );
+            }
+          }
         }
       });
 

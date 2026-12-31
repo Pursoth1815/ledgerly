@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_sheet.dart';
@@ -110,7 +111,12 @@ class SpendingSheet extends ConsumerWidget {
     final categoriesAsync = ref.watch(expenseCategoriesProvider);
     final banksAsync = ref.watch(accountsOfKindProvider(AccountKind.bank));
     final cardsAsync = ref.watch(accountsOfKindProvider(AccountKind.creditCard));
-    final all = [reportAsync, categoriesAsync, banksAsync, cardsAsync];
+    // A bill's own total and list, the same as Today's card.
+    final card = sourceId;
+    final billAsync = period.isBill && card != null
+        ? ref.watch(cardBillProvider(card, period.end))
+        : const AsyncData<CardBill?>(null);
+    final all = [reportAsync, categoriesAsync, banksAsync, cardsAsync, billAsync];
     final title = view == SpendingView.categories ? 'Categories' : 'Expenses';
 
     Widget body;
@@ -134,9 +140,11 @@ class SpendingSheet extends ConsumerWidget {
       );
       final source = sources.where((s) => s.id == sourceId).firstOrNull;
       final report = source == null ? everything : everything.only(source.id);
+      final bill = billAsync.requireValue;
+      final entries = bill?.listed ?? report.listed;
       final categories = categoriesAsync.requireValue;
       final byCategory = report.byCategory;
-      final count = view == SpendingView.categories ? byCategory.length : report.entries.length;
+      final count = view == SpendingView.categories ? byCategory.length : entries.length;
       final noun = view == SpendingView.categories
           ? (count == 1 ? 'category' : 'categories')
           : (count == 1 ? 'entry' : 'entries');
@@ -150,7 +158,7 @@ class SpendingSheet extends ConsumerWidget {
               source: source,
               // "On this bill" counts a split bill whole, as Today's bill does;
               // "Spent …" is the owner's share, as on Money (round 49).
-              paise: period.isBill ? report.paidPaise : report.totalPaise,
+              paise: bill?.totalPaise ?? (period.isBill ? report.paidPaise : report.totalPaise),
               caption: period.spentLabel(now),
               methods: report.byMethod,
             ),
@@ -171,7 +179,14 @@ class SpendingSheet extends ConsumerWidget {
               ),
             )
           else
-            SpendingList(entries: report.entries, categories: categories, now: now, onEdit: onEdit, sliver: true),
+            SpendingList(
+              entries: entries,
+              categories: categories,
+              now: now,
+              onEdit: onEdit,
+              sliver: true,
+              onBill: period.isBill,
+            ),
         ],
       );
     }

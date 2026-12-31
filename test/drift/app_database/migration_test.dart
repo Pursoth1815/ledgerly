@@ -672,4 +672,117 @@ void main() {
     }
     await db.close();
   });
+
+  test(
+    '37 to 38 keeps every account, and takes UPI IDs and sure self transfers',
+    () async {
+      final schema = await verifier.schemaAt(37);
+      schema.rawDatabase.execute(
+        'INSERT INTO accounts (id, kind, name, is_default, created_at) '
+        "VALUES ('bank', 'bank', 'Primary', 1, 10)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 38);
+      await db.customStatement(
+        'INSERT INTO own_upi_ids (upi_id, account_id, shown_at, created_at) '
+        "VALUES ('asha@okexample', 'bank', 20, 20)",
+      );
+      final row = await db
+          .customSelect(
+            'SELECT a.name, u.upi_id FROM own_upi_ids u JOIN accounts a ON a.id = u.account_id',
+          )
+          .getSingle();
+      expect(row.data, {'name': 'Primary', 'upi_id': 'asha@okexample'});
+      await db.customSelect('SELECT own_transfer_to FROM capture_drafts').get();
+      await db.close();
+    },
+  );
+
+  test(
+    '38 to 39 keeps every note with its rows, and takes the new colours',
+    () async {
+      final schema = await verifier.schemaAt(38);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO notes (id, title, kind, body, colour, pinned, created_at, updated_at) '
+          "VALUES ('n-1', 'Packing', 'checklist', '', 'lemon', 1, 10, 20)",
+        )
+        ..execute(
+          'INSERT INTO note_items (note_id, position, item_text, done) '
+          "VALUES ('n-1', 0, 'Towel', 0), ('n-1', 1, 'Charger', 1)",
+        );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 39);
+      // The table is rebuilt, and its rows would go with it by the cascade.
+      expect(await db.select(db.noteItems).get(), hasLength(2));
+      final note = await db.select(db.notes).getSingle();
+      expect(
+        (note.title, note.colour, note.pinned),
+        ('Packing', 'lemon', true),
+      );
+      for (final colour in [
+        'lemon',
+        'aqua',
+        'lime',
+        'coral',
+        'plum',
+        'indigo',
+        'slate',
+      ]) {
+        await db.customStatement('UPDATE notes SET colour = ?', [colour]);
+      }
+      await db.close();
+    },
+  );
+
+  test('39 to 40 keeps every note and its colour, and takes any colour', () async {
+    final schema = await verifier.schemaAt(39);
+    for (final (i, colour) in [
+      'sand',
+      'aqua',
+      'lime',
+      'coral',
+      'plum',
+      'indigo',
+      'slate',
+    ].indexed) {
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO notes (id, title, kind, body, colour, pinned, created_at, updated_at) '
+          "VALUES ('n-$i', 'Packing', 'checklist', '', '$colour', 1, 10, 20)",
+        )
+        ..execute(
+          "INSERT INTO note_items (note_id, position, item_text, done) VALUES ('n-$i', 0, 'Towel', 1)",
+        );
+    }
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 40);
+    expect(await db.select(db.noteItems).get(), hasLength(7));
+    final notes = await (db.select(
+      db.notes,
+    )..orderBy([(note) => OrderingTerm.asc(note.id)])).get();
+    expect(
+      [for (final note in notes) note.colour],
+      [
+        'sand',
+        '#22D3EE',
+        '#A3E635',
+        '#FB8B72',
+        '#D946EF',
+        '#6366F1',
+        '#94A3B8',
+      ],
+    );
+    expect(NoteColour.fromDb('#22D3EE').rgb, 0x22D3EE);
+    await db.customStatement('UPDATE notes SET colour = ?', [
+      NoteColour.custom(0xFF00807F).db,
+    ]);
+    for (final wrong in ['aqua', '#22d3ee', '#22D3E', '#22D3EE0', 'red']) {
+      await expectLater(
+        db.customStatement('UPDATE notes SET colour = ?', [wrong]),
+        throwsA(anything),
+      );
+    }
+    await db.close();
+  });
 }

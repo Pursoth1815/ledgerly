@@ -3517,6 +3517,11 @@ interface ShareApi {
    */
   fun shareTextFile(name: String, text: String)
   /**
+   * The owner's own UPI QR (mockup 36e): the same with a PNG picture, and
+   * [text] beside it for the apps that take both.
+   */
+  fun sharePicture(name: String, png: ByteArray, text: String)
+  /**
    * Share Loopd Tester (mockup 32): the same with the tester app's APK,
    * packed inside the personal build. False when this build has none.
    */
@@ -3605,6 +3610,26 @@ interface ShareApi {
             val textArg = args[1] as String
             val wrapped: List<Any?> = try {
               api.shareTextFile(nameArg, textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.sharePicture$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val nameArg = args[0] as String
+            val pngArg = args[1] as ByteArray
+            val textArg = args[2] as String
+            val wrapped: List<Any?> = try {
+              api.sharePicture(nameArg, pngArg, textArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

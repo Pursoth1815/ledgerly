@@ -300,30 +300,47 @@ void main() {
     expect(find.text('Lent this to someone?'), findsNothing);
   });
 
+  testWidgets('a sure self transfer is only a line, and Undo makes it a payment', (tester) async {
+    final inbox = await pump(tester, [
+      sms('AD-HDFCBK-S', 'Rs 150.00 debited from A/c XX8124 to GROCER. UPI Ref No 633400000001', 15),
+      sms('VM-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210. UPI Ref No 633400000001', 15),
+    ]);
+    expect(find.text('All caught up'), findsOneWidget);
+    expect(find.text('Savings → Primary'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Savings → Primary'), findsNothing);
+    expect(findToast('It waits as a payment now'), findsOneWidget);
+    expect((await inbox.view()).items, hasLength(2));
+  });
+
   group('on Today', () {
     final today = Scaffold(body: SingleChildScrollView(child: const ReviewStack()));
     final transfer = [
       sms('AD-HDFCBK-S', 'Rs 150.00 debited from A/c XX8124 to ASHA K. UPI Ref No 633400000001', 15),
-      sms('VM-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210. UPI Ref No 633400000001', 15),
+      sms('VM-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210. UPI Ref No 633400000077', 15),
     ];
 
     testWidgets('a self transfer shows both banks, and nothing that could save it', (tester) async {
       final inbox = await pump(tester, [...transfer, ready.first], home: today);
       expect(find.text('2 New'), findsOneWidget);
       // The newest one is on top, even with a payment waiting.
-      expect(find.text('Self transfer'), findsOneWidget);
+      expect(find.text('Self transfer?'), findsOneWidget);
       expect(find.text('From'), findsOneWidget);
       expect(find.text('Savings'), findsOneWidget);
       expect(find.text('To'), findsOneWidget);
       expect(find.text('Primary'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
-      expect(find.text('Both accounts are yours, so this is not spending.'), findsOneWidget);
+      expect(
+        find.text('Both accounts are yours and the amount matches. Is this a self transfer, or a payment?'),
+        findsOneWidget,
+      );
       expect(find.text('Looks Good'), findsNothing);
       expect(find.text('Category'), findsNothing);
       expect(find.text('Dismiss'), findsNothing, reason: 'no buttons on Today');
       await inbox.dismissPair((await inbox.view()).pairs.single);
       await tester.pumpAndSettle();
-      expect(find.text('Self transfer'), findsNothing);
+      expect(find.text('Self transfer?'), findsNothing);
       expect(find.text('STATE TRANSPORT CO'), findsOneWidget);
     });
 
@@ -339,7 +356,7 @@ void main() {
       final inbox = await pump(tester, transfer);
       await inbox.dismiss((await inbox.view()).pairs.single.into!.id);
       await tester.pumpAndSettle();
-      expect(find.text('Self transfer'), findsOneWidget);
+      expect(find.text('Self transfer?'), findsOneWidget);
       await tester.tapRight('Review');
       expect(find.textContaining('· dismissed'), findsOneWidget);
       await tester.tap(find.text('No, it’s a payment'));

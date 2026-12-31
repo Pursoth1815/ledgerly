@@ -22,7 +22,8 @@ void main() {
   late LedgerEngine ledger;
   late CaptureInboxEngine inbox;
   late String primary;
-  final day = DateTime.now().subtract(const Duration(hours: 2));
+  // Today's start: passed whatever the time is, and always in this month.
+  final day = DateUtils.dateOnly(DateTime.now());
 
   Future<AppDatabase> start(WidgetTester tester, {Future<void> Function(AppDatabase db)? seed}) => pumpLoopdApp(
     tester,
@@ -128,7 +129,7 @@ void main() {
 
     final now = DateTime.now();
     final report = await ledger.spending(DateTime(now.year, now.month), DateTime(now.year, now.month + 1));
-    expect(report.totalPaise, 210000, reason: 'all of it, until they pay it back (owner, 20 Dec 2026)');
+    expect(report.totalPaise, 70000, reason: 'only the owner’s share (owner, 31 Dec 2026)');
     expect((await ledger.lending()).owedPaise, 2 * 70000);
     expect(await ledger.healthCheck(), isEmpty);
 
@@ -147,11 +148,12 @@ void main() {
           personId: await personId('Arun'),
           amountPaise: 30000,
           toAccountId: primary,
-          occurredAt: day.add(const Duration(minutes: 30)),
+          occurredAt: day,
         );
       },
     );
     await openPerson(tester, 'Arun');
+    await tap(tester, find.text('Saravana Bhavan'));
     expect(find.bySemanticsLabel(RegExp(r'^Lent ₹1,200\. Saravana Bhavan · Split · ')), findsOneWidget);
     await tap(tester, find.bySemanticsLabel(RegExp(r'^Lent ₹1,200\.')));
     expect(find.text('Edit expense'), findsOneWidget, reason: 'a share is changed in its split');
@@ -192,7 +194,7 @@ void main() {
     expect(await ledger.healthCheck(), isEmpty);
   });
 
-  testWidgets('a split bill is spending until paid back; a card’s bill counts it whole', (tester) async {
+  testWidgets('only the owner’s share of a split bill is spending; a card’s bill counts it whole', (tester) async {
     late String kiwi;
     await start(
       tester,
@@ -218,34 +220,35 @@ void main() {
         );
       },
     );
-    // Money: Kiwi spent the whole bill, until it is paid back.
+    // Money: only the owner's ₹1,100 was spent on Kiwi.
     await tap(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Money')));
     await tap(tester, find.text('Kiwi'));
-    expect(find.text('Spent in December'), findsOneWidget);
-    expect(find.text('₹3,600'), findsWidgets);
+    expect(find.textContaining('Spent in '), findsOneWidget);
+    expect(find.text('₹1,100'), findsWidgets);
+    expect(find.text('₹3,600'), findsNothing);
     expect(find.text('Split · ₹2,500 owed'), findsWidgets);
-    Navigator.of(tester.element(find.text('Spent in December'))).pop();
+    Navigator.of(tester.element(find.textContaining('Spent in '))).pop();
     await tester.pumpAndSettle();
 
-    // Arun pays ₹1,100 back: spending drops, the card's bill does not.
+    // Arun pays ₹1,100 back: only what is owed changes.
     await ledger.recordRepayment(
       personId: await personId('Arun'),
       amountPaise: 110000,
       toAccountId: primary,
-      occurredAt: day.add(const Duration(minutes: 30)),
+      occurredAt: day,
     );
     await tester.pumpAndSettle();
     await tap(tester, find.text('Kiwi'));
-    expect(find.text('₹2,500'), findsWidgets);
+    expect(find.text('₹1,100'), findsWidgets);
     expect(find.text('Split · ₹1,400 owed'), findsWidgets);
-    Navigator.of(tester.element(find.text('Spent in December'))).pop();
+    Navigator.of(tester.element(find.textContaining('Spent in '))).pop();
     await tester.pumpAndSettle();
 
     // The card's bill, as Today's View expenses opens it: the whole bill.
     unawaited(showBillExpensesSheet(tester.element(find.byType(LoopdTabBar)), accountId: kiwi, from: day, last: day));
     await tester.pumpAndSettle();
     expect(find.text('On this bill'), findsOneWidget);
-    expect(find.text('₹3,600'), findsOneWidget);
+    expect(find.text('₹3,600'), findsNWidgets(3), reason: 'its total, its day and its row all add up');
   });
 
   testWidgets('a detected payment is split in the Review Inbox, and Undo puts it back', (tester) async {

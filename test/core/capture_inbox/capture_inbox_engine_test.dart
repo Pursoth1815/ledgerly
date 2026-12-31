@@ -372,13 +372,15 @@ void main() {
   });
 
   group('pairs', () {
+    // No shared reference, so they are asked about: the same one is sure, and
+    // closes by itself.
     final transferOut = sms(
       'VM-FEDBNK-S',
       'Rs 5,000.00 debited from your A/c XX2210 on 14-11-2026. UPI Ref No 612345678901',
     );
     final transferIn = sms(
       'AD-HDFCBK-S',
-      'Rs 5,000.00 credited to your A/c XX8124 on 14-11-2026. UPI Ref No 612345678901',
+      'Rs 5,000.00 credited to your A/c XX8124 on 14-11-2026. UPI Ref No 612345678977',
     );
     Matcher failsWith(InboxFailure failure) =>
         throwsA(isA<InboxException>().having((e) => e.failure, 'failure', failure));
@@ -388,7 +390,7 @@ void main() {
     test('a transfer between own accounts can never be saved with one tap', () async {
       await inbox.ingest([transferOut, transferIn, kiwiSpend]);
       final view = await inbox.view();
-      expect(view.pairs.single.isSure, isTrue);
+      expect(view.pairs.single.isSure, isFalse);
       expect(view.items.single.payee, 'STATE TRANSPORT CO');
       final out = view.pairs.single.out.id;
       await expectLater(inbox.confirm(out), failsWith(InboxFailure.incomplete));
@@ -464,7 +466,8 @@ void main() {
       expect(report.added, 4);
       final view = await inbox.view();
       expect(view.items, isEmpty);
-      expect(view.pairs.map((p) => p.kind).toSet(), {PairKind.cardBill, PairKind.transfer});
+      expect(view.pairs.single.kind, PairKind.cardBill);
+      expect(view.ownTransfers.single.amountPaise, 70000);
       // The same payment told twice is still kept once.
       final again = await inbox.ingest([
         sms('AD-HDFCBK-S', 'Alert: Rs 700.00 debited from A/c XX8124 on 11-11-26. Ref 700000000002'),
@@ -1104,7 +1107,7 @@ void main() {
 
   group('money in dismissed first (30 Nov 2026 bug)', () {
     final debit = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 14-11-26 to ASHA K. UPI:633400000001.');
-    final credit = sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001');
+    final credit = sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000077');
     final later = sms('AD-INDBNK-S', 'A/c *6630 debited Rs. 150.00 on 15-11-26 to GROCER. UPI:700000000001.');
 
     Future<String> dismissMoneyIn() async {
@@ -1125,7 +1128,7 @@ void main() {
       final view = await inbox.view();
       expect(view.items, isEmpty);
       final pair = view.pairs.single;
-      expect(pair.evidence, PairEvidence.sameReference);
+      expect(pair.evidence, PairEvidence.sameAmount);
       expect(pair.into!.isDismissed, isTrue);
       await expectLater(inbox.confirmAll([pair.out.id]), throwsA(isA<InboxException>()));
       expect(await live(), 0);
@@ -1314,14 +1317,14 @@ void main() {
       expect((await inbox.view()).items.single.state, InboxState.ready);
     });
 
-    test('with both messages, the same reference still makes it sure', () async {
+    test('with both messages, the same reference makes it sure, so it is not asked', () async {
       await inbox.ingest([
         sent('ASHA KUMAR'),
         sms('AD-FEDBNK-S', 'Rs 150.00 credited to your A/c XX2210 on 14-11-2026. Ref No 633400000001'),
       ]);
-      final pair = (await inbox.view()).pairs.single;
-      expect(pair.isSure, isTrue);
-      expect(pair.into, isNotNull);
+      final view = await inbox.view();
+      expect(view.isEmpty, isTrue);
+      expect(view.ownTransfers, hasLength(1));
     });
 
     test('your name is stronger than a matching amount', () async {

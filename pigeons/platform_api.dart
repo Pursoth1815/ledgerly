@@ -509,6 +509,10 @@ abstract class ShareApi {
   /// which only the app picked is let read, until the next share or start.
   void shareTextFile(String name, String text);
 
+  /// The owner's own UPI QR (mockup 36e): the same with a PNG picture, and
+  /// [text] beside it for the apps that take both.
+  void sharePicture(String name, Uint8List png, String text);
+
   /// Share Loopd Tester (mockup 32): the same with the tester app's APK,
   /// packed inside the personal build. False when this build has none.
   @async

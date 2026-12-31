@@ -173,18 +173,18 @@ void main() {
     await pump(tester, [5, 1, -1], train: true);
     await openTickets(tester);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('SHOW 1'), lessThan(top('MS → TPJ')));
-    expect(top('MS → TPJ'), lessThan(top('SHOW 5')));
+    expect(top('SHOW 1'), lessThan(top('TPJ')));
+    expect(top('TPJ'), lessThan(top('SHOW 5')));
     expect(top('Earlier'), lessThan(top('Show -1')), reason: 'over since midnight');
 
     await tester.tap(find.text('Shows'));
     await tester.pumpAndSettle();
-    expect(find.text('MS → TPJ'), findsNothing);
+    expect(find.text('TPJ'), findsNothing);
     expect(find.text('SHOW 1'), findsOneWidget);
     await tester.tap(find.text('Train'));
     await tester.pumpAndSettle();
     expect(find.text('SHOW 1'), findsNothing);
-    expect(find.text('MS → TPJ'), findsOneWidget);
+    expect(find.text('TPJ'), findsOneWidget);
   });
 
   testWidgets('a tap opens the full ticket; a swipe deletes it, with Undo', (tester) async {

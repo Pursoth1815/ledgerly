@@ -22,6 +22,7 @@ import '../../accounts/accounts.dart';
 import '../../expenses/expenses.dart';
 import '../../tickets/tickets.dart';
 import 'lending_card.dart';
+import 'own_transfers.dart';
 import 'pair_card.dart';
 import 'pair_parts.dart';
 import 'review_deck.dart';
@@ -170,6 +171,12 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     final c = context.colors;
     final viewAsync = ref.watch(inboxViewProvider);
     final view = viewAsync.value;
+    // For their names, whether something waits or not.
+    final accounts = {
+      for (final kind in const [AccountKind.bank, AccountKind.creditCard])
+        for (final account in ref.watch(accountsOfKindProvider(kind)).value ?? const <LedgerAccount>[])
+          account.id: account,
+    };
     final children = <Widget>[
       // Back, the title and the count on one line (owner, 12 Dec 2026).
       LoopdPageHeader(
@@ -187,7 +194,11 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       else if (view.isEmpty && view.lent.isEmpty)
         const _AllCaughtUp()
       else
-        ..._waiting(view),
+        ..._waiting(view, accounts),
+      if (view != null && view.ownTransfers.isNotEmpty) ...[
+        const SizedBox(height: LoopdSpace.xxl),
+        OwnTransferLines(transfers: view.ownTransfers, accounts: accounts),
+      ],
     ];
     return Scaffold(
       body: SafeArea(
@@ -199,14 +210,9 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     );
   }
 
-  List<Widget> _waiting(InboxView view) {
+  List<Widget> _waiting(InboxView view, Map<String, LedgerAccount> accounts) {
     final c = context.colors;
-    final banks = ref.watch(accountsOfKindProvider(AccountKind.bank)).value ?? const [];
-    final cards = ref.watch(accountsOfKindProvider(AccountKind.creditCard)).value ?? const [];
     final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
-    final accounts = {
-      for (final a in [...banks, ...cards]) a.id: a,
-    };
     // Money from someone who owes money asks if it is money back, and other
     // money in if it is lending (owner, 6 Dec 2026), so neither is one of its
     // bank's payments.

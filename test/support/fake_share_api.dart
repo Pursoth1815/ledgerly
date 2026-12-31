@@ -14,6 +14,12 @@ class FakeShareApi extends ShareApi {
   @override
   Future<void> shareText(String text) async => shared.add(text);
 
+  /// Pictures shared from Loopd, each with its text.
+  final pictures = <(Uint8List, String)>[];
+
+  @override
+  Future<void> sharePicture(String name, Uint8List png, String text) async => pictures.add((png, text));
+
   /// Loopd Tester is packed in this build, and how often it was shared.
   bool hasTester = true;
   int testerShared = 0;

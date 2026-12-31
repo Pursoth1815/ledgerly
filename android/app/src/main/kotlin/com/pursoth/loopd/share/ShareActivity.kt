@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.bridge.FileApiImpl
 
 /**
@@ -13,7 +13,7 @@ import com.pursoth.loopd.bridge.FileApiImpl
  * share still lets Loopd read it; only its id is passed on.
  *
  * Android can start the app that receives a share inside the sharing app's
- * own task. [MainActivity] there would be a second Loopd, with a second
+ * own task. [LoopdActivity] there would be a second Loopd, with a second
  * database writer (ADR 0013). So the share comes here, and this always opens
  * the Loopd that is already there, as a notification does. The text stays in
  * memory: it is never put in the intent that opens Loopd.
@@ -23,7 +23,7 @@ class ShareActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && take(intent)) {
             startActivity(
-                Intent(this, MainActivity::class.java).addFlags(
+                Intent(this, LoopdActivity::class.java).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,

@@ -260,6 +260,27 @@ class InboxPair {
   }
 }
 
+/// A self transfer Loopd closed by itself, because there is no doubt about it
+/// (owner, 31 Dec 2026): never spending, and only a line in the inbox.
+class OwnTransfer {
+  const OwnTransfer({
+    required this.id,
+    required this.amountPaise,
+    required this.at,
+    required this.fromId,
+    required this.toId,
+  });
+
+  /// The item about the money leaving.
+  final String id;
+  final int amountPaise;
+  final DateTime at;
+
+  /// The account it left; null when none of the saved ones fits.
+  final String? fromId;
+  final String toId;
+}
+
 /// A message about a payment that may be saved already (mockup 26e): the
 /// bank's debit after a SIP's own confirmation, or after Paid in the Agenda.
 /// It is never saved with one tap.
@@ -282,6 +303,7 @@ class InboxView {
     this.tickets = const [],
     this.shows = const [],
     this.refunds = const {},
+    this.ownTransfers = const [],
   });
 
   /// Newest first.
@@ -305,6 +327,10 @@ class InboxView {
   /// For a refund in [items], by its id: the one purchase on its card with
   /// the same amount (30e). One with none, or with more, is not here.
   final Map<String, SpendingEntry> refunds;
+
+  /// Closed without asking in the last days, newest first. They wait for
+  /// nothing, so they are never counted.
+  final List<OwnTransfer> ownTransfers;
 
   /// How many cards wait for an answer.
   int get count => items.length + pairs.length + same.length + tickets.length + shows.length;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Only two folders in Loopd's cache can be handed out, one file at a
      time: the camera's photo (FileApiImpl.takePhoto) and a document's
-     readable copy, the log or Loopd Tester for Share
+     readable copy, the log, the owner's UPI QR or Loopd Tester for Share
      (FileApiImpl.shareFile, ShareApiImpl). Encrypted files and
      decrypted PDF pages are elsewhere and never shared. -->
 <paths>

@@ -133,8 +133,8 @@ final _arrival = RegExp(r'Arrival\*?\s+(\d{1,2}):(\d{2})');
 final _pnrLine = RegExp(r'^(\d{10})\s+(\d{5})\s*/.*\(([0-9A-Z]{1,3})\)\s*$');
 // A passenger's status: CNF/S7/41/LOWER, RAC/S7/41, WL/12, GNWL/30 and so on.
 final _status = RegExp(
-  r'\b(CNF|RAC|[A-Z]*WL|CAN)((?:/(?!(?:SIDE|LOWER|MIDDLE|UPPER|LB|MB|UB|SL|SU)\b)[0-9A-Z]+)*)'
-  r'(?:/(SIDE LOWER|SIDE UPPER|LOWER|MIDDLE|UPPER|LB|MB|UB|SL|SU))?\b',
+  r'\b(CNF|RAC|[A-Z]*WL|CAN)((?:/(?!(?:SIDE|LOWER|MIDDLE|UPPER|LB|MB|UB|SL|SU|WINDOW|WS)\b)[0-9A-Z]+)*)'
+  r'(?:/(SIDE LOWER|SIDE UPPER|WINDOW SIDE|LOWER|MIDDLE|UPPER|LB|MB|UB|SL|SU|WS))?\b',
 );
 
 TicketFromPdf? _irctc(List<String> lines) {
@@ -200,11 +200,14 @@ const _berths = {
   'UPPER': 'UB',
   'SIDE LOWER': 'SL',
   'SIDE UPPER': 'SU',
+  // A seater coach's window seat.
+  'WINDOW SIDE': 'WS',
   'LB': 'LB',
   'MB': 'MB',
   'UB': 'UB',
   'SL': 'SL',
   'SU': 'SU',
+  'WS': 'WS',
 };
 
 // --- SETC and TNSTC: the e-ticket voucher ------------------------------------
@@ -243,7 +246,11 @@ TicketFromPdf? _busVoucher(List<String> read) {
       .firstMatch(field('Passenger Pickup Time') ?? '');
   final journey = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(field('Date of Journey', 'Route No') ?? '');
   final start = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(field('Service Start Time') ?? '');
-  final seat = field('Seat No/s')?.split(RegExp(r'[,\s]')).first;
+  // Every seat on it: "7LB" or "7LB, 8LB".
+  final seat = [
+    for (final part in (field('Seat No/s') ?? '').toUpperCase().split(RegExp(r'[,\s]+')))
+      if (RegExp(r'^[A-Z]{0,2}\d{1,2}[A-Z]{0,2}$').hasMatch(part)) part,
+  ].join(', ');
   return TicketFromPdf(
     kind: TicketPdfKind.bus,
     reference: reference.split(' ').first,
@@ -263,7 +270,7 @@ TicketFromPdf? _busVoucher(List<String> read) {
         : start == null
         ? null
         : _minute(start[1]!, start[2]!),
-    seat: seat == null || seat.isEmpty ? null : seat.toUpperCase(),
+    seat: seat.isEmpty ? null : seat,
   );
 }
 

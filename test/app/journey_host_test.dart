@@ -268,7 +268,8 @@ void main() {
       expect(notice.documentId, documentId);
       expect(notice.name, 'Bike insurance policy');
       expect(notice.expires, '${expires.year}-03-14');
-      expect(notice.date, '${expires.year}-02-28');
+      // Two weeks before: the last day of February.
+      expect(notice.date, '${expires.year}-02-${DateTime(expires.year, 3, 0).day}');
       expect(notice.minute, 9 * 60);
       expect(notice.expiresText, '14 Mar');
     });

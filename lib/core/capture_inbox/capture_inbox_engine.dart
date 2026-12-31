@@ -11,12 +11,14 @@ import '../ledger/banks.dart';
 import '../ledger/ledger_defaults.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
+import '../ledger/upi_ids.dart';
 import '../planner/tasks_engine.dart';
 import '../settings/profile_name_setting.dart';
 import '../shows/shows_engine.dart';
 import 'bill_copies.dart';
 import 'capture_dao.dart';
 import 'capture_types.dart';
+import 'own_name.dart';
 import 'pairing.dart';
 import 'repayment_matches.dart';
 import 'ticket_inbox.dart' show ticketDraftOf;
@@ -66,6 +68,7 @@ class CaptureInboxEngine {
     for (final message in messages) {
       report += await _ingestOne(message, accounts, batch);
     }
+    if (report.added > 0) await _closeOwnTransfers();
     if (report.added > 0 || report.matched > 0) {
       _log.info('ingested read=${report.read} added=${report.added} matched=${report.matched}');
     }
@@ -138,6 +141,7 @@ class CaptureInboxEngine {
     for (final email in emails) {
       report += await _ingestEmail(email, accounts);
     }
+    if (report.added > 0) await _closeOwnTransfers();
     if (report.added > 0 || report.matched > 0) {
       _log.info('emails read=${report.read} added=${report.added} matched=${report.matched}');
     }
@@ -597,6 +601,8 @@ class CaptureInboxEngine {
     if (changed > 0) _log.info('rematched changed=$changed');
     // A card saved just now can show that two messages are one bill.
     await _closeLateCopies();
+    // Or that two are one self transfer.
+    if (changed > 0) await _closeOwnTransfers();
     return changed;
   });
 
@@ -748,18 +754,8 @@ class CaptureInboxEngine {
   /// The same, read once. A second message about one card bill is left out:
   /// it goes wherever the first one goes.
   Future<InboxView> view() async {
-    final waiting = await pending();
-    final copies = await _billCopies(waiting);
     final split = await _dao.allSplitPairs();
-    final view = pairUp(
-      [
-        for (final item in waiting)
-          if (!copies.containsKey(item.id)) item,
-      ],
-      ownName: await ProfileNameStore(_db).load(),
-      dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
-      split: split,
-    );
+    final view = await _paired(split);
     final same = await _savedAlready([
       for (final item in view.items)
         if (!split.contains((item.id, item.id))) item,
@@ -781,8 +777,134 @@ class CaptureInboxEngine {
         for (final item in view.items)
           if (item.isCardRefund) item.id: ?await _refundOf(item),
       },
+      ownTransfers: await _ownTransfers(),
     );
   }
+
+  /// The waiting payments, put together into pairs.
+  Future<InboxView> _paired(Set<(String, String)> split) async {
+    final waiting = await pending();
+    final copies = await _billCopies(waiting);
+    return pairUp(
+      [
+        for (final item in waiting)
+          if (!copies.containsKey(item.id)) item,
+      ],
+      ownName: await ProfileNameStore(_db).load(),
+      dismissed: [for (final row in await _dao.dismissedArrivals()) _item(row)],
+      split: split,
+    );
+  }
+
+  // --- Self transfers that are sure ----------------------------------------
+
+  /// How long a self transfer that was not asked about stays in the inbox as
+  /// a line.
+  static const ownTransferLine = Duration(days: 7);
+
+  Future<List<OwnTransfer>> _ownTransfers() async {
+    final since = _clock().subtract(ownTransferLine).toUtc().millisecondsSinceEpoch;
+    return [
+      for (final row in await _dao.ownTransfers(since))
+        OwnTransfer(
+          id: row.id,
+          amountPaise: row.amountPaise,
+          at: DateTime.fromMillisecondsSinceEpoch(row.occurredAt),
+          fromId: row.accountId,
+          toId: row.ownTransferTo!,
+        ),
+    ];
+  }
+
+  /// The UPI ID a message says was paid. Who was paid can be only a part of
+  /// it, or the name the bank shows for it. "From" is the owner's side.
+  static final _paidId = RegExp(
+    r'\b(?:to|towards)\s+(?:(?:vpa|upi(?:\s+id)?)\s*:?\s*)?([a-z0-9][a-z0-9._-]*@[a-z][a-z0-9]+)',
+    caseSensitive: false,
+  );
+
+  /// Closes the self transfers there is no doubt about, without asking
+  /// (owner, 31 Dec 2026): both banks gave the same reference, or the money
+  /// went to one of the owner's own saved UPI IDs. The name alone, or the
+  /// amount alone, still asks. Nothing is saved as spending, and
+  /// [undoOwnTransfer] makes it a payment again.
+  Future<void> _closeOwnTransfers() => _db.transaction(() async {
+    final ownIds = await UpiIdBook(_db).accounts();
+    final split = await _dao.allSplitPairs();
+    final waiting = await _paired(split);
+    final name = await ProfileNameStore(_db).load();
+    // A friend can send the same amount on the same day: only what says
+    // nobody, or the owner, is taken as the other half.
+    bool fromOwner(InboxItem into) {
+      final sender = into.payee;
+      return sender == null || ownIds.containsKey(cleanUpiId(sender)) || matchOwnName(name, sender) != NameMatch.none;
+    }
+
+    var closed = 0;
+    Future<void> close(InboxItem out, InboxItem? into, String to, PairEvidence evidence) async {
+      await dismissPair(InboxPair(out: out, into: into, kind: PairKind.transfer, evidence: evidence));
+      await _dao.updateDraft(out.id, CaptureDraftsCompanion(ownTransferTo: Value(to)));
+      closed++;
+    }
+
+    for (final (out, pair) in [
+      for (final pair in waiting.pairs) (pair.out, pair),
+      for (final item in waiting.items) (item, null),
+    ]) {
+      if (pair != null && pair.kind == PairKind.transfer && pair.evidence == PairEvidence.sameReference) {
+        await close(out, pair.into, pair.into!.accountId!, pair.evidence);
+        continue;
+      }
+      if (out.kind != InboxKind.spend || out.method?.fundingKind != AccountKind.bank) continue;
+      final to = ownIds[_paidId.firstMatch(out.body ?? '')?[1]?.toLowerCase()];
+      if (to == null || to == out.accountId || split.contains((out.id, out.id))) continue;
+      final into = pair?.into;
+      await close(
+        out,
+        into != null && into.accountId == to && fromOwner(into) ? into : null,
+        to,
+        PairEvidence.yourName,
+      );
+    }
+
+    // The other bank's message can come after its transfer was closed.
+    final arrived = [
+      for (final item in (await _paired(split)).items)
+        if (item.kind == InboxKind.moneyIn && item.accountId != null && fromOwner(item)) item,
+    ];
+    if (arrived.isNotEmpty) {
+      final since = _clock().subtract(ownTransferLine).toUtc().millisecondsSinceEpoch;
+      for (final row in await _dao.ownTransfers(since)) {
+        if (await _dao.arrivalOf(row.id) != null) continue;
+        final out = _item(row);
+        final fits = [
+          for (final item in arrived)
+            if (item.accountId == row.ownTransferTo &&
+                item.amountPaise == out.amountPaise &&
+                item.receivedAt.difference(out.receivedAt).abs() <= pairWindow)
+              item,
+        ];
+        if (fits.length != 1) continue;
+        await dismiss(fits.single.id);
+        await _dao.updateDraft(fits.single.id, CaptureDraftsCompanion(settledWith: Value(row.id)));
+        arrived.remove(fits.single);
+      }
+    }
+    if (closed > 0) _log.info('own_transfers closed=$closed');
+  });
+
+  /// "Undo" on a self transfer that was not asked about: it was a payment.
+  /// It waits in the inbox as one, and is never closed by itself again.
+  Future<void> undoOwnTransfer(String id) => _db.transaction(() async {
+    final row = await _dao.getDraft(id) ?? (throw const InboxException(InboxFailure.notFound));
+    if (row.status != 'dismissed' || row.ownTransferTo == null) {
+      throw const InboxException(InboxFailure.alreadyHandled);
+    }
+    if (await _dao.arrivalOf(id) case final arrived?) await restore(arrived.id);
+    await restore(id);
+    await _dao.updateDraft(id, const CaptureDraftsCompanion(ownTransferTo: Value(null)));
+    await _dao.addSplitPair(id, id, _now);
+  });
 
   /// The purchases the refund [item] may be for, the likeliest first (30f).
   Future<List<SpendingEntry>> refundPurchases(InboxItem item) =>

@@ -204,6 +204,15 @@ GoRouter appRouter(Ref ref) {
       ),
       // Phase 9: Screen time, over the tabs (mockup 11).
       GoRoute(path: RoutePaths.screenTime, builder: (context, state) => const ScreenTimeScreen()),
+      // A ticket or planned trip opened from Today or the Agenda.
+      GoRoute(
+        path: RoutePaths.ticketOver(':trip'),
+        builder: (context, state) => TicketPage(tripId: state.pathParameters['trip']!),
+      ),
+      GoRoute(
+        path: RoutePaths.plannedTripOver(':trip'),
+        builder: (context, state) => PlannedTripPage(tripId: state.pathParameters['trip']!),
+      ),
       // Phase 5: Show ticket, full screen over the tabs (mockup T6).
       GoRoute(
         path: '/ticket/:trip',

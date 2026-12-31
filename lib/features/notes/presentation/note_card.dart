@@ -9,9 +9,11 @@ import 'note_look.dart';
 
 /// One note in the Planner's two columns (mockup 8): its colour, title, the
 /// first lines or checklist rows, and when it was last edited. Tapping it
-/// presses it in with a ring in its colour and shows Pin, Edit and Delete
-/// below; tapping again puts them away. A long press shows all of it to
-/// read ([onLongPress]), never the note to edit (owner, 12 Dec 2026).
+/// presses it in with a ring in its colour and shows Pin, Share and Delete
+/// below; tapping again, or outside, puts them away. A text note has Copy on
+/// the card itself, a checklist only in its window (owner, 1 Jan 2027). A
+/// long press opens all of it to read and edit ([onLongPress]; owner, 31 Dec
+/// 2026).
 class NoteCard extends StatelessWidget {
   const NoteCard({
     required this.note,
@@ -19,7 +21,7 @@ class NoteCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onPin,
-    required this.onEdit,
+    required this.onCopy,
     required this.onDelete,
     this.onShare,
     this.onLongPress,
@@ -37,12 +39,17 @@ class NoteCard extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback onPin;
-  final VoidCallback onEdit;
+
+  /// Copies what is in it, without the title (owner, 31 Dec 2026).
+  final VoidCallback onCopy;
   final VoidCallback onDelete;
 
-  /// Share, beside Pin, Edit and Delete (owner, 12 Dec 2026).
+  /// Share, beside Pin, Copy and Delete (owner, 12 Dec 2026).
   final VoidCallback? onShare;
   final VoidCallback? onLongPress;
+
+  /// A text note with something under its title.
+  bool get _canCopy => !note.isChecklist && note.body.trim().isNotEmpty;
 
   String get _label {
     final parts = [
@@ -78,61 +85,82 @@ class NoteCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              container: true,
-              expanded: selected,
-              child: LoopdPressable(
-                onTap: onTap,
-                onLongPress: onLongPress,
-                label: _label,
-                pressedScale: 0.98,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (note.title.isNotEmpty || note.pinned) ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                note.title,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: LoopdType.bodyStrong.copyWith(
-                                  color: c.textPrimary,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.3,
+            Stack(
+              children: [
+                Semantics(
+                  container: true,
+                  expanded: selected,
+                  child: LoopdPressable(
+                    onTap: onTap,
+                    onLongPress: onLongPress,
+                    label: _label,
+                    pressedScale: 0.98,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (note.title.isNotEmpty || note.pinned) ...[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    note.title,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: LoopdType.bodyStrong.copyWith(
+                                      color: c.textPrimary,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.3,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                if (note.pinned) ...[
+                                  const SizedBox(width: 6),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Icon(Icons.push_pin_rounded, size: 15, color: look.accent),
+                                  ),
+                                ],
+                              ],
                             ),
-                            if (note.pinned) ...[
-                              const SizedBox(width: 6),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Icon(Icons.push_pin_rounded, size: 15, color: look.accent),
-                              ),
-                            ],
+                            const SizedBox(height: 10),
                           ],
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      ..._preview(c, look),
-                      // The day it was edited, at the bottom right (owner,
-                      // 12 Dec 2026).
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Text(
-                          noteDay(note.updatedAt, now),
-                          style: LoopdType.caption.copyWith(color: look.accent, fontWeight: FontWeight.w700),
-                        ),
+                          ..._preview(c, look),
+                          // The day it was edited, at the bottom left, clear of
+                          // Copy (owner, 1 Jan 2027).
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(end: _canCopy ? 28 : 0),
+                            child: Text(
+                              noteDay(note.updatedAt, now),
+                              style: LoopdType.caption.copyWith(color: look.accent, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                if (_canCopy)
+                  PositionedDirectional(
+                    end: 2,
+                    bottom: 0,
+                    child: Semantics(
+                      container: true,
+                      child: LoopdPressable(
+                        onTap: onCopy,
+                        label: 'Copy note',
+                        pressedScale: 0.85,
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Icon(Icons.copy_rounded, size: 17, color: look.accent),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             ClipRect(
               child: AnimatedAlign(
@@ -162,13 +190,6 @@ class NoteCard extends StatelessWidget {
                             fill: actionFill,
                             onTap: share,
                           ),
-                        _Action(
-                          icon: Icons.edit_outlined,
-                          label: 'Edit note',
-                          colour: c.textPrimary,
-                          fill: actionFill,
-                          onTap: onEdit,
-                        ),
                         _Action(
                           icon: Icons.delete_outline_rounded,
                           label: 'Delete note',

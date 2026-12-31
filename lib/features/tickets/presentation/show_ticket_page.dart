@@ -20,9 +20,10 @@ import 'tickets_parts.dart';
 /// to the phone's own when this closes. The Big pass was dropped (owner, 7 Dec
 /// 2026): the ticket page shows the same.
 class ShowTicketPage extends ConsumerStatefulWidget {
-  const ShowTicketPage({required this.tripId, super.key});
+  const ShowTicketPage({required this.tripId, this.clock = DateTime.now, super.key});
 
   final String tripId;
+  final DateTime Function() clock;
 
   static const fileViewKey = ValueKey('show-ticket-file');
   static const brightnessKey = ValueKey('show-ticket-brightness');
@@ -57,7 +58,7 @@ class _ShowTicketPageState extends ConsumerState<ShowTicketPage> {
     final c = context.colors;
     final tripAsync = ref.watch(tripProvider(widget.tripId));
     final trip = tripAsync.value;
-    final now = DateTime.now();
+    final now = widget.clock();
     const sides = EdgeInsets.symmetric(horizontal: LoopdSpace.gutter);
     Widget note(String text) => Padding(
       padding: sides,

@@ -13,7 +13,8 @@ import '../support/pump_loopd_app.dart';
 /// Every name and amount is made up.
 void main() {
   final now = DateTime.now();
-  final day = now.subtract(const Duration(hours: 2));
+  // Passed whatever the time is, and always in this month.
+  final day = DateTime(now.year, now.month, now.day);
   final lastYear = DateTime(now.year - 1, 6, 10, 13);
 
   Future<void> start(WidgetTester tester) => pumpLoopdApp(

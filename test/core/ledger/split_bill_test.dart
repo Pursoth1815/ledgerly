@@ -75,15 +75,15 @@ void main() {
     occurredAt: day(on),
   );
 
-  test('the whole bill is spending until paid back; each friend’s share goes to Dues', () async {
+  test('only the owner’s share is spending; each friend’s share goes to Dues', () async {
     final id = await split(210000, {'Arun': 70000, 'Divya': 70000});
     final report = await december();
-    expect(report.totalPaise, 210000, reason: 'the owner paid it all (owner, 20 Dec 2026)');
-    expect(report.byCategory, [(food, 210000)]);
-    expect((await ledger.watchCategorySpending(DateTime(2026, 12)).first)[food], 210000);
+    expect(report.totalPaise, 70000, reason: 'only the owner’s share (owner, 31 Dec 2026)');
+    expect(report.byCategory, [(food, 70000)]);
+    expect((await ledger.watchCategorySpending(DateTime(2026, 12)).first)[food], 70000);
     final entry = report.entries.single;
     expect((entry.id, entry.amountPaise, entry.splitPaise, entry.billPaise), (id, 70000, 2 * 70000, 210000));
-    expect((entry.splitBackPaise, entry.splitLeftPaise), (0, 2 * 70000));
+    expect(entry.splitLeftPaise, 2 * 70000);
     expect(report.paidPaise, 210000);
 
     final arun = (await person('Arun'))!;
@@ -96,7 +96,7 @@ void main() {
     expect((await person('Divya'))!.owedPaise, 70000);
   });
 
-  test('money paid back comes off the bill’s month; a write-off stays spending', () async {
+  test('money paid back, or written off, changes no spending', () async {
     await split(210000, {'Arun': 70000, 'Divya': 70000});
     // Arun pays back in January, for the December bill.
     await ledger.recordRepayment(
@@ -106,20 +106,20 @@ void main() {
       occurredAt: DateTime(2027, 1, 3, 10),
     );
     var entry = (await december()).entries.single;
-    expect((entry.countedPaise, entry.splitBackPaise, entry.splitLeftPaise), (2 * 70000, 70000, 70000));
+    expect((entry.countedPaise, entry.splitLeftPaise), (70000, 70000));
     expect((await ledger.spending(DateTime(2027), DateTime(2027, 2))).totalPaise, 0, reason: 'January is untouched');
 
     await ledger.writeOff((await person('Divya'))!.id);
     entry = (await december()).entries.single;
-    expect((entry.countedPaise, entry.splitBackPaise, entry.splitLeftPaise), (2 * 70000, 70000, 0));
+    expect((entry.countedPaise, entry.splitLeftPaise), (70000, 0));
   });
 
   test('a bill on a card counts whole on its bill, however much is paid back', () async {
     await split(360000, {'Arun': 120000, 'Divya': 130000}, from: kiwi, method: PaymentMethod.creditCard);
-    expect(((await december()).only(kiwi).totalPaise, (await december()).only(kiwi).paidPaise), (360000, 360000));
+    expect(((await december()).only(kiwi).totalPaise, (await december()).only(kiwi).paidPaise), (110000, 360000));
     await received('Arun', 120000);
     final card = (await december()).only(kiwi);
-    expect((card.totalPaise, card.paidPaise), (240000, 360000), reason: 'spending drops; the card’s bill does not');
+    expect((card.totalPaise, card.paidPaise), (110000, 360000), reason: 'neither changes');
     final divya = (await person('Divya'))!.entries.single;
     expect(divya.account?.nickname, 'Kiwi');
     // Lending on its own is never from a card.
@@ -134,9 +134,9 @@ void main() {
     await split(210000, {'Arun': 70000, 'Divya': 70000});
     final arun = (await person('Arun'))!;
     expect((arun.youOwePaise, arun.owedPaise), (330000, 0));
-    // Set against what the owner owed Arun, his share counts as paid back.
+    // Set against what the owner owed Arun, Arun’s share is not owed.
     final entry = (await december()).entries.single;
-    expect((entry.countedPaise, entry.splitBackPaise, entry.splitLeftPaise), (2 * 70000, 70000, 70000));
+    expect((entry.countedPaise, entry.splitLeftPaise), (70000, 70000));
   });
 
   test('the expense loads with its shares and what each friend paid back', () async {
@@ -181,7 +181,7 @@ void main() {
     expect((await december()).entries, isEmpty);
     expect((await ledger.lending()).owedPaise, 0);
     await ledger.undo(id, expectedRevision: 2);
-    expect((await december()).totalPaise, 210000);
+    expect((await december()).totalPaise, 70000);
     expect((await ledger.lending()).owedPaise, 2 * 70000);
   });
 

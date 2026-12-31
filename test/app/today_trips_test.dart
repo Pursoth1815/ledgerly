@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
@@ -68,6 +70,9 @@ void main() {
     final journeys = FakeJourneyPlatform();
     await pumpLoopdApp(tester, journeys: journeys, seed: seed);
     await settle(tester);
+    // The ticket is tall: Call conductor is under it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await settle(tester);
     await tester.tap(find.bySemanticsLabel(RegExp('^Call conductor')));
     await settle(tester);
     expect(journeys.dialled, ['9000000001']);
@@ -75,6 +80,13 @@ void main() {
     await tester.tap(find.text('Trichy'));
     await settle(tester);
     expect(find.byType(TicketPage), findsOneWidget);
+    // It slides over Today and goes back to it, never through Tickets
+    // (owner, 31 Dec 2026).
+    expect(find.byType(LoopdTabBar).hitTestable(), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await settle(tester);
+    expect(find.byType(TicketPage), findsNothing);
+    expect(find.byType(TripsWeekCard).hitTestable(), findsOneWidget);
   });
 
   testWidgets('with no ticket this week there is no card', (tester) async {

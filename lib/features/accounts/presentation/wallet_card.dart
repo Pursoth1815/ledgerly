@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
 import '../../../design_system/components/loopd_card_chip.dart';
@@ -34,6 +35,7 @@ class WalletItem {
     this.spentLast,
     this.dueToday = false,
     this.dueTomorrow = false,
+    this.running,
   });
 
   /// [card] as Today's bill card draws it (B1 to B4): the bill's total in
@@ -62,11 +64,13 @@ class WalletItem {
   }
 
   /// Credit cards first, then bank accounts, then Cash (mockup A1).
-  /// [spending] covers at least [range].
+  /// [spending] covers at least [range]; [bills] are the cards' bills
+  /// running now.
   static List<WalletItem> all({
     required List<LedgerAccount> cards,
     required List<LedgerAccount> banks,
     required SpendingReport spending,
+    required Map<String, CardBill> bills,
     required DateTime now,
   }) {
     final month = monthOf(spending, now);
@@ -83,8 +87,9 @@ class WalletItem {
           : _between(spending, start, DateTime(last.year, last.month, last.day + 1));
       final own = period.only(id);
       final total = period.totalPaise;
-      // A card's bill counts a split bill whole (round 49).
-      final paise = kind == AccountKind.creditCard ? own.paidPaise : own.totalPaise;
+      // The same amount as its bill on Today, refunds and split bills too
+      // (round 49); without a billing date, what was paid this month.
+      final paise = kind == AccountKind.creditCard ? bills[id]?.totalPaise ?? own.paidPaise : own.totalPaise;
       return WalletItem(
         id: id,
         kind: kind,
@@ -102,6 +107,7 @@ class WalletItem {
         spentLast: last,
         dueToday: payBy != null && payBy == today,
         dueTomorrow: payBy != null && payBy == DateTime(today.year, today.month, today.day + 1),
+        running: bills[id],
       );
     }
 
@@ -164,6 +170,10 @@ class WalletItem {
   final bool dueToday;
   final bool dueTomorrow;
 
+  /// A credit card's bill running now, for its panel; null without a
+  /// billing date.
+  final CardBill? running;
+
   /// "Due today", "Due tomorrow" or "Due 5 Dec"; null without a billing
   /// date.
   String? get dueText => switch (payBy) {
@@ -203,7 +213,8 @@ class WalletItem {
 /// A credit card or Cash has its name and bank top left, its days top
 /// right, the amount with the due date under it bottom right, and the last
 /// four digits bottom left (owner, 13 Dec 2026). A bank account keeps its
-/// seal top right and UPI bottom right.
+/// seal top right and nothing bottom right, where My QR comes once it is
+/// open (owner, 1 Jan 2027).
 ///
 /// Today's bill card (B1 to B4) is the same card, with its own [badge],
 /// [tag], [stamp] and [label].
@@ -224,8 +235,8 @@ class WalletCard extends StatelessWidget {
   static const radius = 22.0;
 
   /// The middle of a bank account's seal, from the card's top right.
-  static const _sealRight = LoopdSpace.lg + _HoloSeal.size / 2;
-  static const _sealTop = 12 + _HoloSeal.size / 2;
+  static const _sealRight = LoopdSpace.lg + HoloSeal.size / 2;
+  static const _sealTop = 12 + HoloSeal.size / 2;
 
   final WalletItem item;
   final VoidCallback? onTap;
@@ -245,8 +256,7 @@ class WalletCard extends StatelessWidget {
   /// What a screen reader says, in place of the item's own.
   final String? label;
 
-  /// A bank account shows what it spent bottom right, in place of UPI, as
-  /// on top of Money's sheet for one account (owner, 13 Dec 2026).
+  /// A bank account shows what it spent bottom right, as on top of Money's sheet for one account (owner, 13 Dec 2026).
   final bool showSpent;
 
   /// The bill's days, "18 Nov – 17 Dec", on a bill or a card's running
@@ -258,7 +268,7 @@ class WalletCard extends StatelessWidget {
               (final from?, final last?) => '${shortDay(from)} – ${shortDay(last)}',
               _ => 'Credit card',
             })
-          : (item.isBank ? 'UPI' : 'Cash'));
+          : 'Cash');
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +289,7 @@ class WalletCard extends StatelessWidget {
             if (item.isCard) const RepaintBoundary(child: CustomPaint(painter: _CirclesPainter())),
             if (item.isBank)
               const RepaintBoundary(
-                child: CustomPaint(painter: _RosettePainter(centreFromTopRight: Offset(_sealRight, _sealTop))),
+                child: CustomPaint(painter: RosettePainter(centreFromTopRight: Offset(_sealRight, _sealTop))),
               ),
             if (item.isCash) CustomPaint(painter: LoopdDashedBorder(c.cash, radius)),
             if (item.isCard)
@@ -320,7 +330,7 @@ class WalletCard extends StatelessWidget {
                           ),
                           const SizedBox(width: LoopdSpace.sm),
                           if (item.isBank)
-                            _HoloSeal(ink: bg)
+                            HoloSeal(ink: bg)
                           else
                             // The bill's days, top right (owner, 13 Dec 2026).
                             _Tag(text: _tagText, cash: item.isCash, maxWidth: width * 0.34),
@@ -344,9 +354,7 @@ class WalletCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: LoopdSpace.sm),
-                          if (item.isBank && !showSpent)
-                            _Tag(text: _tagText, cash: false, maxWidth: width * 0.5)
-                          else
+                          if (!item.isBank || showSpent)
                             // The amount and, under it, the due date, bottom
                             // right (owner, 13 Dec 2026). Never more than
                             // about two fifths of the card: scaled down on a
@@ -398,8 +406,7 @@ class WalletCard extends StatelessWidget {
   }
 }
 
-/// The small pill: a card's days, top right, or a bank account's UPI,
-/// bottom right.
+/// The small pill top right: a card's days, or Cash.
 class _Tag extends StatelessWidget {
   const _Tag({required this.text, required this.cash, required this.maxWidth});
 
@@ -483,10 +490,14 @@ class _CirclesPainter extends CustomPainter {
 
 /// The engraved rosette on a bank account: rings of fine waving lines, as
 /// on a banknote, around the hologram seal, fading out towards the edge.
-class _RosettePainter extends CustomPainter {
-  const _RosettePainter({required this.centreFromTopRight});
+class RosettePainter extends CustomPainter {
+  const RosettePainter({required this.centreFromTopRight, this.scale = 1, this.wide = false});
 
   final Offset centreFromTopRight;
+  final double scale;
+
+  /// Two more rings, for the tall card with a QR.
+  final bool wide;
 
   /// Each band: its radius, how far its lines wave, how many waves, and how
   /// strong it is.
@@ -495,6 +506,10 @@ class _RosettePainter extends CustomPainter {
     (radius: 66.0, wave: 8.0, waves: 16, alpha: 0.22),
     (radius: 96.0, wave: 10.0, waves: 22, alpha: 0.15),
     (radius: 128.0, wave: 12.0, waves: 28, alpha: 0.09),
+  ];
+  static const _outer = [
+    (radius: 164.0, wave: 14.0, waves: 34, alpha: 0.09),
+    (radius: 204.0, wave: 16.0, waves: 40, alpha: 0.07),
   ];
 
   /// Lines per band, each turned a little from the last.
@@ -507,7 +522,7 @@ class _RosettePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
       ..isAntiAlias = true;
-    for (final band in _bands) {
+    for (final band in [..._bands, if (wide) ..._outer]) {
       paint.color = const Color(0xFFFFFFFF).withValues(alpha: band.alpha);
       final steps = band.waves * 16;
       for (var line = 0; line < _lines; line++) {
@@ -515,7 +530,7 @@ class _RosettePainter extends CustomPainter {
         final path = Path();
         for (var i = 0; i <= steps; i++) {
           final angle = 2 * math.pi * i / steps;
-          final r = band.radius + band.wave * math.sin(band.waves * angle + turn * band.waves);
+          final r = scale * (band.radius + band.wave * math.sin(band.waves * angle + turn * band.waves));
           final point = centre + Offset(r * math.cos(angle), r * math.sin(angle));
           if (i == 0) {
             path.moveTo(point.dx, point.dy);
@@ -529,19 +544,20 @@ class _RosettePainter extends CustomPainter {
     // A plain ring between the bands.
     paint.color = const Color(0x2EFFFFFF);
     for (final r in const [52.0, 80.0, 111.0]) {
-      canvas.drawCircle(centre, r, paint);
+      canvas.drawCircle(centre, r * scale, paint);
     }
   }
 
   @override
-  bool shouldRepaint(_RosettePainter oldDelegate) => oldDelegate.centreFromTopRight != centreFromTopRight;
+  bool shouldRepaint(RosettePainter oldDelegate) =>
+      oldDelegate.centreFromTopRight != centreFromTopRight || oldDelegate.scale != scale || oldDelegate.wide != wide;
 }
 
 /// The hologram seal on a bank account, where a card shows its amount: a
 /// round foil sticker in soft rainbow colours with a ₹ in the bank's own
 /// colour, [ink]. Its colours read on every bank colour.
-class _HoloSeal extends StatelessWidget {
-  const _HoloSeal({required this.ink});
+class HoloSeal extends StatelessWidget {
+  const HoloSeal({required this.ink, super.key});
 
   static const size = 40.0;
 

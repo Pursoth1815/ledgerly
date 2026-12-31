@@ -164,10 +164,11 @@ void main() {
 
     await tap(tester, find.bySemanticsLabel(RegExp('^You owe Arun')));
     expect(find.text('Borrowed ₹6,400 · you lent ₹2,400'), findsOneWidget);
-    expect(find.text('Lent and borrowed · tap one to edit'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Bike repair, .*, ₹2,400 taken off\. Show$')), findsOneWidget);
     expect(find.text('Share a plain-text statement'), findsNothing, reason: 'no extras for money the owner owes');
     expect(find.byKey(PersonPage.menuKey), findsNothing, reason: 'a debt is never written off');
-    await tap(tester, find.bySemanticsLabel(RegExp('^Borrowed ₹6,400')));
+    await tap(tester, find.text('Trip advance'));
+    await tap(tester, find.bySemanticsLabel(RegExp('^Borrowed ₹6,400')).last);
     expect(find.text('Edit borrowing'), findsOneWidget);
     expect(find.text('A borrowing stays with its person'), findsOneWidget);
     Navigator.of(tester.element(find.text('Edit borrowing'))).pop();
@@ -179,7 +180,10 @@ void main() {
     expect(find.text('You pay it all back'), findsOneWidget);
     await tap(tester, find.text('Save payment ₹4,000'));
     expect(find.text('Nothing owed'), findsWidgets);
-    expect(find.text('Settled'), findsNWidgets(2), reason: 'both the loan and the borrowing');
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Settled, (Bike repair, Trip advance|Trip advance, Bike repair), ')),
+      findsOneWidget,
+    );
     final report = await ledger.lending();
     expect((report.owedPaise, report.youOwePaise), (0, 0));
   });
@@ -205,6 +209,9 @@ void main() {
       expect(find.text('I borrowed'), findsOneWidget);
       expect(find.text('Arun K'), findsOneWidget);
       expect(find.text('Filled in from the SMS'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(LendSheet.aboutKey));
+      await tester.enterText(find.byKey(LendSheet.aboutKey), 'Trip advance');
+      await tester.pumpAndSettle();
       await tap(tester, find.text('Save borrowing ₹6,400'));
       expect(find.text('All caught up'), findsOneWidget);
       expect((await ledger.lending()).youOwePaise, 640000);

@@ -377,7 +377,6 @@ class SpendingEntry {
     this.note,
     this.refundedPaise = 0,
     this.splitPaise = 0,
-    this.splitBackPaise = 0,
     this.splitLeftPaise = 0,
     this.originalId,
     this.originalDate,
@@ -421,24 +420,18 @@ class SpendingEntry {
   final int refundedPaise;
 
   /// For a split bill (Phase 11, part 4): the friends' shares, which went
-  /// to Dues; [amountPaise] is then the owner's share. The whole bill counts
-  /// as the owner's spending until the friends pay it back (owner, 20 Dec
-  /// 2026): what they paid back, or what was set against what the owner owed
-  /// them, is [splitBackPaise], and comes off the bill's own month. What is
-  /// still owed is [splitLeftPaise]; a share written off stays spending.
+  /// to Dues; [amountPaise] is then the owner's share, and only that is the
+  /// owner's spending, whatever the friends pay back (owner, 31 Dec 2026,
+  /// replacing 20 Dec 2026). The card's bill counts [billPaise]. What the
+  /// friends still owe is [splitLeftPaise].
   final int splitPaise;
-  final int splitBackPaise;
   final int splitLeftPaise;
 
   /// The whole bill of a split purchase; the purchase alone otherwise.
   int get billPaise => amountPaise + splitPaise;
 
-  /// The purchase as it counts now, before refunds: a split bill less what
-  /// the friends paid back.
-  int get spentPaise => billPaise - splitBackPaise;
-
-  /// The same entry with its friends' shares as Dues has them now.
-  SpendingEntry withSplit({required int backPaise, required int leftPaise}) => SpendingEntry(
+  /// The same entry with what its friends still owe, as Dues has it now.
+  SpendingEntry withSplitLeft(int leftPaise) => SpendingEntry(
     id: id,
     isRefund: isRefund,
     occurredAt: occurredAt,
@@ -453,8 +446,27 @@ class SpendingEntry {
     note: note,
     refundedPaise: refundedPaise,
     splitPaise: splitPaise,
-    splitBackPaise: backPaise,
     splitLeftPaise: leftPaise,
+    originalId: originalId,
+    originalDate: originalDate,
+    savedAt: savedAt,
+    notMine: notMine,
+  );
+
+  /// The part of a refund a card's bill takes, when two bills share it.
+  SpendingEntry refundPart(int paise) => SpendingEntry(
+    id: id,
+    isRefund: isRefund,
+    occurredAt: occurredAt,
+    localDate: localDate,
+    amountPaise: paise,
+    method: method,
+    accountId: accountId,
+    accountName: accountName,
+    categoryId: categoryId,
+    channel: channel,
+    merchant: merchant,
+    note: note,
     originalId: originalId,
     originalDate: originalDate,
     savedAt: savedAt,
@@ -468,9 +480,10 @@ class SpendingEntry {
   /// When it was first saved, not when it was paid.
   final DateTime? savedAt;
 
-  /// What a purchase counts for in totals after its refunds; 0 for a refund
+  /// What a purchase counts for in totals after its refunds, the owner's
+  /// share of a split bill; 0 for a refund
   /// and for what is not the owner's spending.
-  int get countedPaise => isRefund || notMine ? 0 : spentPaise - refundedPaise;
+  int get countedPaise => isRefund || notMine ? 0 : amountPaise - refundedPaise;
 
   /// The shop a purchase was paid to (Phase 11, part 5); null for a refund
   /// or a purchase with no Paid to.
@@ -518,10 +531,22 @@ class SpendingReport {
       if (e.accountId == accountId) e,
   ]);
 
+  /// [entries] for a list: a refund whose purchase is here is left out, as
+  /// that purchase's row says what came back (owner, 31 Dec 2026).
+  List<SpendingEntry> get listed {
+    final bought = {
+      for (final e in entries)
+        if (!e.isRefund) e.id,
+    };
+    return [
+      for (final e in entries)
+        if (!e.isRefund || !bought.contains(e.originalId)) e,
+    ];
+  }
+
   int get totalPaise => entries.fold(0, (sum, e) => sum + e.countedPaise);
 
-  /// As a card's bill counts them: split bills whole, however much the
-  /// friends paid back, and a refund on the day it came back, not in its
+  /// As a card's bill counts them: split bills whole, and a refund on the day it came back, not in its
   /// purchase's bill, which the bank may have made already (owner, 29 Dec
   /// 2026). Never below 0.
   // shortcut: refunds beyond a bill's purchases are dropped, carry them into the next bill if that ever happens

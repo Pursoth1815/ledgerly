@@ -163,7 +163,7 @@ void main() {
       await reveal(tester, find.text('THIS MONTH SO FAR'));
       expect(find.text('Bills is the biggest so far.'), findsOneWidget);
       expect(
-        find.text('From 1 December, each category is set against the same days of the month before.'),
+        find.text('From 2 December, each category is set against the same days of the month before.'),
         findsOneWidget,
       );
       expect(find.textContaining('▲'), findsNothing, reason: 'nothing to compare with yet');

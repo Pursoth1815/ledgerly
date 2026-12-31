@@ -100,7 +100,9 @@ class _BillCardState extends State<BillCard> with TickerProviderStateMixin {
 
   /// The swipe (owner, 9 Dec 2026). While dragged, the card follows the
   /// finger and the cards behind stay as they are. Past [_threshold] of the
-  /// card's width it goes to the back by itself, in one smooth movement: it
+  /// card's width, or let go past [_far] of it or with a flick, so a swipe
+  /// can start anywhere on the card (owner, 31 Dec 2026), it goes to the back
+  /// by itself, in one smooth movement: it
   /// carries on out a little, shrinking, until it is clear of the stack,
   /// then slides in behind it, while the next card comes forward and grows
   /// to the top place. Let go sooner, it slides back.
@@ -117,6 +119,11 @@ class _BillCardState extends State<BillCard> with TickerProviderStateMixin {
   int _side = -1;
 
   static const _threshold = 0.78;
+
+  /// As in `LoopdThrow`.
+  static const _far = 0.35;
+  static const _flickSpeed = 700.0;
+  static const _flickWay = 40.0;
 
   @override
   void initState() {
@@ -146,7 +153,9 @@ class _BillCardState extends State<BillCard> with TickerProviderStateMixin {
 
   void _release(DragEndDetails details) {
     if (_finishing) return;
-    if (_dragX.abs() >= _threshold * _cardWidth) {
+    final speed = details.primaryVelocity ?? 0;
+    final flicked = _dragX.abs() > _flickWay && speed.abs() > _flickSpeed && speed.sign == _dragX.sign;
+    if (flicked || _dragX.abs() > _far * _cardWidth) {
       unawaited(_finish());
       return;
     }

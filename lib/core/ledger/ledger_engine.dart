@@ -1043,9 +1043,9 @@ class LedgerEngine {
     for (final row in await _dao.activeRefunds(originalId)) ?await getRefund(row.id),
   ];
 
-  /// What has come back for the purchase [originalId], as it changes.
-  Stream<int> watchRefundedPaise(String originalId) =>
-      _dao.watchLedgerChanges().asyncMap((_) => refundedPaise(originalId));
+  /// The same, as they change.
+  Stream<List<RefundRecord>> watchRefunds(String originalId) =>
+      _dao.watchLedgerChanges().asyncMap((_) => refundsOf(originalId));
 
   /// One bank account or card, removed or not, as screens show it. An
   /// expense can still point at a removed one.

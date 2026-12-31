@@ -29,7 +29,7 @@ This is revision 3.9 of the proposal (Phase 15, widgets and the floating bubble,
 | Home-screen widgets | Phase 15 | Postponed (TO-DO.md). Notifications, reminders and Today already do their work, and a widget shows its figures outside App lock |
 | Floating bubble | Phase 15 | Removed (TO-DO.md). It needs an overlay permission and a permanent notification |
 | Add expense | From the + button | Also in the menu on Loopd's icon, for cash, which Loopd can't detect |
-| Order of what is left | Phase 14, then 15 | The Phase 13 ideas you choose, then Phase 14's full phone check and release 1.0 |
+| Order of what is left | Phase 14, then 15 | Phase 13 (finished on 31 December 2026; One photo a day dropped), then Phase 14's full phone check and release 1.0 |
 
 ### Revision 3.8: Phase 12 chosen, investments removed
 
@@ -1309,7 +1309,7 @@ The main rule: Loopd finds it, you tap once, and typing is the last option. Noth
 
 ### Phase 13: Your later ideas (not sized)
 
-**Started on 30 December 2026,** in this order: Where did I park, Decide for me, One photo a day. The hotspot card is dropped. Details are in proposal-status.md, "Phase 13".
+**Finished on 31 December 2026:** Where did I park and Decide for me. The hotspot card and One photo a day are dropped (TO-DO.md). Details are in proposal-status.md, "Phase 13".
 
 The ideas you kept on 26 December 2026: **Where did I park**, **Decide for me**, **a hotspot card**, and **one photo a day**.
 
@@ -1490,7 +1490,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 
 ### Still open
 
-- [x] **Phase 13's later ideas.** Where did I park, Decide for me and One photo a day, in this order; the hotspot card is dropped (30 December 2026).
+- [x] **Phase 13's later ideas.** Where did I park and Decide for me are built; the hotspot card (30 December 2026) and One photo a day (31 December 2026) are dropped.
 
 The last architecture choices were answered on 29 December 2026:
 

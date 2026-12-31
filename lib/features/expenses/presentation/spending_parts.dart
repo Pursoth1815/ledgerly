@@ -216,6 +216,7 @@ class SpendingList extends StatelessWidget {
     required this.onEdit,
     this.byMonth = false,
     this.sliver = false,
+    this.onBill = false,
     super.key,
   });
 
@@ -231,6 +232,10 @@ class SpendingList extends StatelessWidget {
   /// For a [CustomScrollView]: a row is built only when it is about to be
   /// seen. A month of 374 payments froze for 0.3 s when opened.
   final bool sliver;
+
+  /// A card's bill: a split bill's row is all of it, as the bank asks for it
+  /// all; anywhere else it is the owner's share (owner, 31 Dec 2026).
+  final bool onBill;
 
   @override
   Widget build(BuildContext context) {
@@ -251,12 +256,15 @@ class SpendingList extends StatelessWidget {
           label: byMonth ? _monthLabel(day, now) : dayLabel(day, now),
           // A day with only refunds, or only family's, has nothing
           // counted in it.
-          total: items.every((e) => e.isRefund || e.notMine) ? null : items.fold(0, (sum, e) => sum! + e.countedPaise),
+          total: items.every((e) => e.isRefund || e.notMine)
+              ? null
+              : items.fold(0, (sum, e) => sum! + e.countedPaise + (onBill && !e.notMine ? e.splitPaise : 0)),
         ),
         for (final e in items)
           () => _EntryRow(
             entry: e,
             category: categoryLook(e.categoryId, categories),
+            onBill: onBill,
             title: byMonth ? dayLabel(e.localDate, now) : null,
             onEdit: () => onEdit(e),
           ),
@@ -324,9 +332,10 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.entry, required this.category, required this.onEdit, this.title});
+  const _EntryRow({required this.entry, required this.category, required this.onEdit, this.title, this.onBill = false});
 
   final SpendingEntry entry;
+  final bool onBill;
   final LedgerCategory category;
   final VoidCallback onEdit;
 
@@ -366,16 +375,14 @@ class _EntryRow extends StatelessWidget {
       // The category and the time; the dot's colour says how it was paid
       // (owner, 13 Dec 2026: no method or account names).
       sub = '${category.name} · ${clockText(e.occurredAt.toLocal())}';
-      // A split bill counts whole until the friends pay it back (owner,
-      // 20 Dec 2026); the tag says what they still owe, or what came back.
-      amount = formatRupees(e.spentPaise);
+      // The owner's share of a split bill; the tag says what the friends
+      // still owe, or the whole bill once they owe nothing.
+      amount = formatRupees(onBill ? e.billPaise : e.amountPaise);
       if (e.refundedPaise > 0) tag = '${formatRupees(e.refundedPaise)} refunded';
       if (e.splitPaise > 0) {
-        tag = switch (e) {
-          _ when e.splitLeftPaise > 0 => 'Split · ${formatRupees(e.splitLeftPaise)} owed',
-          _ when e.splitBackPaise > 0 => 'Split · ${formatRupees(e.splitBackPaise)} back',
-          _ => 'Split · ${formatRupees(e.billPaise)} in all',
-        };
+        tag = e.splitLeftPaise > 0
+            ? 'Split · ${formatRupees(e.splitLeftPaise)} owed'
+            : 'Split · ${formatRupees(e.billPaise)} in all';
         split = true;
       }
     }

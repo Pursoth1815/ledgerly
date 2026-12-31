@@ -31,6 +31,7 @@ final _log = Logger('core.database');
     JobCheckpoints,
     AppSettings,
     Accounts,
+    OwnUpiIds,
     Categories,
     LedgerTransactions,
     People,
@@ -76,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 37;
+  int get schemaVersion => 40;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -299,6 +300,32 @@ class AppDatabase extends _$AppDatabase {
       from36To37: (migrator, schema) async {
         await migrator.createIndex(schema.ledgerTransactionsRefundOf);
         await migrator.createIndex(schema.ledgerTransactionsSplitOf);
+      },
+      // The owner's own UPI IDs, for their QR, and the self transfers that
+      // are not asked about.
+      from37To38: (migrator, schema) async {
+        await migrator.createTable(schema.ownUpiIds);
+        await migrator.addColumn(schema.captureDrafts, schema.captureDrafts.ownTransferTo);
+      },
+      // Six more colours for notes. The table is rebuilt with the new check;
+      // the rows are copied as they are.
+      from38To39: (migrator, schema) async {
+        await migrator.alterTable(TableMigration(schema.notes));
+      },
+      // Any colour for a note, and only six by name (owner, 1 Jan 2027). A
+      // note in one of the other six keeps its colour.
+      from39To40: (migrator, schema) async {
+        await migrator.alterTable(
+          TableMigration(
+            schema.notes,
+            columnTransformer: {
+              schema.notes.colour: const CustomExpression<String>(
+                "CASE colour WHEN 'aqua' THEN '#22D3EE' WHEN 'lime' THEN '#A3E635' WHEN 'coral' THEN '#FB8B72' "
+                "WHEN 'plum' THEN '#D946EF' WHEN 'indigo' THEN '#6366F1' WHEN 'slate' THEN '#94A3B8' ELSE colour END",
+              ),
+            },
+          ),
+        );
       },
     ),
     beforeOpen: (details) async {

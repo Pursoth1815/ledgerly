@@ -8,7 +8,6 @@ import '../../../core/shows/show_types.dart';
 import '../../../core/shows/shows_engine.dart';
 import '../../../core/travel/travel_engine.dart';
 import '../../../core/travel/travel_types.dart';
-import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_segmented.dart';
@@ -18,13 +17,16 @@ import '../../../design_system/components/loopd_toast.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'bus_ticket.dart';
 import 'providers/tickets_providers.dart';
 import 'show_cards.dart';
 import 'show_ticket.dart';
 import 'tickets_parts.dart';
+import 'train_ticket.dart';
+import 'trip_sheet.dart';
 
 /// The Tickets tab (mockup `Travel.dc.html`, 6): upcoming trips as passes,
-/// soonest first, with planned trips dashed; then earlier trips in a short
+/// soonest first; then the trips still to book, and earlier trips in a short
 /// list. All, Train, Bus and Shows filter both. A show is a red or
 /// purple ticket among them (29b). A trip that is over can't be
 /// changed; a slide to the left deletes it.
@@ -86,16 +88,17 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
     // Trips and shows are one list, in time order.
     final upcoming = <(DateTime, Widget)>[
       for (final trip in trips.upcoming)
-        (
-          trip.sortTime,
-          _TripPass(
-            key: ValueKey('trip-${trip.id}'),
-            trip: trip,
-            now: now,
-            onTap: () => _open(trip),
-            onDelete: () => _delete(trip),
+        if (!trip.planned)
+          (
+            trip.sortTime,
+            _TripPass(
+              key: ValueKey('trip-${trip.id}'),
+              trip: trip,
+              now: now,
+              onTap: () => _open(trip),
+              onDelete: () => _delete(trip),
+            ),
           ),
-        ),
       for (final show in shows)
         if (show.isUpcoming(now))
           (
@@ -114,6 +117,20 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
       for (final show in shows)
         if (!show.isUpcoming(now)) (show.startsAt, _EarlierRow.show(show, now, () => _deleteShow(show))),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
+    // A plan is not a ticket: it waits under its own heading (39a, owner, 1
+    // Jan 2027).
+    final toBook = [
+      for (final trip in trips.upcoming)
+        if (trip.planned)
+          _PlanRow(
+            key: ValueKey('trip-${trip.id}'),
+            trip: trip,
+            now: now,
+            onTap: () => _open(trip),
+            onBooked: () => showTripSheet(context, trip: trip, addTicket: true, clock: widget.clock),
+            onDelete: () => _delete(trip),
+          ),
+    ];
     // Shows come only from Gmail, so a build without it has no Shows.
     final hasShows = allShows.isNotEmpty || ref.watch(bankEmailsAvailableProvider);
     Widget heading(String text) => Semantics(
@@ -157,9 +174,17 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
                 ),
               )
             else ...[
-              heading('Upcoming'),
-              const SizedBox(height: 10),
-              if (upcoming.isEmpty) _Empty(filter: filter) else for (final (_, card) in upcoming) card,
+              if (upcoming.isNotEmpty || toBook.isEmpty) ...[
+                heading('Upcoming'),
+                const SizedBox(height: 10),
+                if (upcoming.isEmpty) _Empty(filter: filter) else for (final (_, card) in upcoming) card,
+              ],
+              if (toBook.isNotEmpty) ...[
+                if (upcoming.isNotEmpty) const SizedBox(height: LoopdSpace.sm),
+                heading('To book'),
+                const SizedBox(height: 10),
+                ...toBook,
+              ],
               if (earlier.isNotEmpty) ...[
                 const SizedBox(height: LoopdSpace.sm),
                 heading('Earlier'),
@@ -211,8 +236,8 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// One upcoming trip as a pass: tinted for a ticket, dashed for a planned
-/// trip. Throwing it to the left deletes it, as for an earlier trip.
+/// One upcoming ticket: a train under its sky, or a bus on its road.
+/// Throwing it to the left deletes it, as for an earlier trip.
 class _TripPass extends StatelessWidget {
   const _TripPass({required this.trip, required this.now, required this.onTap, required this.onDelete, super.key});
 
@@ -223,93 +248,148 @@ class _TripPass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final planned = trip.planned;
-    final label = planned
-        ? 'Planned · no ticket yet'
-        : switch (trip.kind) {
-            TripKind.train => ['Train', ?trip.number].join(' · '),
-            TripKind.bus => ['Bus', ?trip.operator].join(' · '),
-          };
-    final status = planned ? 'Book by ${shortTripDay(trip.bookBy ?? trip.date, now)}' : 'Booked';
+    final label = switch (trip.kind) {
+      TripKind.train => ['Train', ?trip.number].join(' · '),
+      TripKind.bus => ['Bus', ?trip.operator].join(' · '),
+    };
+    final status = trip.extras.chartPrepared == true ? 'Chart prepared' : 'Booked';
     final route = '${trip.from} → ${trip.to}';
-    final sub = !planned && trip.kind == TripKind.bus && trip.number != null ? 'Route ${trip.number}' : null;
     final when = [tripDay(trip.date, now), if (trip.departMinute case final minute?) departText(minute)].join(' · ');
-    final seat = planned ? 'Add ticket' : seatText(trip);
-    final card = Container(
-      padding: const EdgeInsets.all(LoopdSpace.lg),
-      decoration: planned
-          ? null
-          : BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.cardLarge)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              TripGlyph(
-                kind: trip.kind,
-                background: planned ? c.surfaceRaised : c.travel,
-                foreground: planned ? c.textSecondary : c.onAccent,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(label, style: LoopdType.small.copyWith(color: c.textSecondary)),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: LoopdSpace.xs),
-                decoration: BoxDecoration(
-                  color: planned ? c.lendingTint : c.travel,
-                  borderRadius: BorderRadius.circular(LoopdRadius.pill),
-                ),
-                child: Text(status, style: LoopdType.caption.copyWith(color: planned ? c.lending : c.onAccent)),
-              ),
-            ],
-          ),
-          const SizedBox(height: LoopdSpace.md),
-          Text(route, style: LoopdType.title.copyWith(color: c.textPrimary, fontSize: 24)),
-          if (sub != null)
-            Text(
-              sub,
-              style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-            ),
-          const SizedBox(height: LoopdSpace.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: when,
-                        style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: ' · ${awayText(trip.date, now)}'),
-                    ],
-                  ),
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                ),
-              ),
-              if (seat != null)
-                Text(
-                  seat,
-                  style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final seat = seatText(trip);
     return _Row(
       onDelete: onDelete,
       child: LoopdPressable(
         onTap: onTap,
         label: [label, status, route, when, awayText(trip.date, now), ?seat].join(', '),
         child: ExcludeSemantics(
-          child: planned
-              ? CustomPaint(foregroundPainter: LoopdDashedBorder(c.line, LoopdRadius.cardLarge), child: card)
-              : card,
+          child: trip.kind == TripKind.train ? TrainPass(trip: trip, now: now) : BusPass(trip: trip, now: now),
+        ),
+      ),
+    );
+  }
+}
+
+/// A trip still to book (39a): its day, when the reminder comes, and a tap
+/// once it is booked.
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({
+    required this.trip,
+    required this.now,
+    required this.onTap,
+    required this.onBooked,
+    required this.onDelete,
+    super.key,
+  });
+
+  final Trip trip;
+  final DateTime now;
+  final VoidCallback onTap;
+  final VoidCallback onBooked;
+  final Future<bool> Function() onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final title = 'Book your ${trip.kind == TripKind.train ? 'train' : 'bus'} to ${trip.to}';
+    final by = tripDay(trip.bookBy ?? trip.date, now);
+    final reminder = switch (trip.remindMinute) {
+      final minute? => '$by, ${reminderText(minute)}',
+      null => 'By $by',
+    };
+    return _Row(
+      onDelete: onDelete,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
+          border: Border.all(color: c.line),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: LoopdPressable(
+                onTap: onTap,
+                label: '$title from ${trip.from}, ${tripDay(trip.date, now)}. Reminder $reminder',
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 14, LoopdSpace.sm, 14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 52,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: BorderRadius.circular(14)),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                color: c.travel,
+                                alignment: Alignment.center,
+                                child: Text(
+                                  shortTripDay(trip.date, now).split(' ')[1],
+                                  style: LoopdType.caption.copyWith(color: c.onAccent, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                child: Text(
+                                  '${trip.date.day}',
+                                  style: LoopdType.title.copyWith(color: c.textPrimary, fontSize: 22),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: LoopdType.bodyStrong.copyWith(color: c.textPrimary),
+                              ),
+                              const SizedBox(height: 3),
+                              Row(
+                                children: [
+                                  Icon(Icons.notifications_none_rounded, size: 16, color: c.lending),
+                                  const SizedBox(width: LoopdSpace.xs),
+                                  Expanded(
+                                    child: Text(reminder, style: LoopdType.small.copyWith(color: c.lending)),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            LoopdPressable(
+              onTap: onBooked,
+              label: 'Booked? Add the ticket',
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(LoopdSpace.sm, 0, LoopdSpace.lg, 0),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        'Booked?',
+                        style: LoopdType.small.copyWith(color: c.travel, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

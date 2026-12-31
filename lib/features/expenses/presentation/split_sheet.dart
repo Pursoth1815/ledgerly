@@ -226,12 +226,12 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
   }
 
   /// One line under the totals: what the card's bill counts, what is taken
-  /// off what the owner owes, that Dues changes too, or that the whole bill
-  /// is spending until it is paid back (owner, 20 Dec 2026).
+  /// off what the owner owes, that Dues changes too, or that only the owner's
+  /// share is spending (owner, 31 Dec 2026).
   String? _note(LendingReport? report) {
     final bill = formatRupees(widget.billPaise);
     if (widget.cardName case final card?) {
-      return '$card’s bill counts all $bill. What they pay you back comes off your spending.';
+      return '$card’s bill counts all $bill. Only your share is your spending.';
     }
     for (final friend in _friends) {
       final person = report?.people.where((p) => p.name.toLowerCase() == friend.name.toLowerCase()).firstOrNull;
@@ -246,7 +246,7 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
         if (paid != null) 'To take ${paid.name} out, first delete what ${paid.name} paid back, in Dues.',
       ].join(' ');
     }
-    return 'All $bill is your spending until they pay you back.';
+    return 'Only your share is your spending. Theirs go to Dues.';
   }
 
   @override

@@ -52,9 +52,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(input.title));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Edit note'));
+    await tester.longPress(find.text(input.title));
     await tester.pumpAndSettle();
     return made;
   }
@@ -109,9 +107,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hall light fix'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Edit note'));
+    await tester.longPress(find.text('Hall light fix'));
     await tester.pumpAndSettle();
     await tester.longPress(find.byKey(NoteSheet.bodyKey));
     await tester.pumpAndSettle();

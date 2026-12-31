@@ -23,8 +23,8 @@ Future<void> openVault(BuildContext context) async {
   context.go(RoutePaths.vault);
 }
 
-/// Runs [action], which shows or shares documents outside the Vault, such as
-/// the resume in Profile (Phase 12, part 2). A locked Vault asks first. Until
+/// Runs [action], which shows documents outside the Vault, such as choosing
+/// the resume for Profile (Phase 12, part 2). A locked Vault asks first. Until
 /// it ends, screenshots are blocked as in the Vault; then it locks again.
 Future<void> withVaultOpen(BuildContext context, Future<void> Function() action) async {
   final container = ProviderScope.containerOf(context, listen: false);

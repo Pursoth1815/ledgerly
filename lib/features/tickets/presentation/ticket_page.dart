@@ -11,14 +11,15 @@ import '../../../core/travel/travel_types.dart';
 import '../../../design_system/components/loopd_button.dart';
 import '../../../design_system/components/loopd_dashed_button.dart';
 import '../../../design_system/components/loopd_error_note.dart';
-import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_round_button.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'bus_ticket.dart';
 import 'providers/tickets_providers.dart';
 import 'ticket_reminders.dart';
 import 'tickets_parts.dart';
+import 'train_ticket.dart';
 import 'trip_sheet.dart';
 
 /// A ticket's details (mockup `Ticket.dc.html`, 6b for a train and 6c for a
@@ -134,14 +135,13 @@ class _TicketPageState extends ConsumerState<TicketPage> {
             if (tripAsync.hasError)
               const LoopdErrorNote('This ticket could not be loaded. Go back and open it again.')
             else if (trip != null && !trip.planned) ...[
-              TicketPass(trip: trip, now: now, onArrival: () => _pickArrival(trip)),
+              if (trip.kind == TripKind.train)
+                TrainTicket(trip: trip, now: now, onArrival: () => _pickArrival(trip))
+              else
+                BusTicket(trip: trip, now: now, onArrival: () => _pickArrival(trip)),
               const SizedBox(height: LoopdSpace.xl),
               if (trip.extras.boardingFrom case final from? when trip.kind == TripKind.train) ...[
                 _BoardingNote('Boarding allowed from $from only · from the railway SMS'),
-                const SizedBox(height: LoopdSpace.xl),
-              ],
-              if (trip.boardingPoint case final point? when trip.kind == TripKind.bus) ...[
-                _BoardingNote('Boarding point · $point'),
                 const SizedBox(height: LoopdSpace.xl),
               ],
               if (trip.kind == TripKind.bus &&
@@ -185,13 +185,6 @@ class _TicketPageState extends ConsumerState<TicketPage> {
   }
 }
 
-/// "TRAIN · 12653" or "BUS · TNSTC".
-String ticketKicker(Trip trip) {
-  final train = trip.kind == TripKind.train;
-  final what = train ? trip.number : trip.operator ?? trip.number;
-  return [if (train) 'TRAIN' else 'BUS', ?what].join(' · ');
-}
-
 /// A 10-digit PNR in groups, as printed: "410 000 0001". Anything else as
 /// typed.
 String referenceText(String reference) => RegExp(r'^\d{10}$').hasMatch(reference)
@@ -209,6 +202,9 @@ bool expectsBusSms(Trip trip) {
   if (operator.isNotEmpty) return operator == 'TNSTC' || operator == 'SETC';
   return _tnstcPnr.hasMatch(trip.reference?.trim() ?? '');
 }
+
+/// Whether the bus is TNSTC's or SETC's, whose seat plans Loopd knows.
+bool isTnstcTicket(Trip trip) => expectsBusSms(trip) || _tnstcPnr.hasMatch(trip.reference?.trim() ?? '');
 
 final _tnstcPnr = RegExp(r'^[A-Z]\d{6,12}$', caseSensitive: false);
 
@@ -236,229 +232,8 @@ List<(String, String)> ticketCells(Trip trip, DateTime now) => trip.kind == Trip
 /// A conductor's phone as it is read out: "90000 00001".
 String phoneText(String phone) => phone.length == 10 ? '${phone.substring(0, 5)} ${phone.substring(5)}' : phone;
 
-/// The solid pass at the top of the ticket page: the route, the departure
-/// and arrival times, a torn line, what is known about the seat, and the PNR.
-class TicketPass extends StatelessWidget {
-  const TicketPass({required this.trip, required this.now, required this.onArrival, super.key});
-
-  final Trip trip;
-  final DateTime now;
-  final VoidCallback onArrival;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    const white = Color(0xFFFFFFFF);
-    final train = trip.kind == TripKind.train;
-    final codeSize = train ? 40.0 : 30.0;
-    final cells = ticketCells(trip, now);
-    // The railway SMS says when the chart is prepared (6b).
-    final status = train && trip.extras.chartPrepared == true ? 'Chart prepared' : 'Booked';
-    final reference = trip.reference;
-    final depart = trip.departMinute;
-    final arrive = trip.arriveMinute;
-    Widget place(String text, {required bool start}) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: start ? Alignment.centerLeft : Alignment.centerRight,
-      child: Text(
-        text,
-        style: LoopdType.display.copyWith(color: white, fontSize: codeSize, letterSpacing: -1),
-      ),
-    );
-    final time = LoopdType.heading.copyWith(color: white, fontSize: 20);
-    final label = [
-      '${train ? 'Train' : 'Bus'} ticket, ${trip.from} to ${trip.to}',
-      status.toLowerCase(),
-      if (depart != null) 'leaves ${departText(depart)}',
-      if (arrive != null) 'arrives ${departText(arrive)}',
-      for (final (key, value) in cells) '$key $value',
-      if (reference != null) 'PNR $reference',
-    ].join(', ');
-
-    return Semantics(
-      container: true,
-      label: label,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: c.travelPass, borderRadius: BorderRadius.circular(26)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ExcludeSemantics(
-                    child: Row(
-                      children: [
-                        TripIcon(kind: trip.kind, color: white, size: 16),
-                        const SizedBox(width: LoopdSpace.sm),
-                        Expanded(
-                          child: Text(
-                            ticketKicker(trip),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LoopdType.caption.copyWith(color: white, letterSpacing: 1),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(999)),
-                          child: Text(status, style: LoopdType.caption.copyWith(color: c.travelPass)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: ExcludeSemantics(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              place(trip.from, start: true),
-                              if (depart != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(departText(depart), style: time),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(LoopdSpace.sm, 0, LoopdSpace.sm, 34),
-                        child: Icon(Icons.arrow_forward_rounded, size: 26, color: white.withValues(alpha: 0.8)),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            ExcludeSemantics(child: place(trip.to, start: false)),
-                            const SizedBox(height: 6),
-                            if (arrive != null)
-                              LoopdPressable(
-                                key: TicketPage.arrivalKey,
-                                onTap: onArrival,
-                                label: 'Arrives ${departText(arrive)}, change',
-                                child: Text(departText(arrive), style: time),
-                              )
-                            else
-                              LoopdPressable(
-                                key: TicketPage.arrivalKey,
-                                onTap: onArrival,
-                                label: 'Add the arrival time',
-                                child: CustomPaint(
-                                  painter: LoopdDashedBorder(white.withValues(alpha: 0.6), null),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                    child: Text('+ Arrival time', style: LoopdType.caption.copyWith(color: white)),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (cells.isNotEmpty || reference != null) ...[
-              _TornLine(notch: context.colors.background),
-              ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (cells.isNotEmpty)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final (i, (key, value)) in cells.indexed) ...[
-                              if (i > 0) const SizedBox(width: LoopdSpace.sm),
-                              // A bus number takes two columns' room.
-                              Expanded(
-                                flex: value.length > 5 ? 2 : 1,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(key, maxLines: 1, style: LoopdType.micro.copyWith(color: white)),
-                                    ),
-                                    // Large text, or a bus number, shrinks to fit.
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        value,
-                                        maxLines: 1,
-                                        style: LoopdType.heading.copyWith(color: white, fontSize: 16),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            // Room for four, as in the mockup.
-                            for (
-                              var i = cells.length + cells.where((cell) => cell.$2.length > 5).length;
-                              i < 4;
-                              i++
-                            ) ...[const SizedBox(width: LoopdSpace.sm), const Spacer()],
-                          ],
-                        ),
-                      if (cells.isNotEmpty && reference != null) const SizedBox(height: LoopdSpace.lg),
-                      if (reference != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Text('PNR', style: LoopdType.caption.copyWith(color: white)),
-                              const SizedBox(width: LoopdSpace.md),
-                              Expanded(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
-                                  child: Text(
-                                    referenceText(reference),
-                                    style: LoopdType.code.copyWith(
-                                      color: white,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 1.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ] else
-              const SizedBox(height: 2),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Where boarding is allowed from, when the railway SMS names another
-/// station than the start (6b), or where a bus picks you up.
+/// station than the start (6b).
 class _BoardingNote extends StatelessWidget {
   const _BoardingNote(this.text);
 
@@ -536,41 +311,4 @@ class _Conductor extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The torn edge across a pass: a notch on each side, in the page colour,
-/// and a dashed line between them.
-class _TornLine extends StatelessWidget {
-  const _TornLine({required this.notch});
-
-  final Color notch;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(height: 24, child: CustomPaint(painter: _TornLinePainter(notch))),
-  );
-}
-
-class _TornLinePainter extends CustomPainter {
-  const _TornLinePainter(this.notch);
-
-  final Color notch;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final middle = size.height / 2;
-    final fill = Paint()..color = notch;
-    canvas
-      ..drawCircle(Offset(0, middle), 12, fill)
-      ..drawCircle(Offset(size.width, middle), 12, fill);
-    final dash = Paint()
-      ..color = const Color(0x73FFFFFF)
-      ..strokeWidth = 2;
-    for (var x = 22.0; x < size.width - 22; x += 10) {
-      canvas.drawLine(Offset(x, middle), Offset(x + 6, middle), dash);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TornLinePainter oldDelegate) => oldDelegate.notch != notch;
 }

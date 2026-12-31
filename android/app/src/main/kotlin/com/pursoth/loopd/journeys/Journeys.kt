@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.background.logPosted
 import java.time.ZoneId
 
@@ -80,7 +80,7 @@ object Journeys {
 
     /** Opens Loopd for [target], such as `book:<id>` (see `JourneyApi.takeOpened`). */
     fun open(context: Context, target: String): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, LoopdActivity::class.java)
             .setAction("com.pursoth.loopd.journey.open.$target")
             .putExtra(EXTRA_OPEN, target)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

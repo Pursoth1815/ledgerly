@@ -14,8 +14,8 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'note_card.dart';
-import 'note_preview.dart';
 import 'note_sheet.dart';
+import 'note_text.dart';
 import 'providers/notes_providers.dart';
 
 /// The Planner tab (mockups 8 and 9): the title, the Notes and Tasks switch,
@@ -39,16 +39,20 @@ class PlannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
-  /// The note showing Pin, Edit and Delete; one at a time.
+  /// The note showing Pin, Share, Copy and Delete; one at a time.
   String? _selected;
 
   NotesEngine get _engine => ref.read(notesEngineProvider);
 
   void _tap(Note note) => setState(() => _selected = _selected == note.id ? null : note.id);
 
-  Future<void> _edit(Note? note) async {
-    setState(() => _selected = null);
-    await showNoteSheet(context, note: note, onMakeTask: widget.onMakeTask, clock: widget.clock);
+  void _letGo() {
+    if (_selected != null) setState(() => _selected = null);
+  }
+
+  void _open(Note note) {
+    _letGo();
+    showNoteWindow(context, note, onMakeTask: widget.onMakeTask, clock: widget.clock).ignore();
   }
 
   Future<void> _delete(Note note) async {
@@ -72,30 +76,37 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          // Room at the bottom for the capture button.
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
-          children: [
-            Semantics(
-              container: true,
-              header: true,
-              child: Text('Planner', style: LoopdType.display.copyWith(color: c.textPrimary)),
-            ),
-            const SizedBox(height: 14),
-            LoopdSegmented<bool>(
-              segments: [
-                LoopdSegment(value: false, label: 'Notes', color: c.notes),
-                LoopdSegment(value: true, label: 'Agenda', color: c.notes),
-              ],
-              selected: !notes,
-              onChanged: (tasks) {
-                setState(() => _selected = null);
-                ref.read(plannerShowsTasksProvider.notifier).set(tasks: tasks);
-              },
-            ),
-            const SizedBox(height: LoopdSpace.lg),
-            if (notes) _notes(c) else widget.tasks!,
-          ],
+        // A tap on nothing in particular lets the picked note go (owner,
+        // 31 Dec 2026). Scrolling keeps it.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _letGo,
+          child: ListView(
+            // Room at the bottom for the capture button.
+            padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+            children: [
+              Semantics(
+                container: true,
+                header: true,
+                child: Text('Planner', style: LoopdType.display.copyWith(color: c.textPrimary)),
+              ),
+              const SizedBox(height: 14),
+              LoopdSegmented<bool>(
+                segments: [
+                  LoopdSegment(value: false, label: 'Notes', color: c.notes),
+                  LoopdSegment(value: true, label: 'Agenda', color: c.notes),
+                ],
+                selected: !notes,
+                onChanged: (tasks) {
+                  setState(() => _selected = null);
+                  ref.read(plannerShowsTasksProvider.notifier).set(tasks: tasks);
+                },
+              ),
+              const SizedBox(height: LoopdSpace.lg),
+              if (notes) _notes(c) else widget.tasks!,
+            ],
+          ),
         ),
       ),
     );
@@ -106,7 +117,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     if (notesAsync.hasError) return const LoopdErrorNote('Notes could not be loaded. Switch tabs and come back.');
     final notes = notesAsync.value;
     if (notes == null) return const _Loading();
-    if (notes.isEmpty) return _Empty(onTap: () => _edit(null));
+    if (notes.isEmpty) {
+      return _Empty(
+        onTap: () => showNoteSheet(context, onMakeTask: widget.onMakeTask, clock: widget.clock).ignore(),
+      );
+    }
     final now = widget.clock();
     Widget card(Note note) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -116,13 +131,16 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         now: now,
         selected: _selected == note.id,
         onTap: () => _tap(note),
-        onLongPress: () => unawaited(showNotePreview(context, note, now: now, onEdit: _edit, onDelete: _delete)),
+        onLongPress: () => _open(note),
         onShare: () {
-          setState(() => _selected = null);
+          _letGo();
           unawaited(shareNote(context, ref, note.input));
         },
         onPin: () => unawaited(_engine.setPinned(note.id, pinned: !note.pinned)),
-        onEdit: () => _edit(note),
+        onCopy: () {
+          _letGo();
+          copyNote(context, note.input).ignore();
+        },
         onDelete: () => _delete(note),
       ),
     );

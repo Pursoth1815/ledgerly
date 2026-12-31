@@ -3116,6 +3116,20 @@ class ShareApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// The owner's own UPI QR (mockup 36e): the same with a PNG picture, and
+  /// [text] beside it for the apps that take both.
+  Future<void> sharePicture(String name, Uint8List png, String text) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.sharePicture$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[name, png, text]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   /// Share Loopd Tester (mockup 32): the same with the tester app's APK,
   /// packed inside the personal build. False when this build has none.
   Future<bool> shareTesterApp() async {

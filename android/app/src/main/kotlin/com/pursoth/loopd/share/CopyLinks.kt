@@ -3,15 +3,14 @@ package com.pursoth.loopd.share
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.PersistableBundle
-import com.pursoth.loopd.MainActivity
 import com.pursoth.loopd.R
+import com.pursoth.loopd.icon.FestivalIcons
 
 /**
  * The menu on Loopd's icon: Add expense, always, then Copy LinkedIn and Copy
@@ -40,6 +39,15 @@ object CopyLinks {
         manager.disableShortcuts((links.keys - shown.keys).map(::id), "This link is no longer in Loopd")
     }
 
+    /** Moves the menu to the icon that is on now, with the same entries. */
+    fun moveToIcon(context: Context) {
+        val shown = context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts ?: return
+        if (shown.isEmpty()) return
+        fun link(name: String) =
+            shown.firstOrNull { it.id == id(name) }?.intent?.getStringExtra(CopyLinkActivity.LINK)
+        set(context, linkedIn = link("LinkedIn"), gitHub = link("GitHub"))
+    }
+
     /** Copies [text]. A [private] one is hidden in Android's preview. */
     fun copy(context: Context, text: String, private: Boolean) {
         val clip = ClipData.newPlainText("Loopd", text)
@@ -51,7 +59,7 @@ object CopyLinks {
 
     private fun entry(context: Context, id: String, label: String, icon: Int, rank: Int, opens: Intent) =
         ShortcutInfo.Builder(context, id)
-            .setActivity(ComponentName(context, MainActivity::class.java))
+            .setActivity(FestivalIcons.current(context))
             .setShortLabel(label)
             .setIcon(Icon.createWithResource(context, icon))
             .setRank(rank)

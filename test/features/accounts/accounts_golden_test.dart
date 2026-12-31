@@ -63,16 +63,29 @@ void main() {
     final salary = await add(AccountKind.bank, 'Salary', 'ICICI Bank', 'ICICIT', '5530');
     final kiwi = await add(AccountKind.creditCard, 'Kiwi', 'YES BANK', 'YESBNK', '4417', makeDefault: true);
     await add(AccountKind.creditCard, 'Amazon Pay', 'ICICI Bank', 'ICICIT', '7781');
-    Future<void> spend(int rupees, String from, PaymentMethod method) => ledger.recordExpense(
+    Future<void> spend(int rupees, String from, PaymentMethod method, [DateTime? at]) => ledger.recordExpense(
       amountPaise: rupees * 100,
       method: method,
       fundingAccountId: from,
       categoryId: 'category-food',
-      occurredAt: DateTime(2026, 11, 14, 13),
+      occurredAt: at ?? DateTime(2026, 11, 14, 13),
     );
     await spend(1830, primary, PaymentMethod.upi);
     await spend(2350, savings, PaymentMethod.upi);
-    await spend(9860, kiwi, PaymentMethod.creditCard);
+    // ₹9,860 on the bill running now, day by day, after a bill of ₹18,200.
+    for (final (month, day, rupees) in const [
+      (10, 20, 18200),
+      (11, 5, 900),
+      (11, 6, 300),
+      (11, 8, 1450),
+      (11, 10, 700),
+      (11, 11, 260),
+      (11, 13, 2400),
+      (11, 15, 850),
+      (11, 16, 3000),
+    ]) {
+      await spend(rupees, kiwi, PaymentMethod.creditCard, DateTime(2026, month, day, 13));
+    }
     await spend(650, SystemAccounts.cash, PaymentMethod.cash);
     return [primary, savings, salary, kiwi];
   }

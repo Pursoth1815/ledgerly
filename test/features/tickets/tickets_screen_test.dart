@@ -131,7 +131,7 @@ void main() {
     expect((await tester.runAsync(() => travel.watchTrips().first))!, hasLength(1));
   });
 
-  testWidgets('upcoming trips come soonest first, planned dashed; earlier ones below; filters', (tester) async {
+  testWidgets('upcoming trips come soonest first, planned ones to book; earlier ones below; filters', (tester) async {
     await pumpTravel(tester, seed: seedTrips);
     expect(
       find.bySemanticsLabel(RegExp(r'^Train · 12653, Booked, MS → TPJ, Thu 19 Nov · 23:30, in 4 days')),
@@ -141,11 +141,14 @@ void main() {
       find.bySemanticsLabel(RegExp(r'^Bus · TNSTC, Booked, Trichy → Chennai, Sat 21 Nov · 21:30')),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel(RegExp(r'^Planned · no ticket yet, Book by 20 Nov, MAS → CBE')), findsOneWidget);
+    await tester.dragUntilVisible(find.text('Book your train to CBE'), find.byType(ListView), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('^Book your train to CBE from MAS')), findsOneWidget);
     final top = [
-      for (final route in ['MS → TPJ', 'Trichy → Chennai', 'MAS → CBE']) tester.getTopLeft(find.text(route).first).dy,
+      for (final text in ['MS', 'Trichy', 'To book', 'Book your train to CBE'])
+        tester.getTopLeft(find.text(text, skipOffstage: false).first).dy,
     ];
-    expect(top, orderedEquals([...top]..sort()), reason: 'soonest first');
+    expect(top, orderedEquals([...top]..sort()), reason: 'soonest first, then what is still to book');
     await tester.dragUntilVisible(find.text('6 Nov'), find.byType(Scrollable).first, const Offset(0, -250));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('MS → TPJ, 12653 · SL · S7 / 80, 6 Nov'), findsOneWidget);
@@ -154,7 +157,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Bus'));
     await tester.pumpAndSettle();
-    expect(find.text('Trichy → Chennai'), findsOneWidget);
+    expect(find.text('Chennai'), findsOneWidget);
     expect(find.text('MS → TPJ'), findsNothing);
     expect(find.text('Earlier'), findsNothing, reason: 'no earlier bus trip');
   });
@@ -188,7 +191,7 @@ void main() {
 
   testWidgets('editing a ticket has no Train / Bus switch', (tester) async {
     await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
-    await tester.tap(find.text('MS → TPJ'));
+    await tester.tap(find.text('TPJ'));
     await tester.pumpAndSettle();
     // The ticket's page opens; Edit is at its top.
     await tester.tap(find.byKey(TicketPage.editKey));
@@ -240,7 +243,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('MAS → CBE'));
+    await tester.tap(find.text('Book your train to CBE'));
     await tester.pumpAndSettle();
     expect(find.text('Fri 27 Nov · in 12 days'), findsOneWidget);
     expect(find.text('Book by Thu 26 Nov'), findsOneWidget);
@@ -254,7 +257,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(await tester.runAsync(() => travel.watchTrips().first), hasLength(1));
 
-    await tester.tap(find.text('MAS → CBE'));
+    await tester.tap(find.text('Book your train to CBE'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(PlannedTripPage.bookedKey));
     await tester.pumpAndSettle();
@@ -281,22 +284,37 @@ void main() {
       tester,
       seed: (travel) => travel.add(ticket(TripKind.bus, day: 21, from: 'Trichy', to: 'Chennai')),
     );
-    await tester.drag(find.text('Trichy → Chennai'), const Offset(-200, 0));
+    await tester.drag(find.text('Chennai'), const Offset(-200, 0));
     await tester.pumpAndSettle();
     expect(find.text('Deleted ticket'), findsOneWidget);
-    expect(find.text('Trichy → Chennai'), findsNothing);
+    expect(find.text('Chennai'), findsNothing);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Trichy → Chennai'));
+    await tester.tap(find.text('Chennai'));
     await tester.pumpAndSettle();
     expect(find.byType(TicketPage), findsOneWidget);
   });
 
+  testWidgets('Booked? on a trip still to book opens its ticket form at once', (tester) async {
+    await pumpTravel(
+      tester,
+      seed: (travel) => travel.add(
+        TripInput(kind: TripKind.train, planned: true, from: 'MAS', to: 'CBE', date: DateTime(2026, 11, 27)),
+      ),
+    );
+    expect(find.text('No upcoming trips'), findsNothing);
+    await tester.tap(find.text('Booked?'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TripSheet), findsOneWidget);
+    expect(find.byType(PlannedTripPage), findsNothing);
+    expect(find.byKey(TripSheet.timeKey), findsOneWidget, reason: 'the form for a ticket, not for a plan');
+  });
+
   testWidgets('an upcoming ticket opens its page', (tester) async {
     await pumpTravel(tester, seed: (travel) => travel.add(ticket(TripKind.train, day: 19)));
-    await tester.tap(find.text('MS → TPJ'));
+    await tester.tap(find.text('TPJ'));
     await tester.pumpAndSettle();
     expect(find.byType(TicketPage), findsOneWidget);
-    expect(find.text('TRAIN · 12653'), findsOneWidget);
+    expect(find.text('Train 12653'), findsOneWidget);
   });
 }

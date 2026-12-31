@@ -9,13 +9,15 @@ import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'bus_ticket.dart';
 import 'providers/tickets_providers.dart';
-import 'ticket_page.dart';
+import 'ticket_page.dart' show phoneText;
 import 'tickets_parts.dart';
+import 'train_ticket.dart';
 
 /// Today's "Trips this week" (mockup `Main.dc.html`, screen 1; proposal
-/// section 3): every ticket in the next seven days. The soonest is large,
-/// with its route, when it leaves and its seat; the others are a row each.
+/// section 3): every ticket in the next seven days. The soonest is its
+/// ticket, as in the Tickets list (owner, 1 Jan 2027); the others are a row each.
 /// A train shows its chart status once the railway SMS says so; a bus its
 /// route, bus number and platform, and Call conductor once the travel-day
 /// SMS has come. A tap opens the ticket. Nothing shows with no ticket this
@@ -33,47 +35,36 @@ class TripsWeekCard extends ConsumerWidget {
     if (trips.isEmpty) return const SizedBox.shrink();
     final journeys = ref.read(journeyPlatformProvider);
     final call = journeys.isAvailable ? journeys.dial : null;
-    void open(Trip trip) => context.go(RoutePaths.ticket(trip.id));
+    void open(Trip trip) => context.push(RoutePaths.ticketOver(trip.id));
     final first = trips.first;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.section)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text('Trips this week', style: LoopdType.small.copyWith(color: c.travel)),
-                ),
-              ),
-              if (first.kind == TripKind.train && first.extras.chartPrepared == true)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: c.travel, borderRadius: BorderRadius.circular(999)),
-                  child: Text('Chart prepared', style: LoopdType.caption.copyWith(color: c.onAccent)),
-                ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text('Trips this week', style: LoopdType.small.copyWith(color: c.travel)),
+        ),
+        const SizedBox(height: 10),
+        _Soonest(trip: first, now: now, onTap: () => open(first), onCall: call),
+        if (trips.length > 1) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(LoopdSpace.lg),
+            decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.cardLarge)),
+            child: Column(
+              children: [
+                for (final (i, trip) in trips.skip(1).indexed) ...[
+                  if (i > 0) Divider(height: 29, thickness: 1, color: c.travel.withValues(alpha: 0.25)),
+                  _TripRow(trip: trip, now: now, onTap: () => open(trip), onCall: call),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          _Soonest(trip: first, now: now, onTap: () => open(first), onCall: call),
-          for (final trip in trips.skip(1)) ...[
-            const SizedBox(height: 14),
-            Container(height: 1, color: c.travel.withValues(alpha: 0.25)),
-            const SizedBox(height: 14),
-            _TripRow(trip: trip, now: now, onTap: () => open(trip), onCall: call),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
-
-/// The route line's widest: about four dashes either side of the train or
-/// bus, as in the mockup.
-const double _routeLine = 104;
 
 /// "Thu 19 Nov · 23:30", or the day alone with no time.
 String _when(Trip trip, DateTime now) =>
@@ -90,8 +81,8 @@ String _busDay(Trip trip) => [
   if (trip.extras.platform case final platform?) 'Platform $platform',
 ].join(' · ');
 
-/// The soonest trip, large: the route with the train or bus between, then
-/// when it leaves and the seat.
+/// The soonest trip, as its ticket in the Tickets list. On the travel day a
+/// bus's number, platform and conductor are under it.
 class _Soonest extends StatelessWidget {
   const _Soonest({required this.trip, required this.now, required this.onTap, required this.onCall});
 
@@ -107,15 +98,6 @@ class _Soonest extends StatelessWidget {
     final seat = _seat(trip);
     final busDay = train ? '' : _busDay(trip);
     final phone = train ? null : trip.extras.conductorPhone;
-    // Each end at most a third of the width; the dashes fill the rest.
-    Widget place(String text, {required bool start, required double width}) => ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width / 3),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: start ? Alignment.centerLeft : Alignment.centerRight,
-        child: Text(text, style: LoopdType.display.copyWith(color: c.textPrimary, fontSize: 28, letterSpacing: -0.5)),
-      ),
-    );
     final label = [
       '${train ? 'Train' : 'Bus'} ${trip.from} to ${trip.to}',
       '${_when(trip, now)}, ${awayText(trip.date, now)}',
@@ -123,84 +105,30 @@ class _Soonest extends StatelessWidget {
       if (busDay.isNotEmpty) busDay,
       if (train && trip.extras.chartPrepared == true) 'chart prepared',
     ].join(', ');
-    final details = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) => Row(
+        LoopdPressable(
+          onTap: onTap,
+          label: label,
+          child: ExcludeSemantics(
+            child: train ? TrainPass(trip: trip, now: now) : BusPass(trip: trip, now: now),
+          ),
+        ),
+        if (busDay.isNotEmpty || phone != null) ...[
+          const SizedBox(height: LoopdSpace.sm),
+          Row(
             children: [
-              place(trip.from, start: true, width: constraints.maxWidth),
-              // As in the mockup: a short line, a few dashes either side,
-              // centred between the two ends.
               Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _routeLine),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
-                      child: Row(
-                        children: [
-                          Expanded(child: _Dashes(color: c.travel)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: TripIcon(kind: trip.kind, color: c.travel, size: 22),
-                          ),
-                          Expanded(child: _Dashes(color: c.travel)),
-                        ],
-                      ),
-                    ),
-                  ),
+                // The ticket above already reads it out.
+                child: ExcludeSemantics(
+                  child: Text(busDay, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
                 ),
               ),
-              place(trip.to, start: false, width: constraints.maxWidth),
+              if (phone != null) _CallButton(phone: phone, onCall: onCall),
             ],
           ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: LoopdSpace.md,
-          runSpacing: 2,
-          children: [
-            Text.rich(
-              TextSpan(
-                text: _when(trip, now),
-                style: LoopdType.small.copyWith(color: c.textPrimary, fontWeight: FontWeight.w800),
-                children: [
-                  TextSpan(
-                    text: ' · ${awayText(trip.date, now)}',
-                    style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-            ),
-            if (seat.isNotEmpty)
-              Text(
-                seat,
-                style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-              ),
-          ],
-        ),
-        if (busDay.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(
-            busDay,
-            style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-          ),
         ],
-      ],
-    );
-    final pressable = LoopdPressable(
-      onTap: onTap,
-      label: label,
-      child: ExcludeSemantics(child: details),
-    );
-    if (phone == null) return pressable;
-    return Row(
-      children: [
-        Expanded(child: pressable),
-        const SizedBox(width: LoopdSpace.md),
-        _CallButton(phone: phone, onCall: onCall),
       ],
     );
   }
@@ -305,34 +233,4 @@ class _CallButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The dashed line on either side of the train or bus.
-class _Dashes extends StatelessWidget {
-  const _Dashes({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(height: 2, child: CustomPaint(painter: _DashesPainter(color)));
-}
-
-class _DashesPainter extends CustomPainter {
-  const _DashesPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2;
-    final y = size.height / 2;
-    for (var x = 0.0; x < size.width; x += 8) {
-      canvas.drawLine(Offset(x, y), Offset((x + 4).clamp(0, size.width), y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashesPainter oldDelegate) => oldDelegate.color != color;
 }

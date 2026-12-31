@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
 
@@ -20,3 +21,7 @@ Stream<List<LedgerAccount>> accountsOfKind(Ref ref, AccountKind kind) =>
 @riverpod
 Stream<SpendingReport> walletSpending(Ref ref, DateTime from, DateTime to) =>
     ref.watch(ledgerEngineProvider).watchSpending(from, to);
+
+/// Each card's bill running on [day], by card, for the wallet's amounts.
+@riverpod
+Stream<Map<String, CardBill>> runningBills(Ref ref, DateTime day) => ref.watch(cardBillsProvider).watchRunning(day);

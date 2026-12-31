@@ -1,12 +1,15 @@
 @Tags(['golden'])
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/platform/platform_api.g.dart' show UsageReport;
 import 'package:loopd/core/platform/usage_platform.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/wellbeing/presentation/providers/screen_time_providers.dart';
@@ -71,6 +74,12 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_$name.png'));
     });
 
+    testWidgets('11, Screen time while it loads, $name', (tester) async {
+      await pump(tester, brightness, platform: _ReadingPlatform());
+      expect(find.byKey(ScreenTimeScreen.loadingKey), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_loading_$name.png'));
+    });
+
     testWidgets('W1, allow usage access, $name', (tester) async {
       await pump(tester, brightness, platform: FakeUsagePlatform(access: false), height: 844);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/usage_access_$name.png'));
@@ -122,4 +131,10 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screen_time_day_$name.png'));
     });
   }
+}
+
+/// Its figures never come.
+class _ReadingPlatform extends FakeUsagePlatform {
+  @override
+  Future<UsageReport> read(int days) => Completer<UsageReport>().future;
 }

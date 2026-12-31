@@ -128,6 +128,31 @@ void main() {
     expect(button(tester, 'Add task').onTap, isNotNull);
   });
 
+  testWidgets('opens on Later when only Later has something, and stays where it was put', (tester) async {
+    final tasks = await pumpPlanner(
+      tester,
+      seed: (tasks, _) => tasks.add(TaskInput(title: 'Water bill', due: day(2))),
+    );
+    expect(find.text('Water bill'), findsOneWidget);
+    await tap(tester, find.text('Today'));
+    expect(find.text('Nothing due today. Tap here to add a task.'), findsOneWidget);
+    await tasks.add(TaskInput(title: 'Call the plumber', due: day(3)));
+    await tester.pumpAndSettle();
+    expect(find.text('Call the plumber'), findsNothing, reason: 'it never moves by itself');
+  });
+
+  testWidgets('opens on Today when Today has something too', (tester) async {
+    await pumpPlanner(
+      tester,
+      seed: (tasks, _) async {
+        await tasks.add(TaskInput(title: 'Water bill', due: day(2)));
+        await tasks.add(TaskInput(title: 'Post the parcel', due: today));
+      },
+    );
+    expect(find.text('Post the parcel'), findsOneWidget);
+    expect(find.text('Water bill'), findsNothing);
+  });
+
   testWidgets('a task added for today, with no time, says any time today', (tester) async {
     final tasks = await pumpPlanner(tester);
     await tap(tester, find.byKey(addTaskKey));

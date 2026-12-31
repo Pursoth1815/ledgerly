@@ -83,6 +83,11 @@ class CaptureDrafts extends Table {
   /// stays pending until it is added to Lending, and is never spending. It
   /// keeps this once added, so Undo puts it back under Lent.
   IntColumn get lentAt => integer().nullable()();
+
+  /// For money out Loopd closed by itself, as a self transfer there is no
+  /// doubt about (owner, 31 Dec 2026): the account it went to. Null for
+  /// everything the owner answered.
+  TextColumn get ownTransferTo => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

@@ -3,7 +3,7 @@ package com.pursoth.loopd.share
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 
 /**
  * "Add expense" in the icon's menu (owner, 30 Dec 2026). It shows nothing and
@@ -17,7 +17,7 @@ class AddExpenseActivity : Activity() {
         if (savedInstanceState == null) {
             asked = true
             startActivity(
-                Intent(this, MainActivity::class.java).addFlags(
+                Intent(this, LoopdActivity::class.java).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,

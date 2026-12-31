@@ -215,7 +215,7 @@ void main() {
   Widget planned() => PlannedTripPage(tripId: plannedId, clock: () => now);
   Widget train() => TicketPage(tripId: trainId, clock: () => now);
   Widget bus() => TicketPage(tripId: busId, clock: () => now);
-  Widget show() => ShowTicketPage(tripId: trainId);
+  Widget show() => ShowTicketPage(tripId: trainId, clock: () => now);
   Widget week() => Scaffold(
     body: ListView(
       padding: const EdgeInsets.all(20),

@@ -115,45 +115,21 @@ extension LedgerSplit on LedgerEngine {
   });
 
   /// Spending rows from [fromDate] up to [toDate] (local days), each split
-  /// bill with what its friends paid back and still owe, as Dues has them.
+  /// bill with what its friends still owe, as Dues has it.
   Future<List<SpendingEntry>> _spendingEntries(String fromDate, String toDate) async {
     final entries = await _dao.spendingEntries(fromDate, toDate);
     if (!entries.any((e) => e.splitPaise > 0)) return entries;
-    final states = await _splitStates();
-    return [
-      for (final e in entries)
-        if (states[e.id] case final state? when e.splitPaise > 0)
-          e.withSplit(backPaise: state.back, leftPaise: state.left)
-        else
-          e,
-    ];
-  }
-
-  /// Split bill id → what its friends paid back and what they still owe.
-  /// Paid back is what Dues no longer shows as owed: money received, or
-  /// set against what the owner owed that friend. A write-off is neither,
-  /// so it stays the owner's spending.
-  Future<Map<String, ({int back, int left})>> _splitStates() async {
-    final states = <String, ({int back, int left})>{};
+    // Split bill id → what its friends still owe.
+    final left = <String, int>{};
     for (final person in (await lending()).people) {
-      final open = {for (final loan in person.open) loan.entry.id: loan.leftPaise};
-      final writtenOff = <String, int>{};
-      for (final entry in person.entries) {
-        if (entry.kind != TransactionKind.writeOff) continue;
-        for (final MapEntry(key: loanId, value: paise) in entry.shares.entries) {
-          writtenOff[loanId] = (writtenOff[loanId] ?? 0) + paise;
-        }
-      }
-      for (final entry in person.entries) {
-        final bill = entry.splitOf;
-        if (bill == null || entry.kind != TransactionKind.loan) continue;
-        final left = open[entry.id] ?? 0;
-        final back = entry.amountPaise - left - (writtenOff[entry.shares.keys.single] ?? 0);
-        final was = states[bill] ?? (back: 0, left: 0);
-        states[bill] = (back: was.back + back, left: was.left + left);
+      for (final loan in person.open) {
+        if (loan.entry.splitOf case final bill?) left[bill] = (left[bill] ?? 0) + loan.leftPaise;
       }
     }
-    return states;
+    return [
+      for (final e in entries)
+        if (e.splitPaise > 0) e.withSplitLeft(left[e.id] ?? 0) else e,
+    ];
   }
 
   /// The friends' shares of the split bill [expenseId], in the order they

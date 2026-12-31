@@ -124,48 +124,50 @@ final class CategorySpendingFamily extends $Family with $FunctionalFamilyOverrid
   String toString() => r'categorySpendingProvider';
 }
 
-/// What has come back for one purchase, for Edit expense.
+/// The refunds of one purchase, for Edit expense.
 
-@ProviderFor(expenseRefunded)
-final expenseRefundedProvider = ExpenseRefundedFamily._();
+@ProviderFor(expenseRefunds)
+final expenseRefundsProvider = ExpenseRefundsFamily._();
 
-/// What has come back for one purchase, for Edit expense.
+/// The refunds of one purchase, for Edit expense.
 
-final class ExpenseRefundedProvider extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
-    with $FutureModifier<int>, $StreamProvider<int> {
-  /// What has come back for one purchase, for Edit expense.
-  ExpenseRefundedProvider._({required ExpenseRefundedFamily super.from, required String super.argument})
+final class ExpenseRefundsProvider
+    extends $FunctionalProvider<AsyncValue<List<RefundRecord>>, List<RefundRecord>, Stream<List<RefundRecord>>>
+    with $FutureModifier<List<RefundRecord>>, $StreamProvider<List<RefundRecord>> {
+  /// The refunds of one purchase, for Edit expense.
+  ExpenseRefundsProvider._({required ExpenseRefundsFamily super.from, required String super.argument})
     : super(
         retry: null,
-        name: r'expenseRefundedProvider',
+        name: r'expenseRefundsProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$expenseRefundedHash();
+  String debugGetCreateSourceHash() => _$expenseRefundsHash();
 
   @override
   String toString() {
-    return r'expenseRefundedProvider'
+    return r'expenseRefundsProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $StreamProviderElement<int> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<RefundRecord>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
-  Stream<int> create(Ref ref) {
+  Stream<List<RefundRecord>> create(Ref ref) {
     final argument = this.argument as String;
-    return expenseRefunded(ref, argument);
+    return expenseRefunds(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is ExpenseRefundedProvider && other.argument == argument;
+    return other is ExpenseRefundsProvider && other.argument == argument;
   }
 
   @override
@@ -174,26 +176,26 @@ final class ExpenseRefundedProvider extends $FunctionalProvider<AsyncValue<int>,
   }
 }
 
-String _$expenseRefundedHash() => r'7a9f4caaf50065074e1c985b1dfa2c856beff149';
+String _$expenseRefundsHash() => r'0852e2bebbc7cc36eadee992f3c3042893448ef6';
 
-/// What has come back for one purchase, for Edit expense.
+/// The refunds of one purchase, for Edit expense.
 
-final class ExpenseRefundedFamily extends $Family with $FunctionalFamilyOverride<Stream<int>, String> {
-  ExpenseRefundedFamily._()
+final class ExpenseRefundsFamily extends $Family with $FunctionalFamilyOverride<Stream<List<RefundRecord>>, String> {
+  ExpenseRefundsFamily._()
     : super(
         retry: null,
-        name: r'expenseRefundedProvider',
+        name: r'expenseRefundsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  /// What has come back for one purchase, for Edit expense.
+  /// The refunds of one purchase, for Edit expense.
 
-  ExpenseRefundedProvider call(String expenseId) => ExpenseRefundedProvider._(argument: expenseId, from: this);
+  ExpenseRefundsProvider call(String expenseId) => ExpenseRefundsProvider._(argument: expenseId, from: this);
 
   @override
-  String toString() => r'expenseRefundedProvider';
+  String toString() => r'expenseRefundsProvider';
 }
 
 /// Spending from the local day [from] up to [to] (end excluded), for the
@@ -273,6 +275,83 @@ final class SpendingFamily extends $Family
 
   @override
   String toString() => r'spendingProvider';
+}
+
+/// Card [cardId]'s bill made on [due], for its list of expenses; null when
+/// the card has no bill that day.
+
+@ProviderFor(cardBill)
+final cardBillProvider = CardBillFamily._();
+
+/// Card [cardId]'s bill made on [due], for its list of expenses; null when
+/// the card has no bill that day.
+
+final class CardBillProvider extends $FunctionalProvider<AsyncValue<CardBill?>, CardBill?, Stream<CardBill?>>
+    with $FutureModifier<CardBill?>, $StreamProvider<CardBill?> {
+  /// Card [cardId]'s bill made on [due], for its list of expenses; null when
+  /// the card has no bill that day.
+  CardBillProvider._({required CardBillFamily super.from, required (String, DateTime) super.argument})
+    : super(
+        retry: null,
+        name: r'cardBillProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$cardBillHash();
+
+  @override
+  String toString() {
+    return r'cardBillProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<CardBill?> $createElement($ProviderPointer pointer) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<CardBill?> create(Ref ref) {
+    final argument = this.argument as (String, DateTime);
+    return cardBill(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CardBillProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$cardBillHash() => r'c92183faf938bbf089a65d282bcdfd5741dcfa3d';
+
+/// Card [cardId]'s bill made on [due], for its list of expenses; null when
+/// the card has no bill that day.
+
+final class CardBillFamily extends $Family with $FunctionalFamilyOverride<Stream<CardBill?>, (String, DateTime)> {
+  CardBillFamily._()
+    : super(
+        retry: null,
+        name: r'cardBillProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Card [cardId]'s bill made on [due], for its list of expenses; null when
+  /// the card has no bill that day.
+
+  CardBillProvider call(String cardId, DateTime due) => CardBillProvider._(argument: (cardId, due), from: this);
+
+  @override
+  String toString() => r'cardBillProvider';
 }
 
 /// Spending trends for the local day [today] (Phase 11, part 2), for the

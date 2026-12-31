@@ -66,9 +66,10 @@ void main() {
         firstDate: '2026-09-20',
       );
       expect([for (final m in t.months) m.recorded], [false, false, false, true, true, true]);
-      // September was recorded from the 20th: only October is a whole month.
+      // September was recorded from the 20th: only October is a whole month,
+      // and one month is no average.
       expect([for (final m in t.months) m.whole], [false, false, false, false, true, true]);
-      expect(t.averagePaise, 93000);
+      expect(t.averagePaise, isNull);
     });
 
     test('in the first month there is no average and nothing to compare with', () {
@@ -76,7 +77,7 @@ void main() {
       expect(t.averagePaise, isNull);
       expect(t.lastByNowPaise, isNull);
       expect(t.changePaise, isNull);
-      expect(t.comparedFrom, DateTime(2027, 1));
+      expect(t.comparedFrom, DateTime(2027, 1, 2));
     });
 
     test('nothing ever spent', () {
@@ -127,6 +128,19 @@ void main() {
       expect(t.mostDown?.categoryId, 'snacks');
     });
 
+    test('on the 1st nothing is compared, as the day has only begun; on the 2nd it is', () {
+      final spending = [spent('2026-12-01', 410), spent('2027-01-02', 250)];
+      final first = SpendingTrends.from(spending, today: DateTime(2027, 1, 1, 0, 4), firstDate: '2026-11-20');
+      expect(first.lastByNowPaise, isNull);
+      expect(first.changePaise, isNull);
+      expect(first.mostDown, isNull);
+      expect(first.categories, isEmpty);
+      expect(first.comparedFrom, DateTime(2027, 1, 2));
+      final second = SpendingTrends.from(spending, today: DateTime(2027, 1, 2, 9), firstDate: '2026-11-20');
+      expect(second.changePaise, -16000);
+      expect(second.comparedFrom, isNull);
+    });
+
     test('the 31st is set against the last day of a shorter month', () {
       final t = SpendingTrends.from(
         [spent('2027-02-28', 530), spent('2027-03-31', 730)],
@@ -142,7 +156,7 @@ void main() {
       expect(started.lastByNowPaise, isNull);
       expect(started.categories.every((k) => k.thenPaise == null), isTrue);
       expect(started.mostUp, isNull);
-      expect(started.comparedFrom, DateTime(2026, 12));
+      expect(started.comparedFrom, DateTime(2026, 12, 2));
       // Only the categories spent this month are listed then.
       expect([for (final k in started.categories) k.categoryId], ['shopping', 'bills', 'fuel']);
 

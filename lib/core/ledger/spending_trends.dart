@@ -12,7 +12,9 @@ import 'ledger_types.dart';
 /// Spending is only compared over days Loopd was recording: a month before
 /// the first expense ever saved is left out of the line, the average and
 /// last month's comparison count only months recorded from their first day,
-/// and the weekday averages start at that first expense.
+/// and the weekday averages start at that first expense. On the 1st nothing
+/// is compared, as that day has only begun, and one month alone is no
+/// average (owner's phone test, 1 Jan 2027).
 class SpendingTrends {
   const SpendingTrends({
     required this.today,
@@ -67,13 +69,14 @@ class SpendingTrends {
         }(),
     ];
     final whole = months.take(5).where((m) => m.whole).toList();
-    final averagePaise = whole.isEmpty ? null : _rupees(whole.fold(0, (total, m) => total + m.paise) / whole.length);
+    final averagePaise = whole.length < 2 ? null : _rupees(whole.fold(0, (total, m) => total + m.paise) / whole.length);
 
     // The same day of last month, or its last day when it is shorter.
     final lastMonth = DateTime(day.year, day.month - 1);
     final lastLength = DateTime(day.year, day.month, 0).day;
     final lastMonthDay = DateTime(lastMonth.year, lastMonth.month, math.min(day.day, lastLength));
-    final compared = first != null && !first.isAfter(lastMonth);
+    final lastWhole = first != null && !first.isAfter(lastMonth);
+    final compared = lastWhole && day.day > 1;
 
     final thisMonth = DateTime(day.year, day.month);
     final nowByCategory = <String, int>{};
@@ -117,8 +120,13 @@ class SpendingTrends {
       averagePaise: averagePaise,
       lastMonthDay: lastMonthDay,
       lastByNowPaise: compared ? sum(lastMonth, lastMonthDay) : null,
-      // The first month whose month before was recorded from its first day.
-      comparedFrom: compared || first == null ? null : DateTime(first.year, first.month + (first.day == 1 ? 1 : 2)),
+      // The 2nd of the first month whose month before was recorded from its
+      // first day.
+      comparedFrom: compared || first == null
+          ? null
+          : lastWhole
+          ? DateTime(day.year, day.month, 2)
+          : DateTime(first.year, first.month + (first.day == 1 ? 1 : 2), 2),
       categories: categories,
       weekdayPaise: weekdayPaise,
       weekdaysFrom: weekdaysFrom,
@@ -153,7 +161,7 @@ class SpendingTrends {
   final List<MonthSpend> months;
 
   /// An average month, in whole rupees: the months before this one that
-  /// were recorded from their first day. Null when there is none yet.
+  /// were recorded from their first day. Null with fewer than two.
   final int? averagePaise;
 
   /// The day of last month that today is compared with: the same day, or
@@ -161,12 +169,12 @@ class SpendingTrends {
   final DateTime lastMonthDay;
 
   /// What was spent last month up to [lastMonthDay]; null when last month
-  /// was not recorded from its first day, so there is nothing fair to
-  /// compare with.
+  /// was not recorded from its first day, or today is the 1st, so there is
+  /// nothing fair to compare with.
   final int? lastByNowPaise;
 
-  /// When there is nothing to compare with yet, the first day of the first
-  /// month that will be compared; otherwise null.
+  /// When there is nothing to compare with yet, the first day that will be
+  /// compared; otherwise null.
   final DateTime? comparedFrom;
 
   /// Each category spent in this month so far or by [lastMonthDay], the

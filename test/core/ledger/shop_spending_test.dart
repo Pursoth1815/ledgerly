@@ -11,7 +11,6 @@ SpendingEntry _entry(
   bool refund = false,
   int refunded = 0,
   int split = 0,
-  int back = 0,
 }) => SpendingEntry(
   id: id,
   isRefund: refund,
@@ -25,7 +24,6 @@ SpendingEntry _entry(
   merchant: merchant,
   refundedPaise: refunded,
   splitPaise: split,
-  splitBackPaise: back,
 );
 
 void main() {
@@ -38,7 +36,7 @@ void main() {
   test('byShop adds up each shop as Money counts it, largest first', () {
     final report = SpendingReport([
       // Newest first, as the ledger gives them.
-      _entry('a', 'Saravana Bhavan', 70000, split: 2 * 70000, back: 70000), // ₹2,100 bill, ₹700 back
+      _entry('a', 'Saravana Bhavan', 70000, split: 2 * 70000), // ₹700 of a ₹2,100 bill
       _entry('r', 'Saravana Bhavan', 20000, refund: true),
       _entry('b', 'City Fuels', 210000, category: 'category-fuel'), // not a shop to compare
       _entry('f', 'Green Leaf Cafe', 110000),
@@ -51,8 +49,8 @@ void main() {
     final shops = report.byShop;
     expect([for (final s in shops) s.key], ['saravana bhavan', 'green leaf cafe']);
     final saravana = shops.first;
-    // ₹1,400 still counted of the split bill, plus ₹1,200 less ₹200 refunded.
-    expect(saravana.paise, 2 * 70000 + 100000);
+    // The ₹700 share of the split bill, plus ₹1,200 less ₹200 refunded.
+    expect(saravana.paise, 70000 + 100000);
     expect(saravana.count, 2);
     // The newest purchase names it.
     expect(saravana.name, 'Saravana Bhavan');

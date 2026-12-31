@@ -87,7 +87,7 @@ void main() {
         ),
         GoRoute(
           path: '/ticket/:trip',
-          builder: (context, state) => ShowTicketPage(tripId: state.pathParameters['trip']!),
+          builder: (context, state) => ShowTicketPage(tripId: state.pathParameters['trip']!, clock: () => now),
         ),
       ],
     );
@@ -115,11 +115,12 @@ void main() {
   testWidgets('a train ticket shows what it says, and takes an arrival time', (tester) async {
     final (travel, id) = await pumpTicket(tester, TripKind.train);
     expect(find.text('Thu 19 Nov · in 4 days'), findsOneWidget);
-    expect(find.text('TRAIN · 12653'), findsOneWidget);
+    expect(find.text('Train 12653'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('MS'), findsOneWidget);
     expect(find.text('23:30'), findsOneWidget);
-    for (final text in ['Coach', 'S7', 'Seat', '80', 'Berth', 'UB', 'Class', 'SL', '410 000 0001']) {
+    // The coach's plate, then the bay with this berth lit.
+    for (final text in ['Coach', 'S7', 'Sleeper', '80 UB', 'MB', 'LB', 'SU', 'SL', 'PNR', '410 000 0001']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
 
@@ -164,8 +165,8 @@ void main() {
 
   testWidgets('a bus ticket shows its operator, route and seat', (tester) async {
     await pumpTicket(tester, TripKind.bus);
-    expect(find.text('BUS · TNSTC'), findsOneWidget);
-    for (final text in ['Route', '700A', 'Seat', '14', 'T00000000']) {
+    expect(find.text('Bus · TNSTC'), findsOneWidget);
+    for (final text in ['Route', '700A', 'Your seat', '14', 'T00000000']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Coach'), findsNothing);
@@ -211,7 +212,8 @@ void main() {
 
   testWidgets('a bus shows its boarding point, from its PDF or typed', (tester) async {
     await pumpTicket(tester, TripKind.bus);
-    expect(find.text('Boarding point · Central bus stand, bay 4'), findsOneWidget);
+    expect(find.text('Board at'), findsOneWidget);
+    expect(find.text('Central bus stand, bay 4'), findsOneWidget);
     expect(find.textContaining('Boarding allowed'), findsNothing);
   });
 

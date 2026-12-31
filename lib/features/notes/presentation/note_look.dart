@@ -3,18 +3,20 @@ import 'package:flutter/widgets.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../design_system/loopd_colors.dart';
 
-/// The design system's colours for [colour]: its card tint and its accent.
-LoopdNoteColour noteLook(BuildContext context, NoteColour colour) => context.colors.noteColours[colour.index];
-
-/// What a screen reader calls each colour dot.
-String noteColourName(NoteColour colour) => switch (colour) {
-  NoteColour.sand => 'Sand',
-  NoteColour.mint => 'Mint',
-  NoteColour.sky => 'Sky',
-  NoteColour.rose => 'Rose',
-  NoteColour.lilac => 'Lilac',
-  NoteColour.lemon => 'Lemon',
+/// The colours for [colour] in this theme: its card tint and its accent.
+LoopdNoteColour noteLook(BuildContext context, NoteColour colour) => switch (colour.rgb) {
+  final rgb? => context.colors.noteColour(Color(0xFF000000 | rgb)),
+  null => context.colors.noteColours[NoteColour.values.indexOf(colour)],
 };
+
+/// The colour itself, as its dot shows it: one picked is just as picked.
+Color noteDot(BuildContext context, NoteColour colour) => switch (colour.rgb) {
+  final rgb? => Color(0xFF000000 | rgb),
+  null => noteLook(context, colour).accent,
+};
+
+/// What a screen reader calls each of the six colour dots.
+String noteColourName(NoteColour colour) => '${colour.db[0].toUpperCase()}${colour.db.substring(1)}';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

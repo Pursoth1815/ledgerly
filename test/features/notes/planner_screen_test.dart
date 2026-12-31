@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
@@ -11,7 +12,7 @@ import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
-import 'package:loopd/features/notes/presentation/note_preview.dart';
+import 'package:loopd/features/notes/presentation/note_colour_picker.dart';
 
 /// The Planner's Notes (mockups 8 and 8b) over an in-memory database.
 /// Titles and lines are made up.
@@ -178,6 +179,31 @@ void main() {
     expect(note.colour, NoteColour.lilac);
   });
 
+  testWidgets('the rainbow dot opens a wheel, and any colour on it is saved', (tester) async {
+    final notes = await pumpPlanner(tester);
+    await openNew(tester);
+    await tester.enterText(find.byKey(NoteSheet.titleKey), 'Wi-Fi');
+    await tap(tester, find.bySemanticsLabel('Lilac'));
+    await tap(tester, find.bySemanticsLabel('Any colour'));
+    expect(find.text('Pick a colour'), findsOneWidget);
+    // Closing the wheel changes nothing.
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a colour'), findsNothing);
+    expect(tester.getSemantics(find.bySemanticsLabel('Lilac')), isSemantics(isSelected: true));
+    await tap(tester, find.bySemanticsLabel('Any colour'));
+    final wheel = tester.getRect(find.byKey(NoteColourPicker.wheelKey));
+    // Down the wheel is a drag on it, not on the sheet. Straight down is 90
+    // degrees round: green and yellow half and half.
+    await tester.dragFrom(wheel.center, Offset(0, wheel.height));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a colour'), findsOneWidget, reason: 'the sheet stays open');
+    await tap(tester, find.text('Use this colour'));
+    expect(find.text('Pick a colour'), findsNothing);
+    await tap(tester, find.text('Save note'));
+    expect((await notes.notes()).single.colour, NoteColour.custom(0x80FF00));
+  });
+
   testWidgets('notes fill two columns in turn, pinned first', (tester) async {
     await pumpPlanner(
       tester,
@@ -195,12 +221,11 @@ void main() {
     expect(two.dy, greaterThan(three.dy));
   });
 
-  testWidgets('tapping a card shows Pin, Edit and Delete; tapping again hides them', (tester) async {
+  testWidgets('tapping a card shows Pin and Delete; tapping again hides them', (tester) async {
     final notes = await pumpPlanner(tester, seed: (notes) => notes.add(const NoteInput(title: 'Bike service')));
     expect(find.bySemanticsLabel('Delete note'), findsNothing);
     await tap(tester, card('Bike service'));
     expect(find.bySemanticsLabel('Pin note'), findsOneWidget);
-    expect(find.bySemanticsLabel('Edit note'), findsOneWidget);
     expect(find.bySemanticsLabel('Delete note'), findsOneWidget);
 
     await tap(tester, find.bySemanticsLabel('Pin note'));
@@ -223,83 +248,178 @@ void main() {
     await clearToast(tester);
   });
 
-  testWidgets('Edit opens the note; emptying it and closing deletes it, with Undo', (tester) async {
-    final notes = await pumpPlanner(
-      tester,
-      seed: (notes) => notes.add(const NoteInput(title: 'Old', body: 'Some words')),
-    );
-    await tap(tester, card('Old'));
-    await tap(tester, find.bySemanticsLabel('Edit note'));
-    expect(find.text('Edit note'), findsOneWidget);
-    expect(find.text('Note · today'), findsOneWidget);
-    await tester.enterText(find.byKey(NoteSheet.titleKey), '');
-    await tester.enterText(find.byKey(NoteSheet.bodyKey), '');
-    await tester.tap(find.text('Save note'));
+  testWidgets('a tap outside a picked note lets it go', (tester) async {
+    await pumpPlanner(tester, seed: (notes) => notes.add(const NoteInput(title: 'Bike service')));
+    await tap(tester, card('Bike service'));
+    expect(find.bySemanticsLabel('Delete note').hitTestable(), findsOneWidget);
+    await tester.tapAt(const Offset(200, 700));
     await tester.pumpAndSettle();
-    expect(find.text('Note deleted'), findsOneWidget);
-    expect(await notes.notes(), isEmpty);
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    expect((await notes.notes()).single.title, 'Old');
-    await clearToast(tester);
+    expect(find.bySemanticsLabel('Delete note').hitTestable(), findsNothing);
   });
 
-  // Owner, 12 Dec 2026: a long press shows the whole note, where rows can be
-  // ticked, with Pin, Share, Edit and Delete at the bottom.
-  group('a long press', () {
-    Future<NotesEngine> pumpList(WidgetTester tester) => pumpPlanner(
+  testWidgets('Copy takes what is in the note, not its title', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpPlanner(
       tester,
       seed: (notes) async {
+        await notes.add(const NoteInput(title: 'Gate code', body: 'Code is 0000.'));
+        await notes.add(const NoteInput(title: 'Only a title'));
         await notes.add(
           const NoteInput(
             title: 'Packing',
             kind: NoteKind.checklist,
-            items: [NoteItem('Charger'), NoteItem('Towel'), NoteItem('Umbrella')],
+            items: [NoteItem('Towel'), NoteItem('Charger', done: true)],
           ),
         );
       },
+    );
+    // On the card, only for words: a list and a title alone have none.
+    await tap(tester, find.bySemanticsLabel('Copy note'));
+    expect(find.text('Note copied'), findsOneWidget);
+    expect(find.bySemanticsLabel('Delete note').hitTestable(), findsNothing, reason: 'the note is not picked');
+    await clearToast(tester);
+    await tester.longPress(card('Packing'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(NoteSheet.copyKey));
+    await clearToast(tester);
+    expect(copied, ['Code is 0000.', '☐ Towel\n☑ Charger']);
+  });
+
+  // Owner, 31 Dec 2026: a long press opens the whole note, to read and to
+  // edit right there, with Pin, Share, Copy and Delete at the bottom.
+  group('a long press', () {
+    Future<NotesEngine> pumpList(WidgetTester tester) => pumpPlanner(
+      tester,
+      seed: (notes) => notes.add(
+        const NoteInput(
+          title: 'Packing',
+          kind: NoteKind.checklist,
+          items: [NoteItem('Charger'), NoteItem('Towel'), NoteItem('Umbrella')],
+        ),
+      ),
     );
 
     Future<void> longPress(WidgetTester tester) async {
       await tester.longPress(card('Packing'));
       await tester.pumpAndSettle();
-      expect(find.byKey(NotePreview.previewKey), findsOneWidget);
-      expect(find.byType(NoteSheet), findsNothing, reason: 'never opens it to edit');
+      expect(find.byKey(NoteSheet.windowKey), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse, reason: 'it opens to read: no keyboard until a tap');
+    }
+
+    Future<void> tapOutside(WidgetTester tester) async {
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NoteSheet.windowKey), findsNothing);
     }
 
     testWidgets('ticks a row there, and the ticked row goes last', (tester) async {
       final notes = await pumpList(tester);
       await longPress(tester);
       await tap(tester, find.bySemanticsLabel('Tick Charger'));
-      final note = (await notes.notes()).single;
-      expect(note.items, const [NoteItem('Towel'), NoteItem('Umbrella'), NoteItem('Charger', done: true)]);
-      expect(find.bySemanticsLabel('Untick Charger'), findsOneWidget, reason: 'it stays open, up to date');
-      await tap(tester, find.bySemanticsLabel('Untick Charger'));
-      expect((await notes.notes()).single.items.where((item) => item.done), isEmpty);
+      expect(find.bySemanticsLabel('Untick Charger'), findsOneWidget, reason: 'it stays open');
+      await tapOutside(tester);
+      expect((await notes.notes()).single.items, const [
+        NoteItem('Towel'),
+        NoteItem('Umbrella'),
+        NoteItem('Charger', done: true),
+      ]);
     });
 
-    testWidgets('pins it, opens it to edit, and deletes it with Undo', (tester) async {
-      final notes = await pumpList(tester);
-      await longPress(tester);
-      await tap(tester, find.byKey(NotePreview.pinKey));
-      expect((await notes.notes()).single.pinned, isTrue);
-      await tap(tester, find.byKey(NotePreview.editKey));
-      expect(find.byKey(NotePreview.previewKey), findsNothing);
-      expect(find.byType(NoteSheet), findsOneWidget);
-      await tap(tester, find.bySemanticsLabel('Close'));
-
-      await longPress(tester);
-      await tap(tester, find.byKey(NotePreview.deleteKey));
-      expect(await notes.notes(), isEmpty);
-      expect(find.text('Undo'), findsOneWidget);
-    });
-
-    testWidgets('a tap outside closes it', (tester) async {
+    testWidgets('the line goes through a ticked row first, then the row slides down', (tester) async {
       await pumpList(tester);
       await longPress(tester);
-      await tester.tapAt(const Offset(4, 4));
+      final charger = find.byWidgetPredicate((w) => w is TextField && w.controller!.text == 'Charger');
+      double top() => tester.getTopLeft(charger).dy;
+
+      /// How many of its letters have the line through them.
+      int struck() {
+        var letters = 0;
+        tester
+            .state<EditableTextState>(find.descendant(of: charger, matching: find.byType(EditableText)))
+            .renderEditable
+            .text!
+            .visitChildren((span) {
+              if (span is TextSpan && span.style?.decoration == TextDecoration.lineThrough) {
+                letters += span.text?.length ?? 0;
+              }
+              return true;
+            });
+        return letters;
+      }
+
+      final start = top();
+      await tester.tap(find.bySemanticsLabel('Tick Charger'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 210));
+      expect(struck(), inExclusiveRange(0, 'Charger'.length));
+      expect(top(), start, reason: 'still in its place');
+      await tester.pump(const Duration(milliseconds: 220));
+      expect(struck(), 'Charger'.length);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(top(), moreOrLessEquals(start, epsilon: 1), reason: 'no jump as it sets off');
+      await tester.pump(const Duration(milliseconds: 230));
+      final middle = top();
       await tester.pumpAndSettle();
-      expect(find.byKey(NotePreview.previewKey), findsNothing);
+      expect(middle, inExclusiveRange(start, top()));
+    });
+
+    testWidgets('edits the title, adds a row, changes the colour and pins, and a tap outside keeps it all', (
+      tester,
+    ) async {
+      final notes = await pumpList(tester);
+      await longPress(tester);
+      await tester.enterText(find.byKey(NoteSheet.titleKey), 'Packing list');
+      await tap(tester, find.byKey(NoteSheet.addItemKey));
+      await tester.enterText(emptyRow, 'Torch');
+      await tap(tester, find.bySemanticsLabel('Lemon'));
+      await tap(tester, find.byKey(NoteSheet.pinKey));
+      await tapOutside(tester);
+      final note = (await notes.notes()).single;
+      expect(note.title, 'Packing list');
+      expect([for (final item in note.items) item.text], ['Charger', 'Towel', 'Umbrella', 'Torch']);
+      expect(note.colour, NoteColour.lemon);
+      expect(note.pinned, isTrue);
+    });
+
+    testWidgets('sits above the keyboard', (tester) async {
+      await pumpList(tester);
+      await longPress(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      final bottom = tester.getBottomLeft(find.byKey(NoteSheet.windowKey)).dy;
+      expect(bottom, lessThan((2340 - 900) / 2.75));
+    });
+
+    testWidgets('Delete keeps what was just typed for Undo', (tester) async {
+      final notes = await pumpList(tester);
+      await longPress(tester);
+      await tester.enterText(find.byKey(NoteSheet.titleKey), 'Packing list');
+      await tap(tester, find.byKey(NoteSheet.deleteKey));
+      expect(await notes.notes(), isEmpty);
+      await tap(tester, find.text('Undo'));
+      expect((await notes.notes()).single.title, 'Packing list');
+      await clearToast(tester);
+    });
+
+    testWidgets('emptied and closed, it is deleted, with Undo', (tester) async {
+      final notes = await pumpPlanner(
+        tester,
+        seed: (notes) => notes.add(const NoteInput(title: 'Packing', body: 'Some words')),
+      );
+      await longPress(tester);
+      await tester.enterText(find.byKey(NoteSheet.titleKey), '');
+      await tester.enterText(find.byKey(NoteSheet.bodyKey), '');
+      await tapOutside(tester);
+      expect(find.text('Note deleted'), findsOneWidget);
+      expect(await notes.notes(), isEmpty);
+      await tap(tester, find.text('Undo'));
+      expect((await notes.notes()).single.title, 'Packing');
+      await clearToast(tester);
     });
   });
 }

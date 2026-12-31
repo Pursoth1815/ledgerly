@@ -104,9 +104,9 @@ class AmountField extends StatelessWidget {
 /// outlined card.
 class DetailsCard extends StatelessWidget {
   const DetailsCard({
-    required this.note,
     required this.whenLabel,
     required this.onWhen,
+    this.note,
     this.name,
     this.nameLabel = '',
     this.nameHint = '',
@@ -131,7 +131,9 @@ class DetailsCard extends StatelessWidget {
   final Key? nameKey;
   final Key? noteKey;
   final Key? whenKey;
-  final TextEditingController note;
+
+  /// The note field; left out when null.
+  final TextEditingController? note;
   final String whenLabel;
   final VoidCallback onWhen;
 
@@ -175,8 +177,10 @@ class DetailsCard extends StatelessWidget {
           ],
           DetailsButton(key: whenKey, label: whenTitle, value: whenLabel, onTap: onWhen),
           for (final row in rows) ...[divider, row],
-          divider,
-          DetailsField(label: 'Note', hint: 'Add a note', controller: note, fieldKey: noteKey),
+          if (note case final note?) ...[
+            divider,
+            DetailsField(label: 'Note', hint: 'Add a note', controller: note, fieldKey: noteKey),
+          ],
         ],
       ),
     );

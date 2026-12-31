@@ -43,9 +43,13 @@ enum PasteResult {
 /// Opens "Paste a bank message" (mockup `PasteSms.dc.html`, S15 to S17;
 /// owner, 30 Nov 2026), filled in with [text] when it was shared. Only the
 /// owner opens it. Null when it was just closed.
-Future<PasteResult?> showPasteSheet(BuildContext context, {String text = ''}) => showLoopdSheet<PasteResult>(
+Future<PasteResult?> showPasteSheet(
+  BuildContext context, {
+  String text = '',
+  DateTime Function() clock = DateTime.now,
+}) => showLoopdSheet<PasteResult>(
   context: context,
-  builder: (_) => PasteSheet(text: text),
+  builder: (_) => PasteSheet(text: text, clock: clock),
 );
 
 /// One sheet, in the mode its text asks for: empty, a payment found (clear
@@ -55,9 +59,10 @@ Future<PasteResult?> showPasteSheet(BuildContext context, {String text = ''}) =>
 /// The text is read as it changes, and reading saves nothing. The clipboard
 /// is read only when Paste is tapped.
 class PasteSheet extends ConsumerStatefulWidget {
-  const PasteSheet({this.text = '', super.key});
+  const PasteSheet({this.text = '', this.clock = DateTime.now, super.key});
 
   final String text;
+  final DateTime Function() clock;
 
   @override
   ConsumerState<PasteSheet> createState() => _PasteSheetState();
@@ -226,7 +231,7 @@ class _PasteSheetState extends ConsumerState<PasteSheet> {
                   liveRegion: true,
                   child: switch (message?.status) {
                     null => const _Intro(),
-                    PasteStatus.none when ticket != null => _TicketFound(ticket),
+                    PasteStatus.none when ticket != null => _TicketFound(ticket, clock: widget.clock),
                     PasteStatus.found => _FoundCard(item!),
                     PasteStatus.already => const _Answer(
                       icon: Icons.check_rounded,
@@ -446,9 +451,10 @@ class _FoundCard extends ConsumerWidget {
 /// A ticket found (owner, 9 Dec 2026): its card as the Review Inbox will
 /// show it, or why it is not added.
 class _TicketFound extends StatelessWidget {
-  const _TicketFound(this.ticket);
+  const _TicketFound(this.ticket, {required this.clock});
 
   final PastedTicket ticket;
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
@@ -468,7 +474,7 @@ class _TicketFound extends StatelessWidget {
       PastedTicketStatus.found => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TicketCard(ticket: draft),
+          TicketCard(ticket: draft, clock: clock),
           const SizedBox(height: LoopdSpace.lg),
           _Note(switch (ticket.joins) {
             final Trip trip =>

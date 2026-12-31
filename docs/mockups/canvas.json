@@ -4039,6 +4039,96 @@
       "w": 390,
       "x": 3760,
       "y": 70236
+    },
+    "BillingDate.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "35 · The bill building up",
+      "w": 390,
+      "x": 0,
+      "y": 71636
+    },
+    "BillingDateLight.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "35 · The bill building up (light)",
+      "w": 390,
+      "x": 3760,
+      "y": 71636
+    },
+    "UpiQr.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "36 · Get paid: tap the ID for all of them",
+      "w": 2110,
+      "x": 0,
+      "y": 73372
+    },
+    "UpiQrLight.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "36 · Get paid: tap the ID for all of them (light)",
+      "w": 2110,
+      "x": 3760,
+      "y": 73372
+    },
+    "FestivalIcons.dc.html": {
+      "h": 1130,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "37 · Festival icons",
+      "w": 1250,
+      "x": 0,
+      "y": 74810
+    },
+    "FestivalIconsLight.dc.html": {
+      "h": 1130,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "37 · Festival icons (light)",
+      "w": 1250,
+      "x": 3760,
+      "y": 74810
+    },
+    "LoanStory.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "38 · What each loan was for: pick 38g or 38i",
+      "w": 1250,
+      "x": 0,
+      "y": 76448
+    },
+    "LoanStoryLight.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "38 · What each loan was for: pick 38g or 38i (light)",
+      "w": 1250,
+      "x": 3760,
+      "y": 76448
+    },
+    "TripTickets.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "39 · Train and bus tickets",
+      "w": 2540,
+      "x": 0,
+      "y": 77854
+    },
+    "TripTicketsLight.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "39 · Train and bus tickets (light)",
+      "w": 2540,
+      "x": 3760,
+      "y": 77854
     }
   },
   "createdOnFiles": {
@@ -4657,6 +4747,86 @@
       "w": 250,
       "x": 3760,
       "y": 69956
+    },
+    "group35Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "35 · Billing date (round 85, approved)",
+      "w": 250,
+      "x": 0,
+      "y": 71356
+    },
+    "group35Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "35 · Billing date (round 85, approved) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 71356
+    },
+    "group36Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "36 · Get paid (approved, round 92)",
+      "w": 250,
+      "x": 0,
+      "y": 73092
+    },
+    "group36Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "36 · Get paid (approved, round 92) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 73092
+    },
+    "group37Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "37 · Loopd’s icon on festivals (approved, round 92)",
+      "w": 250,
+      "x": 0,
+      "y": 74530
+    },
+    "group37Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "37 · Loopd’s icon on festivals (approved, round 92) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 74530
+    },
+    "group38Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "38 · What each loan was for (round 95)",
+      "w": 250,
+      "x": 0,
+      "y": 76168
+    },
+    "group38Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "38 · What each loan was for (round 95) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 76168
+    },
+    "group39Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "39 · Train and bus tickets (round 95)",
+      "w": 250,
+      "x": 0,
+      "y": 77574
+    },
+    "group39Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "39 · Train and bus tickets (round 95) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 77574
     }
   },
   "order": [
@@ -5113,7 +5283,17 @@
     "AgendaAlreadyPaidLight.dc.html",
     "AgendaSamePaymentLight.dc.html",
     "ShopHistoryPageLight.dc.html",
-    "SplitBillEditLight.dc.html"
+    "SplitBillEditLight.dc.html",
+    "BillingDate.dc.html",
+    "BillingDateLight.dc.html",
+    "UpiQr.dc.html",
+    "UpiQrLight.dc.html",
+    "FestivalIcons.dc.html",
+    "FestivalIconsLight.dc.html",
+    "LoanStory.dc.html",
+    "LoanStoryLight.dc.html",
+    "TripTickets.dc.html",
+    "TripTicketsLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5171,6 +5351,16 @@
     "round44Dark",
     "round44Light",
     "group34Dark",
-    "group34Light"
+    "group34Light",
+    "group35Dark",
+    "group35Light",
+    "group36Dark",
+    "group36Light",
+    "group37Dark",
+    "group37Light",
+    "group38Dark",
+    "group38Light",
+    "group39Dark",
+    "group39Light"
   ]
 }

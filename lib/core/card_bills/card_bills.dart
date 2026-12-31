@@ -35,7 +35,9 @@ DateTime billDueIn(int day, int year, int month) {
 /// and the card's own "payment received" messages in those days pay it. As
 /// on the bank's statement, what happens on a billing date belongs to the
 /// next bill (owner, 13 Dec 2026, reversing 9 Dec 2026: the bank left a
-/// spend on its billing date out of that day's statement). It is overdue
+/// spend on its billing date out of that day's statement). A refund that
+/// comes while the bill is made and still owed lowers it, as the bank asks
+/// for less (owner, 31 Dec 2026, reversing 29 Dec 2026). It is overdue
 /// from the day after; there is no Paid
 /// button (owner, 8 Dec 2026). In the code, [due] is the billing date. A
 /// card with a due date (owner, 13 Dec 2026: days after the billing date)
@@ -50,6 +52,8 @@ class CardBill {
     this.expenses = 0,
     this.lastPaidAt,
     this.extraPaise = 0,
+    this.entries = const [],
+    this.lastTotalPaise = 0,
   });
 
   final LedgerAccount card;
@@ -68,7 +72,8 @@ class CardBill {
   /// the card has none.
   DateTime get payBy => card.payBy(due);
 
-  /// The card's expenses from [from] to [lastDay], refunds taken off.
+  /// The card's expenses from [from] to [lastDay], with the refunds that
+  /// come off this bill taken off.
   final int totalPaise;
 
   /// What its "payment received" messages from [from] to [lastDay] add up
@@ -84,6 +89,16 @@ class CardBill {
   /// What was paid towards it beyond its expenses (B5): usually GST, a fee
   /// or an expense Loopd didn't see.
   final int extraPaise;
+
+  /// What [totalPaise] is made of: its expenses, and the refunds that come
+  /// off it, newest first.
+  final List<SpendingEntry> entries;
+
+  /// What the bill before it came to, for comparing; 0 when it had nothing.
+  final int lastTotalPaise;
+
+  /// [entries] for a list ([SpendingReport.listed]).
+  List<SpendingEntry> get listed => SpendingReport(entries).listed;
 
   int get leftPaise => math.max(0, totalPaise - paidPaise);
 
@@ -131,9 +146,11 @@ class CardBills {
   Future<CardBill?> billDue(LedgerAccount card, DateTime due) async {
     final day = card.billDueDay;
     if (day == null) return null;
-    final settled = await _settle(card, day, due);
+    // The bill after it says which later refunds came off this one.
+    final after = await _settle(card, day, billDueIn(day, due.year, due.month + 1), depth: 3);
+    final settled = after.before!;
     final marked = await _isMarked(card, due);
-    final total = settled.total;
+    final total = settled.total - after.lastRefunds.fold<int>(0, (sum, refund) => sum + refund.amountPaise);
     return CardBill(
       card: card,
       due: due,
@@ -143,6 +160,12 @@ class CardBills {
       expenses: settled.expenses,
       lastPaidAt: marked ? null : settled.lastPaidAt,
       extraPaise: marked ? 0 : math.max(0, settled.paid - total),
+      // The later ones came after everything on it.
+      entries: [...after.lastRefunds.reversed, ...settled.entries],
+      lastTotalPaise: math.max(
+        0,
+        settled.before!.total - settled.lastRefunds.fold<int>(0, (sum, refund) => sum + refund.amountPaise),
+      ),
     );
   }
 
@@ -150,11 +173,20 @@ class CardBills {
   /// from the last billing date to the day before [billed], as on the bank's
   /// statement, which leaves out the billing date's. [depth] is how many
   /// bills before it are settled first, for what they left to pay.
+  ///
+  /// Payments and refunds are taken in the order they came. While the last
+  /// bill is still owed, a refund comes off it, as the bank does (owner,
+  /// 31 Dec 2026: the amount to pay went down by two refunds that came after
+  /// the statement), and only the rest off this one. A refund of something
+  /// bought on this bill stays here.
   Future<_Settled> _settle(LedgerAccount card, int day, DateTime billed, {int depth = 2}) async {
     final last = billDueIn(day, billed.year, billed.month - 1);
     final from = last;
     final spending = (await _ledger.spending(from, billed)).only(card.id);
-    final expenses = spending.entries.where((entry) => !entry.isRefund).length;
+    final bought = [
+      for (final entry in spending.entries)
+        if (!entry.isRefund) entry,
+    ];
     final before = depth > 0 ? await _settle(card, day, last, depth: depth - 1) : null;
     // What the last bill still owed at the end of its last day. One marked
     // as paid still takes the payments made for it by its pay-by day, so
@@ -170,7 +202,35 @@ class CardBills {
     DateTime? lastPaidAt;
     DateTime? lateExtraAt;
     DateTime? latePaidAt;
-    for (final payment in await _inbox.cardBillPaymentList(card.id, last, billed)) {
+    final payments = await _inbox.cardBillPaymentList(card.id, last, billed);
+    // Marked as paid, the last bill takes only the refunds that came before
+    // its last payment, so none that comes after is lost.
+    final lastPayment = markedUntil == null
+        ? null
+        : payments.where((payment) => payment.at.isBefore(markedUntil)).lastOrNull?.at;
+    final firstDay = _date(from);
+    final refunds = <SpendingEntry>[];
+    final lastRefunds = <SpendingEntry>[];
+    final waiting = [
+      for (final entry in spending.entries.reversed)
+        if (entry.isRefund) entry,
+    ];
+    void takeRefunds({DateTime? until}) {
+      while (waiting.isNotEmpty && (until == null || waiting.first.occurredAt.isBefore(until))) {
+        final refund = waiting.removeAt(0);
+        final toLast =
+            (refund.originalDate ?? '').compareTo(firstDay) < 0 &&
+                (markedUntil == null || (lastPayment != null && refund.occurredAt.isBefore(lastPayment)))
+            ? math.min(owed, refund.amountPaise)
+            : 0;
+        owed -= toLast;
+        if (toLast > 0) lastRefunds.add(refund.refundPart(toLast));
+        if (refund.amountPaise > toLast) refunds.add(refund.refundPart(refund.amountPaise - toLast));
+      }
+    }
+
+    for (final payment in payments) {
+      takeRefunds(until: payment.at);
       if (markedUntil != null && !payment.at.isBefore(markedUntil)) owed = 0;
       if (owed > 0) {
         latePaidAt = payment.at;
@@ -186,12 +246,17 @@ class CardBills {
       paid += payment.paise;
       lastPaidAt = payment.at;
     }
+    takeRefunds();
+    final entries = SpendingReport([...bought, ...refunds]..sort((a, b) => b.occurredAt.compareTo(a.occurredAt)));
     return _Settled(
       from: from,
       // A split bill paid with the card counts whole: the friends' shares
       // are on the card's bill too (round 49).
-      total: spending.paidPaise,
-      expenses: expenses,
+      total: entries.paidPaise,
+      expenses: bought.length,
+      entries: entries.entries,
+      before: before,
+      lastRefunds: lastRefunds,
       paid: paid,
       lastPaidAt: lastPaidAt,
       lastOwes: owed,
@@ -233,6 +298,7 @@ class CardBills {
       totalPaise: last.totalPaise,
       paidPaise: last.totalPaise - both.lastOwes,
       expenses: last.expenses,
+      entries: last.entries,
       lastPaidAt: both.lastPaidLateAt ?? last.lastPaidAt,
     );
   }
@@ -263,6 +329,7 @@ class CardBills {
         paidPaise: last.paidPaise,
         expenses: last.expenses,
         lastPaidAt: last.lastPaidAt,
+        entries: last.entries,
         extraPaise: lastMarked ? 0 : last.extraPaise + settled.lastExtra,
       ),
       next: next,
@@ -367,9 +434,31 @@ class CardBills {
     return shown;
   }
 
-  /// [todayBills], again after every change to the cards, their expenses
-  /// or their payments.
-  Stream<List<TodayBill>> watchTodayBills() {
+  /// [todayBills], again after every change.
+  Stream<List<TodayBill>> watchTodayBills() => _watch(todayBills);
+
+  /// Card [cardId]'s bill made on [due], again after every change; null for
+  /// a removed card or one without that billing date.
+  Stream<CardBill?> watchBill(String cardId, DateTime due) => _watch(() async {
+    final card = await _ledger.getAccount(cardId);
+    final day = card?.billDueDay;
+    if (card == null || day == null || billDueIn(day, due.year, due.month) != due) return null;
+    return billDue(card, due);
+  });
+
+  /// Each card's bill running on [day], by card, again after every change.
+  Stream<Map<String, CardBill>> watchRunning(DateTime day) => _watch(
+    () async => {
+      for (final card in await _ledger.accounts(AccountKind.creditCard))
+        // On its billing date the next bill has started.
+        if (card.billLast(day) case final last?)
+          card.id: ?await billDue(card, DateTime(last.year, last.month, last.day + 1)),
+    },
+  );
+
+  /// [read], again after every change to the cards, their expenses or their
+  /// payments.
+  Stream<T> _watch<T>(Future<T> Function() read) {
     final changes = StreamController<void>();
     final watching = <StreamSubscription<void>>[];
     changes
@@ -386,7 +475,7 @@ class CardBills {
         watching.clear();
         await changes.close();
       };
-    return changes.stream.asyncMap((_) => todayBills());
+    return changes.stream.asyncMap((_) => read());
   }
 
   static int _daysBetween(DateTime from, DateTime to) =>
@@ -578,6 +667,9 @@ class _Settled {
     required this.from,
     required this.total,
     required this.expenses,
+    required this.entries,
+    required this.before,
+    required this.lastRefunds,
     required this.paid,
     required this.lastPaidAt,
     required this.lastOwes,
@@ -589,6 +681,16 @@ class _Settled {
   final DateTime from;
   final int total;
   final int expenses;
+
+  /// Its expenses and the refunds that come off it, newest first.
+  final List<SpendingEntry> entries;
+
+  /// The last bill, settled the same way; null when it was not needed.
+  final _Settled? before;
+
+  /// The refunds that came after the last bill was made and come off it,
+  /// oldest first.
+  final List<SpendingEntry> lastRefunds;
 
   /// What was paid towards it, after the last bill's part.
   final int paid;

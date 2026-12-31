@@ -186,30 +186,140 @@ class _ScreenTimeScreenState extends ConsumerState<ScreenTimeScreen> {
   }
 }
 
-/// Screen time while it reads: the day's total, the week's bars and the
-/// apps, as grey shapes.
+/// Screen time while it reads: the same cards as the page, in the same
+/// places, with grey shapes in them (owner, 31 Dec 2026).
 class _Loading extends StatelessWidget {
   const _Loading();
 
-  @override
-  Widget build(BuildContext context) => const LoopdShimmer(
-    key: ScreenTimeScreen.loadingKey,
-    label: 'Loading screen time',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  /// How tall the grey bars are: any shape a day or a week could have.
+  static const _hours = [2, 2, 2, 2, 2, 4, 10, 22, 34, 18, 12, 20, 40, 26, 14, 18, 24, 30, 44, 56, 48, 36, 20, 8];
+  static const _days = [84, 110, 70, 130, 96, 118, 76];
+
+  static Widget _bars(List<int> heights, {required double gap, required double tall}) => SizedBox(
+    height: tall,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        LoopdSkeleton.line(width: 90, height: 12),
-        SizedBox(height: LoopdSpace.md),
-        LoopdSkeleton.line(width: 180, height: 34),
-        SizedBox(height: LoopdSpace.sm),
-        LoopdSkeleton.line(width: 140, height: 12),
-        SizedBox(height: LoopdSpace.xl),
-        LoopdSkeleton.card(height: 210),
-        SizedBox(height: LoopdSpace.xl),
-        LoopdSkeleton.line(width: 100, height: 12),
-        SizedBox(height: LoopdSpace.md),
-        LoopdSkeletonRows(rows: 4),
+        for (final (i, height) in heights.indexed) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(child: LoopdSkeleton(height: height.toDouble(), radius: 2)),
+        ],
       ],
     ),
   );
+
+  static Widget _ends(double left, double right, {double height = 12}) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      LoopdSkeleton.line(width: left, height: height),
+      LoopdSkeleton.line(width: right, height: height),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Border.all(color: context.colors.line);
+    Widget card({required EdgeInsets padding, required double radius, required List<Widget> children}) => Container(
+      padding: padding,
+      decoration: BoxDecoration(border: line, borderRadius: BorderRadius.circular(radius)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+    return LoopdShimmer(
+      key: ScreenTimeScreen.loadingKey,
+      label: 'Loading screen time',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The day: its total and its hours.
+          card(
+            padding: const EdgeInsets.all(LoopdSpace.xl),
+            radius: 26,
+            children: [
+              _ends(52, 78),
+              const SizedBox(height: 14),
+              const LoopdSkeleton.line(width: 170, height: 38),
+              const SizedBox(height: 23),
+              _bars(_hours, gap: 2, tall: 56),
+              const SizedBox(height: 10),
+              const LoopdSkeleton.line(height: 8),
+            ],
+          ),
+          const SizedBox(height: LoopdSpace.xl),
+          // The last seven days.
+          card(
+            padding: const EdgeInsets.all(18),
+            radius: LoopdRadius.section,
+            children: [
+              _ends(96, 130, height: 14),
+              const SizedBox(height: 18),
+              _bars(_days, gap: 10, tall: 160),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  for (var i = 0; i < _days.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    const Expanded(child: LoopdSkeleton.line(height: 10)),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 18),
+              const LoopdSkeleton.line(height: 11),
+              const SizedBox(height: 9),
+              const LoopdSkeleton.line(width: 190, height: 11),
+            ],
+          ),
+          const SizedBox(height: LoopdSpace.xl),
+          // Most used, with its Today | This week switch.
+          const Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LoopdSkeleton.line(width: 72),
+                    SizedBox(height: LoopdSpace.sm),
+                    LoopdSkeleton.line(width: 92, height: 10),
+                  ],
+                ),
+              ),
+              LoopdSkeleton(width: 176, height: 44, radius: 22),
+            ],
+          ),
+          const SizedBox(height: 10),
+          card(
+            padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: 6),
+            radius: LoopdRadius.cardLarge,
+            children: [
+              for (final name in const [110.0, 84.0, 128.0, 96.0])
+                SizedBox(
+                  height: 64,
+                  child: Row(
+                    children: [
+                      const LoopdSkeleton(width: 36, height: 36, radius: 10),
+                      const SizedBox(width: LoopdSpace.md),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _ends(name, 48),
+                            const SizedBox(height: 10),
+                            const Row(
+                              children: [
+                                Expanded(child: LoopdSkeleton(height: 6, radius: 3)),
+                                SizedBox(width: 28),
+                                LoopdSkeleton.line(width: 44, height: 9),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

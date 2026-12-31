@@ -164,3 +164,11 @@ From the spike lab. Only counts, sender codes and timings were reported; no mess
 - **`confirmRefund`** saves it as a refund of that purchase, or as money off the bill when it is not in Loopd. The SMS is linked to it like any payment's.
 - **The notification** has Review and Delete, never Looks Good.
 - **A payment on an account used for family** is confirmed as not the owner's spending, from every place that can save it.
+
+## A sure self transfer is not asked about (31 Dec 2026)
+
+- **Two cases only** (owner): both banks' messages give the same reference, or the message says the money went "to" one of the owner's own saved UPI IDs. The name alone or the amount alone still asks, and so does every card bill.
+- **It is closed, not saved.** Nothing goes to the ledger. The money out is dismissed with the account it went to (`own_transfer_to`, database version 38), and the other bank's message goes with it, before or after. A message that names somebody else as the sender stays: a friend can send the same amount on the same day.
+- **It is not hidden:** the Review Inbox shows a line for a week, with Undo. Undo makes it a payment that waits, and it is never closed by itself again.
+- **When:** after messages or emails are read, and after an account is added or changed. It is not announced.
+- **The ID is read from the message's text,** because who was paid can be cut at a dot or be the name the bank shows.

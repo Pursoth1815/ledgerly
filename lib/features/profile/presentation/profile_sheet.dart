@@ -232,7 +232,9 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
             container: true,
             child: LoopdPressable(
               label: 'Share resume',
-              onTap: () => withVaultOpen(context, () => shareVaultDocument(context, ref, document)),
+              // No unlock: only the resume leaves, and it is shown nowhere
+              // here (owner, 31 Dec 2026).
+              onTap: () => shareVaultDocument(context, ref, document),
               child: Container(
                 height: LoopdSize.minTouch,
                 constraints: const BoxConstraints(minWidth: 72),

@@ -24,16 +24,19 @@ List<RepaymentMatch> matchRepayments(List<InboxItem> items, LendingReport lendin
   return [
     for (final item in items)
       if (item.kind == InboxKind.moneyIn)
-        if (_whoIs(item.payee, owing) case final person?) RepaymentMatch(item, person),
+        if (personNamed(item.payee, owing) case final person?) RepaymentMatch(item, person),
   ];
 }
 
 /// Who money sent to a person may be paying back: someone the owner owes,
 /// by name (round 48). Only ever a suggestion, as in [matchRepayments].
 LendingPerson? matchPayBack(InboxItem item, LendingReport lending) =>
-    item.kind == InboxKind.spend ? _whoIs(item.payee, lending.owed) : null;
+    item.kind == InboxKind.spend ? personNamed(item.payee, lending.owed) : null;
 
-LendingPerson? _whoIs(String? payee, List<LendingPerson> people) {
+/// The one person in [people] a message's [payee] is, by whole words, as the
+/// owner's own name is matched; a whole name is better than part of one. Null
+/// when no one fits, or two people fit equally well.
+LendingPerson? personNamed(String? payee, List<LendingPerson> people) {
   for (final wanted in [NameMatch.full, NameMatch.part]) {
     final fits = [
       for (final person in people)

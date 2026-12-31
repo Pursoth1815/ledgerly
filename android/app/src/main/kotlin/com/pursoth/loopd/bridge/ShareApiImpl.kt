@@ -31,6 +31,9 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
 
     override fun shareTextFile(name: String, text: String) = send(copy(name) { it.writeText(text) }, "text/plain")
 
+    override fun sharePicture(name: String, png: ByteArray, text: String) =
+        send(copy(name) { it.writeBytes(png) }, "image/png", text)
+
     override suspend fun shareTesterApp(): Boolean {
         // A second tap while the first is still copying.
         if (packing) return true
@@ -55,9 +58,10 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
         return File(folder, name).also(write)
     }
 
-    private fun send(file: File, type: String) {
+    private fun send(file: File, type: String, text: String? = null) {
         val link = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, link)
+        if (text != null) send.putExtra(Intent.EXTRA_TEXT, text)
         send.clipData = ClipData.newRawUri("", link)
         share(send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }

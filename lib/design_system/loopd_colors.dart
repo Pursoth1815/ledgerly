@@ -285,6 +285,24 @@ class LoopdColors extends ThemeExtension<LoopdColors> {
   @override
   LoopdColors lerp(covariant LoopdColors? other, double t) => t < 0.5 || other == null ? this : other;
 
+  /// Any colour picked for a note, in this theme: a soft card, and an accent
+  /// made lighter or darker until it is readable on that card (4.5:1).
+  LoopdNoteColour noteColour(Color picked) {
+    final dark = background.computeLuminance() < 0.5;
+    final tint = dark ? picked.withAlpha(0x29) : Color.lerp(const Color(0xFFFFFFFF), picked, 0.18)!;
+    final card = Color.alphaBlend(tint, surface).computeLuminance();
+    double contrast(Color colour) {
+      final light = colour.computeLuminance();
+      return dark ? (light + 0.05) / (card + 0.05) : (card + 0.05) / (light + 0.05);
+    }
+
+    var accent = picked;
+    for (var i = 1; contrast(accent) < 4.6 && i <= 20; i++) {
+      accent = Color.lerp(picked, dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000), i / 20)!;
+    }
+    return LoopdNoteColour(tint: tint, accent: accent);
+  }
+
   @override
   LoopdColors copyWith() => this;
 }

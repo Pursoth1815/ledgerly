@@ -905,6 +905,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               expense: _original!,
               enabled: !_saving,
               onAdd: () => showRefundSheet(context, expenseId: _original!.id, clock: widget.clock),
+              onOpen: (id) => showRefundSheet(context, expenseId: _original!.id, refundId: id, clock: widget.clock),
+              now: widget.clock(),
             ),
             const SizedBox(height: LoopdSpace.lg),
             Semantics(
@@ -1075,19 +1077,28 @@ class _OriginalMessage extends StatelessWidget {
   }
 }
 
-/// Add refund and what has come back so far, kept live while refunds are
-/// added over this sheet. Faded once the whole amount has come back.
+/// Add refund and each refund so far, which opens to change or delete it
+/// (owner, 31 Dec 2026), kept live while they change over this sheet. Faded once the whole amount has come back.
 class _Refunds extends ConsumerWidget {
-  const _Refunds({required this.expense, required this.enabled, required this.onAdd});
+  const _Refunds({
+    required this.expense,
+    required this.enabled,
+    required this.onAdd,
+    required this.onOpen,
+    required this.now,
+  });
 
   final ExpenseRecord expense;
   final bool enabled;
   final VoidCallback onAdd;
+  final ValueChanged<String> onOpen;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final refunded = ref.watch(expenseRefundedProvider(expense.id)).value ?? 0;
+    final refunds = ref.watch(expenseRefundsProvider(expense.id)).value ?? const <RefundRecord>[];
+    final refunded = refunds.fold(0, (sum, refund) => sum + refund.amountPaise);
     final full = refunded >= expense.amountPaise;
     final status = refunded == 0
         ? 'Nothing refunded yet. A refund comes off this purchase’s month.'
@@ -1097,6 +1108,44 @@ class _Refunds extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        for (final refund in refunds) ...[
+          Semantics(
+            container: true,
+            child: LoopdPressable(
+              label: 'Refund of ${formatRupees(refund.amountPaise)}, ${whenText(refund.occurredAt, now: now)}. Edit',
+              onTap: enabled ? () => onOpen(refund.id) : null,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 52),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(LoopdRadius.card),
+                  border: Border.all(color: c.line),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.undo_rounded, size: 19, color: c.money),
+                    const SizedBox(width: LoopdSpace.md),
+                    Expanded(
+                      child: Text(
+                        whenText(refund.occurredAt, now: now),
+                        style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(width: LoopdSpace.sm),
+                    Text(
+                      '+${formatRupees(refund.amountPaise)}',
+                      style: LoopdType.amount.copyWith(color: c.money, fontSize: 15),
+                    ),
+                    const SizedBox(width: LoopdSpace.xs),
+                    Icon(Icons.chevron_right_rounded, size: 20, color: c.textMuted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         Semantics(
           container: true,
           child: LoopdButton(
@@ -1472,7 +1521,7 @@ class _SplitCard extends StatelessWidget {
     final split = !plan.isEmpty;
     final title = split ? 'Split with ${names([for (final f in plan.friends) f.name])}' : 'Split this bill?';
     final sub = !split
-        ? 'Spending until friends pay you back'
+        ? 'Only your share is your spending'
         // Equal shares can still differ: a friend who paid back more than
         // an equal share keeps that.
         : plan.equal && plan.friends.every((f) => f.amountPaise == plan.friends.first.amountPaise)

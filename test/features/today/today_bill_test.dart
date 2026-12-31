@@ -28,24 +28,30 @@ void main() {
   late List<(String, DateTime, DateTime)> opened;
   late List<String> reviewed;
 
-  /// The card's own "payment received" SMS.
-  Future<void> cardSays(WidgetTester tester, int rupees, DateTime at) => tester.runAsync(
-    () => inbox.ingest([
-      IncomingSms(
-        address: 'AX-YESBNK-S',
-        body:
-            'Payment of INR $rupees.00 has been received on your YES BANK Credit Card X4417 on '
-            '${at.day.toString().padLeft(2, '0')}-${at.month.toString().padLeft(2, '0')}-${at.year}.',
-        receivedAt: at,
-      ),
-    ]),
-  );
-
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pumpAndSettle();
     }
+  }
+
+  /// The card's own "payment received" SMS. The screen's own reads need the
+  /// test's clock, so it moves on while the message is read.
+  Future<void> cardSays(WidgetTester tester, int rupees, DateTime at) async {
+    late final Future<void> read;
+    await tester.runAsync(() async {
+      read = inbox.ingest([
+        IncomingSms(
+          address: 'AX-YESBNK-S',
+          body:
+              'Payment of INR $rupees.00 has been received on your YES BANK Credit Card X4417 on '
+              '${at.day.toString().padLeft(2, '0')}-${at.month.toString().padLeft(2, '0')}-${at.year}.',
+          receivedAt: at,
+        ),
+      ]);
+    });
+    await settle(tester);
+    await tester.runAsync(() => read);
   }
 
   Future<void> pump(
@@ -300,5 +306,12 @@ void main() {
     await tester.fling(find.bySemanticsLabel(RegExp('^Amber bill due tomorrow')), const Offset(300, 0), 1500);
     await tester.pumpAndSettle();
     expect(shown('₹11,740'), findsOneWidget, reason: 'and round again');
+
+    // From the middle of the card to its edge, slowly: under half its width
+    // (owner, 31 Dec 2026).
+    final kiwi = find.bySemanticsLabel(RegExp('^Kiwi bill due tomorrow'));
+    await tester.timedDrag(kiwi, Offset(-tester.getSize(kiwi).width * 0.45, 0), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(shown('₹2,500'), findsOneWidget);
   });
 }

@@ -35,7 +35,7 @@ void main() {
   IncomingSms moneyOut(int ref) =>
       sms('VM-FEDBNK-S', 'Rs 150.00 debited from your A/c XX2210 to VPA asha@okaxis. UPI Ref No 63340000000$ref');
   IncomingSms moneyIn(int ref) =>
-      sms('AD-HDFCBK-S', 'Rs 150.00 credited to A/c XX8124 from VPA asha@okaxis. UPI Ref No 63340000000$ref');
+      sms('AD-HDFCBK-S', 'Rs 150.00 credited to A/c XX8124 from VPA asha@okaxis. UPI Ref No 63340000007$ref');
 
   Future<int> live() async =>
       (await db.customSelect('SELECT COUNT(*) AS n FROM ledger_transactions WHERE deleted_at IS NULL').getSingle())
@@ -334,8 +334,8 @@ void main() {
       expect(before.tone, NoticeTone.review);
       await receive(() => [moneyIn(1)]);
       expect(only().id, before.id);
-      expect(only().tone, NoticeTone.transfer);
-      expect(only().title, '₹150 · Self transfer');
+      expect(only().tone, NoticeTone.review);
+      expect(only().title, '₹150 · Self transfer?');
       expect(only().text, 'Primary → Savings');
       // Updated, not announced again.
       expect(api.announced, hasLength(1));
@@ -344,7 +344,18 @@ void main() {
     test('the money-in one goes away when it becomes half of one', () async {
       await receive(() => [moneyIn(1)]);
       await receive(() => [moneyOut(1)]);
-      expect(only().tone, NoticeTone.transfer);
+      expect(only().title, '₹150 · Self transfer?');
+    });
+
+    test('a sure self transfer is not announced, and clears what was', () async {
+      IncomingSms arrived(int ref) =>
+          sms('AD-HDFCBK-S', 'Rs 150.00 credited to A/c XX8124 on 14-11-26. UPI Ref No 63340000000$ref');
+      await receive(() => [moneyOut(1), arrived(1)]);
+      expect(api.showing, isEmpty);
+      await receive(() => [moneyOut(2)]);
+      expect(api.showing, hasLength(1));
+      await receive(() => [arrived(2)]);
+      expect(api.showing, isEmpty);
     });
   });
 
@@ -426,15 +437,6 @@ void main() {
       expect(await notifier.act(tap(NoticeAction.dismiss)), isFalse);
       expect(await inbox.pending(), hasLength(1));
       expect(api.showing, hasLength(1));
-    });
-
-    test('Dismiss on a sure self transfer takes both messages', () async {
-      await notifier.act(tap(NoticeAction.delete));
-      await receive(() => [moneyOut(1), moneyIn(1)]);
-      final before = await live();
-      expect(await notifier.act(tap(NoticeAction.dismiss)), isTrue);
-      expect(await inbox.pending(), isEmpty);
-      expect(await live(), before);
     });
 
     group('Yes, self transfer (owner, 3 Dec 2026)', () {

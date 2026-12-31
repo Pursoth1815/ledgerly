@@ -75,6 +75,24 @@ class Accounts extends Table {
   bool get isStrict => true;
 }
 
+/// The owner's own UPI IDs, each under one of their bank accounts (owner,
+/// 31 Dec 2026): for their QR to be paid with, and to know money sent to
+/// one of them is their own. Never logged.
+@DataClassName('UpiIdRow')
+class OwnUpiIds extends Table {
+  /// In lower case, such as asha@okexample. One ID pays into one account.
+  TextColumn get upiId => text()();
+  TextColumn get accountId => text().references(Accounts, #id)();
+
+  /// When its QR was last shown, in UTC milliseconds: the newest shows first
+  /// next time.
+  IntColumn get shownAt => integer()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {upiId};
+}
+
 /// The look of a category account: a colour and an icon. No two categories
 /// share either (owner, 18 Nov 2026), so there are at most twenty-five.
 class Categories extends Table {

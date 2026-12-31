@@ -141,7 +141,7 @@ void main() {
         shares: const [BillShare(person: 'Arun', amountPaise: 45000)],
       );
       expect((await ledger.getExpense(id))!.notMine, isFalse);
-      expect((await december()).totalPaise, 90000);
+      expect((await december()).totalPaise, 45000, reason: 'only their own share');
     });
   });
 
@@ -185,7 +185,7 @@ void main() {
       expect(await ledger.stillMine(home), (count: 2, paise: 32000));
       final changed = (await ledger.markAllNotMine(home))!;
       expect(await ledger.stillMine(home), (count: 0, paise: 0));
-      expect((await december()).totalPaise, 30000 + 90000);
+      expect((await december()).totalPaise, 30000 + 45000);
       expect(await bill(home), before);
       expect(await ledger.markAllNotMine(home), isNull);
       await ledger.undo(changed.id, expectedRevision: changed.revision);

@@ -160,6 +160,11 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | 33c | Parked here: no place, as in a basement | 13 | Take a photo, Try again |
 | 33d | Today: the parked card, with the car's trail of light (round 77) | 13 | Open in Maps; slide the car for Found it; the photo opens large |
 | 34 | The + sheet: Decide for me, the deck (round 79, approved) | 13 | Pick one, then Again |
+| 35 | Where the bill is heading, under an opened credit card (approved, round 85) | | |
+| 36a to 36e | Get paid: UPI IDs and QRs for a bank account (approved; round 87 adds a sheet of the bank's IDs) | | My QR, Copy ID, Share, Edit |
+| 37 | Loopd's icon on festivals (approved; approved, round 92) | | |
+| 38g to 38i | One person's loans, one short line for each reason (38g and 38h, built), or tiles (38i, not picked) | 4 | Tap a reason to open its times, then one to edit |
+| 39a to 39f | Train and bus tickets: the list, a sleeper and a seater train, a bus with its seat map, three skies, the bus types (built) | 5 | Opens the ticket; Show ticket; Call conductor |
 | 9c | Add task sheet | 8 | Due, reminder, repeat and time |
 | 10 | More (last tab) | 3 | Opens the Vault, Screen time and Accounts and cards |
 | 10b | Document Vault (inside More) | 8 | A category opens V3; no Add button in the header (round 33); Tweaks: full, empty (V2) or locked (V1) |
@@ -415,7 +420,7 @@ The owner tried these on the phone (12 Dec 2026) and asked for a second round, o
 - **Your picture on Today:** drawn first, as round 36 above. The owner chose none of the three (13 Dec 2026), and it was redrawn as round 37. The owner chose F, without the ring (13 Dec 2026): with a picture, Today's greeting is the round picture, beside "Hi" and the hand in small type over the name in large type; a tap on the picture opens Profile. With no picture, the greeting is as before.
 - **The profile picture after a start:** Loopd's start-up tidy-up of its file store no longer deletes a copy being opened at that moment, and a picture that cannot be opened is tried again, so Today never keeps showing the empty person (owner, 13 Dec 2026). The same race could have hit a ticket or Vault file opened right at the start.
 - **Bank emails are fetched by themselves only when Loopd starts** (owner, 13 Dec 2026): coming back to Loopd, even from the notification panel, fetched them too often. After that, pulling Today down fetches them (round 38, option H), and so does Check now in More › Bank emails.
-- **A long-pressed note:** its checklist rows can be ticked and unticked in the window. Under the note sit Pin (or Unpin), Share, Edit and Delete; Delete offers Undo. A tap on the note no longer closes the window; a tap outside it does.
+- **A long-pressed note:** its checklist rows can be ticked and unticked in the window. Under the note sit Pin (or Unpin), Share, Edit and Delete; Delete offers Undo. A tap on the note no longer closes the window; a tap outside it does. **Changed on 31 Dec 2026 (owner):** the note is edited right in this window, with the text or checklist switch and the colours above the row of buttons, and Copy takes Edit's place, here and under a tapped note. A tap on empty space lets a tapped note go.
 - **Ticked rows go last:** ticking a checklist row moves it to the end of the list, under the rows still to do, in the note sheet, the window and the cards; unticking moves it back above the ticked ones. A reorder from ticking does not change the note's edited day.
 - **Note text:** 18 in the note sheet and the window, with a 28 title in the sheet; the Planner cards have more room inside and 15 text. The edited day sits at the bottom right of each card.
 - **Travel:** Loopd's round button adds a bus ticket when the Bus filter is showing, and a train ticket when Train is showing.
@@ -448,6 +453,111 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 95: loans by reason, and the bus on its road (1 Jan 2027)
+
+- **39 · Trains** are approved (39a's train, 39b, 39d and 39e) and built. When the ticket doesn't say which berth a seat is, as in the railway SMS, the seat number shows alone, with no berth lit. A long station name gets smaller on its sign. A trip still to book is a short row under To book, no longer a dashed card; Booked? opens its ticket form.
+- **39 · Bus:** the white tear line is gone. The road's yellow line is in its place, and the bus stands lower, on it. The driver's place is a steering wheel. The number plate says the operator until the travel-day SMS brings the bus number. **Built:** the bus number is also written larger under the seat, with the route, platform and boarding point; every seat on the ticket is kept and lit; a place such as CHENNAI-KILAMBAKKAM-KCBT shows its town big and the stop small. Only TNSTC and SETC buses get a plan. AC Sleeper, Non AC Sleeper and AC 3×2 have no plan yet (no screenshot). A bus ticket saved before this has no class, so it has no plan until its PDF is shared again.
+- **Today's Trips this week (owner, 1 Jan 2027):** the soonest trip is the same ticket as in the Tickets list, and later ones stay short rows. On the travel day a bus's number, platform and Call conductor are under its ticket.
+- **38 · One person's loans.** A tall card for each loan takes too much room when a friend borrows often, so loans with the same What for are one line (capitals and spaces don't matter). 38g: one black and gold panel, with a ring that turns green as money comes back and the number of times in it. 38h: a reason tapped open, each time with its account and whether it is back. 38i: a tile for each reason, as big as what is still to come. In both, money that came back and settled reasons are one row each below. **38g and 38h are picked (owner, 1 Jan 2027) and built.** The texts "Green = came back" and "Tap a line to edit it" are left out (owner, 1 Jan 2027). Borrowed money is in the same panel in pink, and a write-off has its own row, as it is not money back. In an opened reason the account is under the day, so long bank names fit.
+
+## Review round 94: seats, skies and bus types (1 Jan 2027)
+
+- **38 · One person's loans.** 38b was liked, so its idea stays: a card for each loan that turns green as money comes back. 38d is bright gold, filling from the bottom; 38e is black with the gold edge, as the UPI IDs, filling from the left. Brown is gone, as it looks like wood. 38f is a card tapped open: what was lent and what came back, each a row to edit. Money back goes to the oldest loan first, as now.
+- **39 · Train.** The square between the berths, the dotted line in that box and the dotted tear line are gone. Three skies by when it leaves: morning 5:00 to 11:59, afternoon and evening 12:00 to 18:59, night 19:00 to 4:59. A seater coach (2S, CC, EC) shows seats, with the window only when the ticket says Window side. The signs always use station codes: a shared IRCTC slip already gives them (MS, TPJ).
+- **39 · Bus.** The bus from above with your seat lit, chosen by the ticket's Class of Service and seat number. The seat plans are typed in from TNSTC's booking site (six buses, owner's screenshots, 1 Jan 2027): AC, Ultra Deluxe, Volvo, Deluxe 3×2, sleeper seater and lower berth seater. An upper berth shows the upper deck only. A class or a seat not in a plan, and redBus and AbhiBus, show the seat with no map. The front of the bus is one of three: seater, sleeper or Volvo.
+- **A trip to book** no longer looks like a ticket: a small row under To book, with the travel day, where to, and when Loopd reminds you to book.
+- **To do in the code:** a bus ticket's class is read from the PDF but not kept yet, and only the first of several seats is kept.
+
+## Review round 93: a person's loans, and train and bus tickets (1 Jan 2027)
+
+From the owner's phone test. The loan list and the tickets are drawn first; the rest below was small enough to build at once.
+
+- **38 · One person's loans.** Its use: you open a friend to see what you gave, for what, and how much of each is still to come. So what it was for is the large text, not "Lent ₹6,000". Three to pick from. 38a, the river: newest on top, and the band is as wide as what was owed at that time, so it grows with a loan and narrows with money back. 38b: a card for each open loan that fills with green as it comes back, with settled ones small below. 38c: a khata page, with Gave and Got back columns and the rest ringed in red.
+- **39 · Train and bus tickets,** the same paper as a show's ticket, in their own colours: blue for a train, green for a bus. Their use is finding your place at the station or the stand. A train has the yellow station boards, its coach, and the berths with yours lit. A bus has its lit board with the route and where it goes, its number plate once the travel-day SMS brings the number, the seat and the platform. A trip with no ticket yet stays an empty outline.
+- **Built without a drawing:** the day on a note's card is at the bottom left, and a text note has Copy at the bottom right (a checklist is copied from its window); the six note colours, and a rainbow dot that opens a colour wheel for any other; a ticked row is struck out from left to right, then slides down; no "UPI" word on the bank card or the QR card, and My QR moves up with the opened card; lower ID cards; an ID added later doesn't replace the one picked; the light passes over a QR card each time it comes to the front; a loan or a borrowing must say what it was for, and has no separate note.
+
+## Review round 92: black and gold (31 Dec 2026)
+
+- **36d · The ID cards:** the owner picked A, black with the gold edge. In the dark theme the cards and the sheet were both black, so the sheet, which opens on top of another one, is a lighter shade (`#2D3242`); the cards are a deeper black, and the ones not in use have a faint gold edge too. In the light theme the sheet stays white.
+- **37 · Valentine's Day** is approved. **Halloween** is approved with a bigger bat at the top left. All 14 icons are now chosen.
+
+## Review round 91: three looks for the ID cards (31 Dec 2026)
+
+- **36d · The ID cards:** the brown metals with wave lines looked like plywood (owner). Three plain looks to pick from, all with the approved entrance: A, black with a gold edge on the one in use; B, a colour of its own for each ID; C, pearl foil, like the seal in the QR.
+- **37 · May Day** is approved.
+- **37 · Valentine's Day:** the heart is a glossy jewel, with about 30 px of space between it and the V.
+- **37 · Halloween:** the ghost L is on the left and the pumpkin on the right.
+
+## Review round 90: three icons, and the sheet's entrance on repeat (31 Dec 2026)
+
+- **36d · The ID sheet:** the entrance is the approved one, but the drawing played it once, just after the page opened, so the owner missed it. The drawing now opens the sheet again and again. In Loopd it plays once each time the sheet opens.
+- **37 · Teachers' Day** is approved: the L as a pencil.
+- **37 · Valentine's Day:** the turned L, smaller, with the heart sitting in the V where its ends cross.
+- **37 · May Day:** the worker is on the left and the L is tilted to the right, so they don't touch.
+- **37 · Halloween:** the ghost L is smaller and to the right, the pumpkin at the bottom left on its own.
+
+## Review round 89: the ID cards again, and new ideas for four days (31 Dec 2026)
+
+- **36d · The ID sheet:** round 88 joined the cards into one panel and lost the approved entrance, where each card rises in after the one before (75, 85, 95 hundredths of a second). The owner wants that motion kept. The three cards are separate again with the same entrance; only their look is new: each its own metal with fine lines, no small QR and no seal, and the part after @ is the big part, since it is what tells two IDs apart.
+- **37 · Valentine's Day:** the Korean finger heart (owner's idea): 1, the hand with the L in the heart; 2, the L itself, turned until its ends cross like thumb and finger.
+- **37 · May Day and Teachers' Day** are redrawn, two ideas each: the L on a crane with a worker, or a measuring tape; the L as a pencil, or with a cap on books.
+- **37 · Halloween:** the L is the ghost, with a small pumpkin at the bottom left (owner's idea).
+
+## Review round 88: four more days, and the ID list (31 Dec 2026)
+
+- **36d · The ID sheet:** its motion is approved (owner, 31 Dec 2026). The three cards were repetitive and the seal at the top is removed. Now it is one dark panel in the bank's colour with only the IDs, and a single gold light with a tick that glides to the one tapped.
+- **37 · Four more days,** asked for by the owner: Valentine's Day (14 Feb), the L in a heart; May Day (1 May), the L in brick with a helmet; Teachers' Day, the L in chalk, on 5 September, India's own day, not World Teachers' Day on 5 October; and Halloween (31 Oct), the L cut into a pumpkin.
+
+## Review round 87: a sheet for the IDs, and லூ (31 Dec 2026)
+
+- **36d · The bank's IDs in a sheet,** asked for by the owner in place of the dropdown: tap the ID on the card, and a sheet rises with each ID as a small card in the bank's colour, with its own QR. Tap one and the card behind turns to it. Add UPI ID is last, and a slide to the left deletes one, with Undo. The Edit button and its list are gone, as this sheet does both. Loopd remembers the ID used last and shows it first.
+- **37 · Tamil New Year:** லூ, the first letter of லூப்ட், under a thoranam of mango leaves and marigolds (the owner's idea).
+
+## Review round 86: a dropdown for the IDs, and Tamil New Year (31 Dec 2026)
+
+- **36c, 36d · More than one ID for a bank:** a dropdown, asked for by the owner, in place of the cards lying below. The ID on the card is the button; tapping it lists the bank's IDs, the one shown ticked, with Add UPI ID last. It stays the same size with any number of IDs. Slide sideways for the next bank. 36e, the Edit list, is as before.
+- **37 · Festival icons:** all are approved except Tamil New Year; Pongal is the logo's own L in sugarcane pieces (owner, 31 Dec 2026). The calendar, the gopuram and the banana leaf are not chosen. **To pick:** the Tamil letter for L with the green dot as its pulli (1), the front door (2), silk with its gold border (3), a nadaswaram and thavil (4).
+- **Self transfers (owner, 31 Dec 2026):** Loopd stops asking when it is sure: the UPI ID paid is one of the owner's own, or both banks' messages have the same reference number. It is not spending, and stays in the Review Inbox as a line with Undo. With only the owner's name, or only the same amount, it still asks.
+
+## Review round 85: the bill's colour is chosen, and IDs in place of app names (31 Dec 2026)
+
+- **35 · Billing date is approved:** the first violet with its blue to pink line, and one row saying where the bill is heading beside the last bill (owner, 31 Dec 2026). The other colours are removed from the canvas.
+- **36c · More than one ID for a bank:** the app names on chips are gone, because the owner knows only the ID. The bank's other cards lie just below the open one, each showing its ID, as in the Wallet; tap one and it comes to the front with its QR. 36d lists the IDs alone.
+- **37 · Festival icons:** Christmas is approved. Deepavali's anu gundu lie closer and clear of the L, and Ayudha Pooja's spanner has no flowers. **To pick:** Pongal with the L as sugarcane, straight with the pot in its corner (1) or the logo's own L in stiff pieces (2); Tamil New Year as the daily calendar on Chithirai 1 (1), the temple gopuram (2) or the feast on a banana leaf (3).
+
+## Review round 84: brighter bill colours, many QRs for a bank, and the last icons (31 Dec 2026)
+
+- **35 · Billing date:** black and gold, violet only, and plum and rose are not chosen (owner, 31 Dec 2026). Four more: **1** teal, **2** the opposite of the card above (coral under a blue card, blue under an orange one), **3** a light panel with a violet line, **4** the first violet with its blue to pink line, which the owner liked. Teal would change to blue under a teal card.
+- **36 · Get paid:** a bank can have more than one UPI ID, one for each UPI app (owner, 31 Dec 2026). 36c: chips under the card, named after the app from the ID's ending; tap one and the QR changes; + adds another. 36d: Edit lists the bank's IDs, with the one shown first.
+- **37 · Festival icons:** Deepavali is the string of crackers, with two anu gundu at the bottom left. Christmas is Santa, with gifts at the bottom left. Pongal has no cow; the L is in its place. The kani and the auto are not chosen, nor their coloured L. **To pick:** Tamil New Year as a mango (1) or a kolam (2), and Ayudha Pooja as a spanner (1) or a gear with crossed tools (2), all with a white or steel L.
+
+## Review round 83: one colour for the bill, and five icons again (31 Dec 2026)
+
+- **35 · Billing date:** the row is chosen: where the bill is heading, beside the last bill (owner, 31 Dec 2026). The colour must not mix colours, nor be the card's own. No bank's card in Loopd is black, violet or plum, so each of the three looks is right under every card: **1** black and gold, **2** violet only, **3** plum and rose. Each is shown under a blue and an orange card.
+- **37 · Festival icons kept:** New Year, Republic and Independence Day, Ramzan and Bakrid, Vinayagar Chaturthi with a smaller L, and Karthigai Deepam.
+- **Drawn again, from what people do on the day:** Pongal with a small sun, clear sugarcane and the pot boiling over (1 with a cow, 2 with a bigger pot); Tamil New Year as the kani, the mirror with fruit seen first in the morning; Ayudha Pooja as an auto with its garland, banana plants and lemons; Deepavali as a lit string of crackers (1) or a flower pot (2); Christmas with the hat in its place, and gifts (1) or a small Santa (2).
+
+## Review round 82: the bill's bottom row and colour, and livelier icons (31 Dec 2026)
+
+- **36 · Get paid is approved** (owner, 31 Dec 2026), as drawn in round 81.
+- **35 · Billing date:** the graph with its white marks is approved. "Buy today" and "Wait for 5 Dec" confused the owner and are gone; there is always one row. **To pick, the row:** 35a, what the bill will reach by its billing date at this pace, beside the last bill (the dotted line now climbs to that amount); or 35b, only the day to pay by. **To pick, the colour:** A violet, B the card's own colour, C night with a warm line.
+- **37 · Festival icons,** drawn again: the L is no longer one fixed size with a sign beside it. It is part of each picture: a rocket's trail, rising from the Pongal pot, the flag flying, small in a big moon, a flower garland, Vinayagar's trunk, inside a flower rangoli, a lamp's flame, drawn in little lamps, and a candy cane. The same icons are shown at about their real size.
+
+## Review round 81: Billing date and Get paid, drawn again from their use (31 Dec 2026)
+
+Drawn, waiting for the owner.
+
+- **35 · Billing date.** Its use: you open a card to know when its bill closes, how it is growing, and when something bought today must be paid. One card takes the place of the spending ring and the Billing date tile. The line climbs with each day's spending up to Today, and the bill's date stands at its end, said once. "Buy today" gives the day it must be paid by, from the billing date and the days to pay Loopd already keeps. In a bill's last days (35b) a second row shows how much later the same purchase is paid if it waits for the next bill.
+- **36 · Get paid.** Its use: someone wants to pay you, so you show them the QR or send it. 36a: My QR is on the opened bank card. 36c: the card turns over and its back is the QR, in the bank's colour, with the banknote rings and the seal in its middle; slide for the next bank. Copy the ID or Share. 36b: the first time only, the UPI ID is typed on the card's back. 36d: the friend gets the same card as a picture, with the ID as text. Bank accounts only, one UPI ID each.
+- The line draws itself, the calendar drops in and the card turns over once; with animations turned off on the phone, they show at once.
+
+## Review round 80: Billing date, UPI ID and QR, festival icons (31 Dec 2026)
+
+From the owner's list before the phone check (points 13, 8 and 14). Drawn, waiting for the owner.
+
+- **35 · Billing date and 36 · UPI ID and QR** were not at the level the owner wants and did not show how they are used (owner, 31 Dec 2026). They are removed from the canvas and drawn again in round 81.
+- **37 · Festival icons:** Loopd's own logo, with the festival's sign where the green dot is. The days that follow the moon move each year, so Loopd keeps a list of dates inside it, checked before it is built. Whether the icon can change well on the owner's phone is tested first.
 
 ## Review rounds 78 and 79: Decide for me (30 and 31 Dec 2026)
 
@@ -534,8 +644,9 @@ Asked for by the owner: some payments on their cards are for family, and a card 
 - **30c, 30d · Family** is a small violet mark in the Review Inbox and in Money's list, where the amount is grey.
 - **30e · A card refund** with one purchase of the same amount shows it in green, and a slide right adds it. With none or several, Review opens 30f.
 - **30f** lists purchases on the same card, made before the refund, in the last 90 days, with enough left to refund: the same amount first, then the newest. It shows three, and Show more adds five. **Not in Loopd** only takes the money off the bill.
+- **In a bill's View expenses, Money and Show all** (owner, 31 Dec 2026), a refund is not a row of its own when its purchase is in the list: the purchase says "₹400 refunded". Edit expense lists its refunds above Add refund, and a tap opens Edit refund.
 - **Built, not drawn:** tapping a "Not in Loopd" refund in Money opens a small sheet with its amount, card and Delete, because it has no purchase to open.
-- **Also changed:** Split's line reads "Spending until friends pay you back", as in 30, and Today's count of expenses leaves out refunds and family payments.
+- **Also changed:** Split's line reads "Only your share is your spending" (owner, 31 Dec 2026; 30 shows the older "Spending until friends pay you back"), and Today's count of expenses leaves out refunds and family payments.
 
 ## Review round 65: the show's notification, and calling the conductor (28 Dec 2026)
 
@@ -742,13 +853,15 @@ Phase 11, part 5, drawn in `ShopHistory.dc.html` (SH1 and SH2, group 24). Its us
 **Changed after the first look (owner, 20 Dec 2026):** Top shops shows three, not five; the line under Paid to in the expense form is dropped, so the form is unchanged; and no existing screen is redrawn, so SH1 copies Money's Categories card as it is.
 
 - **SH1 · Money:** **Top shops** under Categories, the three names paid most this month, leaving out Fuel, Rent, Subscriptions, Insurance and Investments, in the Categories card's style, each with its count and latest category. A tap opens the shop.
-- **SH2 · One shop:** opens over the tabs, like Spending trends. The name and its latest category; **This month** ₹4,000 · 3 payments and **This year** ₹33,000 · 36 payments; then every payment, newest first, by month, each with its day, time and how it was paid. A tap on a payment opens that expense, as on Money. Totals follow Money's rules: a refund comes off, and a split bill counts whole until it is paid back (its row keeps the **Split · ₹1,400 owed** mark).
+- **SH2 · One shop:** opens over the tabs, like Spending trends. The name and its latest category; **This month** ₹4,000 · 3 payments and **This year** ₹33,000 · 36 payments; then every payment, newest first, by month, each with its day, time and how it was paid. A tap on a payment opens that expense, as on Money. Totals follow Money's rules: a refund comes off, and a split bill counts your share (owner, 31 Dec 2026; its row keeps the **Split · ₹1,400 owed** mark).
 
 Not drawn: the form line, Show all for shops, charts, renaming or joining shops, a shop's last price, and lending.
 
 ## Phase 11, part 4: split a bill (20 Dec 2026)
 
 Built from round 49 (SP1 to SP6). What differs from the drawings, or was settled while building:
+
+- **Only your share is spending again (owner, 31 Dec 2026), as SP3 and SP5 drew it. This replaces the next three points where they say otherwise.** A ₹2,100 bill split three ways counts ₹700 everywhere, and money paid back or written off changes nothing. The row shows ₹700 with **Split · ₹1,400 owed**, then **Split · ₹2,100 in all** once nothing is owed. On a card's bill the row shows ₹2,100, as the bill counts it whole. The form and the Split sheet say "Only your share is your spending".
 
 - **The whole bill is spending until it is paid back (owner, 20 Dec 2026, after the first phone test; this replaces SP3's and SP5's "only your share is spending").** A ₹2,100 bill split three ways counts ₹2,100 in Money, its category, its account or card and the trends. Money paid back, or set against what the owner owed that friend, comes off the bill's own month, even when it comes in a later month. A share written off stays spending. A card's bill always counts the whole bill.
 - **Wording that follows from it:** Save says **Save ₹2,100** and the toast "Saved ₹2,100 · Food · split with 2"; the Split row says "Their shares go to Dues · spending until paid back"; Split's totals say "your share" and "to Dues · until paid back", with "All ₹2,100 is your spending until they pay you back." (on a card: "Kiwi’s bill counts all ₹3,600. What they pay you back comes off your spending."); Add someone says "It is your spending until they pay you back."
@@ -1564,7 +1677,7 @@ Designed for Phase 2, part 8 (screens A1 to A12). This replaces the Accounts and
 - **Actions:** View expenses opens the Show all expenses sheet (5c) for that account. Details opens A5 or A6. Cash has no details.
 - **Details (A5, A6):** nickname, bank, last four digits, bill due date for a card, default and Remove. The Bank row opens the same searchable list as Add account. Digits already used by another account of the same kind are blocked. Past expenses stay on the account and show the new details (owner, 24 Nov 2026).
 - **Bill due date (A7, A8):** an optional day from 1 to 31 on each card; a shorter month uses its last day. The reminder comes at 9:00 am on the due date every month and is built in Phase 5.
-- **Refunds (A9 to A12):** added from Edit expense, or opened from a green refund in the Money list. A refund lowers the month of its purchase. Deleting an expense that has refunds lists them and asks Keep or Delete all, and Undo brings them all back.
+- **Refunds (A9 to A12):** added from Edit expense, which lists them and opens each one (owner, 31 Dec 2026), or opened from a green refund in the Money list when its purchase is in another month. A refund lowers the month of its purchase. Deleting an expense that has refunds lists them and asks Keep or Delete all, and Undo brings them all back.
 - **Delete** (owner): no icon in the header of an edit page. A red outlined button at the end of the form says what it deletes.
 - **Other bank SMS** (owner): ATM, transfer, salary and card bill messages come to the Review Inbox, to dismiss or correct. The Review mockup's ATM card was redrawn on 28 Nov 2026: an ATM chip, "Not spending. Dismiss it, or Correct it if it was a payment.", and Correct and Dismiss buttons. The full Phase 3 design may refine it.
 - **Email is not used.** Reading mail needs the internet, and Loopd has no internet permission.

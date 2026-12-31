@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
 import '../../../../core/ledger/spending_trends.dart';
@@ -18,15 +19,21 @@ Stream<List<LedgerCategory>> expenseCategories(Ref ref) => ref.watch(ledgerEngin
 Stream<Map<String, int>> categorySpending(Ref ref, DateTime month) =>
     ref.watch(ledgerEngineProvider).watchCategorySpending(month);
 
-/// What has come back for one purchase, for Edit expense.
+/// The refunds of one purchase, for Edit expense.
 @riverpod
-Stream<int> expenseRefunded(Ref ref, String expenseId) => ref.watch(ledgerEngineProvider).watchRefundedPaise(expenseId);
+Stream<List<RefundRecord>> expenseRefunds(Ref ref, String expenseId) =>
+    ref.watch(ledgerEngineProvider).watchRefunds(expenseId);
 
 /// Spending from the local day [from] up to [to] (end excluded), for the
 /// Money tab: purchases net of their refunds, and the refunds that came back.
 @riverpod
 Stream<SpendingReport> spending(Ref ref, DateTime from, DateTime to) =>
     ref.watch(ledgerEngineProvider).watchSpending(from, to);
+
+/// Card [cardId]'s bill made on [due], for its list of expenses; null when
+/// the card has no bill that day.
+@riverpod
+Stream<CardBill?> cardBill(Ref ref, String cardId, DateTime due) => ref.watch(cardBillsProvider).watchBill(cardId, due);
 
 /// Spending trends for the local day [today] (Phase 11, part 2), for the
 /// Money tab's row and the trends page. Keyed by the day alone, so the

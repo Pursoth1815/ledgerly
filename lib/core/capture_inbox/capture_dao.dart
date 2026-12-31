@@ -113,6 +113,26 @@ class CaptureDao extends DatabaseAccessor<AppDatabase> with _$CaptureDaoMixin {
           ))
           .get();
 
+  /// Money out closed as a sure self transfer since [since] (UTC
+  /// milliseconds), newest first.
+  Future<List<CaptureDraft>> ownTransfers(int since) =>
+      (select(captureDrafts)
+            ..where(
+              (row) =>
+                  row.status.equals('dismissed') &
+                  row.ownTransferTo.isNotNull() &
+                  row.updatedAt.isBiggerOrEqualValue(since),
+            )
+            ..orderBy([(row) => OrderingTerm.desc(row.occurredAt), (row) => OrderingTerm.desc(row.id)]))
+          .get();
+
+  /// The money that arrived for [outId], once it was closed with it.
+  Future<CaptureDraft?> arrivalOf(String outId) =>
+      (select(captureDrafts)
+            ..where((row) => row.settledWith.equals(outId) & row.kind.equals('money_in'))
+            ..limit(1))
+          .getSingleOrNull();
+
   /// Card bills told from the card's side that the owner has answered: the
   /// card's "payment received", or the app that paid it.
   Future<List<CaptureDraft>> answeredCardBills() => (select(

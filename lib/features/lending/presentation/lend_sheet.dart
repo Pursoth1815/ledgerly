@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/capture_inbox/own_name.dart';
+import '../../../core/capture_inbox/repayment_matches.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/ledger/ledger_engine.dart';
 import '../../../core/ledger/ledger_types.dart';
@@ -188,16 +189,19 @@ class _LendSheetState extends ConsumerState<LendSheet> {
       _personId = personId;
       _name = report.person(personId)?.name ?? '';
       // The name in the SMS is filled in, as someone in Lending when the
-      // name is theirs (L6, owner, 6 Dec 2026). Money back is left to pick:
+      // name is theirs (L6, owner, 6 Dec 2026), even spelled a little
+      // differently: with two or more who fit, the message's own name stays
+      // (owner, 31 Dec 2026). Money back is left to pick:
       // a credit SMS can't say for sure who sent it (L3b).
       if (_isLend && entry == null && personId == null) {
         if (_offeredName(item?.payee) case final said?) {
-          _name = _known(report, said)?.name ?? said;
+          _name = (_known(report, said) ?? personNamed(item?.payee, report.people))?.name ?? said;
         }
       }
       if (entry != null) {
         _amount.text = amountFieldText(entry.amountPaise);
-        _about.text = entry.about ?? '';
+        // One saved before What for was asked for has only its note.
+        _about.text = entry.about ?? (_isLend ? entry.note : null) ?? '';
         _note.text = entry.note ?? '';
         _when = entry.occurredAt;
         _accountId = used?.id;
@@ -341,7 +345,11 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final ledger = ref.read(ledgerEngineProvider);
     final inbox = ref.read(captureInboxEngineProvider);
     final (entry, itemId, accountId) = (_entry, widget.itemId, _accountId!);
-    final (name, about, note) = (_name.trim(), _text(_about), _text(_note));
+    // Only money back has a note to type. A loan keeps one it had besides
+    // its What for.
+    final about = _text(_about);
+    final note = _isLend ? (entry?.about == null ? null : entry?.note) : _text(_note);
+    final name = _name.trim();
     final amount = formatRupees(paise);
     setState(() => _saving = true);
     try {
@@ -550,9 +558,12 @@ class _LendSheetState extends ConsumerState<LendSheet> {
     final accent = _isDebt ? c.owe : c.lending;
     final future = _when.isAfter(widget.clock());
     final message = future ? 'That time is still to come. Pick a time that has passed.' : _error;
+    // A loan always says what it was for (owner, 1 Jan 2027).
+    final unsaid = _isLend && _text(_about) == null;
     final known = _isLend ? _name.trim().isNotEmpty : person != null;
-    final canSave =
+    final ready =
         valid && !over && !future && known && _accountId != null && !_saving && (widget.itemId == null || item != null);
+    final canSave = ready && !unsaid;
     final title = switch ((_mode, entry != null)) {
       (LendMode.lend, true) => 'Edit loan',
       (LendMode.received, true) => 'Edit repayment',
@@ -611,7 +622,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
                 ..._where(c),
                 const SizedBox(height: LoopdSpace.lg),
                 DetailsCard(
-                  note: _note,
+                  note: _isLend ? null : _note,
                   noteKey: LendSheet.noteKey,
                   whenLabel: whenText(_when, now: widget.clock()),
                   onWhen: _pickWhen,
@@ -619,7 +630,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
                     if (_isLend)
                       DetailsField(
                         label: 'What for',
-                        hint: 'Optional',
+                        hint: 'Dinner, rent, tickets…',
                         controller: _about,
                         fieldKey: LendSheet.aboutKey,
                       )
@@ -657,7 +668,9 @@ class _LendSheetState extends ConsumerState<LendSheet> {
         Semantics(
           container: true,
           child: LoopdButton(
-            label: entry != null
+            label: ready && unsaid
+                ? 'Say what it was for'
+                : entry != null
                 ? 'Save changes'
                 : '${switch (_mode) {
                     LendMode.lend => 'Save loan',

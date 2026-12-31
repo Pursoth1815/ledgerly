@@ -9,6 +9,7 @@ import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.bills.Bills
 import com.pursoth.loopd.documents.Documents
+import com.pursoth.loopd.icon.FestivalIcons
 import com.pursoth.loopd.tasks.Tasks
 
 /**
@@ -55,6 +56,7 @@ class JourneySystemReceiver : BroadcastReceiver() {
         Bills.keeper(context).refresh()
         Tasks.keeper(context).refresh()
         Documents.keeper(context).refresh()
+        FestivalIcons.update(context)
     }
 
     companion object {

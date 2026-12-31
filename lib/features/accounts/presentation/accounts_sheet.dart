@@ -17,7 +17,9 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'account_details_sheet.dart';
+import 'account_look.dart';
 import 'add_account_sheet.dart';
+import 'get_paid_sheet.dart';
 import 'providers/accounts_providers.dart';
 import 'short_dates.dart';
 import 'wallet_card.dart';
@@ -194,7 +196,8 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     final reportAsync = ref.watch(walletSpendingProvider(range.from, range.to));
     final banksAsync = ref.watch(accountsOfKindProvider(AccountKind.bank));
     final cardsAsync = ref.watch(accountsOfKindProvider(AccountKind.creditCard));
-    final all = [reportAsync, banksAsync, cardsAsync];
+    final billsAsync = ref.watch(runningBillsProvider(DateTime(now.year, now.month, now.day)));
+    final all = [reportAsync, banksAsync, cardsAsync, billsAsync];
     if (all.any((a) => a.hasError)) {
       return const Align(
         alignment: Alignment.topCenter,
@@ -221,6 +224,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
       cards: cardsAsync.requireValue,
       banks: banksAsync.requireValue,
       spending: report,
+      bills: billsAsync.requireValue,
       now: now,
     );
     final opened = items.where((item) => item.id == _openId).firstOrNull;
@@ -405,6 +409,25 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
                 ),
               ),
             ),
+            if (opened != null && opened.isBank)
+              // In the card's bottom right corner (mockup 36a), moving up with
+              // it from the tap on (owner, 1 Jan 2027).
+              Positioned(
+                right: LoopdSpace.md,
+                top:
+                    _openedTop(layout.tops[openIndex], progress) -
+                    _openedAt +
+                    WalletCard.height -
+                    MyQrButton.height -
+                    LoopdSpace.md,
+                child: Opacity(
+                  opacity: const Interval(0.05, 0.3).transform(progress),
+                  child: MyQrButton(
+                    colour: bankColour(opened.account?.bankName, context.colors),
+                    onTap: () => showGetPaidSheet(context, accountId: opened.id),
+                  ),
+                ),
+              ),
             if (opened != null)
               Positioned(
                 left: 0,
@@ -438,6 +461,10 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     );
   }
 
+  /// Where the opened card is on its way up from [rest].
+  double _openedTop(double rest, double progress) =>
+      lerpDouble(rest, _openedAt, const Interval(0.03, 0.62, curve: _easeOut).transform(progress))!;
+
   /// One card's place in the motion. The cards keep their stack order, so
   /// each one settles back over the one above it.
   Widget _card(WalletItem item, int index, int count, int openIndex, {required double rest, required bool first}) {
@@ -446,7 +473,7 @@ class _AccountsSheetState extends ConsumerState<AccountsSheet> with TickerProvid
     var opacity = 1.0;
     var scale = 1.0;
     if (openIndex == index) {
-      top = lerpDouble(rest, _openedAt, const Interval(0.03, 0.62, curve: _easeOut).transform(progress))!;
+      top = _openedTop(rest, progress);
     } else if (openIndex >= 0) {
       final wait = (index - openIndex).abs() * 0.03;
       final away = Interval(wait, math.min(wait + 0.5, 1), curve: _easeOut).transform(progress);

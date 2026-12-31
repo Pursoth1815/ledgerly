@@ -26,6 +26,12 @@ abstract final class RoutePaths {
   /// A ticket's details, inside the Tickets tab (mockups 6b and 6c).
   static String ticket(String tripId) => '$tickets/ticket/$tripId';
 
+  /// The same two pages over the tabs, for the Today and Agenda rows: they
+  /// slide over the page and go back to it, without a jump to Tickets first
+  /// (owner, 31 Dec 2026).
+  static String ticketOver(String tripId) => '/trip/ticket/$tripId';
+  static String plannedTripOver(String tripId) => '/trip/planned/$tripId';
+
   /// Show ticket, full screen over the tabs (mockup T6): the ticket's PDF or
   /// photo.
   static String showTicket(String tripId) => '/ticket/$tripId';

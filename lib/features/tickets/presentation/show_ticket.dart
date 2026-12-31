@@ -10,6 +10,7 @@ import '../../../core/platform/ticket_files.dart';
 import '../../../core/shows/show_types.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'ticket_shape.dart';
 import 'tickets_parts.dart';
 
 /// A ticket's colours, the same in both themes, by the app it was booked in:
@@ -698,20 +699,10 @@ class _PaperPainter extends CustomPainter {
   /// the text above puts it.
   final GlobalKey cut;
 
-  static const _radius = 13.0;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final line = cut.currentContext!.findRenderObject()! as RenderBox;
-    final y = line.localToGlobal(Offset.zero, ancestor: paper.currentContext!.findRenderObject()).dy + 1;
+    final shape = ticketShape(size, ticketCut(paper, cut) + 1);
     final bounds = Offset.zero & size;
-    final shape = Path.combine(
-      PathOperation.difference,
-      Path()..addRRect(RRect.fromRectAndRadius(bounds, const Radius.circular(LoopdRadius.cardLarge))),
-      Path()
-        ..addOval(Rect.fromCircle(center: Offset(0, y), radius: _radius))
-        ..addOval(Rect.fromCircle(center: Offset(size.width, y), radius: _radius)),
-    );
     canvas.drawPath(
       shape,
       Paint()

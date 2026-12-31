@@ -7,8 +7,7 @@ import 'package:drift/drift.dart';
 // Planner (proposal section 8), owned by `core/planner`: notes (Phase 7,
 // part 1) and tasks (part 2).
 
-/// One note: plain text or a checklist, with one of six colours, pinned or
-/// not. Notes have no folders (owner, 15 Nov 2026).
+/// One note: plain text or a checklist, with a colour, pinned or not. Notes have no folders (owner, 15 Nov 2026).
 @DataClassName('NoteRow')
 class Notes extends Table {
   TextColumn get id => text()();
@@ -22,8 +21,11 @@ class Notes extends Table {
   /// A text note's words; empty for a checklist, whose rows are note items.
   TextColumn get body => text()();
 
-  /// sand, mint, sky, rose, lilac or lemon.
-  TextColumn get colour => text().check(colour.isIn(const ['sand', 'mint', 'sky', 'rose', 'lilac', 'lemon']))();
+  /// One of the planner's six note colours, or any other as "#22D3EE".
+  TextColumn get colour => text().check(
+    colour.isIn(const ['sand', 'mint', 'sky', 'rose', 'lilac', 'lemon']) |
+        const CustomExpression<bool>("colour GLOB '#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]'"),
+  )();
 
   BoolColumn get pinned => boolean()();
 

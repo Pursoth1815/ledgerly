@@ -307,7 +307,7 @@ Debit-card swipes, net banking and auto-debits (such as your auto-pay account's)
 
 ## 5. SMS detection and the transaction card
 
-On Android, in a build you install yourself, the app can detect transaction SMS without any paid service. Every detection ends in a card you confirm. Nothing is saved silently.
+On Android, in a build you install yourself, the app can detect transaction SMS without any paid service. Every detection ends in a card you confirm. Nothing is saved silently. A self transfer that is sure (the same reference from both banks, or money to your own saved UPI ID) is not asked about: it is never spending, and stays as a line in the Review Inbox for a week, with Undo (owner, 31 December 2026).
 
 ### The flow
 
@@ -510,7 +510,7 @@ All three are core modules, kept deliberately small: quick to open, quick to add
 | --- | --- |
 | List | Colour cards in two columns. Checklists show small tick boxes, and pinned notes show a pin |
 | Tap a note | The card presses in slightly, gets a ring in its colour, and shows Pin, Edit and Delete. Delete has Undo |
-| Create and edit | A sheet with a large title, a status line ("Checklist · 3 of 4 left"), and either plain text or checklist rows you can tick. Pin and six colours (sand, mint, sky, rose, lilac, lemon) sit below. Saved as you type |
+| Create and edit | A sheet with a large title, a status line ("Checklist · 3 of 4 left"), and either plain text or checklist rows you can tick. Pin and six colours (sand, mint, sky, rose, lilac, lemon) sit below, with a rainbow dot that opens a colour wheel for any other colour (owner, 1 January 2027). Saved as you type |
 | Organise | Pin to top, a colour for each note, delete with Undo. No folders |
 | Quick capture | From the capture sheet, by sharing text into the app, or with "Save to Loopd" in another app's text-selection menu on Android. Shared or selected text opens one sheet that asks whether it is a note, a task or a bank message (screen 8c, owner, 11 Dec 2026) |
 | Note to task | Long-press a line and choose Make a task: the whole line becomes a new task due today, and the line stays in the note (screen 8d, owner, 11 Dec 2026) |
@@ -872,7 +872,7 @@ It is required for expenses, refunds, loans and repayments, and empty for the ot
 - A refund always points to its original purchase (`refund_of` is required), and the total refunded can never exceed the original. A credit SMS with no known original stays in the Review Inbox as an unclear item. The one exception is a card refund the owner saves as "Not in Loopd": it only comes off that card's bill and is never spending (owner, 29 December 2026).
 - The refund's `payment_method` and funding account describe where the money actually came back: the same card, a bank account, or cash.
 - Spending reports attribute a refund to the **original's** category, method and card. Balances use the **actual** destination. Example: a ₹1,299 card purchase refunded to Savings by UPI gives Savings +129900 and Shopping −129900. Shopping and the card's spending both fall to zero. The card still shows ₹1,299 owed, because that is still true, and the UPI total does not change.
-- On a card's bill, a refund comes off the bill of the day it came back, because the purchase's bill may be made already (owner, 29 December 2026).
+- On a card's bill, a refund that comes after the bill is made, while it is still owed, comes off that bill, as the bank then asks for less. Once the bill is paid, or for something bought since, it comes off the bill of the day it came back (owner, 31 December 2026, replacing 29 December 2026).
 - A refund counts in the month of the original purchase, so a month's total never changes because of a later month. There is no cash-flow mode (your decision, 18 November 2026, replacing the switch chosen on 17 November). In the Money tab's list, a refund still appears on the day it came back.
 - A purchase with live refunds cannot be deleted directly. You see its refunds and choose to edit the purchase, or to delete it together with its refunds as an explicit action. Nothing is removed silently.
 

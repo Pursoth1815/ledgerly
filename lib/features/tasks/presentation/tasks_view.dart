@@ -59,7 +59,11 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
   @override
   DateTime Function() get clock => widget.clock;
 
-  _View _view = _View.today;
+  /// The view shown. It opens on Today, or on Later when Today is empty and
+  /// Later is not (owner, 31 Dec 2026): chosen once, when the lists are read,
+  /// so the view never changes by itself after that.
+  _View? _picked;
+  _View get _view => _picked ?? _View.today;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -106,17 +110,17 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
     key: ValueKey('book-by-${trip.id}'),
     title: bookByTitle(trip),
     line: line,
-    onOpen: () => context.go(RoutePaths.plannedTrip(trip.id)),
+    onOpen: () => context.push(RoutePaths.plannedTripOver(trip.id)),
   );
 
-  List<_Group> _groups(List<Task> tasks, List<Trip> trips, DateTime now) {
+  List<_Group> _groups(_View view, List<Task> tasks, List<Trip> trips, DateTime now) {
     _all = tasks;
     final today = taskDay(now);
     final bookBy = [
       for (final trip in trips)
         if (showsBookBy(trip, now)) trip,
     ]..sort((a, b) => a.bookBy!.compareTo(b.bookBy!));
-    switch (_view) {
+    switch (view) {
       case _View.today:
         final notSeen = TaskLists.notSeen(tasks, now);
         final overdue = TaskLists.overdue(tasks, now);
@@ -203,12 +207,21 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
     final tasksAsync = ref.watch(tasksProvider);
     final tripsAsync = ref.watch(taskTripsProvider);
     final now = widget.clock();
+    final question = _view == _View.today ? questionCard() : null;
+    if (_picked == null) {
+      // Without the trips, the tasks still say which.
+      if (tasksAsync.value case final tasks? when !tripsAsync.isLoading) {
+        final trips = tripsAsync.value ?? const <Trip>[];
+        bool empty(_View view) => _groups(view, tasks, trips, now).isEmpty;
+        _picked = question == null && empty(_View.today) && !empty(_View.later) ? _View.later : _View.today;
+      }
+    }
     final Widget body;
     if (tasksAsync.hasError) {
       body = const LoopdErrorNote('The Agenda could not be loaded. Switch tabs and come back.');
-    } else if (tasksAsync.value case final tasks?) {
+    } else if (tasksAsync.value case final tasks? when _picked != null) {
       // Without the trips, the tasks still show.
-      final groups = _groups(tasks, tripsAsync.value ?? const [], now);
+      final groups = _groups(_view, tasks, tripsAsync.value ?? const [], now);
       body = groups.isEmpty
           ? _Empty(
               switch (_view) {
@@ -240,13 +253,12 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
           spacing: LoopdSpace.sm,
           children: [
             for (final (view, name) in [(_View.today, 'Today'), (_View.later, 'Later'), (_View.completed, 'Completed')])
-              _ViewChip(label: name, selected: _view == view, onTap: () => setState(() => _view = view), colors: c),
+              _ViewChip(label: name, selected: _view == view, onTap: () => setState(() => _picked = view), colors: c),
           ],
         ),
         const SizedBox(height: 18),
         // Asked only in Today, above everything.
-        if (_view == _View.today)
-          if (questionCard() case final question?) ...[question, const SizedBox(height: 18)],
+        if (question != null) ...[question, const SizedBox(height: 18)],
         body,
       ],
     );

@@ -33,7 +33,7 @@ class SmsApiImpl private constructor(private val context: Context) : SmsApi {
         }
     }
 
-    /** Called by [com.pursoth.loopd.MainActivity] with Android's answer. */
+    /** Called by [com.pursoth.loopd.LoopdActivity] with Android's answer. */
     fun onPermissionResult(requestCode: Int): Boolean {
         if (requestCode != REQUEST_CODE) return false
         val callback = pending ?: return true

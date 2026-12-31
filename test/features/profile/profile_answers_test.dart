@@ -246,29 +246,18 @@ void main() {
   });
 
   group('The resume', () {
-    testWidgets('Share asks for the Vault lock first, and locks again after', (tester) async {
+    testWidgets('Share opens at once, with no unlocking (owner, 31 Dec 2026)', (tester) async {
       await pump(tester, answers: filled, resume: true);
       await openProfile(tester);
       expect(find.text('Asha resume'), findsOneWidget);
       expect(find.text('Added 12 Dec 2026'), findsOneWidget);
-      expect(device.calls, isEmpty, reason: 'the name and date need no unlocking');
-
       device.passes = false;
       await tapLabel(tester, 'Share resume');
-      expect(find.byType(VaultLockSheet), findsOneWidget);
-      expect(find.byType(ShareCopySheet), findsNothing);
-      device.passes = true;
-      await tester.tap(find.byKey(VaultLockSheet.unlockKey));
-      await tester.pumpAndSettle();
-      expect(device.private, isTrue, reason: 'no screenshots, as in the Vault');
+      expect(find.byType(VaultLockSheet), findsNothing);
       await tester.tap(find.descendant(of: find.byType(ShareCopySheet), matching: find.text('Share')));
       await tester.pumpAndSettle();
       expect(files.shares, ['Asha resume']);
-      expect(device.private, isFalse);
-
-      final checks = device.calls.length;
-      await tapLabel(tester, 'Share resume');
-      expect(device.calls.length, checks + 1, reason: 'locked again');
+      expect(device.calls, isEmpty);
     });
 
     testWidgets('from the picture on Today, with Vault lock off and App lock on, Share asks nothing', (tester) async {

@@ -130,6 +130,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       final spentFrom = SpendWallet.shown(sources, report.byAccount);
       final categories = categoriesAsync.requireValue;
       final byCategory = report.byCategory;
+      final entries = report.listed;
       body.addAll([
         _padded(
           // The same metal card as Show all (owner, 7 Dec 2026).
@@ -157,7 +158,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           ),
           const SizedBox(height: 22),
         ],
-        if (report.entries.isEmpty)
+        if (entries.isEmpty)
           _padded(const _Empty(text: 'Nothing spent in this period.'))
         else ...[
           if (byCategory.isNotEmpty) ...[
@@ -188,7 +189,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             _SectionTitle(
               'Expenses',
               trailing: Text(
-                report.entries.length == 1 ? '1 entry' : '${report.entries.length} entries',
+                entries.length == 1 ? '1 entry' : '${entries.length} entries',
                 style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w600),
               ),
             ),
@@ -197,17 +198,15 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           _padded(
             SpendingList(
               key: MoneyScreen.listKey,
-              entries: report.entries.take(MoneyScreen.listed).toList(),
+              entries: entries.take(MoneyScreen.listed).toList(),
               categories: categories,
               now: now,
               onEdit: _edit,
             ),
           ),
-          if (report.entries.length > MoneyScreen.listed) ...[
+          if (entries.length > MoneyScreen.listed) ...[
             const SizedBox(height: 10),
-            _padded(
-              _OutlineButton(label: 'Show all ${report.entries.length}', onTap: () => _showAll(SpendingView.expenses)),
-            ),
+            _padded(_OutlineButton(label: 'Show all ${entries.length}', onTap: () => _showAll(SpendingView.expenses))),
           ],
         ],
       ]);

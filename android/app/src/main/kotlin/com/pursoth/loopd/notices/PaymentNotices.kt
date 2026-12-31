@@ -10,7 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.service.notification.StatusBarNotification
-import com.pursoth.loopd.MainActivity
+import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.R
 import com.pursoth.loopd.bridge.NoticeAction
 import com.pursoth.loopd.bridge.NoticeTone
@@ -125,7 +125,7 @@ class PaymentNotices(context: Context) {
      * as a route.
      */
     private fun open(target: String): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, LoopdActivity::class.java)
             .setAction("com.pursoth.loopd.notice.open.$target")
             .putExtra(EXTRA_OPEN, target)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

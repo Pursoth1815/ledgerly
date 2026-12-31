@@ -3,21 +3,44 @@ library;
 
 import '../ledger/rupees.dart';
 
-/// A note's six colours, in the order the colour dots show them. The
-/// design system keeps the colours themselves in the same order.
-enum NoteColour {
-  sand('sand'),
-  mint('mint'),
-  sky('sky'),
-  rose('rose'),
-  lilac('lilac'),
-  lemon('lemon');
+/// A note's colour: one of six, or any other picked from the wheel (owner, 1
+/// Jan 2027). The design system keeps the six themselves, in the same order.
+class NoteColour {
+  const NoteColour._(this.db);
 
-  const NoteColour(this.db);
+  /// Any colour, as 0xRRGGBB; anything above that is dropped.
+  NoteColour.custom(int rgb) : db = '#${(rgb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
+  static const sand = NoteColour._('sand');
+  static const mint = NoteColour._('mint');
+  static const sky = NoteColour._('sky');
+  static const rose = NoteColour._('rose');
+  static const lilac = NoteColour._('lilac');
+  static const lemon = NoteColour._('lemon');
+
+  /// The six, in the order the dots show them.
+  static const values = [sand, mint, sky, rose, lilac, lemon];
+
+  /// Its name, or "#22D3EE".
   final String db;
 
-  static NoteColour fromDb(String value) => values.firstWhere((colour) => colour.db == value, orElse: () => sand);
+  /// The picked colour as 0xRRGGBB; null for one of the six.
+  int? get rgb => _picked.hasMatch(db) ? int.parse(db.substring(1), radix: 16) : null;
+
+  static final _picked = RegExp(r'^#[0-9A-F]{6}$');
+
+  static NoteColour fromDb(String value) =>
+      values.where((colour) => colour.db == value).firstOrNull ??
+      (_picked.hasMatch(value) ? NoteColour._(value) : sand);
+
+  @override
+  bool operator ==(Object other) => other is NoteColour && other.db == db;
+
+  @override
+  int get hashCode => db.hashCode;
+
+  @override
+  String toString() => 'NoteColour($db)';
 }
 
 /// Plain text, or a checklist of rows to tick.

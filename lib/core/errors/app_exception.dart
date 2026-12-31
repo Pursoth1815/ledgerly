@@ -118,6 +118,12 @@ enum LedgerFailure {
   /// again on save, so no other path can add a second one.
   duplicateAccount('duplicate_account'),
 
+  /// Not a UPI ID, such as asha@okexample.
+  invalidUpiId('invalid_upi_id'),
+
+  /// This UPI ID is already saved, under this account or another.
+  duplicateUpiId('duplicate_upi_id'),
+
   /// A category needs a name of at most [LedgerEngine.categoryNameMax]
   /// letters, a colour from 0 to 24 and an icon.
   invalidCategory('invalid_category'),

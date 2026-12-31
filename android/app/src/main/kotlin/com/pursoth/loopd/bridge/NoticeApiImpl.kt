@@ -37,7 +37,7 @@ class NoticeApiImpl private constructor(private val context: Context) : NoticeAp
         intent.getStringExtra(PaymentNotices.EXTRA_OPEN)?.let { opened = it }
     }
 
-    /** Called by [com.pursoth.loopd.MainActivity] with Android's answer. */
+    /** Called by [com.pursoth.loopd.LoopdActivity] with Android's answer. */
     fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
         if (requestCode != REQUEST_CODE) return false
         // Empty when another question interrupted it: not an answer.

@@ -109,3 +109,4 @@ Before the check, 2.5 hours on battery with much testing: 0.05% in the backgroun
 - **Vault:** a document's reminder, 14 days before it expires.
 - **Backup:** the weekly backup while charging with Loopd closed (due a week after the last one, so from 6 Jan 2027).
 - **Logs:** a real crash or freeze in the log; the clean-up after 30 days (from 29 Jan 2027).
+- **Icon:** each festival icon on its day (New Year on 1 Jan 2027 is the first).

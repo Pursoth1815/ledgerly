@@ -310,7 +310,7 @@ Bank email alerts, added by the owner on 8 Dec 2026. Merged as #93 to #104. What
 
 **Part 5, first branch `feat/card-bill-due`, as built (9 Dec 2026, approved by the owner the same day; their phone test results are still to come):**
 
-- **The bill** (`core/card_bills`), worked out when needed and never saved: with the due day on the 18th, the bill due on 18 Dec is the card's expenses from 18 Nov to 17 Dec, refunds taken off. Since 29 Dec 2026 (owner) a refund comes off the bill of the day it came back, not its purchase's bill. A due day past a month's end uses its last day.
+- **The bill** (`core/card_bills`), worked out when needed and never saved: with the due day on the 18th, the bill due on 18 Dec is the card's expenses from 18 Nov to 17 Dec, refunds taken off. Since 31 Dec 2026 (owner) a refund that comes while a made bill is still owed comes off that bill; otherwise it comes off the bill of the day it came back. A due day past a month's end uses its last day.
 - **Paid** by the card's own "payment received" SMS or email, or the app that paid it, for that card, from the last billing date to the day before this one: waiting in the Review Inbox or dismissed, but not deleted. The card's message and the app's about one payment, and an SMS and its email, count once, even when the email comes hours later (within 3 days, for the same card and amount). What happens on a billing date, a spend or a payment, belongs to the next bill, as on the bank's statement, which leaves it out (owner, 13 Dec 2026, reversing 9 Dec 2026). There is no Paid button.
 - **The Due badge (A1):** "Due 5 Dec" with a calendar, under the card's amount on Accounts and cards. The bank line under the name no longer has the date.
 - **The due-day notification (A8):** at 9:00 am on the due date, "Kiwi bill is due today · ₹11,740" and "Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app." (Since 9 Dec 2026 the date is the billing date; since 13 Dec 2026 those days are 18 Nov to 17 Dec again.) Part paid, it says what is left: "Kiwi bill is due today · ₹480 left", "You paid ₹1,060 of ₹1,540, …" (not drawn in round 29). None when paid in full or with nothing to pay. Kotlin's `bills/BillKeeper` works like the Book by reminder: an alarm clock (10 minutes earlier without exact alarms), still shown later that day if the phone was off, gone at midnight, swiped away it stays gone, and its own channel, "Card bills". On the lock screen it says only "Card bill due today". A tap opens Loopd.
@@ -629,6 +629,7 @@ The owner's new picks (proposal revision 3.8, "### Phase 12"). The main rule: Lo
 - **Now** it waits in the Review Inbox as "Refund" on that card. It is never taken for a bill payment, the other half of a transfer, or a friend paying back. A refund added to a purchase comes off the bill of the day it came back; spending still falls in the month of the purchase (owner, 18 Nov 2026).
 - **RBL's second sender code (owner, 29 Dec 2026):** RBL's card SMS came from RBLCRD, but Loopd knew only RBLBNK. It said the card isn't saved, and the SMS and its email waited as two cards. Now it finds the card, and the two wait once. A pair already waiting is not joined: the owner deletes one.
 - **From the inbox:** see "Not my spending" below, which adds the refund from the Review Inbox.
+- **Changed on 31 Dec 2026:** while the last bill is still owed, the refund comes off it ("The owner's list" at the end).
 - **Limit:** refunds larger than a bill's purchases are not carried into the next bill. **Not Yet Verified:** a real refund SMS on the phone.
 
 **Not my spending, and refunds from the inbox (owner, 29 Dec 2026, `feat/not-my-spending`, database version 36; approved by the owner and merged the same day, #152)**
@@ -828,3 +829,67 @@ The owner's answers (30 Dec 2026), one branch and pull request for each part:
 2. **Decide for me.** Type "dosa or biryani" in the + line and Loopd picks one, with Again. No new screen; nothing is saved. The write-up is agreed (30 Dec 2026): it picks on a tap, Again may repeat an answer, and it uses Parked here's colour. The deck animation is chosen (round 78), with the dark card lit from below (round 79, approved 31 Dec 2026). Built on `feat/decide-for-me`, with no database change and no new permission. It reads "dosa, biryani or idli" and "should I walk or take the bus"; a line with an amount stays an expense, and a task or a note stays what it is. Approved by the owner on 31 Dec 2026, after it was installed on their phone, and merged (#162).
 3. **One photo a day is dropped** (owner, 31 Dec 2026), before any write-up or drawing.
 4. **The hotspot card is dropped:** Android's hotspot settings can usually show that QR already.
+
+## The owner's list before the full phone check (31 Dec 2026)
+
+Fixed and changed before the phone check. The owner tests everything on the phone in one go, once all the points are done (31 Dec 2026), so nothing here is tested on the phone yet. A point marked "ask" waits for the owner's answer, and one marked "draw" for approved drawings.
+
+| # | Point | Where it stands |
+| --- | --- | --- |
+| 1 | A refund that comes after the bill is made lowers that bill while it is owed; in View expenses and in Money it sits inside its purchase | Built on `fix/card-bill-refunds` |
+| 2 | Today's card said money was left on a bill paid in full | The same cause as 1, built with it |
+| 3 | Share resume no longer asks for the fingerprint. Opening or choosing the resume still does | Built |
+| 4 | Screen time's loading shapes match the page | Built |
+| 5 | Notes: Copy takes the content without the title | Built |
+| 6 | The Agenda opens on Later when Today is empty and Later is not | Built |
+| 7 | Dues: pick the friend already saved when a message spells the name a little differently; with two or more matches, use the message's name | Built |
+| 8 | Each bank account's own UPI ID and QR, to share (not cards). The owner types the UPI ID and Loopd makes the QR (owner, 31 Dec 2026) | Built (rounds 81 to 92), with sure self transfers no longer asked about |
+| 9 | Today's card bills: a swipe that starts in the middle of the card works too | Built |
+| 10 | A long-pressed note is edited in the same window; a tap outside a picked note lets it go | Built |
+| 11 | Opening a ticket from Today is smooth, without a jump through the Tickets tab | Built |
+| 12 | Only the owner's own spending counts: a split bill counts their share, and family payments were already left out. The card's bill keeps the full amount | Built, on Claude's reading of the owner's answer: to be confirmed at the hand-over |
+| 13 | The Billing date tile under an opened card says the date twice | Built (round 85) |
+| 14 | Loopd's icon changes for festivals, Tamil ones first. If the icon can't change well on the owner's phone, the festival look goes inside Loopd (owner, 31 Dec 2026) | Built with all 14 icons (round 92); whether the phone's home screen handles the change is Not Yet Verified |
+
+**1 and 2, the bill (`fix/card-bill-refunds`, no database change)**
+
+- **What was wrong:** a refund came off the bill of the day it came back (owner, 29 Dec 2026). The bank had already lowered the amount to pay, so the bill paid in full still showed the refunds as left to pay, and the bill running now was too low by the same amount.
+- **Now:** payments and refunds are taken in the order they came. While the last bill is still owed, a refund comes off it, and only the rest off the next one. Once it is paid, or for something bought on the bill running now, a refund stays with the bill running now. A bill marked as paid takes only the refunds that came before its last payment.
+- **One total:** Today's card, its notification, the wallet and View expenses all use the same bill (`CardBills`).
+- **In View expenses, Money and Show all**, a refund whose purchase is in the list has no row of its own; the purchase's row says "₹400 refunded" (`SpendingReport.listed`). A refund whose purchase is in another month or on another bill keeps its own row, so the list always adds up.
+- **Edit expense** lists each refund of the purchase; a tap opens Edit refund, to change or delete it.
+- Every spending total stays as it was.
+
+**3 to 7 and 9 to 12 (no database change)**
+
+- **3:** only Share lost the lock. The one-time "Share a readable copy?" question stays.
+- **5 and 10, notes:** a tapped note shows Pin, Share, Copy and Delete; a tap on empty space lets it go. A long press opens the whole note in its window, and everything is edited there: title, words, rows, the text or checklist switch and the colour, saved as you type. The Edit buttons are gone, and the sheet is only for a new note. A checklist is copied one line a row, with ☐ or ☑. Closed empty, a note is deleted, with Undo.
+- **6:** the choice is made once, when the Agenda opens. After that the view never changes by itself.
+- **7:** by whole words, as the owner's own name is matched (`personNamed`). "MEENA R" picks a saved "Meena Prakash"; with a "Meena Suresh" saved too, it stays "Meena R". Joined words ("MEENAPRAKASH") don't match. Change on the person row still picks anyone.
+- **9:** let go past about a third of the card, or with a flick, and it goes to the back, as other slides in Loopd do.
+- **11:** the ticket slides over Today and Back returns there. A trip's Book by row in the Agenda does the same.
+- **12, split bills:** only the owner's share is spending, from the start, in Today, Money, categories, shops and trends (this replaces the rule of 20 Dec 2026). What friends pay back, or a share written off, changes no spending. A card's bill, and its View expenses, count the whole bill. No saved data changes, so older split bills follow it too, and past months can show less.
+
+**8, UPI IDs and QR, and self transfers (database version 38)**
+
+- **My QR** is on an opened bank account's card, never on a credit card. The first time, the UPI ID is typed on the card itself. After that the card shows its QR, which any UPI app can scan; the person paying types the amount. A swipe goes to the next bank that has an ID.
+- **More than one ID for a bank:** a tap on the ID opens the sheet with the black and gold cards. The one picked is shown first from then on. A slide left deletes one, with Undo.
+- **Copy** copies the ID. **Share** sends a picture of the card with the ID as text.
+- UPI IDs are in the encrypted database and the backup, and are never logged.
+- **Self transfers:** see ADR 0007, "A sure self transfer is not asked about".
+
+**13, the billing date:** an opened card shows how the bill running now grew day by day, when it closes, what it comes to at this pace (from the third day) and the last bill's total. A card with no billing day shows what was spent this month, as before.
+
+**From the owner's phone test, 1 Jan 2027 (database version 39)**
+
+- **Notes:** the day is at the bottom left of a card, and Copy at the bottom right of a text note. A checklist is copied from its window. The six colours stay, and a rainbow dot beside them opens a round colour wheel for any other colour (instead of six more dots). A ticked row is struck out gradually, then slides to the bottom.
+- **My QR:** the word UPI is gone from the bank card and the QR card. An ID added later doesn't replace the one picked. The light passes over each card as it comes to the front. The ID cards are lower.
+- **Lending or borrowing** must say what it was for, and Save waits for it. The separate note is gone there; one already saved is kept, and money back still has its own.
+- **The New Year icon did not come at midnight:** Loopd was open then, and HiOS holds back the two-hourly check. A festival's midnight is now an alarm clock, and a change that is due while Loopd is used comes 10 minutes after it is left (ADR 0026). Checked on the owner's phone on 1 Jan 2027: the New Year icon came 10 minutes after Loopd was left. The midnight alarm itself is Not Yet Verified (next: Pongal, 15 January).
+- **Spending trends on the 1st:** four minutes of January were set against all of 1 December ("Food is down"). On the 1st nothing is compared now; it starts on the 2nd. The average shows from two whole months, as one month's average is only that month.
+- **Train tickets (39):** three skies by when the train leaves, the station signs, the coach and the berth lit, a seater coach, and To book as its own list (`train_ticket.dart`). A seater's window shows only when the PDF says WINDOW SIDE.
+- **Bus tickets (39):** the bus on its road, its number plate, and the bus from above with the seat lit (`bus_ticket.dart`, and the seat plans in `bus_plans.dart`). A bus ticket now keeps its class of service and every seat. Still to come from the owner: screenshots of AC Sleeper, Non AC Sleeper and AC 3×2.
+- **One person's loans (38g):** one line for each What for, opened to its times (`loan_reasons.dart`). Money back still goes to the oldest loan first, unless another is picked.
+- **Tests that failed on 1 January** or in the first hours of a month now use a fixed day.
+
+**14, the icon (ADR 0026):** on the day only, for New Year, Pongal, Republic and Independence Day, Valentine's Day, Ramzan and Bakrid, Tamil New Year, May Day, Vinayagar Chaturthi, Teachers' Day (5 September), Ayudha Pooja, Deepavali, Halloween, Karthigai Deepam and Christmas. The moving dates are in for 2027 only; 2028's go in when Tamil Nadu's list is out.

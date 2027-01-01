@@ -36,7 +36,7 @@ class _TripDone {
 /// or [trip] to change or delete. With [addTicket], a planned trip gets its
 /// ticket and becomes one. [file] is a ticket PDF or photo shared into
 /// Loopd, for a new ticket: a PDF is read on the phone and fills the sheet
-/// (T10 to T12). A toast says what happened, with Undo after a
+/// (T10 to T12). [plan] fills in a new planned trip. A toast says what happened, with Undo after a
 /// delete.
 Future<void> showTripSheet(
   BuildContext context, {
@@ -44,13 +44,14 @@ Future<void> showTripSheet(
   bool addTicket = false,
   TicketFile? file,
   TripKind? kind,
+  TripInput? plan,
   DateTime Function() clock = DateTime.now,
 }) async {
   final travel = ProviderScope.containerOf(context, listen: false).read(travelEngineProvider);
   final done = await showLoopdSheet<_TripDone>(
     context: context,
     tall: true,
-    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, file: file, kind: kind, clock: clock),
+    builder: (_) => TripSheet(trip: trip, addTicket: addTicket, file: file, kind: kind, plan: plan, clock: clock),
   );
   if (done == null || !context.mounted) return;
   final deleted = done.deleted;
@@ -87,8 +88,8 @@ Future<void> showTicketReview(
   showLoopdToast(context, done.message);
 }
 
-/// One form for a ticket and a planned trip, train or bus. Only from, to,
-/// the date and, for a ticket, the time are needed; the rest is optional.
+/// One form for a ticket and a planned trip, train or bus. A ticket needs its
+/// places, date and time, and a planned trip only its date; the rest is optional.
 /// Nothing is saved until Save.
 class TripSheet extends ConsumerStatefulWidget {
   const TripSheet({
@@ -97,6 +98,7 @@ class TripSheet extends ConsumerStatefulWidget {
     this.file,
     this.review,
     this.kind,
+    this.plan,
     this.clock = DateTime.now,
     super.key,
   });
@@ -114,6 +116,9 @@ class TripSheet extends ConsumerStatefulWidget {
 
   /// Train or Bus to start on, for a new trip: the Tickets tab's filter.
   final TripKind? kind;
+
+  /// A spoken or typed trip to book, to change before it is saved.
+  final TripInput? plan;
   final DateTime Function() clock;
 
   static const fromKey = ValueKey('trip-from');
@@ -227,6 +232,18 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     _date = _today;
     _file = widget.file;
     if (widget.kind case final kind?) _kind = kind;
+    if (widget.plan case final plan?) {
+      _planned = true;
+      _kind = plan.kind;
+      _from.text = plan.from;
+      _to.text = plan.to;
+      _date = plan.date;
+      // The day offered moves with the travel date; another is kept.
+      if (plan.bookBy != defaultBookBy(plan.date, _today)) _bookBy = plan.bookBy;
+      _quota = plan.quota ?? _quota;
+      _tatkalClass = plan.tatkalClass ?? _tatkalClass;
+      _remindMinute = plan.remindMinute;
+    }
     final trip = _trip;
     if (trip != null) {
       _kind = trip.kind;
@@ -453,11 +470,14 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     setState(() => _remindMinute = time.hour * 60 + time.minute);
   }
 
+  String _place(TextEditingController field) =>
+      _kind == TripKind.train ? field.text.trim().toUpperCase() : field.text.trim();
+
   TripInput get _input => TripInput(
     kind: _kind,
     planned: _planned,
-    from: _from.text,
-    to: _to.text,
+    from: _place(_from),
+    to: _place(_to),
     date: _date,
     departMinute: _planned ? null : _departMinute,
     arriveMinute: _planned ? null : _arriveMinute,
@@ -512,9 +532,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
         await travel.edit(trip.id, _input);
       }
       if (!mounted) return;
-      String place(TextEditingController field) =>
-          _kind == TripKind.train ? field.text.trim().toUpperCase() : field.text.trim();
-      final route = '${place(_from)} → ${place(_to)}';
+      final route = _input.route;
       Navigator.of(context).pop(
         _TripDone(switch ((trip != null, _planned)) {
           _ when pdfSaved != null => 'Added the PDF to $route',
@@ -562,9 +580,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     final train = _kind == TripKind.train;
     final bookByLate = _planned && _bookByDay.isAfter(_date);
     final canSave =
-        _from.text.trim().isNotEmpty &&
-        _to.text.trim().isNotEmpty &&
-        (_planned || _departMinute != null) &&
+        (_planned || (_from.text.trim().isNotEmpty && _to.text.trim().isNotEmpty && _departMinute != null)) &&
         _dateKnown &&
         !bookByLate &&
         !_saving;

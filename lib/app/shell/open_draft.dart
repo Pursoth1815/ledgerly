@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/ledger/ledger_types.dart';
 import '../../features/accounts/accounts.dart';
+import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/tasks/tasks.dart';
+import '../../features/tickets/tickets.dart';
 import 'open_place.dart';
 import 'open_planner.dart';
 import 'open_review.dart';
@@ -58,6 +60,7 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
   ),
   TaskCommand() => showTaskSheet(context, title: draft.title, due: draft.due, minute: draft.minute),
   NoteCommand() => openNewNote(context, text: draft.text),
+  TripCommand() => showTripSheet(context, plan: tripPlan(draft, now: DateTime.now())),
   OpenCommand() => openPlace(context, draft),
   ReviewCommand() => openReviewCommand(context, draft),
   // A question is answered in the sheet, and a text tool copies its result

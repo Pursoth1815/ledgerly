@@ -406,7 +406,103 @@ class _Tamil {
     ].where((word) => word.isNotEmpty).join(' ');
   }
 
+  /// A ticket to book, as the English rules read it. The words of a question, a
+  /// card to settle or a payment made are left to their own rules.
+  String? get _ticket {
+    const tickets = {
+      'டிக்கெட்': 'ticket', 'டிக்கட்': 'ticket', 'ட்ரெயின்': 'train', 'டிரெயின்': 'train', 'ட்ரைன்': 'train', //
+      'ரயில்': 'train', 'பஸ்': 'bus', 'பேருந்து': 'bus',
+    };
+    const books = [
+      'போடணு',
+      'போடனு',
+      'போடு',
+      'போட',
+      'புக்',
+      'எடுக்க',
+      'எடுக்கணு',
+      'ரிசர்வ்',
+      'பிளான்',
+      'ப்ளான்',
+      'ஜெனரல்',
+    ];
+    const around = [..._around, 'வேணு', 'வேண்டு', 'எனக்கு', 'ஒரு', 'கிளாஸ்', 'போக', 'ஊருக்கு', 'தேதி', 'அன்னைக்கு'];
+    const from = ['லிருந்து', 'லேருந்து', 'லேர்ந்து', 'லருந்து', 'ருந்து', 'இருந்து', 'இருந்'];
+    for (var i = 0; i + 1 < raw.length; i++) {
+      final ticket = _word(i + 1).startsWith('ticket') || _startOf(tickets, raw[i + 1]) == 'ticket';
+      if (ticket && _tatkalBefore.hasMatch(_sound(_word(i)))) raw[i] = 'தட்கல்';
+    }
+    // "தட் கல்" is one word.
+    for (var i = 0; i + 1 < raw.length; i++) {
+      if (_isTatkal(_word(i)) || !_isTatkal(_word(i) + _word(i + 1))) continue;
+      raw.replaceRange(i, i + 2, const ['தட்கல்']);
+      final after = {for (final at in given) at > i ? at - 1 : at};
+      given
+        ..clear()
+        ..addAll(after);
+    }
+    final tatkal = [for (var i = 0; i < raw.length; i++) _isTatkal(_word(i))].contains(true);
+    bool any(Iterable<String> starts) => raw.any((word) => starts.any(word.startsWith));
+    final named = [for (var i = 0; i < raw.length; i++) _startOf(tickets, raw[i]) ?? _word(i)].any(_tickets.contains);
+    if (!tatkal && !(named && (any(books) || raw.any(_books.contains)))) return null;
+    if (any([
+          ..._asks,
+          ..._accept,
+          ..._delete,
+          ..._clear,
+          ..._opens,
+          'காட்டு',
+          'காமி',
+          'யார',
+          'ஞாபக',
+          'நினைவ',
+          'ரிமை',
+        ]) ||
+        raw.any((word) => word.endsWith('ேன்') || word.endsWith('ாச்சு')) ||
+        any(const ['படம்', 'படத்து', 'மூவி', 'சினிமா', 'ஷோ', 'ஃப்ளைட்', 'பிளைட்'])) {
+      return null;
+    }
+    final before = {...used};
+    final when = _when();
+    final out = <String>['book'];
+    for (var i = 0; i < raw.length; i++) {
+      final word = raw[i];
+      if (used.contains(i) || from.contains(word) || _starts(word, books) || _starts(word, around)) continue;
+      if (_isTatkal(_word(i))) {
+        out.add('tatkal');
+      } else if (_startOf(tickets, word) case final ticket?) {
+        out.add(ticket);
+      } else if (const {'ஏசி', 'ஏ.சி'}.any(word.startsWith)) {
+        out.add('ac');
+      } else if (const {'நான்', 'நன்', 'ஸ்லீப்பர்', 'சிலீப்பர்', 'ஸ்லீபர்'}.contains(word)) {
+        out.add('non');
+      } else if (const {'டு', 'டூ'}.contains(word)) {
+        out.add('to');
+      } else if (!_tamilLetter.hasMatch(word)) {
+        out.add(word);
+      } else {
+        final town = _startOf(_towns, word) ?? _capital(_latin(_base(word)));
+        final leaves = from.any(word.endsWith) || from.contains(_at(i + 1));
+        // "book" keeps it apart from a word before it: "பத்தாம் தேதி மதுரைக்கு".
+        out.addAll(leaves ? ['from', town] : [if (given.contains(i)) 'book', town, if (given.contains(i)) 'ku']);
+      }
+    }
+    if (out.any((word) => _amountOf(word) != null)) {
+      used
+        ..clear()
+        ..addAll(before);
+      return null;
+    }
+    return [...out, ...when.where((word) => !word.startsWith('at '))].join(' ');
+  }
+
+  static bool _starts(String word, List<String> starts) => starts.any(word.startsWith);
+
+  /// The word at [at] in English letters.
+  String _word(int at) => _tamilLetter.hasMatch(raw[at]) ? _latin(raw[at]) : raw[at].toLowerCase();
+
   String? get english {
+    if (_ticket case final ticket?) return ticket;
     if (_reviews case final review? when _review(review, words) != null) return review;
     final amount = [for (var i = 0; i < raw.length; i++) i]
         .where((i) => !used.contains(i) && _amountOf(raw[i]) != null);

@@ -75,7 +75,7 @@ class CaptureAnswer {
     final day = dayText(next.date, now);
     return CaptureAnswer(
       big: [day, if (next.departMinute case final minute?) timeText(minute)].join(' · '),
-      small: [_tripName(next), _route(next), ?_place(next)].join(' · '),
+      small: [_tripName(next), next.route, ?_place(next)].join(' · '),
     );
   }
 
@@ -229,7 +229,7 @@ class CaptureAnswer {
           trip.date,
           trip.departMinute ?? _anyTime,
           CaptureAnswerRow(
-            '${_tripName(trip)} · ${_route(trip)}',
+            '${_tripName(trip)} · ${trip.route}',
             [_dayOrToday(trip.date, now), ?_place(trip)].join(' · '),
             switch (trip.departMinute) {
               final minute? => timeText(minute),
@@ -338,8 +338,6 @@ class CaptureAnswer {
     final name = [kind, ?trip.number].join(' ');
     return trip.planned ? 'Planned ${name.toLowerCase()}' : name;
   }
-
-  static String _route(Trip trip) => '${trip.from} → ${trip.to}';
 
   /// "S7 / 80" for a train, "Seat 14" for a bus; null when not known.
   static String? _place(Trip trip) {

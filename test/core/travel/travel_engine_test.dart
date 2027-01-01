@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
+import 'package:loopd/core/reminders/journey_reminders.dart';
 import 'package:loopd/core/travel/travel_engine.dart';
 import 'package:loopd/core/travel/travel_types.dart';
 
@@ -100,6 +101,20 @@ void main() {
 
     test('needs from and to', () async {
       await expectLater(travel.add(ticket(from: '  ')), fails(TravelFailure.missingPlace));
+    });
+
+    test('a planned trip needs neither: its route says what to book', () async {
+      Future<(String, String)> saved(String from, String to, {TripQuota? quota, TripKind kind = TripKind.train}) async {
+        final date = DateTime(2026, 11, 27);
+        final id = await travel.add(TripInput(kind: kind, planned: true, from: from, to: to, date: date, quota: quota));
+        final trip = (await travel.trip(id))!;
+        return (trip.route, bookByNotices([trip]).single.title);
+      }
+
+      expect(await saved('', '', quota: TripQuota.tatkal), ('Tatkal ticket', 'Book your train now'));
+      expect(await saved('', 'mdu'), ('To MDU', 'Book your train to MDU today'));
+      expect(await saved('Chennai', '', kind: TripKind.bus), ('From Chennai', 'Book your bus today'));
+      expect((await saved(' ms ', 'mdu')).$1, 'MS → MDU');
     });
 
     test('takes an arrival time, which can be cleared', () async {

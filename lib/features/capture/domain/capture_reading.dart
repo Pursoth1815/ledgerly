@@ -2,6 +2,7 @@ import 'package:command_parser/command_parser.dart';
 
 import '../../../core/ledger/rupees.dart';
 import 'capture_answer.dart';
+import 'trip_plan.dart';
 
 /// Whose colour a chip or the button takes: one accent per module.
 enum CaptureTone { money, card, cash, lending, travel, task, notes, wellbeing, parking }
@@ -90,6 +91,7 @@ class CaptureReading {
         LoanCommand() => _loan(command, words, now),
         RepaymentCommand() => _repayment(command, words, now),
         TaskCommand() => _task(command, now),
+        TripCommand() => _trip(command, now),
         Question() => CaptureReading(tone: toneOf(command), chips: const []),
         ToolCommand(:final tool) => _tool(tool, copied),
         OpenCommand(:final name) => CaptureReading(
@@ -193,6 +195,26 @@ class CaptureReading {
     TasksTodayQuestion() => CaptureTone.task,
     ScreenTimeQuestion() => CaptureTone.wellbeing,
   };
+
+  static CaptureReading _trip(TripCommand trip, DateTime now) {
+    final plan = tripPlan(trip, now: now);
+    CaptureChip chip(String label, String value) => CaptureChip(label, value, CaptureTone.travel);
+    return CaptureReading(
+      tone: CaptureTone.travel,
+      chips: [
+        chip('Trip', tripPlanName(plan)),
+        if (plan.from.isNotEmpty) chip('From', _short(plan.from)),
+        if (plan.to.isNotEmpty) chip('To', _short(plan.to)),
+        if (trip.day != null) ...[
+          chip('Book', '${_dayName(plan.bookBy!, now)} ${_time(plan.remindMinute!)}'),
+          chip('Travel', _dayName(plan.date, now)),
+        ],
+      ],
+      button: 'Plan a trip',
+      short: 'Plan trip',
+      draft: trip,
+    );
+  }
 
   static CaptureReading _expense(ExpenseCommand e, CommandWords words, DateTime now) {
     final method = e.method ?? PayMethod.upi;

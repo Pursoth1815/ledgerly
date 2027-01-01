@@ -5,6 +5,7 @@ import '../../../core/ledger/rupees.dart';
 import '../../expenses/expenses.dart';
 import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
+import '../domain/trip_plan.dart';
 
 /// A spoken line as an entry ready to save (canvas 42b): what the listening
 /// screen shows, and the [command] with the owner's defaults filled in, so
@@ -23,7 +24,7 @@ class VoiceEntry {
   final Command command;
   final CaptureTone tone;
 
-  /// The amount, or a task's or note's own words.
+  /// The amount, a trip's route, or a task's or note's own words.
   final String big;
   final String title;
   final List<String> facts;
@@ -35,7 +36,7 @@ class VoiceEntry {
     _needsReason => 'for',
     _needsFriend => 'to',
     _needsCard || _needsBank => 'from',
-    _needsAmount || _needsCategory => '',
+    _needsAmount || _needsCategory || _needsBookDay || _needsTravelDay => '',
     _ => null,
   };
 
@@ -43,6 +44,8 @@ class VoiceEntry {
   static const _needsCard = 'Pick the card.';
   static const _needsBank = 'Pick the bank account.';
   static const _needsCategory = 'Pick a category.';
+  static const _needsBookDay = 'Say the day to book.';
+  static const _needsTravelDay = 'Say the day of travel.';
   static const _needsFriend = 'Pick who it was lent to.';
 
   /// A loan always says what it was for (owner, 1 Jan 2027).
@@ -75,6 +78,7 @@ class VoiceEntry {
       facts: const [],
       needs: text.trim().isEmpty ? 'Say what to note.' : null,
     ),
+    TripCommand() => _trip(command, now),
     Question() || ToolCommand() || ChoiceCommand() || OpenCommand() || ReviewCommand() => null,
   };
 
@@ -185,6 +189,29 @@ class VoiceEntry {
     );
   }
 
+  static VoiceEntry _trip(TripCommand trip, DateTime now) {
+    final plan = tripPlan(trip, now: now);
+    final opens = DateTime(plan.bookBy!.year, plan.bookBy!.month, plan.bookBy!.day, 0, plan.remindMinute!);
+    return VoiceEntry(
+      command: trip,
+      tone: CaptureTone.travel,
+      big: plan.route,
+      title: tripPlanName(plan),
+      facts: [
+        if (trip.day != null) ...[
+          '${opens.isAfter(now) ? 'Book' : 'Opened'} ${CaptureAnswer.dayText(plan.bookBy!, now)}, '
+              '${CaptureAnswer.timeText(plan.remindMinute!)}',
+          'Travel ${CaptureAnswer.dayText(plan.date, now)}',
+        ],
+      ],
+      needs: trip.day != null
+          ? null
+          : trip.tatkal
+          ? _needsBookDay
+          : _needsTravelDay,
+    );
+  }
+
   static DateTime _when(DateTime? day, int? minute, DateTime now) => paidWhen(day, minute, now) ?? now;
 
   static String? _future(DateTime when, DateTime now) => when.isAfter(now) ? 'That time is still to come.' : null;
@@ -207,12 +234,12 @@ int? _saidAmount(Command? command) => switch (command) {
 /// The most amounts to choose from.
 const _maxAmounts = 3;
 
-/// How much sense a reading makes: 3 for anything Loopd does, less for a page
-/// it only guesses, an app it may not have, and nothing at all.
+/// How much sense a reading makes: 3 for anything Loopd does, less for a trip
+/// without its day, a page it only guesses, an app it may not have, and nothing at all.
 int _sense(Command? command) => switch (command) {
   null => 0,
   OpenCommand(page: null) => 1,
-  OpenCommand(sure: false) => 2,
+  OpenCommand(sure: false) || TripCommand(day: null) => 2,
   _ => 3,
 };
 

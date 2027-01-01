@@ -15,7 +15,9 @@ import '../../core/planner/paid_expenses.dart';
 import '../../core/planner/planner_types.dart';
 import '../../core/planner/tasks_engine.dart';
 import '../../core/settings/task_reminder_setting.dart';
+import '../../core/travel/travel_engine.dart';
 import '../../design_system/components/loopd_toast.dart';
+import '../../features/capture/capture.dart';
 import '../../features/expenses/expenses.dart';
 
 final _log = Logger('app.voice');
@@ -102,6 +104,11 @@ Future<bool> saveDraft(BuildContext context, Command command, {DateTime Function
         final notes = container.read(notesEngineProvider);
         final id = await notes.add(NoteInput(body: text));
         planner('Note saved', () => notes.delete(id));
+      case TripCommand(day: _?):
+        final travel = container.read(travelEngineProvider);
+        final plan = tripPlan(command, now: now);
+        final id = await travel.add(plan);
+        planner('Saved to Tickets · ${plan.route}', () => travel.delete(id));
       default:
         return false;
     }
@@ -110,6 +117,8 @@ Future<bool> saveDraft(BuildContext context, Command command, {DateTime Function
     _log.warning('save_failed code=${error.failure.name}');
   } on PlannerException catch (error) {
     _log.warning('save_failed code=${error.code}');
+  } on TravelException catch (error) {
+    _log.warning('save_failed code=${error.failure.name}');
   }
   return false;
 }

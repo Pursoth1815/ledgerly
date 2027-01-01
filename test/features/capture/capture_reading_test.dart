@@ -36,6 +36,23 @@ void main() {
     expect(read(const LoanCommand(name: 'Ravi')).button, 'Record loan');
   });
 
+  test('a trip to book says when to book and when it travels', () {
+    List<String> chips(TripCommand trip) => [for (final chip in read(trip).chips) '$chip'];
+    // Tuesday 17 Nov, 10:00.
+    expect(chips(TripCommand(tatkal: true, to: 'Madurai', day: DateTime(2026, 11, 19))), [
+      'Trip Tatkal · Non-AC',
+      'To MADURAI',
+      'Book Tomorrow 11:00',
+      'Travel Thu 19 Nov',
+    ]);
+    expect(chips(TripCommand(tatkal: true, ac: true, day: DateTime(2026, 11, 19))).first, 'Trip Tatkal · AC');
+    // A week before, or tomorrow when today's 8:00 has passed.
+    expect(chips(TripCommand(day: DateTime(2026, 11, 30))), contains('Book Mon 23 Nov 08:00'));
+    expect(chips(TripCommand(day: DateTime(2026, 11, 20))), contains('Book Tomorrow 08:00'));
+    expect(chips(TripCommand(bus: true, to: 'Salem', day: DateTime(2026, 11, 20))), contains('To Salem'));
+    expect(chips(const TripCommand(tatkal: true)), ['Trip Tatkal · Non-AC']);
+  });
+
   test('a repayment is never more than what is owed', () {
     final back = read(const RepaymentCommand(name: 'Arun', amountPaise: 900000, personId: 'arun'));
     expect(back.button, 'Mark received · ₹3,500');

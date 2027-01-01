@@ -295,7 +295,8 @@ class _PlanRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final title = 'Book your ${trip.kind == TripKind.train ? 'train' : 'bus'} to ${trip.to}';
+    final to = trip.to.isEmpty ? '' : ' to ${trip.to}';
+    final title = 'Book your ${trip.kind == TripKind.train ? 'train' : 'bus'}$to';
     final by = tripDay(trip.bookBy ?? trip.date, now);
     final reminder = switch (trip.remindMinute) {
       final minute? => '$by, ${reminderText(minute)}',
@@ -314,7 +315,8 @@ class _PlanRow extends StatelessWidget {
             Expanded(
               child: LoopdPressable(
                 onTap: onTap,
-                label: '$title from ${trip.from}, ${tripDay(trip.date, now)}. Reminder $reminder',
+                label:
+                    '$title${trip.from.isEmpty ? '' : ' from ${trip.from}'}, ${tripDay(trip.date, now)}. Reminder $reminder',
                 child: ExcludeSemantics(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 14, LoopdSpace.sm, 14),
@@ -456,7 +458,7 @@ class _EarlierRow extends StatelessWidget {
   factory _EarlierRow.trip(Trip trip, DateTime now, Future<bool> Function() onDelete) => _EarlierRow(
     key: ValueKey('trip-${trip.id}'),
     kind: trip.kind,
-    title: '${trip.from} → ${trip.to}',
+    title: trip.route,
     sub: trip.planned
         ? 'Planned · no ticket'
         : switch (trip.kind) {

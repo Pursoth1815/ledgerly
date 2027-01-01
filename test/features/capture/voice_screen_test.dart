@@ -16,6 +16,8 @@ import 'package:loopd/core/planner/notes_engine.dart';
 import 'package:loopd/core/planner/tasks_engine.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
 import 'package:loopd/core/platform/voice.dart';
+import 'package:loopd/core/travel/travel_engine.dart';
+import 'package:loopd/core/travel/travel_types.dart';
 import 'package:loopd/features/capture/capture.dart';
 import 'package:loopd/features/capture/presentation/capture_sheet.dart';
 import 'package:loopd/features/capture/presentation/voice_entry.dart';
@@ -23,6 +25,7 @@ import 'package:loopd/features/expenses/expenses.dart';
 import 'package:loopd/features/review/presentation/review_deck.dart';
 import 'package:loopd/features/review/presentation/review_parts.dart';
 import 'package:loopd/features/review/review.dart';
+import 'package:loopd/features/tickets/tickets.dart';
 
 import '../../support/fake_share_api.dart';
 import '../../support/pump_loopd_app.dart';
@@ -153,6 +156,43 @@ void main() {
     expect((task.title, task.minute), ('Call plumber', 18 * 60));
     expect(task.remind, isNotNull, reason: 'a time turns on the reminder, as in the form');
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  for (final line in ['Tatkal ticket podanum naalaiku', 'தட்கல் டிக்கெட் போடணும் நாளைக்கு']) {
+    testWidgets('"$line" plans the ticket, with Undo', (tester) async {
+      answers = [
+        [line],
+      ];
+      final database = await open(tester);
+      expect(find.text('Tatkal ticket'), findsOneWidget);
+      expect(find.text('Tatkal · Non-AC'), findsOneWidget);
+      final travel = TravelEngine(database);
+      expect(await travel.trips(), isEmpty, reason: 'nothing is saved yet');
+      await press(tester, 'Save');
+      final trip = (await travel.trips()).single;
+      expect((trip.planned, trip.quota, trip.tatkalClass), (true, TripQuota.tatkal, TatkalClass.nonAc));
+      expect(trip.remindMinute, 11 * 60);
+      expect(trip.date.difference(trip.bookBy!).inDays, 1, reason: 'booked the day before travel');
+      await press(tester, 'Undo');
+      expect(await travel.trips(), isEmpty);
+    });
+  }
+
+  testWidgets('a Tatkal ticket without a day asks for it, and Edit opens the form filled in', (tester) async {
+    answers = [
+      ['AC tatkal ticket podanum Chennai to Madurai'],
+      ['tomorrow'],
+    ];
+    await open(tester);
+    expect(find.text('Say the day to book.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsNothing);
+    await press(tester, 'Say the rest');
+    expect(find.text('CHENNAI → MADURAI'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    await press(tester, 'Edit');
+    expect(find.text('Plan a trip'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(TripSheet.fromKey)).controller!.text, 'CHENNAI');
+    expect(find.text('10:00 am ›'), findsOneWidget, reason: 'AC opens at 10');
   });
 
   testWidgets('two amounts heard: you pick one', (tester) async {
@@ -342,6 +382,12 @@ void main() {
 
   /// What the owner's phone wrote for lines said by a computer's voice (1 Jan
   /// 2027): each with its guesses, the best first. Made-up names and amounts.
+  test('of two guesses at a trip, the one with its day is used', () {
+    const day = '10ஆம் தேதி மதுரைக்கு ஜெனரல் டிக்கெட் போடணும்';
+    final readings = ['பத்தாம் தேதி மதுரைக்கு ஜெனரல் டிக்கெட் போடணும்', day];
+    expect(heardLines(readings, const CommandWords(), now: DateTime(2027, 1, 1, 9)), [day]);
+  });
+
   test('the guess that makes sense is used', () {
     final now = DateTime(2026, 11, 15);
     const words = CommandWords(

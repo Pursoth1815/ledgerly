@@ -131,6 +131,25 @@ void main() {
     await shot(tester, 'voice_two_amounts');
   });
 
+  testWidgets('A Tatkal ticket to book, its form and its page', (tester) async {
+    await app(tester, () async => ['tatkal ticket podanum naalaiku']);
+    await speak(tester);
+    await shot(tester, 'voice_trip');
+    await tester.tap(find.bySemanticsLabel('Edit'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'voice_trip_form');
+    await tester.tap(find.bySemanticsLabel('Save planned trip'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.text('Tickets'));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await shot(tester, 'voice_trip_tickets');
+    await tester.tap(find.textContaining('Book your train'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'voice_trip_page');
+  });
+
   testWidgets('Review by voice: two matches, and none', (tester) async {
     final answers = [
       ['250 ரூபாய் accept பண்ணு'],

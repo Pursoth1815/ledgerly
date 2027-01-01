@@ -143,7 +143,12 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
         bottom: false,
         child: ListView(
           // Room at the bottom for the capture button.
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 116),
+          padding: EdgeInsets.fromLTRB(
+            LoopdSpace.gutter,
+            28,
+            LoopdSpace.gutter,
+            116 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             // No Add trip button: the + button adds a trip on this tab
             // (owner, 6 Dec 2026).

@@ -85,6 +85,16 @@ sealed class Command {
   const Command();
 }
 
+/// When money was paid, from a line's [day] and [minute]: a past day without a
+/// time is at 10:00 am, and today without one is now, which is null (owner,
+/// 1 Jan 2027).
+DateTime? paidWhen(DateTime? day, int? minute, DateTime now) {
+  if (day == null && minute == null) return null;
+  final on = day ?? now;
+  final at = minute ?? 10 * 60;
+  return DateTime(on.year, on.month, on.day, at ~/ 60, at % 60);
+}
+
 class ExpenseCommand extends Command {
   const ExpenseCommand({
     this.amountPaise,
@@ -93,6 +103,7 @@ class ExpenseCommand extends Command {
     this.categoryId,
     this.shop,
     this.date,
+    this.minute,
     this.note,
   });
 
@@ -113,6 +124,9 @@ class ExpenseCommand extends Command {
   /// November", "yesterday"); null for today, the form's default.
   final DateTime? date;
 
+  /// Minutes after midnight, when the line says a time; see [paidWhen].
+  final int? minute;
+
   /// The rest of the line, such as "Lunch".
   final String? note;
 
@@ -125,20 +139,21 @@ class ExpenseCommand extends Command {
       other.categoryId == categoryId &&
       other.shop == shop &&
       other.date == date &&
+      other.minute == minute &&
       other.note == note;
 
   @override
-  int get hashCode => Object.hash(amountPaise, method, accountId, categoryId, shop, date, note);
+  int get hashCode => Object.hash(amountPaise, method, accountId, categoryId, shop, date, minute, note);
 
   @override
   String toString() =>
       'ExpenseCommand(amount: $amountPaise, method: $method, account: $accountId, category: $categoryId, '
-      'shop: $shop, date: $date, note: $note)';
+      'shop: $shop, date: $date, minute: $minute, note: $note)';
 }
 
 /// Money lent to someone.
 class LoanCommand extends Command {
-  const LoanCommand({this.amountPaise, this.name, this.personId, this.about, this.accountId});
+  const LoanCommand({this.amountPaise, this.name, this.personId, this.about, this.accountId, this.date, this.minute});
 
   final int? amountPaise;
 
@@ -153,6 +168,10 @@ class LoanCommand extends Command {
   /// default.
   final String? accountId;
 
+  /// The day and the time, as in [ExpenseCommand].
+  final DateTime? date;
+  final int? minute;
+
   @override
   bool operator ==(Object other) =>
       other is LoanCommand &&
@@ -160,20 +179,30 @@ class LoanCommand extends Command {
       other.name == name &&
       other.personId == personId &&
       other.about == about &&
-      other.accountId == accountId;
+      other.accountId == accountId &&
+      other.date == date &&
+      other.minute == minute;
 
   @override
-  int get hashCode => Object.hash(amountPaise, name, personId, about, accountId);
+  int get hashCode => Object.hash(amountPaise, name, personId, about, accountId, date, minute);
 
   @override
   String toString() =>
-      'LoanCommand(amount: $amountPaise, name: $name, person: $personId, about: $about, account: $accountId)';
+      'LoanCommand(amount: $amountPaise, name: $name, person: $personId, about: $about, account: $accountId, '
+      'date: $date, minute: $minute)';
 }
 
 /// Money a friend paid back. [personId] is null when nobody in Lending has
 /// that name.
 class RepaymentCommand extends Command {
-  const RepaymentCommand({required this.name, required this.amountPaise, this.personId, this.accountId});
+  const RepaymentCommand({
+    required this.name,
+    required this.amountPaise,
+    this.personId,
+    this.accountId,
+    this.date,
+    this.minute,
+  });
 
   final String name;
   final int amountPaise;
@@ -182,19 +211,27 @@ class RepaymentCommand extends Command {
   /// The bank account it came into, or Cash's id; null for the default.
   final String? accountId;
 
+  /// The day and the time, as in [ExpenseCommand].
+  final DateTime? date;
+  final int? minute;
+
   @override
   bool operator ==(Object other) =>
       other is RepaymentCommand &&
       other.name == name &&
       other.amountPaise == amountPaise &&
       other.personId == personId &&
-      other.accountId == accountId;
+      other.accountId == accountId &&
+      other.date == date &&
+      other.minute == minute;
 
   @override
-  int get hashCode => Object.hash(name, amountPaise, personId, accountId);
+  int get hashCode => Object.hash(name, amountPaise, personId, accountId, date, minute);
 
   @override
-  String toString() => 'RepaymentCommand(name: $name, amount: $amountPaise, person: $personId, account: $accountId)';
+  String toString() =>
+      'RepaymentCommand(name: $name, amount: $amountPaise, person: $personId, account: $accountId, '
+      'date: $date, minute: $minute)';
 }
 
 class TaskCommand extends Command {
@@ -341,9 +378,19 @@ class ScreenTimeQuestion extends Question {
   String toString() => 'ScreenTimeQuestion()';
 }
 
-/// The three local summaries (mockup 12c): fixed templates filled from the
+/// The local summaries (mockup 12c): fixed templates filled from the
 /// owner's data.
-enum Summary { weekAhead, monthSoFar, lendingByPerson }
+enum Summary {
+  weekAhead,
+  monthSoFar,
+  lendingByPerson,
+
+  /// "is there anything pending in review" (owner, 1 Jan 2027).
+  toReview,
+
+  /// "how many notes do I have" (owner, 1 Jan 2027).
+  notes,
+}
 
 class SummaryQuestion extends Question {
   const SummaryQuestion(this.summary);
@@ -398,6 +445,47 @@ class ToolCommand extends Command {
 
   @override
   String toString() => 'ToolCommand(${tool.name})';
+}
+
+/// Loopd's pages that can be opened by name.
+enum LoopdPage {
+  today('Today'),
+  money('Money'),
+  trends('Spending trends'),
+  dues('Dues'),
+  tickets('Tickets'),
+  shows('Shows'),
+  notes('Notes'),
+  agenda('Agenda'),
+  review('Review Inbox'),
+  vault('Vault'),
+  screenTime('Screen time'),
+  more('More');
+
+  const LoopdPage(this.label);
+
+  final String label;
+}
+
+/// "open screen time": one of Loopd's pages, or with no [page] an app on the
+/// phone called [name]. Not [sure], an app of that name comes first, as the
+/// page was only guessed from what was heard. Nothing is saved.
+class OpenCommand extends Command {
+  const OpenCommand(this.name, this.page, {this.sure = true});
+
+  final String name;
+  final LoopdPage? page;
+  final bool sure;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenCommand && other.name == name && other.page == page && other.sure == sure;
+
+  @override
+  int get hashCode => Object.hash(OpenCommand, name, page, sure);
+
+  @override
+  String toString() => 'OpenCommand($name, $page, sure: $sure)';
 }
 
 /// A few things to pick one from, such as "dosa or biryani" (Decide for me,

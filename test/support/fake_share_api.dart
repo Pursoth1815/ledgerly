@@ -60,6 +60,18 @@ class FakeShareApi extends ShareApi {
     return canOpen;
   }
 
+  /// The apps on the phone, and the ones started.
+  final startedApps = <String>[];
+
+  @override
+  Future<Map<String, String>> apps() async => {'Google Maps': 'maps', 'WhatsApp': 'whatsapp'};
+
+  @override
+  Future<bool> startApp(String packageName) async {
+    startedApps.add(packageName);
+    return canOpen;
+  }
+
   /// "Add expense" in the icon's menu was tapped.
   bool addExpense = false;
 

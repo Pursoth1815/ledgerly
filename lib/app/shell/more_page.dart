@@ -16,6 +16,7 @@ import '../../core/settings/theme_setting.dart';
 import '../../core/settings/vault_lock_setting.dart';
 import '../../core/wellbeing/screen_time.dart';
 import '../../design_system/components/loopd_button.dart';
+import '../../design_system/components/loopd_page_header.dart';
 import '../../design_system/components/loopd_pressable.dart';
 import '../../design_system/components/loopd_switch.dart';
 import '../../design_system/components/loopd_toast.dart';
@@ -39,8 +40,8 @@ import 'setup_state.dart';
 
 final _log = Logger('app.more');
 
-/// The More tab (proposal section 3, mockup `More.dc.html`): the Vault and
-/// Screen time tiles, then settings in six groups.
+/// More (proposal section 3, mockup `More.dc.html`), from Today's top row: the
+/// Vault and Screen time tiles, then settings in six groups.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -64,15 +65,18 @@ class MorePage extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+          padding: EdgeInsets.fromLTRB(
+            LoopdSpace.gutter,
+            LoopdSpace.xl,
+            LoopdSpace.gutter,
+            LoopdSpace.xxxl + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            Semantics(
-              header: true,
-              child: Text('More', style: LoopdType.display.copyWith(color: c.textPrimary)),
-            ),
-            const SizedBox(height: 6),
+            const LoopdPageHeader(title: 'More'),
+            const SizedBox(height: LoopdSpace.md),
             Text(
-              'Everything stays on this phone.',
+              // What is said to the mic goes to Google (owner, 1 Jan 2027).
+              'Everything you save stays on this phone.',
               style: LoopdType.label.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: LoopdSpace.xl),

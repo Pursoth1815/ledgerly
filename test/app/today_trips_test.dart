@@ -59,7 +59,6 @@ void main() {
     await pumpLoopdApp(tester, journeys: FakeJourneyPlatform(), seed: seed);
     await settle(tester);
     expect(find.byType(TripsWeekCard), findsOneWidget);
-    expect(find.text('Trips this week'), findsOneWidget);
     expect(find.text('Trichy'), findsOneWidget);
     expect(find.text('TPJ'), findsNothing);
     expect(find.text('MAS'), findsNothing);
@@ -89,10 +88,28 @@ void main() {
     expect(find.byType(TripsWeekCard).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('later tickets are behind the soonest, and a tap on them opens Tickets', (tester) async {
+    await pumpLoopdApp(
+      tester,
+      journeys: FakeJourneyPlatform(),
+      seed: (database) async {
+        await seed(database);
+        await TravelEngine(database).add(
+          TripInput(kind: TripKind.train, planned: false, from: 'TPJ', to: 'MS', date: inDays(4), departMinute: 480),
+        );
+      },
+    );
+    await settle(tester);
+    expect(find.text('Trichy'), findsOneWidget);
+    expect(find.text('TPJ'), findsNothing);
+    tester.semantics.tap(find.semantics.byLabel('1 more trip this week, open Tickets'));
+    await settle(tester);
+    expect(find.byType(TicketsScreen).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('with no ticket this week there is no card', (tester) async {
     await pumpLoopdApp(tester, journeys: FakeJourneyPlatform());
     await settle(tester);
     expect(find.byType(TripsWeekCard), findsNothing);
-    expect(find.text('Trips this week'), findsNothing);
   });
 }

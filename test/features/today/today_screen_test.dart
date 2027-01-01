@@ -121,7 +121,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pump(tester, name: 'Venkatasubramaniann Kumar');
       expect(tester.takeException(), isNull);
-      expect(find.bySemanticsLabel('Switch to light theme').hitTestable(), findsOneWidget);
+      expect(find.bySemanticsLabel('More').hitTestable(), findsOneWidget);
     });
   });
 
@@ -200,28 +200,6 @@ void main() {
     expect(find.text('Lent card'), findsOneWidget);
   });
 
-  testWidgets('the sun button switches to light, the moon back to dark, and it is remembered', (tester) async {
-    final database = await pumpLoopdApp(tester);
-
-    await tester.tap(find.bySemanticsLabel('Switch to light theme'));
-    await tester.pumpAndSettle();
-    expect(Theme.of(tester.element(find.text('All clear'))).brightness, Brightness.light);
-    expect(await ThemeSettingStore(database).load(), ThemeMode.light);
-
-    await tester.tap(find.bySemanticsLabel('Switch to dark theme'));
-    await tester.pumpAndSettle();
-    expect(Theme.of(tester.element(find.text('All clear'))).brightness, Brightness.dark);
-    expect(await ThemeSettingStore(database).load(), ThemeMode.dark);
-  });
-
-  testWidgets('the hourglass opens Screen time (Phase 9)', (tester) async {
-    await pumpLoopdApp(tester, usage: FakeUsagePlatform());
-    await tester.tap(find.bySemanticsLabel('Digital Wellbeing'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ScreenTimeScreen), findsOneWidget);
-    expect(find.text('3 h 12 m'), findsOneWidget);
-  });
-
   testWidgets("Today's Screen time card opens Screen time (Phase 9, part 4)", (tester) async {
     await pumpLoopdApp(tester, usage: FakeUsagePlatform());
     expect(find.text('Screen time today'), findsOneWidget);
@@ -241,10 +219,5 @@ void main() {
   testWidgets('no Screen time card while usage access is off', (tester) async {
     await pumpLoopdApp(tester);
     expect(find.text('Screen time today'), findsNothing);
-  });
-
-  testWidgets('the hourglass is hidden where Screen time cannot be read (iOS)', (tester) async {
-    await pumpLoopdApp(tester, usage: FakeUsagePlatform(available: false));
-    expect(find.bySemanticsLabel('Digital Wellbeing'), findsNothing);
   });
 }

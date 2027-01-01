@@ -1,0 +1,395 @@
+import 'dart:async';
+
+import 'package:command_parser/command_parser.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:loopd/app/shell/loopd_tab_bar.dart';
+import 'package:loopd/app/shell/more_page.dart';
+import 'package:loopd/core/database/app_database.dart';
+import 'package:loopd/core/ledger/ledger_engine.dart';
+import 'package:loopd/core/ledger/ledger_types.dart';
+import 'package:loopd/core/planner/notes_engine.dart';
+import 'package:loopd/core/planner/tasks_engine.dart';
+import 'package:loopd/core/platform/platform_api.g.dart';
+import 'package:loopd/core/platform/voice.dart';
+import 'package:loopd/features/capture/capture.dart';
+import 'package:loopd/features/capture/presentation/capture_sheet.dart';
+import 'package:loopd/features/capture/presentation/voice_entry.dart';
+import 'package:loopd/features/expenses/expenses.dart';
+
+import '../../support/fake_share_api.dart';
+import '../../support/pump_loopd_app.dart';
+
+/// The listening screen (canvas 42a to 42h). Made-up names, accounts and
+/// amounts.
+void main() {
+  /// What the speech app gives next, and the languages it was asked for.
+  late List<Object?> answers;
+  late List<String> asked;
+  late int stops;
+
+  BasicMessageChannel<Object?> channel(String name) =>
+      BasicMessageChannel('dev.flutter.pigeon.loopd.VoiceApi.$name', VoiceApi.pigeonChannelCodec);
+
+  setUp(() {
+    answers = [];
+    asked = [];
+    stops = 0;
+  });
+
+  Future<AppDatabase> open(WidgetTester tester, {FakeShareApi? share}) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockDecodedMessageHandler<Object?>(channel('listen'), (message) async {
+      asked.add((message! as List<Object?>).single! as String);
+      final answer = answers.removeAt(0);
+      if (answer is Future<List<String>>) return [await answer];
+      return answer is PlatformException ? [answer.code, answer.message, null] : [answer];
+    });
+    for (final name in ['stop', 'cancel']) {
+      messenger.setMockDecodedMessageHandler<Object?>(channel(name), (_) async {
+        if (name == 'stop') stops++;
+        return [null];
+      });
+    }
+    final database = await pumpLoopdApp(
+      tester,
+      share: share,
+      seed: (database) async {
+        final ledger = LedgerEngine(database);
+        await ledger.ensureDefaults();
+        await ledger.addAccount(
+          kind: AccountKind.bank,
+          name: 'Federal Primary',
+          bankName: 'Federal Bank',
+          last4: '208',
+          makeDefault: true,
+        );
+      },
+    );
+    await tester.tap(find.byKey(LoopdTabBar.micKey));
+    await tester.pumpAndSettle();
+    return database;
+  }
+
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.tap(find.bySemanticsLabel(label));
+    // App lock's wait after another app's screen.
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+  }
+
+  Future<List<SpendingEntry>> spent(AppDatabase database) async =>
+      (await LedgerEngine(database).spending(DateTime(2000), DateTime(2100))).entries;
+
+  testWidgets('a spoken expense is shown, and saved only by Save, with Undo', (tester) async {
+    answers = [
+      ['spent 250 on lunch yesterday'],
+    ];
+    final database = await open(tester);
+    expect(asked, ['ta-IN'], reason: 'Tamil first');
+    expect(find.text('₹250'), findsOneWidget);
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('Yesterday, 10:00 am'), findsOneWidget);
+    expect(find.text('UPI, Federal Primary'), findsOneWidget);
+    expect(await spent(database), isEmpty, reason: 'nothing is saved yet');
+
+    await press(tester, 'Save');
+    expect(find.byType(VoiceScreen), findsNothing);
+    final entry = (await spent(database)).single;
+    expect((entry.amountPaise, entry.categoryId, entry.occurredAt.toLocal().hour), (25000, 'category-food', 10));
+    expect(find.textContaining('Saved ₹250'), findsOneWidget);
+    await press(tester, 'Undo');
+    expect(await spent(database), isEmpty);
+  });
+
+  testWidgets('words show while listening; Stop ends it', (tester) async {
+    final heard = Completer<List<String>>();
+    answers = [heard.future];
+    await open(tester);
+    expect(find.text('Listening'), findsOneWidget);
+    Voice.instance.onWords('note buy bulbs');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.bySemanticsLabel('note buy bulbs'), findsOneWidget);
+    expect(find.byType(ReadingChip), findsOneWidget, reason: 'understood while you speak');
+    Voice.instance.onWords('spent 250 on lunch');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('₹250'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsNothing, reason: 'it is still listening');
+    await tester.tap(find.byKey(VoiceScreen.stopKey));
+    expect(stops, 1);
+    heard.complete(['note buy bulbs']);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('buy bulbs'), findsOneWidget);
+    Voice.instance.onWords('');
+  });
+
+  testWidgets('a note and a task are saved too', (tester) async {
+    answers = [
+      ['note buy bulbs'],
+      ['task call plumber 6pm'],
+    ];
+    final database = await open(tester);
+    await press(tester, 'Save');
+    expect((await NotesEngine(database).notes()).single.body, 'buy bulbs');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.byKey(LoopdTabBar.micKey));
+    await tester.pumpAndSettle();
+    await press(tester, 'Save');
+    final task = (await TasksEngine(database).tasks()).single;
+    expect((task.title, task.minute), ('Call plumber', 18 * 60));
+    expect(task.remind, isNotNull, reason: 'a time turns on the reminder, as in the form');
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('two amounts heard: you pick one', (tester) async {
+    answers = [
+      ['lent 5000 to Arun for bike repair', 'lent 52 to Arun for bike repair', 'lent 5000 to Arun for bike repairs'],
+    ];
+    final database = await open(tester);
+    expect(find.text('Which amount?'), findsOneWidget);
+    expect(find.text('It was heard two ways.'), findsOneWidget);
+    await tester.tap(find.text('₹5,000'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lent to Arun'), findsOneWidget);
+    expect(find.text('Bike repair'), findsOneWidget);
+    await press(tester, 'Save');
+    expect((await LedgerEngine(database).lending()).owedPaise, 500000);
+  });
+
+  testWidgets('with something missing there is no Save: Edit opens the form', (tester) async {
+    answers = [
+      ['spent 250'],
+    ];
+    final database = await open(tester);
+    expect(find.text('Pick a category.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsNothing);
+    await press(tester, 'Edit');
+    expect(find.byType(ExpenseSheet), findsOneWidget);
+    expect(await spent(database), isEmpty);
+  });
+
+  testWidgets('what is missing is said alone; the rest stays', (tester) async {
+    answers = [
+      ['I gave 250 to Arun'],
+      <String>[],
+      ['emergency'],
+    ];
+    final database = await open(tester);
+    expect(find.text('Say what it was for.'), findsOneWidget);
+    await press(tester, 'Say the rest');
+    expect(find.text('₹250'), findsOneWidget, reason: 'nothing said: the entry is still there');
+    await press(tester, 'Say the rest');
+    expect(find.text('Lent to Arun'), findsOneWidget);
+    expect(find.text('Emergency'), findsOneWidget);
+    await press(tester, 'Save');
+    expect((await LedgerEngine(database).lending()).owedPaise, 25000);
+  });
+
+  testWidgets('while the rest is said, the entry shows', (tester) async {
+    final rest = Completer<List<String>>();
+    answers = [
+      ['I gave 250 to Arun'],
+      rest.future,
+    ];
+    await open(tester);
+    await tester.tap(find.bySemanticsLabel('Say the rest'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Say what it was for.'), findsOneWidget);
+    expect(find.text('₹250'), findsOneWidget);
+    Voice.instance.onWords('emergency');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Emergency'), findsOneWidget, reason: 'understood with the rest');
+    rest.complete(['emergency']);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    Voice.instance.onWords('');
+  });
+
+  testWidgets('"open dues" opens Dues', (tester) async {
+    answers = [
+      ['open dues'],
+    ];
+    await open(tester);
+    expect(find.byType(VoiceScreen), findsNothing);
+    final money = tester.widget<LoopdTabBar>(find.byType(LoopdTabBar)).currentIndex;
+    expect(money, 1);
+    expect(ProviderScope.containerOf(tester.element(find.byType(LoopdTabBar))).read(moneyShowsLendingProvider), isTrue);
+  });
+
+  testWidgets('"open maps" opens that app, or says there is none', (tester) async {
+    answers = [
+      ['open maps'],
+      ['open Spotify'],
+    ];
+    final share = FakeShareApi();
+    await open(tester, share: share);
+    expect(share.startedApps, ['maps']);
+    expect(find.byType(VoiceScreen), findsNothing);
+    await tester.tap(find.byKey(LoopdTabBar.micKey));
+    await tester.pumpAndSettle();
+    expect(share.startedApps, ['maps']);
+    expect(find.text('No page or app by that name'), findsOneWidget);
+    expect(find.text('“open Spotify”'), findsOneWidget);
+  });
+
+  testWidgets('each page opens by its name, in Tamil too', (tester) async {
+    answers = [
+      ['ஸ்பெண்ட் ட்ரெண்ட்ஸ் ஓபன் பண்ணு'],
+    ];
+    await open(tester);
+    expect(find.byType(VoiceScreen), findsNothing);
+    expect(find.byType(SpendingTrendsPage), findsOneWidget);
+    // App lock's wait after another app's screen.
+    await tester.pump(const Duration(milliseconds: 600));
+  });
+
+  testWidgets('a misheard page opens when no app has that name', (tester) async {
+    answers = [
+      ['ஓபன் பண்ணு', 'லென்ட் ஓபன் பண்ணு'],
+      ['நூல் ஓபன் பண்ணு'],
+    ];
+    await open(tester);
+    expect(tester.widget<LoopdTabBar>(find.byType(LoopdTabBar)).currentIndex, 1, reason: 'Dues, from the second guess');
+    await tester.tap(find.byKey(LoopdTabBar.micKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(MorePage), findsOneWidget);
+  });
+
+  testWidgets('a question is answered in place, and choices go to the cards', (tester) async {
+    answers = [
+      ['who owes me'],
+      ['dosa or biryani'],
+    ];
+    await open(tester);
+    expect(find.text('Nobody owes you'), findsOneWidget);
+    await press(tester, 'Ask something else');
+    expect(find.byType(VoiceScreen), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'dosa or biryani');
+  });
+
+  testWidgets('when it can’t: nothing heard, no internet, not clear', (tester) async {
+    answers = [
+      <String>[],
+      PlatformException(code: 'no_internet', message: 'x'),
+      ['hmm hello there'],
+    ];
+    await open(tester);
+    expect(find.text('Didn’t catch that'), findsOneWidget);
+    await press(tester, 'Say it again');
+    expect(find.text('No internet'), findsOneWidget);
+    expect(find.bySemanticsLabel('Say it again'), findsNothing);
+    await press(tester, 'Speak in English');
+    expect(asked, ['ta-IN', 'ta-IN', 'en-IN']);
+    expect(find.text('Not sure what that is'), findsOneWidget);
+    await press(tester, 'Type it');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'hmm hello there');
+  });
+
+  testWidgets('the language is kept for the next time', (tester) async {
+    answers = [<String>[], <String>[], <String>[]];
+    await open(tester);
+    await press(tester, 'Speak in English');
+    await press(tester, 'Close');
+    await tester.tap(find.byKey(LoopdTabBar.micKey));
+    await tester.pumpAndSettle();
+    expect(asked.last, 'en-IN');
+  });
+
+  testWidgets('it fits a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    answers = [
+      ['spent 250 on lunch'],
+      ['lent 5000 to Arun', 'lent 52 to Arun'],
+      <String>[],
+    ];
+    await open(tester);
+    await press(tester, 'Say it again');
+    expect(find.text('Which amount?'), findsOneWidget);
+    await press(tester, 'Neither, say it again');
+    expect(tester.takeException(), isNull);
+  });
+
+  test('another reading asks only about money, and only when the amount differs', () {
+    const words = CommandWords();
+    final now = DateTime(2026, 11, 15);
+    List<String> lines(List<String> readings) => heardLines(readings, words, now: now);
+    expect(lines([]), isEmpty);
+    expect(lines(['spent 250 on tea', 'spent 250 on tee']), ['spent 250 on tea']);
+    expect(lines(['spent 250 on tea', 'spent 50 on tea']), ['spent 250 on tea', 'spent 50 on tea']);
+    expect(lines(['note gate code 4471', 'spent 4471 on gate']), ['note gate code 4471']);
+    expect(lines(['hmm', 'spent 50 on tea']), ['spent 50 on tea'], reason: 'the one that makes sense');
+  });
+
+  /// What the owner's phone wrote for lines said by a computer's voice (1 Jan
+  /// 2027): each with its guesses, the best first. Made-up names and amounts.
+  test('the guess that makes sense is used', () {
+    final now = DateTime(2026, 11, 15);
+    const words = CommandWords(
+      categories: [
+        KnownCategory(id: 'fuel', name: 'Fuel'),
+        KnownCategory(id: 'food', name: 'Food'),
+      ],
+      people: [KnownPerson(id: 'arun', name: 'Arun', owedPaise: 0)],
+    );
+    final heard = <(List<String>, Object)>[
+      (['ஓபன் ஸ்கிரீன் டைம்', 'ஓப்பன் ஸ்கிரீன் டைம்'], LoopdPage.screenTime),
+      (['ஐயன்டா உள்ள போ', 'அய்யன்டா உள்ள போ', 'அய்யனார் உள்ள போ'], LoopdPage.agenda),
+      (['ஜூஸ் ஓபன் பண்ணு', 'ஓப்பன் பண்ணு', 'ஷுஸ் ஓப்பன் பண்ணு'], LoopdPage.shows),
+      (['பிரண்ட்ஸ் ஓப்பன் பண்ணு', 'ஓபன் பண்ணு'], LoopdPage.trends),
+      (['டியூஸ் ஓபன் பண்ணு', 'டியுஸ் ஓபன் பண்ணு'], LoopdPage.dues),
+      (['பால் ஓபன் பண்ணு', 'ஓபன் பண்ணு'], LoopdPage.vault),
+      (['டிக்கெட் காட்டு', 'டிக்கெட்ஸ் காட்டு'], LoopdPage.tickets),
+      (['மணி ஓப்பன் பண்ணு'], LoopdPage.money),
+      (['open land'], LoopdPage.dues),
+      (['open mode', 'open'], LoopdPage.more),
+      (['open world'], LoopdPage.vault),
+      (['open spending trains in money time', 'open spending trains in money tab'], LoopdPage.trends),
+      (['எவ்வளவு நோட்ஸ் இருக்கு நம்ம கிட்ட'], const SummaryQuestion(Summary.notes)),
+      (['நூடுல்ஸ் கம்மிங் எல்லோ இருக்கு', 'நூடுல்ஸ் எவ்வளவு இருக்கு'], const SummaryQuestion(Summary.notes)),
+      (['ரிவியூல என்ன இருக்கு'], const SummaryQuestion(Summary.toReview)),
+      (['ஏற்றனை டாஸ் பெண்டிங் இருக்கு', 'பெண்டிங் இருக்கு'], const TasksTodayQuestion()),
+      (['அடுத்த ட்ரீட் எப்போ', 'அடுத்த ட்ரில் எப்போ'], const NextTripQuestion()),
+      (['அயன் டா காட்டு', 'அய்யன்டா காட்டு'], LoopdPage.agenda),
+      (
+        [
+          'பெயிண்டிங் ட்ரின்ஸ காட்டு',
+          'ஸ்பெண்டிங் ட்ரின்ஸ காட்டு',
+          'பெயிண்டிங் ட்ரின்ஸ்க்கு காட்டு',
+          'பெயிண்டிங் ட்ரின்ஸ்கார்டு',
+        ],
+        LoopdPage.trends,
+      ),
+      (['open the walk', 'open the wall'], LoopdPage.vault),
+      (['how many task are pending'], const TasksTodayQuestion()),
+      (['how much is my screen time'], const ScreenTimeQuestion()),
+      (['biryani aur dosa', 'biryani aur Dausa'], const ChoiceCommand(['Biryani', 'Dosa'])),
+      (['should I eat biryani aur dosa'], const ChoiceCommand(['Eat biryani', 'Dosa'])),
+      (['பிரியாணி தோசையா', 'பிரியாணியா தோசையா'], const ChoiceCommand(['Biryani', 'Dosa'])),
+      (
+        ['length 500 to Arun for petrol'],
+        const LoanCommand(amountPaise: 50000, name: 'Arun', personId: 'arun', about: 'Petrol'),
+      ),
+    ];
+    for (final (readings, expected) in heard) {
+      final line = heardLines(readings, words, now: now).single;
+      final command = parseCommand(line, words, now: now);
+      expect(command is OpenCommand ? command.page : command, expected, reason: readings.first);
+    }
+    // "250 to" is heard as 252, and "250 on" as 251: nothing to ask.
+    String only(List<String> readings) => heardLines(readings, words, now: now).single;
+    expect(only(['Island 252 Ravi for lunch', 'Island and 250 to Ravi for lunch']), 'Island and 250 to Ravi for lunch');
+    expect(only(['lent 300 to Arun for petrol', 'lent 3002 Arun for petrol']), 'lent 300 to Arun for petrol');
+    expect(only(['spend 250 on lunch', 'spend 251 lunch']), 'spend 250 on lunch');
+  });
+}

@@ -84,7 +84,12 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           onTap: _letGo,
           child: ListView(
             // Room at the bottom for the capture button.
-            padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+            padding: EdgeInsets.fromLTRB(
+              LoopdSpace.gutter,
+              28,
+              LoopdSpace.gutter,
+              120 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               Semantics(
                 container: true,

@@ -150,7 +150,28 @@ void main() {
     expect(find.byType(ExpenseSheet), findsOneWidget);
     expect(fieldText(tester, ExpenseSheet.merchantFieldKey), 'Swiggy');
     expect(fieldText(tester, ExpenseSheet.noteFieldKey), isEmpty, reason: 'the shop is not said twice');
-    expect(find.textContaining('Yesterday, '), findsOneWidget);
+    expect(
+      find.textContaining('Yesterday, 10:00'),
+      findsOneWidget,
+      reason: 'a past day with no time (owner, 1 Jan 2027)',
+    );
+  });
+
+  testWidgets('a loan said in Tamil opens the lend sheet with the friend, day and time', (tester) async {
+    await openSheet(
+      tester,
+      seed: (ledger) async {
+        await wallet(ledger);
+        await _lend(ledger, 'Arun', 3500);
+      },
+    );
+    await type(tester, 'நேத்து அருணுக்கு 5000 ரூபாய் கடன் கொடுத்தேன்');
+    for (final chip in ['Amount ₹5,000', 'Friend Arun', 'Date Yesterday']) {
+      expect(find.bySemanticsLabel(chip), findsOneWidget, reason: chip);
+    }
+    await press(tester, 'Record loan · ₹5,000');
+    expect(find.byType(LendSheet), findsOneWidget);
+    expect(find.textContaining('Yesterday, 10:00'), findsOneWidget);
   });
 
   testWidgets('an emptied line greys the button again', (tester) async {

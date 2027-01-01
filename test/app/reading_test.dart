@@ -57,9 +57,21 @@ void main() {
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
     // 130% is the aim; 150% leaves room.
     // 320 wide is a common phone with Android's largest display size.
-    for (final (size, width) in [(1.3, 392.7), (1.5, 392.7), (1.3, 320.0), (1.5, 320.0)]) {
-      testWidgets('reads at ${(size * 100).round()}%, ${width.round()} wide, ${theme.name}', (tester) async {
-        tester.view.physicalSize = Size(width * 2.75, 2340);
+    // Colours are read on a screen so tall that nothing is behind the floating
+    // bar, where a page fades out. Narrow, the rule takes a neighbour's colour
+    // for the text's.
+    for (final (size, width, tall) in [
+      (1.3, 392.7, false),
+      (1.5, 392.7, false),
+      (1.3, 320.0, false),
+      (1.5, 320.0, false),
+      (1.3, 392.7, true),
+      (1.5, 392.7, true),
+    ]) {
+      testWidgets('reads at ${(size * 100).round()}%, ${width.round()} wide, ${tall ? 'tall, ' : ''}${theme.name}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width * 2.75, tall ? 6600 : 2340);
         tester.view.devicePixelRatio = 2.75;
         tester.platformDispatcher.textScaleFactorTestValue = size;
         addTearDown(tester.view.reset);
@@ -69,8 +81,7 @@ void main() {
         Future<void> check({bool contrast = true}) async {
           await tester.pumpAndSettle();
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          // Narrow, the rule takes a neighbour's colour for the text's.
-          if (contrast && width > 320) await expectLater(tester, meetsGuideline(textContrastGuideline));
+          if (contrast && tall) await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
 
         Future<void> open(String name, {bool contrast = true}) async {
@@ -113,7 +124,8 @@ void main() {
         await tab('Tickets');
         await tab('Planner');
         await open('Agenda');
-        await tab('More');
+        await tab('Today');
+        await open('More');
         await open('Vault, ');
         await back();
         await open('Screen time');

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/more_page.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/errors/app_exception.dart';
@@ -74,7 +73,7 @@ void main() {
   }
 
   Future<void> openMore(WidgetTester tester) async {
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
   }
 

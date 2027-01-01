@@ -5,20 +5,27 @@ import 'app_tab.dart';
 /// The tab bar icons, drawn from the mockup's SVG paths (24 by 24, 1.9 stroke,
 /// round caps and joins) so they match the design exactly.
 class TabIcon extends StatelessWidget {
-  const TabIcon({required this.tab, required this.color, super.key});
+  const TabIcon({required this.tab, required this.color, this.filled = false, super.key});
 
   final AppTab tab;
   final Color color;
 
+  /// The tab you are on has its shape filled.
+  final bool filled;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(size: const Size.square(24), painter: _TabIconPainter(tab, color));
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(24),
+    painter: _TabIconPainter(tab, color, filled: filled),
+  );
 }
 
 class _TabIconPainter extends CustomPainter {
-  _TabIconPainter(this.tab, this.color);
+  _TabIconPainter(this.tab, this.color, {required this.filled});
 
   final AppTab tab;
   final Color color;
+  final bool filled;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,9 +36,27 @@ class _TabIconPainter extends CustomPainter {
       ..strokeWidth = 1.9
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    for (final path in _paths(tab)) {
-      canvas.drawPath(path, stroke);
+    final [shape, ...lines] = _paths(tab);
+    if (!filled) {
+      for (final path in [shape, ...lines]) {
+        canvas.drawPath(path, stroke);
+      }
+      return;
     }
+    // The lines are cut out of the filled shape.
+    canvas
+      ..saveLayer(null, Paint())
+      ..drawPath(shape, Paint()..color = color)
+      ..drawPath(shape, stroke);
+    final cut = Paint()
+      ..blendMode = BlendMode.clear
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round;
+    for (final line in lines) {
+      canvas.drawPath(line, cut);
+    }
+    canvas.restore();
   }
 
   static List<Path> _paths(AppTab tab) => switch (tab) {
@@ -61,10 +86,6 @@ class _TabIconPainter extends CustomPainter {
       _line(9, 12, 16, 12),
       _line(9, 16, 14, 16),
     ],
-    // Four rounded squares.
-    AppTab.more => [
-      for (final (x, y) in const [(4.0, 4.0), (13.0, 4.0), (4.0, 13.0), (13.0, 13.0)]) _rounded(x, y, 7, 7, 2),
-    ],
   };
 
   static Path _polygon(List<(double, double)> points) =>
@@ -78,5 +99,6 @@ class _TabIconPainter extends CustomPainter {
     ..lineTo(x2, y2);
 
   @override
-  bool shouldRepaint(_TabIconPainter oldDelegate) => oldDelegate.tab != tab || oldDelegate.color != color;
+  bool shouldRepaint(_TabIconPainter oldDelegate) =>
+      oldDelegate.tab != tab || oldDelegate.color != color || oldDelegate.filled != filled;
 }

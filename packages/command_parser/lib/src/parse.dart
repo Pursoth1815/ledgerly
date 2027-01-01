@@ -11,6 +11,8 @@ import 'when.dart';
 
 part 'ask.dart';
 part 'choose.dart';
+part 'open.dart';
+part 'tamil.dart';
 
 /// The id Cash has in the ledger: a loan or repayment typed with "cash".
 const cashAccountId = 'cash';
@@ -18,16 +20,25 @@ const cashAccountId = 'cash';
 /// Reads [line] into a draft or a [Question], or null when it is neither:
 /// a question this part can't answer, or words with no amount and no type.
 Command? parseCommand(String line, CommandWords words, {required DateTime now}) {
-  final text = line.trim();
-  if (text.isEmpty) return null;
-  final note = RegExp(r'^notes?\b\s*[:\-]?\s*', caseSensitive: false).firstMatch(text);
-  if (note != null) return NoteCommand(text.substring(note.end).trim());
+  final typed = line.trim();
+  final said = _fromTamil(_corrected(typed), words);
+  if (said == null || said.isEmpty) return null;
+  // "notes open pannu" and "notes count" are about the notes, not one of them.
+  if (RegExp(r'^notes?\b', caseSensitive: false).hasMatch(typed)) {
+    if (_openEnd.hasMatch(typed) && _words(typed).length <= 4) return _open(typed);
+    if (RegExp(r'^notes? count$', caseSensitive: false).hasMatch(typed)) return const SummaryQuestion(Summary.notes);
+  }
+  final note = RegExp(r'^notes?\b\s*[:\-]?\s*', caseSensitive: false);
+  if (note.firstMatch(typed) case final start?) return NoteCommand(typed.substring(start.end).trim());
+  if (note.firstMatch(said) case final start?) return NoteCommand(said.substring(start.end).trim());
+  final text = said;
 
   final l = _Line(text);
   if (l.length == 0) return null;
   // Each kind reads its own copy, so words one tried are free for the next.
   // A task comes first: "task check screen time" makes a task.
   if (_task(_Line(text), now) case final task?) return task;
+  if (_open(text) case final open?) return open;
   if (toolOf(text) case final tool?) return ToolCommand(tool);
   if (_question(_Line(text), words, now) case final question?) return question;
   // "pick" or "should I" says it is a choice, whatever else is in it.
@@ -36,11 +47,54 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   if (_questionWords.contains(l.low[0])) return null;
   if (text.endsWith('?')) return _choices(text);
   // Money first: "spent 250 on tea or coffee" is an expense.
-  return _loan(_Line(text), words) ??
-      _repayment(_Line(text), words) ??
+  return _loan(_lentTo(text, words), words, now) ??
+      _repayment(_Line(text), words, now) ??
       _expense(_Line(text), words, now) ??
       _choices(text);
 }
+
+/// [line] with [more] said after it, for what [line] leaves out: the reason of
+/// a loan, [joint] "for", or who it was for, "to". A whole entry, a question
+/// or anything else that stands by itself takes the place of [line].
+String addToLine(String line, String more, String joint, CommandWords words, {required DateTime now}) {
+  final alone = parseCommand(more, words, now: now);
+  final whole = switch (alone) {
+    null || ChoiceCommand() => false,
+    ExpenseCommand(:final categoryId, :final note, :final shop) => (categoryId ?? note ?? shop) != null,
+    _ => true,
+  };
+  if (whole) return more;
+  final before = _fromTamil(_corrected(line.trim()), words) ?? line;
+  final after = _tamilLetter.hasMatch(more) ? _Tamil(more, words).phrase : more.trim();
+  final lead = RegExp('^$joint\\s+', caseSensitive: false);
+  final end = RegExp('\\s+$joint\$', caseSensitive: false);
+  return [before.replaceFirst(end, ''), joint, after.replaceFirst(lead, '')].where((part) => part.isNotEmpty).join(' ');
+}
+
+/// The line as it was meant: speech writes "9:00 a.m.", and in "paid 250 for
+/// tea sorry 350" the amount is 350. "I" before what was done says nothing, and
+/// "lent" is often heard as "length" or "learnt" (owner's voice, 1 Jan 2027).
+String _corrected(String line) => line
+    .replaceAllMapped(RegExp(r'(?<![a-z])([ap])\.\s?m\b\.?', caseSensitive: false), (m) => '${m[1]!.toLowerCase()}m')
+    .replaceFirstMapped(
+      RegExp(
+        r'(?<![\w:/.,])((?:₹|rs\.? ?)?\d[\d,.]*)(?![\w:/])(.*?)\s(?:sorry|சாரி|ஸாரி)\s+((?:₹|rs\.? ?)?\d[\d,.]*)(?![\w:/])',
+        caseSensitive: false,
+      ),
+      (m) => '${m[3]}${m[2]}',
+    )
+    .replaceFirst(_iDid, '')
+    .replaceFirst(_heardAsLent, 'lent');
+
+final _iDid = RegExp(
+  "^i(?:['’]ve| have)?\\s+(?=(?:${{..._lendVerbs, ..._spendVerbs, ..._gotVerbs}.join('|')}|$_likeLent)\\b)",
+  caseSensitive: false,
+);
+const _likeLent = 'length|learnt|learned|learn|land|len|lint|island(?: and)?';
+
+/// Only with an amount, and "to" or "for", after it, as in "learnt 500 to
+/// Arun". "Island" is "I lent".
+final _heardAsLent = RegExp('^(?:$_likeLent)(?=\\s.*\\d)(?=.*\\s(?:to|for)\\s)', caseSensitive: false);
 
 const _questionWords = {'how', 'what', 'who', 'whom', 'when', 'where', 'which', 'why', 'show'};
 
@@ -88,22 +142,43 @@ TaskCommand? _task(_Line l, DateTime now) {
   );
 }
 
+/// "Aage 500 to Arun": the verb was heard as a word that means nothing here,
+/// and the money went to someone in Lending, so it was lent.
+_Line _lentTo(String text, CommandWords words) {
+  final l = _Line(text);
+  final first = l.low[0];
+  if (l.length < 4 || _amountOf(first) != null || _amountOf(l.low[1]) == null) return l;
+  if ({..._lendVerbs, ..._spendVerbs, ..._gotVerbs, ..._filler}.contains(first) || isEverydayWord(first)) return l;
+  final named = [...words.categories.map((one) => one.name), ...words.shops.keys];
+  if (named.any((name) => _words(name).contains(first))) return l;
+  final to = l.indexOf('to');
+  if (to == null || _knownPerson(_Line(text), words, from: to + 1, onlyAt: true) == null) return l;
+  return _Line(text.replaceFirst(RegExp(r'^\S+'), 'lent'));
+}
+
 // --- Lending ----------------------------------------------------------------
 
 const _lendVerbs = {'lent', 'lend', 'loaned', 'loan', 'gave', 'give', 'given'};
 const _backVerbs = {'paid', 'gave', 'returned', 'sent', 'repaid', 'transferred', 'gpayed', 'paying'};
 const _gotVerbs = {'got', 'received', 'recd', 'recieved', 'collected'};
 
-LoanCommand? _loan(_Line l, CommandWords words) {
+LoanCommand? _loan(_Line l, CommandWords words, DateTime now) {
   if (!_lendVerbs.contains(l.low[0])) return null;
   l.use(0);
+  final date = _paidOn(l, now);
+  final minute = _paidAt(l);
   final account = _moneyInAccount(l, words);
   final amount = _amount(l, words);
   final known = _knownPerson(l, words, from: 1);
   String? name = known?.name;
   if (name == null) {
     final to = l.indexOf('to', from: 1);
-    final at = to != null && to + 1 < l.length ? to + 1 : (l.low.length > 1 && l.isFree(1) ? 1 : null);
+    // "lent 250 Ravi": the "to" is often not heard.
+    var next = 1;
+    while (next < l.length && !l.isFree(next)) {
+      next++;
+    }
+    final at = to != null && to + 1 < l.length ? to + 1 : (next < l.length ? next : null);
     if (at != null && l.isFree(at) && _amountOf(l.low[at]) == null && !_filler.contains(l.low[at])) {
       l.use(at);
       if (to != null) l.use(to);
@@ -125,16 +200,20 @@ LoanCommand? _loan(_Line l, CommandWords words) {
     personId: known?.id,
     about: about == null || about.isEmpty ? null : about,
     accountId: account,
+    date: _past(date, now),
+    minute: minute,
   );
 }
 
-RepaymentCommand? _repayment(_Line l, CommandWords words) {
+RepaymentCommand? _repayment(_Line l, CommandWords words, DateTime now) {
   // "got 2000 from Arun", "received 450 back from Divya".
   if (_gotVerbs.contains(l.low[0])) {
     final from = l.indexOf('from', from: 1);
     if (from == null || from + 1 >= l.length) return null;
     l.use(0);
     l.use(from);
+    final date = _paidOn(l, now);
+    final minute = _paidAt(l);
     final account = _moneyInAccount(l, words);
     final amount = _amount(l, words);
     if (amount == null) return null;
@@ -144,6 +223,8 @@ RepaymentCommand? _repayment(_Line l, CommandWords words) {
       amountPaise: amount,
       personId: known?.id,
       accountId: account,
+      date: _past(date, now),
+      minute: minute,
     );
   }
   // "Arun paid 2000", "Arun paid back 550", "Divya returned 700".
@@ -164,6 +245,8 @@ RepaymentCommand? _repayment(_Line l, CommandWords words) {
   for (final word in const ['back', 'me']) {
     if (l.indexOf(word, from: after + 1) case final at?) l.use(at);
   }
+  final date = _paidOn(l, now);
+  final minute = _paidAt(l);
   final account = _moneyInAccount(l, words);
   final amount = _amount(l, words);
   if (amount == null) return null;
@@ -172,6 +255,8 @@ RepaymentCommand? _repayment(_Line l, CommandWords words) {
     amountPaise: amount,
     personId: known?.id,
     accountId: account,
+    date: _past(date, now),
+    minute: minute,
   );
 }
 
@@ -220,6 +305,7 @@ ExpenseCommand? _expense(_Line l, CommandWords words, DateTime now) {
   // The day and who was paid come out first, so "24" in "on 24 nov" is not
   // the amount and "to Swiggy" is not an account.
   final date = _paidOn(l, now);
+  final minute = _paidAt(l);
   final payee = _payee(l);
   final saidMethod = _method(l);
   final candidates = switch (saidMethod) {
@@ -250,14 +336,14 @@ ExpenseCommand? _expense(_Line l, CommandWords words, DateTime now) {
       _categoryByName(l, words) ??
       _categoryByKeyword(l, words);
   final note = _sentence(l.rest());
-  final today = DateTime(now.year, now.month, now.day);
   return ExpenseCommand(
     amountPaise: amount,
     method: method,
     accountId: method == PayMethod.cash ? null : found?.account.id,
     categoryId: categoryId,
     shop: payee ?? shop?.name,
-    date: date == today ? null : date,
+    date: _past(date, now),
+    minute: minute,
     // "spent 305 on Swiggy to Swiggy" says the shop twice.
     note: note.isEmpty || note.toLowerCase() == payee?.toLowerCase() ? null : note,
   );
@@ -273,6 +359,21 @@ DateTime? _paidOn(_Line l, DateTime now) {
     l.useRange(i, i + found.used);
     if (i > 0 && const {'on', 'dated', 'date'}.contains(l.low[i - 1])) l.use(i - 1);
     return found.day;
+  }
+  return null;
+}
+
+/// [day], or null for today, the forms' default.
+DateTime? _past(DateTime? day, DateTime now) => day == DateTime(now.year, now.month, now.day) ? null : day;
+
+/// The time it was paid, when the line says one: "at 6 pm", "18:30".
+int? _paidAt(_Line l) {
+  for (var i = 1; i < l.length; i++) {
+    final found = timeAt(l.low, i);
+    if (found == null || [for (var j = i; j < i + found.used; j++) l.used.contains(j)].contains(true)) continue;
+    l.useRange(i, i + found.used);
+    if (const {'at', 'by'}.contains(l.low[i - 1])) l.use(i - 1);
+    return found.minute;
   }
   return null;
 }
@@ -405,7 +506,13 @@ const _generic = {
     }
     final nick = _words(account.nickname).where((word) => !_generic.contains(word)).toList();
     if (nick.isNotEmpty) {
-      if (l.findPhrase(nick) case final at?) hits.add((at: at, score: 2, length: nick.length));
+      var at = l.findPhrase(nick);
+      // "for emergency" is the reason, also with an account of that name
+      // (owner, 1 Jan 2027).
+      while (at != null && at > 0 && l.low[at - 1] == 'for') {
+        at = l.findPhrase(nick, from: at + 1);
+      }
+      if (at != null) hits.add((at: at, score: 2, length: nick.length));
     }
     for (final word in _bankWords(account.bankName)) {
       if (l.findPhrase([word]) case final at?) {

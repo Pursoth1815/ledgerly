@@ -97,10 +97,50 @@ GoRouter appRouter(Ref ref) {
                         tasks: const TasksView(onPay: payTask),
                         onMakeTask: makeTaskFromNote,
                       ),
-                      AppTab.more => const MorePage(),
                     },
                   ),
                   routes: [
+                    // More, from Today's top row. Over the tabs, like Screen
+                    // time: no tab bar on it (owner, 1 Jan 2027).
+                    if (tab == AppTab.today)
+                      GoRoute(
+                        path: 'more',
+                        parentNavigatorKey: root,
+                        builder: (context, state) => const MorePage(),
+                        routes: [
+                          // Phase 8: the Document Vault, with its categories and
+                          // documents inside it. Over the tabs, like Screen time,
+                          // so no tab can be switched to from inside it (owner,
+                          // 12 Dec 2026).
+                          GoRoute(
+                            path: 'vault',
+                            parentNavigatorKey: root,
+                            builder: (context, state) => const VaultScreen(),
+                            routes: [
+                              GoRoute(
+                                path: 'category/:category',
+                                parentNavigatorKey: root,
+                                builder: (context, state) =>
+                                    VaultCategoryScreen(categoryId: state.pathParameters['category']!),
+                                routes: [
+                                  GoRoute(
+                                    path: 'document/:document',
+                                    parentNavigatorKey: root,
+                                    builder: (context, state) =>
+                                        DocumentScreen(documentId: state.pathParameters['document']!),
+                                  ),
+                                ],
+                              ),
+                              GoRoute(
+                                path: 'document/:document',
+                                parentNavigatorKey: root,
+                                builder: (context, state) =>
+                                    DocumentScreen(documentId: state.pathParameters['document']!),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     // Over the tabs, like Screen time: no tab bar on it (owner,
                     // 19 Dec 2026).
                     if (tab == AppTab.money)
@@ -154,37 +194,6 @@ GoRouter appRouter(Ref ref) {
                           name: state.path,
                           child: TicketPage(tripId: state.pathParameters['trip']!),
                         ),
-                      ),
-                    // Phase 8: the Document Vault, with its categories and
-                    // documents inside it. Over the tabs, like Screen time,
-                    // so no tab can be switched to from inside it (owner,
-                    // 12 Dec 2026).
-                    if (tab == AppTab.more)
-                      GoRoute(
-                        path: 'vault',
-                        parentNavigatorKey: root,
-                        builder: (context, state) => const VaultScreen(),
-                        routes: [
-                          GoRoute(
-                            path: 'category/:category',
-                            parentNavigatorKey: root,
-                            builder: (context, state) =>
-                                VaultCategoryScreen(categoryId: state.pathParameters['category']!),
-                            routes: [
-                              GoRoute(
-                                path: 'document/:document',
-                                parentNavigatorKey: root,
-                                builder: (context, state) =>
-                                    DocumentScreen(documentId: state.pathParameters['document']!),
-                              ),
-                            ],
-                          ),
-                          GoRoute(
-                            path: 'document/:document',
-                            parentNavigatorKey: root,
-                            builder: (context, state) => DocumentScreen(documentId: state.pathParameters['document']!),
-                          ),
-                        ],
                       ),
                   ],
                 ),

@@ -5,7 +5,9 @@ abstract final class RoutePaths {
   static const money = '/money';
   static const tickets = '/tickets';
   static const planner = '/planner';
-  static const more = '/more';
+
+  /// Opened from Today's top row, over the tabs (owner, 1 Jan 2027).
+  static const more = '$today/more';
 
   /// Spending trends, over the tabs from Money (mockup 5e, Phase 11, part 2).
   static const spendingTrends = '$money/trends';
@@ -50,8 +52,8 @@ abstract final class RoutePaths {
   /// Whether [path] is in the Vault.
   static bool inVault(String? path) => path != null && (path == vault || path.startsWith('$vault/'));
 
-  /// Screen time, over the tabs (mockup 11), from More's tile and Today's
-  /// hourglass. Android only.
+  /// Screen time, over the tabs (mockup 11), from More's tile.
+  /// Android only.
   static const screenTime = '/screen-time';
 
   /// The Review Inbox, over the tabs (proposal section 5). `?bank=YESBNK`

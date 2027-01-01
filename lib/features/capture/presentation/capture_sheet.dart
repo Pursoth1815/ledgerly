@@ -34,15 +34,16 @@ import 'providers/capture_providers.dart';
 /// [shortcuts] says what each shortcut opens and [onDraft] what each draft
 /// opens. `app/` passes them in, because the forms belong to other features
 /// (architecture rule 3). [onPaste] does the same for "Paste a bank
-/// message".
+/// message". [line] is there already, such as words that were spoken.
 Future<void> showCaptureSheet(
   BuildContext context, {
   required VoidCallback onPaste,
   Map<CaptureShortcut, VoidCallback> shortcuts = const {},
   ValueChanged<Command>? onDraft,
+  String? line,
 }) => showLoopdSheet<void>(
   context: context,
-  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft),
+  builder: (_) => _CaptureSheet(shortcuts: shortcuts, onPaste: onPaste, onDraft: onDraft, line: line),
 );
 
 /// The shortcut tiles in the mockup's order, with Paste before [parked], the
@@ -50,18 +51,19 @@ Future<void> showCaptureSheet(
 enum CaptureShortcut { expense, lent, trip, note, task, parked }
 
 class _CaptureSheet extends ConsumerStatefulWidget {
-  const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft});
+  const _CaptureSheet({required this.shortcuts, required this.onPaste, required this.onDraft, required this.line});
 
   final Map<CaptureShortcut, VoidCallback> shortcuts;
   final VoidCallback onPaste;
   final ValueChanged<Command>? onDraft;
+  final String? line;
 
   @override
   ConsumerState<_CaptureSheet> createState() => _CaptureSheetState();
 }
 
 class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
-  final _input = TextEditingController();
+  late final _input = TextEditingController(text: widget.line);
 
   /// The last answer shown, kept while the next one is worked out, so it
   /// doesn't flash away on every key.
@@ -156,7 +158,7 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
       _picked = null;
       _picking = false;
     }
-    final accent = reading == null ? null : _toneColors(reading.tone, c).$1;
+    final accent = reading == null ? null : toneColors(reading.tone, c).$1;
     final draft = reading?.draft;
     final onDraft = widget.onDraft;
     void open(VoidCallback? opens, String label, int phase) {
@@ -273,6 +275,8 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
             key: const ValueKey('capture-line'),
             decide: deciding ? (picking: _picking, again: _picked != null) : null,
             controller: _input,
+            // Ready to type on, unless the words already make sense.
+            autofocus: widget.line != null && command == null,
             accent: accent,
             reading: reading,
             onGo: switch (reading?.copy) {
@@ -297,7 +301,7 @@ class _CaptureSheetState extends ConsumerState<_CaptureSheet> {
 }
 
 /// A tone's colour and its tint.
-(Color, Color) _toneColors(CaptureTone tone, LoopdColors c) => switch (tone) {
+(Color, Color) toneColors(CaptureTone tone, LoopdColors c) => switch (tone) {
   CaptureTone.money => (c.money, c.moneyTint),
   CaptureTone.card => (c.creditCard, c.creditCardTint),
   CaptureTone.cash => (c.cash, c.cashTint),
@@ -341,7 +345,7 @@ class _Understood extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (reading.chips.isNotEmpty)
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) _Chip(chip)]),
+          Wrap(spacing: 6, runSpacing: 6, children: [for (final chip in reading.chips) ReadingChip(chip)]),
         if (answer != null) ...[if (reading.chips.isNotEmpty) const SizedBox(height: LoopdSpace.md), _Answer(answer)],
         if (reading.result case final result?) ...[
           if (reading.chips.isNotEmpty) const SizedBox(height: LoopdSpace.md),
@@ -448,7 +452,7 @@ class _Examples extends StatelessWidget {
                         widthFactor: 1,
                         child: Text(
                           example,
-                          style: LoopdType.small.copyWith(color: _toneColors(tone, c).$1, fontWeight: FontWeight.w700),
+                          style: LoopdType.small.copyWith(color: toneColors(tone, c).$1, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -469,6 +473,7 @@ class _Examples extends StatelessWidget {
 class _LineBar extends StatelessWidget {
   const _LineBar({
     required this.controller,
+    required this.autofocus,
     required this.accent,
     required this.reading,
     required this.onGo,
@@ -477,6 +482,7 @@ class _LineBar extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final bool autofocus;
   final Color? accent;
   final CaptureReading? reading;
   final VoidCallback? onGo;
@@ -511,6 +517,7 @@ class _LineBar extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              autofocus: autofocus,
               style: LoopdType.body.copyWith(color: c.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
               cursorColor: c.textPrimary,
               textInputAction: TextInputAction.done,
@@ -650,7 +657,7 @@ class _AnswerRow extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(color: _toneColors(row.tone, c).$1, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: toneColors(row.tone, c).$1, shape: BoxShape.circle),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -678,14 +685,14 @@ class _AnswerRow extends StatelessWidget {
 
 /// AMOUNT ₹250: a small capital label and the value, in the module's colour
 /// on its tint.
-class _Chip extends StatelessWidget {
-  const _Chip(this.chip);
+class ReadingChip extends StatelessWidget {
+  const ReadingChip(this.chip, {super.key});
 
   final CaptureChip chip;
 
   @override
   Widget build(BuildContext context) {
-    final (color, tint) = _toneColors(chip.tone, context.colors);
+    final (color, tint) = toneColors(chip.tone, context.colors);
     return Semantics(
       label: '${chip.label} ${chip.value}',
       excludeSemantics: true,
@@ -743,7 +750,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (color, tint) = _toneColors(tone, c);
+    final (color, tint) = toneColors(tone, c);
     return Semantics(
       button: true,
       label: semantics,

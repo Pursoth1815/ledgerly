@@ -72,6 +72,14 @@ object FestivalIcons {
     fun on(day: LocalDate): LoopdIcon =
         moving[day] ?: fixed[day.monthValue to day.dayOfMonth] ?: LoopdIcon.EVERYDAY
 
+    /**
+     * The opening screen to play on [day] (ADR 0027), named as in
+     * assets/openings: each time Loopd is opened from its icon.
+     * A notification or a share opens straight away.
+     */
+    fun opening(day: LocalDate, fromIcon: Boolean): String? =
+        on(day).takeIf { it != LoopdIcon.EVERYDAY && fromIcon }?.name?.lowercase()
+
     /** Android closes Loopd when its icon changes, so never this soon after it was used. */
     private const val AWAY_MILLIS = 10 * 60 * 1000L
 

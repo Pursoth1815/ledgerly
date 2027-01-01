@@ -39,7 +39,7 @@ class PlannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
-  /// The note showing Pin, Share, Copy and Delete; one at a time.
+  /// The note showing Share and Delete; one at a time.
   String? _selected;
 
   NotesEngine get _engine => ref.read(notesEngineProvider);

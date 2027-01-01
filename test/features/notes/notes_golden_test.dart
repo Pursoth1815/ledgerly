@@ -129,6 +129,18 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_checklist_$name.png'));
     });
 
+    testWidgets('a long checklist, with Add item in view, $name', (tester) async {
+      await pump(tester, brightness);
+      await tester.longPress(find.bySemanticsLabel(RegExp('^Trichy trip, ')));
+      await tester.pumpAndSettle();
+      for (final item in ['Power bank', 'Sunscreen', 'Two towels', 'Medicines', 'Snacks', 'Earphones', 'Cash', 'Hat']) {
+        await tester.enterText(find.byKey(NoteSheet.addItemKey), item);
+        await tester.tap(find.byKey(NoteSheet.addButtonKey));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/note_long_list_$name.png'));
+    });
+
     testWidgets('New note, text, $name', (tester) async {
       await pump(tester, brightness);
       // The shell's round button opens it on Notes (owner, 12 Dec 2026).

@@ -49,9 +49,8 @@ Future<void> showNoteSheet(
 
 /// A long press on [note] opens all of it in a window the width of the
 /// screen, to read and to edit right there: its title, words, rows and
-/// colour, with Pin, Share, Copy and Delete at the bottom (owner, 31 Dec
-/// 2026, replacing the window that was only to read). It is saved as you
-/// type; a tap outside closes it. Emptied, it is deleted, with Undo.
+/// colour, with Share and Delete at the bottom; Pin and Copy are on its card
+/// (owner, 1 Jan 2027). It is saved as you type; a tap outside closes it. Emptied, it is deleted, with Undo.
 Future<void> showNoteWindow(
   BuildContext context,
   Note note, {
@@ -66,7 +65,7 @@ Future<void> showNoteWindow(
     barrierDismissible: true,
     barrierLabel: 'Close',
     barrierColor: context.colors.scrim,
-    transitionDuration: LoopdMotion.of(context).standard,
+    transitionDuration: LoopdMotion.of(context).quick,
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: LoopdMotion.spring, reverseCurve: Curves.easeIn);
       return FadeTransition(
@@ -197,11 +196,12 @@ class NoteSheet extends ConsumerStatefulWidget {
   static const titleKey = ValueKey('note-title');
   static const bodyKey = ValueKey('note-body');
   static const anyColourKey = ValueKey('note-any-colour');
+
+  /// The field for the next item, and its +.
   static const addItemKey = ValueKey('note-add-item');
+  static const addButtonKey = ValueKey('note-add-button');
   static const shareKey = ValueKey('note-share');
   static const windowKey = ValueKey('note-window');
-  static const pinKey = ValueKey('note-pin');
-  static const copyKey = ValueKey('note-copy');
   static const deleteKey = ValueKey('note-delete');
 
   /// How long typing pauses before it is saved.
@@ -265,6 +265,14 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
   late final List<_Row> _rows = [
     for (final item in tickedLast(widget.note?.items ?? const <NoteItem>[])) _Row(item.text, done: item.done),
   ];
+
+  /// The next item, typed in the field under the list. It stays in view
+  /// however long the list is (40a, owner, 1 Jan 2027).
+  final _next = TextEditingController();
+  final _nextFocus = FocusNode();
+
+  /// The item just added, tinted while more are typed.
+  _Row? _added;
 
   /// Where the ticked rows start: they stay at the bottom.
   int get _firstTicked {
@@ -354,8 +362,10 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     super.initState();
     _engine = ref.read(notesEngineProvider);
     WidgetsBinding.instance.addObserver(this);
-    if (_kind == NoteKind.checklist && _rows.isEmpty) _rows.add(_Row(''));
+    _nextFocus.addListener(_focusMoved);
   }
+
+  void _focusMoved() => setState(() {});
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -371,6 +381,8 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     _finish();
     _title.dispose();
     _body.dispose();
+    _next.dispose();
+    _nextFocus.dispose();
     for (final row in _rows) {
       row.dispose();
     }
@@ -383,7 +395,11 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     body: _kind == NoteKind.text ? _body.text : '',
     // A row just ticked may still be on its way down.
     items: _kind == NoteKind.checklist
-        ? tickedLast([for (final row in _rows) NoteItem(row.text.text, done: row.done)])
+        ? tickedLast([
+            for (final row in _rows) NoteItem(row.text.text, done: row.done),
+            // Still in the field: kept if the note closes now.
+            NoteItem(_next.text),
+          ])
         : const [],
     colour: _colour,
     pinned: _pinned,
@@ -463,25 +479,43 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
             for (final line in _body.text.split('\n'))
               if (line.trim().isNotEmpty) _Row(line.trim()),
           ]);
-        if (_rows.isEmpty) _rows.add(_Row(''));
       } else {
         _body.text = [
-          for (final row in _rows)
-            if (row.text.text.trim().isNotEmpty) row.text.text.trim(),
+          for (final text in [for (final row in _rows) row.text.text, _next.text])
+            if (text.trim().isNotEmpty) text.trim(),
         ].join('\n');
+        _next.clear();
       }
       _kind = kind;
     });
   }
 
-  /// A new row after [after], or after the last one still to do, ready to
-  /// type in. It never goes among the ticked rows.
-  void _addRow({int? after}) {
+  /// A new row after the one at [after], ready to type in. It never goes
+  /// among the ticked rows.
+  void _addRow({required int after}) {
     final row = _Row('');
-    final at = after == null ? _firstTicked : min(after + 1, _firstTicked);
-    _changed(() => _rows.insert(at, row));
+    _changed(() => _rows.insert(min(after + 1, _firstTicked), row));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) row.focus.requestFocus();
+    });
+  }
+
+  /// Puts what is in the field at the end of the rows still to do, in view,
+  /// with the field ready for the next one.
+  void _addNext() {
+    _nextFocus.requestFocus();
+    final text = _next.text.trim();
+    if (text.isEmpty) return;
+    final row = _Row(text);
+    _changed(() {
+      _rows.insert(_firstTicked, row);
+      _next.clear();
+      _added = row;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = row.key.currentContext;
+      if (!mounted || at == null) return;
+      Scrollable.ensureVisible(at, alignment: 1, duration: LoopdMotion.of(context).standard).ignore();
     });
   }
 
@@ -584,12 +618,15 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
         ),
       ),
     );
+    final list = _kind == NoteKind.checklist;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final typing = list && _nextFocus.hasFocus && keyboard > 0;
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(bottom: keyboard),
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.md, vertical: LoopdSpace.xxl),
+            padding: EdgeInsets.symmetric(horizontal: LoopdSpace.md, vertical: typing ? LoopdSpace.md : LoopdSpace.xxl),
             child: Material(
               key: NoteSheet.windowKey,
               color: Color.alphaBlend(look.tint, c.surface),
@@ -602,47 +639,50 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // A list's title stays too, above the rows.
+                      if (list)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(26, 26, 24, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _heading(c, look, when),
+                          ),
+                        ),
                       Flexible(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(26, 26, 24, 18),
+                          padding: EdgeInsets.fromLTRB(list ? 16 : 26, list ? 0 : 26, list ? 16 : 24, list ? 0 : 18),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ..._heading(c, look, when),
-                              if (_kind == NoteKind.text) _textBody(c, look) else ..._rowsAndAdd(c),
-                            ],
+                            children: list ? _checklist() : [..._heading(c, look, when), _textBody(c, look)],
                           ),
                         ),
                       ),
-                      Padding(padding: const EdgeInsets.fromLTRB(21, 0, 16, 10), child: _controls(c, look)),
-                      Container(
-                        margin: const EdgeInsets.only(left: 5),
-                        decoration: BoxDecoration(
-                          border: Border(top: BorderSide(color: look.accent.withValues(alpha: 0.18))),
+                      if (list)
+                        Padding(padding: EdgeInsets.fromLTRB(21, 8, 16, typing ? 12 : 10), child: _addField(c, look)),
+                      // While items are typed, the room is the list's.
+                      if (!typing)
+                        Padding(padding: const EdgeInsets.fromLTRB(21, 0, 16, 10), child: _controls(c, look)),
+                      if (!typing)
+                        Container(
+                          margin: const EdgeInsets.only(left: 5),
+                          decoration: BoxDecoration(
+                            border: Border(top: BorderSide(color: look.accent.withValues(alpha: 0.18))),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm, vertical: 4),
+                          child: Row(
+                            children: [
+                              action(NoteSheet.shareKey, Icons.share_outlined, 'Share', _share),
+                              action(
+                                NoteSheet.deleteKey,
+                                Icons.delete_outline_rounded,
+                                'Delete',
+                                () => Navigator.of(context).pop(true),
+                                colour: c.danger,
+                              ),
+                            ],
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm, vertical: 4),
-                        child: Row(
-                          children: [
-                            action(
-                              NoteSheet.pinKey,
-                              _pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                              _pinned ? 'Unpin' : 'Pin',
-                              () => _changed(() => _pinned = !_pinned),
-                              colour: _pinned ? look.accent : null,
-                            ),
-                            action(NoteSheet.shareKey, Icons.share_outlined, 'Share', _share),
-                            action(NoteSheet.copyKey, Icons.copy_rounded, 'Copy', () => copyNote(context, _input)),
-                            action(
-                              NoteSheet.deleteKey,
-                              Icons.delete_outline_rounded,
-                              'Delete',
-                              () => Navigator.of(context).pop(true),
-                              colour: c.danger,
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ],
@@ -673,8 +713,12 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
                 Expanded(
                   child: _kind == NoteKind.text
                       ? _textBody(c, look)
-                      : ListView(padding: EdgeInsets.zero, children: _rowsAndAdd(c)),
+                      : SingleChildScrollView(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _checklist()),
+                        ),
                 ),
+                if (_kind == NoteKind.checklist)
+                  Padding(padding: const EdgeInsets.only(top: 8), child: _addField(c, look)),
               ],
             ),
           ),
@@ -740,8 +784,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
     ),
   );
 
-  /// The checklist's rows, then Add item.
-  List<Widget> _rowsAndAdd(LoopdColors c) {
+  List<Widget> _checklist() {
     final look = noteLook(context, _colour);
     return [
       for (final (index, row) in _rows.indexed)
@@ -749,40 +792,83 @@ class _NoteSheetState extends ConsumerState<NoteSheet> with WidgetsBindingObserv
           key: row.key,
           animation: _slide,
           builder: (context, child) => Transform.translate(offset: Offset(0, _slidOff(row)), child: child),
-          child: _ChecklistRow(
-            row: row,
-            look: look,
-            onToggle: () => _toggle(row),
-            onChanged: _changed,
-            onNext: () => _addRow(after: index),
-            onRemove: _rows.length > 1 || row.text.text.isNotEmpty ? () => _removeRow(row) : null,
-            onMakeTask: widget.onMakeTask,
-          ),
-        ),
-      Semantics(
-        container: true,
-        child: LoopdPressable(
-          key: NoteSheet.addItemKey,
-          onTap: _addRow,
-          label: 'Add item',
-          pressedScale: 0.98,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: LoopdSize.minTouch),
-            child: Row(
-              children: [
-                Icon(Icons.add_rounded, size: 20, color: c.textMuted),
-                const SizedBox(width: 10),
-                Text(
-                  'Add item',
-                  style: LoopdType.body.copyWith(color: c.textMuted, fontSize: 18, fontWeight: FontWeight.w500),
-                ),
-              ],
+          child: AnimatedContainer(
+            duration: LoopdMotion.of(context).standard,
+            // The tint is a little wider than the row.
+            padding: widget.note == null ? null : const EdgeInsets.only(left: 10, right: 8),
+            decoration: BoxDecoration(
+              color: look.accent.withValues(alpha: row == _added && _nextFocus.hasFocus ? 0.16 : 0),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: _ChecklistRow(
+              row: row,
+              look: look,
+              onToggle: () => _toggle(row),
+              onChanged: _changed,
+              onNext: () => _addRow(after: index),
+              onRemove: () => _removeRow(row),
+              onMakeTask: widget.onMakeTask,
             ),
           ),
         ),
-      ),
     ];
   }
+
+  /// Add item: type, then + or Enter, one after another.
+  Widget _addField(LoopdColors c, LoopdNoteColour look) => AnimatedContainer(
+    duration: LoopdMotion.of(context).quick,
+    padding: const EdgeInsetsDirectional.only(start: 20, end: 4),
+    decoration: BoxDecoration(
+      color: c.textPrimary.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(26),
+      border: Border.all(color: _nextFocus.hasFocus ? look.accent : Colors.transparent, width: 2),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: TextField(
+            key: NoteSheet.addItemKey,
+            controller: _next,
+            focusNode: _nextFocus,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => _changed(),
+            // Instead of moving on to another field.
+            onEditingComplete: _addNext,
+            style: LoopdType.body.copyWith(color: c.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+            cursorColor: look.accent,
+            decoration: InputDecoration.collapsed(
+              hintText: 'Add item',
+              hintStyle: LoopdType.body.copyWith(color: c.textSecondary, fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        // Part of the field, so a tap doesn't close the keyboard first.
+        TextFieldTapRegion(
+          child: Semantics(
+            container: true,
+            child: LoopdPressable(
+              key: NoteSheet.addButtonKey,
+              onTap: _addNext,
+              label: 'Add item',
+              pressedScale: 0.9,
+              child: SizedBox.square(
+                dimension: LoopdSize.minTouch,
+                child: Center(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: look.accent, shape: BoxShape.circle),
+                    child: Icon(Icons.add_rounded, size: 24, color: c.onAccent),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _pickColour() async {
     final picked = await showNoteColourPicker(context, _colour);
@@ -903,8 +989,7 @@ class _ChecklistRow extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onNext;
 
-  /// Null for the only row while it is empty.
-  final VoidCallback? onRemove;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -997,7 +1082,7 @@ class _ChecklistRow extends StatelessWidget {
             // take the button away mid-tap.
             ListenableBuilder(
               listenable: row.focus,
-              builder: (context, _) => row.focus.hasFocus && onRemove != null
+              builder: (context, _) => row.focus.hasFocus
                   ? TextFieldTapRegion(
                       child: LoopdRoundButton(
                         icon: Icons.close_rounded,

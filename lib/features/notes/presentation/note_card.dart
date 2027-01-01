@@ -9,9 +9,9 @@ import 'note_look.dart';
 
 /// One note in the Planner's two columns (mockup 8): its colour, title, the
 /// first lines or checklist rows, and when it was last edited. Tapping it
-/// presses it in with a ring in its colour and shows Pin, Share and Delete
-/// below; tapping again, or outside, puts them away. A text note has Copy on
-/// the card itself, a checklist only in its window (owner, 1 Jan 2027). A
+/// presses it in with a ring in its colour and shows Share and Delete below;
+/// tapping again, or outside, puts them away. Pin is at the top right and Copy
+/// at the bottom right, for words and checklists alike (owner, 1 Jan 2027). A
 /// long press opens all of it to read and edit ([onLongPress]; owner, 31 Dec
 /// 2026).
 class NoteCard extends StatelessWidget {
@@ -44,12 +44,12 @@ class NoteCard extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onDelete;
 
-  /// Share, beside Pin, Copy and Delete (owner, 12 Dec 2026).
+  /// Share, beside Delete (owner, 12 Dec 2026).
   final VoidCallback? onShare;
   final VoidCallback? onLongPress;
 
-  /// A text note with something under its title.
-  bool get _canCopy => !note.isChecklist && note.body.trim().isNotEmpty;
+  /// Something under its title.
+  bool get _canCopy => note.isChecklist ? note.items.isNotEmpty : note.body.trim().isNotEmpty;
 
   String get _label {
     final parts = [
@@ -100,35 +100,28 @@ class NoteCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (note.title.isNotEmpty || note.pinned) ...[
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    note.title,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: LoopdType.bodyStrong.copyWith(
-                                      color: c.textPrimary,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.3,
-                                    ),
-                                  ),
+                          if (note.title.isNotEmpty) ...[
+                            // Clear of the pin.
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 26),
+                              child: Text(
+                                note.title,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: LoopdType.bodyStrong.copyWith(
+                                  color: c.textPrimary,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.3,
                                 ),
-                                if (note.pinned) ...[
-                                  const SizedBox(width: 6),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2),
-                                    child: Icon(Icons.push_pin_rounded, size: 15, color: look.accent),
-                                  ),
-                                ],
-                              ],
+                              ),
                             ),
                             const SizedBox(height: 10),
                           ],
-                          ..._preview(c, look),
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(end: note.title.isEmpty ? 26 : 0),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _preview(c, look)),
+                          ),
                           // The day it was edited, at the bottom left, clear of
                           // Copy (owner, 1 Jan 2027).
                           Padding(
@@ -143,22 +136,21 @@ class NoteCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                PositionedDirectional(
+                  end: 2,
+                  top: 6,
+                  child: _Corner(
+                    icon: note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                    label: note.pinned ? 'Unpin note' : 'Pin note',
+                    colour: look.accent,
+                    onTap: onPin,
+                  ),
+                ),
                 if (_canCopy)
                   PositionedDirectional(
                     end: 2,
                     bottom: 0,
-                    child: Semantics(
-                      container: true,
-                      child: LoopdPressable(
-                        onTap: onCopy,
-                        label: 'Copy note',
-                        pressedScale: 0.85,
-                        child: SizedBox.square(
-                          dimension: 44,
-                          child: Icon(Icons.copy_rounded, size: 17, color: look.accent),
-                        ),
-                      ),
-                    ),
+                    child: _Corner(icon: Icons.copy_rounded, label: 'Copy note', colour: look.accent, onTap: onCopy),
                   ),
               ],
             ),
@@ -175,13 +167,6 @@ class NoteCard extends StatelessWidget {
                     excluding: !selected,
                     child: Row(
                       children: [
-                        _Action(
-                          icon: note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                          label: note.pinned ? 'Unpin note' : 'Pin note',
-                          colour: c.textPrimary,
-                          fill: actionFill,
-                          onTap: onPin,
-                        ),
                         if (onShare case final share?)
                           _Action(
                             icon: Icons.share_outlined,
@@ -266,6 +251,27 @@ class NoteCard extends StatelessWidget {
       const SizedBox(height: 3),
     ];
   }
+}
+
+/// Pin or Copy, in a corner of the card.
+class _Corner extends StatelessWidget {
+  const _Corner({required this.icon, required this.label, required this.colour, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final Color colour;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: LoopdPressable(
+      onTap: onTap,
+      label: label,
+      pressedScale: 0.85,
+      child: SizedBox.square(dimension: 44, child: Icon(icon, size: 17, color: colour)),
+    ),
+  );
 }
 
 class _Action extends StatelessWidget {

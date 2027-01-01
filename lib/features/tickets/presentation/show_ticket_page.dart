@@ -12,6 +12,7 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import 'providers/tickets_providers.dart';
+import 'ticket_tone.dart';
 import 'tickets_parts.dart';
 
 /// Show ticket (mockup `ShowTicket.dc.html`, T6): the ticket's own PDF or
@@ -58,6 +59,7 @@ class _ShowTicketPageState extends ConsumerState<ShowTicketPage> {
     final c = context.colors;
     final tripAsync = ref.watch(tripProvider(widget.tripId));
     final trip = tripAsync.value;
+    final tone = trip == null ? null : ticketTone(c, trip);
     final now = widget.clock();
     const sides = EdgeInsets.symmetric(horizontal: LoopdSpace.gutter);
     Widget note(String text) => Padding(
@@ -110,8 +112,8 @@ class _ShowTicketPageState extends ConsumerState<ShowTicketPage> {
                       key: ShowTicketPage.brightnessKey,
                       icon: _bright ? Icons.wb_sunny_rounded : Icons.wb_sunny_outlined,
                       label: 'Full brightness',
-                      background: _bright ? c.travelTint : c.surfaceRaised,
-                      foreground: _bright ? c.travel : c.textMuted,
+                      background: _bright && tone != null ? tone.tint : c.surfaceRaised,
+                      foreground: _bright && tone != null ? tone.accent : c.textMuted,
                       onTap: _toggleBrightness,
                     ),
                   ),

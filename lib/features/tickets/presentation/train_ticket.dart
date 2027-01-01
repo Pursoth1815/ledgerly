@@ -35,6 +35,7 @@ enum TrainSky {
     plate: Color(0xFFD5EEF0),
     plateInk: Color(0xFF0D3A56),
     band: Color(0xFFB4532A),
+    tone: (Color(0xFF155072), Color(0xFF4BA3DC)),
     view: [Color(0xFF7CC4EA), Color(0xFFFFE3A3)],
   ),
   evening(
@@ -54,6 +55,7 @@ enum TrainSky {
     plate: Color(0xFFF9DCE4),
     plateInk: Color(0xFF4A1B3F),
     band: Color(0xFFB4532A),
+    tone: (Color(0xFFA33A54), Color(0xFFF0728F)),
     view: [Color(0xFFB65A86), Color(0xFFFFC46B)],
   ),
   night(
@@ -73,6 +75,7 @@ enum TrainSky {
     plate: Color(0xFFC9D8F7),
     plateInk: Color(0xFF0F2566),
     band: Color(0xFFC9303B),
+    tone: (Color(0xFF1D45A4), Color(0xFF6F92E6)),
     view: [Color(0xFF0F2566), Color(0xFF3E63BE)],
   );
 
@@ -93,6 +96,7 @@ enum TrainSky {
     required this.plate,
     required this.plateInk,
     required this.band,
+    required this.tone,
     required this.view,
   });
 
@@ -120,6 +124,9 @@ enum TrainSky {
   final Color plate;
   final Color plateInk;
   final Color band;
+
+  /// The ticket's own colour, and its bright shade, for what is around it.
+  final (Color, Color) tone;
 
   /// Out of a seater's window.
   final List<Color> view;

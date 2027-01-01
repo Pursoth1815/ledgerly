@@ -33,6 +33,7 @@ Code depends downward only, and there are no cycles. `app/` is the only place th
 | --- | --- | --- | --- |
 | `lib/main.dart` | The entry point; calls `bootstrap()` | Anything else | [0A] |
 | `lib/app/` | Start-up (`bootstrap.dart`, which also holds Loopd in portrait), flavour config, router, shell, the start-up failure screen. `shell/tab_reset.dart` puts a tab you leave back to its start while it is hidden (owner, 12 Dec 2026): the tab's root page is rebuilt under a new key, and a page opened inside a tab (`TabPage`) is closed without its animation. Screen time and the Vault's pages go on the root navigator, over the tab bar | Business rules, queries | [0A] |
+| `lib/app/opening/` | A festival's opening screen: the scene player and the screen that fades to the app (ADR 0027). Its scenes, `assets/openings/`, are made from the mockup by `tool/opening_scenes.py` | The drawings themselves | [14] |
 | `lib/app/background/` | The headless engine's start-up (`backgroundMain()` in `main.dart` calls it) and the list of every background job | Job logic | [0B] |
 | `lib/core/database/` | `AppDatabase`, encrypted opening, migrations; later `tables/<owner>.dart` | Queries for one feature (those go in that owner's DAO) | [0A] |
 | `lib/core/security/` | Access to Keystore-protected keys; later the crypto calls | Key material stored in Dart | [0A] |

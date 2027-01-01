@@ -30,12 +30,13 @@ import '../design_system/font_licenses.dart';
 import 'app.dart';
 import 'background/app_jobs.dart';
 import 'config/app_config.dart';
+import 'opening/opening_screen.dart';
 import 'startup_failure_app.dart';
 
 final _log = Logger('app.bootstrap');
 
 /// Starts the app (ADR 0001): logging, flavour config, the encrypted
-/// database, then the first frame. If the data cannot be opened, a failure
+/// database, then the first frame, or a festival's opening screen before it. If the data cannot be opened, a failure
 /// screen is shown and nothing is touched.
 ///
 /// On Android the app first becomes the only database writer (ADR 0013): a
@@ -46,6 +47,10 @@ Future<void> bootstrap() async {
   // Portrait only, on every screen (owner, 12 Dec 2026). The manifest says
   // so too, so Android never turns the first frame sideways.
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+  // A festival's opening screen plays while the data opens (ADR 0027).
+  final scene = await loadOpeningScene();
+  void show(Widget app) => runApp(scene == null ? app : OpeningScreen(scene: scene, app: app));
+  if (scene != null) runApp(OpeningScreen(scene: scene));
   final directory = await getApplicationSupportDirectory();
   final logs = LogStore(Directory(p.join(directory.path, 'logs')));
   configureLogging(logs);
@@ -61,7 +66,7 @@ Future<void> bootstrap() async {
   } on AppException catch (error) {
     _log.severe('startup_failed code=${error.code}');
     await background?.engineFailed(error.code);
-    runApp(StartupFailureApp(error: error));
+    show(StartupFailureApp(error: error));
     return;
   }
   // Cash in hand, the bookkeeping accounts and the default categories, and
@@ -72,7 +77,7 @@ Future<void> bootstrap() async {
   } on AppException catch (error) {
     _log.severe('startup_failed code=${error.code}');
     await background?.engineFailed(error.code);
-    runApp(StartupFailureApp(error: error));
+    show(StartupFailureApp(error: error));
     return;
   }
   if (background != null) {
@@ -93,7 +98,7 @@ Future<void> bootstrap() async {
   final name = await ProfileNameStore(database).load();
   final setup = await SetupStore(database).load();
 
-  runApp(
+  show(
     ProviderScope(
       observers: const [LogObserver()],
       overrides: [

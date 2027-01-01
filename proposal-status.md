@@ -880,7 +880,7 @@ Fixed and changed before the phone check. The owner tests everything on the phon
 
 **13, the billing date:** an opened card shows how the bill running now grew day by day, when it closes, what it comes to at this pace (from the third day) and the last bill's total. A card with no billing day shows what was spent this month, as before.
 
-**From the owner's phone test, 1 Jan 2027 (database version 39)**
+**From the owner's phone test, 1 Jan 2027 (database version 40)**
 
 - **Notes:** the day is at the bottom left of a card, and Copy at the bottom right of a text note. A checklist is copied from its window. The six colours stay, and a rainbow dot beside them opens a round colour wheel for any other colour (instead of six more dots). A ticked row is struck out gradually, then slides to the bottom.
 - **My QR:** the word UPI is gone from the bank card and the QR card. An ID added later doesn't replace the one picked. The light passes over each card as it comes to the front. The ID cards are lower.
@@ -893,3 +893,13 @@ Fixed and changed before the phone check. The owner tests everything on the phon
 - **Tests that failed on 1 January** or in the first hours of a month now use a fixed day.
 
 **14, the icon (ADR 0026):** on the day only, for New Year, Pongal, Republic and Independence Day, Valentine's Day, Ramzan and Bakrid, Tamil New Year, May Day, Vinayagar Chaturthi, Teachers' Day (5 September), Ayudha Pooja, Deepavali, Halloween, Karthigai Deepam and Christmas. The moving dates are in for 2027 only; 2028's go in when Tamil Nadu's list is out.
+
+**The owner's list after #164, 1 Jan 2027 (`fix/notes-tickets-splash`, no database change)**
+
+Built and checked, Not Yet Verified on the phone:
+
+- Notes: Pin at the top right and Copy at the bottom right of a card; a note's window has only Share and Delete; a long press opens it after 0.3 s.
+- Add item stays in view above the colours in a long checklist, and each item added is followed by the next (40a and 40b).
+- Everything around a ticket takes the ticket's own colour, not purple.
+
+- 14 moving opening screens, one for each festival icon (rounds 97 and 98, group 41, ADR 0027). Each plays when Loopd is opened from its icon that day, for about 3.5 seconds; a tap ends it. Other days stay as they were.

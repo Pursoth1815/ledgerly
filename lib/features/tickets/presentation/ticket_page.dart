@@ -18,6 +18,7 @@ import '../../../design_system/loopd_typography.dart';
 import 'bus_ticket.dart';
 import 'providers/tickets_providers.dart';
 import 'ticket_reminders.dart';
+import 'ticket_tone.dart';
 import 'tickets_parts.dart';
 import 'train_ticket.dart';
 import 'trip_sheet.dart';
@@ -97,6 +98,7 @@ class _TicketPageState extends ConsumerState<TicketPage> {
     final tripAsync = ref.watch(tripProvider(widget.tripId));
     final trip = tripAsync.value;
     if (tripAsync.hasValue && (trip == null || trip.planned)) _close();
+    final tone = trip == null ? null : ticketTone(c, trip);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -134,19 +136,20 @@ class _TicketPageState extends ConsumerState<TicketPage> {
             const SizedBox(height: LoopdSpace.xl),
             if (tripAsync.hasError)
               const LoopdErrorNote('This ticket could not be loaded. Go back and open it again.')
-            else if (trip != null && !trip.planned) ...[
+            else if (trip != null && tone != null && !trip.planned) ...[
               if (trip.kind == TripKind.train)
                 TrainTicket(trip: trip, now: now, onArrival: () => _pickArrival(trip))
               else
                 BusTicket(trip: trip, now: now, onArrival: () => _pickArrival(trip)),
               const SizedBox(height: LoopdSpace.xl),
               if (trip.extras.boardingFrom case final from? when trip.kind == TripKind.train) ...[
-                _BoardingNote('Boarding allowed from $from only · from the railway SMS'),
+                _BoardingNote('Boarding allowed from $from only · from the railway SMS', tone),
                 const SizedBox(height: LoopdSpace.xl),
               ],
               if (trip.kind == TripKind.bus &&
                   (trip.extras.conductorPhone != null || (expectsBusSms(trip) && trip.isUpcoming(now)))) ...[
                 _Conductor(
+                  tone: tone,
                   phone: trip.extras.conductorPhone,
                   onCall: ref.read(journeyPlatformProvider).isAvailable
                       ? (phone) => ref.read(journeyPlatformProvider).dial(phone)
@@ -157,25 +160,26 @@ class _TicketPageState extends ConsumerState<TicketPage> {
               // Show ticket opens the ticket's own PDF or photo; the pass
               // above already says the rest (owner, 7 Dec 2026: no Big pass).
               if (_attaching)
-                const TicketFileLoading()
+                TicketFileLoading(colour: tone.accent, tint: tone.tint)
               else if (trip.file != null)
                 LoopdButton(
                   key: TicketPage.showKey,
                   label: 'Show ticket',
-                  accent: c.travel,
+                  accent: tone.solid,
+                  foreground: onTicketSolid,
                   onTap: () => context.push(RoutePaths.showTicket(trip.id)),
                 )
               else if (ref.read(ticketFilesProvider).isAvailable)
                 LoopdDashedButton(
                   key: TicketPage.attachKey,
                   label: 'Attach the ticket PDF or photo',
-                  color: c.travel,
+                  color: tone.accent,
                   onTap: () => _attach(trip),
                 ),
               if (_fileError case final error?) ...[const SizedBox(height: LoopdSpace.md), LoopdErrorNote(error)],
               if (ref.watch(exactAlarmsProvider).value case final exact? when trip.isUpcoming(now)) ...[
                 const SizedBox(height: LoopdSpace.xxl),
-                TicketReminders(trip: trip, exact: exact),
+                TicketReminders(trip: trip, exact: exact, tone: tone),
               ],
             ],
           ],
@@ -235,16 +239,17 @@ String phoneText(String phone) => phone.length == 10 ? '${phone.substring(0, 5)}
 /// Where boarding is allowed from, when the railway SMS names another
 /// station than the start (6b).
 class _BoardingNote extends StatelessWidget {
-  const _BoardingNote(this.text);
+  const _BoardingNote(this.text, this.tone);
 
   final String text;
+  final TicketTone tone;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg, vertical: LoopdSpace.md),
-      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: tone.tint, borderRadius: BorderRadius.circular(16)),
       child: Text(
         text,
         style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
@@ -257,8 +262,9 @@ class _BoardingNote extends StatelessWidget {
 /// conductor, which opens the dialer. Until the SMS comes, what it will
 /// bring.
 class _Conductor extends StatelessWidget {
-  const _Conductor({required this.phone, required this.onCall});
+  const _Conductor({required this.phone, required this.onCall, required this.tone});
 
+  final TicketTone tone;
   final String? phone;
 
   /// Null where the dialer can't be opened.
@@ -271,7 +277,7 @@ class _Conductor extends StatelessWidget {
     final call = onCall;
     return Container(
       padding: const EdgeInsets.fromLTRB(LoopdSpace.lg, 14, 14, 14),
-      decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: tone.tint, borderRadius: BorderRadius.circular(20)),
       child: Row(
         children: [
           Expanded(
@@ -302,8 +308,8 @@ class _Conductor extends StatelessWidget {
               key: TicketPage.callKey,
               icon: Icons.call_rounded,
               label: 'Call conductor',
-              background: c.travel,
-              foreground: c.onAccent,
+              background: tone.solid,
+              foreground: onTicketSolid,
               onTap: phone == null || call == null ? null : () => call(phone),
             ),
           ),

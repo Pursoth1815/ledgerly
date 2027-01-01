@@ -902,4 +902,4 @@ Built and checked, Not Yet Verified on the phone:
 - Add item stays in view above the colours in a long checklist, and each item added is followed by the next (40a and 40b).
 - Everything around a ticket takes the ticket's own colour, not purple.
 
-- 14 moving opening screens, one for each festival icon (rounds 97 and 98, group 41, ADR 0027). Each plays the first time Loopd is opened from its icon that day, for about 3.5 seconds; a tap ends it. Other days stay as they were.
+- 14 moving opening screens, one for each festival icon (rounds 97 and 98, group 41, ADR 0027). Each plays when Loopd is opened from its icon that day, for about 3.5 seconds; a tap ends it. Other days stay as they were.

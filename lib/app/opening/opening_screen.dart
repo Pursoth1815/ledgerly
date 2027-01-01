@@ -8,8 +8,8 @@ import 'opening_scene.dart';
 
 final _log = Logger('app.opening');
 
-/// Today's festival scene, the first time Loopd is opened from its icon that
-/// day; null on every other opening, and when the phone's animations are off.
+/// Today's festival scene, when Loopd is opened from its icon; null on every
+/// other opening, and when the phone's animations are off.
 Future<OpeningScene?> loadOpeningScene() async {
   // iOS has one icon and no festivals yet (Coming Soon).
   if (defaultTargetPlatform != TargetPlatform.android) return null;

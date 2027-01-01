@@ -29,13 +29,11 @@ class FestivalIconsTest {
     }
 
     @Test
-    fun `a festival's opening screen plays once that day, from the icon`() {
+    fun `a festival's opening screen plays on its day, from the icon`() {
         val newYear = LocalDate.of(2027, 1, 1)
-        assertEquals("new_year", FestivalIcons.opening(newYear, null, fromIcon = true))
-        assertEquals("new_year", FestivalIcons.opening(newYear, "2026-12-25", fromIcon = true))
-        assertEquals(null, FestivalIcons.opening(newYear, "2027-01-01", fromIcon = true))
-        assertEquals(null, FestivalIcons.opening(newYear, null, fromIcon = false))
-        assertEquals(null, FestivalIcons.opening(newYear.plusDays(1), null, fromIcon = true))
+        assertEquals("new_year", FestivalIcons.opening(newYear, fromIcon = true))
+        assertEquals(null, FestivalIcons.opening(newYear, fromIcon = false))
+        assertEquals(null, FestivalIcons.opening(newYear.plusDays(1), fromIcon = true))
     }
 
     @Test

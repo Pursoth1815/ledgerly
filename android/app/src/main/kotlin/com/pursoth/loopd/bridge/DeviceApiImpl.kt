@@ -45,10 +45,7 @@ class DeviceApiImpl private constructor(private val context: Context) : DeviceAp
     override fun festivalOpening(): String? {
         val intent = activity?.intent
         val fromIcon = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
-        val played = context.getSharedPreferences("opening", Context.MODE_PRIVATE)
-        val today = LocalDate.now()
-        val festival = FestivalIcons.opening(today, played.getString("day", null), fromIcon) ?: return null
-        played.edit().putString("day", today.toString()).apply()
+        val festival = FestivalIcons.opening(LocalDate.now(), fromIcon) ?: return null
         context.logEvent(TAG, "opening_played festival=$festival")
         return festival
     }

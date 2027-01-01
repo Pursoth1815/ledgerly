@@ -2776,8 +2776,7 @@ class DeviceApi {
   }
 
   /// The festival whose opening screen plays now, as in `assets/openings/`:
-  /// the first time Loopd is opened from its icon on that day, else null
-  /// (ADR 0027).
+  /// when Loopd is opened from its icon on that day, else null (ADR 0027).
   Future<String?> festivalOpening() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.DeviceApi.festivalOpening$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

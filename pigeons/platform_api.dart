@@ -298,8 +298,7 @@ abstract class DeviceApi {
   void todayReady();
 
   /// The festival whose opening screen plays now, as in `assets/openings/`:
-  /// the first time Loopd is opened from its icon on that day, else null
-  /// (ADR 0027).
+  /// when Loopd is opened from its icon on that day, else null (ADR 0027).
   String? festivalOpening();
 }
 

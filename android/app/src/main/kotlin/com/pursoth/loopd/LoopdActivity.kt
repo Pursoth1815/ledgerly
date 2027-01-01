@@ -1,6 +1,7 @@
 package com.pursoth.loopd
 
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import com.pursoth.loopd.background.BackgroundRuntime
@@ -34,8 +35,10 @@ import com.pursoth.loopd.bridge.UsageApi
 import com.pursoth.loopd.bridge.UsageApiImpl
 import com.pursoth.loopd.icon.FestivalIconWorker
 import com.pursoth.loopd.icon.FestivalIcons
+import com.pursoth.loopd.icon.LoopdIcon
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import java.time.LocalDate
 
 class LoopdActivity : FlutterActivity() {
     private var connection: EngineConnection? = null
@@ -55,6 +58,11 @@ class LoopdActivity : FlutterActivity() {
     override fun onStart() {
         super.onStart()
         FestivalIcons.onScreen(applicationContext, true)
+        // Android's own opening screen shows the icon that was tapped, so a
+        // festival's is always right. On other days it is Loopd's logo, as
+        // designed. Android keeps this for the next opening (ADR 0027).
+        val everyday = FestivalIcons.on(LocalDate.now()) == LoopdIcon.EVERYDAY
+        splashScreen.setSplashScreenTheme(if (everyday) R.style.LaunchThemeEveryday else Resources.ID_NULL)
     }
 
     override fun onStop() {

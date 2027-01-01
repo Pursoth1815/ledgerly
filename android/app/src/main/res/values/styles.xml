@@ -6,6 +6,10 @@
              the Flutter engine draws its first frame -->
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/loopd_background</item>
+    </style>
+    <!-- The opening screen on a day with no festival: Loopd's logo instead of
+         the tapped icon. Set by LoopdActivity (ADR 0027). -->
+    <style name="LaunchThemeEveryday" parent="LaunchTheme">
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>
     <!-- Theme applied to the Android Window as soon as the process has started.

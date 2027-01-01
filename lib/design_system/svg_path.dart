@@ -4,9 +4,9 @@ import 'dart:ui';
 /// Flutter [Path], so icons can be drawn exactly as designed.
 ///
 /// It supports what the mockups use: move, line, horizontal, vertical,
-/// cubic and smooth cubic curves, elliptical arcs and close, in absolute
-/// (capital) and relative (lower-case) form. Anything else throws a
-/// [FormatException], so a typo fails in tests rather than drawing wrongly.
+/// cubic and quadratic curves with their smooth forms, elliptical arcs and
+/// close, in absolute (capital) and relative (lower-case) form. Anything else
+/// throws a [FormatException], so a typo fails in tests rather than drawing wrongly.
 Path parseSvgPath(String data) {
   final path = Path();
   final tokens = _tokens(data);
@@ -14,8 +14,8 @@ Path parseSvgPath(String data) {
   var command = '';
   var x = 0.0, y = 0.0; // the current point
   var startX = 0.0, startY = 0.0; // where the current figure began
-  var controlX = 0.0, controlY = 0.0; // the last cubic's second control point
-  var lastWasCubic = false;
+  var controlX = 0.0, controlY = 0.0; // the last curve's last control point
+  var lastWasCubic = false, lastWasQuadratic = false;
 
   bool atNumber() => i < tokens.length && tokens[i] is double;
   double next() {
@@ -27,7 +27,7 @@ Path parseSvgPath(String data) {
     if (tokens[i] is String) command = tokens[i++] as String;
     final relative = command == command.toLowerCase();
     final dx = relative ? x : 0.0, dy = relative ? y : 0.0;
-    var cubic = false;
+    var cubic = false, quadratic = false;
     switch (command.toUpperCase()) {
       case 'M':
         x = dx + next();
@@ -64,6 +64,19 @@ Path parseSvgPath(String data) {
         y = dy + next();
         path.cubicTo(x1, y1, controlX, controlY, x, y);
         cubic = true;
+      case 'Q' || 'T':
+        if (command.toUpperCase() == 'Q') {
+          controlX = dx + next();
+          controlY = dy + next();
+        } else {
+          // The control point mirrors the last quadratic's.
+          controlX = lastWasQuadratic ? 2 * x - controlX : x;
+          controlY = lastWasQuadratic ? 2 * y - controlY : y;
+        }
+        x = dx + next();
+        y = dy + next();
+        path.quadraticBezierTo(controlX, controlY, x, y);
+        quadratic = true;
       case 'A':
         final rx = next(), ry = next(), rotation = next();
         final largeArc = next() != 0, sweep = next() != 0;
@@ -85,6 +98,7 @@ Path parseSvgPath(String data) {
         throw FormatException('Unsupported path command "$command" in "$data"');
     }
     lastWasCubic = cubic;
+    lastWasQuadratic = quadratic;
   }
   return path;
 }

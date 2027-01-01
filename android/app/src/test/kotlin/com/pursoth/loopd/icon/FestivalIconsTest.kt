@@ -29,6 +29,23 @@ class FestivalIconsTest {
     }
 
     @Test
+    fun `a festival's opening screen plays once that day, from the icon`() {
+        val newYear = LocalDate.of(2027, 1, 1)
+        assertEquals("new_year", FestivalIcons.opening(newYear, null, fromIcon = true))
+        assertEquals("new_year", FestivalIcons.opening(newYear, "2026-12-25", fromIcon = true))
+        assertEquals(null, FestivalIcons.opening(newYear, "2027-01-01", fromIcon = true))
+        assertEquals(null, FestivalIcons.opening(newYear, null, fromIcon = false))
+        assertEquals(null, FestivalIcons.opening(newYear.plusDays(1), null, fromIcon = true))
+    }
+
+    @Test
+    fun `every festival has its opening screen`() {
+        val scenes = File("../../assets/openings").list()!!.map { it.removeSuffix(".json") }.toSet()
+        val festivals = LoopdIcon.entries.filter { it != LoopdIcon.EVERYDAY }.map { it.name.lowercase() }.toSet()
+        assertEquals(festivals, scenes)
+    }
+
+    @Test
     fun `the next look is at midnight before a festival, or soon after Loopd is left on the day`() {
         fun next(at: String, shown: LoopdIcon) = FestivalIcons.nextCheck(LocalDateTime.parse(at), shown)
         // The evening before: an alarm clock, so HiOS lets it through.

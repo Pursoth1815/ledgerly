@@ -2,6 +2,7 @@ package com.pursoth.loopd.bridge
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
@@ -10,7 +11,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
 import com.pursoth.loopd.background.logEvent
+import com.pursoth.loopd.icon.FestivalIcons
 import kotlinx.coroutines.suspendCancellableCoroutine
+import java.time.LocalDate
 import kotlin.coroutines.resume
 
 /**
@@ -37,6 +40,17 @@ class DeviceApiImpl private constructor(private val context: Context) : DeviceAp
         // From when Android started Loopd, unless a background job had it running long before.
         val from = Process.getStartUptimeMillis().takeIf { attachedAt - it < 5_000 } ?: attachedAt
         context.logEvent(TAG, "today_ready ms=${SystemClock.uptimeMillis() - from}")
+    }
+
+    override fun festivalOpening(): String? {
+        val intent = activity?.intent
+        val fromIcon = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        val played = context.getSharedPreferences("opening", Context.MODE_PRIVATE)
+        val today = LocalDate.now()
+        val festival = FestivalIcons.opening(today, played.getString("day", null), fromIcon) ?: return null
+        played.edit().putString("day", today.toString()).apply()
+        context.logEvent(TAG, "opening_played festival=$festival")
+        return festival
     }
 
     override fun canCheckOwner(): Boolean =

@@ -30,8 +30,15 @@ void main() {
       expect(bounds.bottom, closeTo(5.2, 1e-4));
     });
 
+    test('quadratic curves, and smooth ones that mirror the last', () {
+      // Up to 5 on the way to 10, then down to -5 on the way to 20.
+      final wave = parseSvgPath('M0 0Q5 10 10 0t10 0').computeMetrics().single;
+      expect(wave.getTangentForOffset(wave.length / 4)!.position.dy, closeTo(5, 0.1));
+      expect(wave.getTangentForOffset(wave.length * 3 / 4)!.position.dy, closeTo(-5, 0.1));
+    });
+
     test('an unknown command is refused', () {
-      expect(() => parseSvgPath('M0 0Q1 1 2 2'), throwsFormatException);
+      expect(() => parseSvgPath('M0 0B1 1 2 2'), throwsFormatException);
       expect(() => parseSvgPath('M0'), throwsFormatException);
     });
   });

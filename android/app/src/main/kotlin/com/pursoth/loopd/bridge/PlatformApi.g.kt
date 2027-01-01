@@ -3077,6 +3077,12 @@ interface DeviceApi {
    * how long it took.
    */
   fun todayReady()
+  /**
+   * The festival whose opening screen plays now, as in `assets/openings/`:
+   * the first time Loopd is opened from its icon on that day, else null
+   * (ADR 0027).
+   */
+  fun festivalOpening(): String?
 
   companion object {
     /** The codec used by DeviceApi. */
@@ -3165,6 +3171,21 @@ interface DeviceApi {
             val wrapped: List<Any?> = try {
               api.todayReady()
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.DeviceApi.festivalOpening$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.festivalOpening())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

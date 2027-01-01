@@ -296,6 +296,11 @@ abstract class DeviceApi {
   /// Today shows its data for the first time since Loopd was opened: logs
   /// how long it took.
   void todayReady();
+
+  /// The festival whose opening screen plays now, as in `assets/openings/`:
+  /// the first time Loopd is opened from its icon on that day, else null
+  /// (ADR 0027).
+  String? festivalOpening();
 }
 
 /// Whether Loopd may read SMS (proposal section 5).

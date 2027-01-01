@@ -454,6 +454,57 @@ What differs from the drawings, or was settled while building:
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
 
+## Review round 102: four tabs and the mic, and More on Today (1 Jan 2027)
+
+Chosen by the owner and built, except Review by voice and Without opening Loopd (42e to 42g).
+
+- **The bar (42a)** has four tabs with the mic in the middle: Today, Money, mic, Tickets, Planner. Six things in it was too many (owner).
+- **More (42c)** is at the right of Today's top row, in place of the theme button, and the Screen time button beside it is gone. The theme is in More, Appearance; Screen time is More's tile and Today's own card. More is a full page with no bar, like Screen time and the Vault (owner), and back returns to Today. Its order is as before.
+- **As built:** the orb turns when a tab is chosen and as the bar folds, and rests otherwise, so that it doesn't use the battery all day. A "Say it again" mic is beside Edit and Save. With something missing, such as the category, the screen says what, and only Edit is there. A question is answered on the same screen. Choices ("dosa or biryani") and text tools open the + sheet with the words on its line.
+- **Today's tickets (owner):** with more than one ticket this week, the later ones are fanned out behind the soonest in their own colours, like the cards waiting for confirmation, in place of the rows. A tap on the ticket opens it; a tap on the ones behind opens Tickets. The title "Trips this week" is taken out (owner).
+
+## Review round 101: the orb and the rising light (1 Jan 2027)
+
+For the owner's approval; not built. The owner chose, from round 100, the bar of 2 (glass orb) with the listening screen of 3 (rising light). Group 42 is redrawn as one set.
+
+- **The bar (42a):** two glass pills with the orb between them. The names fold away on the way down the page and come back on the way up.
+- **Listening (42b):** the orb lifts out of the bar, flattens and opens into the line of light. The rest is as in round 100: big words, with the capture line's chips under them as they are understood and the light in that entry's colour (owner, 1 Jan 2027), then the amount with Save and Edit on the same screen.
+- **Where More goes (42c), for the owner to choose:**
+  - **1 the picture:** the owner's picture is at the top right of every tab, and opens More. Profile is its first card, then Vault, Screen time and the settings, as now. From Today, the profile sheet takes one tap more than before.
+  - **2 in the bar:** More stays a tab, so one side has three names and the other two.
+- **Review by voice (42e):** corrected (owner). There is no green behind the card: it flies off to the right as in the app (29j), the next card is already under it, and the handle on the line moves with it.
+- **Two amounts, two matches and When it can't (42d, 42f, 42h)** are on the same black screen with the light at rest.
+
+## Review round 100: the mic that grows (1 Jan 2027)
+
+For the owner's approval; not built. The owner was not satisfied with the three glossy bars of round 99 and sent three pictures of the level they want: a glass orb, a ring of threads that reacts to the voice, and a glowing wave with big words. Group 42, board 42a, replaces round 99's 42a and 42b.
+
+- **One idea in all three:** the mic in the bar is a small living version of the listening screen. Tapped, it grows out of the bar until it fills the screen, black in both themes. It moves with the voice in one cool light, and takes the entry's own colour only when Loopd has understood (green for a UPI expense).
+- **Three directions, each a bar and its listening screen:**
+  - **1 thread ring:** silver threads around the words; the bar holds the mic in a cradle.
+  - **2 glass orb:** moving glass above the words; the bar is two glass pills with the orb between them.
+  - **3 rising light:** light rises from a line under big words; the bar swells around the mic.
+- **Words:** the newest are dim until they are sure. When something is missing, "Say the rest" takes Save's place and the entry stays (owner, 1 Jan 2027). It says "Listening" throughout ("Still listening" was dropped, 1 Jan 2027). Stop ends it at once.
+- **Understood, on the same screen:** the amount, what for, when and how it was paid, with Save and Edit. Nothing is saved without Save. It replaces round 99's 42c card.
+- **Scrolling (owner):** the names fold away on the way down the page and come back on the way up, as in round 99.
+- 42d to 42h stay as drawn in round 99, and take the look of the chosen direction when it is built.
+- The movement is drawn by a script in the file, and stands still when Android's animations are off.
+
+## Review round 99: Speak to Loopd (1 Jan 2027)
+
+For the owner's approval; not built. Group 42, dark and light. The owner asked for a mic outside the + sheet, Tamil and English, and Review by voice.
+
+- **The bar (42a), three finishes to choose from:** a glossy bar that floats above the edge, with Today, Money, Tickets and Planner, and the mic in the centre, raised (owner). More moves to a button at the top of Today, and + stays above the bar.
+  - **1 clear glass, 2 piano black, 3 black and gold.**
+  - **Scrolling (owner):** the names fold away on the way down the page, so only the icons show in a smaller bar, and come back on the way up.
+  - The bar with all five tabs, + and the mic, without names, was drawn first and not chosen.
+- **Listening (42b):** the bar opens upwards and its tabs give way to the line, which moves like the voice. Stop is where the mic was. One mic for both languages, with a தமிழ் / English switch that stays as it was left. It stops by itself.
+- **Understood (42c):** the line settles under the amount and takes the entry's colour. Save keeps it, Edit opens its form filled in, and the mic starts again. Nothing is saved without Save.
+- **Two amounts heard (42d):** the owner picks one.
+- **Review by voice (42e, 42f):** one clear match is accepted or deleted, with Undo; two are shown to tap; an unclear one opens. The amount is always the message's own. There is no "accept all".
+- **Without opening Loopd (42g):** Speak in the icon's menu, and a quick settings tile.
+- **When it can't (42h):** nothing heard, no internet, nothing to accept.
+
 ## Review round 98: Karthigai Deepam, Teachers' Day and May Day again (1 Jan 2027)
 
 All 14 are approved (owner, 1 Jan 2027) and built (ADR 0027). Drawn again in this round:
@@ -485,7 +536,7 @@ Built without a drawing, as the owner described:
 
 - **39 · Trains** are approved (39a's train, 39b, 39d and 39e) and built. When the ticket doesn't say which berth a seat is, as in the railway SMS, the seat number shows alone, with no berth lit. A long station name gets smaller on its sign. A trip still to book is a short row under To book, no longer a dashed card; Booked? opens its ticket form.
 - **39 · Bus:** the white tear line is gone. The road's yellow line is in its place, and the bus stands lower, on it. The driver's place is a steering wheel. The number plate says the operator until the travel-day SMS brings the bus number. **Built:** the bus number is also written larger under the seat, with the route, platform and boarding point; every seat on the ticket is kept and lit; a place such as CHENNAI-KILAMBAKKAM-KCBT shows its town big and the stop small. Only TNSTC and SETC buses get a plan. AC Sleeper, Non AC Sleeper and AC 3×2 have no plan yet (no screenshot). A bus ticket saved before this has no class, so it has no plan until its PDF is shared again.
-- **Today's Trips this week (owner, 1 Jan 2027):** the soonest trip is the same ticket as in the Tickets list, and later ones stay short rows. On the travel day a bus's number, platform and Call conductor are under its ticket.
+- **Today's Trips this week (owner, 1 Jan 2027):** the soonest trip is the same ticket as in the Tickets list, and later ones stay short rows (changed the same day, round 102: a stack). On the travel day a bus's number, platform and Call conductor are under its ticket.
 - **38 · One person's loans.** A tall card for each loan takes too much room when a friend borrows often, so loans with the same What for are one line (capitals and spaces don't matter). 38g: one black and gold panel, with a ring that turns green as money comes back and the number of times in it. 38h: a reason tapped open, each time with its account and whether it is back. 38i: a tile for each reason, as big as what is still to come. In both, money that came back and settled reasons are one row each below. **38g and 38h are picked (owner, 1 Jan 2027) and built.** The texts "Green = came back" and "Tap a line to edit it" are left out (owner, 1 Jan 2027). Borrowed money is in the same panel in pink, and a write-off has its own row, as it is not money back. In an opened reason the account is under the day, so long bank names fit.
 
 ## Review round 94: seats, skies and bus types (1 Jan 2027)

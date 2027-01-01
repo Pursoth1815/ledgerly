@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/features/app_lock/app_lock.dart';
 
@@ -48,7 +47,7 @@ void main() {
     testWidgets('App lock, on, $name', (tester) async {
       await phone(tester);
       await pumpLoopdApp(tester, theme: theme);
-      await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+      await tester.tap(find.bySemanticsLabel('More'));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await tester.pumpAndSettle();

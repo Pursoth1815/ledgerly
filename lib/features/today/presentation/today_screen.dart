@@ -15,13 +15,11 @@ import '../../../core/ledger/rupees.dart';
 import '../../../core/planner/paid_expenses.dart';
 import '../../../core/planner/planner_types.dart';
 import '../../../core/platform/start_time.dart';
-import '../../../core/platform/usage_platform.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/settings/bank_mailbox_setting.dart';
 import '../../../core/settings/parking_setting.dart';
 import '../../../core/settings/profile_name_setting.dart';
 import '../../../core/settings/profile_photo_setting.dart';
-import '../../../core/settings/theme_setting.dart';
 import '../../../core/shows/show_types.dart';
 import '../../../core/shows/shows_engine.dart';
 import '../../../core/travel/travel_types.dart';
@@ -194,7 +192,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final TodayScreen(:onBackUp, :onViewBillExpenses, :review, :shows, :trips, :tasks, :screenTime, :lending, :clock) =
         widget;
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = clock();
     final name = ref.watch(profileNameProvider);
     final month = ref.watch(todayMonthSpendingProvider(DateTime(now.year, now.month))).value;
@@ -249,7 +246,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             // Pulled down to check the bank emails, short or not.
             physics: const AlwaysScrollableScrollPhysics(),
             // Room at the bottom for the capture button.
-            padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, 28, LoopdSpace.gutter, 120),
+            padding: EdgeInsets.fromLTRB(
+              LoopdSpace.gutter,
+              28,
+              LoopdSpace.gutter,
+              120 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               // The name is the title, because the tab bar already says Today
               // (owner, 30 Nov 2026).
@@ -267,23 +269,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     ),
                   ),
                   const SizedBox(width: LoopdSpace.md),
-                  // Screen time is Android only (proposal section 9).
-                  if (ref.watch(usagePlatformProvider).isAvailable) ...[
-                    LoopdRoundButton(
-                      icon: Icons.hourglass_empty_rounded,
-                      label: 'Digital Wellbeing',
-                      background: colors.wellbeingTint,
-                      foreground: colors.wellbeing,
-                      onTap: () => context.push(RoutePaths.screenTime),
+                  // Screen time and the theme are in More (owner, 1 Jan 2027).
+                  // Read apart from the name beside it.
+                  Semantics(
+                    container: true,
+                    child: LoopdRoundButton(
+                      icon: Icons.grid_view_rounded,
+                      label: 'More',
+                      background: colors.surfaceRaised,
+                      foreground: colors.textPrimary,
+                      onTap: () => context.push(RoutePaths.more),
                     ),
-                    const SizedBox(width: LoopdSpace.sm),
-                  ],
-                  LoopdRoundButton(
-                    icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                    label: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-                    background: colors.surfaceRaised,
-                    foreground: colors.textPrimary,
-                    onTap: () => ref.read(themeSettingProvider.notifier).setDark(dark: !isDark),
                   ),
                 ],
               ),

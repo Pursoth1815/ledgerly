@@ -23,7 +23,7 @@ import '../../support/pump_loopd_app.dart';
 
 void main() {
   Future<void> openMore(WidgetTester tester) async {
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
   }
 
@@ -261,11 +261,6 @@ void main() {
     await tester.state<NavigatorState>(find.byType(Navigator).first).maybePop();
     await tester.pumpAndSettle();
     expect(find.byType(AccountsSheet), findsNothing);
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('Money')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
-    await tester.pumpAndSettle();
-    expect(find.byType(MorePage), findsOneWidget, reason: 'More comes back as More');
-    expect(find.byType(AccountsSheet), findsNothing);
+    expect(find.byType(MorePage), findsOneWidget, reason: 'back on More');
   });
 }

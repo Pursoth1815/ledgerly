@@ -36,12 +36,16 @@ class LoopdPageHeader extends StatelessWidget {
       height: height,
       child: NavigationToolbar(
         middleSpacing: LoopdSpace.md,
-        leading: LoopdRoundButton(
-          icon: Icons.arrow_back_rounded,
-          label: backLabel,
-          background: c.surfaceRaised,
-          foreground: c.textPrimary,
-          onTap: onBack ?? () => Navigator.of(context).maybePop(),
+        // Read apart from the title beside it.
+        leading: Semantics(
+          container: true,
+          child: LoopdRoundButton(
+            icon: Icons.arrow_back_rounded,
+            label: backLabel,
+            background: c.surfaceRaised,
+            foreground: c.textPrimary,
+            onTap: onBack ?? () => Navigator.of(context).maybePop(),
+          ),
         ),
         middle: Semantics(
           header: true,

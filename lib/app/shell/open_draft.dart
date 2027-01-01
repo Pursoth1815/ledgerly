@@ -8,6 +8,7 @@ import '../../features/accounts/accounts.dart';
 import '../../features/expenses/expenses.dart';
 import '../../features/lending/lending.dart';
 import '../../features/tasks/tasks.dart';
+import 'open_place.dart';
 import 'open_planner.dart';
 
 /// Opens the form for a line typed in the capture sheet (Phase 10), filled
@@ -31,7 +32,7 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
       categoryId: draft.categoryId,
       merchant: draft.shop,
       note: draft.note,
-      date: draft.date,
+      when: paidWhen(draft.date, draft.minute, DateTime.now()),
     ),
   ),
   LoanCommand() => showLendSheet(
@@ -41,16 +42,22 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
       amountPaise: draft.amountPaise,
       about: draft.about,
       accountId: _account(draft.accountId),
+      when: paidWhen(draft.date, draft.minute, DateTime.now()),
     ),
   ),
   RepaymentCommand() => showLendSheet(
     context,
     mode: LendMode.received,
     personId: draft.personId,
-    draft: LendDraft(amountPaise: draft.amountPaise, accountId: _account(draft.accountId)),
+    draft: LendDraft(
+      amountPaise: draft.amountPaise,
+      accountId: _account(draft.accountId),
+      when: paidWhen(draft.date, draft.minute, DateTime.now()),
+    ),
   ),
   TaskCommand() => showTaskSheet(context, title: draft.title, due: draft.due, minute: draft.minute),
   NoteCommand() => openNewNote(context, text: draft.text),
+  OpenCommand() => openPlace(context, draft),
   // A question is answered in the sheet, and a text tool copies its result
   // there: neither opens a form.
   Question() || ToolCommand() || ChoiceCommand() => Future<void>.value(),

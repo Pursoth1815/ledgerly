@@ -111,7 +111,7 @@ void main() {
   testWidgets('the sheet turns it on after one check, and the More row says so', (tester) async {
     final device = FakeDeviceAuth();
     await pumpLoopdApp(tester, device: device);
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
     // At the top of the page, clear of the floating capture button.
     await tester.scrollUntilVisible(find.text('App lock'), 200);
@@ -133,7 +133,7 @@ void main() {
   testWidgets('a phone with no screen lock cannot turn it on, and says why', (tester) async {
     final device = FakeDeviceAuth()..hasScreenLock = false;
     await pumpLoopdApp(tester, device: device);
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('App lock'), 200);
     await tester.ensureVisible(find.text('App lock'));

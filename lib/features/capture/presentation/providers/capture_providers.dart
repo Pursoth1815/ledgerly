@@ -7,6 +7,7 @@ import '../../../../core/capture_inbox/capture_inbox_engine.dart';
 import '../../../../core/card_bills/card_bills.dart';
 import '../../../../core/ledger/ledger_engine.dart';
 import '../../../../core/ledger/ledger_types.dart';
+import '../../../../core/planner/notes_engine.dart';
 import '../../../../core/planner/paid_expenses.dart';
 import '../../../../core/planner/tasks_engine.dart';
 import '../../../../core/travel/travel_engine.dart';
@@ -83,6 +84,14 @@ Future<CaptureAnswer> captureAnswer(Ref ref, Question question) async {
     SummaryQuestion(summary: Summary.monthSoFar) => CaptureAnswer.monthSoFar(
       await ledger.spending(DateTime(now.year, now.month), DateTime(now.year, now.month, now.day + 1)),
       await ref.watch(commandWordsProvider.future),
+      now: now,
+    ),
+    SummaryQuestion(summary: Summary.toReview) => CaptureAnswer.toReview(
+      await ref.watch(captureInboxEngineProvider).watchView().first,
+      now: now,
+    ),
+    SummaryQuestion(summary: Summary.notes) => CaptureAnswer.notes(
+      await ref.watch(notesEngineProvider).notes(),
       now: now,
     ),
     SummaryQuestion(summary: Summary.lendingByPerson) => CaptureAnswer.lendingByPerson(

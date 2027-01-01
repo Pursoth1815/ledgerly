@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/logging/log_store.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
@@ -37,7 +36,7 @@ void main() {
   Future<_ShareSheet> open(WidgetTester tester, {LogStore? logs}) async {
     final sheet = _ShareSheet();
     await pumpLoopdApp(tester, logs: logs ?? seededLogs(), share: sheet);
-    await press(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await press(tester, find.bySemanticsLabel('More'));
     await tester.scrollUntilVisible(find.text('Export logs'), 200);
     await press(tester, find.text('Export logs'));
     expect(find.byType(ExportLogsSheet), findsOneWidget);

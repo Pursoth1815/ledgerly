@@ -89,7 +89,12 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(LoopdSpace.gutter, LoopdSpace.xl, LoopdSpace.gutter, 116),
+          padding: EdgeInsets.fromLTRB(
+            LoopdSpace.gutter,
+            LoopdSpace.xl,
+            LoopdSpace.gutter,
+            116 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Row(
               children: [

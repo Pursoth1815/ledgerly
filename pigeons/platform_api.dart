@@ -535,6 +535,14 @@ abstract class ShareApi {
   /// know such a page, or [page] in the browser when it is not installed
   /// (Phase 12, part 3). False when nothing could be opened.
   bool openApp(String packageName, String page);
+
+  /// The apps in the phone's app drawer, without Loopd: each package by its
+  /// name there.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  Map<String, String> apps();
+
+  /// Opens an app of [apps]. False when it can't be opened.
+  bool startApp(String packageName);
 }
 
 /// A ticket or Vault file kept encrypted on the phone (ADR 0010, proposal
@@ -625,6 +633,33 @@ abstract class ContactApi {
   /// The name picked; null when none was, or the phone has no contacts app.
   @async
   String? pickName();
+}
+
+/// Speech into words, through the phone's speech app (Google's), online.
+@HostApi()
+abstract class VoiceApi {
+  /// Listens in [language], such as "ta-IN", through short pauses, until it
+  /// is quiet for about three seconds or [stop]. Gives what was heard, the best
+  /// reading first, then others it may have been; none when nothing was. Asks for the microphone the first time. Fails with
+  /// "no_speech_app", "mic_blocked", "no_internet" or "failed".
+  @async
+  List<String> listen(String language);
+
+  /// Ends [listen] with the words so far.
+  void stop();
+
+  /// Ends [listen] with nothing.
+  void cancel();
+}
+
+/// What is heard while [VoiceApi.listen] runs.
+@FlutterApi()
+abstract class VoiceWordsApi {
+  /// All the words so far.
+  void onWords(String text);
+
+  /// How loud it is, 0 to 1.
+  void onLevel(double level);
 }
 
 /// One detail on the ticket notification, such as "Coach" and "S7".

@@ -112,8 +112,7 @@ void main() {
 
   testWidgets('More › Profile changes it, and Today follows', (tester) async {
     final database = await pumpLoopdApp(tester);
-    Finder tab(String name) => find.descendant(of: find.byType(LoopdTabBar), matching: find.text(name));
-    await tester.tap(tab('More'));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -123,7 +122,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(await ProfileNameStore(database).load(), 'Meera Nair');
-    await tester.tap(tab('Today'));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Hi Meera'), findsOneWidget);
   });

@@ -896,10 +896,30 @@ Fixed and changed before the phone check. The owner tests everything on the phon
 
 **The owner's list after #164, 1 Jan 2027 (`fix/notes-tickets-splash`, no database change)**
 
-Built and checked, Not Yet Verified on the phone:
+Merged (#165):
 
 - Notes: Pin at the top right and Copy at the bottom right of a card; a note's window has only Share and Delete; a long press opens it after 0.3 s.
 - Add item stays in view above the colours in a long checklist, and each item added is followed by the next (40a and 40b).
 - Everything around a ticket takes the ticket's own colour, not purple.
 
 - 14 moving opening screens, one for each festival icon (rounds 97 and 98, group 41, ADR 0027). Each plays when Loopd is opened from its icon that day, for about 3.5 seconds; a tap ends it. Other days stay as they were.
+
+**Voice, before release 1.0 (owner, 1 Jan 2027; `feat/voice`, ADR 0028)**
+
+- **Its use:** say an entry in English or Tamil instead of typing it. Loopd shows what it understood, and nothing is saved without Save.
+- **The owner's choice:** online speech. A spoken entry may go to an online service; card and bank details must not. Offline speech (TinyASR, or Android's own) was looked at and not chosen.
+- **How:** the phone's speech app (Google's), online. It is free and has no key. Loopd sends it only the language, and its own network rule stays as it is. That app closes the microphone at each short pause, so words were lost (owner's phone, 1 Jan 2027). Loopd now keeps the microphone open itself and hands it the sound as one long session. It ends about a second after the last word, after 7 seconds with nothing said, or on Stop. This needs the microphone permission, asked the first time. What was heard is never logged.
+- **Part 1, built:** the floating bar with four tabs and the mic, More on Today's top row, the listening screen with Save and Edit, Which amount?, and what shows when it can't (canvas group 42, round 102).
+- **While you speak (owner, 1 Jan 2027):** the capture line's chips show under the words as they are understood, and the light takes that entry's colour.
+- **Part 2, to come:** Review by voice (accept or delete a waiting card by its name or amount, with Undo), and Speak from the icon's menu and a quick settings tile.
+- **With it (owner):** Today's tickets are one stack, like the cards waiting for confirmation.
+- **The owner's voice test (1 Jan 2027, 17 made-up lines):** Tamil was heard better than English. The amount was right in 7 of 8 Tamil lines and 4 of 6 English ones. Google mostly writes numbers as digits, but not always, so Tamil number words are read too.
+- **Tamil in the line, as built:** spending, loans, money back, tasks, notes and a few questions, with English words in Tamil letters, names matched by sound, and days and times (`packages/command_parser/lib/src/tamil.dart`). Money borrowed is not read. "Sorry" and a second amount corrects the first.
+- **What it was for (owner, 1 Jan 2027):** a loan's reason and a payment's note are never in Tamil letters, so the same reason is always written the same: known words in English, others in English letters. Tasks and notes keep the words as said.
+- **From the owner's second test (1 Jan 2027):** "is there anything pending in review" is answered in place, typed or spoken, with what waits; accepting or deleting by voice is still part 2. "I gave" and "I lent" are read, also when "lent" is heard as "length" or "learnt". Switching the language while it listens no longer says "No internet".
+- **Say the rest (owner, 1 Jan 2027):** when something is missing, such as a loan's reason, the entry stays and only that is said. A whole new entry takes its place. Words after "for" are the reason, also when an account has that name.
+- **Open (owner, 1 Jan 2027):** "open screen time" opens that page of Loopd (Today, Money, Spending trends, Dues, Tickets, Shows, Notes, Agenda, Review, Vault, Screen time, More); any other name opens that app on the phone. A question is still answered in place. Spoken or typed, in both languages.
+- **Misheard names (owner, 1 Jan 2027):** 91 commands were said by a computer's voice through the owner's phone. The speech app writes "or" as "aur", "I lent" as "Island", "250 to" as 252 and a page's name as other words, and it ignores a list of expected words. So a command is a topic with an action in any order, all four guesses of the speech app are read and the one that makes most sense is used, and known mishearings count only after "open" or in a question (`packages/command_parser/lib/src/open.dart`). An app on the phone comes before a guessed page.
+- **When it was paid (owner, 1 Jan 2027):** a day without a time is at 10:00 am; no day is now. A day and a time now also go into a loan and money back.
+- **Checked on the owner's phone with a computer's voice (1 Jan 2027):** its speech app takes the sound from Loopd and listens through pauses of up to 1.5 seconds in one session.
+- **Not Yet Verified on the phone:** the owner's own voice, other phones' speech apps, Tamil entries, and how smoothly the light moves.

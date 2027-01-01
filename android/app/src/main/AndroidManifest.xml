@@ -30,6 +30,8 @@
          only while Loopd is used. Never the background location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Voice: only while the owner speaks an entry. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Sets the journey alarms again, and puts the ticket back, after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
@@ -351,6 +353,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.HOME"/>
+        </intent>
+        <!-- Voice: the phone's speech app. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/config/app_config.dart';
-import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/setup_sheet.dart';
 import 'package:loopd/app/shell/setup_state.dart';
 import 'package:loopd/core/platform/platform_api.g.dart' show SmsAccess;
@@ -50,7 +49,7 @@ void main() {
   }
 
   Future<void> openFromMore(WidgetTester tester) async {
-    await press(tester, find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await press(tester, find.bySemanticsLabel('More'));
     await tester.scrollUntilVisible(find.text('Set up Loopd'), 200);
     await press(tester, find.text('Set up Loopd'));
   }

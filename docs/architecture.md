@@ -7,7 +7,7 @@ Android is the only implementation target for now. iOS has to keep compiling, an
 ## Layers
 
 ```text
-app/                 start-up, flavour config, router, five-tab shell, More page,
+app/                 start-up, flavour config, router, four-tab shell, More page,
  │                   background entry point (from Phase 0B)
  ▼
 features/            one folder per business module; each exposes one public file

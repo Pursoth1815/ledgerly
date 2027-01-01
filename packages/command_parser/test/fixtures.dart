@@ -262,6 +262,80 @@ final phrases = <(String, Command?)>[
   // Questions (Phase 10, part 2): the Ask rows, the proposal's table and
   // the summaries of mockup 12c.
   ('who owes me', const OwedQuestion()),
+  ('is there anything pending in review', const SummaryQuestion(Summary.toReview)),
+  ('anything to review?', const SummaryQuestion(Summary.toReview)),
+  ('review', const SummaryQuestion(Summary.toReview)),
+  ('ரிவ்யூல ஏதாவது இருக்கா', const SummaryQuestion(Summary.toReview)),
+  // Opening a page or an app.
+  ('open screen time', const OpenCommand('Screen time', LoopdPage.screenTime)),
+  ('open screen timer', const OpenCommand('Screen time', LoopdPage.screenTime)),
+  ('open the review sheets', const OpenCommand('Review Inbox', LoopdPage.review)),
+  ('Open my dues page', const OpenCommand('Dues', LoopdPage.dues)),
+  ('open WhatsApp', const OpenCommand('WhatsApp', null)),
+  ('ஸ்கிரீன் டைம் ஓபன் பண்ணு', const OpenCommand('Screen time', LoopdPage.screenTime)),
+  ('ரிவ்யூ ஓபன் பண்ணு', const OpenCommand('Review Inbox', LoopdPage.review)),
+  ('நோட்ஸ் ஓபன் பண்ணு', const OpenCommand('Notes', LoopdPage.notes)),
+  ('வாட்ஸ்அப் ஓபன் பண்ணு', const OpenCommand('Whatsapp', null)),
+  ('ஓபன் ஸ்கிரீன் டைம்', const OpenCommand('Screen time', LoopdPage.screenTime)),
+  ('ஸ்கிரீன் டைம் எவ்ளோ இருக்கு', const ScreenTimeQuestion()),
+  ('லென்ட் ஓபன் பண்ணு', const OpenCommand('Dues', LoopdPage.dues)),
+  ('அஜெண்டா உள்ள போ', const OpenCommand('Agenda', LoopdPage.agenda)),
+  ('எவ்வளவு நோட்ஸ் இருக்கு நம்ம கிட்ட', const SummaryQuestion(Summary.notes)),
+  ('நோட்ஸ் கவுண்ட் எவ்ளோ இருக்கு', const SummaryQuestion(Summary.notes)),
+  ('ஷோஸ் ஓபன் பண்ணு', const OpenCommand('Shows', LoopdPage.shows)),
+  ('ஸ்பெண்ட் ட்ரெண்ட்ஸ் ஓபன் பண்ணு', const OpenCommand('Spending trends', LoopdPage.trends)),
+  ('மோர் ஓபன் பண்ணு', const OpenCommand('More', LoopdPage.more)),
+  ('செட்டிங்ஸ் போ', const OpenCommand('More', LoopdPage.more)),
+  ('டிக்கெட்ஸ் காட்டு', const OpenCommand('Tickets', LoopdPage.tickets)),
+  ('அடுத்த ட்ரீட் எப்போ', const NextTripQuestion()),
+  ('எத்தனை டாஸ் பெண்டிங் இருக்கு', const TasksTodayQuestion()),
+  ('இன்னைக்கு என்ன டாஸ்க் இருக்கு', const TasksTodayQuestion()),
+  ('இந்த வாரம் என்ன இருக்கு', const SummaryQuestion(Summary.weekAhead)),
+  ('யாரு எனக்கு காசு தரணும்', const OwedQuestion()),
+  ('notes open pannu', const OpenCommand('Notes', LoopdPage.notes)),
+  ('screen time open panu', const OpenCommand('Screen time', LoopdPage.screenTime)),
+  ('open spend trends in the money tab', const OpenCommand('Spending trends', LoopdPage.trends)),
+  ('go to agenda', const OpenCommand('Agenda', LoopdPage.agenda)),
+  ('show my tickets', const OpenCommand('Tickets', LoopdPage.tickets)),
+  ('how many notes do I have', const SummaryQuestion(Summary.notes)),
+  ('notes count', const SummaryQuestion(Summary.notes)),
+  ('evlo notes iruku', const SummaryQuestion(Summary.notes)),
+  ('go to the gym', null),
+  // A choice, in the ways it is said and heard.
+  for (final line in const [
+    'biryani or dosa', 'biryani aur dosa', 'பிரியாணியா தோசையா', 'பிரியாணி தோசையா', 'பிரியாணி இல்ல தோசை', //
+    'பிரியாணி ஒரு தோசை', 'பிரியாணி or தோசை',
+  ])
+    (line, const ChoiceCommand(['Biryani', 'Dosa'])),
+  // "Juice" is a page's mishearing only after open.
+  ('ஜூஸ் ஓபன் பண்ணு', const OpenCommand('Juice', LoopdPage.shows, sure: false)),
+  ('ஜூஸ் 40', const ExpenseCommand(amountPaise: 4000, categoryId: 'category-snacks', note: 'Juice')),
+  (
+    'Aage 500 to Arun for school fees',
+    const LoanCommand(amountPaise: 50000, name: 'Arun', personId: 'arun', about: 'School fees'),
+  ),
+  (
+    'I learn 300 to Arun for petrol',
+    const LoanCommand(amountPaise: 30000, name: 'Arun', personId: 'arun', about: 'Petrol'),
+  ),
+  ('open land', const OpenCommand('Land', LoopdPage.dues, sure: false)),
+  (
+    'Island and 250 to Arun for lunch',
+    const LoanCommand(amountPaise: 25000, name: 'Arun', personId: 'arun', about: 'Lunch'),
+  ),
+  ('lent 250 Ravi for lunch', const LoanCommand(amountPaise: 25000, name: 'Ravi', about: 'Lunch')),
+  // An account may have the reason's name: Rent account.
+  ('lent 250 to Arun for rent', const LoanCommand(amountPaise: 25000, name: 'Arun', personId: 'arun', about: 'Rent')),
+  // "I" before what was done, and "lent" as it is often heard.
+  ('I gave 250 to Ravi', const LoanCommand(amountPaise: 25000, name: 'Ravi')),
+  (
+    'I lent 250 to Arun for school fees',
+    const LoanCommand(amountPaise: 25000, name: 'Arun', personId: 'arun', about: 'School fees'),
+  ),
+  ('I length 250 to Ravi', const LoanCommand(amountPaise: 25000, name: 'Ravi')),
+  ('learnt 250 to Ravi', const LoanCommand(amountPaise: 25000, name: 'Ravi')),
+  ("I've spent 250 on lunch", _lunch),
+  ('I got 2000 from Arun', const RepaymentCommand(name: 'Arun', amountPaise: 200000, personId: 'arun')),
   ('Who owes me?', const OwedQuestion()),
   ('what does arun owe', const OwedQuestion(personId: 'arun', name: 'Arun')),
   ('how much does Karthik Raj owe me?', const OwedQuestion(personId: 'karthik', name: 'Karthik Raj')),
@@ -316,4 +390,214 @@ final phrases = <(String, Command?)>[
   ('what is love', null),
   ('pizza with the team', null),
   ('', null),
+];
+
+const _lunch = ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', note: 'Lunch');
+
+/// Spoken lines as Google wrote them, most from the owner's voice test with
+/// made-up lines (1 Jan 2027), and Tamil as it is said.
+final spoken = <(String, Command?)>[
+  // English.
+  (
+    'spend 250 on petrol yesterday',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-fuel', date: DateTime(2026, 11, 16), note: 'Petrol'),
+  ),
+  (
+    'paid 250 for groceries by credit card sorry 1250',
+    const ExpenseCommand(amountPaise: 125000, method: PayMethod.card, categoryId: 'category-groceries'),
+  ),
+  (
+    'remind me to renew insurance tomorrow at 9:00 a.m.',
+    TaskCommand(title: 'Renew insurance', due: DateTime(2026, 11, 18), minute: 9 * 60),
+  ),
+  (
+    'spent 500 on petrol on 22nd October at 6:30 p.m.',
+    ExpenseCommand(
+      amountPaise: 50000,
+      categoryId: 'category-fuel',
+      date: DateTime(2026, 10, 22),
+      minute: 18 * 60 + 30,
+      note: 'Petrol',
+    ),
+  ),
+  (
+    'spent 500 on petrol on 22nd',
+    ExpenseCommand(amountPaise: 50000, categoryId: 'category-fuel', date: DateTime(2026, 10, 22), note: 'Petrol'),
+  ),
+  (
+    'lent 5000 to Arun yesterday for bike repair',
+    LoanCommand(
+      amountPaise: 500000,
+      name: 'Arun',
+      personId: 'arun',
+      about: 'Bike repair',
+      date: DateTime(2026, 11, 16),
+    ),
+  ),
+  (
+    'Arun paid back 2000 on 12 nov',
+    RepaymentCommand(name: 'Arun', amountPaise: 200000, personId: 'arun', date: DateTime(2026, 11, 12)),
+  ),
+  // Spending in Tamil.
+  ('மதிய சாப்பாட்டுக்கு ஒரு 250 ரூபாய் செலவாச்சு', _lunch),
+  (
+    'டிக்கி 40 ரூபா கேஷ்',
+    const ExpenseCommand(amountPaise: 4000, method: PayMethod.cash, categoryId: 'category-snacks', note: 'Tea'),
+  ),
+  (
+    'டீக்கு 40 ரூபாய் கேஷ்',
+    const ExpenseCommand(amountPaise: 4000, method: PayMethod.cash, categoryId: 'category-snacks', note: 'Tea'),
+  ),
+  (
+    'நேத்து பெட்ரோலுக்கு ஒரு 500 ரூபாய் போட்டேன்',
+    ExpenseCommand(amountPaise: 50000, categoryId: 'category-fuel', date: DateTime(2026, 11, 16), note: 'Petrol'),
+  ),
+  (
+    'லஞ்சுக்கு 250 செலவு பண்ண எச் டி எஃப் சி யு பி',
+    const ExpenseCommand(
+      amountPaise: 25000,
+      method: PayMethod.upi,
+      accountId: 'hdfc',
+      categoryId: 'category-food',
+      note: 'Lunch',
+    ),
+  ),
+  (
+    'குரோசரிஸ்க்கு 1200 கிரெடிட் கார்டுல',
+    const ExpenseCommand(amountPaise: 120000, method: PayMethod.card, categoryId: 'category-groceries'),
+  ),
+  (
+    'பெட்ரோல் 300 ஜிபி',
+    const ExpenseCommand(amountPaise: 30000, method: PayMethod.upi, categoryId: 'category-fuel', note: 'Petrol'),
+  ),
+  (
+    'டீசல் 2 ஆயிரம் கிவி கார்டுல',
+    const ExpenseCommand(
+      amountPaise: 200000,
+      method: PayMethod.card,
+      accountId: 'kiwi',
+      categoryId: 'category-fuel',
+      note: 'Diesel',
+    ),
+  ),
+  ('Lunch-க்கு 250 செலவு பண்ணேன்', _lunch),
+  (
+    'குமார் ஸ்டோர்ஸ்ல 1,450 ரூபாய்',
+    const ExpenseCommand(amountPaise: 145000, categoryId: 'category-groceries', shop: 'kumar stores'),
+  ),
+  ('டிரைவருக்கு 500 கொடுத்தேன்', const ExpenseCommand(amountPaise: 50000, note: 'Driver')),
+  // Numbers in words, and what Google adds or mishears.
+  (
+    'இன்னைக்கு சாப்பிடறதுக்கு ஒரு நூறு ரூபா யூஸ் பண்ணு கிவி கார்டில்',
+    const ExpenseCommand(amountPaise: 10000, method: PayMethod.card, accountId: 'kiwi', categoryId: 'category-food'),
+  ),
+  (
+    'சாப்பாட்டுக்கு 100 ரூபாய் கிரெடிட் கார்ட் உள்ள கொடுத்தேன்',
+    const ExpenseCommand(amountPaise: 10000, method: PayMethod.card, categoryId: 'category-food'),
+  ),
+  ('லஞ்சுக்கு இருநூத்தி ஐம்பது ரூபாய்', _lunch),
+  (
+    'ரெண்டு லஞ்சுக்கு இருநூத்தி ஐம்பது',
+    const ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', note: 'Rendu lunch'),
+  ),
+  (
+    'பெட்ரோலுக்கு ஆயிரத்தி ஐநூறு',
+    const ExpenseCommand(amountPaise: 150000, categoryId: 'category-fuel', note: 'Petrol'),
+  ),
+  ('பெட்ரோல் 1.5 ஆயிரம்', const ExpenseCommand(amountPaise: 150000, categoryId: 'category-fuel', note: 'Petrol')),
+  (
+    'லஞ்சுக்கு ஐநூறு ரூபாய் ஆறு மணிக்கு',
+    const ExpenseCommand(amountPaise: 50000, categoryId: 'category-food', minute: 6 * 60, note: 'Lunch'),
+  ),
+  ('அருணுக்கு ஐயாயிரம் கடன் கொடுத்தேன்', const LoanCommand(amountPaise: 500000, name: 'Arun', personId: 'arun')),
+  ('என் ஃப்ரெண்ட் நூறு அவன் பேரு ரவி கடன் கொடுத்தேன்', const LoanCommand(amountPaise: 10000, name: 'Ravi')),
+  ('நோட் ஐநூறு பேர்', const NoteCommand('ஐநூறு பேர்')),
+  // Days and times in Tamil.
+  (
+    'அக்டோபர் 22 பெட்ரோல் 500',
+    ExpenseCommand(amountPaise: 50000, categoryId: 'category-fuel', date: DateTime(2026, 10, 22), note: 'Petrol'),
+  ),
+  (
+    '22 அக்டோபர் பெட்ரோலுக்கு 500 ரூபாய்',
+    ExpenseCommand(amountPaise: 50000, categoryId: 'category-fuel', date: DateTime(2026, 10, 22), note: 'Petrol'),
+  ),
+  (
+    'டிசம்பர் 22ஆம் தேதி லஞ்சுக்கு 250',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2025, 12, 22), note: 'Lunch'),
+  ),
+  (
+    '22ஆம் தேதி லஞ்சுக்கு 250',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2026, 10, 22), note: 'Lunch'),
+  ),
+  (
+    'முந்தாநாள் சாயங்காலம் 6 மணிக்கு லஞ்சுக்கு 250',
+    ExpenseCommand(
+      amountPaise: 25000,
+      categoryId: 'category-food',
+      date: DateTime(2026, 11, 15),
+      minute: 18 * 60,
+      note: 'Lunch',
+    ),
+  ),
+  (
+    '3 நாள் முன்னாடி லஞ்சுக்கு 250',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2026, 11, 14), note: 'Lunch'),
+  ),
+  (
+    'போன வெள்ளிக்கிழமை லஞ்சுக்கு 250',
+    ExpenseCommand(amountPaise: 25000, categoryId: 'category-food', date: DateTime(2026, 11, 13), note: 'Lunch'),
+  ),
+  ('இன்னைக்கு லஞ்சுக்கு 250', _lunch),
+  // Lending in Tamil: a name is matched by its sound.
+  ('அருணுக்கு 5000 ரூபாய் கடன் கொடுத்தேன்', const LoanCommand(amountPaise: 500000, name: 'Arun', personId: 'arun')),
+  ('அருணுக்கு 500 கடன் கொடுத்தேன்', const LoanCommand(amountPaise: 50000, name: 'Arun', personId: 'arun')),
+  ('அருணுக்கு 500 கொடுத்தேன்', const LoanCommand(amountPaise: 50000, name: 'Arun', personId: 'arun')),
+  (
+    'நேத்து கார்த்திக்கு 1000 கடன் கொடுத்தேன் கேஷ்',
+    LoanCommand(
+      amountPaise: 100000,
+      name: 'Karthik Raj',
+      personId: 'karthik',
+      accountId: cashAccountId,
+      date: DateTime(2026, 11, 16),
+    ),
+  ),
+  (
+    'அருணுக்கு பைக் ரிப்பேருக்கு 5000 கடன் கொடுத்தேன்',
+    const LoanCommand(amountPaise: 500000, name: 'Arun', personId: 'arun', about: 'Bike repair'),
+  ),
+  // What it was for is never in Tamil letters, however it was spelled.
+  for (final line in const [
+    'அருணுக்கு ஒரு 2000 குடுத்தா எமர்ஜென்சி',
+    'அருணுக்கு 2000 கொடுத்த எமெர்ஜன்சி',
+    'அருணுக்கு அவசரத்துக்கு 2000 கடன் கொடுத்தேன்',
+  ])
+    (line, const LoanCommand(amountPaise: 200000, name: 'Arun', personId: 'arun', about: 'Emergency')),
+  (
+    'அருணுக்கு ஸ்கூல் ஃபீஸ்க்கு 2000 குடுத்தேன்',
+    const LoanCommand(amountPaise: 200000, name: 'Arun', personId: 'arun', about: 'School fees'),
+  ),
+  // A word it doesn't know, in English letters.
+  ('குடைக்கு 300 கொடுத்தேன்', const ExpenseCommand(amountPaise: 30000, note: 'Kudai')),
+  ('ரவிக்கு 600 கடன் கொடுத்தேன்', const LoanCommand(amountPaise: 60000, name: 'Ravi')),
+  ('அருண் 2000 திருப்பி கொடுத்தான்', const RepaymentCommand(name: 'Arun', amountPaise: 200000, personId: 'arun')),
+  ('திவ்யா 700 கொடுத்தாங்க', const RepaymentCommand(name: 'Divya', amountPaise: 70000, personId: 'divya')),
+  ('அருண்கிட்ட 2000 கடன் வாங்கினேன்', null),
+  ('அருணுக்கு 2000 திருப்பி கொடுத்தேன்', null),
+  // Tasks, notes and questions in Tamil.
+  (
+    'கரெக்டா நாளைக்கு 9:00 மணிக்கு இன்சூரன்ஸ் கட்டணும் ஞாபகப்படுத்து',
+    TaskCommand(title: 'இன்சூரன்ஸ் கட்டணும்', due: DateTime(2026, 11, 18), minute: 9 * 60),
+  ),
+  (
+    'நாளைக்கு சாயங்காலம் 6 மணிக்கு பால் வாங்கணும் ஞாபகப்படுத்து',
+    TaskCommand(title: 'பால் வாங்கணும்', due: DateTime(2026, 11, 18), minute: 18 * 60),
+  ),
+  ('நோட் கேட் கோடு 4471', const NoteCommand('கேட் கோடு 4471')),
+  ('யார் எனக்கு கடன் தரணும்', const OwedQuestion()),
+  ('அருண் எவ்வளவு தரணும்', const OwedQuestion(personId: 'arun', name: 'Arun')),
+  ('இந்த மாசம் எவ்வளவு செலவு', SpendQuestion(from: DateTime(2026, 11), to: DateTime(2026, 12), period: 'in November')),
+  // Words it doesn't know make nothing.
+  ('பெட்ரோல் கிரைண்டர் ஜிபி', null),
+  ('வணக்கம்', null),
 ];

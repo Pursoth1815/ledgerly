@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/card_bills/card_bills.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
@@ -93,6 +94,35 @@ void main() {
         categoryId: category,
         occurredAt: on,
       );
+
+  group('anything pending in review', () {
+    test('nothing', () async {
+      expect((await ask('is there anything pending in review')).big, 'Nothing to review');
+    });
+
+    test('the payments waiting, with their amounts', () {
+      InboxItem item(String id, InboxKind kind, int rupees, {String? payee}) => InboxItem(
+        id: id,
+        kind: kind,
+        amountPaise: rupees * 100,
+        occurredAt: now,
+        receivedAt: now,
+        transactionId: id,
+        payee: payee,
+      );
+      final answer = CaptureAnswer.toReview(
+        InboxView(
+          items: [
+            item('a', InboxKind.spend, 250, payee: 'Kumar Stores'),
+            item('b', InboxKind.moneyIn, 2000),
+          ],
+        ),
+        now: now,
+      );
+      expect((answer.big, answer.small), ('2 waiting for review', '2 payments'));
+      expect([for (final row in answer.rows) '${row.left} ${row.right}'], ['Kumar Stores ₹250', 'From Unknown ₹2,000']);
+    });
+  });
 
   group('who owes me', () {
     test('nobody', () async {

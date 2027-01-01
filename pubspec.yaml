@@ -59,6 +59,11 @@ flutter:
     # The festivals' opening screens, made by tool/opening_scenes.py (ADR 0027).
     - assets/openings/
 
+  # The mic's orb and the listening screen's light (canvas group 42).
+  shaders:
+    - shaders/voice_orb.frag
+    - shaders/voice_light.frag
+
   fonts:
     - family: PlusJakartaSans
       fonts:

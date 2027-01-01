@@ -73,7 +73,7 @@ Future<void> showLendSheet(
 /// What a new loan or repayment starts with, from a line typed in the
 /// capture sheet (Phase 10). Anything null keeps the sheet's own default.
 class LendDraft {
-  const LendDraft({this.name, this.amountPaise, this.about, this.accountId});
+  const LendDraft({this.name, this.amountPaise, this.about, this.accountId, this.when});
 
   /// Who was lent to, as typed; someone in Lending when the name is theirs.
   final String? name;
@@ -82,6 +82,9 @@ class LendDraft {
 
   /// A bank account, or Cash's id; null for the default.
   final String? accountId;
+
+  /// When it was lent or came back; null for now.
+  final DateTime? when;
 }
 
 /// One form for lending money and for what came back, and for money
@@ -220,6 +223,7 @@ class _LendSheetState extends ConsumerState<LendSheet> {
             _name = _known(report, name)?.name ?? name;
           }
           if (draft.amountPaise case final paise?) _amount.text = amountFieldText(paise);
+          _when = draft.when ?? _when;
           _about.text = draft.about ?? '';
           final account = draft.accountId;
           if (account == SystemAccounts.cash || banks.any((bank) => bank.id == account)) _accountId = account;

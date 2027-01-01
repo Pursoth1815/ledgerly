@@ -56,6 +56,13 @@ int? monthNumber(String word) => _months[word];
       return day == null ? null : (day: day, used: 2);
     }
   }
+  // "on 22nd": the next one.
+  if (_onlyDay(words, at) case final number?) {
+    for (var month = today.month; month < today.month + 12; month++) {
+      final date = DateTime(today.year, month, number);
+      if (date.day == number && !date.isBefore(today)) return (day: date, used: 1);
+    }
+  }
   // "5/12" or "5-12", day then month.
   if (RegExp(r'^(\d{1,2})[/-](\d{1,2})$').firstMatch(word(at)) case final match?) {
     final day = _date(today, int.parse(match.group(2)!), int.parse(match.group(1)!));
@@ -111,6 +118,13 @@ int? monthNumber(String word) => _months[word];
       return past(_pastDate(today, month, number, year), year == null ? 2 : 3);
     }
   }
+  // "on 22nd": the last one, today included.
+  if (_onlyDay(words, at) case final number?) {
+    for (var month = today.month; month > today.month - 12; month--) {
+      final date = DateTime(today.year, month, number);
+      if (date.day == number && !date.isAfter(today)) return (day: date, used: 1);
+    }
+  }
   // "24/11", "24-11", "24/11/26", "24/11/2026": day, then month.
   if (RegExp(r'^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2}|\d{4}))?$').firstMatch(word(at)) case final match?) {
     final year = switch (match.group(3)) {
@@ -154,6 +168,12 @@ int? monthNumber(String word) => _months[word];
   final hour24 = hour % 12 + (half == 'pm' ? 12 : 0);
   return (minute: hour24 * 60 + minute, used: used);
 }
+
+/// The day in "on 22nd", with no month said.
+int? _onlyDay(List<String> words, int at) =>
+    at > 0 && words[at - 1] == 'on' && RegExp(r'^\d{1,2}(st|nd|rd|th)$').hasMatch(words[at])
+    ? _dayNumber(words[at])
+    : null;
 
 int? _dayNumber(String word) {
   final match = RegExp(r'^(\d{1,2})(st|nd|rd|th)?$').firstMatch(word);

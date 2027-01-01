@@ -4156,6 +4156,42 @@
       "w": 2970,
       "x": 0,
       "y": 80666
+    },
+    "Voice.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "42 · After you speak",
+      "w": 2110,
+      "x": 0,
+      "y": 84066
+    },
+    "VoiceLight.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "42 · After you speak (light)",
+      "w": 2110,
+      "x": 3760,
+      "y": 84066
+    },
+    "VoiceBar.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "42 · The bar, the mic and More",
+      "w": 1250,
+      "x": 0,
+      "y": 83064
+    },
+    "VoiceBarLight.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "42 · The bar, the mic and More (light)",
+      "w": 1250,
+      "x": 3760,
+      "y": 83064
     }
   },
   "createdOnFiles": {
@@ -4878,6 +4914,22 @@
       "w": 250,
       "x": 0,
       "y": 80386
+    },
+    "group42Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "42 · Speak to Loopd (round 101)",
+      "w": 250,
+      "x": 0,
+      "y": 82784
+    },
+    "group42Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "42 · Speak to Loopd (round 101) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 82784
     }
   },
   "order": [
@@ -5347,7 +5399,11 @@
     "TripTicketsLight.dc.html",
     "AddItem.dc.html",
     "AddItemLight.dc.html",
-    "Splash.dc.html"
+    "Splash.dc.html",
+    "VoiceBar.dc.html",
+    "Voice.dc.html",
+    "VoiceBarLight.dc.html",
+    "VoiceLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5418,6 +5474,8 @@
     "group39Light",
     "group40Dark",
     "group40Light",
-    "group41Dark"
+    "group41Dark",
+    "group42Dark",
+    "group42Light"
   ]
 }

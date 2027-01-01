@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/platform/journey_platform.dart';
 import '../../../core/routing/route_paths.dart';
 import '../../../core/travel/travel_types.dart';
+import '../../../design_system/components/loopd_card_stack.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
@@ -16,13 +17,13 @@ import 'ticket_tone.dart';
 import 'tickets_parts.dart';
 import 'train_ticket.dart';
 
-/// Today's "Trips this week" (mockup `Main.dc.html`, screen 1; proposal
-/// section 3): every ticket in the next seven days. The soonest is its
-/// ticket, as in the Tickets list (owner, 1 Jan 2027); the others are a row each.
-/// A train shows its chart status once the railway SMS says so; a bus its
-/// route, bus number and platform, and Call conductor once the travel-day
-/// SMS has come. A tap opens the ticket. Nothing shows with no ticket this
-/// week.
+/// Today's trips (proposal section 3): every ticket in the next seven days.
+/// The soonest is its ticket, as in the Tickets list (owner, 1 Jan 2027), and
+/// the others are fanned out behind it in their own colours, like the cards
+/// waiting for confirmation (owner, 1 Jan 2027). A tap on the ticket opens
+/// it; a tap on the ones behind opens Tickets. On the travel day a bus's
+/// number, platform and Call conductor are under it. Nothing shows with no
+/// ticket this week.
 class TripsWeekCard extends ConsumerWidget {
   const TripsWeekCard({this.clock = DateTime.now, super.key});
 
@@ -30,7 +31,6 @@ class TripsWeekCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final now = clock();
     final trips = tripsThisWeek(ref.watch(tripsProvider).value ?? const [], now);
     if (trips.isEmpty) return const SizedBox.shrink();
@@ -38,34 +38,13 @@ class TripsWeekCard extends ConsumerWidget {
     final call = journeys.isAvailable ? journeys.dial : null;
     void open(Trip trip) => context.push(RoutePaths.ticketOver(trip.id));
     final first = trips.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text('Trips this week', style: LoopdType.small.copyWith(color: ticketTone(c, first).accent)),
-        ),
-        const SizedBox(height: 10),
-        _Soonest(trip: first, now: now, onTap: () => open(first), onCall: call),
-        if (trips.length > 1) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(LoopdSpace.lg),
-            decoration: BoxDecoration(
-              color: c.surfaceRaised,
-              borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
-            ),
-            child: Column(
-              children: [
-                for (final (i, trip) in trips.skip(1).indexed) ...[
-                  if (i > 0) Divider(height: 29, thickness: 1, color: c.line),
-                  _TripRow(trip: trip, now: now, onTap: () => open(trip), onCall: call),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
+    return _Soonest(
+      trip: first,
+      later: trips.skip(1).toList(),
+      now: now,
+      onTap: () => open(first),
+      onAll: () => context.go(RoutePaths.tickets),
+      onCall: call,
     );
   }
 }
@@ -85,14 +64,24 @@ String _busDay(Trip trip) => [
   if (trip.extras.platform case final platform?) 'Platform $platform',
 ].join(' · ');
 
-/// The soonest trip, as its ticket in the Tickets list. On the travel day a
-/// bus's number, platform and conductor are under it.
+/// The soonest trip, as its ticket in the Tickets list, with the [later] ones
+/// behind it. On the travel day a bus's number, platform and conductor are
+/// under it.
 class _Soonest extends StatelessWidget {
-  const _Soonest({required this.trip, required this.now, required this.onTap, required this.onCall});
+  const _Soonest({
+    required this.trip,
+    required this.later,
+    required this.now,
+    required this.onTap,
+    required this.onAll,
+    required this.onCall,
+  });
 
   final Trip trip;
+  final List<Trip> later;
   final DateTime now;
   final VoidCallback onTap;
+  final VoidCallback onAll;
   final void Function(String phone)? onCall;
 
   @override
@@ -112,12 +101,13 @@ class _Soonest extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LoopdPressable(
-          onTap: onTap,
-          label: label,
-          child: ExcludeSemantics(
-            child: train ? TrainPass(trip: trip, now: now) : BusPass(trip: trip, now: now),
-          ),
+        LoopdCardStack(
+          behind: [for (final trip in later.take(2)) BoxDecoration(color: ticketTone(c, trip).solid)],
+          top: train ? TrainPass(trip: trip, now: now) : BusPass(trip: trip, now: now),
+          onTop: onTap,
+          topLabel: label,
+          onOpen: onAll,
+          openLabel: '${later.length} more ${later.length == 1 ? 'trip' : 'trips'} this week, open Tickets',
         ),
         if (busDay.isNotEmpty || phone != null) ...[
           const SizedBox(height: LoopdSpace.sm),
@@ -132,84 +122,6 @@ class _Soonest extends StatelessWidget {
               if (phone != null) _CallButton(phone: phone, onCall: onCall, colour: ticketTone(c, trip).accent),
             ],
           ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Each later trip: the train or bus in a tile, the route and day, and what
-/// is known about it.
-class _TripRow extends StatelessWidget {
-  const _TripRow({required this.trip, required this.now, required this.onTap, required this.onCall});
-
-  final Trip trip;
-  final DateTime now;
-  final VoidCallback onTap;
-  final void Function(String phone)? onCall;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final train = trip.kind == TripKind.train;
-    final title = [
-      if (!train && trip.operator != null) trip.operator! else '${trip.from} → ${trip.to}',
-      tripDay(trip.date, now),
-    ].join(' · ');
-    // As in the mockup: a bus's route number, bus and platform; a train's
-    // number, class and berth, and its chart.
-    final sub = [
-      if (trip.departMinute case final minute?) departText(minute),
-      if (train) ...[
-        if (_seat(trip) case final seat when seat.isNotEmpty) seat,
-        if (trip.extras.chartPrepared == true) 'Chart prepared',
-      ] else ...[
-        if (trip.number case final number?) 'Route $number',
-        if (_busDay(trip) case final day when day.isNotEmpty) day,
-      ],
-    ].join(' · ');
-    final phone = train ? null : trip.extras.conductorPhone;
-    return Row(
-      children: [
-        Expanded(
-          child: LoopdPressable(
-            onTap: onTap,
-            label: '${train ? 'Train' : 'Bus'}, $title, $sub',
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: ticketTone(c, trip).solid,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: TripIcon(kind: trip.kind, color: onTicketSolid, size: 20),
-                  ),
-                  const SizedBox(width: LoopdSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
-                        if (sub.isNotEmpty)
-                          Text(
-                            sub,
-                            style: LoopdType.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (phone != null) ...[
-          const SizedBox(width: LoopdSpace.md),
-          _CallButton(phone: phone, onCall: onCall, colour: ticketTone(c, trip).accent),
         ],
       ],
     );

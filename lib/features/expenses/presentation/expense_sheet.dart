@@ -62,7 +62,7 @@ class ExpenseDraft {
     this.categoryId,
     this.merchant,
     this.note,
-    this.date,
+    this.when,
   });
 
   /// The id the expense is saved with, so whoever opened the form can find
@@ -77,9 +77,8 @@ class ExpenseDraft {
   final String? merchant;
   final String? note;
 
-  /// The day it was paid; the form keeps the time it opened at. Null for
-  /// now.
-  final DateTime? date;
+  /// When it was paid; null for now.
+  final DateTime? when;
 }
 
 Future<void> showExpenseSheet(
@@ -289,7 +288,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       _method = draft.method ?? _method;
       _accountId = draft.accountId;
       _categoryId = draft.categoryId;
-      if (draft.date case final day?) _when = DateTime(day.year, day.month, day.day, _when.hour, _when.minute);
+      _when = draft.when ?? _when;
     }
   }
 

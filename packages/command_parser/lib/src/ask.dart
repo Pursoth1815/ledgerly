@@ -38,6 +38,15 @@ Question? _question(_Line l, CommandWords words, DateTime now) {
       has(const {'next', 'when', 'upcoming', 'my', 'coming'})) {
     return const NextTripQuestion();
   }
+  if (has(const {'notes', 'note'}) &&
+      has(const {'many', 'much', 'count', 'any', 'evlo', 'evalo', 'iruku', 'irukku', 'iruka', 'irukka'})) {
+    return const SummaryQuestion(Summary.notes);
+  }
+  if (has(const {'pending', 'waiting'}) ||
+      RegExp(r'^(my |the )?reviews?( inbox)?$').hasMatch(joined) ||
+      has(const {'review', 'confirm'}) && has(const {'anything', 'any', 'what', 'whats', 'what\'s', 'many', 'left'})) {
+    return const SummaryQuestion(Summary.toReview);
+  }
   if (has(const {'spend', 'spent', 'spending', 'spends', 'expense', 'expenses'})) return _spend(l, words, now);
   return null;
 }

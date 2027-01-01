@@ -1,5 +1,6 @@
 import 'package:command_parser/command_parser.dart';
 
+import '../../../core/capture_inbox/capture_types.dart';
 import '../../../core/card_bills/card_bills.dart';
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/lending_types.dart';
@@ -131,6 +132,51 @@ class CaptureAnswer {
             overdue.contains(task) ? 'Overdue · ${dayText(task.due, now)}' : 'Today · task',
             _taskTime(task),
             CaptureTone.task,
+          ),
+      ],
+    );
+  }
+
+  /// "How many notes do I have" (owner, 1 Jan 2027), the newest listed.
+  static CaptureAnswer notes(List<Note> notes, {required DateTime now}) => CaptureAnswer(
+    big: notes.isEmpty ? 'No notes yet' : _count(notes.length, 'note'),
+    small: notes.isEmpty ? 'Say “note” and your words to keep one.' : 'The latest first',
+    rows: [
+      for (final note in ([...notes]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt))).take(maxRows))
+        CaptureAnswerRow(
+          [
+            note.title,
+            note.body.split('\n').first,
+            ?note.items.firstOrNull?.text,
+            'Note',
+          ].firstWhere((text) => text.trim().isNotEmpty),
+          dayText(note.updatedAt, now),
+          '',
+          CaptureTone.notes,
+        ),
+    ],
+  );
+
+  /// What waits in the Review Inbox (owner, 1 Jan 2027).
+  static CaptureAnswer toReview(InboxView inbox, {required DateTime now}) {
+    if (inbox.isEmpty) return const CaptureAnswer(big: 'Nothing to review', small: 'No payment or ticket is waiting.');
+    final payments = inbox.items.length + inbox.pairs.length + inbox.same.length;
+    final tickets = inbox.tickets.length + inbox.shows.length;
+    return CaptureAnswer(
+      big: '${inbox.count} waiting for review',
+      small: [if (payments > 0) _count(payments, 'payment'), if (tickets > 0) _count(tickets, 'ticket')].join(' · '),
+      rows: [
+        for (final item in inbox.items.take(maxRows))
+          CaptureAnswerRow(
+            switch (item.kind) {
+              InboxKind.spend => item.payee ?? 'Payment',
+              InboxKind.moneyIn => 'From ${item.payee ?? 'Unknown'}',
+              InboxKind.atm => 'Cash from an ATM',
+              InboxKind.cardPayment => 'Card bill payment',
+            },
+            dayText(item.occurredAt, now),
+            formatRupees(item.amountPaise),
+            CaptureTone.money,
           ),
       ],
     );

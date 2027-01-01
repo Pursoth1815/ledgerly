@@ -218,7 +218,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
         child: ListView(
           controller: _scroll,
           // Room at the bottom for the capture button.
-          padding: const EdgeInsets.fromLTRB(0, 28, 0, 120),
+          padding: EdgeInsets.fromLTRB(0, 28, 0, 120 + MediaQuery.paddingOf(context).bottom),
           children: [
             _padded(
               Row(

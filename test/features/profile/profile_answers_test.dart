@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
-import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/settings/app_lock_setting.dart';
 import 'package:loopd/core/settings/profile_answers_setting.dart';
@@ -77,7 +76,7 @@ void main() {
   }
 
   Future<void> openProfile(WidgetTester tester) async {
-    await tester.tap(find.descendant(of: find.byType(LoopdTabBar), matching: find.text('More')));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();

@@ -29,3 +29,4 @@ One record per decision, in the order of the Phase 0A discussion. Each has conte
 - [0025 The parked place is read once, on a tap](0025-the-parked-place.md) · Accepted (30 Dec 2026)
 - [0026 Loopd's icon follows the day](0026-loopds-icon-by-the-day.md) · Accepted (31 Dec 2026)
 - [0027 A festival's opening screen moves](0027-opening-screens.md) · Accepted (1 Jan 2027)
+- [0028 Speech goes through the phone's speech app](0028-speech-through-the-phones-speech-app.md) · Accepted (1 Jan 2027)

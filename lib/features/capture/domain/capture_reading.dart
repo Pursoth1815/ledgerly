@@ -87,11 +87,18 @@ class CaptureReading {
   static CaptureReading of(Command command, CommandWords words, {required DateTime now, String? copied}) =>
       switch (command) {
         ExpenseCommand() => _expense(command, words, now),
-        LoanCommand() => _loan(command, words),
-        RepaymentCommand() => _repayment(command, words),
+        LoanCommand() => _loan(command, words, now),
+        RepaymentCommand() => _repayment(command, words, now),
         TaskCommand() => _task(command, now),
         Question() => CaptureReading(tone: toneOf(command), chips: const []),
         ToolCommand(:final tool) => _tool(tool, copied),
+        OpenCommand(:final name) => CaptureReading(
+          tone: CaptureTone.wellbeing,
+          chips: [CaptureChip('Open', name, CaptureTone.wellbeing)],
+          button: 'Open $name',
+          short: 'Open',
+          draft: command,
+        ),
         // In Parked here's colour (owner, 30 Dec 2026). The deck shows the rest.
         ChoiceCommand() => const CaptureReading(
           tone: CaptureTone.parking,
@@ -163,7 +170,8 @@ class CaptureReading {
   static CaptureTone toneOf(Question question) => switch (question) {
     OwedQuestion() || SummaryQuestion(summary: Summary.lendingByPerson) => CaptureTone.lending,
     NextTripQuestion() || SummaryQuestion(summary: Summary.weekAhead) => CaptureTone.travel,
-    SpendQuestion() || SummaryQuestion(summary: Summary.monthSoFar) => CaptureTone.money,
+    SpendQuestion() || SummaryQuestion(summary: Summary.monthSoFar || Summary.toReview) => CaptureTone.money,
+    SummaryQuestion(summary: Summary.notes) => CaptureTone.notes,
     TasksTodayQuestion() => CaptureTone.task,
     ScreenTimeQuestion() => CaptureTone.wellbeing,
   };
@@ -188,7 +196,7 @@ class CaptureReading {
         if (words.category(e.categoryId) case final category?)
           CaptureChip('Category', category.name, CaptureTone.money),
         if (e.shop case final shop?) CaptureChip('To', _short(shop), CaptureTone.money),
-        if (e.date case final date?) CaptureChip('Date', _pastDayName(date, now), CaptureTone.money),
+        ..._whenChips(e.date, e.minute, now, CaptureTone.money),
         CaptureChip('Paid with', _methodName(method), tone),
         if (account != null) CaptureChip('From', account.nickname, tone),
       ],
@@ -198,7 +206,7 @@ class CaptureReading {
     );
   }
 
-  static CaptureReading _loan(LoanCommand loan, CommandWords words) {
+  static CaptureReading _loan(LoanCommand loan, CommandWords words, DateTime now) {
     final amount = loan.amountPaise;
     return CaptureReading(
       tone: CaptureTone.lending,
@@ -206,6 +214,7 @@ class CaptureReading {
         if (amount != null) CaptureChip('Amount', formatRupees(amount), CaptureTone.lending),
         if (loan.name case final name?) CaptureChip('Friend', name, CaptureTone.lending),
         if (loan.about case final about?) CaptureChip('For', _short(about), CaptureTone.lending),
+        ..._whenChips(loan.date, loan.minute, now, CaptureTone.lending),
         if (_accountName(loan.accountId, words) case final from?) CaptureChip('From', from, CaptureTone.lending),
       ],
       button: amount == null ? 'Record loan' : 'Record loan · ${formatRupees(amount)}',
@@ -214,11 +223,12 @@ class CaptureReading {
     );
   }
 
-  static CaptureReading _repayment(RepaymentCommand back, CommandWords words) {
+  static CaptureReading _repayment(RepaymentCommand back, CommandWords words, DateTime now) {
     final person = words.person(back.personId);
     final chips = [
       CaptureChip('Friend', back.name, CaptureTone.lending),
       CaptureChip('Amount', formatRupees(back.amountPaise), CaptureTone.lending),
+      ..._whenChips(back.date, back.minute, now, CaptureTone.lending),
     ];
     final owed = person?.owedPaise ?? 0;
     if (person == null || owed == 0) {
@@ -240,7 +250,14 @@ class CaptureReading {
                 'The oldest loan is paid first.',
       button: 'Mark received · ${formatRupees(paid)}',
       short: 'Received ${formatRupees(paid)}',
-      draft: RepaymentCommand(name: back.name, amountPaise: paid, personId: back.personId, accountId: back.accountId),
+      draft: RepaymentCommand(
+        name: back.name,
+        amountPaise: paid,
+        personId: back.personId,
+        accountId: back.accountId,
+        date: back.date,
+        minute: back.minute,
+      ),
     );
   }
 
@@ -277,6 +294,12 @@ class CaptureReading {
     if (day == DateTime(today.year, today.month, today.day + 1)) return 'Tomorrow';
     return '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
   }
+
+  /// The day and the time money was paid, when the line says them.
+  static List<CaptureChip> _whenChips(DateTime? day, int? minute, DateTime now, CaptureTone tone) => [
+    if (day != null) CaptureChip('Date', _pastDayName(day, now), tone),
+    if (minute != null) CaptureChip('Time', _time(minute), tone),
+  ];
 
   /// "Yesterday", "Tue 24 Nov", or "Mon 24 Nov 2025" in another year.
   static String _pastDayName(DateTime day, DateTime now) {

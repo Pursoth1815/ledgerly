@@ -92,6 +92,23 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
         return false
     }
 
+    override fun apps(): Map<String, String> {
+        val pm = activity.packageManager
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .filter { it.activityInfo.packageName != activity.packageName }
+            .associate { it.loadLabel(pm).toString() to it.activityInfo.packageName }
+    }
+
+    override fun startApp(packageName: String): Boolean {
+        val app = activity.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        return try {
+            activity.startActivity(app)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
     private companion object {
         /** Packed into the personal build by tool/tester.sh. */
         const val TESTER = "loopd-tester.apk"

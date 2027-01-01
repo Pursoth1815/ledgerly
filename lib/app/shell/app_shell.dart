@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capture_inbox/bank_mailboxes.dart';
 import '../../core/platform/place_finder.dart';
+import '../../core/platform/voice.dart';
 import '../../core/routing/route_paths.dart';
 import '../../core/travel/travel_types.dart';
 import '../../design_system/components/loopd_edge_glow.dart';
@@ -24,55 +26,172 @@ import 'journey_host.dart';
 import 'links_host.dart';
 import 'loopd_tab_bar.dart';
 import 'open_draft.dart';
+import 'open_place.dart';
 import 'open_planner.dart';
 import 'open_review.dart';
 import 'payment_notice_host.dart';
+import 'save_draft.dart';
 import 'setup_host.dart';
 import 'shared_file_host.dart';
 import 'shared_text_host.dart';
 import 'tab_reset.dart';
 
-/// The five-tab shell (ADR 0003). Each tab keeps its own navigator and history.
+/// The four-tab shell (ADR 0003). Each tab keeps its own navigator and history.
 ///
-/// The capture button floats above the tab bar on every tab (proposal
-/// section 3). It adds what the tab holds, or opens the capture sheet. It steps aside while a sheet or
-/// dialog is open ([captureButtonVisibleProvider]).
-class AppShell extends StatelessWidget {
+/// The bar floats over the page, with the mic in its middle (canvas 42a;
+/// owner, 1 Jan 2027). It gets smaller on the way down a page and comes back on
+/// the way up. The capture button floats above it on every tab (proposal
+/// section 3). It adds what the tab holds, or opens the capture sheet. It steps
+/// aside while a sheet or dialog is open ([captureButtonVisibleProvider]).
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Scaffold(
-        body: Stack(
-          children: [
-            SetupHost(
-              child: PaymentNoticeHost(
-                child: SharedTextHost(
-                  child: SharedFileHost(
-                    child: JourneyHost(child: LinksHost(child: navigationShell)),
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderStateMixin {
+  late final _fold = AnimationController(vsync: this);
+
+  /// A page shorter than this much more than the screen leaves the bar alone.
+  static const _short = 80;
+
+  @override
+  void dispose() {
+    _fold.dispose();
+    super.dispose();
+  }
+
+  void _foldTo(double fold) {
+    if (_fold.value == fold && !_fold.isAnimating) return;
+    final duration = LoopdMotion.of(context).reduced ? Duration.zero : const Duration(milliseconds: 320);
+    _fold.animateTo(fold, duration: duration, curve: Curves.easeInOutCubic).ignore();
+  }
+
+  bool _scrolled(UserScrollNotification scroll) {
+    if (scroll.metrics.axis != Axis.vertical) return false;
+    switch (scroll.direction) {
+      case ScrollDirection.reverse when scroll.metrics.maxScrollExtent > _short:
+        _foldTo(1);
+      case ScrollDirection.forward:
+        _foldTo(0);
+      case _:
+    }
+    return false;
+  }
+
+  void _speak(Rect mic) {
+    // iOS: Coming Soon.
+    if (!Voice.isAvailable) return _openCapture(context, ref);
+    showVoiceScreen(
+      context,
+      voice: Voice.instance,
+      from: mic,
+      onSave: (command) => saveDraft(context, command),
+      onEdit: (command) => openDraft(context, command),
+      onLine: (line) => _openCapture(context, ref, line: line),
+      onApp: (open) => openApp(context, open),
+    ).ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Another page starts with the whole bar.
+    ref.listen(shellLocationProvider, (_, _) => _foldTo(0));
+    final ground = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      children: [
+        Scaffold(
+          extendBody: true,
+          body: Stack(
+            children: [
+              SetupHost(
+                child: PaymentNoticeHost(
+                  child: SharedTextHost(
+                    child: SharedFileHost(
+                      child: JourneyHost(
+                        child: LinksHost(
+                          child: NotificationListener<UserScrollNotification>(
+                            onNotification: _scrolled,
+                            child: widget.navigationShell,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const Positioned(right: 20, bottom: 20, child: _CaptureButtonSlot()),
-          ],
+              // The page fades out behind the bar.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 168,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [ground.withValues(alpha: 0), ground],
+                        stops: const [0, 0.88],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Builder(
+                builder: (context) => AnimatedBuilder(
+                  animation: _fold,
+                  builder: (context, button) => Positioned(
+                    right: 20,
+                    // Comes down with the bar.
+                    bottom: 20 + MediaQuery.paddingOf(context).bottom - 16 * _fold.value,
+                    child: button!,
+                  ),
+                  child: const _CaptureButtonSlot(),
+                ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: LoopdTabBar(
+            currentIndex: widget.navigationShell.currentIndex,
+            fold: _fold,
+            onSpeak: _speak,
+            // A tab always opens on its first page: tapping the current tab
+            // again returns to it, and a tab left on an inner page starts afresh
+            // (owner, 12 Dec 2026; tab_reset.dart).
+            onSelected: (index) => widget.navigationShell.goBranch(index, initialLocation: true),
+          ),
         ),
-        bottomNavigationBar: LoopdTabBar(
-          currentIndex: navigationShell.currentIndex,
-          // A tab always opens on its first page: tapping the current tab
-          // again returns to it, and a tab left on an inner page starts afresh
-          // (owner, 12 Dec 2026; tab_reset.dart).
-          onSelected: (index) => navigationShell.goBranch(index, initialLocation: true),
-        ),
-      ),
-      // Round the whole screen, over the tab bar too.
-      const Positioned.fill(child: _PaymentsGlow()),
-    ],
-  );
+        // Round the whole screen, over the tab bar too.
+        const Positioned.fill(child: _PaymentsGlow()),
+      ],
+    );
+  }
 }
+
+void _addExpense(BuildContext context) =>
+    showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind));
+
+/// The capture sheet with every choice, and [line] already on its line.
+void _openCapture(BuildContext context, WidgetRef ref, {String? line}) => showCaptureSheet(
+  context,
+  line: line,
+  onPaste: () => openPasteSheet(context),
+  shortcuts: {
+    CaptureShortcut.expense: () => _addExpense(context),
+    CaptureShortcut.lent: () => showLendSheet(context),
+    CaptureShortcut.trip: () => showTripSheet(context),
+    CaptureShortcut.note: () => openNewNote(context),
+    CaptureShortcut.task: () => showTaskSheet(context),
+    // Android only (ADR 0025).
+    if (ref.read(placeFinderProvider).isAvailable) CaptureShortcut.parked: () => showParkedSheet(context),
+  },
+  onDraft: (draft) => openDraft(context, draft),
+).ignore();
 
 /// On Today, while new payments are fetched from the bank emails, a light
 /// in Loopd's colours runs along the screen's bottom edge (owner, 12 and 13 Dec 2026), in
@@ -193,9 +312,6 @@ final class CaptureTask extends CaptureTarget {
 class CaptureButton extends ConsumerWidget {
   const CaptureButton({super.key});
 
-  static void _addExpense(BuildContext context) =>
-      showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind));
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
@@ -212,20 +328,7 @@ class CaptureButton extends ConsumerWidget {
         CaptureTrip(:final kind) => showTripSheet(context, kind: kind),
         CaptureNote() => openNewNote(context),
         CaptureTask() => showTaskSheet(context),
-        CaptureAnything() => showCaptureSheet(
-          context,
-          onPaste: () => openPasteSheet(context),
-          shortcuts: {
-            CaptureShortcut.expense: () => _addExpense(context),
-            CaptureShortcut.lent: () => showLendSheet(context),
-            CaptureShortcut.trip: () => showTripSheet(context),
-            CaptureShortcut.note: () => openNewNote(context),
-            CaptureShortcut.task: () => showTaskSheet(context),
-            // Android only (ADR 0025).
-            if (ref.read(placeFinderProvider).isAvailable) CaptureShortcut.parked: () => showParkedSheet(context),
-          },
-          onDraft: (draft) => openDraft(context, draft),
-        ),
+        CaptureAnything() => _openCapture(context, ref),
       },
       label: target.label,
       pressedScale: 0.92,

@@ -33,6 +33,8 @@ import com.pursoth.loopd.bridge.SmsApi
 import com.pursoth.loopd.bridge.SmsApiImpl
 import com.pursoth.loopd.bridge.UsageApi
 import com.pursoth.loopd.bridge.UsageApiImpl
+import com.pursoth.loopd.bridge.VoiceApi
+import com.pursoth.loopd.bridge.VoiceApiImpl
 import com.pursoth.loopd.icon.FestivalIconWorker
 import com.pursoth.loopd.icon.FestivalIcons
 import com.pursoth.loopd.icon.LoopdIcon
@@ -102,6 +104,8 @@ class LoopdActivity : FlutterActivity() {
         UsageApi.setUp(messenger, UsageApiImpl.shared(applicationContext).also { it.attach(this) })
         // Where did I park: the location prompt and the maps app open from here (ADR 0025).
         PlaceApi.setUp(messenger, PlaceApiImpl.shared(applicationContext).also { it.attach(this) })
+        // Voice: the microphone prompt needs this activity.
+        VoiceApi.setUp(messenger, VoiceApiImpl.shared(applicationContext).also { it.attach(this, messenger) })
 
         // The app's engine is a database writer: background jobs run in it
         // while it exists (ADR 0013).
@@ -132,6 +136,7 @@ class LoopdActivity : FlutterActivity() {
         if (SmsApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
         if (NoticeApiImpl.shared(applicationContext).onPermissionResult(requestCode, grantResults)) return
         if (PlaceApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
+        if (VoiceApiImpl.shared(applicationContext).onPermissionResult(requestCode)) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
@@ -145,6 +150,7 @@ class LoopdActivity : FlutterActivity() {
         JourneyApiImpl.shared(applicationContext).attach(null)
         UsageApiImpl.shared(applicationContext).attach(null)
         PlaceApiImpl.shared(applicationContext).attach(null)
+        VoiceApiImpl.shared(applicationContext).attach(null)
         connection?.close()
         connection = null
         BackgroundRuntime.get(applicationContext).gate.releaseApp(engineId(flutterEngine))

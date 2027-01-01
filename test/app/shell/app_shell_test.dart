@@ -14,18 +14,19 @@ import 'package:loopd/features/lending/lending.dart';
 import 'package:loopd/features/notes/notes.dart';
 import 'package:loopd/features/tickets/tickets.dart';
 
+import '../../support/fake_usage_platform.dart';
 import '../../support/pump_loopd_app.dart';
 
 void main() {
   Finder tabButton(String label) => find.descendant(of: find.byType(LoopdTabBar), matching: find.text(label));
 
-  testWidgets('opens on Today with the five tabs in order', (tester) async {
+  testWidgets('opens on Today with the four tabs in order', (tester) async {
     await pumpLoopdApp(tester);
 
     final labels = tester
         .widgetList<Text>(find.descendant(of: find.byType(LoopdTabBar), matching: find.byType(Text)))
         .map((text) => text.data);
-    expect(labels, ['Today', 'Money', 'Tickets', 'Planner', 'More']);
+    expect(labels, ['Today', 'Money', 'Tickets', 'Planner']);
     expect(find.text('All clear'), findsOneWidget);
   });
 
@@ -82,18 +83,14 @@ void main() {
     expect(find.text('Nothing spent in this period.'), findsOneWidget);
   });
 
-  testWidgets('the capture button opens the capture sheet on Today and More', (tester) async {
+  testWidgets('the capture button opens the capture sheet on Today', (tester) async {
     await pumpLoopdApp(tester);
-    for (final tab in ['Today', 'More']) {
-      await tester.tap(tabButton(tab));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(CaptureButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget, reason: tab);
-      await tester.tap(find.bySemanticsLabel('Close'));
-      await tester.pumpAndSettle();
-      expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing);
-    }
+    await tester.tap(find.byType(CaptureButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Or type a payment, a loan, a task or a question.'), findsNothing);
   });
 
   testWidgets('on Money and Travel, the capture button adds what the tab holds', (tester) async {
@@ -141,7 +138,7 @@ void main() {
     // The Planner adds what its switch shows (owner, 12 Dec 2026).
     expect(at('/planner'), isA<CaptureNote>());
     expect(at('/planner', tasks: true), isA<CaptureTask>());
-    expect(at('/more'), isA<CaptureAnything>());
+    expect(at('/today/more'), isA<CaptureAnything>());
     expect(at('/review'), isA<CaptureAnything>());
     expect(at('/money'), isA<CaptureExpense>());
     expect(at('/money', lending: true), isA<CaptureLend>());
@@ -162,7 +159,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Completed'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Tick a task to see it in Completed'), findsOneWidget);
-    await tester.tap(tabButton('More'));
+    await tester.tap(tabButton('Today'));
     await tester.pumpAndSettle();
     await tester.tap(tabButton('Planner'));
     await tester.pumpAndSettle();
@@ -250,9 +247,9 @@ void main() {
 
     testWidgets('sheets opened inside a tab, and sheets on top of them', (tester) async {
       await pumpLoopdApp(tester);
-      await tester.tap(tabButton('More'));
+      await tester.tap(tabButton('Money'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Accounts and cards'));
+      await tester.tap(find.bySemanticsLabel('Accounts and cards'));
       await tester.pumpAndSettle();
       expect(tappableButton(), findsNothing, reason: 'Accounts and cards is a sheet');
 
@@ -270,9 +267,43 @@ void main() {
     });
   });
 
+  testWidgets('More opens over Today with no bar, and back returns (owner, 1 Jan 2027)', (tester) async {
+    await pumpLoopdApp(tester);
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accounts and cards'), findsOneWidget);
+    expect(find.byType(LoopdTabBar).hitTestable(), findsNothing);
+    expect(find.byType(CaptureButton).hitTestable(), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accounts and cards'), findsNothing);
+    expect(find.text('All clear'), findsOneWidget);
+  });
+
+  testWidgets('the bar folds on the way down a page, and comes back on the way up', (tester) async {
+    await pumpLoopdApp(tester, usage: FakeUsagePlatform());
+    double high() =>
+        tester.getSize(find.ancestor(of: tabButton('Today'), matching: find.byType(BackdropFilter))).height;
+    final page = find.textContaining('All clear');
+    expect(high(), 72);
+    await tester.drag(page, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(high(), 56);
+    await tester.dragFrom(const Offset(200, 300), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(high(), 72);
+    // Another page starts with the whole bar.
+    await tester.dragFrom(const Offset(200, 300), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(high(), 56);
+    await tester.tapAt(tester.getCenter(find.bySemanticsLabel('Money')));
+    await tester.pumpAndSettle();
+    expect(high(), 72);
+  });
+
   testWidgets('More shows which build is running', (tester) async {
     await pumpLoopdApp(tester, distribution: Distribution.store);
-    await tester.tap(tabButton('More'));
+    await tester.tap(find.bySemanticsLabel('More'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Store build'), 200);
     expect(find.text('Store build'), findsOneWidget);

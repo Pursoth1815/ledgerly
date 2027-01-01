@@ -205,22 +205,22 @@ Today is the home screen and shows only what needs your attention, in this order
 | --- | --- | --- |
 | Waiting for confirmation | The newest detected item, with up to two plain cards fanned out behind it, each in its own colour, and no buttons (owner, 28 December 2026). The badge reads "N New", or "New" for one. Tapping it opens the Review Inbox | Review Inbox |
 | Card bill | A credit card's bill from 1 day before its billing date until it is paid, overdue from the day after: the card as the wallet draws it, with the bill's total and a badge (due tomorrow, due today, overdue, what is left, or Check bill). Tapping it shows the details, then View expenses and Mark as paid as two equal buttons (round 40, P3) (with Undo; it records no money); several bills are one stack, swiped to shuffle (round 29, B1 to B4; owner, 9 December 2026). A card can also have a due date, as days after its billing date: its bill then shows from the day after the billing date ("Bill ready"), is due on the due date and overdue only after it, and its 9:00 am reminder moves to the due date (round 39, owner, 13 December 2026). Paid more than its expenses: the difference waits as a card bill adjustment, saved as a spend on that card only with Looks Good, and a notification asks to check the bill (B5, B6, 10 December 2026) | Card bills. After the payments to confirm (9 December 2026) |
-| Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button | Travel |
+| Trips this week | Each trip in the next seven days, with a train or bus icon. Trains show station codes, class, coach and berth, and chart status; buses show route, vehicle, platform and a call-conductor button The soonest is its ticket, with the later ones stacked behind it (owner, 1 January 2027) | Travel |
 | Spending | Today and month so far, split into UPI, Credit Card and Cash | Expenses |
 | Tasks | Due today and overdue, ticked in place with a small circle that fills green. Shown only while one is still open | Tasks. After Spending (owner, 11 December 2026) |
 | Screen time | Today's total and the top three apps with their icons | Digital Wellbeing, Android only |
 | Lent to friends | The total still out, each friend's balance and how much came back, and a suggested repayment when a matching bank credit arrives. No due dates | Lending. After Spending and Screen time (owner, 7 December 2026) |
 | Backup | A nudge when the last backup is more than seven days old | Backup. Last on Today (owner, 8 December 2026) |
 
-The header's large title is "Hi", a waving hand in the title's colour, and your name. Below it are a smaller "Today", the month, and this week from Monday to Sunday, with today in the logo's blue. No day can be tapped (owner, 30 November 2026). Two buttons are on the title line: an hourglass that opens Digital Wellbeing, and a sun or moon that switches between dark and light.
+The header's large title is "Hi", a waving hand in the title's colour, and your name. Below it are a smaller "Today", the month, and this week from Monday to Sunday, with today in the logo's blue. No day can be tapped (owner, 30 November 2026). One button is on the title line, More. It took the place of an hourglass for Digital Wellbeing and a sun or moon for the theme (owner, 1 January 2027).
 
-Navigation has five tabs and one capture button.
+Navigation has four tabs, the mic between them and one capture button. More opens from Today's top row (owner, 1 January 2027; five tabs before).
 
 - **Today**
 - **Money**, with two segments: Expenses and Lending
 - **Travel**
 - **Planner**, with two segments: Notes and Agenda (called Tasks until 26 December 2026)
-- **More**, a flexible last tab. It holds the Document Vault, Digital Wellbeing and Settings, and has room for later additions
+- **More**, opened from Today. It holds the Document Vault, Digital Wellbeing and Settings, and has room for later additions
 
 The capture button is reachable from every tab and opens one sheet for a new expense, loan, trip, note or task, plus the command line described in section 10. It stays on every tab (confirmed by you on 17 November 2026, after trying the sheet in Phase 1). It steps aside while any sheet or dialog is open, and on any full page listed as hiding it; none is listed yet (your decision, 18 November 2026).
 

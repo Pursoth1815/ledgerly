@@ -10,6 +10,7 @@ import '../../features/lending/lending.dart';
 import '../../features/tasks/tasks.dart';
 import 'open_place.dart';
 import 'open_planner.dart';
+import 'open_review.dart';
 
 /// Opens the form for a line typed in the capture sheet (Phase 10), filled
 /// in with what the line said. Nothing is saved until that form's own Save
@@ -58,6 +59,7 @@ void openDraft(BuildContext context, Command draft) => unawaited(switch (draft) 
   TaskCommand() => showTaskSheet(context, title: draft.title, due: draft.due, minute: draft.minute),
   NoteCommand() => openNewNote(context, text: draft.text),
   OpenCommand() => openPlace(context, draft),
+  ReviewCommand() => openReviewCommand(context, draft),
   // A question is answered in the sheet, and a text tool copies its result
   // there: neither opens a form.
   Question() || ToolCommand() || ChoiceCommand() => Future<void>.value(),

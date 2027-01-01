@@ -504,6 +504,10 @@ abstract class ShareApi {
   /// Whether "Add expense" in the icon's menu was tapped. True once.
   bool takeAddExpense();
 
+  /// Whether "Speak" in the icon's menu or the quick settings tile was
+  /// tapped. True once.
+  bool takeSpeak();
+
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   void shareText(String text);

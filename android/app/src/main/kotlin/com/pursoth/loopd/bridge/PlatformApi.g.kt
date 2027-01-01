@@ -3526,6 +3526,11 @@ interface ShareApi {
   /** Whether "Add expense" in the icon's menu was tapped. True once. */
   fun takeAddExpense(): Boolean
   /**
+   * Whether "Speak" in the icon's menu or the quick settings tile was
+   * tapped. True once.
+   */
+  fun takeSpeak(): Boolean
+  /**
    * Opens Android's share sheet with [text], such as a lending statement.
    * Loopd sends nothing itself.
    */
@@ -3602,6 +3607,21 @@ interface ShareApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.takeAddExpense())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.ShareApi.takeSpeak$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeSpeak())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

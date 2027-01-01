@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
 import 'package:loopd/app/shell/more_page.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/database/app_database.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
@@ -18,6 +20,9 @@ import 'package:loopd/features/capture/capture.dart';
 import 'package:loopd/features/capture/presentation/capture_sheet.dart';
 import 'package:loopd/features/capture/presentation/voice_entry.dart';
 import 'package:loopd/features/expenses/expenses.dart';
+import 'package:loopd/features/review/presentation/review_deck.dart';
+import 'package:loopd/features/review/presentation/review_parts.dart';
+import 'package:loopd/features/review/review.dart';
 
 import '../../support/fake_share_api.dart';
 import '../../support/pump_loopd_app.dart';
@@ -39,7 +44,7 @@ void main() {
     stops = 0;
   });
 
-  Future<AppDatabase> open(WidgetTester tester, {FakeShareApi? share}) async {
+  Future<AppDatabase> open(WidgetTester tester, {FakeShareApi? share, List<IncomingSms> sms = const []}) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockDecodedMessageHandler<Object?>(channel('listen'), (message) async {
       asked.add((message! as List<Object?>).single! as String);
@@ -65,7 +70,11 @@ void main() {
           bankName: 'Federal Bank',
           last4: '208',
           makeDefault: true,
+          bankCode: 'FEDBNK',
         );
+        if (sms.isEmpty) return;
+        await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', bankCode: 'YESBNK', last4: '4417');
+        await CaptureInboxEngine(database, ledger).ingest(sms);
       },
     );
     await tester.tap(find.byKey(LoopdTabBar.micKey));
@@ -391,5 +400,168 @@ void main() {
     expect(only(['Island 252 Ravi for lunch', 'Island and 250 to Ravi for lunch']), 'Island and 250 to Ravi for lunch');
     expect(only(['lent 300 to Arun for petrol', 'lent 3002 Arun for petrol']), 'lent 300 to Arun for petrol');
     expect(only(['spend 250 on lunch', 'spend 251 lunch']), 'spend 250 on lunch');
+  });
+
+  group('review by voice (42e, 42f)', () {
+    IncomingSms card(String amount, String shop, int day) => IncomingSms(
+      address: 'AX-YESBNK-S',
+      body: 'INR $amount spent on YES BANK Card X4417 @UPI_$shop $day-11-2026 10:39:21 am.',
+      receivedAt: DateTime(2026, 11, day, 10, 40),
+    );
+    final sms = [card('250.00', 'STAR BAKERY', 14), card('250.00', 'KUMAR STORES', 13), card('500.00', 'SWIGGY', 12)];
+
+    Future<List<InboxItem>> left(AppDatabase database) async =>
+        (await CaptureInboxEngine(database, LedgerEngine(database)).view()).items;
+
+    /// The card is seen in front, and then goes.
+    Future<void> watch(WidgetTester tester) async {
+      expect(find.byType(VoiceScreen), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('one clear match is saved on the Review Inbox, and Undo keeps it there', (tester) async {
+      answers = [
+        ['500 ரூபாய் அக்செப்ட் பண்ணு'],
+      ];
+      final database = await open(tester, sms: sms);
+      expect(find.byType(ReviewInboxScreen), findsOneWidget);
+      expect(tester.widget<InboxItemCard>(find.byType(InboxItemCard)).item.amountPaise, 50000);
+      await watch(tester);
+      expect((await spent(database)).single.amountPaise, 50000);
+      expect(await left(database), hasLength(2));
+      await press(tester, 'Undo');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(await spent(database), isEmpty, reason: 'it does not go a second time');
+      expect(await left(database), hasLength(3));
+    });
+
+    testWidgets('"clear it" after the question deletes all, and one Undo brings all back', (tester) async {
+      answers = [
+        ['is there anything in review please clear it'],
+      ];
+      final moneyIn = IncomingSms(
+        address: 'AX-FEDBNK-S',
+        body: 'Rs 45.00 credited to your A/c XX208 on 14-11-2026. -Federal Bank',
+        receivedAt: DateTime(2026, 11, 14, 11),
+      );
+      final database = await open(tester, sms: [...sms, moneyIn]);
+      expect(find.byType(VoiceScreen), findsNothing);
+      expect(find.text('Cleared 4 from Review'), findsOneWidget);
+      expect(await left(database), isEmpty);
+      expect(await spent(database), isEmpty);
+      await press(tester, 'Undo');
+      expect(await left(database), hasLength(4));
+    });
+
+    testWidgets('clearing with nothing there says so', (tester) async {
+      answers = [
+        ['clear pending review'],
+      ];
+      await open(tester);
+      expect(find.text('Nothing is waiting for review'), findsOneWidget);
+      // App lock's wait after another app's screen.
+      await tester.pump(const Duration(milliseconds: 600));
+    });
+
+    testWidgets('money that came in has no slide, and still goes by voice', (tester) async {
+      answers = [
+        ['delete the 45 payment'],
+      ];
+      final database = await open(
+        tester,
+        sms: [
+          IncomingSms(
+            address: 'AX-FEDBNK-S',
+            body: 'Rs 45.00 credited to your A/c XX208 on 14-11-2026 by Arun. -Federal Bank',
+            receivedAt: DateTime(2026, 11, 14, 11),
+          ),
+        ],
+      );
+      await watch(tester);
+      expect(await left(database), isEmpty);
+    });
+
+    testWidgets('the last card: Undo brings it back, and it stays', (tester) async {
+      answers = [
+        ['delete it in review'],
+      ];
+      final database = await open(tester, sms: [sms.first]);
+      await watch(tester);
+      expect(await left(database), isEmpty);
+      expect(await spent(database), isEmpty);
+      await press(tester, 'Undo');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(await left(database), hasLength(1));
+      expect(find.byType(ReviewDeck), findsOneWidget);
+    });
+
+    testWidgets('two matches are shown, and only the tapped one goes', (tester) async {
+      answers = [
+        ['delete the 250 payment'],
+      ];
+      final database = await open(tester, sms: sms);
+      expect(find.text('Delete which one?'), findsOneWidget);
+      expect(await left(database), hasLength(3));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Delete, kumar stores', caseSensitive: false)));
+      await tester.pumpAndSettle();
+      await watch(tester);
+      expect([for (final item in await left(database)) item.payee?.toLowerCase()], ['star bakery', 'swiggy']);
+      expect(await spent(database), isEmpty);
+    });
+
+    testWidgets('a card that needs a look opens, and nothing is saved', (tester) async {
+      answers = [
+        ['accept the shoe shop payment'],
+      ];
+      final database = await open(
+        tester,
+        sms: [
+          IncomingSms(
+            address: 'AX-YESBNK-S',
+            body: 'INR 1,499.00 spent on YES BANK Card X9021 @UPI_SHOE SHOP 11-11-2026 06:00:00 pm.',
+            receivedAt: DateTime(2026, 11, 11, 18, 1),
+          ),
+        ],
+      );
+      await watch(tester);
+      expect(find.byType(ExpenseSheet), findsOneWidget);
+      expect(await spent(database), isEmpty);
+      expect(await left(database), hasLength(1));
+    });
+
+    testWidgets('a card bill is accepted as not spending', (tester) async {
+      answers = [
+        ['card bill accept pannu'],
+      ];
+      final database = await open(
+        tester,
+        sms: [
+          ...sms,
+          IncomingSms(
+            address: 'AX-YESBNK-S',
+            body: 'Payment of INR 6,500.00 has been received on your YES BANK Credit Card X4417 on 14-11-2026. Thank you.',
+            receivedAt: DateTime(2026, 11, 14, 17, 10),
+          ),
+        ],
+      );
+      await watch(tester);
+      expect(find.text('Card bill ₹6,500 accepted'), findsOneWidget);
+      expect(await left(database), hasLength(3));
+      expect(await spent(database), isEmpty);
+    });
+
+    testWidgets('nothing that fits says so, and opens the Review Inbox', (tester) async {
+      answers = [
+        ['கார்பில் அக்சப்ட் பண்ணு'],
+      ];
+      await open(tester, sms: sms);
+      expect(find.text('Nothing to accept'), findsOneWidget);
+      expect(find.text('No card bill is waiting in the Review Inbox.'), findsOneWidget);
+      await press(tester, 'Open the Review Inbox');
+      expect(find.byType(ReviewInboxScreen), findsOneWidget);
+    });
   });
 }

@@ -82,6 +82,16 @@ class FakeShareApi extends ShareApi {
     return taken;
   }
 
+  /// "Speak" in the icon's menu, or the quick settings tile, was tapped.
+  bool speak = false;
+
+  @override
+  Future<bool> takeSpeak() async {
+    final taken = speak;
+    speak = false;
+    return taken;
+  }
+
   @override
   Future<SharedTextInfo?> takeText() async {
     final taken = text;

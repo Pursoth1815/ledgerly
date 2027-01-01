@@ -54,15 +54,15 @@ Future<void> openPair(BuildContext context, InboxPair pair, Map<String, LedgerAc
 
 /// Says it is not spending: whatever still waits of it goes, with one Undo.
 /// Answers whether it is gone.
-Future<bool> dismissPair(BuildContext context, WidgetRef ref, InboxPair pair) =>
-    _dismiss(context, ref.read(captureInboxEngineProvider), pair);
+Future<bool> dismissPair(BuildContext context, WidgetRef ref, InboxPair pair, {String? accepted}) =>
+    _dismiss(context, ref.read(captureInboxEngineProvider), pair, accepted: accepted);
 
-Future<bool> _dismiss(BuildContext context, CaptureInboxEngine inbox, InboxPair pair) {
+Future<bool> _dismiss(BuildContext context, CaptureInboxEngine inbox, InboxPair pair, {String? accepted}) {
   var dismissed = const <String>[];
   return _act(
     context,
     () async => dismissed = await inbox.dismissPair(pair),
-    done: '${pair.kind == PairKind.cardBill ? 'Card bill' : 'Self transfer'} · not spending',
+    done: accepted ?? '${pair.kind == PairKind.cardBill ? 'Card bill' : 'Self transfer'} · not spending',
     undo: () => inbox.restorePair(pair, dismissed),
   );
 }

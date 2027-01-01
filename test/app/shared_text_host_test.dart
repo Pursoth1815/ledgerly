@@ -138,6 +138,22 @@ void main() {
     expect(share.addExpense, isFalse);
   });
 
+  testWidgets('Speak in the icon menu or the quick settings listens, and again when it was left open', (tester) async {
+    final share = FakeShareApi();
+    await pumpLoopdApp(tester, share: share, seed: account);
+    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      share.speak = true;
+      await comeBack(tester);
+      await comeBack(tester);
+      expect(find.byType(VoiceScreen), findsOneWidget);
+      expect(share.speak, isFalse);
+    }
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+    expect(find.byType(VoiceScreen), findsNothing);
+  });
+
   testWidgets('Add expense in the icon menu opens the form over an open Loopd', (tester) async {
     final share = FakeShareApi();
     await pumpLoopdApp(tester, share: share, seed: account);

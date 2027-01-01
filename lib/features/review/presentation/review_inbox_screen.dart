@@ -43,6 +43,7 @@ class ReviewInboxScreen extends ConsumerStatefulWidget {
     required this.onLend,
     required this.onReviewTicket,
     this.bankCode,
+    this.spoken,
     this.clock = DateTime.now,
     super.key,
   });
@@ -59,6 +60,9 @@ class ReviewInboxScreen extends ConsumerStatefulWidget {
   /// The bank to show first, as tapped in the import summary; null for all.
   final String? bankCode;
 
+  /// The card told by voice to be accepted or deleted (canvas 42e).
+  final SpokenReview? spoken;
+
   /// Today, for the tickets' days.
   final DateTime Function() clock;
 
@@ -68,6 +72,14 @@ class ReviewInboxScreen extends ConsumerStatefulWidget {
 
 class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
   late String? _bank = widget.bankCode;
+
+  late SpokenReview? _spoken = widget.spoken;
+
+  SpokenReview? _takeSpoken() {
+    final spoken = _spoken;
+    _spoken = null;
+    return spoken;
+  }
 
   /// By bank, or By shop (owner, 29 Nov 2026).
   bool _byShop = false;
@@ -81,13 +93,22 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
     required Set<String> questions,
     required Map<String, SpendingEntry> refunds,
   }) {
-    DeckCard card(Widget child, {DeckAction? left, DeckAction? right, VoidCallback? onOpen}) => DeckCard(
+    DeckCard card(
+      Widget child, {
+      DeckAction? left,
+      DeckAction? right,
+      DeckAction? accept,
+      DeckAction? delete,
+      VoidCallback? onOpen,
+    }) => DeckCard(
       id: waitingKey(one),
       label: waitingLabel(one),
       // Payments in the review orange (owner, 28 Dec 2026).
       paper: waitingPaper(one, context.colors, money: context.colors.review),
       left: left,
       right: right,
+      accept: accept,
+      delete: delete,
       onOpen: onOpen,
       child: child,
     );
@@ -95,7 +116,10 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
       case InboxItem(isLent: true):
         return card(LendingCard.lent(item: one, account: accounts[one.accountId], onLend: widget.onLend));
       case InboxItem() when questions.contains(one.id):
-        return card(LendingCard.question(item: one, account: accounts[one.accountId], onLend: widget.onLend));
+        return card(
+          LendingCard.question(item: one, account: accounts[one.accountId], onLend: widget.onLend),
+          delete: (label: 'Delete', run: () => deleteFromInbox(context, ref, one)),
+        );
       case InboxItem() when matches[one.id] != null:
         return card(
           LendingCard.repayment(
@@ -104,6 +128,7 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
             onLend: widget.onLend,
             onReview: widget.onReview,
           ),
+          delete: (label: 'Delete', run: () => deleteFromInbox(context, ref, one)),
         );
       case InboxItem(isCardRefund: true):
         final purchase = refunds[one.id];
@@ -133,6 +158,13 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
           right: one.state == InboxState.ready
               ? (label: 'Save', run: () => looksGood(context, ref, one, categoryName: category?.name))
               : null,
+          accept: one.kind == InboxKind.cardPayment
+              ? (
+                  label: 'Save',
+                  run: () =>
+                      dismissItem(context, ref, one, accepted: 'Card bill ${formatRupees(one.amountPaise)} accepted'),
+                )
+              : null,
           onOpen: () => widget.onReview(context, one.id),
         );
       case final InboxPair pair:
@@ -144,6 +176,21 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
               ? (label: 'Dismiss', run: () => dismissPair(context, ref, pair))
               : pair.into == null
               ? (label: 'Delete', run: () => deleteFromInbox(context, ref, pair.out))
+              : null,
+          // "Accept the card bill" is the Yes of its question, unless only the
+          // amount makes it look like one.
+          accept: pair.isSure || (pair.kind == PairKind.cardBill && pair.evidence == PairEvidence.bankSays)
+              ? (
+                  label: 'Save',
+                  run: () => dismissPair(
+                    context,
+                    ref,
+                    pair,
+                    accepted:
+                        '${pair.kind == PairKind.cardBill ? 'Card bill' : 'Self transfer'} '
+                        '${formatRupees(pair.out.amountPaise)} accepted',
+                  ),
+                )
               : null,
           onOpen: () => openPair(context, pair, accounts),
         );
@@ -246,6 +293,7 @@ class _ReviewInboxScreenState extends ConsumerState<ReviewInboxScreen> {
         cards: shown,
         // Room for a whole show ticket when there is one.
         minHeight: bank == null && view.shows.isNotEmpty ? 440 : 300,
+        takeSpoken: _takeSpoken,
       ),
       if (items.length > 1 || bank != null) ...[
         const SizedBox(height: LoopdSpace.xl),

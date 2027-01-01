@@ -20,12 +20,14 @@ final _log = Logger('app.shared_text');
 /// again once Loopd is unlocked.
 ///
 /// Add expense in the icon's menu comes the same way, and opens the empty form
-/// (owner, 30 Dec 2026).
+/// (owner, 30 Dec 2026). Speak there, and the quick settings tile, calls
+/// [onSpeak] (canvas 42g; owner, 1 Jan 2027).
 ///
 /// It sits inside the shell, so it has a page to open the sheet over.
 class SharedTextHost extends ConsumerStatefulWidget {
-  const SharedTextHost({required this.child, super.key});
+  const SharedTextHost({required this.onSpeak, required this.child, super.key});
 
+  final VoidCallback onSpeak;
   final Widget child;
 
   @override
@@ -54,15 +56,18 @@ class _SharedTextHostState extends ConsumerState<SharedTextHost> {
     if (!mounted || defaultTargetPlatform != TargetPlatform.android || ref.read(appLockProvider).locked) return;
     final SharedTextInfo? shared;
     final bool addExpense;
+    final bool speak;
     try {
       final api = ref.read(shareApiProvider);
       shared = await api.takeText();
       addExpense = await api.takeAddExpense();
+      speak = await api.takeSpeak();
     } on PlatformException catch (error) {
       _log.warning('take_failed code=${error.code}');
       return;
     }
     if (shared != null && mounted) await openSaveToLoopd(context, shared);
+    if (speak && mounted) widget.onSpeak();
     if (addExpense && mounted) {
       await showExpenseSheet(context, onAddAccount: (context, kind) => showAddAccountSheet(context, kind: kind));
     }

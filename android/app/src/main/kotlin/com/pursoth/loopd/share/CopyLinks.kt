@@ -13,12 +13,12 @@ import com.pursoth.loopd.R
 import com.pursoth.loopd.icon.FestivalIcons
 
 /**
- * The menu on Loopd's icon: Add expense, always, then Copy LinkedIn and Copy
+ * The menu on Loopd's icon: Speak and Add expense, always, then Copy LinkedIn and Copy
  * GitHub (Phase 12, part 2). Android keeps the two links itself, outside Loopd's encryption, so
  * nothing but public links goes here (owner, 27 Dec 2026).
  */
 object CopyLinks {
-    /** Shows Add expense and an entry for each link there is, and takes the others away. */
+    /** Shows Speak, Add expense and an entry for each link there is, and takes the others away. */
     fun set(context: Context, linkedIn: String?, gitHub: String?) {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
         val links = mapOf("LinkedIn" to linkedIn, "GitHub" to gitHub)
@@ -26,15 +26,19 @@ object CopyLinks {
         // One the owner dragged to the home screen stays there: it works
         // again with its link, and is greyed out without it.
         manager.enableShortcuts(shown.keys.map(::id))
+        val speak = Intent(Intent.ACTION_VIEW).setClass(context, SpeakActivity::class.java)
         val addExpense = Intent(Intent.ACTION_VIEW).setClass(context, AddExpenseActivity::class.java)
         manager.dynamicShortcuts =
-            listOf(entry(context, "add-expense", "Add expense", R.drawable.shortcut_add, 0, addExpense)) +
+            listOf(
+                entry(context, "speak", "Speak", R.drawable.shortcut_speak, 0, speak),
+                entry(context, "add-expense", "Add expense", R.drawable.shortcut_add, 1, addExpense),
+            ) +
             shown.entries.mapIndexed { index, (name, link) ->
                 val copy =
                     Intent(Intent.ACTION_VIEW)
                         .setClass(context, CopyLinkActivity::class.java)
                         .putExtra(CopyLinkActivity.LINK, link)
-                entry(context, id(name), "Copy $name", R.drawable.shortcut_copy, index + 1, copy)
+                entry(context, id(name), "Copy $name", R.drawable.shortcut_copy, index + 2, copy)
             }
         manager.disableShortcuts((links.keys - shown.keys).map(::id), "This link is no longer in Loopd")
     }

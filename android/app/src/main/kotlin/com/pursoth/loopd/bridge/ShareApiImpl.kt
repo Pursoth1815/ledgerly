@@ -8,9 +8,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.pursoth.loopd.share.AddExpenseActivity
+import com.pursoth.loopd.share.AskActivity
 import com.pursoth.loopd.share.CopyLinks
 import com.pursoth.loopd.share.ShareActivity
 import com.pursoth.loopd.share.SharedText
+import com.pursoth.loopd.share.SpeakActivity
 import java.io.File
 import java.io.FileNotFoundException
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +24,9 @@ class ShareApiImpl(private val activity: Activity) : ShareApi {
 
     override fun takeText(): SharedTextInfo? = SharedText.take()?.let { SharedTextInfo(it.text, it.selected) }
 
-    override fun takeAddExpense(): Boolean = AddExpenseActivity.take()
+    override fun takeAddExpense(): Boolean = AskActivity.take(AddExpenseActivity::class.java)
+
+    override fun takeSpeak(): Boolean = AskActivity.take(SpeakActivity::class.java)
 
     /** Opens Android's share sheet. The owner picks where it goes, if anywhere. */
     override fun shareText(text: String) {

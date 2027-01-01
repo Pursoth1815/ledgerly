@@ -5,5 +5,5 @@
 library;
 
 export 'src/model.dart';
-export 'src/parse.dart' show addToLine, cashAccountId, closestName, parseCommand;
+export 'src/parse.dart' show addToLine, cardsSaid, cashAccountId, closestName, parseCommand;
 export 'src/tools.dart' show TextToolResult, runTool, tidyLines;

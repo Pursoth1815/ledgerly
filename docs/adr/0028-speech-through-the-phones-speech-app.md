@@ -9,11 +9,11 @@ The owner wants to say an entry, in Tamil or English, instead of typing it. Loop
 ## Decision
 
 - **Android's speech recogniser, which is Google's app on the owner's phone, turns speech into words online.** The owner accepts that a spoken entry goes to Google; card and bank details must not. Loopd sends nothing but the language. Names of accounts, cards, people and shops are never sent, even as hints to hear them better.
-- **Only after a tap on the mic.** Listening ends about a second after the last word, after 3 seconds with no new words when noise goes on, after 7 seconds with nothing said, Stop, or when Loopd leaves the screen.
+- **Only after a tap on the mic,** or on Speak in the icon's menu or the quick settings tile, which open the same screen after App lock. Listening ends about a second after the last word, after 3 seconds with no new words when noise goes on, after 7 seconds with nothing said, Stop, or when Loopd leaves the screen.
 - **Loopd itself opens no connection and adds no package or key.** Every build, the store one too, needs the microphone permission, asked the first time.
 - **Loopd keeps the microphone open itself and hands the sound to the speech app** as one long session (`EXTRA_AUDIO_SOURCE` with `EXTRA_SEGMENTED_SESSION`, `VoiceApiImpl.kt`). Left alone, that app closes the microphone at each short pause and ignores a request to wait (owner's Tecno); starting it again each time lost the words in between. The sound is never kept.
 - **The words are read by Loopd's own rules** (`packages/command_parser`), the same as a typed line. They are never called AI.
-- **Nothing is saved without Save.** The screen shows exactly what will be saved. When the speech app gives other readings with a different amount, Loopd asks which one.
+- **Nothing is saved without Save.** A card of the Review Inbox told to be accepted or deleted is the one exception: it must be the only one that fits everything that was said, it goes where it can be seen, and has Undo. The screen shows exactly what will be saved. When the speech app gives other readings with a different amount, Loopd asks which one.
 - **What was heard is never logged or kept.** Logs hold events and counts.
 
 ## Alternatives considered

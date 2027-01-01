@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopd/app/shell/loopd_tab_bar.dart';
+import 'package:loopd/core/capture_inbox/capture_inbox_engine.dart';
+import 'package:loopd/core/capture_inbox/capture_types.dart';
 import 'package:loopd/core/ledger/ledger_engine.dart';
 import 'package:loopd/core/ledger/ledger_types.dart';
 import 'package:loopd/core/platform/platform_api.g.dart';
@@ -35,6 +37,7 @@ void main() {
     WidgetTester tester,
     Future<List<String>> Function() listen, {
     ThemeMode theme = ThemeMode.dark,
+    bool waiting = false,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
@@ -55,6 +58,16 @@ void main() {
           last4: '208',
           makeDefault: true,
         );
+        if (!waiting) return;
+        await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', bankCode: 'YESBNK', last4: '4417');
+        await CaptureInboxEngine(database, ledger).ingest([
+          for (final (shop, day) in const [('STAR BAKERY', 14), ('KUMAR STORES', 13)])
+            IncomingSms(
+              address: 'AX-YESBNK-S',
+              body: 'INR 250.00 spent on YES BANK Card X4417 @UPI_$shop $day-11-2026 10:39:21 am.',
+              receivedAt: DateTime(2026, 11, day, 10, 40),
+            ),
+        ]);
       },
     );
     await drawn(tester);
@@ -116,6 +129,19 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Say it again'));
     await tester.pumpAndSettle();
     await shot(tester, 'voice_two_amounts');
+  });
+
+  testWidgets('Review by voice: two matches, and none', (tester) async {
+    final answers = [
+      ['250 ரூபாய் accept பண்ணு'],
+      ['accept the card bill'],
+    ];
+    await app(tester, () async => answers.removeAt(0), waiting: true);
+    await speak(tester);
+    await shot(tester, 'voice_which_card');
+    await tester.tap(find.bySemanticsLabel('Say it again'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'voice_no_card');
   });
 
   testWidgets('The orb and the light, louder', (tester) async {

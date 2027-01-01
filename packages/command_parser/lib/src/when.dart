@@ -14,6 +14,14 @@ const _weekdays = {
   'thurs': 4, 'thursday': 4, 'fri': 5, 'friday': 5, 'sat': 6, 'saturday': 6, 'sun': 7, 'sunday': 7,
 };
 
+/// Today, tomorrow and the day after in Tamil with English letters, spelt many
+/// ways: "innaiku", "naalaiku" or "nalaikku", "naalanniku".
+final _tamilDays = [
+  RegExp(r'^in+(?:ai|a|i)k+[iu]$'),
+  RegExp(r'^na+l(?:ai|(?:ai|a|e|i)k+[iu]|a*ik)$'),
+  RegExp(r'^na+l+a+n+(?:ai|a|i)k+[iu]$'),
+];
+
 /// The month [word] names, 1 to 12, or null: "oct", "october".
 int? monthNumber(String word) => _months[word];
 
@@ -39,6 +47,9 @@ int? monthNumber(String word) => _months[word];
       return (day: plus(7), used: 3);
     case 'next' || 'this' when _weekdays.containsKey(word(at + 1)):
       return (day: _nextWeekday(today, _weekdays[word(at + 1)]!), used: 2);
+  }
+  for (final (days, said) in _tamilDays.indexed) {
+    if (said.hasMatch(word(at))) return (day: plus(days), used: 1);
   }
   if (_weekdays[word(at)] case final weekday?) return (day: _nextWeekday(today, weekday), used: 1);
 

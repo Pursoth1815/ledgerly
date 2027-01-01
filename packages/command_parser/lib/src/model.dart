@@ -488,6 +488,40 @@ class OpenCommand extends Command {
   String toString() => 'OpenCommand($name, $page, sure: $sure)';
 }
 
+/// "Tatkal ticket podanum naalaiku", "book a bus to Salem on friday": a trip to
+/// book, which Loopd plans and reminds about. Null for what was not said.
+class TripCommand extends Command {
+  const TripCommand({this.bus = false, this.tatkal = false, this.ac = false, this.from, this.to, this.day});
+
+  /// False for a train.
+  final bool bus;
+  final bool tatkal;
+
+  /// Only with [tatkal]: AC opens an hour before the other classes.
+  final bool ac;
+  final String? from;
+  final String? to;
+
+  /// The day of travel. Tatkal is booked the day before.
+  final DateTime? day;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TripCommand &&
+      other.bus == bus &&
+      other.tatkal == tatkal &&
+      other.ac == ac &&
+      other.from == from &&
+      other.to == to &&
+      other.day == day;
+
+  @override
+  int get hashCode => Object.hash(TripCommand, bus, tatkal, ac, from, to, day);
+
+  @override
+  String toString() => 'TripCommand(bus: $bus, tatkal: $tatkal, ac: $ac, $from, $to, $day)';
+}
+
 /// "accept the card bill": one card waiting in the Review Inbox to accept or
 /// delete, by its amount, its words, such as a shop or "ticket", or its
 /// category. With none of them, any card is meant.

@@ -174,4 +174,4 @@ bool showsBookBy(Trip trip, DateTime now) {
 }
 
 /// "Book CBE ticket", as the mockup's "Book Coimbatore ticket".
-String bookByTitle(Trip trip) => 'Book ${trip.to} ticket';
+String bookByTitle(Trip trip) => 'Book ${trip.to.isEmpty ? trip.ticketName : trip.to} ticket';

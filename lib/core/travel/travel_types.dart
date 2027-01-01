@@ -142,6 +142,22 @@ class TripInput {
 
   /// A ticket's PDF or photo; a planned trip has none.
   final TicketFile? file;
+
+  /// "train", "bus" or "Tatkal": what to book.
+  String get ticketName => switch (kind) {
+    _ when quota == TripQuota.tatkal => 'Tatkal',
+    TripKind.train => 'train',
+    TripKind.bus => 'bus',
+  };
+
+  /// "Chennai → Madurai". A planned trip may not know its places yet: then
+  /// "To Madurai", "From Chennai" or "Tatkal ticket" (owner, 1 Jan 2027).
+  String get route => switch ((from, to)) {
+    ('', '') => '${ticketName[0].toUpperCase()}${ticketName.substring(1)} ticket',
+    ('', _) => 'To $to',
+    (_, '') => 'From $from',
+    _ => '$from → $to',
+  };
 }
 
 /// What a ticket SMS adds to a ticket (Travel part 4): the railway's chart

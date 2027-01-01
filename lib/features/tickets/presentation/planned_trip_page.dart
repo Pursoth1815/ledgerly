@@ -143,10 +143,11 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
       ),
     );
     final kind = trip.kind == TripKind.train ? 'train' : 'bus';
+    final placed = trip.from.isNotEmpty && trip.to.isNotEmpty;
     return [
       Semantics(
         container: true,
-        label: 'Planned $kind trip, ${trip.from} to ${trip.to}, no ticket yet',
+        label: 'Planned $kind trip, ${placed ? '${trip.from} to ${trip.to}' : trip.route}, no ticket yet',
         child: ExcludeSemantics(
           child: CustomPaint(
             foregroundPainter: LoopdDashedBorder(c.line, 26),
@@ -173,12 +174,14 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      place(trip.from, CrossAxisAlignment.start),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
-                        child: Icon(Icons.arrow_forward_rounded, size: 32, color: c.textMuted),
-                      ),
-                      place(trip.to, CrossAxisAlignment.end),
+                      place(placed ? trip.from : trip.route, CrossAxisAlignment.start),
+                      if (placed) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.sm),
+                          child: Icon(Icons.arrow_forward_rounded, size: 32, color: c.textMuted),
+                        ),
+                        place(trip.to, CrossAxisAlignment.end),
+                      ],
                     ],
                   ),
                 ],

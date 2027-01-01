@@ -464,6 +464,7 @@ Chosen by the owner and built.
 - **Without opening Loopd, as built (42g):** Speak is first in the icon's menu, above Add expense. The quick settings tile is called "Speak to Loopd" and is added by hand, as Android asks.
 - **As built:** the orb turns when a tab is chosen and as the bar folds, and rests otherwise, so that it doesn't use the battery all day. A "Say it again" mic is beside Edit and Save. With something missing, such as the category, the screen says what, and only Edit is there. A question is answered on the same screen. Choices ("dosa or biryani") and text tools open the + sheet with the words on its line.
 - **Today's tickets (owner):** with more than one ticket this week, the later ones are fanned out behind the soonest in their own colours, like the cards waiting for confirmation, in place of the rows. A tap on the ticket opens it; a tap on the ones behind opens Tickets. The title "Trips this week" is taken out (owner).
+- **Tickets by voice (owner, 1 Jan 2027; no new drawing):** a ticket to book uses the listening screen's entry (42b) in Tickets' colour: the route, or "Tatkal ticket" without one, then "Tatkal · Non-AC", the day to book with its time, and the travel day. Plan a trip (T2) no longer needs From and To; without them, the planned trip's page (T3) and Tickets show "Tatkal ticket".
 
 ## Review round 101: the orb and the rising light (1 Jan 2027)
 

@@ -148,7 +148,8 @@ class TravelEngine {
     };
     String place(String text) => input.kind == TripKind.train ? text.trim().toUpperCase() : text.trim();
     final (from, to) = (place(input.from), place(input.to));
-    if (from.isEmpty || to.isEmpty) throw const TravelException(TravelFailure.missingPlace);
+    // A trip to book can be planned before its places are known.
+    if (!input.planned && (from.isEmpty || to.isEmpty)) throw const TravelException(TravelFailure.missingPlace);
     final date = DateTime(input.date.year, input.date.month, input.date.day);
     final train = input.kind == TripKind.train;
     if (!input.planned) {

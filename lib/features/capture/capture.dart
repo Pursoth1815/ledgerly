@@ -3,6 +3,7 @@
 /// Loopd (V9). Public file of the feature.
 library;
 
+export 'domain/trip_plan.dart' show tripPlan;
 export 'presentation/capture_sheet.dart' show CaptureShortcut, showCaptureSheet;
 export 'presentation/save_to_loopd_sheet.dart'
     show SaveAs, SaveToLoopdSheet, showSaveFileToLoopdSheet, showSaveToLoopdSheet, taskFromText;

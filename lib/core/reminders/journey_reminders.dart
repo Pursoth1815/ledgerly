@@ -168,12 +168,12 @@ BookByNotice _bookBy(Trip trip, DateTime bookBy, int minute) {
     train: train,
     date: dayKey(bookBy),
     minute: minute,
-    title: 'Book your $what to ${trip.to} ${opensNow ? 'now' : 'today'}',
+    title: 'Book your $what${trip.to.isEmpty ? '' : ' to ${trip.to}'} ${opensNow ? 'now' : 'today'}',
     kicker: tatkal
         ? 'TATKAL ${trip.tatkalClass == TatkalClass.nonAc ? 'NON-AC' : 'AC'} · ${opensNow ? 'OPENS NOW' : 'NO TICKET YET'}'
         : 'PLANNED ${what.toUpperCase()} · NO TICKET YET',
     headline: opensNow ? 'Book now' : 'Book today',
-    route: '${trip.from} → ${trip.to}',
+    route: trip.route,
     cells: [
       JourneyCell(label: 'Travel', value: _day(trip.date)),
       if (train) JourneyCell(label: 'Booking', value: tatkal ? 'Tatkal' : 'General'),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../design_system/components/loopd_pressable.dart';
@@ -10,6 +12,10 @@ import '../../../design_system/loopd_typography.dart';
 /// One thing a card can do, and whether it worked.
 typedef DeckAction = ({String label, Future<bool> Function() run});
 
+/// A card told by voice to be accepted or deleted (canvas 42e), by its
+/// [DeckCard.id].
+typedef SpokenReview = ({String card, bool accept});
+
 /// One card of the [ReviewDeck].
 class DeckCard {
   const DeckCard({
@@ -19,6 +25,8 @@ class DeckCard {
     required this.child,
     this.left,
     this.right,
+    this.accept,
+    this.delete,
     this.onOpen,
   });
 
@@ -38,6 +46,14 @@ class DeckCard {
   /// right opens the card with [onOpen].
   final DeckAction? right;
 
+  /// What "accept" by voice does on a card that a slide to the right only
+  /// opens, such as a card bill.
+  final DeckAction? accept;
+
+  /// What "delete" by voice does on a card that has its own buttons and no
+  /// slide, such as money that came in.
+  final DeckAction? delete;
+
   /// What a tap does; null when there is nothing to look at.
   final VoidCallback? onOpen;
 }
@@ -48,13 +64,16 @@ class DeckCard {
 /// brings it to the front. The handle under the card moves with it, and its
 /// two ends do the same as a slide.
 class ReviewDeck extends StatefulWidget {
-  const ReviewDeck({required this.cards, required this.minHeight, super.key});
+  const ReviewDeck({required this.cards, required this.minHeight, this.takeSpoken, super.key});
 
   /// Never empty.
   final List<DeckCard> cards;
 
   /// The room kept for a card, so nothing under it moves between two cards.
   final double minHeight;
+
+  /// Gives what was said, once: a card that Undo brings back must stay.
+  final ValueGetter<SpokenReview?>? takeSpoken;
 
   static const leftKey = ValueKey('deck-left');
   static const rightKey = ValueKey('deck-right');
@@ -79,8 +98,39 @@ class _ReviewDeckState extends State<ReviewDeck> with SingleTickerProviderStateM
 
   static const _miniWide = 44.0;
 
+  /// Said, and not done yet.
+  SpokenReview? _spoken;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    final spoken = widget.takeSpoken?.call();
+    if (spoken == null || !widget.cards.any((card) => card.id == spoken.card)) return;
+    _front = spoken.card;
+    _spoken = spoken;
+    // Seen in front first, once the page is open.
+    _wait = Timer(const Duration(milliseconds: 900), _doSpoken);
+  }
+
+  /// Throws the card as a slide does, with the same Undo. One that can't be
+  /// saved as it is opens, and a question stays to be answered.
+  Future<void> _doSpoken() async {
+    final (card: id, :accept) = _spoken!;
+    final card = widget.cards.where((card) => card.id == id).firstOrNull;
+    if (_front == id && card != null) {
+      if (accept || card.left != null || card.delete != null) {
+        await _throw.currentState?.throwOff(right: accept);
+      } else {
+        card.onOpen?.call();
+      }
+    }
+    if (mounted) setState(() => _spoken = null);
+  }
+
   @override
   void dispose() {
+    _wait?.cancel();
     _minis.dispose();
     _way.dispose();
     super.dispose();
@@ -123,7 +173,10 @@ class _ReviewDeckState extends State<ReviewDeck> with SingleTickerProviderStateM
     final motion = LoopdMotion.of(context);
     final cards = widget.cards;
     final card = cards.firstWhere((card) => card.id == _front);
-    final (left, right, open) = (card.left, card.right, card.onOpen);
+    final spoken = _spoken?.card == card.id ? _spoken : null;
+    final accept = spoken != null && spoken.accept ? card.accept : null;
+    final delete = spoken != null && !spoken.accept ? card.delete : null;
+    final (left, right, open) = (card.left ?? delete, card.right ?? accept, card.onOpen);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

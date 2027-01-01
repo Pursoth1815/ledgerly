@@ -488,6 +488,55 @@ class OpenCommand extends Command {
   String toString() => 'OpenCommand($name, $page, sure: $sure)';
 }
 
+/// "accept the card bill": one card waiting in the Review Inbox to accept or
+/// delete, by its amount, its words, such as a shop or "ticket", or its
+/// category. With none of them, any card is meant.
+class ReviewCommand extends Command {
+  const ReviewCommand({
+    required this.accept,
+    this.amountPaise,
+    this.named = const [],
+    this.categoryId,
+    this.all = false,
+  });
+
+  /// False to delete it.
+  final bool accept;
+  final int? amountPaise;
+  final List<String> named;
+  final String? categoryId;
+
+  /// "clear the review": every waiting card is deleted. Never with [accept].
+  final bool all;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReviewCommand &&
+      other.accept == accept &&
+      other.all == all &&
+      other.amountPaise == amountPaise &&
+      other.named.join(' ') == named.join(' ') &&
+      other.categoryId == categoryId;
+
+  @override
+  int get hashCode => Object.hash(ReviewCommand, accept, amountPaise, named.join(' '), categoryId, all);
+
+  @override
+  String toString() => 'ReviewCommand(accept: $accept, $amountPaise, $named, $categoryId, all: $all)';
+}
+
+/// A card in the Review Inbox, as a [ReviewCommand] may name it.
+class WaitingCard {
+  const WaitingCard({required this.id, required this.words, this.amountPaise, this.categoryId});
+
+  final String id;
+
+  /// Its shop or person, its account, and what it is, such as "card bill".
+  final String words;
+  final int? amountPaise;
+  final String? categoryId;
+}
+
 /// A few things to pick one from, such as "dosa or biryani" (Decide for me,
 /// Phase 13). Nothing is saved.
 class ChoiceCommand extends Command {

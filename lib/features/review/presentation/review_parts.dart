@@ -87,8 +87,9 @@ Future<bool> addRefund(
   return true;
 }
 
-/// Dismiss on a not-spending item, with Undo. Says whether it is gone.
-Future<bool> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) async {
+/// Dismiss on a not-spending item, with Undo. Says whether it is gone. A card
+/// bill accepted by voice says so with [accepted]: it is still not spending.
+Future<bool> dismissItem(BuildContext context, WidgetRef ref, InboxItem item, {String? accepted}) async {
   final inbox = ref.read(captureInboxEngineProvider);
   try {
     await inbox.dismiss(item.id);
@@ -99,10 +100,10 @@ Future<bool> dismissItem(BuildContext context, WidgetRef ref, InboxItem item) as
   if (!context.mounted) return true;
   showLoopdToast(
     context,
-    'Dismissed · not spending',
+    accepted ?? 'Dismissed · not spending',
     action: 'Undo',
     onAction: () => undoInboxAction(context, () => inbox.restore(item.id)),
-    kind: LoopdToastKind.deleted,
+    kind: accepted == null ? LoopdToastKind.deleted : LoopdToastKind.done,
   );
   return true;
 }

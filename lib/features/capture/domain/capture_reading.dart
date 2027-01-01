@@ -99,6 +99,24 @@ class CaptureReading {
           short: 'Open',
           draft: command,
         ),
+        ReviewCommand(all: true) => CaptureReading(
+          tone: CaptureTone.money,
+          chips: const [CaptureChip('Review', 'Clear all', CaptureTone.money)],
+          button: 'Clear the Review Inbox',
+          short: 'Clear all',
+          draft: command,
+        ),
+        ReviewCommand(:final accept, :final amountPaise, :final named) => CaptureReading(
+          tone: CaptureTone.money,
+          chips: [
+            CaptureChip('Review', accept ? 'Accept' : 'Delete', CaptureTone.money),
+            if (amountPaise != null) CaptureChip('Amount', formatRupees(amountPaise), CaptureTone.money),
+            if (named.isNotEmpty) CaptureChip('Card', _short(named.join(' ')), CaptureTone.money),
+          ],
+          button: accept ? 'Accept in Review Inbox' : 'Delete in Review Inbox',
+          short: accept ? 'Accept' : 'Delete',
+          draft: command,
+        ),
         // In Parked here's colour (owner, 30 Dec 2026). The deck shows the rest.
         ChoiceCommand() => const CaptureReading(
           tone: CaptureTone.parking,

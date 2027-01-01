@@ -209,6 +209,10 @@ GoRouter appRouter(Ref ref) {
           onLend: openLending,
           onReviewTicket: openTicketReview,
           bankCode: state.uri.queryParameters['bank'],
+          spoken: switch (state.uri.queryParameters) {
+            {'card': final card, 'say': final say} => (card: card, accept: say == 'accept'),
+            _ => null,
+          },
         ),
       ),
       // Phase 9: Screen time, over the tabs (mockup 11).

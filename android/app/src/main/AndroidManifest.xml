@@ -272,6 +272,25 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Speak in the same menu, and the quick settings tile that opens it:
+             only Android can start the tile. -->
+        <activity
+            android:name=".share.SpeakActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <service
+            android:name=".share.SpeakTile"
+            android:exported="true"
+            android:icon="@drawable/ic_speak"
+            android:label="Speak to Loopd"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <!-- The journey alarms and the ticket's Done (ADR 0008). Only Loopd's own
              alarms and buttons reach it. -->
         <receiver

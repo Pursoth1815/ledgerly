@@ -1,3 +1,4 @@
+import 'package:command_parser/command_parser.dart' show ReviewCommand;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -86,6 +87,51 @@ Future<void> addAccountFromReview(BuildContext context, AccountKind kind) async 
 void openReviewInbox(BuildContext context) {
   final open = GoRouter.of(context).routerDelegate.currentConfiguration.matches;
   if (!open.any((match) => match.matchedLocation == RoutePaths.review)) context.push(RoutePaths.review).ignore();
+}
+
+/// Accepts or deletes [card] on the Review Inbox, where it is seen to go, with
+/// Undo there (canvas 42e; owner, 1 Jan 2027).
+void reviewSpoken(BuildContext context, String card, {required bool accept}) {
+  final router = GoRouter.of(context);
+  final to = RoutePaths.reviewSpoken(card, accept: accept);
+  final open = router.routerDelegate.currentConfiguration.matches;
+  final onTop = open.isNotEmpty && open.last.matchedLocation == RoutePaths.review;
+  (onTop ? router.pushReplacement(to) : router.push(to)).ignore();
+}
+
+/// "accept the card bill" typed on the capture line: the one card it names, or
+/// the Review Inbox to look for it. "clear the review" deletes all of them at
+/// once, with one Undo.
+Future<void> openReviewCommand(BuildContext context, ReviewCommand said) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (said.all) {
+    final (:cleared, :kept, :undo) = await clearWaiting(container);
+    if (!context.mounted) return;
+    final asks = kept == 0 ? '' : '$kept ${kept == 1 ? 'needs' : 'need'} your answer';
+    if (cleared == 0) {
+      return showLoopdToast(context, kept == 0 ? 'Nothing is waiting for review' : asks, kind: LoopdToastKind.problem);
+    }
+    return showLoopdToast(
+      context,
+      ['Cleared $cleared from Review', if (kept > 0) asks].join(' · '),
+      action: 'Undo',
+      onAction: () async {
+        try {
+          await undo();
+        } on Exception {
+          if (context.mounted) showLoopdToast(context, 'Could not undo that', kind: LoopdToastKind.problem);
+        }
+      },
+      kind: LoopdToastKind.deleted,
+    );
+  }
+  final (:cards, :sure) = await findSpokenCards(container, [said], now: DateTime.now());
+  if (!context.mounted) return;
+  if (sure) return reviewSpoken(context, cards.single.id, accept: said.accept);
+  if (cards.isEmpty) {
+    return showLoopdToast(context, 'Nothing like that is waiting for review', kind: LoopdToastKind.problem);
+  }
+  openReviewInbox(context);
 }
 
 /// Opens the paste sheet, filled in with [text] when it was shared, and then

@@ -75,7 +75,7 @@ class VoiceEntry {
       facts: const [],
       needs: text.trim().isEmpty ? 'Say what to note.' : null,
     ),
-    Question() || ToolCommand() || ChoiceCommand() || OpenCommand() => null,
+    Question() || ToolCommand() || ChoiceCommand() || OpenCommand() || ReviewCommand() => null,
   };
 
   static VoiceEntry _expense(ExpenseCommand e, CommandWords words, DateTime now) {

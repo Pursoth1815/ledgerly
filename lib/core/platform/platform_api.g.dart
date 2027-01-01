@@ -3106,6 +3106,25 @@ class ShareApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Whether "Speak" in the icon's menu or the quick settings tile was
+  /// tapped. True once.
+  Future<bool> takeSpeak() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.loopd.ShareApi.takeSpeak$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// Opens Android's share sheet with [text], such as a lending statement.
   /// Loopd sends nothing itself.
   Future<void> shareText(String text) async {

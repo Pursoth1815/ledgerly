@@ -72,6 +72,10 @@ const _borrowed = {
   'அஜந்தா': 'agenda', 'அஜண்டா': 'agenda', 'இன்பாக்ஸ்': 'inbox', 'ரிவ்யூ': 'review', 'ரிவியூ': 'review', 'மணி': 'money',
   'நோட்ஸ்': 'notes', 'அஜெண்டா': 'agenda', 'டாஸ்க்': 'tasks', 'வால்ட்': 'vault', 'ட்யூஸ்': 'dues', 'பிளானர்': 'planner',
   'செட்டிங்': 'settings',
+  // Cards in the Review Inbox.
+  'பேமெண்ட்': 'payment', 'பேமென்ட்': 'payment', 'பெமென்ட்': 'payment', 'பென்மென்ட்': 'payment', 'கார்ட்': 'card',
+  'கார்பில்': 'card bill', 'கார்ட்பில்': 'card bill', 'ரிஃபண்ட்': 'refund', 'ரீஃபண்ட்': 'refund', 'ஸ்டோர்': 'stores',
+  'டிரான்ஸ்ஃபர்': 'transfer',
   'டிக்கெட்ஸ்': 'tickets',
   'டுடே': 'today',
   'ஆப்': 'app',
@@ -324,7 +328,86 @@ class _Tamil {
     return [for (final part in parts) part.join(' ')].join(' or ');
   }
 
+  static const _accept = [
+    'அக்செ',
+    'அக்ச',
+    'ஆக்ச',
+    'அப்ரூவ்',
+    'கன்ஃபார்ம',
+    'கன்பார்ம',
+    'கன்ஃபர்ம',
+    'கன்பர்ம',
+    'கண்டவா',
+    'accept',
+  ];
+  static const _delete = [
+    'டெலிட்',
+    'டெலீட்',
+    'டிலீட்',
+    'டிலிட்',
+    'நீக்கு',
+    'நீக்கிடு',
+    'அழிச்',
+    'ரிஜெக்ட்',
+    'ரிமூவ்',
+    'delete',
+  ];
+  static const _clear = ['கிளியர்', 'க்ளியர்', 'கிளீயர்', 'க்ளீயர்', 'கிளீர்', 'க்ளீர்', 'clear'];
+
+  /// A waiting card to accept or delete, as the English rules read it.
+  String? get _reviews {
+    // "accept பண்ணாத", "accept வேண்டாம்": do not.
+    if (_has(const ['பண்ணாத', 'பண்ணாதே', 'செய்யாத'])) return null;
+    final says = {
+      for (final (i, word) in raw.indexed)
+        if (_accept.any(word.startsWith) || (word == 'கண்ட' && _at(i + 1).startsWith('பார்')))
+          i: 'accept'
+        else if (_delete.any(word.startsWith))
+          i: 'delete'
+        else if (_clear.any(word.startsWith))
+          i: 'clear'
+        else if (word.startsWith('ஓகே') || word.startsWith('சேவ்') || (word == 'சே' && _at(i + 1).startsWith('பண்ண')))
+          i: 'save',
+    };
+    final action = says.values.where((word) => word != 'save').firstOrNull ?? says.values.firstOrNull;
+    if (action == null || (action != 'delete' && _has(const ['வேண்டா', 'வேணா']))) return null;
+    // "கரண்ட் பில் க்ளியர் பண்ணிட்டேன்" is a bill paid, not a card to clear.
+    if (action == 'clear' && raw.any((word) => word.endsWith('ேன்'))) return null;
+    // "ஓகே பண்ணு" is always about a card; "500 சேவ் பண்ணு" can be a new entry.
+    final okay = _has(const ['ஓகே']) && _has(const ['பண்ண']);
+    const around = [
+      ..._around,
+      'இருக்க',
+      'அத',
+      'அந்த',
+      'இந்த',
+      'இத',
+      'ஒரு',
+      'ரூ',
+      'வேண்டா',
+      'வேணா',
+      'கண்ட',
+      'பார்ம்',
+      'பார்ன்',
+      'ஏதாவது',
+      'ஏதாச்சு',
+      'இருந்தா',
+      'வெயிட்டிங்',
+      'பெண்டிங்',
+      'பென்டிங்',
+      'பெயிண்டிங்',
+    ];
+    final every = _has(const ['எல்லா', 'மொத்த']);
+    return [
+      okay && action == 'save' ? 'accept' : action,
+      if (every) 'all',
+      for (var i = 0; i < raw.length; i++)
+        if (!says.containsKey(i) && ![...around, 'எல்லா', 'மொத்த'].any(raw[i].startsWith)) _plain(i),
+    ].where((word) => word.isNotEmpty).join(' ');
+  }
+
   String? get english {
+    if (_reviews case final review? when _review(review, words) != null) return review;
     final amount = [for (var i = 0; i < raw.length; i++) i]
         .where((i) => !used.contains(i) && _amountOf(raw[i]) != null);
     final command = amount.isEmpty ? _command : null;

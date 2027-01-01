@@ -60,6 +60,11 @@ abstract final class RoutePaths {
   /// opens it on one bank.
   static const review = '/review';
 
+  /// The Review Inbox with [card] in front, which then goes as if it was slid
+  /// away (canvas 42e). Loopd's own id of the card, nothing of its payment.
+  static String reviewSpoken(String card, {required bool accept}) =>
+      '$review?card=$card&say=${accept ? 'accept' : 'delete'}';
+
   /// The component gallery; debug and profile builds only.
   static const gallery = '/gallery';
 }

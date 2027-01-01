@@ -456,10 +456,12 @@ What differs from the drawings, or was settled while building:
 
 ## Review round 102: four tabs and the mic, and More on Today (1 Jan 2027)
 
-Chosen by the owner and built, except Review by voice and Without opening Loopd (42e to 42g).
+Chosen by the owner and built.
 
 - **The bar (42a)** has four tabs with the mic in the middle: Today, Money, mic, Tickets, Planner. Six things in it was too many (owner).
 - **More (42c)** is at the right of Today's top row, in place of the theme button, and the Screen time button beside it is gone. The theme is in More, Appearance; Screen time is More's tile and Today's own card. More is a full page with no bar, like Screen time and the Vault (owner), and back returns to Today. Its order is as before.
+- **Review by voice, as built (42e, 42f, 42h; 1 Jan 2027):** the card goes on the real Review Inbox, 0.9 seconds after it opens, so it is seen first. Under the two matches and under "Nothing to accept" there is also a mic to say it again, as what was said can be misheard.
+- **Without opening Loopd, as built (42g):** Speak is first in the icon's menu, above Add expense. The quick settings tile is called "Speak to Loopd" and is added by hand, as Android asks.
 - **As built:** the orb turns when a tab is chosen and as the bar folds, and rests otherwise, so that it doesn't use the battery all day. A "Say it again" mic is beside Edit and Save. With something missing, such as the category, the screen says what, and only Edit is there. A question is answered on the same screen. Choices ("dosa or biryani") and text tools open the + sheet with the words on its line.
 - **Today's tickets (owner):** with more than one ticket this week, the later ones are fanned out behind the soonest in their own colours, like the cards waiting for confirmation, in place of the rows. A tap on the ticket opens it; a tap on the ones behind opens Tickets. The title "Trips this week" is taken out (owner).
 

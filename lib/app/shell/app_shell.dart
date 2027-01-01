@@ -82,10 +82,16 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
     return false;
   }
 
-  void _speak(Rect mic) {
+  /// The listening screen while it is open.
+  Future<void>? _listening;
+
+  /// Opens the listening screen out of [mic]; from outside Loopd there is
+  /// none, and one left open starts again.
+  Future<void> _speak([Rect? mic]) async {
     // iOS: Coming Soon.
     if (!Voice.isAvailable) return _openCapture(context, ref);
-    showVoiceScreen(
+    if (_listening != null) Navigator.of(context, rootNavigator: true).pop();
+    final screen = showVoiceScreen(
       context,
       voice: Voice.instance,
       from: mic,
@@ -93,7 +99,11 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
       onEdit: (command) => openDraft(context, command),
       onLine: (line) => _openCapture(context, ref, line: line),
       onApp: (open) => openApp(context, open),
-    ).ignore();
+      onReview: (card, {required accept}) => reviewSpoken(context, card, accept: accept),
+    );
+    _listening = screen;
+    await screen;
+    if (_listening == screen) _listening = null;
   }
 
   @override
@@ -110,6 +120,7 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
               SetupHost(
                 child: PaymentNoticeHost(
                   child: SharedTextHost(
+                    onSpeak: _speak,
                     child: SharedFileHost(
                       child: JourneyHost(
                         child: LinksHost(

@@ -17,6 +17,7 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_theme.dart';
 import '../../../design_system/loopd_typography.dart';
+import '../../review/review.dart';
 import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
 import 'capture_sheet.dart' show ReadingChip, toneColors;
@@ -31,8 +32,9 @@ import 'voice_entry.dart';
 /// its form filled in. A question is answered in place. Anything that needs
 /// the capture sheet, such as typing instead, goes to [onLine] with the words.
 /// [onApp] opens an app on the phone, and gives false when there is none.
-/// Nothing is saved without a tap on Save. `app/` passes the three in
-/// (architecture rule 3).
+/// [onReview] accepts or deletes a card of the Review Inbox, by its id, there.
+/// Nothing is saved without a tap on Save, except a waiting card that was told
+/// to be accepted. `app/` passes them in (architecture rule 3).
 Future<void> showVoiceScreen(
   BuildContext context, {
   required Voice voice,
@@ -40,6 +42,7 @@ Future<void> showVoiceScreen(
   required ValueChanged<Command> onEdit,
   required ValueChanged<String> onLine,
   required Future<bool> Function(OpenCommand) onApp,
+  required void Function(String card, {required bool accept}) onReview,
   Rect? from,
 }) {
   final reduced = LoopdMotion.of(context).reduced;
@@ -53,6 +56,7 @@ Future<void> showVoiceScreen(
         onEdit: onEdit,
         onLine: onLine,
         onApp: onApp,
+        onReview: onReview,
         from: from,
         opening: animation,
       ),
@@ -108,6 +112,7 @@ class VoiceScreen extends ConsumerStatefulWidget {
     required this.onEdit,
     required this.onLine,
     required this.onApp,
+    required this.onReview,
     required this.opening,
     this.from,
     super.key,
@@ -118,6 +123,7 @@ class VoiceScreen extends ConsumerStatefulWidget {
   final ValueChanged<Command> onEdit;
   final ValueChanged<String> onLine;
   final Future<bool> Function(OpenCommand) onApp;
+  final void Function(String card, {required bool accept}) onReview;
   final Animation<double> opening;
   final Rect? from;
 
@@ -152,6 +158,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
   /// 2027), and the word that joins the two.
   ({String line, String joint, String needs})? _kept;
   _Problem? _problem;
+
+  /// Cards of the Review Inbox to choose from, or none that fits (42f, 42h).
+  ({ReviewCommand said, List<SpokenCard> cards})? _waiting;
   bool _saving = false;
   bool _couldNotSave = false;
 
@@ -243,6 +252,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
       _listening = true;
       _heard = const [];
       _problem = null;
+      _waiting = null;
       _couldNotSave = false;
     });
     var heard = const <String>[];
@@ -264,9 +274,22 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
       lines = [kept.line];
     }
     final command = lines.length == 1 ? parseCommand(lines.single, words, now: now) : null;
+    ({ReviewCommand said, List<SpokenCard> cards})? waiting;
     if (lines.length == 1 && command == null) problem = _Problem.unclear;
     // Cards and text tools live on the capture sheet.
     if (command is ChoiceCommand || command is ToolCommand) return _close(() => widget.onLine(lines.single));
+    if (command is ReviewCommand && command.all) return _close(() => widget.onEdit(command));
+    if (command is ReviewCommand) {
+      final said = [for (final line in heard) parseCommand(line, words, now: now)].whereType<ReviewCommand>().toList();
+      final (:cards, :sure) = await findSpokenCards(
+        ProviderScope.containerOf(context, listen: false),
+        said.isEmpty ? [command] : said,
+        now: now,
+      );
+      if (!mounted || round != _round) return;
+      if (sure) return _close(() => widget.onReview(cards.single.id, accept: command.accept));
+      waiting = (said: command, cards: cards);
+    }
     if (command is OpenCommand) {
       // A page that was only guessed: an app of that name comes first.
       final app = (command.page == null || !command.sure) && await widget.onApp(command);
@@ -279,6 +302,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
       _listening = false;
       _heard = lines;
       _problem = problem;
+      _waiting = waiting;
       if (problem == null) _kept = null;
     });
     _tintToEntry(command, words, now);
@@ -387,6 +411,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
     final (body, tools) = switch (_problem) {
       _ when _listening => (_words(above), _stop()),
       final problem? => (_why(problem), null),
+      _ when _waiting != null => (_cards(_waiting!), _cardButtons()),
       _ when _heard.length > 1 => (_amounts(words!, now), _button('Neither, say it again', _again, mic: true)),
       _ when entry != null => (_entry(entry), _entryButtons(entry)),
       _ when answer != null => (_answer(answer), _button('Ask something else', _again, mic: true)),
@@ -732,6 +757,74 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                 ),
               ),
       ]);
+
+  /// Accept which one? (canvas 42f), or that there is none (42h).
+  Widget _cards(({ReviewCommand said, List<SpokenCard> cards}) waiting) {
+    final (:said, :cards) = waiting;
+    final what = said.accept ? 'Accept' : 'Delete';
+    final heard = '“${_heard.first}”';
+    if (cards.isEmpty) {
+      return _question('Nothing to ${what.toLowerCase()}', heard, [
+        Text(switch (said) {
+          _ when said.amountPaise == null && said.named.isEmpty => 'Nothing is waiting in the Review Inbox.',
+          _ when said.named.contains('bill') => 'No card bill is waiting in the Review Inbox.',
+          _ => 'Nothing like that is waiting in the Review Inbox.',
+        }, style: LoopdType.bodyStrong.copyWith(color: _white, height: 1.5)),
+      ]);
+    }
+    return _question(cards.length == 1 ? '$what this one?' : '$what which one?', heard, [
+      for (final card in cards)
+        LoopdPressable(
+          onTap: () => _close(() => widget.onReview(card.id, accept: said.accept)),
+          label: [what, card.title, ?card.amount, card.fact].join(', '),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 84),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: LoopdSpace.lg),
+            decoration: _glass,
+            child: Row(
+              spacing: 14,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 5,
+                    children: [
+                      Text(
+                        card.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: LoopdType.heading.copyWith(color: _white),
+                      ),
+                      Text(
+                        card.fact,
+                        style: LoopdType.label.copyWith(color: _soft, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+                if (card.amount case final amount?)
+                  Text(amount, style: LoopdType.amountLarge.copyWith(color: _white, fontSize: 24)),
+              ],
+            ),
+          ),
+        ),
+    ]);
+  }
+
+  Widget _cardButtons() => Row(
+    spacing: LoopdSpace.md,
+    children: [
+      _round2(Icons.mic_none_rounded, 'Say it again', _again),
+      Expanded(
+        child: _wide(
+          'Open the Review Inbox',
+          () => _close(() => widget.onEdit(OpenCommand(LoopdPage.review.label, LoopdPage.review))),
+          look: _Look.white,
+        ),
+      ),
+    ],
+  );
 
   Widget _answer(CaptureAnswer answer) => _question(answer.big, answer.small, [
     if (answer.rows.isNotEmpty)

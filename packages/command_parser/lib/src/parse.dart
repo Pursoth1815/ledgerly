@@ -12,6 +12,7 @@ import 'when.dart';
 part 'ask.dart';
 part 'choose.dart';
 part 'open.dart';
+part 'review.dart';
 part 'tamil.dart';
 
 /// The id Cash has in the ledger: a loan or repayment typed with "cash".
@@ -38,6 +39,7 @@ Command? parseCommand(String line, CommandWords words, {required DateTime now}) 
   // Each kind reads its own copy, so words one tried are free for the next.
   // A task comes first: "task check screen time" makes a task.
   if (_task(_Line(text), now) case final task?) return task;
+  if (_review(text, words) case final review?) return review;
   if (_open(text) case final open?) return open;
   if (toolOf(text) case final tool?) return ToolCommand(tool);
   if (_question(_Line(text), words, now) case final question?) return question;

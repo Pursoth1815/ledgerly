@@ -5,6 +5,7 @@ import '../../../core/travel/travel_types.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'ticket_tone.dart';
 import 'tickets_parts.dart';
 
 /// The Reminders list on a ticket's page (mockup `Ticket.dc.html`, 6b and
@@ -12,9 +13,10 @@ import 'tickets_parts.dart';
 /// reminder with a countdown 2 hours before was removed (owner, 12 Dec 2026).
 /// Without exact alarms it comes 10 minutes earlier, and it says so.
 class TicketReminders extends StatelessWidget {
-  const TicketReminders({required this.trip, required this.exact, super.key});
+  const TicketReminders({required this.trip, required this.exact, required this.tone, super.key});
 
   final Trip trip;
+  final TicketTone tone;
 
   /// Whether Android lets Loopd ring at an exact minute.
   final bool exact;
@@ -61,8 +63,8 @@ class TicketReminders extends StatelessWidget {
                           width: 30,
                           height: 30,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: row.last ? c.travel : c.travelTint, shape: BoxShape.circle),
-                          child: Icon(Icons.notifications_active_outlined, size: 16, color: c.onAccent),
+                          decoration: BoxDecoration(color: row.last ? tone.solid : tone.tint, shape: BoxShape.circle),
+                          child: Icon(Icons.notifications_active_outlined, size: 16, color: onTicketSolid),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -85,7 +87,7 @@ class TicketReminders extends StatelessWidget {
                         Text(
                           row.time,
                           style: LoopdType.small.copyWith(
-                            color: row.last ? c.travel : c.textSecondary,
+                            color: row.last ? tone.accent : c.textSecondary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import '../loopd_motion.dart';
@@ -17,6 +18,9 @@ class LoopdPressable extends StatefulWidget {
     this.onLongPress,
     super.key,
   });
+
+  /// Sooner than Android's half a second, which felt slow (owner, 1 Jan 2027).
+  static const longPressAfter = Duration(milliseconds: 300);
 
   final Widget child;
   final VoidCallback? onTap;
@@ -43,6 +47,7 @@ class _LoopdPressableState extends State<LoopdPressable> {
   @override
   Widget build(BuildContext context) {
     final motion = LoopdMotion.of(context);
+    final longPress = widget.onLongPress;
     return Semantics(
       button: true,
       enabled: widget.onTap != null,
@@ -52,20 +57,29 @@ class _LoopdPressableState extends State<LoopdPressable> {
       // tap is offered here.
       excludeSemantics: widget.label != null,
       onTap: widget.label != null ? widget.onTap : null,
-      onLongPress: widget.label != null ? widget.onLongPress : null,
+      onLongPress: widget.label != null ? longPress : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
         // No handlers at all when disabled, so screen readers do not offer a tap.
         onTapDown: widget.onTap == null ? null : (_) => _set(true),
         onTapUp: widget.onTap == null ? null : (_) => _set(false),
         onTapCancel: widget.onTap == null ? null : () => _set(false),
-        child: AnimatedScale(
-          scale: _pressed ? widget.pressedScale : 1,
-          duration: motion.quick,
-          curve: _pressed ? LoopdMotion.ease : LoopdMotion.spring,
-          child: widget.child,
+        child: RawGestureDetector(
+          excludeFromSemantics: widget.label != null,
+          gestures: {
+            if (longPress != null)
+              LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+                () => LongPressGestureRecognizer(duration: LoopdPressable.longPressAfter),
+                (recognizer) => recognizer.onLongPress = longPress,
+              ),
+          },
+          child: AnimatedScale(
+            scale: _pressed ? widget.pressedScale : 1,
+            duration: motion.quick,
+            curve: _pressed ? LoopdMotion.ease : LoopdMotion.spring,
+            child: widget.child,
+          ),
         ),
       ),
     );

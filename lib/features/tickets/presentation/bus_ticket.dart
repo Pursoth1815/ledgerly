@@ -16,6 +16,10 @@ const _yours = Color(0xFFFFCC1D);
 const _amber = Color(0xFFFFB020);
 const _dark = Color(0xFF0C1512);
 const _road = Color(0xFFF2B632);
+
+/// The ticket's own green, and its bright shade, for what is around it.
+const busTone = (Color(0xFF0B7355), Color(0xFF2CC79A));
+
 const _paper = [Color(0xFF159A73), Color(0xFF0B7355), Color(0xFF053F33)];
 const _stops = [0.0, 0.45, 1.0];
 

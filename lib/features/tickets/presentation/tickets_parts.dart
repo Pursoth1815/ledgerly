@@ -280,7 +280,11 @@ String ticketFileFailureText(FileFailure failure) => switch (failure) {
 /// Shown while a picked ticket file is encrypted into Loopd (owner, 7 Dec
 /// 2026: a loader while it is added).
 class TicketFileLoading extends StatelessWidget {
-  const TicketFileLoading({super.key});
+  const TicketFileLoading({this.colour, this.tint, super.key});
+
+  /// The ticket's own, on its page; the tab's purple when null.
+  final Color? colour;
+  final Color? tint;
 
   static const text = 'Adding the ticket, kept encrypted…';
 
@@ -294,11 +298,17 @@ class TicketFileLoading extends StatelessWidget {
         child: Container(
           height: LoopdSize.button,
           padding: const EdgeInsets.symmetric(horizontal: LoopdSpace.lg),
-          decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.inner)),
+          decoration: BoxDecoration(
+            color: tint ?? c.travelTint,
+            borderRadius: BorderRadius.circular(LoopdRadius.inner),
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: c.travel)),
+              SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2.4, color: colour ?? c.travel),
+              ),
               const SizedBox(width: LoopdSpace.md),
               Flexible(
                 child: Text(

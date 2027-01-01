@@ -12,6 +12,7 @@ import 'package:loopd/core/planner/planner_types.dart';
 import 'package:loopd/design_system/components/loopd_button.dart';
 import 'package:loopd/design_system/loopd_theme.dart';
 import 'package:loopd/features/notes/notes.dart';
+import 'package:loopd/features/notes/presentation/note_card.dart';
 import 'package:loopd/features/notes/presentation/note_colour_picker.dart';
 
 /// The Planner's Notes (mockups 8 and 8b) over an in-memory database.
@@ -69,6 +70,11 @@ void main() {
     (w) => w is TextField && w.decoration?.hintText == 'List item' && w.controller!.text.isEmpty,
   );
 
+  Future<void> add(WidgetTester tester, String item) async {
+    await tester.enterText(find.byKey(NoteSheet.addItemKey), item);
+    await tap(tester, find.byKey(NoteSheet.addButtonKey));
+  }
+
   testWidgets('starts empty; + Note opens New note, with Save faded until something is typed', (tester) async {
     await pumpPlanner(tester);
     expect(find.text('No notes yet'), findsOneWidget);
@@ -116,16 +122,21 @@ void main() {
     expect(await notes.notes(), hasLength(1));
   });
 
-  testWidgets('a checklist: rows, Enter for the next one, ticking, and the status line', (tester) async {
+  testWidgets('a checklist: Enter adds each item, ticking, and the status line', (tester) async {
     final notes = await pumpPlanner(tester);
     await openNew(tester);
     await tester.enterText(find.byKey(NoteSheet.titleKey), 'Groceries');
     await tap(tester, find.bySemanticsLabel('Checklist'));
     expect(find.text('Checklist · 0 of 0 left'), findsOneWidget);
-    await tester.enterText(emptyRow, 'Rice');
+    await tester.enterText(find.byKey(NoteSheet.addItemKey), 'Rice');
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
-    await tester.enterText(emptyRow, 'Curd');
+    final field = tester.widget<TextField>(find.byKey(NoteSheet.addItemKey));
+    expect(field.controller!.text, isEmpty);
+    expect(field.focusNode!.hasFocus, isTrue, reason: 'ready for the next one');
+    // Typed but not added yet: kept too.
+    await tester.enterText(find.byKey(NoteSheet.addItemKey), 'Curd');
+    await tester.pump();
     await tap(tester, find.bySemanticsLabel('Tick Rice'));
     expect(find.text('Checklist · 1 of 2 left'), findsOneWidget);
     await tap(tester, find.text('Save note'));
@@ -150,14 +161,19 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(NoteSheet.bodyKey)).controller!.text, 'ID card\nCharger');
   });
 
-  testWidgets('Add item adds a row; a row can be removed', (tester) async {
+  testWidgets('Add item adds a row, Enter in a row puts one under it, and a row can be removed', (tester) async {
     await pumpPlanner(tester);
     await openNew(tester);
     await tap(tester, find.bySemanticsLabel('Checklist'));
-    await tester.enterText(emptyRow, 'Umbrella');
-    await tap(tester, find.byKey(NoteSheet.addItemKey));
+    await add(tester, 'Umbrella');
+    await add(tester, '  ');
+    expect(emptyRow, findsNothing, reason: 'nothing typed adds nothing');
+    await tester.tap(find.widgetWithText(TextField, 'Umbrella'));
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
     expect(emptyRow, findsOneWidget, reason: 'a new empty row');
-    await tester.tap(find.text('Umbrella'));
+    await tester.tap(find.widgetWithText(TextField, 'Umbrella'));
     await tester.pumpAndSettle();
     await tap(tester, find.bySemanticsLabel('Remove Umbrella'));
     expect(
@@ -221,17 +237,15 @@ void main() {
     expect(two.dy, greaterThan(three.dy));
   });
 
-  testWidgets('tapping a card shows Pin and Delete; tapping again hides them', (tester) async {
+  testWidgets('Pin is on the card; tapping it shows Share and Delete, and tapping again hides them', (tester) async {
     final notes = await pumpPlanner(tester, seed: (notes) => notes.add(const NoteInput(title: 'Bike service')));
-    expect(find.bySemanticsLabel('Delete note'), findsNothing);
-    await tap(tester, card('Bike service'));
-    expect(find.bySemanticsLabel('Pin note'), findsOneWidget);
-    expect(find.bySemanticsLabel('Delete note'), findsOneWidget);
-
     await tap(tester, find.bySemanticsLabel('Pin note'));
     expect((await notes.notes()).single.pinned, isTrue);
     expect(find.bySemanticsLabel('Unpin note'), findsOneWidget);
+    expect(find.bySemanticsLabel('Delete note'), findsNothing, reason: 'the note is not picked');
 
+    await tap(tester, card('Bike service'));
+    expect(find.bySemanticsLabel('Delete note'), findsOneWidget);
     await tap(tester, card('Bike service'));
     expect(find.bySemanticsLabel('Delete note').hitTestable(), findsNothing);
   });
@@ -278,20 +292,23 @@ void main() {
         );
       },
     );
-    // On the card, only for words: a list and a title alone have none.
-    await tap(tester, find.bySemanticsLabel('Copy note'));
+    // On the card, for words and lists; a title alone has nothing to copy.
+    expect(find.bySemanticsLabel('Copy note'), findsNWidgets(2));
+    Finder copy(String title) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(NoteCard)),
+      matching: find.bySemanticsLabel('Copy note'),
+    );
+    await tap(tester, copy('Gate code'));
     expect(find.text('Note copied'), findsOneWidget);
     expect(find.bySemanticsLabel('Delete note').hitTestable(), findsNothing, reason: 'the note is not picked');
     await clearToast(tester);
-    await tester.longPress(card('Packing'));
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(NoteSheet.copyKey));
+    await tap(tester, copy('Packing'));
     await clearToast(tester);
     expect(copied, ['Code is 0000.', '☐ Towel\n☑ Charger']);
   });
 
   // Owner, 31 Dec 2026: a long press opens the whole note, to read and to
-  // edit right there, with Pin, Share, Copy and Delete at the bottom.
+  // edit right there, with Share and Delete at the bottom (1 Jan 2027).
   group('a long press', () {
     Future<NotesEngine> pumpList(WidgetTester tester) => pumpPlanner(
       tester,
@@ -316,6 +333,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(NoteSheet.windowKey), findsNothing);
     }
+
+    testWidgets('opens after 300 ms, with Share and Delete only', (tester) async {
+      await pumpList(tester);
+      final press = await tester.startGesture(tester.getCenter(card('Packing')));
+      await tester.pump(const Duration(milliseconds: 290));
+      expect(find.byKey(NoteSheet.windowKey), findsNothing);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pumpAndSettle();
+      Finder inside(String label) =>
+          find.descendant(of: find.byKey(NoteSheet.windowKey), matching: find.bySemanticsLabel(label));
+      expect(inside('Share'), findsOneWidget);
+      expect(inside('Delete'), findsOneWidget);
+      expect(inside('Pin'), findsNothing);
+      expect(inside('Copy'), findsNothing);
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(find.byKey(NoteSheet.windowKey), findsOneWidget, reason: 'letting go does not close it');
+    });
 
     testWidgets('ticks a row there, and the ticked row goes last', (tester) async {
       final notes = await pumpList(tester);
@@ -368,22 +403,62 @@ void main() {
       expect(middle, inExclusiveRange(start, top()));
     });
 
-    testWidgets('edits the title, adds a row, changes the colour and pins, and a tap outside keeps it all', (
-      tester,
-    ) async {
+    testWidgets('edits the title, adds a row, changes the colour, and a tap outside keeps it all', (tester) async {
       final notes = await pumpList(tester);
       await longPress(tester);
       await tester.enterText(find.byKey(NoteSheet.titleKey), 'Packing list');
-      await tap(tester, find.byKey(NoteSheet.addItemKey));
-      await tester.enterText(emptyRow, 'Torch');
+      await add(tester, 'Torch');
       await tap(tester, find.bySemanticsLabel('Lemon'));
-      await tap(tester, find.byKey(NoteSheet.pinKey));
       await tapOutside(tester);
       final note = (await notes.notes()).single;
       expect(note.title, 'Packing list');
       expect([for (final item in note.items) item.text], ['Charger', 'Towel', 'Umbrella', 'Torch']);
       expect(note.colour, NoteColour.lemon);
-      expect(note.pinned, isTrue);
+    });
+
+    testWidgets('Add item stays in view under a long list, above the keyboard', (tester) async {
+      await pumpPlanner(
+        tester,
+        seed: (notes) => notes.add(
+          NoteInput(
+            title: 'Packing',
+            kind: NoteKind.checklist,
+            items: [for (var i = 1; i <= 40; i++) NoteItem('Thing $i'), const NoteItem('Packed', done: true)],
+          ),
+        ),
+      );
+      await longPress(tester);
+      expect(find.byKey(NoteSheet.addItemKey).hitTestable(), findsOneWidget);
+      expect(find.text('Share').hitTestable(), findsOneWidget);
+      await tap(tester, find.byKey(NoteSheet.addItemKey));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      expect(find.text('Share'), findsNothing, reason: 'the room is the list’s');
+      for (final item in ['Torch', 'Rope']) {
+        await add(tester, item);
+        final field = tester.getRect(find.byKey(NoteSheet.addItemKey));
+        expect(field.bottom, lessThan((2340 - 900) / 2.75));
+        expect(tester.getRect(find.text(item)).bottom, lessThan(field.top), reason: '$item is shown above it');
+        expect(tester.getRect(find.text(item)).top, greaterThan(tester.getRect(find.byKey(NoteSheet.titleKey)).bottom));
+      }
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(find.text('Share').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a long list fits a small phone with large text, and its keyboard', (tester) async {
+      await pumpList(tester);
+      tester.view.physicalSize = const Size(720, 1280);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await longPress(tester);
+      await tap(tester, find.byKey(NoteSheet.addItemKey));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 560);
+      await tester.pumpAndSettle();
+      await add(tester, 'Torch');
+      expect(tester.takeException(), isNull);
+      expect(find.text('Torch').hitTestable(), findsOneWidget);
     });
 
     testWidgets('sits above the keyboard', (tester) async {

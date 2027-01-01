@@ -12,6 +12,7 @@ import '../../../design_system/loopd_typography.dart';
 import 'bus_ticket.dart';
 import 'providers/tickets_providers.dart';
 import 'ticket_page.dart' show phoneText;
+import 'ticket_tone.dart';
 import 'tickets_parts.dart';
 import 'train_ticket.dart';
 
@@ -42,7 +43,7 @@ class TripsWeekCard extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text('Trips this week', style: LoopdType.small.copyWith(color: c.travel)),
+          child: Text('Trips this week', style: LoopdType.small.copyWith(color: ticketTone(c, first).accent)),
         ),
         const SizedBox(height: 10),
         _Soonest(trip: first, now: now, onTap: () => open(first), onCall: call),
@@ -50,11 +51,14 @@ class TripsWeekCard extends ConsumerWidget {
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(LoopdSpace.lg),
-            decoration: BoxDecoration(color: c.travelTint, borderRadius: BorderRadius.circular(LoopdRadius.cardLarge)),
+            decoration: BoxDecoration(
+              color: c.surfaceRaised,
+              borderRadius: BorderRadius.circular(LoopdRadius.cardLarge),
+            ),
             child: Column(
               children: [
                 for (final (i, trip) in trips.skip(1).indexed) ...[
-                  if (i > 0) Divider(height: 29, thickness: 1, color: c.travel.withValues(alpha: 0.25)),
+                  if (i > 0) Divider(height: 29, thickness: 1, color: c.line),
                   _TripRow(trip: trip, now: now, onTap: () => open(trip), onCall: call),
                 ],
               ],
@@ -125,7 +129,7 @@ class _Soonest extends StatelessWidget {
                   child: Text(busDay, style: LoopdType.bodyStrong.copyWith(color: c.textPrimary)),
                 ),
               ),
-              if (phone != null) _CallButton(phone: phone, onCall: onCall),
+              if (phone != null) _CallButton(phone: phone, onCall: onCall, colour: ticketTone(c, trip).accent),
             ],
           ),
         ],
@@ -178,8 +182,11 @@ class _TripRow extends StatelessWidget {
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: c.travel, borderRadius: BorderRadius.circular(12)),
-                    child: TripIcon(kind: trip.kind, color: c.onAccent, size: 20),
+                    decoration: BoxDecoration(
+                      color: ticketTone(c, trip).solid,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: TripIcon(kind: trip.kind, color: onTicketSolid, size: 20),
                   ),
                   const SizedBox(width: LoopdSpace.md),
                   Expanded(
@@ -200,7 +207,10 @@ class _TripRow extends StatelessWidget {
             ),
           ),
         ),
-        if (phone != null) ...[const SizedBox(width: LoopdSpace.md), _CallButton(phone: phone, onCall: onCall)],
+        if (phone != null) ...[
+          const SizedBox(width: LoopdSpace.md),
+          _CallButton(phone: phone, onCall: onCall, colour: ticketTone(c, trip).accent),
+        ],
       ],
     );
   }
@@ -208,14 +218,14 @@ class _TripRow extends StatelessWidget {
 
 /// Call conductor: an outlined round button that opens the dialer.
 class _CallButton extends StatelessWidget {
-  const _CallButton({required this.phone, required this.onCall});
+  const _CallButton({required this.phone, required this.onCall, required this.colour});
 
+  final Color colour;
   final String phone;
   final void Function(String phone)? onCall;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final call = onCall;
     return LoopdPressable(
       key: ValueKey('trips-week-call-$phone'),
@@ -227,9 +237,9 @@ class _CallButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: c.travel, width: 1.5),
+          border: Border.all(color: colour, width: 1.5),
         ),
-        child: Icon(Icons.call_rounded, size: 18, color: c.travel),
+        child: Icon(Icons.call_rounded, size: 18, color: colour),
       ),
     );
   }

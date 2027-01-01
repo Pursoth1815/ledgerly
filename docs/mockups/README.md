@@ -454,6 +454,33 @@ What differs from the drawings, or was settled while building:
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
 
+## Review round 98: Karthigai Deepam, Teachers' Day and May Day again (1 Jan 2027)
+
+All 14 are approved (owner, 1 Jan 2027) and built (ADR 0027). Drawn again in this round:
+
+- **41n · Karthigai Deepam:** no pillars, no beam and no cave; the temple stands at the foot of the hill, with the vel in its door. The small lamps at the bottom are gone. Lamps light up the steps from beside the temple, then the big flame, and the logo comes out of it.
+- **41l · Teachers' Day:** no apple. A chalk teacher holding books is drawn on the board instead of the symbols.
+- **41j · May Day:** a builder, a nurse, a farmer, a cook and a mechanic carry the logo in and toss it up. The crane and the painters are dropped.
+
+## Review round 97: the opening screens move (1 Jan 2027)
+
+The owner picked 40a and 40b, the Add item box; it is built. The opening screens (group 41) are drawn again, all 14 moving, on one board: dark and light are the same. Each plays for about 2.5 seconds, stays, and starts again on the canvas only. Answered in round 98:
+
+- **Asked for:** New Year has rockets and crackers bursting over a lit city. Pongal has the pot boiling over in the middle, on the kolam, with a cow at the bottom right. Deepavali has crackers over houses, apartments and a few people. At Christmas, Santa comes over the snow with reindeer and gifts. The Halloween ghost roams. Valentine's hearts pop. For Ramzan and Bakrid the lanterns drop from the top, jump and settle, over the shadow of the Taj Mahal. Karthigai Deepam is a hill with a Murugan cave temple: lamps light up the steps, then the big flame on top.
+- **Drawn differently:** 26 January and 15 August have the Red Fort, the flag going up and three jets. Tamil New Year has a house door opening. On May Day a crane brings the icon to the workers. Vinayagar Chaturthi has curtains opening on the umbrella, modaks and the mouse. Teachers' Day has a board being written on. Ayudha Pooja has an auto with its garland, tools, books and the aarti.
+
+## Review round 96: Add item in view, and the opening screens (1 Jan 2027)
+
+From the owner's list after #164 (answered in round 97):
+
+- **Add item (group 40):** in a long checklist it was below the last row, out of sight. 40a and 40b keep it above the colours, as a field that stays while the list scrolls; each item added is followed by the next. 40c is a round + over the list.
+- **Opening screens (group 41):** on a festival the opening screen shows that day's icon, with its festival filling the screen behind it. On every other day it stays as it is, dark or light.
+
+Built without a drawing, as the owner described:
+
+- **Notes:** Pin is at the top right of a card and Copy at the bottom right, for words and checklists. A note's window, and a tapped card, have only Share and Delete. A long press opens the window after 0.3 s instead of 0.5 s.
+- **Tickets:** everything around a ticket takes the ticket's own colour instead of purple: Show ticket, Attach, Call conductor, the boarding note, the reminder and Today's Trips this week. Buttons are the ticket's deep colour; words and icons are its bright shade (dark theme) or deep shade (light theme). The tabs, To book and the trip form stay purple.
+
 ## Review round 95: loans by reason, and the bus on its road (1 Jan 2027)
 
 - **39 · Trains** are approved (39a's train, 39b, 39d and 39e) and built. When the ticket doesn't say which berth a seat is, as in the railway SMS, the seat number shows alone, with no berth lit. A long station name gets smaller on its sign. A trip still to book is a short row under To book, no longer a dashed card; Booked? opens its ticket form.

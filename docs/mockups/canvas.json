@@ -4129,6 +4129,33 @@
       "w": 2540,
       "x": 3760,
       "y": 77854
+    },
+    "AddItem.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "40 · Add item, always in view",
+      "w": 1250,
+      "x": 0,
+      "y": 79260
+    },
+    "AddItemLight.dc.html": {
+      "h": 942,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "40 · Add item, always in view (light)",
+      "w": 1250,
+      "x": 3760,
+      "y": 79260
+    },
+    "Splash.dc.html": {
+      "h": 1934,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "41 · Opening screens, moving",
+      "w": 2970,
+      "x": 0,
+      "y": 80666
     }
   },
   "createdOnFiles": {
@@ -4827,6 +4854,30 @@
       "w": 250,
       "x": 3760,
       "y": 77574
+    },
+    "group40Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "40 · Add item, always in view (round 96)",
+      "w": 250,
+      "x": 0,
+      "y": 78980
+    },
+    "group40Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "40 · Add item, always in view (round 96) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 78980
+    },
+    "group41Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "41 · Opening screens, moving (round 98)",
+      "w": 250,
+      "x": 0,
+      "y": 80386
     }
   },
   "order": [
@@ -5293,7 +5344,10 @@
     "LoanStory.dc.html",
     "LoanStoryLight.dc.html",
     "TripTickets.dc.html",
-    "TripTicketsLight.dc.html"
+    "TripTicketsLight.dc.html",
+    "AddItem.dc.html",
+    "AddItemLight.dc.html",
+    "Splash.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5361,6 +5415,9 @@
     "group38Dark",
     "group38Light",
     "group39Dark",
-    "group39Light"
+    "group39Light",
+    "group40Dark",
+    "group40Light",
+    "group41Dark"
   ]
 }

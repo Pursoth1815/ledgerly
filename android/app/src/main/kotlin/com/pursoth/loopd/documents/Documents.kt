@@ -14,6 +14,7 @@ import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
 import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.RingKind
 import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
@@ -25,20 +26,25 @@ import java.time.ZoneId
 object Documents {
     fun keeper(context: Context): DocumentKeeper {
         val app = context.applicationContext
+        Rings.over(app)
         val alarms = DocumentAlarms(app)
         val notices = DocumentNotices(app)
         return DocumentKeeper(
             store = PrefsDocumentStore(app),
             output = object : DocumentOutput {
-                override fun showing() = notices.showing()
+                override fun showing() = notices.showing() + Rings.held(app, RingKind.DOCUMENT)
                 override fun draw(record: DocumentRecord, title: String, text: String, alert: Boolean) {
-                    val now = System.currentTimeMillis()
-                    // It rings like an alarm, over its own quiet notification.
-                    notices.draw(record.documentId, title, text, alert = false, rang = if (alert) Rings.rang(now) else null)
-                    if (alert) Rings.start(app, RingItem.of(record, now, ZoneId.systemDefault()))
+                    Rings.draw(
+                        app, RingKind.DOCUMENT, record.documentId, alert,
+                        ring = { RingItem.of(record, it, ZoneId.systemDefault()) },
+                        quiet = { notices.draw(record.documentId, title, text, alert = false, rang = it) },
+                    )
                     if (alert) context.logPosted("document")
                 }
-                override fun remove(documentId: String) = notices.remove(documentId)
+                override fun remove(documentId: String) {
+                    Rings.end(app, RingKind.DOCUMENT, documentId)
+                    notices.remove(documentId)
+                }
                 override fun setAlarm(documentId: String, at: Long, exact: Boolean) = alarms.set(documentId, at, exact)
                 override fun cancelAlarm(documentId: String) = alarms.cancel(documentId)
             },

@@ -170,6 +170,9 @@ class BookByKeeper(
     /** An alarm, a restart, a new time zone, or the exact-alarm switch. */
     fun refresh() = synchronized(LOCK) { settle(store.load(), emptySet()) }
 
+    /** Its alarm ended and nobody stopped it: its own notification is drawn now. */
+    fun redraw(tripId: String) = synchronized(LOCK) { settle(store.load(), setOf(tripId)) }
+
     /** Swiped away, when Android tells Loopd: it stays gone. */
     fun swiped(tripId: String) = synchronized(LOCK) {
         settle(store.load().map { if (it.tripId == tripId && it.stage == Stage.SHOWN) it.copy(stage = Stage.GONE) else it }, emptySet())

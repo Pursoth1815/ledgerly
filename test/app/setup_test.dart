@@ -27,6 +27,7 @@ import '../support/pump_loopd_app.dart';
 void main() {
   FakeJourneyPlatform freshPhone() => FakeJourneyPlatform(exact: false, needsPermission: true)
     ..allowed = false
+    ..overOthers = false
     ..unrestricted = false;
 
   LoopdButton button(WidgetTester tester) => tester.widget<LoopdButton>(find.byKey(SetupSheet.buttonKey));
@@ -69,14 +70,14 @@ void main() {
       backup: FakeBackupPlatform(),
     );
     expect(find.byType(SetupSheet), findsOneWidget);
-    expect(find.text('0 of 7 ready'), findsOneWidget);
+    expect(find.text('0 of 8 ready'), findsOneWidget);
     for (final item in SetupItem.values) {
       expect(switched(tester, item), isTrue, reason: item.name);
     }
     // Nothing is asked until the button.
     expect(journeys.permissionAsks, 0);
     expect(journeys.opens, isEmpty);
-    expect(button(tester).label, 'Turn on all 7');
+    expect(button(tester).label, 'Turn on all 8');
 
     await press(tester, find.byKey(SetupSheet.buttonKey));
     // Bank SMS: its own sheet.
@@ -87,7 +88,9 @@ void main() {
     expect(journeys.permissionAsks, 1);
     expect(journeys.opens, ['alarms']);
     await visit(tester, () => journeys.exact = true);
-    expect(journeys.opens, ['alarms', 'battery']);
+    expect(journeys.opens, ['alarms', 'over_others']);
+    await visit(tester, () => journeys.overOthers = true);
+    expect(journeys.opens, ['alarms', 'over_others', 'battery']);
     // The battery is refused.
     await visit(tester, () {});
     // Gmail and the backup are left; Screen time is allowed.
@@ -101,11 +104,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // Now the switches show what the phone allowed.
-    expect(find.text('4 of 7 ready'), findsOneWidget);
+    expect(find.text('5 of 8 ready'), findsOneWidget);
     expect(SetupItem.values.where((item) => switched(tester, item)), [
       SetupItem.sms,
       SetupItem.notifications,
       SetupItem.alarms,
+      SetupItem.fullScreen,
       SetupItem.screenTime,
     ]);
     expect(button(tester).label, 'Done');
@@ -131,8 +135,14 @@ void main() {
     // The store build has no SMS and no Gmail.
     expect(find.text('Bank SMS'), findsNothing);
     expect(find.text('Gmail alerts'), findsNothing);
-    expect(button(tester).label, 'Turn on all 5');
-    for (final item in [SetupItem.notifications, SetupItem.battery, SetupItem.screenTime, SetupItem.backup]) {
+    expect(button(tester).label, 'Turn on all 6');
+    for (final item in [
+      SetupItem.notifications,
+      SetupItem.fullScreen,
+      SetupItem.battery,
+      SetupItem.screenTime,
+      SetupItem.backup,
+    ]) {
       await press(tester, find.byKey(SetupSheet.switchKey(item)));
     }
     expect(button(tester).label, 'Turn on 1');
@@ -157,7 +167,7 @@ void main() {
       seed: (database) => SmsCaptureSettingStore(database).setEnabled(enabled: true),
     );
     expect(find.text('Your data is back. This phone needs your OK again.'), findsOneWidget);
-    expect(find.text('3 of 7 ready'), findsOneWidget);
+    expect(find.text('4 of 8 ready'), findsOneWidget);
     expect(find.text('Needs its app password'), findsOneWidget);
     expect(find.text('Needs a folder again'), findsOneWidget);
     expect(button(tester).label, 'Turn on 4');

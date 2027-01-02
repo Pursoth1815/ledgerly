@@ -482,7 +482,8 @@ Approved by the owner and built (`Alarm.dc.html`, group 43, ADR 0008).
 - **Its use:** a reminder that is easy to miss as a notification now rings like an alarm for one minute, also on silent.
 - **What rings:** a task with a time, an Agenda payment, a card bill, a Vault document's expiry, and the time to book a ticket. **What stays a notification:** a train, bus or show about to start, payments to confirm, and the daily task summary.
 - **On a locked phone (43a to 43e):** a full screen with the time, the reminder drawn as what it is about, Snooze, Stop, and Done (a task) or Paid (a payment). The line round the phone is the minute running out. A payment's amount, which card and which document are not said before the phone is unlocked.
-- **While the phone is in use (43f):** a strip at the top with the same buttons and the same line.
+- **While the phone is in use:** the same full screen (owner, 2 Jan 2027, after the first real alarm), once Full screen alarms is on in Set up Loopd. Without it, 43f: a strip at the top with the same buttons and the same line.
+- **One notification:** only the alarm shows while it rings, not the ordinary one under it.
 - **Nobody stops it (43g):** it goes quiet after a minute, and the reminder stays as an ordinary notification.
 - **Snooze:** 10 minutes. For a task and a payment it is the time chosen in Task reminders, which now starts at 10 minutes, not 30. Before Tatkal opens, Snooze rings again at the opening time.
 - **Stop** ends this reminder; the task or payment itself stays. **Done and Paid** ask to unlock the phone first.
@@ -753,7 +754,7 @@ Its use: send the test app to a friend from Loopd itself. The owner agreed the w
 Phase 14, part 3. Its use: on a new phone, or after a reset, get Loopd working fully from one place. The owner agreed the write-up on 30 Dec 2026. The owner asked for switches instead of Turn on buttons, all on at the start, and then the code, the same day. Drawn in `FirstRun.dc.html`; 31 is the name screen of 10o with one more line.
 
 - **31 · First open:** "Used Loopd before? Restore a backup" under Continue. It opens the restore sheet that is already built. The name comes back with the backup.
-- **31b · Set up Loopd:** seven rows, each with one reason and a switch: Bank SMS, Notifications, Exact alarms, Battery: Unrestricted, Gmail alerts, Screen time and Weekly backup. Android never lets an app switch these on by itself, so the switches say what you want, and **all start on**. Turn on all 7 then opens the sheet or phone setting of each one, in order. With none left on, the button is Skip for now.
+- **31b · Set up Loopd:** seven rows (eight since 2 Jan 2027: Full screen alarms, "Also while you use the phone", after Exact alarms), each with one reason and a switch: Bank SMS, Notifications, Exact alarms, Battery: Unrestricted, Gmail alerts, Screen time and Weekly backup. Android never lets an app switch these on by itself, so the switches say what you want, and **all start on**. Turn on all 7 then opens the sheet or phone setting of each one, in order. With none left on, the button is Skip for now.
 - **Ready:** a row the phone has allowed says Ready in green, and its part of the bar fills in its colour. What you refused is switched off at the end. From then on, and from More, a switch does its own step at once.
 - **It opens once,** after the name or after a restore, then stays in More.
 - **31c · After a restore:** Gmail asks for its app password again and the backup for its passphrase and folder, because none of them can leave the old phone.

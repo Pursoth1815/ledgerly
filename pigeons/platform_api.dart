@@ -960,6 +960,11 @@ abstract class JourneyApi {
   /// Opens Android's "Alarms & reminders" page for Loopd.
   void openAlarmSettings();
 
+  /// Whether an alarm may open its screen over the app in use (Android's
+  /// "Display over other apps"), and Android's page to change that.
+  bool overOtherApps();
+  void openOverOtherApps();
+
   /// Whether Loopd's battery use is Unrestricted (Set up Loopd, 31b).
   bool batteryUnrestricted();
 

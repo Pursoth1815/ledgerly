@@ -14,6 +14,7 @@ import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.RingKind
 import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
@@ -25,20 +26,25 @@ import java.time.ZoneId
 object Bills {
     fun keeper(context: Context): BillKeeper {
         val app = context.applicationContext
+        Rings.over(app)
         val alarms = BillAlarms(app)
         val notices = BillNotices(app)
         return BillKeeper(
             store = PrefsBillStore(app),
             output = object : BillOutput {
-                override fun showing() = notices.showing()
+                override fun showing() = notices.showing() + Rings.held(app, RingKind.BILL)
                 override fun draw(record: BillRecord, alert: Boolean) {
-                    val now = System.currentTimeMillis()
-                    // It rings like an alarm, over its own quiet notification.
-                    notices.draw(record, alert = false, rang = if (alert) Rings.rang(now) else null)
-                    if (alert) Rings.start(app, RingItem.of(record, now))
+                    Rings.draw(
+                        app, RingKind.BILL, record.accountId, alert,
+                        ring = { RingItem.of(record, it) },
+                        quiet = { notices.draw(record, alert = false, rang = it) },
+                    )
                     if (alert) context.logPosted("card_bill")
                 }
-                override fun remove(accountId: String) = notices.remove(accountId)
+                override fun remove(accountId: String) {
+                    Rings.end(app, RingKind.BILL, accountId)
+                    notices.remove(accountId)
+                }
                 override fun setAlarm(accountId: String, at: Long, exact: Boolean) = alarms.set(accountId, at, exact)
                 override fun cancelAlarm(accountId: String) = alarms.cancel(accountId)
             },

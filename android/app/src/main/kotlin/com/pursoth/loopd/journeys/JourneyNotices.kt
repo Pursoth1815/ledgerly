@@ -229,10 +229,16 @@ private fun picture(context: Context, drawable: Int, size: Int): Bitmap {
  * 14 sp bold, so they follow the phone's text size like the other buttons.
  */
 internal fun solidButton(context: Context, views: RemoteViews, text: String, ink: Int) {
+    views.setImageViewBitmap(R.id.journey_show_label, pictureOf(context, text, 14f, ink))
+    views.setContentDescription(R.id.journey_show, text)
+}
+
+/** Bold [text], [size] sp, as a picture: HiOS's dark mode lightens dark words on a light button (owner, 8 Dec 2026). */
+internal fun pictureOf(context: Context, text: String, size: Float, ink: Int): Bitmap {
     val metrics = context.resources.displayMetrics
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ink
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, metrics)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
     val font = paint.fontMetrics
@@ -240,8 +246,7 @@ internal fun solidButton(context: Context, views: RemoteViews, text: String, ink
     val height = ceil(font.descent - font.ascent).toInt().coerceAtLeast(1)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     Canvas(bitmap).drawText(text, 0f, -font.ascent, paint)
-    views.setImageViewBitmap(R.id.journey_show_label, bitmap)
-    views.setContentDescription(R.id.journey_show, text)
+    return bitmap
 }
 
 internal fun paintCard(views: RemoteViews, look: Look) {

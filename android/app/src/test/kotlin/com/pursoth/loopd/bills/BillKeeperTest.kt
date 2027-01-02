@@ -78,6 +78,18 @@ class BillKeeperTest {
     }
 
     @Test
+    fun `its alarm over, its own notification is drawn quietly, unless it was stopped`() {
+        keeper.sync(listOf(bill()))
+        fireAt(at(18, 9, 0))
+        now = at(18, 9, 1)
+        keeper.redraw("kiwi")
+        assertEquals(listOf("kiwi alert", "kiwi quiet"), output.drawn)
+        keeper.stop("kiwi")
+        keeper.redraw("kiwi")
+        assertEquals(2, output.drawn.size)
+    }
+
+    @Test
     fun `without exact alarms it comes 10 minutes earlier`() {
         exact = false
         keeper.sync(listOf(bill()))

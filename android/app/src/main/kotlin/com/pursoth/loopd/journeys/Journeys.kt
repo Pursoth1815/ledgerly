@@ -9,6 +9,7 @@ import android.provider.Settings
 import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.RingKind
 import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
@@ -46,20 +47,25 @@ object Journeys {
     /** Makes a [BookByKeeper] on Android, the same way. */
     fun bookKeeper(context: Context): BookByKeeper {
         val app = context.applicationContext
+        Rings.over(app)
         val alarms = JourneyAlarms(app, JourneyReceiver.ACTION_BOOK_ALARM)
         val notices = BookByNotices(app)
         return BookByKeeper(
             store = PrefsBookByStore(app),
             output = object : BookByOutput {
-                override fun showing() = notices.showing()
+                override fun showing() = notices.showing() + Rings.held(app, RingKind.TRIP)
                 override fun draw(record: BookByRecord, alert: Boolean) {
-                    val now = System.currentTimeMillis()
-                    // It rings like an alarm, over its own quiet notification.
-                    notices.draw(record, alert = false, rang = if (alert) Rings.rang(now) else null)
-                    if (alert) Rings.start(app, RingItem.of(record, now, ZoneId.systemDefault()))
+                    Rings.draw(
+                        app, RingKind.TRIP, record.tripId, alert,
+                        ring = { RingItem.of(record, it, ZoneId.systemDefault()) },
+                        quiet = { notices.draw(record, alert = false, rang = it) },
+                    )
                     if (alert) context.logPosted("book_by")
                 }
-                override fun remove(tripId: String) = notices.remove(tripId)
+                override fun remove(tripId: String) {
+                    Rings.end(app, RingKind.TRIP, tripId)
+                    notices.remove(tripId)
+                }
                 override fun setAlarm(tripId: String, at: Long, exact: Boolean) = alarms.set(tripId, at, exact)
                 override fun cancelAlarm(tripId: String) = alarms.cancel(tripId)
             },

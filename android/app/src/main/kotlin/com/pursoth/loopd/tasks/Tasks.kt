@@ -18,6 +18,7 @@ import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
 import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.RingKind
 import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
@@ -28,22 +29,30 @@ import java.time.ZoneId
 object Tasks {
     fun keeper(context: Context): TaskKeeper {
         val app = context.applicationContext
+        Rings.over(app)
         val alarms = TaskAlarms(app)
         val notices = TaskNotices(app)
         return TaskKeeper(
             store = PrefsTaskStore(app),
             output = object : TaskOutput {
-                override fun showing() = notices.showing()
+                override fun showing() = notices.showing() + Rings.held(app, RingKind.TASK)
                 override fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int) {
-                    // A reminder rings like an alarm, over its own quiet
-                    // notification; the daily summary only sounds once.
-                    val rings = alert && !record.isSummary
-                    val now = System.currentTimeMillis()
-                    notices.draw(record, alert && !rings, snoozeMinutes, rang = if (rings) Rings.rang(now) else null)
-                    if (rings) Rings.start(app, RingItem.of(record, PrefsTaskStore(app).rules(), now))
+                    // A reminder rings like an alarm; the daily summary only sounds once.
+                    if (record.isSummary) {
+                        notices.draw(record, alert, snoozeMinutes)
+                    } else {
+                        Rings.draw(
+                            app, RingKind.TASK, record.key, alert,
+                            ring = { RingItem.of(record, PrefsTaskStore(app).rules(), it) },
+                            quiet = { notices.draw(record, alert = false, snoozeMinutes, rang = it) },
+                        )
+                    }
                     if (alert) context.logPosted("task")
                 }
-                override fun remove(key: String) = notices.remove(key)
+                override fun remove(key: String) {
+                    Rings.end(app, RingKind.TASK, key)
+                    notices.remove(key)
+                }
                 override fun setAlarm(key: String, at: Long, exact: Boolean) = alarms.set(key, at, exact)
                 override fun cancelAlarm(key: String) = alarms.cancel(key)
             },

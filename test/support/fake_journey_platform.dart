@@ -86,8 +86,10 @@ class FakeJourneyPlatform implements JourneyPlatform {
     allowed = true;
   }
 
-  /// Whether notifications are allowed and the battery is Unrestricted.
+  /// Whether notifications are allowed, the battery is Unrestricted, and an
+  /// alarm may open over other apps.
   bool allowed = true;
+  bool overOthers = true;
   bool unrestricted = true;
 
   /// Android's pages opened, in order.
@@ -98,6 +100,12 @@ class FakeJourneyPlatform implements JourneyPlatform {
 
   @override
   Future<void> openNotificationSettings() async => opens.add('notifications');
+
+  @override
+  Future<bool> overOtherApps() async => overOthers;
+
+  @override
+  Future<void> openOverOtherApps() async => opens.add('over_others');
 
   @override
   Future<bool> batteryUnrestricted() async => unrestricted;

@@ -31,6 +31,7 @@ void main() {
           setup: reason,
           journeys: FakeJourneyPlatform(exact: false)
             ..allowed = !fresh
+            ..overOthers = !fresh
             ..unrestricted = false,
           sms: FakeSmsApi()..access = fresh ? SmsAccess.denied : SmsAccess.granted,
           mail: FakeMailApi(),

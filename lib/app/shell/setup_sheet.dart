@@ -115,6 +115,8 @@ class _SetupSheetState extends ConsumerState<SetupSheet> {
         // Allow alarms (T7) has nothing left to explain.
         await _journeys.markAlarmsAsked();
         await _visit(_journeys.openAlarmSettings);
+      case SetupItem.fullScreen:
+        await _visit(_journeys.openOverOtherApps);
       case SetupItem.battery:
         await _visit(_journeys.askBatteryUnrestricted);
       case SetupItem.gmail:
@@ -136,6 +138,7 @@ class _SetupSheetState extends ConsumerState<SetupSheet> {
     // Android's own: only its settings can take them away.
     SetupItem.notifications => _visit(_journeys.openNotificationSettings),
     SetupItem.alarms => _visit(_journeys.openAlarmSettings),
+    SetupItem.fullScreen => _visit(_journeys.openOverOtherApps),
     SetupItem.battery => _visit(ref.read(usagePlatformProvider).openAppInfo),
     SetupItem.screenTime => _visit(ref.read(usagePlatformProvider).openUsageAccess),
   };
@@ -293,6 +296,7 @@ class _SetupSheetState extends ConsumerState<SetupSheet> {
     SetupItem.sms => 'Finds your payments',
     SetupItem.notifications => 'Payments and reminders',
     SetupItem.alarms => 'Reminders on the minute',
+    SetupItem.fullScreen => 'Also while you use the phone',
     SetupItem.battery => 'Helps alerts come on time',
     SetupItem.gmail => 'Payments sent by email',
     SetupItem.screenTime => 'Your daily phone use',
@@ -309,6 +313,12 @@ class _SetupSheetState extends ConsumerState<SetupSheet> {
     tint: c.warningTint,
   ),
   SetupItem.alarms => (name: 'Exact alarms', icon: Icons.alarm_rounded, colour: c.travel, tint: c.travelTint),
+  SetupItem.fullScreen => (
+    name: 'Full screen alarms',
+    icon: Icons.fullscreen_rounded,
+    colour: c.task,
+    tint: c.taskTint,
+  ),
   SetupItem.battery => (
     name: 'Battery: Unrestricted',
     icon: Icons.battery_charging_full_rounded,

@@ -86,33 +86,38 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <TextView
+        <!-- Dark words on a light button are pictures (see journey_big). -->
+        <FrameLayout
             android:id="@+id/ring_stop"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="@drawable/ring_pill"
-            android:backgroundTint="#FFF3F5F9"
-            android:gravity="center"
-            android:maxLines="1"
-            android:text="Stop"
-            android:textColor="#FF0D0F14"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:backgroundTint="#FFF3F5F9">
 
-        <TextView
+            <ImageView
+                android:id="@+id/ring_stop_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/ring_act"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:background="@drawable/ring_pill"
-            android:gravity="center"
-            android:maxLines="1"
-            android:text="Done"
-            android:textColor="#FF07080D"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:background="@drawable/ring_pill">
+
+            <ImageView
+                android:id="@+id/ring_act_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

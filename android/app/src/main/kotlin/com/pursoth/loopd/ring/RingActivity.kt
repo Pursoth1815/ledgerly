@@ -40,8 +40,8 @@ import java.util.Locale
 /**
  * The alarm screen (mockup 43a to 43e): the time, the reminder as the thing
  * it is about, Snooze, Stop and Done, and round the phone a line that runs
- * out over the minute it rings. Android opens it over the lock screen; the
- * sound is the notification's ([Rings]), not this screen's.
+ * out over the minute it rings. Android opens it over the lock screen. It
+ * sounds while it is open ([RingSound]), and its notification ([Rings]) when not.
  *
  * Plain views, not Flutter: it must be there at once, without Loopd's
  * database or its lock.
@@ -54,7 +54,8 @@ class RingActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.insetsController?.hide(WindowInsets.Type.systemBars())
+        // Through the decor view, which this makes: the window has none yet, and its own getter crashes then.
+        window.decorView.windowInsetsController?.hide(WindowInsets.Type.systemBars())
         showNext()
     }
 
@@ -67,6 +68,7 @@ class RingActivity : Activity() {
         super.onStart()
         IdleExit.ringing = true
         Rings.onChange = { handler.post(check) }
+        Rings.screenOpened(this)
         showNext()
     }
 
@@ -74,12 +76,14 @@ class RingActivity : Activity() {
         super.onStop()
         handler.removeCallbacks(check)
         Rings.onChange = null
-        IdleExit.ringing = false
+        Rings.screenLeft(this)
+        IdleExit.ringing = RingSound.playing
         IdleExit.poke(this)
     }
 
     /** The newest one still ringing; none left closes the screen. */
     private fun showNext() {
+        Rings.over(this)
         val item = Rings.active(this).firstOrNull()
         if (item == null) {
             finishAndRemoveTask()
@@ -202,7 +206,7 @@ class RingActivity : Activity() {
 
 private const val WHITE = 0xFFF3F5F9.toInt()
 private const val GREY = 0xFFB6BCC9.toInt()
-private const val INK = 0xFF07080D.toInt()
+internal const val INK = 0xFF07080D.toInt()
 /** A short shake, then a rest. */
 private val ROCK = listOf(0f, -1.6f, 1.6f, -1.6f, 1.6f, 0f, 0f, 0f, 0f, 0f, 0f)
 private const val SEMI = "SemiBold"

@@ -46,6 +46,11 @@ abstract interface class JourneyPlatform {
   Future<void> markAlarmsAsked();
   Future<void> openAlarmSettings();
 
+  /// Whether an alarm may open its screen over the app in use, and Android's
+  /// page to change that.
+  Future<bool> overOtherApps();
+  Future<void> openOverOtherApps();
+
   /// Whether Android's question to allow notifications is still to be asked
   /// on this phone. It is asked once.
   Future<bool> needsNotificationPermission();
@@ -116,6 +121,12 @@ class PigeonJourneyPlatform implements JourneyPlatform {
   // Like the notification settings: App lock still counts this as leaving.
   @override
   Future<void> openAlarmSettings() => _api.openAlarmSettings();
+
+  @override
+  Future<bool> overOtherApps() => _api.overOtherApps();
+
+  @override
+  Future<void> openOverOtherApps() => _api.openOverOtherApps();
 
   @override
   Future<bool> needsNotificationPermission() async => await _notices.nextSetup() == NoticeSetup.permission;

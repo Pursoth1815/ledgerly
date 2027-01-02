@@ -172,6 +172,9 @@ class DocumentKeeper(
     /** An alarm, a restart, a new time zone, or the exact-alarm switch. */
     fun refresh() = synchronized(LOCK) { settle(store.load(), emptySet()) }
 
+    /** Its alarm ended and nobody stopped it: its own notification is drawn now. */
+    fun redraw(documentId: String) = synchronized(LOCK) { settle(store.load(), setOf(documentId)) }
+
     /** Swiped away, when Android tells Loopd: it stays gone. */
     fun swiped(documentId: String) = synchronized(LOCK) {
         settle(

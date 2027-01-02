@@ -944,7 +944,11 @@ Merged (#165):
 - Tasks with a time, payments, card bills, documents and tickets to book ring like an alarm for a minute, also on silent, with Snooze, Stop, and Done or Paid (canvas group 43, round 104). Trains, buses, shows, payments to confirm and the daily summary stay notifications.
 - Snooze is 10 minutes. A Task reminders setting saved earlier is kept.
 - **On the owner's phone (2 Jan 2027):** a task rang over the locked screen, full screen and with its sound.
-- **Not Yet Verified:** the strip while the phone is in use, two alarms at once, and a card bill, a document and a ticket to book on their real day. iOS: Coming Soon.
+- **The first ticket to book (2 Jan 2027) rang on time,** with its strip, but tapping the strip closed Loopd: the alarm screen hid the phone's bars before its window was ready. The strip's Stop was also white on white, because HiOS's dark mode lightens dark words; its dark words are pictures now, as on the ticket cards. Both are fixed.
+- **After it (owner, 2 Jan 2027):** the alarm opens full screen also while the phone is in use, with Android's "Display over other apps" turned on in Set up Loopd, and the ordinary notification comes only when nobody stopped the alarm.
+- **Another app's notification silenced the alarm (owner, 2 Jan 2027):** Android plays one notification sound at a time. The alarm screen now plays the sound itself.
+- **Tested by the owner on their phone (2 Jan 2027):** full screen over another app, one notification, the sound through another app's message, and Snooze.
+- **Not Yet Verified:** two alarms at once, and a card bill and a document on their real day. iOS: Coming Soon.
 
 **What is left to pay, in Later, and the Agenda on Today (`feat/payments-ahead-card`, approved by the owner on 2 Jan 2027, no database change)**
 

@@ -4227,6 +4227,12 @@ interface JourneyApi {
   fun markAlarmsAsked()
   /** Opens Android's "Alarms & reminders" page for Loopd. */
   fun openAlarmSettings()
+  /**
+   * Whether an alarm may open its screen over the app in use (Android's
+   * "Display over other apps"), and Android's page to change that.
+   */
+  fun overOtherApps(): Boolean
+  fun openOverOtherApps()
   /** Whether Loopd's battery use is Unrestricted (Set up Loopd, 31b). */
   fun batteryUnrestricted(): Boolean
   /** Shows Android's question to let Loopd always run in the background. */
@@ -4412,6 +4418,37 @@ interface JourneyApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.openAlarmSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.overOtherApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.overOtherApps())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.loopd.JourneyApi.openOverOtherApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openOverOtherApps()
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

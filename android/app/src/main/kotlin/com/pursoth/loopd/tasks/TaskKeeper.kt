@@ -171,6 +171,9 @@ class TaskKeeper(
     /** An alarm, a restart, a new time zone, or the exact-alarm switch. */
     fun refresh() = synchronized(LOCK) { settle(store.load(), emptySet()) }
 
+    /** Its alarm ended and nobody stopped it: its own notification is drawn now. */
+    fun redraw(key: String) = synchronized(LOCK) { settle(store.load(), setOf(key)) }
+
     /** Swiped away, when Android tells Loopd: it stays gone. */
     fun swiped(key: String) = synchronized(LOCK) {
         settle(store.load().map { if (it.key == key && it.stage == Stage.SHOWN) it.copy(stage = Stage.GONE) else it }, emptySet())

@@ -91,6 +91,10 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
 
     override fun openAlarmSettings() = open(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
 
+    override fun overOtherApps(): Boolean = Settings.canDrawOverlays(context)
+
+    override fun openOverOtherApps() = open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+
     override fun batteryUnrestricted(): Boolean =
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 

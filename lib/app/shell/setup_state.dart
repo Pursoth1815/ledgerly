@@ -20,7 +20,7 @@ String? _logged;
 
 /// What Loopd needs from the phone, in the order Set up Loopd asks for it
 /// (Phase 14, part 3, mockup 31b).
-enum SetupItem { sms, notifications, alarms, battery, gmail, screenTime, backup }
+enum SetupItem { sms, notifications, alarms, fullScreen, battery, gmail, screenTime, backup }
 
 /// Which of them this phone has ready, for those this build has: the store
 /// build reads no SMS and no Gmail. Empty on iOS (Coming Soon).
@@ -42,10 +42,11 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
   final mailboxes = ref.watch(bankEmailsAvailableProvider) ? ref.watch(mailboxViewsProvider.future) : null;
   final readsSms = ref.watch(appConfigProvider).distribution.readsSms;
 
-  final (sms, notifications, alarms, battery, gmail, screenTime, weekly) = await (
+  final (sms, notifications, alarms, fullScreen, battery, gmail, screenTime, weekly) = await (
     _ready(() async => await smsOn && await scanner.access() == SmsAccess.granted),
     _ready(journeys.notificationsAllowed),
     _ready(journeys.exactAlarms),
+    _ready(journeys.overOtherApps),
     _ready(journeys.batteryUnrestricted),
     _ready(() async => (await mailboxes)?.any((view) => view.connected && !view.needsPassword) ?? false),
     _ready(usage.hasAccess),
@@ -55,6 +56,7 @@ Future<Map<SetupItem, bool>> setupState(Ref ref) async {
     if (readsSms) SetupItem.sms: sms,
     SetupItem.notifications: notifications,
     SetupItem.alarms: alarms,
+    SetupItem.fullScreen: fullScreen,
     SetupItem.battery: battery,
     if (mailboxes != null) SetupItem.gmail: gmail,
     SetupItem.screenTime: screenTime,

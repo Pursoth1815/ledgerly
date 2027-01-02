@@ -589,6 +589,32 @@ abstract final class TaskLists {
   /// What [payments] come to: each as it shows, once.
   static int sum(Iterable<Task> payments) => payments.fold(0, (sum, payment) => sum + payment.shownPaise!);
 
+  /// Payments paid before they were due, until that day is over: the ticks
+  /// beside [paymentsAhead]. A skipped one is not paid.
+  static List<Task> paidAhead(List<Task> tasks, DateTime now, {int days = 30}) {
+    final today = taskDay(now);
+    final end = DateTime(today.year, today.month, today.day + days);
+    return [
+      for (final task in tasks)
+        if (task.isPayment && task.isDone && !task.isSkipped && !task.due.isBefore(today) && task.due.isBefore(end))
+          task,
+    ];
+  }
+
+  /// Payments due by today that were paid today: the ticks on Today's card.
+  static List<Task> paidToday(List<Task> tasks, DateTime now) {
+    final today = taskDay(now);
+    return _sorted([
+      for (final task in tasks)
+        if (task.isPayment &&
+            task.isDone &&
+            !task.isSkipped &&
+            !task.due.isAfter(today) &&
+            taskDay(task.doneAt!) == today)
+          task,
+    ]);
+  }
+
   /// The same for [paymentsAhead]. What the bank said is for one time only.
   static int sumAhead(List<(DateTime, Task)> ahead) =>
       ahead.fold(0, (sum, entry) => sum + (entry.$1 == entry.$2.due ? entry.$2.shownPaise! : entry.$2.amountPaise!));

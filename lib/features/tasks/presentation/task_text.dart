@@ -70,12 +70,15 @@ String taskLine(Task task, DateTime now, {Iterable<Task> all = const []}) {
   return line[0].toUpperCase() + line.substring(1);
 }
 
-/// The line under a task on Today's card (mockup 1): "Overdue · yesterday",
-/// "Today · 18:00", "Daily" or "Today".
+/// The line under a task on Today's card (mockup 45): "Late, since yesterday",
+/// "18:00", "Daily" or "Today".
 String todayLine(Task task, DateTime now, {Iterable<Task> all = const []}) {
   final today = taskDay(now);
-  if (task.due.isBefore(today)) return 'Overdue · ${pastDay(task.due, now).toLowerCase()}';
-  if (task.minute case final minute?) return 'Today · ${taskTime(minute)}';
+  if (task.due.isBefore(today)) {
+    final day = pastDay(task.due, now);
+    return 'Late, since ${day == 'Yesterday' ? 'yesterday' : day}';
+  }
+  if (task.minute case final minute?) return taskTime(minute);
   return repeatText(task, all) ?? 'Today';
 }
 
@@ -106,10 +109,11 @@ String paymentLine(Task payment, DateTime now) {
   );
 }
 
-/// The same on Today's card (mockups 25f and 25g): "Due today", "Due
+/// The same on Today's card (mockup 45): "Due today", "Due
 /// tomorrow" or "Not seen yet · 14 Nov". While Gmail is [checking] it may
 /// still be found, so it is only "Due 14 Nov" (owner, 26 Dec 2026).
 String todayPaymentLine(Task payment, DateTime now, {bool checking = false}) {
+  if (payment.isDone) return 'Paid';
   final today = taskDay(now);
   if (payment.due == today) return _dueText(payment, 'Due today');
   if (payment.due.isAfter(today)) return _dueText(payment, 'Due tomorrow');

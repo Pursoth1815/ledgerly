@@ -6,6 +6,7 @@ import '../../../core/planner/planner_types.dart';
 import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'agenda_line.dart';
 import 'payment_row.dart';
 
 /// One answer on a question card; the ones that say yes are tinted.
@@ -37,7 +38,7 @@ class PaymentQuestionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
         decoration: BoxDecoration(
-          color: onCard ? c.surfaceRaised : c.surface,
+          color: onCard ? AgendaLine.raised(c) : c.surface,
           borderRadius: BorderRadius.circular(onCard ? 16 : 20),
           border: onCard ? null : Border.all(color: c.line),
         ),
@@ -73,7 +74,7 @@ class PaymentQuestionCard extends StatelessWidget {
                     onTap: answer.onTap,
                     minWidth: 64,
                     height: 36,
-                    background: answer.yes ? c.moneyTint : (onCard ? c.surface : c.surfaceRaised),
+                    background: answer.yes ? c.moneyTint : (onCard ? AgendaLine.card(c) : c.surfaceRaised),
                     foreground: answer.yes ? c.money : c.textPrimary,
                   ),
               ],

@@ -192,12 +192,13 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
     }
     if (_view != _View.later) return null;
     final ahead = TaskLists.paymentsAhead(tasks, now);
-    if (ahead.isEmpty) return null;
+    final paid = TaskLists.paidAhead(tasks, now);
+    if (ahead.isEmpty && paid.isEmpty) return null;
     final categories = ref.watch(expenseCategoriesProvider).value ?? const [];
     return countDown(
       TaskLists.sumAhead(ahead),
       counts: (paid) => ahead.any((entry) => entry.$2.id == paid.id && entry.$1 == paid.due),
-      build: (paise) => PaymentsTotal(ahead: ahead, totalPaise: paise, categories: categories, now: now),
+      build: (paise) => PaymentsTotal(ahead: ahead, paid: paid, leftPaise: paise, categories: categories, now: now),
     );
   }
 
@@ -222,8 +223,14 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
     } else if (tasksAsync.value case final tasks? when _picked != null) {
       // Without the trips, the tasks still show.
       final groups = _groups(_view, tasks, tripsAsync.value ?? const [], now);
-      body = groups.isEmpty
-          ? _Empty(
+      final toPay = _toPay(tasks, now, c);
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Later still says "All paid" with nothing else coming up.
+          if (toPay != null) ...[toPay, const SizedBox(height: 18)],
+          if (groups.isEmpty)
+            _Empty(
               switch (_view) {
                 _View.today => 'Nothing due today. Tap here to add a task.',
                 _View.later => 'Nothing coming up. Tap here to add a task.',
@@ -231,17 +238,10 @@ class _TasksViewState extends ConsumerState<TasksView> with SingleTickerProvider
               },
               // Tapping the empty box adds a task (owner, 12 Dec 2026).
               onTap: _view == _View.completed ? null : () => unawaited(showTaskSheet(context, clock: widget.clock)),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_toPay(tasks, now, c) case final toPay?) ...[toPay, const SizedBox(height: 18)],
-                for (final (i, group) in groups.indexed) ...[
-                  if (i > 0) const SizedBox(height: 18),
-                  _GroupCard(group: group),
-                ],
-              ],
-            );
+            ),
+          for (final (i, group) in groups.indexed) ...[if (i > 0) const SizedBox(height: 18), _GroupCard(group: group)],
+        ],
+      );
     } else {
       body = const LoopdSkeletonRows(label: 'Loading the Agenda');
     }

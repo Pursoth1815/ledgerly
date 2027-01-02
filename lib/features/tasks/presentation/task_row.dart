@@ -7,6 +7,7 @@ import '../../../design_system/loopd_colors.dart';
 import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
+import 'agenda_line.dart';
 
 /// The circle's middle sits under a payment's icon and the words line up
 /// with a payment's (mockup 25).
@@ -24,6 +25,7 @@ class TaskRow extends StatelessWidget {
     required this.onToggle,
     required this.onOpen,
     this.minHeight = 60,
+    this.onLine = false,
     super.key,
   });
 
@@ -33,31 +35,32 @@ class TaskRow extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onOpen;
 
-  /// 60 in the Planner, 52 on Today's card.
   final double minHeight;
+
+  /// On Today's line (mockup 45): a big circle.
+  final bool onLine;
 
   @override
   Widget build(BuildContext context) {
     final done = task.isDone;
+    final tick = '${done ? 'Mark not done' : 'Mark done'}: ${task.title}';
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
       child: Row(
         children: [
           Transform.translate(
-            offset: const Offset(_checkShift, 0),
+            offset: Offset(onLine ? 0 : _checkShift, 0),
             child: Semantics(
               container: true,
-              child: LoopdCheck(
-                done: done,
-                overdue: overdue,
-                label: '${done ? 'Mark not done' : 'Mark done'}: ${task.title}',
-                onChanged: (_) => onToggle(),
-              ),
+              child: onLine
+                  ? AgendaTaskCircle(done: done, late: overdue, label: tick, onTap: onToggle)
+                  : LoopdCheck(done: done, overdue: overdue, label: tick, onChanged: (_) => onToggle()),
             ),
           ),
+          if (onLine) const SizedBox(width: LoopdSpace.md),
           Expanded(
             child: Transform.translate(
-              offset: const Offset(_wordsShift, 0),
+              offset: Offset(onLine ? 0 : _wordsShift, 0),
               child: Semantics(
                 container: true,
                 child: LoopdPressable(
@@ -68,6 +71,7 @@ class TaskRow extends StatelessWidget {
                     title: task.title,
                     line: line,
                     done: done,
+                    strike: !onLine,
                     lineColor: overdue && !done ? context.colors.danger : null,
                   ),
                 ),
@@ -133,6 +137,7 @@ class TaskWords extends StatelessWidget {
     required this.title,
     required this.line,
     this.done = false,
+    this.strike = true,
     this.lineColor,
     this.titleLines = 2,
     this.note,
@@ -148,6 +153,9 @@ class TaskWords extends StatelessWidget {
   final String? note;
   final bool strongNote;
   final bool done;
+
+  /// Whether a done one is struck through.
+  final bool strike;
 
   /// Muted unless given.
   final Color? lineColor;
@@ -166,7 +174,7 @@ class TaskWords extends StatelessWidget {
             duration: motion.standard,
             style: LoopdType.body.copyWith(
               color: done ? c.textMuted : c.textPrimary,
-              decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
+              decoration: done && strike ? TextDecoration.lineThrough : TextDecoration.none,
               decorationColor: c.textMuted,
             ),
             child: Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),

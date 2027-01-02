@@ -91,10 +91,10 @@ void main() {
         await tasks.add(TaskInput(title: 'Pay electricity bill', due: DateTime(2026, 12, 14)));
       },
     );
-    expect(find.text('Agenda · 3 due'), findsOneWidget);
+    expect(find.text('3 left today'), findsOneWidget);
     expect(find.text('All clear'), findsNothing);
-    expect(find.text('Overdue · yesterday'), findsOneWidget);
-    expect(find.text('Today · 18:00'), findsOneWidget);
+    expect(find.text('Late, since yesterday'), findsOneWidget);
+    expect(find.text('18:00'), findsOneWidget);
     expect(find.text('Daily'), findsOneWidget);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Pay electricity bill'), lessThan(top('Call electrician')));
@@ -112,9 +112,9 @@ void main() {
         await tasks.add(TaskInput(title: 'Renew bike insurance', due: today));
       },
     );
-    expect(find.text('Agenda · 2 due'), findsOneWidget);
+    expect(find.text('2 left today'), findsOneWidget);
     await tap(tester, find.bySemanticsLabel('Mark done: Call electrician'));
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
     expect(find.bySemanticsLabel('Mark not done: Call electrician'), findsOneWidget, reason: 'ticked, still in place');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
     expect(find.text('All clear'), findsOneWidget);
     expect((await tasks.tasks()).every((t) => t.isDone), isTrue);
     await tap(tester, find.text('Undo'));
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
   });
 
   testWidgets('the card comes after Spending (owner, 11 Dec 2026)', (tester) async {
@@ -164,7 +164,7 @@ void main() {
         await addPayment(tasks, 'Skytel recharge', 0);
       },
     );
-    expect(find.text('Agenda · 2 due'), findsOneWidget);
+    expect(find.text('2 left today'), findsOneWidget);
     expect(rows(tester), ['Skytel recharge', 'Call electrician', 'Lake Play']);
     expect(find.text('Due tomorrow · from your bank'), findsOneWidget);
     expect(find.textContaining('more'), findsNothing);
@@ -201,7 +201,7 @@ void main() {
         await addPayment(tasks, 'Health premium', -1);
       },
     );
-    expect(find.text('Agenda · 4 due'), findsOneWidget);
+    expect(find.text('4 left today'), findsOneWidget);
     expect(rows(tester), ['Health premium', 'Skytel recharge', 'Return library book']);
     expect(find.text('Not seen yet · 14 Dec'), findsOneWidget);
     // Tomorrow's payment is not due, so it is not counted.
@@ -229,7 +229,7 @@ void main() {
         await tasks.add(TaskInput(title: 'Pack', due: DateTime(2026, 12, 16)));
       },
     );
-    expect(find.text('Agenda · 1 tomorrow'), findsOneWidget);
+    expect(find.text('1 for tomorrow'), findsOneWidget);
     expect(find.text('Due tomorrow'), findsOneWidget);
     expect(rows(tester), ['Lakeflix']);
     expect(find.text('Paid'), findsNothing, reason: 'not due yet');
@@ -246,6 +246,31 @@ void main() {
       lessThan(tester.getRect(find.text('₹859')).left),
       reason: 'the amount itself is not tappable',
     );
+  });
+
+  testWidgets('paid today: a green tick in its place, the count goes down, and no room takes it away', (tester) async {
+    final (tasks, _) = await pumpToday(
+      tester,
+      seed: (tasks) async {
+        await addPayment(tasks, 'Skytel recharge', 0);
+        await tasks.add(TaskInput(title: 'Call electrician', due: today, minute: 18 * 60));
+        await tasks.add(TaskInput(title: 'Return library book', due: DateTime(2026, 12, 14)));
+      },
+    );
+    expect(find.text('3 left today'), findsOneWidget);
+    expect(find.text('₹859 to pay, 1 late'), findsOneWidget);
+    final id = (await tasks.tasks()).singleWhere((task) => task.isPayment).id;
+    await tasks.pay(id, paidOn: now, categoryId: 'category-bills', expenseId: 'e1');
+    await tester.pumpAndSettle();
+    expect(find.text('2 left today'), findsOneWidget);
+    expect(find.text('₹859 paid, 1 late'), findsOneWidget);
+    expect(rows(tester), ['Skytel recharge', 'Return library book', 'Call electrician']);
+    expect(find.text('Paid'), findsOneWidget, reason: 'the line, not a button');
+    expect(find.bySemanticsLabel('Paid: Skytel recharge'), findsNothing);
+
+    await tasks.add(TaskInput(title: 'Water the plants', due: today));
+    await tester.pumpAndSettle();
+    expect(rows(tester), ['Return library book', 'Call electrician', 'Water the plants']);
   });
 
   testWidgets('tapping a task opens Edit task', (tester) async {

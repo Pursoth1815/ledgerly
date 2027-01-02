@@ -263,6 +263,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
     } on PlatformException catch (error) {
       problem = _Problem.of(error.code);
     }
+    // Closed while it listened.
+    if (!mounted) return;
     final words = await ref.read(commandWordsProvider.future);
     if (!mounted || round != _round) return;
     final now = ref.read(captureClockProvider)();

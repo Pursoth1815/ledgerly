@@ -140,6 +140,18 @@ void main() {
     Voice.instance.onWords('');
   });
 
+  testWidgets('closed while it listens, what is heard after that is left', (tester) async {
+    final heard = Completer<List<String>>();
+    answers = [heard.future];
+    await open(tester);
+    await press(tester, 'Close');
+    heard.complete(['add 250 for lunch']);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('Save'), findsNothing);
+  });
+
   testWidgets('a note and a task are saved too', (tester) async {
     answers = [
       ['note buy bulbs'],

@@ -39,7 +39,7 @@ void main() {
     expect(store.read(), [
       (day: '2026-12-30', time: '09:00:01', part: LogPart.reminders, text: 'posted kind=ticket'),
       (day: '2026-12-30', time: '14:02:11', part: LogPart.sms, text: 'sms_scan scan_done read=3'),
-      (day: '2026-12-30', time: '23:10:00', part: LogPart.app, text: 'crashed type=X'),
+      (day: '2026-12-30', time: '23:10:00', part: LogPart.error, text: 'crashed type=X'),
       (day: '2026-12-31', time: '00:00:05', part: LogPart.app, text: 'two lines'),
     ]);
   });
@@ -49,6 +49,23 @@ void main() {
     File(p.join(store.folder.path, '2026-12-30-phone.log'))
         .writeAsStringSync('2026-12-30 09:00:01 SMS    paid Rs 62.00 to shop@okaxis from X2210\n');
     expect(store.read().single.text, 'paid [amount] to [id] from X[digits]');
+  });
+
+  test('what went wrong is an error, whichever part it was in', () {
+    for (final (text, part) in [
+      ('ended reason=crash status=0 importance=100', LogPart.error),
+      ('ended reason=froze status=0 importance=400', LogPart.error),
+      ('ended reason=low_memory status=0 importance=400', LogPart.sms),
+      ('errors uncaught | StateError | package:loopd/app/app.dart:1:2', LogPart.error),
+      ('backup weekly_failed code=folder_lost', LogPart.error),
+      ('job_end kind=sms.scan engine=headless outcome=failed', LogPart.error),
+      ('failed code=no_internet starts=1', LogPart.error),
+      ('job_end kind=sms.scan engine=headless outcome=done failed=0', LogPart.sms),
+    ]) {
+      store.add(LogPart.sms, text);
+      expect(store.read().last.part, part, reason: text);
+      store.folder.deleteSync(recursive: true);
+    }
   });
 
   test('30 days are kept, and Today, 7 and 30 days count today', () {

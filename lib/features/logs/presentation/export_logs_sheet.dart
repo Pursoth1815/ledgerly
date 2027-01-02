@@ -77,8 +77,7 @@ class _ExportLogsSheetState extends ConsumerState<ExportLogsSheet> {
         if (_store.isWithin(line.day, _days)) line,
     ];
     final chosen = inTime.where((line) => _parts.contains(line.part)).toList();
-    final text = [for (final line in chosen) '${line.day} ${line.time} ${line.part.tag.padRight(6)} ${line.text}\n']
-        .join();
+    final text = _file(chosen);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,11 +149,23 @@ class _ExportLogsSheetState extends ConsumerState<ExportLogsSheet> {
     );
   }
 
+  /// What went wrong comes first, on its own; then everything else.
+  String _file(List<LogLine> chosen) {
+    String written(Iterable<LogLine> lines) =>
+        [for (final line in lines) '${line.day} ${line.time} ${line.part.tag.padRight(6)} ${line.text}\n'].join();
+    final errors = chosen.where((line) => line.part == LogPart.error);
+    return [
+      if (_parts.contains(LogPart.error)) 'ERRORS: ${errors.isEmpty ? 'none' : errors.length}\n${written(errors)}\n',
+      written(chosen.where((line) => line.part != LogPart.error)),
+    ].join();
+  }
+
   static String _name(LogPart part) => switch (part) {
+    LogPart.error => 'Errors',
     LogPart.sms => 'SMS and bank emails',
     LogPart.reminders => 'Reminders',
     LogPart.backup => 'Backup',
-    LogPart.app => 'App and errors',
+    LogPart.app => 'App',
   };
 }
 

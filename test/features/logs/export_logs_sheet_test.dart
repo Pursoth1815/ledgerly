@@ -49,10 +49,11 @@ void main() {
     final sheet = await open(tester);
     // 7 days at first: each part and its lines.
     for (final label in [
+      'Errors, 1 line',
       'SMS and bank emails, 2 lines',
       'Reminders, 1 line',
       'Backup, 1 line',
-      'App and errors, 1 line',
+      'App, 0 lines',
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
@@ -60,14 +61,24 @@ void main() {
     expect(button(tester).label, 'Share logs · 1 KB');
 
     await press(tester, find.text('30 days'));
-    expect(find.bySemanticsLabel('App and errors, 2 lines'), findsOneWidget);
+    expect(find.bySemanticsLabel('App, 1 line'), findsOneWidget);
     await press(tester, find.descendant(of: find.byType(ExportLogsSheet), matching: find.text('Today')));
     await press(tester, find.text('Reminders'));
     await press(tester, find.byKey(ExportLogsSheet.shareKey));
+    await press(tester, find.text('7 days'));
+    await press(tester, find.byKey(ExportLogsSheet.shareKey));
 
-    final (name, text) = sheet.files.single;
+    final [(name, text), (_, week)] = sheet.files;
     expect(name, matches(RegExp(r'^loopd-logs-\d{4}-\d\d-\d\d\.txt$')));
-    expect(text, '2026-12-30 09:15:00 SMS    capture_inbox ingested read=2 added=1 matched=1\n');
+    // Errors come first, and it says so when there are none.
+    expect(
+      week,
+      startsWith(
+        'ERRORS: 1\n2026-12-28 08:00:00 ERROR  errors uncaught | StateError | package:loopd/app/app.dart:1:2\n\n'
+        '2026-12-29 02:00:10 BACKUP backup backup_done\n',
+      ),
+    );
+    expect(text, 'ERRORS: none\n\n2026-12-30 09:15:00 SMS    capture_inbox ingested read=2 added=1 matched=1\n');
   });
 
   testWidgets('says so when the phone cannot share it', (tester) async {

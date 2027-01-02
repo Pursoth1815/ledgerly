@@ -42,6 +42,8 @@ class BackgroundRuntime private constructor(context: Context) {
             val seen = notes.getLong("last_exit", 0)
             val exits = context.getSystemService(ActivityManager::class.java)
                 .getHistoricalProcessExitReasons(null, 0, 20).filter { it.timestamp > seen }
+                // HiOS keeps one ending twice.
+                .distinctBy { it.pid to it.reason }
             for (exit in exits) {
                 log.add("ended reason=${reasonOf(exit)} status=${exit.status} importance=${exit.importance}", at = Date(exit.timestamp))
             }

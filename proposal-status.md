@@ -951,3 +951,11 @@ Merged (#165):
 - The next 30 days card says what is left, how much was paid, and shows each payment by its icon, name and day. A paid one keeps its place with a green tick until its due day passes (canvas group 44, round 105).
 - The Agenda card on Today is a line of circles that turn into green ticks, with "3 left today" above it (canvas group 45, 45a, round 106). Its rows and their order are as before.
 - **Not Yet Verified:** both cards on the owner's phone. iOS: Not Yet Verified.
+
+**Errors on their own in Export logs (owner, 2 Jan 2027; `fix/error-log`, approved on 2 Jan 2027, no database change, ADR 0014)**
+
+- Errors have their own row and come first in the file, also those logged before this change.
+- A crash's cause is now logged also when Loopd was started only for an alarm or a button. It was missing on 2 Jan 2027, when the alarm screen crashed.
+- Closing the mic screen while it listened logged an error, with no harm done. It no longer does.
+- **Tested by the owner on their phone (2 Jan 2027):** the Errors row.
+- **Not Yet Verified:** a real crash's line in the file. iOS: Not Yet Verified.

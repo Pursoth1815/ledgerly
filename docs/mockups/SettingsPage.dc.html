@@ -212,7 +212,7 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { run: 'idle', weekly: true, master: true, morning: true, quiet: false, lead: '10 min before', snooze: '30 min', summaryAt: '08:00', range: '7 days', parts: { sms: true, remind: true, backup: true, errors: true } };
+    this.state = { run: 'idle', weekly: true, master: true, morning: true, quiet: false, lead: '10 min before', snooze: '30 min', summaryAt: '08:00', range: '7 days', parts: { sms: true, remind: true, backup: true, errors: true, app: true } };
   }
   componentWillUnmount() { clearTimeout(this.t); }
   pal(t) {
@@ -264,7 +264,7 @@ class Component extends DCLogic {
       bg: s.range === r ? c.money : 'transparent',
       fg: s.range === r ? c.onAccent : c.t2
     }));
-    const partDefs = [['sms', 'SMS and bank emails', 412], ['remind', 'Reminders', 96], ['backup', 'Backup', 12], ['errors', 'App and errors', 3]];
+    const partDefs = [['errors', 'Errors', 3], ['sms', 'SMS and bank emails', 412], ['remind', 'Reminders', 96], ['backup', 'Backup', 12], ['app', 'App', 58]];
     const mult = s.range === 'Today' ? 0.15 : (s.range === '30 days' ? 4 : 1);
     const parts = partDefs.map((p, i) => ({
       label: p[1],

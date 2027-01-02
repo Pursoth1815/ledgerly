@@ -11,6 +11,8 @@ part 'log_store.g.dart';
 /// The parts of Export logs (mockup 10h). [tag] is how a line is marked;
 /// Kotlin writes the same tags (`BackgroundRunLog.kt`).
 enum LogPart {
+  /// What went wrong, whichever part it was in: see [_isError].
+  error('ERROR'),
   sms('SMS'),
   reminders('REMIND'),
   backup('BACKUP'),
@@ -84,7 +86,9 @@ class LogStore {
           (
             day: found[1]!,
             time: found[2]!,
-            part: LogPart.values.firstWhere((part) => part.tag == found[3], orElse: () => LogPart.app),
+            part: _isError.hasMatch(found[4]!)
+                ? LogPart.error
+                : LogPart.values.firstWhere((part) => part.tag == found[3], orElse: () => LogPart.app),
             // Kotlin's lines pass the same safety net as Dart's.
             text: redactSensitive(found[4]!),
           ),
@@ -106,6 +110,12 @@ class LogStore {
   bool isWithin(String day, int days) => day.compareTo(_firstDay(days)) >= 0;
 
   static final _line = RegExp(r'^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) (\w+) +(.*)$');
+
+  /// Known by the event's name, so that Kotlin's lines and those written
+  /// before count too: every event that failed is named `…_failed`.
+  static final _isError = RegExp(
+    r'\b(?:uncaught|crashed|key_rejected|\w*failed)(?= |$)|\bended reason=(?:crash|crash_native|froze|start_failed)\b',
+  );
 
   static String _oneLine(String text) => const LineSplitter().convert(text).join(' ');
 

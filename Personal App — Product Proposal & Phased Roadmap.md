@@ -439,7 +439,7 @@ It was called Travel until 28 December 2026 (owner): it holds show tickets too.
 | --- | --- |
 | Filter | All, Train and Bus tabs |
 | Upcoming | Pass-style cards with a train or bus icon, the route, the departure time and how far away it is, the seat, and a status chip ("Chart prepared", "Booked") |
-| Planned trips | A dashed card with "no ticket yet" and a "Book by" date. One reminder on that date when booking opens: train 8:00, bus 10:00, Tatkal AC 10:00, Tatkal Non-AC 11:00; the time can be changed (owner, 3 Dec 2026) |
+| Planned trips | A dashed card with "no ticket yet" and a "Book by" date. One reminder on that date when booking opens (train 8:00, bus 10:00), or 10 minutes before Tatkal opens (AC 9:50, Non-AC 10:50; owner, 2 Jan 2027); the time can be changed (owner, 3 Dec 2026) |
 | Earlier | Past trips in a compact list |
 | Ticket details | One screen for trains and one for buses (below), with Show ticket and the two journey notifications. Show ticket opens the attached ticket PDF or photo, full screen at full brightness, with a sun button to turn the brightness off and on; with no file attached the button attaches one. There is no separate Big pass (owner, 7 December 2026). The ticket form takes an optional arrival time, and a train's berth and seat number are separate fields (owner, 7 December 2026) |
 
@@ -523,7 +523,7 @@ Not included: images inside notes, rich formatting, shared notes, folders.
 | Feature | Detail |
 | --- | --- |
 | Create | A sheet with the task, optional details, Due (Today, Tomorrow, a date), Remind me, Repeat and a time |
-| Reminders | A notification at the due time or a lead you choose, with Done and Snooze. A daily summary of overdue and today's tasks arrives at a time you choose; the app asks for that time the first time you set a task reminder |
+| Reminders | An alarm that rings for a minute, also on silent, at the due time or a lead you choose, with Snooze, Stop and Done (owner, 2 Jan 2027; a notification until then). A daily summary of overdue and today's tasks arrives at a time you choose; the app asks for that time the first time you set a task reminder |
 | Repeat | None, daily, weekly, monthly, yearly, or custom: every so many days or months (owner, 26 Dec 2026). Every so many days counts from the due date, or from the day it was done if that is later; the others stay on their date. Ticking a repeating task moves it to its next date, counted from its due date and always after today, so missed days do not pile up; a monthly task on the 31st falls on the last day of a shorter month, and a yearly one on 29 February on the 28th. That time goes to Completed, and unticking it makes the task due on that date again (owner, 10 Dec 2026) |
 | Views | Today shows only overdue and today; everything after is under Later, in Next 7 days, This month and the months after; ticked tasks move to Completed. Later also shows a planned trip's Book by day from Travel, read-only; tapping it opens the trip (owner, 10 Dec 2026) |
 | Ticking | A small circle that fills green with an animated tick |
@@ -559,7 +559,7 @@ A task with an amount is a **payment**, such as rent, a recharge, a subscription
 | Add | From files, from a camera photo, or by sharing into the app. A PDF or photo shared into Loopd asks Ticket or Document (owner, 11 December 2026) |
 | Organise | Categories with their own icon and colour: Identity, Finance, Insurance, Vehicle, Medical, Education and Other. Other replaced Travel (owner, 11 December 2026): tickets live in the Tickets tab, and a passport in Identity. "New category" opens a sheet with a name, eight colours and an icon. The seven default names are fixed, only their colour and icon change; a category you added can be renamed, and deleted only when it has no documents (owner, 11 December 2026) |
 | View | PDFs and images open inside the app |
-| Expiry date, optional | One reminder at 9:00 am, 14 days before a passport, licence or policy expires, through the shared reminder engine (owner, 11 December 2026) |
+| Expiry date, optional | One reminder at 9:00 am, a month before a passport, licence or policy expires, through the shared reminder engine (owner, 2 January 2027; 14 days until then) |
 | Share | An explicit action that hands a readable copy to the app you pick in Android's share sheet, asked about once (owner, 11 December 2026: in place of Export, which wrote a copy where you chose) |
 
 How the vault is protected:
@@ -1478,7 +1478,7 @@ Your confirmed decisions are applied and are not reopened here. Each open point 
 - [x] **The original SMS text.** Deleted once you confirm the transaction; only the details read from it are kept (21 November 2026).
 - [x] **The missing Phase 2 screens.** Today's Spending and Backup cards, the Accounts and cards wallet, bill due dates and refunds by hand are built as part 8 of Phase 2, before Phase 3 starts (21 and 23 November 2026).
 - [x] **Spend only.** Loopd records spending only. No bank balances, no Cash in hand, and no income, transfer or card bill entries. Other bank SMS come to the Review Inbox to dismiss or correct (23 November 2026).
-- [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am on the due date every month, planned for Phase 5 (23 November 2026). Phase 5 closed with this reminder on hold until the owner says (8 December 2026).
+- [x] **Card bill due dates.** A due day on each card, saved in Phase 2, with one reminder at 9:00 am (11:30 am since 2 January 2027) on the due date every month, planned for Phase 5 (23 November 2026). Phase 5 closed with this reminder on hold until the owner says (8 December 2026).
 - [x] **Card payments from email.** Not used: it needs the internet, and Loopd has no internet permission. Card payment SMS are handled in Phase 3 (23 November 2026). **Changed on 8 December 2026:** banks are stopping SMS for small payments, so bank alert emails are read from the mail app's notification on the phone, with no internet (Phase 6). **Changed again the same day (revision 3.5):** the notifications were not reliable, so the personal build fetches the emails from Gmail, read-only (ADR 0019).
 - [x] **Text tools.** Commands typed in the capture line, working on the text you copied, in the sand colour. A repayment typed there ("Arun paid 2000") goes into your default account, which the form lets you change (18 December 2026; drawing round 43, screens 12b to 12e).
 - [x] **Lending without balances.** A loan and a repayment show the bank account or Cash, only as a label. Loopd never tracks or works out a bank balance (1 December 2026).

@@ -16,6 +16,7 @@ import com.pursoth.loopd.journeys.BookByRecord
 import com.pursoth.loopd.journeys.Cell
 import com.pursoth.loopd.journeys.JourneyRecord
 import com.pursoth.loopd.journeys.Journeys
+import com.pursoth.loopd.ring.Rings
 import com.pursoth.loopd.tasks.TaskRecord
 import com.pursoth.loopd.tasks.TaskRules
 import com.pursoth.loopd.tasks.Tasks
@@ -36,7 +37,10 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
     fun onIntent(intent: Intent?) {
         // Opened again from recent apps, Android repeats the old intent.
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.getStringExtra(Journeys.EXTRA_OPEN)?.let { opened = it }
+        intent.getStringExtra(Journeys.EXTRA_OPEN)?.let {
+            opened = it
+            Rings.paidOpened(context, it)
+        }
     }
 
     override fun sync(journeys: List<JourneyNotice>) = Journeys.keeper(context).sync(journeys.map(::recordOf))
@@ -134,6 +138,9 @@ class JourneyApiImpl private constructor(private val context: Context) : Journey
         route = notice.route,
         cells = notice.cells.map { Cell(it.label, it.value) },
         version = notice.version,
+        opens = notice.opens.toInt(),
+        ask = notice.ask,
+        about = notice.about,
     )
 
     companion object {

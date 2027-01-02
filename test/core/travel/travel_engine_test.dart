@@ -111,7 +111,7 @@ void main() {
         return (trip.route, bookByNotices([trip]).single.title);
       }
 
-      expect(await saved('', '', quota: TripQuota.tatkal), ('Tatkal ticket', 'Book your train now'));
+      expect(await saved('', '', quota: TripQuota.tatkal), ('Tatkal ticket', 'Book your train at 10:00 am'));
       expect(await saved('', 'mdu'), ('To MDU', 'Book your train to MDU today'));
       expect(await saved('Chennai', '', kind: TripKind.bus), ('From Chennai', 'Book your bus today'));
       expect((await saved(' ms ', 'mdu')).$1, 'MS → MDU');
@@ -137,15 +137,15 @@ void main() {
       expect((bus.quota, bus.remindMinute), (null, 10 * 60));
     });
 
-    test('with Tatkal is booked the day before, at 10:00 for AC and 11:00 for Non-AC', () async {
+    test('with Tatkal is booked the day before, and reminds 10 minutes before AC and Non-AC open', () async {
       final ac = (await travel.trip(
         await travel.add(planned(quota: TripQuota.tatkal, bookBy: DateTime(2026, 11, 2))),
       ))!;
-      expect((ac.bookBy, ac.tatkalClass, ac.remindMinute), (DateTime(2026, 11, 26), TatkalClass.ac, 10 * 60));
+      expect((ac.bookBy, ac.tatkalClass, ac.remindMinute), (DateTime(2026, 11, 26), TatkalClass.ac, 9 * 60 + 50));
       final nonAc = (await travel.trip(
         await travel.add(planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.nonAc)),
       ))!;
-      expect(nonAc.remindMinute, 11 * 60);
+      expect(nonAc.remindMinute, 10 * 60 + 50);
     });
 
     test('keeps a reminder time the owner picked', () async {

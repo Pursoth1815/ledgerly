@@ -397,7 +397,7 @@ class _BillPaySheetState extends State<BillPaySheet> {
         Text(
           days == null
               ? 'Not set: the bill is due on its billing date and overdue from the day after.'
-              : 'Overdue from the day after the due date. Loopd reminds you at 9:00 am on it.',
+              : 'Overdue from the day after the due date. Loopd reminds you at 11:30 am on it.',
           style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: LoopdSpace.lg),

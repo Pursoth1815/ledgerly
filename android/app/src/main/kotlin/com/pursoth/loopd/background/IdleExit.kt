@@ -70,6 +70,10 @@ object IdleExit {
     private var pending: ScheduledFuture<*>? = null
     private var waits = 0
 
+    /** The alarm screen is open: stay until it closes, then close as usual. */
+    @Volatile
+    var ringing = false
+
     /** A Loopd screen was opened: this process stays until Android ends it. */
     fun markScreenOpened() = synchronized(lock) {
         screenOpened = true
@@ -102,8 +106,9 @@ object IdleExit {
             return
         }
         synchronized(lock) {
+            if (ringing) waits = 0
             val quiet = SystemClock.elapsedRealtime() - lastEvent
-            when (decide(screenOpened, runtime.gate.holder == WriterGate.Holder.Free, busy, quiet)) {
+            when (decide(screenOpened, runtime.gate.holder == WriterGate.Holder.Free && !ringing, busy, quiet)) {
                 Decision.STAY -> return
                 Decision.WAIT -> {
                     if (++waits <= MAX_WAITS) schedule(context) else runtime.log.add("idle_exit_skipped busy_jobs=$busy")

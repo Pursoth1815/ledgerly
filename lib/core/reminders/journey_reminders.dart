@@ -147,7 +147,8 @@ JourneyNotice _versioned(JourneyNotice notice) {
 /// day, at its Remind me at time.
 ///
 /// - "Book today" under "PLANNED TRAIN · NO TICKET YET", or for Tatkal at the
-///   time it opens, "Book now" under "TATKAL NON-AC · OPENS NOW".
+///   time it opens, "Book now" under "TATKAL NON-AC · OPENS NOW"; shortly
+///   before, "Opens 11:00 am".
 /// - The route, then the travel day, the booking (a train) and when booking
 ///   opens.
 List<BookByNotice> bookByNotices(List<Trip> trips) => [
@@ -162,23 +163,46 @@ BookByNotice _bookBy(Trip trip, DateTime bookBy, int minute) {
   final opens = bookingOpensMinute(trip.kind, quota: trip.quota, tatkalClass: trip.tatkalClass);
   // Tatkal opens for one hour's rush: at that time it is "now".
   final opensNow = tatkal && minute == opens;
+  final soon = tatkal && minute < opens && opens - minute <= 30;
   final what = train ? 'train' : 'bus';
+  final about = [
+    switch ((trip.from, trip.to)) {
+      ('', '') => '',
+      ('', final to) => 'To $to',
+      (final from, '') => 'From $from',
+      (final from, final to) => '$from to $to',
+    },
+    if (tatkal) trip.tatkalClass == TatkalClass.nonAc ? 'Non-AC' : 'AC',
+  ].where((part) => part.isNotEmpty).join(', ');
   final notice = BookByNotice(
     tripId: trip.id,
     train: train,
     date: dayKey(bookBy),
     minute: minute,
-    title: 'Book your $what${trip.to.isEmpty ? '' : ' to ${trip.to}'} ${opensNow ? 'now' : 'today'}',
+    title:
+        'Book your $what${trip.to.isEmpty ? '' : ' to ${trip.to}'} ${opensNow
+            ? 'now'
+            : soon
+            ? 'at ${_clock(opens)}'
+            : 'today'}',
     kicker: tatkal
         ? 'TATKAL ${trip.tatkalClass == TatkalClass.nonAc ? 'NON-AC' : 'AC'} · ${opensNow ? 'OPENS NOW' : 'NO TICKET YET'}'
         : 'PLANNED ${what.toUpperCase()} · NO TICKET YET',
-    headline: opensNow ? 'Book now' : 'Book today',
+    // The time, not "in 10 minutes": it stays true while it is on the screen.
+    headline: opensNow
+        ? 'Book now'
+        : soon
+        ? 'Opens ${_clock(opens)}'
+        : 'Book today',
     route: trip.route,
     cells: [
       JourneyCell(label: 'Travel', value: _day(trip.date)),
       if (train) JourneyCell(label: 'Booking', value: tatkal ? 'Tatkal' : 'General'),
       JourneyCell(label: 'Opens', value: _clock(opens)),
     ],
+    opens: opens,
+    ask: 'Book your ${trip.ticketName} ticket',
+    about: about.isEmpty ? null : about,
     version: '',
   );
   notice.version = [
@@ -190,6 +214,8 @@ BookByNotice _bookBy(Trip trip, DateTime bookBy, int minute) {
     notice.headline,
     notice.route,
     for (final cell in notice.cells) ...[cell.label, cell.value],
+    notice.ask,
+    ?notice.about,
   ].join('\u0001');
   return notice;
 }

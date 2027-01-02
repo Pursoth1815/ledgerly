@@ -22,7 +22,7 @@ String _date(DateTime date) =>
 
 /// The expiry reminders for [documents] (mockup V10, `VaultExpiry.dc.html`):
 /// one for each document with an expiry date from [today] on. Kotlin works
-/// out the day it comes: 14 days before, or the next morning when that day
+/// out the day it comes: a month before, or the next morning when that day
 /// has passed.
 List<DocumentNotice> documentNotices(List<VaultDocument> documents, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);
@@ -33,8 +33,8 @@ List<DocumentNotice> documentNotices(List<VaultDocument> documents, DateTime tod
 }
 
 DocumentNotice _notice(VaultDocument document, DateTime expires) {
-  final remind = DateTime(expires.year, expires.month, expires.day - VaultRules.remindDaysBefore);
-  // At most 14 days away when it comes, so the year is never needed.
+  final remind = VaultRules.remindDay(expires);
+  // At most a month away when it comes, so the year is never needed.
   final expiresText = '${expires.day} ${_months[expires.month - 1]}';
   return DocumentNotice(
     documentId: document.id,

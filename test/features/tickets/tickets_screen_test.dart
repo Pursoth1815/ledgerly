@@ -209,16 +209,17 @@ void main() {
     await tapText(tester, 'Planned, no ticket yet');
     expect(find.text('Plan a trip'), findsOneWidget);
     expect(find.byKey(TripSheet.timeKey), findsNothing, reason: 'a planned trip has no time');
-    await tester.enterText(find.byKey(TripSheet.fromKey), 'MAS');
-    await tester.enterText(find.byKey(TripSheet.toKey), 'CBE');
-    await tester.pumpAndSettle();
+    expect(find.byKey(TripSheet.fromKey), findsNothing, reason: 'nor asks for its places');
     expect(find.bySemanticsLabel('Remind me at, When train booking opens, 8:00 am'), findsOneWidget);
 
     await tapText(tester, 'Tatkal');
     expect(find.text('Sat 14 Nov'), findsOneWidget, reason: 'Tatkal opens the day before');
-    expect(find.text('10:00 am ›'), findsOneWidget);
+    expect(find.text('9:50 am ›'), findsOneWidget);
     await tapText(tester, 'Non-AC');
-    expect(find.bySemanticsLabel('Remind me at, When Tatkal Non-AC booking opens, 11:00 am'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Remind me at, 10 minutes before Tatkal Non-AC booking opens, 10:50 am'),
+      findsOneWidget,
+    );
     final bus = find.descendant(of: find.byType(TripSheet), matching: find.text('Bus'));
     await tester.ensureVisible(bus);
     await tester.pumpAndSettle();
@@ -247,7 +248,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Fri 27 Nov · in 12 days'), findsOneWidget);
     expect(find.text('Book by Thu 26 Nov'), findsOneWidget);
-    expect(find.text('A reminder at 11:00 am, when Tatkal Non-AC booking opens'), findsOneWidget);
+    expect(find.text('A reminder at 10:50 am, 10 minutes before Tatkal Non-AC booking opens'), findsOneWidget);
 
     await tester.tap(find.byKey(PlannedTripPage.deleteKey));
     await tester.pumpAndSettle();

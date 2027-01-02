@@ -932,3 +932,16 @@ Merged (#165):
 - **When it was paid (owner, 1 Jan 2027):** a day without a time is at 10:00 am; no day is now. A day and a time now also go into a loan and money back.
 - **Checked on the owner's phone with a computer's voice (1 Jan 2027):** its speech app takes the sound from Loopd and listens through pauses of up to 1.5 seconds in one session.
 - **Not Yet Verified on the phone:** the owner's own voice, other phones' speech apps, Tamil entries, and how smoothly the light moves.
+
+**Reminder times and two small changes (owner, 2 Jan 2027; on `feat/ringing-reminders`, no database change)**
+
+- The card bill reminder comes at 11:30 am, a document's a month before it expires, and a Tatkal one 10 minutes before booking opens (`docs/mockups/README.md`, "Small changes").
+- More on Today is three lines, and a planned trip no longer asks for From and To.
+- **Not Yet Verified:** the three times on the owner's phone. iOS: Not Yet Verified.
+
+**Reminders that ring (`feat/ringing-reminders`, approved by the owner on 2 Jan 2027, no database change, ADR 0008)**
+
+- Tasks with a time, payments, card bills, documents and tickets to book ring like an alarm for a minute, also on silent, with Snooze, Stop, and Done or Paid (canvas group 43, round 104). Trains, buses, shows, payments to confirm and the daily summary stay notifications.
+- Snooze is 10 minutes. A Task reminders setting saved earlier is kept.
+- **On the owner's phone (2 Jan 2027):** a task rang over the locked screen, full screen and with its sound.
+- **Not Yet Verified:** the strip while the phone is in use, two alarms at once, and a card bill, a document and a ticket to book on their real day. iOS: Coming Soon.

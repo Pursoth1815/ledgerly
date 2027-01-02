@@ -60,6 +60,21 @@ class BookByKeeperTest {
     }
 
     @Test
+    fun `snoozed until booking opens it rings again, and stopped it stays gone`() {
+        keeper.sync(listOf(trip(minute = 10 * 60 + 50)))
+        fireAt(at(20, 10, 50))
+        keeper.snooze("t1", at(20, 11, 0))
+        assertFalse("t1" in output.showing())
+        assertEquals(at(20, 11, 0), output.alarms["t1"])
+        fireAt(at(20, 11, 0))
+        assertEquals(listOf("t1 alert", "t1 alert"), output.drawn)
+        keeper.stop("t1")
+        fireAt(at(20, 11, 30))
+        assertFalse("t1" in output.showing())
+        assertEquals(2, output.drawn.size)
+    }
+
+    @Test
     fun `it is taken away when the Book by day ends`() {
         keeper.sync(listOf(trip()))
         fireAt(at(20, 8, 0))

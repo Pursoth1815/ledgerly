@@ -15,7 +15,7 @@ class TaskReminderSettings {
   const TaskReminderSettings({
     this.on = true,
     this.lead = TaskRemind.atTime,
-    this.snooze = const Duration(minutes: 30),
+    this.snooze = const Duration(minutes: 10),
     this.summary = false,
     this.summaryMinute = 8 * 60,
     this.summaryAsked = false,

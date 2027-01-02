@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An alarm while the phone is in use (mockup 43f): what it is, Snooze, Stop
+     and Done, and round them the line that runs out while it rings. It keeps
+     its own colours in HiOS's dark mode, as the journey cards do. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="108dp"
+    android:background="@drawable/ring_strip_bg"
+    android:forceDarkAllowed="false">
+
+    <!-- Not indeterminateOnly: Android would then keep the line's shape, and
+         not stretch it to the strip. -->
+    <ProgressBar
+        android:id="@+id/ring_edge"
+        style="@android:style/Widget.Material.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/ring_edge_drain"
+        android:maxHeight="400dp"
+        android:padding="0dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ring_mark"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/ring_mark_bg"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            android:src="@drawable/ic_notice"
+            android:tint="#FF07080D" />
+
+        <TextView
+            android:id="@+id/ring_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFF3F5F9"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ring_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFeatureSettings="tnum"
+            android:textColor="#FFB6BCC9"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="52dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ring_snooze"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/ring_pill"
+            android:backgroundTint="#FF22252E"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Snooze"
+            android:textColor="#FFF3F5F9"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ring_stop"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/ring_pill"
+            android:backgroundTint="#FFF3F5F9"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Stop"
+            android:textColor="#FF0D0F14"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ring_act"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/ring_pill"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Done"
+            android:textColor="#FF07080D"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

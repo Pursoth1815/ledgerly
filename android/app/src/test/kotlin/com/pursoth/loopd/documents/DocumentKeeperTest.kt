@@ -61,6 +61,21 @@ class DocumentKeeperTest {
     }
 
     @Test
+    fun `snoozed it rings again, and stopped it stays gone`() {
+        keeper.sync(listOf(document()))
+        fireAt(at(12, 19, 9))
+        keeper.snooze("bike", at(12, 19, 9, 10))
+        assertFalse("bike" in output.showing())
+        fireAt(at(12, 19, 9, 10))
+        assertEquals(listOf("bike alert", "bike alert"), output.drawn)
+        keeper.stop("bike")
+        keeper.sync(listOf(document()))
+        fireAt(at(12, 20, 9))
+        assertEquals(2, output.drawn.size)
+        assertEquals(Stage.GONE, store.records.single().stage)
+    }
+
+    @Test
     fun `without exact alarms it comes 10 minutes earlier`() {
         exact = false
         keeper.sync(listOf(document()))
@@ -100,6 +115,16 @@ class DocumentKeeperTest {
         fireAt(at(12, 14, 9))
         assertEquals(listOf("bike alert"), output.drawn)
         assertNull(output.alarms["bike"])
+        assertEquals(Stage.GONE, store.records.single().stage)
+    }
+
+    @Test
+    fun `a new rule for its day doesn't bring back one that came already`() {
+        keeper.sync(listOf(document()))
+        fireAt(at(12, 19, 9))
+        keeper.swiped("bike")
+        keeper.sync(listOf(document(date = "2026-12-02")))
+        assertEquals(listOf("bike alert"), output.drawn)
         assertEquals(Stage.GONE, store.records.single().stage)
     }
 

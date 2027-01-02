@@ -521,8 +521,8 @@ class TodayBill {
   int get daysLeft => CardBills._daysBetween(today, bill.payBy);
 }
 
-/// When the due-day notification comes: 9:00 am (owner, 23 Nov 2026).
-const billNoticeMinute = 9 * 60;
+/// When the due-day notification comes: 11:30 am (owner, 1 Jan 2027).
+const billNoticeMinute = 11 * 60 + 30;
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -566,7 +566,7 @@ BillNotice? billNotice(CardBill bill) {
 /// Keeps Kotlin's due-day notifications the same as the bills (mockup A8),
 /// as the journey reminders do (ADR 0008): every time the cards, their
 /// expenses or their payments change, it sends each card's next bill. Kotlin
-/// sets an alarm clock for 9:00 am on the due date and shows it then, even
+/// sets an alarm clock for 11:30 am on the due date and shows it then, even
 /// while Loopd is closed. A bill paid in full, or with nothing on it, is
 /// left out, and its notification is taken away.
 class BillReminders {

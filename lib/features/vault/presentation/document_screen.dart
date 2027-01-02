@@ -163,7 +163,7 @@ class _ExpiryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final day = DateTime(today.year, today.month, today.day);
-    final remind = DateTime(expires.year, expires.month, expires.day - VaultRules.remindDaysBefore);
+    final remind = VaultRules.remindDay(expires);
     final expired = expires.isBefore(day);
     final text = expired
         ? 'Expired ${vaultDate(expires, today, year: true)}'

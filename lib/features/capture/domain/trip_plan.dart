@@ -33,7 +33,7 @@ TripInput tripPlan(TripCommand trip, {required DateTime now}) {
     bookBy: bookBy,
     quota: quota,
     tatkalClass: tatkalClass,
-    remindMinute: opens,
+    remindMinute: bookingRemindMinute(kind, quota: quota, tatkalClass: tatkalClass),
   );
 }
 

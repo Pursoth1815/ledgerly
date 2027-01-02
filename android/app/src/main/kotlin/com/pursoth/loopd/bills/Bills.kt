@@ -13,6 +13,8 @@ import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
+import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
 /**
@@ -30,7 +32,10 @@ object Bills {
             output = object : BillOutput {
                 override fun showing() = notices.showing()
                 override fun draw(record: BillRecord, alert: Boolean) {
-                    notices.draw(record, alert)
+                    val now = System.currentTimeMillis()
+                    // It rings like an alarm, over its own quiet notification.
+                    notices.draw(record, alert = false, rang = if (alert) Rings.rang(now) else null)
+                    if (alert) Rings.start(app, RingItem.of(record, now))
                     if (alert) context.logPosted("card_bill")
                 }
                 override fun remove(accountId: String) = notices.remove(accountId)
@@ -103,7 +108,7 @@ class BillNotices(context: Context) {
 
     fun remove(accountId: String) = manager.cancel(TAG + accountId, NOTICE_ID)
 
-    fun draw(record: BillRecord, alert: Boolean) {
+    fun draw(record: BillRecord, alert: Boolean, rang: String? = null) {
         createChannel()
         val tag = TAG + record.accountId
         // Drawn again quietly, it keeps the time it first came.
@@ -121,6 +126,11 @@ class BillNotices(context: Context) {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setOnlyAlertOnce(!alert)
+            // In a group of its own with no summary, Android draws it without a
+            // sound or a strip.
+            .setGroup(tag)
+            .setGroupAlertBehavior(if (alert) Notification.GROUP_ALERT_ALL else Notification.GROUP_ALERT_SUMMARY)
+            .setSubText(rang)
             .build()
         manager.notify(tag, NOTICE_ID, notification)
     }
@@ -141,7 +151,7 @@ class BillNotices(context: Context) {
     /** Its own channel, so it can be turned off apart from the others. */
     fun createChannel() = manager.createNotificationChannel(
         NotificationChannel(CHANNEL, "Card bills", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "A card's bill, at 9:00 am on its due date"
+            description = "A card's bill, at 11:30 am on its due date"
         },
     )
 

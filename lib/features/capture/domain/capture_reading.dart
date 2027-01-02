@@ -1,6 +1,7 @@
 import 'package:command_parser/command_parser.dart';
 
 import '../../../core/ledger/rupees.dart';
+import '../../../core/travel/travel_types.dart';
 import 'capture_answer.dart';
 import 'trip_plan.dart';
 
@@ -206,7 +207,10 @@ class CaptureReading {
         if (plan.from.isNotEmpty) chip('From', _short(plan.from)),
         if (plan.to.isNotEmpty) chip('To', _short(plan.to)),
         if (trip.day != null) ...[
-          chip('Book', '${_dayName(plan.bookBy!, now)} ${_time(plan.remindMinute!)}'),
+          chip(
+            'Book',
+            '${_dayName(plan.bookBy!, now)} ${_time(bookingOpensMinute(plan.kind, quota: plan.quota, tatkalClass: plan.tatkalClass))}',
+          ),
           chip('Travel', _dayName(plan.date, now)),
         ],
       ],

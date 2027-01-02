@@ -4192,6 +4192,24 @@
       "w": 1250,
       "x": 3760,
       "y": 83064
+    },
+    "Alarm.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "43 · Reminders that ring",
+      "w": 2970,
+      "x": 0,
+      "y": 86410
+    },
+    "AlarmLight.dc.html": {
+      "h": 882,
+      "is_interactive": false,
+      "radius": 28,
+      "title": "43 · Reminders that ring (light)",
+      "w": 820,
+      "x": 3760,
+      "y": 86410
     }
   },
   "createdOnFiles": {
@@ -4930,6 +4948,22 @@
       "w": 250,
       "x": 3760,
       "y": 82784
+    },
+    "group43Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "43 · Reminders that ring (round 104)",
+      "w": 250,
+      "x": 0,
+      "y": 86290
+    },
+    "group43Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "text": "43 · Reminders that ring (round 104) (light)",
+      "w": 250,
+      "x": 3760,
+      "y": 86290
     }
   },
   "order": [
@@ -5403,7 +5437,9 @@
     "VoiceBar.dc.html",
     "Voice.dc.html",
     "VoiceBarLight.dc.html",
-    "VoiceLight.dc.html"
+    "VoiceLight.dc.html",
+    "Alarm.dc.html",
+    "AlarmLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5476,6 +5512,8 @@
     "group40Light",
     "group41Dark",
     "group42Dark",
-    "group42Light"
+    "group42Light",
+    "group43Dark",
+    "group43Light"
   ]
 }

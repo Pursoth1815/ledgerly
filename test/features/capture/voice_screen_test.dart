@@ -171,7 +171,7 @@ void main() {
       await press(tester, 'Save');
       final trip = (await travel.trips()).single;
       expect((trip.planned, trip.quota, trip.tatkalClass), (true, TripQuota.tatkal, TatkalClass.nonAc));
-      expect(trip.remindMinute, 11 * 60);
+      expect(trip.remindMinute, 10 * 60 + 50, reason: 'ten minutes before it opens');
       expect(trip.date.difference(trip.bookBy!).inDays, 1, reason: 'booked the day before travel');
       await press(tester, 'Undo');
       expect(await travel.trips(), isEmpty);
@@ -192,7 +192,7 @@ void main() {
     await press(tester, 'Edit');
     expect(find.text('Plan a trip'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(TripSheet.fromKey)).controller!.text, 'CHENNAI');
-    expect(find.text('10:00 am ›'), findsOneWidget, reason: 'AC opens at 10');
+    expect(find.text('9:50 am ›'), findsOneWidget, reason: 'ten minutes before AC opens');
   });
 
   testWidgets('two amounts heard: you pick one', (tester) async {

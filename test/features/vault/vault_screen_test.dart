@@ -450,7 +450,7 @@ void main() {
       expect(files.opened, ['aa11']);
       expect(find.text('Identity · PDF · page 1 of 2'), findsOneWidget);
       expect(
-        find.textContaining('Expires 14 Mar ${expires.year} · reminder on 28 Feb ${expires.year}'),
+        find.textContaining('Expires 14 Mar ${expires.year} · reminder on 14 Feb ${expires.year}'),
         findsOneWidget,
       );
       expect(find.bySemanticsLabel('Page 1 of 2'), findsOneWidget);
@@ -586,7 +586,7 @@ void main() {
 
   test('the reminder line under the expiry date', () {
     final now = DateTime(2026, 12, 11, 15);
-    expect(reminderText(DateTime(2031, 3, 14), now), 'Reminder on 28 Feb 2031 at 9:00 am, 14 days before');
+    expect(reminderText(DateTime(2031, 3, 14), now), 'Reminder on 14 Feb 2031 at 9:00 am, a month before');
     expect(reminderText(DateTime(2026, 12, 20), now), 'Reminder tomorrow at 9:00 am');
     expect(reminderText(DateTime(2026, 12, 11), now), 'Expires today · no reminder');
     expect(reminderText(DateTime(2026, 12, 1), now), 'Already expired · no reminder');

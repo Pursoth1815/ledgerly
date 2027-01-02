@@ -185,7 +185,7 @@ void main() {
       const changed = TaskReminderSettings(
         on: false,
         lead: TaskRemind.oneHour,
-        snooze: Duration(minutes: 10),
+        snooze: Duration(minutes: 30),
         summary: true,
         summaryMinute: 21 * 60,
         summaryAsked: true,
@@ -203,7 +203,7 @@ void main() {
       final sent = platform.tasksSynced.single;
       expect(sent.tasks.single.title, 'Call electrician');
       expect(sent.summaries, isEmpty);
-      expect(sent.snoozeMinutes, 30);
+      expect(sent.snoozeMinutes, 10);
       expect(sent.quietHours, isFalse);
 
       await settings.save(const TaskReminderSettings(quietHours: true, snooze: Duration(hours: 1), summary: true));

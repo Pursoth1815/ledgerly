@@ -21,19 +21,26 @@ data class BookByRecord(
     val route: String,
     val cells: List<Cell>,
     val version: String,
+    /** When booking opens, in minutes after midnight. */
+    val opens: Int = minute,
+    /** "Book your Tatkal ticket", and "Chennai to Madurai, Non-AC" when it is known. */
+    val ask: String = title,
+    val about: String? = null,
     val stage: Stage = Stage.WAITING,
     /** The phone's boot count when it was last drawn. */
     val shownBoot: Int = -1,
+    /** When a snoozed one rings again (ms since 1970); null when not snoozed. */
+    val snoozedUntil: Long? = null,
 ) {
     /** When it comes, in the phone's time zone now. */
     fun dueAt(zone: ZoneId): Long =
-        LocalDate.parse(date).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
+        snoozedUntil ?: LocalDate.parse(date).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
 
     /** The end of the Book by day: after it, "Book today" is no longer true. */
     fun dayOverAt(zone: ZoneId): Long = LocalDate.parse(date).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
     /** What Dart sent now, with the stage kept. */
-    fun withContentOf(other: BookByRecord) = other.copy(stage = stage, shownBoot = shownBoot)
+    fun withContentOf(other: BookByRecord) = other.copy(stage = stage, shownBoot = shownBoot, snoozedUntil = snoozedUntil)
 
     fun toJson(): JSONObject = JSONObject()
         .put("trip", tripId)
@@ -46,8 +53,12 @@ data class BookByRecord(
         .put("route", route)
         .put("cells", JSONArray().apply { cells.forEach { put(JSONObject().put("label", it.label).put("value", it.value)) } })
         .put("version", version)
+        .put("opens", opens)
+        .put("ask", ask)
+        .putOpt("about", about)
         .put("stage", stage.name)
         .put("boot", shownBoot)
+        .apply { snoozedUntil?.let { put("snoozed", it) } }
 
     companion object {
         fun fromJson(json: JSONObject) = BookByRecord(
@@ -63,8 +74,13 @@ data class BookByRecord(
                 List(array.length()) { array.getJSONObject(it).let { cell -> Cell(cell.getString("label"), cell.getString("value")) } }
             },
             version = json.getString("version"),
+            // Not in a record saved before the alarms.
+            opens = json.optInt("opens", json.getInt("minute")),
+            ask = json.optString("ask", json.getString("title")),
+            about = if (json.has("about")) json.getString("about") else null,
             stage = Stage.valueOf(json.getString("stage")),
             shownBoot = json.getInt("boot"),
+            snoozedUntil = if (json.has("snoozed")) json.getLong("snoozed") else null,
         )
 
         fun listToJson(records: List<BookByRecord>): String =
@@ -159,6 +175,21 @@ class BookByKeeper(
         settle(store.load().map { if (it.tripId == tripId && it.stage == Stage.SHOWN) it.copy(stage = Stage.GONE) else it }, emptySet())
     }
 
+    /** Stop on its alarm: seen, so it goes for good. */
+    fun stop(tripId: String) = synchronized(LOCK) {
+        output.remove(tripId)
+        settle(store.load().map { if (it.tripId == tripId) it.copy(stage = Stage.GONE) else it }, emptySet())
+    }
+
+    /** Snooze on its alarm: it goes, and rings again at [until]. */
+    fun snooze(tripId: String, until: Long) = synchronized(LOCK) {
+        output.remove(tripId)
+        settle(
+            store.load().map { if (it.tripId == tripId) it.copy(stage = Stage.WAITING, snoozedUntil = until) else it },
+            emptySet(),
+        )
+    }
+
     /** When [record]'s reminder comes. */
     fun dueAt(record: BookByRecord, exact: Boolean = exact()): Long =
         record.dueAt(zone()) - if (exact) 0 else JourneyKeeper.EARLIER
@@ -183,7 +214,7 @@ class BookByKeeper(
                 if (record.shownBoot == bootCount) record = record.copy(stage = Stage.GONE) else draw = false
             }
             if (record.stage == Stage.WAITING && at >= dueAt) {
-                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE)
+                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE, snoozedUntil = null)
                 draw = true
             }
             if (record.stage == Stage.SHOWN && at >= overAt) {

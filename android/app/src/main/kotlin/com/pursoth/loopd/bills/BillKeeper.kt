@@ -22,16 +22,18 @@ data class BillRecord(
     val stage: Stage = Stage.WAITING,
     /** The phone's boot count when it was last drawn. */
     val shownBoot: Int = -1,
+    /** When a snoozed one rings again (ms since 1970); null when not snoozed. */
+    val snoozedUntil: Long? = null,
 ) {
     /** When it comes, in the phone's time zone now. */
     fun dueAt(zone: ZoneId): Long =
-        LocalDate.parse(date).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
+        snoozedUntil ?: LocalDate.parse(date).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
 
     /** The end of the due date: after it, "due today" is no longer true. */
     fun dayOverAt(zone: ZoneId): Long = LocalDate.parse(date).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
     /** What Dart sent now, with the stage kept. */
-    fun withContentOf(other: BillRecord) = other.copy(stage = stage, shownBoot = shownBoot)
+    fun withContentOf(other: BillRecord) = other.copy(stage = stage, shownBoot = shownBoot, snoozedUntil = snoozedUntil)
 
     fun toJson(): JSONObject = JSONObject()
         .put("account", accountId)
@@ -42,6 +44,7 @@ data class BillRecord(
         .put("version", version)
         .put("stage", stage.name)
         .put("boot", shownBoot)
+        .apply { snoozedUntil?.let { put("snoozed", it) } }
 
     companion object {
         fun fromJson(json: JSONObject) = BillRecord(
@@ -53,6 +56,7 @@ data class BillRecord(
             version = json.getString("version"),
             stage = Stage.valueOf(json.getString("stage")),
             shownBoot = json.getInt("boot"),
+            snoozedUntil = if (json.has("snoozed")) json.getLong("snoozed") else null,
         )
 
         fun listToJson(records: List<BillRecord>): String =
@@ -90,7 +94,7 @@ interface BillOutput {
  * A card's due-day notification (mockup A8), the same way as a Book by
  * reminder ([com.pursoth.loopd.journeys.BookByKeeper]):
  *
- * - It comes once, at 9:00 am on the due date, with an alarm clock, the
+ * - It comes once, at 11:30 am on the due date, with an alarm clock, the
  *   only kind HiOS let through on time (ADR 0008). Without exact alarms it
  *   comes 10 minutes earlier.
  * - One whose time has passed when it is first sent is skipped. One missed
@@ -150,6 +154,21 @@ class BillKeeper(
         )
     }
 
+    /** Stop on its alarm: seen, so it goes for good. */
+    fun stop(accountId: String) = synchronized(LOCK) {
+        output.remove(accountId)
+        settle(store.load().map { if (it.accountId == accountId) it.copy(stage = Stage.GONE) else it }, emptySet())
+    }
+
+    /** Snooze on its alarm: it goes, and rings again at [until]. */
+    fun snooze(accountId: String, until: Long) = synchronized(LOCK) {
+        output.remove(accountId)
+        settle(
+            store.load().map { if (it.accountId == accountId) it.copy(stage = Stage.WAITING, snoozedUntil = until) else it },
+            emptySet(),
+        )
+    }
+
     /** When [record]'s notification comes. */
     fun dueAt(record: BillRecord, exact: Boolean = exact()): Long =
         record.dueAt(zone()) - if (exact) 0 else JourneyKeeper.EARLIER
@@ -174,7 +193,7 @@ class BillKeeper(
                 if (record.shownBoot == bootCount) record = record.copy(stage = Stage.GONE) else draw = false
             }
             if (record.stage == Stage.WAITING && at >= dueAt) {
-                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE)
+                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE, snoozedUntil = null)
                 draw = true
             }
             if (record.stage == Stage.SHOWN && at >= overAt) {

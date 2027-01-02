@@ -62,7 +62,7 @@ Put a new screen at the end of its group, in both themes, and not at the end of 
 | A2 to A4 | A credit card, bank account or Cash opened | 4 | Spending, bill due, View expenses, Details |
 | A5, A6 | Account and card details | 4 | Nickname, bank, last digits (3 or 4 for an account, 4 for a card), Alert email (round 28), due date, default, Remove; type taken digits (8124 or 124 for an account, 7781 for a card) to see the error |
 | A7 | Bill due date (sheet) | 4 | Pick a day from 1 to 31 |
-| A8 | Card bill reminder (notification, 9:00 am on the due day; round 29) | 4 | Tweaks: due, or paid more (B6) |
+| A8 | Card bill reminder (notification, 11:30 am on the due day since 2 Jan 2027, 9:00 am before; round 29) | 4 | Tweaks: due, or paid more (B6) |
 | A9 | Edit expense | 4 | Add refund and Delete expense |
 | A10, A11 | Add and edit a refund | 4 | Warns above the amount left |
 | A12 | Delete an expense with refunds | 4 | Keep or Delete all |
@@ -453,6 +453,31 @@ What differs from the drawings, or was settled while building:
 - **26e asks** only when one of the two is not the bank's own word: the SIP's, PLI's or pension's message, or a payment saved with Paid. The amounts must be the same, within 7 days. Two messages from a bank are two payments. It has no Looks Good, on Today and in the notification too, and Looks Good all leaves it to be asked.
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
+
+## Review round 104: reminders that ring (2 Jan 2027)
+
+Approved by the owner and built (`Alarm.dc.html`, group 43, ADR 0008).
+
+- **Its use:** a reminder that is easy to miss as a notification now rings like an alarm for one minute, also on silent.
+- **What rings:** a task with a time, an Agenda payment, a card bill, a Vault document's expiry, and the time to book a ticket. **What stays a notification:** a train, bus or show about to start, payments to confirm, and the daily task summary.
+- **On a locked phone (43a to 43e):** a full screen with the time, the reminder drawn as what it is about, Snooze, Stop, and Done (a task) or Paid (a payment). The line round the phone is the minute running out. A payment's amount, which card and which document are not said before the phone is unlocked.
+- **While the phone is in use (43f):** a strip at the top with the same buttons and the same line.
+- **Nobody stops it (43g):** it goes quiet after a minute, and the reminder stays as an ordinary notification.
+- **Snooze:** 10 minutes. For a task and a payment it is the time chosen in Task reminders, which now starts at 10 minutes, not 30. Before Tatkal opens, Snooze rings again at the opening time.
+- **Stop** ends this reminder; the task or payment itself stays. **Done and Paid** ask to unlock the phone first.
+- **Two at once:** the newest shows; when it is answered, the other rings.
+- **Built differently from the drawing:** the notification left behind says "Rang at 6:00 pm" beside Loopd's name, not "You missed this at 6:00 pm" under the title, so that its own text stays.
+
+## Small changes: reminder times, More's icon and Plan a trip (2 Jan 2027)
+
+The owner's requests, on existing screens, so there is no new drawing:
+
+- **Card bill (A8):** 11:30 am on the due day, not 9:00 am.
+- **Vault expiry (V10):** a month before the expiry date, not 14 days. A document that was already reminded about is not reminded again.
+- **Tatkal (T2, T3, T9):** 10 minutes before booking opens: 9:50 am for AC and 10:50 am for Non-AC. The notification says when it opens. A trip saved earlier keeps its time; change it with Remind me at. General trains and buses stay at the time booking opens.
+- **More, on Today's top row:** three lines, not four squares.
+- **Plan a trip (T2):** From and To are left out for a planned trip. They show when a place was said by voice or is already saved, and always for a ticket.
+- **The planned trip's page (T3)** said "the four journey reminders"; there is one since 28 Dec 2026, and now it says so.
 
 ## Review round 102: four tabs and the mic, and More on Today (1 Jan 2027)
 
@@ -1181,7 +1206,7 @@ Built from screens V7 to V10 (`VaultDoc.dc.html`, `VaultExport.dc.html`, `ShareF
 
 - **V9 is Save to Loopd's sheet in its file mode,** the same sheet as 8c (one widget with a mode). The file card shows the file's own name when Android gives one, or "Shared PDF" or "Shared photo", and its pages and size. Closed as it is, nothing is saved, and the encrypted file is deleted at the next start.
 - **Document** opens Add a document (V5) over the page you were on, with the file attached and its own name in the Name box ("e-ticket-24-dec.pdf" becomes "E ticket 24 dec"). It does not ask for the Vault lock, because it shows only the file you just shared; opening the Vault afterwards still does.
-- **The expiry reminder (V10):** the title counts the days when it comes: "expires in 14 days", or fewer for a date set within 14 days ("in 8 days", "tomorrow", "today"). It stays until it is tapped or swiped, and goes when the document expires, is deleted, or loses its expiry date. A new expiry date starts again. Its own notification channel, "Vault documents", can be turned off apart from the others.
+- **The expiry reminder (V10):** the title counts the days when it comes: "expires in 31 days", or fewer for a date set within a month ("in 8 days", "tomorrow", "today"). It stays until it is tapped or swiped, and goes when the document expires, is deleted, or loses its expiry date. A new expiry date starts again. Its own notification channel, "Vault documents", can be turned off apart from the others.
 
 ## Review round 5: category sheets, theme switch, capture sheet (16 Nov 2026)
 
@@ -1346,7 +1371,7 @@ Also changed on the owner's word (13 Dec 2026), built: each expense in Money's l
 - **D2 · The Due date sheet:** how many days after the billing date the bill is due, with − and +, the next bill's due date shown, Clear and Save. Banks set it this way, so it stays right in February. A first drawing also offered "Day of the month"; the owner found it confusing and it was taken out (13 Dec 2026).
 - **D3 · The bill on Today:** between the billing date and the due date the badge says "Due 5 Jan" and the bill is not overdue; after the due date, unpaid, it is overdue.
 - **The card's new face (owner, 13 Dec 2026), built:** wherever a credit card is drawn with its chip and tap-to-pay waves (Today's bill card, the wallet in Accounts and cards, the card's details), the name and bank stay top left, the bill's days move from bottom right to top right, the amount moves to bottom right with the due date under it, and the last four digits stay bottom left. The chip moves from beside the name to just left of the tap-to-pay waves (owner, 13 Dec 2026), and the waves move up, clear of the amount. Cash follows the same layout; a bank account keeps its seal top right and UPI bottom right. Then, the same day (owner): a card's running bill shows its days in full, "17 Nov – 16 Dec", in place of "Since 17 Nov"; in the Cards stack each card behind shows only its top row (name, bank and days), with the chip and waves hidden, and the last card in full; a bank account shows its bank in bold on top and what it is for (Primary, Savings) under it. The chip and the tap-to-pay waves are one shared piece of the design system (`loopd_card_chip.dart`), the gold chip of Today's dark card, used on every card Loopd draws: the dark cards on Today and Money, the wallet, Today's bill, the Add card preview, the Accounts banner and the small cards beside a payment. The older boards (A1, B1 to B6) still draw the earlier face.
-- **What changes:** overdue from the day after the due date; without one, from the day after the billing date, as now. The bill still covers the days up to the billing date. It comes on Today the day after the billing date and stays until paid. The 9:00 am reminder moves to the due date.
+- **What changes:** overdue from the day after the due date; without one, from the day after the billing date, as now. The bill still covers the days up to the billing date. It comes on Today the day after the billing date and stays until paid. The 9:00 am reminder moves to the due date (11:30 am since 2 Jan 2027).
 
 ## Review round 38: pull down to check bank emails (13 Dec 2026)
 
@@ -1412,7 +1437,7 @@ A tap on the picture opens the Profile sheet in each.
 - **A document open (V7):** a PDF's pages (swipe between them) or the photo, with its expiry date above. Screenshots are blocked while the Vault is open, and Loopd is hidden in the app switcher (proposal section 8). **Details** opens V6.
 - **Export (V8):** Export a copy asks once whether to write a readable copy: "The copy is not encrypted …". **Choose where to save** opens Android's save screen; Loopd sends nothing itself. After the first time, Export goes straight to the save screen (ADR 0010). **Built as Share instead** (owner, 11 Dec 2026): see "Phase 8, part 3".
 - **A shared file (V9):** a PDF or photo shared into Loopd now asks **Ticket or Document** (owner, 11 Dec 2026). Ticket opens Add trip with the file attached (T1), and you fill in the journey, as before. Reading the journey from the PDF is postponed (`TO-DO.md`, item 11). Document opens V5 with the file.
-- **Expiry reminder (V10):** one notification at 9:00 am, 14 days before the expiry date (owner, 11 Dec 2026), with an alarm clock like the other reminders (ADR 0008). On the lock screen it says only "A document expires soon". A tap opens the document, after the Vault lock. A date fewer than 14 days away gets its reminder at 9:00 am the next morning; a date already past gets none.
+- **Expiry reminder (V10):** one notification at 9:00 am, a month before the expiry date (owner, 2 Jan 2027; 14 days before until then), with an alarm clock like the other reminders (ADR 0008). On the lock screen it says only "A document expires soon". A tap opens the document, after the Vault lock. A date less than a month away gets its reminder at 9:00 am the next morning; a date already past gets none.
 - **Changes while building part 1 (owner, 11 Dec 2026):** a picked file's own name fills in the Name box ("passport-scan.pdf" becomes "Passport scan"), and the file card shows the file's name, as V5 draws it; a name you typed is kept. A document row in a category (V3) or in Recent (10b) swipes left to show Delete, with Undo, as a trip does in Travel; V3's note says so. Delete in the details sheet (V6) stays, and a category's Delete stays in Edit, only for your own empty ones.
 - **Backup & restore (10f):** the weekly row now says "Once a week, while the phone is charging" (owner, 11 Dec 2026); it said "Every Sunday at 02:00".
 - **Not drawn:** Android's own fingerprint prompt, file picker, camera, date picker and save screen.
@@ -1480,7 +1505,7 @@ Asked for by the owner on 8 Dec 2026, for Phase 6, part 5 (after bank emails, be
 - **Paid (owner):** a card's own "payment received" SMS or email names the card's ending, so the bill clears by itself. Every payment since the last due date adds up. No Paid button.
 - **Today's card (B1 to B4):** from 1 day before the due date, the card as the wallet draws it (A1), with the bill's total and a badge. The badge reads "Due tomorrow" (B1), "Due today" in white (B2), the date once it has passed, such as "Due 18 Dec" (B3), what is left to pay (B4), or "Check bill" with an orange dot (B5). The **sleeve** under the card shows the state. It is hidden at first: tapping the card slides it down from under the card, slowly, as it fades in (about 0.6 s, eased), and tapping again folds it away. A small "Tap the card for details" line under the card does the same. Once the sleeve is mostly down, its content comes in (owner, 8 Dec 2026): on B1 to B3 the words slide in from the left and View expenses from the right; on B4 and B5 the whole content pops in from the centre and bounces, like the Delete icon on a swiped ticket. Folding it away is quick, with no bounce. With reduced motion on, the app skips these. The sleeve is outside the card, so its colour reads the same on every card colour: plain for due tomorrow (B1), violet for due today (B2), and for overdue a deep wine panel with a red edge and red icon, light pink in the light theme (B3, until a payment comes; owner asked for a colour other than plain red, 8 Dec 2026). Overdue also puts a white OVERDUE stamp on the card itself; white reads on every card colour. B3 shows it on a reddish card on purpose. Paid less shows two tiles side by side (B4): Paid, with the date, and Left to pay, in violet, with the due date. Paid in full: the card goes.
 - **Paid more (B5, B6):** a notification asks to check the bill (B6). On Today the card's sleeve turns orange, the needs-review colour, with the sum written out (Paid − Expenses = Extra, the extra in orange), the spend that would be saved as a dashed row, and Review or Looks Good (B5). The difference also waits in the Review Inbox as "Kiwi card bill adjustment", under Bills (Misc if Bills was deleted). Looks Good saves it as a spend on that card, because it is money spent (owner). It is never saved without it.
-- **The 9:00 am notification (A8, owner):** on the due day, with the bill's total; none when it is already paid. It was on hold since 8 Dec 2026 and is now part of this.
+- **The 9:00 am notification (A8, owner; 11:30 am since 2 Jan 2027):** on the due day, with the bill's total; none when it is already paid. It was on hold since 8 Dec 2026 and is now part of this.
 
 ## Review round 28: bank emails, Phase 6 (8 Dec 2026)
 

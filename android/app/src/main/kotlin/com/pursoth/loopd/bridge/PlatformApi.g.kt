@@ -1227,6 +1227,14 @@ data class BookByNotice (
   val route: String,
   /** The travel day, the booking and when it opens. */
   val cells: List<JourneyCell>,
+  /**
+   * For its alarm (mockup 43c): when booking opens, in minutes after
+   * midnight, "Book your Tatkal ticket", and "Chennai to Madurai, Non-AC"
+   * when there is anything to say.
+   */
+  val opens: Long,
+  val ask: String,
+  val about: String? = null,
   /** Changes whenever anything above changes. */
   val version: String
 )
@@ -1242,8 +1250,11 @@ data class BookByNotice (
       val headline = pigeonVar_list[6] as String
       val route = pigeonVar_list[7] as String
       val cells = pigeonVar_list[8] as List<JourneyCell>
-      val version = pigeonVar_list[9] as String
-      return BookByNotice(tripId, train, date, minute, title, kicker, headline, route, cells, version)
+      val opens = pigeonVar_list[9] as Long
+      val ask = pigeonVar_list[10] as String
+      val about = pigeonVar_list[11] as String?
+      val version = pigeonVar_list[12] as String
+      return BookByNotice(tripId, train, date, minute, title, kicker, headline, route, cells, opens, ask, about, version)
     }
   }
   fun toList(): List<Any?> {
@@ -1257,6 +1268,9 @@ data class BookByNotice (
       headline,
       route,
       cells,
+      opens,
+      ask,
+      about,
       version,
     )
   }
@@ -1268,7 +1282,7 @@ data class BookByNotice (
       return true
     }
     val other = other as BookByNotice
-    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.headline, other.headline) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
+    return PlatformApiPigeonUtils.deepEquals(this.tripId, other.tripId) && PlatformApiPigeonUtils.deepEquals(this.train, other.train) && PlatformApiPigeonUtils.deepEquals(this.date, other.date) && PlatformApiPigeonUtils.deepEquals(this.minute, other.minute) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.kicker, other.kicker) && PlatformApiPigeonUtils.deepEquals(this.headline, other.headline) && PlatformApiPigeonUtils.deepEquals(this.route, other.route) && PlatformApiPigeonUtils.deepEquals(this.cells, other.cells) && PlatformApiPigeonUtils.deepEquals(this.opens, other.opens) && PlatformApiPigeonUtils.deepEquals(this.ask, other.ask) && PlatformApiPigeonUtils.deepEquals(this.about, other.about) && PlatformApiPigeonUtils.deepEquals(this.version, other.version)
   }
 
   override fun hashCode(): Int {
@@ -1282,17 +1296,20 @@ data class BookByNotice (
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.headline)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.route)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.cells)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.opens)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.ask)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.about)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.version)
     return result
   }
   override fun toString(): String {
-    return "BookByNotice(tripId=$tripId, train=$train, date=$date, minute=$minute, title=$title, kicker=$kicker, headline=$headline, route=$route, cells=$cells, version=$version)"
+    return "BookByNotice(tripId=$tripId, train=$train, date=$date, minute=$minute, title=$title, kicker=$kicker, headline=$headline, route=$route, cells=$cells, opens=$opens, ask=$ask, about=$about, version=$version)"
   }
 }
 
 /**
  * A card's due-day notification (Phase 6, part 5, mockup A8): one
- * notification at 9:00 am on the due date, with the bill. Dart says what it
+ * notification at 11:30 am on the due date, with the bill. Dart says what it
  * shows; Kotlin works out when, as for [BookByNotice].
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1497,16 +1514,16 @@ data class TaskSummaryNotice (
 
 /**
  * A Vault document's expiry reminder (Phase 8, part 3, mockup V10): one
- * notification at 9:00 am, 14 days before the expiry date. Kotlin works out
+ * notification at 9:00 am, a month before the expiry date. Kotlin works out
  * the day once, when it first sees the date: a reminder day already past
  * comes the next morning instead, and none comes once the document has
- * expired. It writes "expires in 14 days" when it shows it.
+ * expired. It writes "expires in 31 days" when it shows it.
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
 data class DocumentNotice (
   val documentId: String,
-  /** The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past. */
+  /** The reminder day, a month before [expires], yyyy-mm-dd; it may be past. */
   val date: String,
   /** The expiry date, yyyy-mm-dd. */
   val expires: String,

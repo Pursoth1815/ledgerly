@@ -25,6 +25,7 @@ import '../../../core/shows/shows_engine.dart';
 import '../../../core/travel/travel_types.dart';
 import '../../../core/vault/vault_types.dart';
 import '../../../design_system/components/loopd_card.dart';
+import '../../../design_system/components/loopd_more_icon.dart';
 import '../../../design_system/components/loopd_pressable.dart';
 import '../../../design_system/components/loopd_pull_to_check.dart';
 import '../../../design_system/components/loopd_round_button.dart';
@@ -274,11 +275,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   Semantics(
                     container: true,
                     child: LoopdRoundButton(
-                      icon: Icons.menu_rounded,
                       label: 'More',
                       background: colors.surfaceRaised,
                       foreground: colors.textPrimary,
                       onTap: () => context.push(RoutePaths.more),
+                      child: const LoopdMoreIcon(),
                     ),
                   ),
                 ],

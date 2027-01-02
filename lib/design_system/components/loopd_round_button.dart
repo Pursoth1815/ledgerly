@@ -7,7 +7,8 @@ import 'loopd_pressable.dart';
 /// header or the close button on a sheet (mockups: 44 or 40 px).
 class LoopdRoundButton extends StatelessWidget {
   const LoopdRoundButton({
-    required this.icon,
+    this.icon,
+    this.child,
     required this.label,
     required this.onTap,
     required this.background,
@@ -15,9 +16,12 @@ class LoopdRoundButton extends StatelessWidget {
     this.size = LoopdSize.minTouch,
     this.iconSize = 20,
     super.key,
-  });
+  }) : assert((icon == null) != (child == null), 'Give an icon or a child');
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// A drawn icon, in its own size and colours.
+  final Widget? child;
 
   /// Read by screen readers.
   final String label;
@@ -35,8 +39,9 @@ class LoopdRoundButton extends StatelessWidget {
     child: Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Icon(icon, size: iconSize, color: foreground),
+      child: child ?? Icon(icon, size: iconSize, color: foreground),
     ),
   );
 }

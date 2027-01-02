@@ -936,7 +936,7 @@ Merged (#165):
 **Reminder times and two small changes (owner, 2 Jan 2027; on `feat/ringing-reminders`, no database change)**
 
 - The card bill reminder comes at 11:30 am, a document's a month before it expires, and a Tatkal one 10 minutes before booking opens (`docs/mockups/README.md`, "Small changes").
-- More on Today is three lines, and a planned trip no longer asks for From and To.
+- More on Today is an icon of two sheets, the back one green (`feat/more-icon`, approved by the owner on 2 Jan 2027, canvas group 46, 46a), and a planned trip no longer asks for From and To.
 - **Not Yet Verified:** the three times on the owner's phone. iOS: Not Yet Verified.
 
 **Reminders that ring (`feat/ringing-reminders`, approved by the owner on 2 Jan 2027, no database change, ADR 0008)**

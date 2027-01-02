@@ -4211,6 +4211,24 @@
       "x": 3760,
       "y": 86410
     },
+    "MoreIcon.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 640,
+      "w": 1250,
+      "title": "46 · More icon",
+      "x": 0,
+      "y": 90112
+    },
+    "MoreIconLight.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 640,
+      "w": 1250,
+      "title": "46 · More icon (light)",
+      "x": 3760,
+      "y": 90112
+    },
     "LaterCard.dc.html": {
       "is_interactive": false,
       "radius": 28,
@@ -5001,6 +5019,22 @@
       "x": 3760,
       "y": 86290
     },
+    "group46Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "46 · More icon: 46a chosen",
+      "x": 0,
+      "y": 89982
+    },
+    "group46Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "46 · More icon (light)",
+      "x": 3760,
+      "y": 89982
+    },
     "group44Dark": {
       "kind": "title1",
       "maxW": 3200,
@@ -5508,6 +5542,8 @@
     "VoiceLight.dc.html",
     "Alarm.dc.html",
     "AlarmLight.dc.html",
+    "MoreIcon.dc.html",
+    "MoreIconLight.dc.html",
     "LaterCard.dc.html",
     "LaterCardLight.dc.html",
     "TodayAgenda.dc.html",
@@ -5587,6 +5623,8 @@
     "group42Light",
     "group43Dark",
     "group43Light",
+    "group46Dark",
+    "group46Light",
     "group44Dark",
     "group44Light",
     "group45Dark",

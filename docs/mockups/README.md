@@ -496,7 +496,7 @@ The owner's requests, on existing screens, so there is no new drawing:
 - **Card bill (A8):** 11:30 am on the due day, not 9:00 am.
 - **Vault expiry (V10):** a month before the expiry date, not 14 days. A document that was already reminded about is not reminded again.
 - **Tatkal (T2, T3, T9):** 10 minutes before booking opens: 9:50 am for AC and 10:50 am for Non-AC. The notification says when it opens. A trip saved earlier keeps its time; change it with Remind me at. General trains and buses stay at the time booking opens.
-- **More, on Today's top row:** three lines, not four squares.
+- **More, on Today's top row (round 107):** two sheets, the front one solid and the back one green, as More lies behind Today. The owner chose 46a (`MoreIcon.dc.html`, group 46) over 46b, Loopd's loop, and 46c, an open drawer. It replaces the three lines.
 - **Plan a trip (T2):** From and To are left out for a planned trip. They show when a place was said by voice or is already saved, and always for a ticket.
 - **The planned trip's page (T3)** said "the four journey reminders"; there is one since 28 Dec 2026, and now it says so.
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line round the alarm strip (43f), full when it begins to ring. Its
+     shape is stretched to the strip. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="108dp"
+    android:viewportWidth="360"
+    android:viewportHeight="108">
+    <path
+        android:name="edge"
+        android:pathData="M180,2H334A24,24 0,0 1,358 26V82A24,24 0,0 1,334 106H26A24,24 0,0 1,2 82V26A24,24 0,0 1,26 2Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

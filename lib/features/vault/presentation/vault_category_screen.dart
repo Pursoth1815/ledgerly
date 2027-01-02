@@ -122,7 +122,7 @@ class _Body extends ConsumerWidget {
               ),
               const SizedBox(height: LoopdSpace.xl),
               Text(
-                'Tap a document to open it, or swipe it left to delete it. An expiry date gives one reminder, 14 days before, at 9:00 am.',
+                'Tap a document to open it, or swipe it left to delete it. An expiry date gives one reminder, a month before, at 9:00 am.',
                 style: LoopdType.caption.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, height: 1.5),
               ),
             ],

@@ -2,6 +2,7 @@ import 'package:command_parser/command_parser.dart';
 
 import '../../../core/ledger/ledger_types.dart';
 import '../../../core/ledger/rupees.dart';
+import '../../../core/travel/travel_types.dart';
 import '../../expenses/expenses.dart';
 import '../domain/capture_answer.dart';
 import '../domain/capture_reading.dart';
@@ -191,7 +192,8 @@ class VoiceEntry {
 
   static VoiceEntry _trip(TripCommand trip, DateTime now) {
     final plan = tripPlan(trip, now: now);
-    final opens = DateTime(plan.bookBy!.year, plan.bookBy!.month, plan.bookBy!.day, 0, plan.remindMinute!);
+    final minute = bookingOpensMinute(plan.kind, quota: plan.quota, tatkalClass: plan.tatkalClass);
+    final opens = DateTime(plan.bookBy!.year, plan.bookBy!.month, plan.bookBy!.day, 0, minute);
     return VoiceEntry(
       command: trip,
       tone: CaptureTone.travel,
@@ -200,7 +202,7 @@ class VoiceEntry {
       facts: [
         if (trip.day != null) ...[
           '${opens.isAfter(now) ? 'Book' : 'Opened'} ${CaptureAnswer.dayText(plan.bookBy!, now)}, '
-              '${CaptureAnswer.timeText(plan.remindMinute!)}',
+              '${CaptureAnswer.timeText(minute)}',
           'Travel ${CaptureAnswer.dayText(plan.date, now)}',
         ],
       ],

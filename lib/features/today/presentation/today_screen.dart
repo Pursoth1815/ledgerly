@@ -274,7 +274,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   Semantics(
                     container: true,
                     child: LoopdRoundButton(
-                      icon: Icons.grid_view_rounded,
+                      icon: Icons.menu_rounded,
                       label: 'More',
                       background: colors.surfaceRaised,
                       foreground: colors.textPrimary,

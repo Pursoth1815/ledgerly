@@ -17,6 +17,8 @@ import com.pursoth.loopd.background.BackgroundRuntime
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
+import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
 /**
@@ -33,7 +35,12 @@ object Tasks {
             output = object : TaskOutput {
                 override fun showing() = notices.showing()
                 override fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int) {
-                    notices.draw(record, alert, snoozeMinutes)
+                    // A reminder rings like an alarm, over its own quiet
+                    // notification; the daily summary only sounds once.
+                    val rings = alert && !record.isSummary
+                    val now = System.currentTimeMillis()
+                    notices.draw(record, alert && !rings, snoozeMinutes, rang = if (rings) Rings.rang(now) else null)
+                    if (rings) Rings.start(app, RingItem.of(record, PrefsTaskStore(app).rules(), now))
                     if (alert) context.logPosted("task")
                 }
                 override fun remove(key: String) = notices.remove(key)
@@ -123,7 +130,7 @@ class TaskNotices(context: Context) {
 
     fun remove(key: String) = manager.cancel(TAG + key, NOTICE_ID)
 
-    fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int) {
+    fun draw(record: TaskRecord, alert: Boolean, snoozeMinutes: Int, rang: String? = null) {
         createChannels()
         val tag = TAG + record.key
         // Drawn again quietly, it keeps the time it first came.
@@ -143,6 +150,11 @@ class TaskNotices(context: Context) {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setOnlyAlertOnce(!alert)
+            // In a group of its own with no summary, Android draws it without a
+            // sound or a strip.
+            .setGroup(tag)
+            .setGroupAlertBehavior(if (alert) Notification.GROUP_ALERT_ALL else Notification.GROUP_ALERT_SUMMARY)
+            .setSubText(rang)
             .apply {
                 if (!record.isSummary) {
                     // Done changes Loopd's data, so it needs the phone unlocked,

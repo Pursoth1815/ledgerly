@@ -13,6 +13,8 @@ import com.pursoth.loopd.R
 import com.pursoth.loopd.background.IdleExit
 import com.pursoth.loopd.background.logPosted
 import com.pursoth.loopd.journeys.Journeys
+import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
 /**
@@ -30,7 +32,10 @@ object Documents {
             output = object : DocumentOutput {
                 override fun showing() = notices.showing()
                 override fun draw(record: DocumentRecord, title: String, text: String, alert: Boolean) {
-                    notices.draw(record.documentId, title, text, alert)
+                    val now = System.currentTimeMillis()
+                    // It rings like an alarm, over its own quiet notification.
+                    notices.draw(record.documentId, title, text, alert = false, rang = if (alert) Rings.rang(now) else null)
+                    if (alert) Rings.start(app, RingItem.of(record, now, ZoneId.systemDefault()))
                     if (alert) context.logPosted("document")
                 }
                 override fun remove(documentId: String) = notices.remove(documentId)
@@ -82,7 +87,7 @@ class DocumentReceiver : BroadcastReceiver() {
 
 /**
  * Draws a document's expiry reminder (mockup V10): "Bike insurance policy
- * expires in 14 days". On the lock screen it says only "A document expires
+ * expires in 31 days". On the lock screen it says only "A document expires
  * soon". A tap opens the document, after the Vault lock. Nothing in it is
  * logged.
  */
@@ -97,7 +102,7 @@ class DocumentNotices(context: Context) {
 
     fun remove(documentId: String) = manager.cancel(TAG + documentId, NOTICE_ID)
 
-    fun draw(documentId: String, title: String, text: String, alert: Boolean) {
+    fun draw(documentId: String, title: String, text: String, alert: Boolean, rang: String? = null) {
         createChannel()
         val tag = TAG + documentId
         // Drawn again quietly, it keeps the time it first came.
@@ -115,6 +120,11 @@ class DocumentNotices(context: Context) {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setOnlyAlertOnce(!alert)
+            // In a group of its own with no summary, Android draws it without a
+            // sound or a strip.
+            .setGroup(tag)
+            .setGroupAlertBehavior(if (alert) Notification.GROUP_ALERT_ALL else Notification.GROUP_ALERT_SUMMARY)
+            .setSubText(rang)
             .build()
         manager.notify(tag, NOTICE_ID, notification)
     }
@@ -135,7 +145,7 @@ class DocumentNotices(context: Context) {
     /** Its own channel, so it can be turned off apart from the others. */
     fun createChannel() = manager.createNotificationChannel(
         NotificationChannel(CHANNEL, "Vault documents", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "A document's expiry, at 9:00 am, 14 days before"
+            description = "A document's expiry, at 9:00 am, a month before"
         },
     )
 

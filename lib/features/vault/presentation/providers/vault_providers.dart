@@ -144,16 +144,16 @@ String fileKindText(VaultFile file) => switch (file.kind) {
 };
 
 /// When the expiry reminder comes, as the details sheet says (V5): 9:00 am,
-/// 14 days before; on the next morning when that day has passed; none once it
+/// a month before; on the next morning when that day has passed; none once it
 /// has expired. Kotlin shows the reminder itself (V10, ADR 0008).
 String? reminderText(DateTime expires, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(expires.year, expires.month, expires.day);
   if (day.isBefore(today)) return 'Already expired · no reminder';
   if (day == today) return 'Expires today · no reminder';
-  final remind = DateTime(day.year, day.month, day.day - VaultRules.remindDaysBefore);
+  final remind = VaultRules.remindDay(day);
   if (remind.isAfter(today)) {
-    return 'Reminder on ${vaultDate(remind, now)} at 9:00 am, ${VaultRules.remindDaysBefore} days before';
+    return 'Reminder on ${vaultDate(remind, now)} at 9:00 am, a month before';
   }
   return 'Reminder tomorrow at 9:00 am';
 }

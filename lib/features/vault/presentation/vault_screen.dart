@@ -281,7 +281,7 @@ class _SoonRow extends StatelessWidget {
     final c = context.colors;
     final expires = document.expiresOn!;
     final days = document.daysLeft(today)!;
-    final remind = DateTime(expires.year, expires.month, expires.day - VaultRules.remindDaysBefore);
+    final remind = VaultRules.remindDay(expires);
     final day = DateTime(today.year, today.month, today.day);
     final when = days < 0
         ? 'Expired ${vaultDate(expires, today)}'

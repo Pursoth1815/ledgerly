@@ -225,7 +225,7 @@ void main() {
       TatkalClass? tatkalClass,
       int? minute,
     }) {
-      final opens = bookingOpensMinute(kind, quota: quota, tatkalClass: tatkalClass);
+      final usual = bookingRemindMinute(kind, quota: quota, tatkalClass: tatkalClass);
       return Trip(
         id: 'p1',
         kind: kind,
@@ -236,7 +236,7 @@ void main() {
         bookBy: quota == TripQuota.tatkal ? DateTime(2026, 11, 20) : DateTime(2026, 11, 14),
         quota: kind == TripKind.train ? quota : null,
         tatkalClass: tatkalClass,
-        remindMinute: minute ?? opens,
+        remindMinute: minute ?? usual,
       );
     }
 
@@ -255,19 +255,51 @@ void main() {
       expect(cells(notice), 'Travel Sat 21 Nov, Booking General, Opens 8:00 am');
     });
 
-    test('Tatkal Non-AC: Book now, at 11:00 am the day before travel', () {
+    test('Tatkal Non-AC: at 10:50, ten minutes before it opens, the day before travel', () {
       final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.nonAc)]).single;
       expect(notice.date, '2026-11-20');
-      expect(notice.minute, 11 * 60);
+      expect(notice.minute, 10 * 60 + 50);
+      expect(notice.title, 'Book your train to MDU at 11:00 am');
+      expect(notice.kicker, 'TATKAL NON-AC · NO TICKET YET');
+      expect(notice.headline, 'Opens 11:00 am');
+      expect(cells(notice), 'Travel Sat 21 Nov, Booking Tatkal, Opens 11:00 am');
+    });
+
+    test('the alarm says what to book, and when it opens (43c)', () {
+      final tatkal = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.nonAc)]).single;
+      expect(tatkal.ask, 'Book your Tatkal ticket');
+      expect(tatkal.about, 'MS to MDU, Non-AC');
+      expect(tatkal.opens, 11 * 60);
+      final bus = bookByNotices([planned(kind: TripKind.bus, quota: null)]).single;
+      expect(bus.ask, 'Book your bus ticket');
+      expect(bus.about, 'Chennai to Coimbatore');
+      final bare = bookByNotices([
+        Trip(
+          id: 'p2',
+          kind: TripKind.bus,
+          planned: true,
+          from: '',
+          to: '',
+          date: DateTime(2026, 11, 21),
+          bookBy: DateTime(2026, 11, 14),
+          remindMinute: 10 * 60,
+        ),
+      ]).single;
+      expect(bare.about, isNull);
+    });
+
+    test('Tatkal at the time it opens: Book now', () {
+      final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.nonAc, minute: 11 * 60)])
+          .single;
       expect(notice.kicker, 'TATKAL NON-AC · OPENS NOW');
       expect(notice.headline, 'Book now');
       expect(cells(notice), 'Travel Sat 21 Nov, Booking Tatkal, Opens 11:00 am');
     });
 
     test('Tatkal at a time picked with Remind me at is not "now"', () {
-      final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.ac, minute: 9 * 60 + 45)])
+      final notice = bookByNotices([planned(quota: TripQuota.tatkal, tatkalClass: TatkalClass.ac, minute: 9 * 60)])
           .single;
-      expect(notice.minute, 9 * 60 + 45);
+      expect(notice.minute, 9 * 60);
       expect(notice.kicker, 'TATKAL AC · NO TICKET YET');
       expect(notice.headline, 'Book today');
       expect(cells(notice), 'Travel Sat 21 Nov, Booking Tatkal, Opens 10:00 am');

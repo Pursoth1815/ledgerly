@@ -748,6 +748,9 @@ class BookByNotice {
     required this.headline,
     required this.route,
     required this.cells,
+    required this.opens,
+    required this.ask,
+    this.about,
     required this.version,
   });
 
@@ -775,12 +778,19 @@ class BookByNotice {
   /// The travel day, the booking and when it opens.
   List<JourneyCell> cells;
 
+  /// For its alarm (mockup 43c): when booking opens, in minutes after
+  /// midnight, "Book your Tatkal ticket", and "Chennai to Madurai, Non-AC"
+  /// when there is anything to say.
+  int opens;
+  String ask;
+  String? about;
+
   /// Changes whenever anything above changes.
   String version;
 }
 
 /// A card's due-day notification (Phase 6, part 5, mockup A8): one
-/// notification at 9:00 am on the due date, with the bill. Dart says what it
+/// notification at 11:30 am on the due date, with the bill. Dart says what it
 /// shows; Kotlin works out when, as for [BookByNotice].
 class BillNotice {
   BillNotice({
@@ -868,10 +878,10 @@ class TaskSummaryNotice {
 }
 
 /// A Vault document's expiry reminder (Phase 8, part 3, mockup V10): one
-/// notification at 9:00 am, 14 days before the expiry date. Kotlin works out
+/// notification at 9:00 am, a month before the expiry date. Kotlin works out
 /// the day once, when it first sees the date: a reminder day already past
 /// comes the next morning instead, and none comes once the document has
-/// expired. It writes "expires in 14 days" when it shows it.
+/// expired. It writes "expires in 31 days" when it shows it.
 class DocumentNotice {
   DocumentNotice({
     required this.documentId,
@@ -885,7 +895,7 @@ class DocumentNotice {
 
   String documentId;
 
-  /// The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past.
+  /// The reminder day, a month before [expires], yyyy-mm-dd; it may be past.
   String date;
 
   /// The expiry date, yyyy-mm-dd.

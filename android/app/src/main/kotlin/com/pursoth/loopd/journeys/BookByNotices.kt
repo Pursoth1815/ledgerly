@@ -25,7 +25,7 @@ class BookByNotices(context: Context) {
 
     fun remove(tripId: String) = manager.cancel(TAG + tripId, NOTICE_ID)
 
-    fun draw(record: BookByRecord, alert: Boolean) {
+    fun draw(record: BookByRecord, alert: Boolean, rang: String? = null) {
         createChannel()
         val tag = TAG + record.tripId
         // Drawn again quietly, it keeps the time it first came.
@@ -34,6 +34,7 @@ class BookByNotices(context: Context) {
             ?.takeUnless { alert }
             ?: System.currentTimeMillis()
         val builder = base(record, buttons = true)
+            .apply { if (rang != null) setSubText(rang) }
             .setWhen(postedAt)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(base(record, buttons = false).setWhen(postedAt).build())

@@ -57,6 +57,27 @@ class BillKeeperTest {
     }
 
     @Test
+    fun `snoozed it rings again, and stopped it stays gone`() {
+        keeper.sync(listOf(bill()))
+        fireAt(at(18, 9, 0))
+        keeper.snooze("kiwi", at(18, 9, 10))
+        assertFalse("kiwi" in output.showing())
+        assertEquals(at(18, 9, 10), output.alarms["kiwi"])
+        // Sent again by Dart meanwhile, it still waits.
+        keeper.sync(listOf(bill()))
+        assertEquals(at(18, 9, 10), output.alarms["kiwi"])
+        fireAt(at(18, 9, 10))
+        assertEquals(listOf("kiwi alert", "kiwi alert"), output.drawn)
+        assertNull(store.records.single().snoozedUntil)
+
+        keeper.stop("kiwi")
+        assertFalse("kiwi" in output.showing())
+        keeper.sync(listOf(bill()))
+        fireAt(at(18, 11, 0))
+        assertEquals(2, output.drawn.size)
+    }
+
+    @Test
     fun `without exact alarms it comes 10 minutes earlier`() {
         exact = false
         keeper.sync(listOf(bill()))

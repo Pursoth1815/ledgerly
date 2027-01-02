@@ -15,7 +15,7 @@ import org.json.JSONObject
  */
 data class DocumentRecord(
     val documentId: String,
-    /** The reminder day, 14 days before [expires], yyyy-mm-dd; it may be past. */
+    /** The reminder day, a month before [expires], yyyy-mm-dd; it may be past. */
     val date: String,
     /** The expiry date, yyyy-mm-dd. */
     val expires: String,
@@ -30,14 +30,16 @@ data class DocumentRecord(
     val comesOn: String = "",
     /** The phone's boot count when it was last drawn. */
     val shownBoot: Int = -1,
+    /** When a snoozed one rings again (ms since 1970); null when not snoozed. */
+    val snoozedUntil: Long? = null,
 ) {
     fun dueAt(zone: ZoneId): Long =
-        LocalDate.parse(comesOn).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
+        snoozedUntil ?: LocalDate.parse(comesOn).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
 
     /** The end of the expiry date: after it, the reminder is no longer true. */
     fun overAt(zone: ZoneId): Long = LocalDate.parse(expires).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
-    /** "Bike insurance policy expires in 14 days", as on [today]. */
+    /** "Bike insurance policy expires in 31 days", as on [today]. */
     fun title(today: LocalDate): String = when (val days = ChronoUnit.DAYS.between(today, LocalDate.parse(expires))) {
         0L -> "$name expires today"
         1L -> "$name expires tomorrow"
@@ -47,7 +49,7 @@ data class DocumentRecord(
     fun text(): String = "It expires on $expiresText. Renew it, then add the new copy to the Vault."
 
     /** What Dart sent now, with the day and stage kept. */
-    fun withContentOf(other: DocumentRecord) = other.copy(stage = stage, comesOn = comesOn, shownBoot = shownBoot)
+    fun withContentOf(other: DocumentRecord) = other.copy(stage = stage, comesOn = comesOn, shownBoot = shownBoot, snoozedUntil = snoozedUntil)
 
     fun toJson(): JSONObject = JSONObject()
         .put("document", documentId)
@@ -60,6 +62,7 @@ data class DocumentRecord(
         .put("stage", stage.name)
         .put("comesOn", comesOn)
         .put("boot", shownBoot)
+        .apply { snoozedUntil?.let { put("snoozed", it) } }
 
     companion object {
         fun fromJson(json: JSONObject) = DocumentRecord(
@@ -73,6 +76,7 @@ data class DocumentRecord(
             stage = Stage.valueOf(json.getString("stage")),
             comesOn = json.getString("comesOn"),
             shownBoot = json.getInt("boot"),
+            snoozedUntil = if (json.has("snoozed")) json.getLong("snoozed") else null,
         )
 
         fun listToJson(records: List<DocumentRecord>): String =
@@ -110,10 +114,10 @@ interface DocumentOutput {
  * A Vault document's expiry reminder (mockup V10), the same way as a card's
  * due-day notification ([com.pursoth.loopd.bills.BillKeeper]):
  *
- * - It comes once, at 9:00 am, 14 days before the expiry date, with an alarm
+ * - It comes once, at 9:00 am, a month before the expiry date, with an alarm
  *   clock (ADR 0008). Without exact alarms it comes 10 minutes earlier.
- * - A reminder day already past when the date is first seen (a date fewer
- *   than 14 days away) comes at 9:00 am the next morning instead. The day
+ * - A reminder day already past when the date is first seen (a date less
+ *   than a month away) comes at 9:00 am the next morning instead. The day
  *   is worked out once, so it never moves on. An expiry date today or past
  *   gets none (owner, 11 Dec 2026).
  * - One missed while the phone was off still comes later, until the end of
@@ -150,7 +154,9 @@ class DocumentKeeper(
             when {
                 old == null -> fresh(new)
                 // A new expiry date: it is worked out again.
-                old.date != new.date || old.expires != new.expires || old.minute != new.minute -> {
+                // One that came already doesn't come again when only the rule for its day changed.
+                old.expires != new.expires ||
+                    (old.stage == Stage.WAITING && (old.date != new.date || old.minute != new.minute)) -> {
                     if (old.documentId in showing) output.remove(old.documentId)
                     fresh(new)
                 }
@@ -170,6 +176,21 @@ class DocumentKeeper(
     fun swiped(documentId: String) = synchronized(LOCK) {
         settle(
             store.load().map { if (it.documentId == documentId && it.stage == Stage.SHOWN) it.copy(stage = Stage.GONE) else it },
+            emptySet(),
+        )
+    }
+
+    /** Stop on its alarm: seen, so it goes for good. */
+    fun stop(documentId: String) = synchronized(LOCK) {
+        output.remove(documentId)
+        settle(store.load().map { if (it.documentId == documentId) it.copy(stage = Stage.GONE) else it }, emptySet())
+    }
+
+    /** Snooze on its alarm: it goes, and rings again at [until]. */
+    fun snooze(documentId: String, until: Long) = synchronized(LOCK) {
+        output.remove(documentId)
+        settle(
+            store.load().map { if (it.documentId == documentId) it.copy(stage = Stage.WAITING, snoozedUntil = until) else it },
             emptySet(),
         )
     }
@@ -208,7 +229,7 @@ class DocumentKeeper(
                 if (record.shownBoot == bootCount) record = record.copy(stage = Stage.GONE) else draw = false
             }
             if (record.stage == Stage.WAITING && at >= dueAt) {
-                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE)
+                record = record.copy(stage = if (at < overAt) Stage.SHOWN else Stage.GONE, snoozedUntil = null)
                 draw = true
             }
             if (record.stage == Stage.SHOWN && at >= overAt) {

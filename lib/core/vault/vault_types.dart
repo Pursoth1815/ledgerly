@@ -128,9 +128,12 @@ abstract final class VaultRules {
   /// Documents expiring within this many days are "Expiring soon" (10b).
   static const soonDays = 30;
 
-  /// The expiry reminder comes this many days before, at 9:00 am (owner, 11
-  /// Dec 2026; built in part 3).
-  static const remindDaysBefore = 14;
+  /// The day the expiry reminder comes, at 9:00 am: a month before [expires]
+  /// (owner, 1 Jan 2027), or that month's last day when it is shorter.
+  static DateTime remindDay(DateTime expires) {
+    final day = DateTime(expires.year, expires.month - 1, expires.day);
+    return day.day == expires.day ? day : DateTime(expires.year, expires.month, 0);
+  }
 }
 
 /// The seven default categories (proposal section 8, mockup 10b): id, name,

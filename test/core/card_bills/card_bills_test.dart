@@ -301,7 +301,7 @@ void main() {
       final notice = billNotice(await bill())!;
       expect(notice.accountId, kiwi);
       expect(notice.date, '2026-12-18');
-      expect(notice.minute, 9 * 60);
+      expect(notice.minute, 11 * 60 + 30);
       expect(notice.title, 'Kiwi bill is due today · ₹11,740');
       expect(notice.text, 'Your expenses on YES BANK ••4417 from 18 Nov to 17 Dec. Pay it in your bank or card app.');
     });

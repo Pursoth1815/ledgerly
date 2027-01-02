@@ -188,7 +188,7 @@ class TravelEngine {
       bookBy: bookByDay,
       quota: quota,
       tatkalClass: tatkalClass,
-      remindMinute: input.remindMinute ?? bookingOpensMinute(input.kind, quota: quota, tatkalClass: tatkalClass),
+      remindMinute: input.remindMinute ?? bookingRemindMinute(input.kind, quota: quota, tatkalClass: tatkalClass),
     );
   }
 

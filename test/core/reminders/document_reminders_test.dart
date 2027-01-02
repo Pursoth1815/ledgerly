@@ -24,7 +24,7 @@ void main() {
     expiresOn: expires,
   );
 
-  test('one for each expiry date from today on, 14 days before at 9:00 am', () {
+  test('one for each expiry date from today on, a month before at 9:00 am', () {
     final notices = documentNotices([
       document('a', DateTime(2027, 1, 2)),
       document('b', DateTime(2026, 12, 11)),
@@ -33,14 +33,20 @@ void main() {
     ], today);
     expect(notices.map((n) => n.documentId), ['a', 'b']);
     final a = notices.first;
-    expect(a.date, '2026-12-19');
+    expect(a.date, '2026-12-02');
     expect(a.expires, '2027-01-02');
     expect(a.minute, 9 * 60);
     expect(a.name, 'Bike insurance policy');
     expect(a.expiresText, '2 Jan');
     // A reminder day already past is sent as it is: Kotlin moves it to the
     // next morning, once.
-    expect(notices.last.date, '2026-11-27');
+    expect(notices.last.date, '2026-11-11');
+  });
+
+  test('a month before, or the last day of a shorter month', () {
+    expect(VaultRules.remindDay(DateTime(2027, 3, 31)), DateTime(2027, 2, 28));
+    expect(VaultRules.remindDay(DateTime(2028, 3, 30)), DateTime(2028, 2, 29));
+    expect(VaultRules.remindDay(DateTime(2027, 1, 31)), DateTime(2026, 12, 31));
   });
 
   test('the documents are sent when they change, and a deleted one is left out', () async {
@@ -58,7 +64,7 @@ void main() {
     );
     await pumpEventQueue();
     expect(platform.documentsSynced.last.single.documentId, id);
-    expect(platform.documentsSynced.last.single.date, '2031-02-28');
+    expect(platform.documentsSynced.last.single.date, '2031-02-14');
 
     final sent = platform.documentsSynced.length;
     await vault.editDocument(

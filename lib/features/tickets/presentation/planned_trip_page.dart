@@ -237,7 +237,7 @@ class _PlannedTripPageState extends ConsumerState<PlannedTripPage> {
       ),
       const SizedBox(height: LoopdSpace.md),
       Text(
-        'Add the ticket and its departure time, and the four journey reminders start.',
+        'Add the ticket and its departure time, and its journey reminder starts.',
         style: LoopdType.small.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: LoopdSpace.xl),

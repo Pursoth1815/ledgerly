@@ -103,10 +103,11 @@ Before the check, 2.5 hours on battery with much testing: 0.05% in the backgroun
 ## Waiting for a real event
 
 - **Payments:** a card refund SMS by itself; an RBL SMS and email together; ICICI's account debit, standing instruction and debit still to come; the next APY, SIP and PLI messages; the first alert email from Indian Bank and Federal Bank; an SBI card SMS.
-- **Card bills:** the 9:00 am notification on a real due day, also after a restart; "Bill ready"; paid more than the bill.
+- **Alarms:** a card bill, a document and a Tatkal ticket ringing on their real day, also after a restart.
+- **Card bills:** the 11:30 am notification on a real due day, also after a restart; "Bill ready"; paid more than the bill.
 - **Tickets:** a TNSTC journey-day SMS adding the bus number and conductor's phone; a booking by SMS; the train, bus and show notifications on a real journey; a real show's email, its picture, and its QR code at the door.
 - **Planner:** the first real "Repeat?" question (January 2027 at the earliest).
-- **Vault:** a document's reminder, 14 days before it expires.
+- **Vault:** a document's reminder, a month before it expires.
 - **Backup:** the weekly backup while charging with Loopd closed (due a week after the last one, so from 6 Jan 2027).
 - **Logs:** a real crash or freeze in the log; the clean-up after 30 days (from 29 Jan 2027).
 - **Icon:** each festival icon on its day (New Year on 1 Jan 2027 is the first) and its opening screen.

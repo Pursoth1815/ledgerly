@@ -8,6 +8,8 @@ import android.net.Uri
 import android.provider.Settings
 import com.pursoth.loopd.LoopdActivity
 import com.pursoth.loopd.background.logPosted
+import com.pursoth.loopd.ring.RingItem
+import com.pursoth.loopd.ring.Rings
 import java.time.ZoneId
 
 /**
@@ -51,7 +53,10 @@ object Journeys {
             output = object : BookByOutput {
                 override fun showing() = notices.showing()
                 override fun draw(record: BookByRecord, alert: Boolean) {
-                    notices.draw(record, alert)
+                    val now = System.currentTimeMillis()
+                    // It rings like an alarm, over its own quiet notification.
+                    notices.draw(record, alert = false, rang = if (alert) Rings.rang(now) else null)
+                    if (alert) Rings.start(app, RingItem.of(record, now, ZoneId.systemDefault()))
                     if (alert) context.logPosted("book_by")
                 }
                 override fun remove(tripId: String) = notices.remove(tripId)
@@ -79,13 +84,17 @@ object Journeys {
         open(context, (if (show) "show:" else "trip:") + tripId)
 
     /** Opens Loopd for [target], such as `book:<id>` (see `JourneyApi.takeOpened`). */
-    fun open(context: Context, target: String): PendingIntent {
-        val intent = Intent(context, LoopdActivity::class.java)
-            .setAction("com.pursoth.loopd.journey.open.$target")
-            .putExtra(EXTRA_OPEN, target)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    }
+    fun open(context: Context, target: String): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        openIntent(context, target),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    fun openIntent(context: Context, target: String): Intent = Intent(context, LoopdActivity::class.java)
+        .setAction("com.pursoth.loopd.journey.open.$target")
+        .putExtra(EXTRA_OPEN, target)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** The phone's dialer with [number] filled in. Nothing is called until the owner presses call. */
     fun dialIntent(number: String): Intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))

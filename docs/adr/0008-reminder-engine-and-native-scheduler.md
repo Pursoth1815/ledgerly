@@ -97,11 +97,24 @@ Each task with a time and a reminder gets one notification, and the daily summar
 
 ## Document expiry reminders (Phase 8, part 3, 11 Dec 2026)
 
-Each Vault document with an expiry date gets one notification at 9:00 am, 14 days before (owner, 11 Dec 2026; mockup V10). Built the way the card bills' due-day notification is.
+Each Vault document with an expiry date gets one notification at 9:00 am, a month before (owner, 2 Jan 2027; it was 14 days; mockup V10). A date in a shorter month uses its last day. Built the way the card bills' due-day notification is.
 
-- **Dart** (`core/reminders/document_reminders.dart`) sends each document's name, expiry date and reminder day (14 days before, even when that day has passed) whenever the documents change.
-- **Kotlin** (`documents/`): `DocumentKeeper` holds the rules, without Android calls, and is tested on the JVM. It works out the day once, when it first sees a date: the reminder day, or the next morning when that day has passed; none for a date today or past. One alarm-clock alarm, an ordinary one 10 minutes earlier without exact alarms. A reminder missed while the phone was off still comes, until the end of the expiry date. Unlike a bill, a reminder that is over is kept until Dart leaves the document out, so the same date never brings it again.
-- It writes the title when it shows it ("expires in 14 days"), stays until tapped or swiped, is put back quietly after a restart, and goes when the document expires, is deleted or loses its date.
+- **Dart** (`core/reminders/document_reminders.dart`) sends each document's name, expiry date and reminder day (a month before, even when that day has passed) whenever the documents change.
+- **Kotlin** (`documents/`): `DocumentKeeper` holds the rules, without Android calls, and is tested on the JVM. It works out the day once, when it first sees a date: the reminder day, or the next morning when that day has passed; none for a date today or past. One alarm-clock alarm, an ordinary one 10 minutes earlier without exact alarms. A reminder missed while the phone was off still comes, until the end of the expiry date. Unlike a bill, a reminder that is over is kept until Dart leaves the document out, so the same date never brings it again, also when only the rule for the reminder day changes.
+- It writes the title when it shows it ("expires in 31 days"), stays until tapped or swiped, is put back quietly after a restart, and goes when the document expires, is deleted or loses its date.
 - **Channel:** "Vault documents" (high, with sound). The lock screen shows only "A document expires soon".
 - **Opening Loopd:** a tap opens the document, after App lock and the Vault lock; a document deleted since opens the Vault.
 - **Not Yet Verified:** everything on the phone. iOS has none (Coming Soon).
+
+## Reminders that ring (2 Jan 2027)
+
+Tasks with a time, Agenda payments, card bills, document expiry and the time to book a ticket ring like an alarm (owner, 2 Jan 2027; mockup group 43). Journeys, shows, payments to confirm and the daily summary do not.
+
+- **Android rings, not Loopd.** HiOS freezes Loopd, and a service that plays a sound can be stopped. So `ring/Rings.kt` shows one more notification on its own channel, "Alarms", with the phone's alarm sound at the alarm volume, which plays on silent. `FLAG_INSISTENT` repeats it, and `setTimeoutAfter` ends it after a minute, even while Loopd is frozen.
+- **The reminder's own notification** is drawn at the same time without a sound, and is what stays when nobody answers.
+- **The screen** is that notification's full-screen intent: `RingActivity`, plain Android views, without Flutter, the database or App lock. It shows only what may be seen on a locked phone. Without the full-screen permission, or while the phone is in use, Android shows the strip instead.
+- **Snooze** for card bills, documents and tickets is kept in their own stores and set again after a restart; tasks use the snooze they had.
+- **Do Not Disturb** still decides: Android lets alarms through unless the owner turned that off.
+- **Turned down:** a foreground service with a media player (HiOS can freeze or stop it, and it needs one more permission), and the Clock app's own alarms (they can't be changed or removed by Loopd).
+- **On the owner's phone (2 Jan 2027, HiOS 16.3):** a task rang over the locked screen, full screen and with its sound.
+- **Not Yet Verified:** the strip, two alarms at once, and a card bill, a document and a ticket to book on their real day. iOS: Coming Soon.

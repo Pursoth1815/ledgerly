@@ -183,6 +183,10 @@ class _TripSheetState extends ConsumerState<TripSheet> {
   int? _remindMinute;
   TripQuota _quota = TripQuota.general;
   TatkalClass _tatkalClass = TatkalClass.ac;
+
+  /// A trip to book doesn't ask for its places (owner, 1 Jan 2027). They show
+  /// only when it has some, such as spoken ones, to change them.
+  bool _hasPlaces = false;
   bool _saving = false;
   String? _error;
 
@@ -220,11 +224,13 @@ class _TripSheetState extends ConsumerState<TripSheet> {
 
   DateTime get _bookByDay => _tatkal ? tatkalBookBy(_date) : _bookBy ?? defaultBookBy(_date, _today);
 
-  int get _opensMinute => bookingOpensMinute(
+  int get _usualMinute => bookingRemindMinute(
     _kind,
     quota: _kind == TripKind.train ? _quota : null,
     tatkalClass: _tatkal ? _tatkalClass : null,
   );
+
+  bool get _placeSaid => _from.text.trim().isNotEmpty || _to.text.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -270,6 +276,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
       }
     }
     if (widget.review case final draft?) _fill(trip, draft);
+    _hasPlaces = _placeSaid;
     for (final field in _fields) {
       field.addListener(() => setState(() => _error = null));
     }
@@ -461,7 +468,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
 
   Future<void> _pickRemind() async {
     FocusScope.of(context).unfocus();
-    final minute = _remindMinute ?? _opensMinute;
+    final minute = _remindMinute ?? _usualMinute;
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
@@ -492,7 +499,7 @@ class _TripSheetState extends ConsumerState<TripSheet> {
     bookBy: _planned ? _bookByDay : null,
     quota: _planned && _kind == TripKind.train ? _quota : null,
     tatkalClass: _planned && _tatkal ? _tatkalClass : null,
-    remindMinute: _planned ? _remindMinute ?? _opensMinute : null,
+    remindMinute: _planned ? _remindMinute ?? _usualMinute : null,
     file: _planned ? null : _file,
   );
 
@@ -644,50 +651,53 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                       selected: _planned,
                       onChanged: (planned) => setState(() {
                         _planned = planned;
+                        _hasPlaces = _placeSaid;
                         _error = null;
                       }),
                     ),
                     const SizedBox(height: LoopdSpace.lg),
                   ],
                 ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PlaceField(
-                        label: 'From',
-                        hint: train ? 'Station code' : 'Bus stand',
-                        controller: _from,
-                        fieldKey: TripSheet.fromKey,
-                        codes: train,
-                        ask: _reviewing,
+                if (!_planned || _hasPlaces) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _PlaceField(
+                          label: 'From',
+                          hint: train ? 'Station code' : 'Bus stand',
+                          controller: _from,
+                          fieldKey: TripSheet.fromKey,
+                          codes: train,
+                          ask: _reviewing,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: LoopdSpace.sm),
-                    LoopdRoundButton(
-                      key: TripSheet.swapKey,
-                      icon: Icons.swap_horiz_rounded,
-                      label: 'Swap from and to',
-                      background: c.buttonFill,
-                      foreground: c.onButton,
-                      size: 40,
-                      iconSize: 18,
-                      onTap: _swap,
-                    ),
-                    const SizedBox(width: LoopdSpace.sm),
-                    Expanded(
-                      child: _PlaceField(
-                        label: 'To',
-                        hint: train ? 'Station code' : 'Bus stand',
-                        controller: _to,
-                        fieldKey: TripSheet.toKey,
-                        codes: train,
-                        ask: _reviewing,
+                      const SizedBox(width: LoopdSpace.sm),
+                      LoopdRoundButton(
+                        key: TripSheet.swapKey,
+                        icon: Icons.swap_horiz_rounded,
+                        label: 'Swap from and to',
+                        background: c.buttonFill,
+                        foreground: c.onButton,
+                        size: 40,
+                        iconSize: 18,
+                        onTap: _swap,
                       ),
-                    ),
-                  ],
-                ),
-                if (_planned && train) ...[
+                      const SizedBox(width: LoopdSpace.sm),
+                      Expanded(
+                        child: _PlaceField(
+                          label: 'To',
+                          hint: train ? 'Station code' : 'Bus stand',
+                          controller: _to,
+                          fieldKey: TripSheet.toKey,
+                          codes: train,
+                          ask: _reviewing,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: LoopdSpace.lg),
+                ],
+                if (_planned && train) ...[
                   TripChoices<TripQuota>(
                     choices: const [(TripQuota.general, 'General'), (TripQuota.tatkal, 'Tatkal')],
                     selected: _quota,
@@ -701,8 +711,8 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                       onChanged: (tatkalClass) => _rebook(() => _tatkalClass = tatkalClass),
                     ),
                   ],
+                  const SizedBox(height: LoopdSpace.lg),
                 ],
-                const SizedBox(height: LoopdSpace.lg),
                 _RowsCard(
                   rows: [
                     _PickRow(
@@ -749,10 +759,10 @@ class _TripSheetState extends ConsumerState<TripSheet> {
                       _PickRow(
                         key: TripSheet.remindKey,
                         label: 'Remind me at',
-                        sub: (_remindMinute ?? _opensMinute) == _opensMinute
+                        sub: (_remindMinute ?? _usualMinute) == _usualMinute
                             ? opensText(_kind, train ? _quota : null, _tatkal ? _tatkalClass : null)
                             : null,
-                        value: reminderText(_remindMinute ?? _opensMinute),
+                        value: reminderText(_remindMinute ?? _usualMinute),
                         onTap: _pickRemind,
                       ),
                     ],
@@ -1238,6 +1248,7 @@ class _PickRow extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: LoopdSpace.sm),
             Text(
               onTap == null ? value : '$value ›',
               style: LoopdType.bodyStrong.copyWith(

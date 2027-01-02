@@ -290,6 +290,11 @@ int bookingOpensMinute(TripKind kind, {TripQuota? quota, TatkalClass? tatkalClas
       (TripKind.train, _, _) => 8 * 60,
     };
 
+/// When a planned trip reminds unless changed: as booking opens, and for Tatkal
+/// 10 minutes before, to be ready for it (owner, 1 Jan 2027).
+int bookingRemindMinute(TripKind kind, {TripQuota? quota, TatkalClass? tatkalClass}) =>
+    bookingOpensMinute(kind, quota: quota, tatkalClass: tatkalClass) - (quota == TripQuota.tatkal ? 10 : 0);
+
 /// The only day Tatkal can be booked: the day before travel.
 DateTime tatkalBookBy(DateTime travelDate) => DateTime(travelDate.year, travelDate.month, travelDate.day - 1);
 

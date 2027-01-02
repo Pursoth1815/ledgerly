@@ -44,12 +44,11 @@ String reminderText(int minute) {
   return '$twelve:${(minute % 60).toString().padLeft(2, '0')} ${hour < 12 ? 'am' : 'pm'}';
 }
 
-/// Why the book-by reminder comes when it does, while it is at the time
-/// booking opens.
+/// Why the book-by reminder comes when it does, while its time is not changed.
 String opensText(TripKind kind, TripQuota? quota, TatkalClass? tatkalClass) => switch ((kind, quota, tatkalClass)) {
   (TripKind.bus, _, _) => 'When bus booking opens',
-  (TripKind.train, TripQuota.tatkal, TatkalClass.nonAc) => 'When Tatkal Non-AC booking opens',
-  (TripKind.train, TripQuota.tatkal, _) => 'When Tatkal AC booking opens',
+  (TripKind.train, TripQuota.tatkal, TatkalClass.nonAc) => '10 minutes before Tatkal Non-AC booking opens',
+  (TripKind.train, TripQuota.tatkal, _) => '10 minutes before Tatkal AC booking opens',
   (TripKind.train, _, _) => 'When train booking opens',
 };
 
@@ -58,9 +57,11 @@ String opensText(TripKind kind, TripQuota? quota, TatkalClass? tatkalClass) => s
 String bookByReminderText(Trip trip) {
   final minute = trip.remindMinute;
   if (minute == null) return '';
-  final opens = bookingOpensMinute(trip.kind, quota: trip.quota, tatkalClass: trip.tatkalClass);
+  final usual = bookingRemindMinute(trip.kind, quota: trip.quota, tatkalClass: trip.tatkalClass);
   final when = 'A reminder at ${reminderText(minute)}';
-  if (minute == opens) return '$when, w${opensText(trip.kind, trip.quota, trip.tatkalClass).substring(1)}';
+  if (minute == usual) {
+    return '$when, ${opensText(trip.kind, trip.quota, trip.tatkalClass).replaceFirst('When', 'when')}';
+  }
   return switch (trip.tatkalClass) {
     TatkalClass.ac when trip.quota == TripQuota.tatkal => '$when · Tatkal AC',
     TatkalClass.nonAc when trip.quota == TripQuota.tatkal => '$when · Tatkal Non-AC',

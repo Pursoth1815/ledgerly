@@ -51,7 +51,7 @@ void main() {
   testWidgets('each choice is saved at once, and the preview follows the snooze', (tester) async {
     final database = await pump(tester);
     expect(find.text('On · At the time'), findsOneWidget);
-    expect(find.text('Snooze 30 min'), findsOneWidget);
+    expect(find.text('Snooze 10 min'), findsOneWidget);
 
     await tester.tap(find.text('10 min before'));
     await tester.pumpAndSettle();

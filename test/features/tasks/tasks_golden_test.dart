@@ -301,6 +301,47 @@ void main() {
       ),
     );
 
+    testWidgets('Later, one paid early and more than fit (44b), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        planner,
+        seeded: false,
+        spend: (_, tasks) async {
+          await payments(tasks, late: false);
+          final next = (await tasks.tasks()).firstWhere((task) => task.title == 'Lakeflix');
+          await tasks.pay(next.id, paidOn: day(0), categoryId: 'category-subscriptions', expenseId: 'e1');
+        },
+      );
+      await openTasks(tester);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      expect(find.text('4 payments left, ₹199 paid'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_later_paid_$name.png'));
+    });
+
+    testWidgets('Later, all paid (44c), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        planner,
+        seeded: false,
+        spend: (_, tasks) async {
+          for (final (title, rupees, due) in [('Lakenet', 859, 4), ('Lakeflix', 199, 8), ('Rent', 12000, 16)]) {
+            final id = await tasks.add(TaskInput(title: title, due: day(due), amountPaise: rupees * 100));
+            await tasks.pay(id, paidOn: day(0), categoryId: 'category-bills', expenseId: 'e-$title');
+          }
+        },
+      );
+      await openTasks(tester);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      expect(find.text('All paid'), findsOneWidget);
+      expect(find.text('₹13,058 paid, nothing left'), findsOneWidget);
+      expect(find.text('Nothing coming up. Tap here to add a task.'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_later_all_paid_$name.png'));
+    });
+
     testWidgets('Repeat? on Today (27), $name', (tester) async {
       await pump(
         tester,
@@ -354,6 +395,24 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_bank_later_$name.png'));
     });
 
+    testWidgets('Today after Paid (45), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        todayCard,
+        seeded: false,
+        spend: (_, tasks) async {
+          await tasks.add(TaskInput(title: 'Call the plumber', due: day(0), minute: 18 * 60));
+          await tasks.add(TaskInput(title: 'Return library book', due: day(-1)));
+          await tasks.add(TaskInput(title: 'Lakenet', due: day(0), repeat: TaskRepeat.monthly, amountPaise: 85900));
+          final id = (await tasks.tasks()).singleWhere((task) => task.isPayment).id;
+          await tasks.pay(id, paidOn: now, categoryId: 'category-bills', expenseId: 'e1');
+        },
+      );
+      expect(find.text('2 left today'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_paid_$name.png'));
+    });
+
     testWidgets('From your bank, on Today (27d), $name', (tester) async {
       await pump(
         tester,
@@ -375,7 +434,7 @@ void main() {
       await openTasks(tester);
       await tester.tap(find.text('Later'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Lakeflix'));
+      await tester.tap(find.text('Lakeflix').last);
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/payment_tapped_$name.png'));
     });

@@ -55,7 +55,14 @@ mixin PaymentRows<W extends ConsumerStatefulWidget> on ConsumerState<W>, SingleT
     super.dispose();
   }
 
-  Widget paymentRow(Task payment, {required String line, required String keyPrefix, double minHeight = 60}) {
+  Widget paymentRow(
+    Task payment, {
+    required String line,
+    required String keyPrefix,
+    double minHeight = 60,
+    bool onLine = false,
+    bool stays = false,
+  }) {
     final now = clock();
     final categories = ref.watch(expenseCategoriesProvider).value ?? const <LedgerCategory>[];
     return PaymentRow(
@@ -68,6 +75,8 @@ mixin PaymentRows<W extends ConsumerStatefulWidget> on ConsumerState<W>, SingleT
       expanded: !payment.isDone && _expanded == payment.id && _paid == null,
       minHeight: minHeight,
       paid: _paid?.id == payment.id ? _moment : null,
+      onLine: onLine,
+      stays: stays,
       // A closed one opens its sheet, as a done task does. The bank's row
       // opens New payment filled in.
       onTap: payment.isFromBank

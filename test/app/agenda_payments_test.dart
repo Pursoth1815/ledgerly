@@ -75,7 +75,7 @@ void main() {
   testWidgets('Paid on Today opens the form filled in; closing it changes nothing', (tester) async {
     await pumpLoopdApp(tester, seed: seed);
     await settle(tester);
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
     await tap(tester, paid());
     expect(find.byType(ExpenseSheet), findsOneWidget);
     expect(find.text('859'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
 
     await tap(tester, find.bySemanticsLabel('Close').last);
     expect(find.byType(ExpenseSheet), findsNothing);
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
     expect((await tasks.task(id))!.due, today);
     expect(await tasks.tasks(), hasLength(1));
   });
@@ -110,7 +110,7 @@ void main() {
     await settle(tester);
     await tap(tester, paid());
     await save(tester);
-    expect(find.text('Agenda · 1 due'), findsNothing);
+    expect(find.text('1 left today'), findsNothing);
     final series = (await tasks.task(id))!;
     expect((series.due, series.categoryId), (next, 'category-food'));
     final expenseId = (await tasks.tasks()).singleWhere((task) => task.isDone).expenseId!;
@@ -120,7 +120,7 @@ void main() {
     expect(await ledger.getExpense(expenseId), isNull);
     expect((await tasks.task(id))!.due, today);
     expect(await tasks.tasks(), hasLength(1));
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
   });
 
   testWidgets('deleting the saved expense later opens the payment again', (tester) async {
@@ -131,7 +131,7 @@ void main() {
     final expenseId = (await tasks.tasks()).singleWhere((task) => task.isDone).expenseId!;
     await ledger.delete(expenseId);
     await settle(tester);
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
   });
 
   testWidgets('Paid on the notification opens the form over the Agenda; one closed since does not', (tester) async {

@@ -9,6 +9,7 @@ import '../../../design_system/loopd_motion.dart';
 import '../../../design_system/loopd_spacing.dart';
 import '../../../design_system/loopd_typography.dart';
 import '../../expenses/expenses.dart' show CategoryTile;
+import 'agenda_line.dart';
 import 'task_row.dart';
 import 'task_text.dart';
 
@@ -30,6 +31,8 @@ class PaymentRow extends StatelessWidget {
     this.lineColor,
     this.minHeight = 60,
     this.paid,
+    this.onLine = false,
+    this.stays = false,
     super.key,
   });
 
@@ -53,6 +56,12 @@ class PaymentRow extends StatelessWidget {
   /// and the row closes.
   final Animation<double>? paid;
 
+  /// On Today's line (mockup 45): a round icon, and paid in green.
+  final bool onLine;
+
+  /// Once paid, the row stays as a tick instead of closing.
+  final bool stays;
+
   @override
   Widget build(BuildContext context) {
     final running = paid;
@@ -61,7 +70,7 @@ class PaymentRow extends StatelessWidget {
     return AnimatedBuilder(
       animation: running,
       builder: (context, _) {
-        final shut = reduced ? 0.0 : PaidMoment.shut.transform(running.value);
+        final shut = reduced || stays ? 0.0 : PaidMoment.shut.transform(running.value);
         return ClipRect(
           child: Align(
             alignment: Alignment.topCenter,
@@ -103,7 +112,8 @@ class PaymentRow extends StatelessWidget {
                       title: payment.title,
                       line: line,
                       done: done,
-                      lineColor: lineColor,
+                      strike: !onLine,
+                      lineColor: done && onLine ? c.money : lineColor,
                       titleLines: 1,
                       note: note,
                       strongNote: payment.overUsualPaise > 0,
@@ -111,7 +121,7 @@ class PaymentRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: LoopdSpace.md),
+              SizedBox(width: onLine ? LoopdSpace.sm : LoopdSpace.md),
               ExcludeSemantics(
                 child: Text(amount, style: LoopdType.amount.copyWith(color: done ? c.textMuted : c.textPrimary)),
               ),
@@ -122,7 +132,7 @@ class PaymentRow extends StatelessWidget {
                   spoken: 'Paid: ${payment.title}',
                   onTap: onPay,
                   minWidth: 64,
-                  height: 36,
+                  height: onLine ? 44 : 36,
                   background: c.moneyTint,
                   foreground: c.money,
                 ),
@@ -132,7 +142,7 @@ class PaymentRow extends StatelessWidget {
         ),
         if (expanded)
           Padding(
-            padding: const EdgeInsets.only(left: 48, bottom: LoopdSpace.sm),
+            padding: EdgeInsets.only(left: onLine ? AgendaLine.size + LoopdSpace.md : 48, bottom: LoopdSpace.sm),
             child: Wrap(
               spacing: LoopdSpace.sm,
               children: [
@@ -151,12 +161,13 @@ class PaymentRow extends StatelessWidget {
     spoken: '$label: ${payment.title}',
     onTap: onTap,
     height: 34,
-    background: c.surfaceRaised,
+    background: onLine ? AgendaLine.raised(c) : c.surfaceRaised,
     foreground: c.textPrimary,
   );
 
   Widget _icon(LoopdColors c, double tick) {
     final look = category;
+    if (onLine) return AgendaPaymentCircle(category: look, paid: payment.isDone ? 1 : tick);
     final tile = look == null
         ? LoopdCategoryTile(color: c.surfaceRaised, glyph: c.textPrimary, icon: 'rupee', size: 36)
         : CategoryTile(colour: look.colour, icon: look.icon, size: 36);

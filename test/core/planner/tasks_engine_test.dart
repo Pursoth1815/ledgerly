@@ -311,6 +311,22 @@ void main() {
     );
   });
 
+  test('a payment paid early stays ticked until its due day is over; a skipped one does not', () async {
+    Future<String> add(String title, DateTime due) =>
+        tasks.add(TaskInput(title: title, due: due, repeat: TaskRepeat.monthly, amountPaise: 85900));
+    final paid = await add('Lakenet', DateTime(2026, 12, 18));
+    await tasks.pay(paid, paidOn: now, categoryId: 'category-bills', paidPaise: 86000, expenseId: 'e1');
+    await tasks.skip(await add('Lakeflix', DateTime(2026, 12, 19)));
+    final all = await tasks.tasks();
+    List<String> ticked(DateTime day) => [
+      for (final task in TaskLists.paidAhead(all, day)) '${task.title} ${task.due.day} ${task.shownPaise}',
+    ];
+    expect(ticked(now), ['Lakenet 18 86000']);
+    expect(ticked(DateTime(2026, 12, 18, 23)), ['Lakenet 18 86000']);
+    expect(ticked(DateTime(2026, 12, 19)), isEmpty);
+    expect(TaskLists.paymentsAhead(all, now), isEmpty, reason: 'both moved to January');
+  });
+
   test('delete and restore', () async {
     final id = await tasks.add(TaskInput(title: 'Book tickets', due: now, minute: 600, remind: TaskRemind.oneHour));
     final deleted = await tasks.delete(id);

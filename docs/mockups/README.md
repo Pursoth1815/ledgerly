@@ -454,6 +454,27 @@ What differs from the drawings, or was settled while building:
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
 
+## Review round 106: the Agenda on Today (2 Jan 2027)
+
+The owner asked for a new design and chose 45a, the line, from three (`TodayAgenda.dc.html`, group 45). Turned down: 45b, a diary page, and 45c, the next one big. 45a replaces the card of 25f and 25g; what it carries, the order of its rows and the limit of three stay the same.
+
+- **Its use:** see what is still left today, and finish it with one tap.
+- **The top:** "3 left today", and under it what is to pay, what was paid today and how many are late. "1 for tomorrow" when a payment due tomorrow is all there is.
+- **The line:** a payment is its category's icon, a task is an empty circle to tap, red while late, and "1 more" is a dashed circle at the end.
+- **Done:** a payment paid today stays as a green tick with "Paid", as a ticked task does, while there is room in the three rows. The card still goes once nothing is left.
+- **The words:** "Late, since yesterday" and "18:00", in place of "Overdue · yesterday" and "Today · 18:00".
+- **Built differently from the drawing:** the question keeps its orange dot, which means "needs you" everywhere. The payment is first, then the rest in their usual order.
+
+## Review round 105: what is left to pay (2 Jan 2027)
+
+Approved by the owner and built (`LaterCard.dc.html`, group 44). The old card had small dots on a line, and a white dot said nothing.
+
+- **Its use:** how much still has to be paid in the next 30 days, what, and when, without opening anything.
+- **Before you pay (44a):** the amount still to pay, how many payments, and each payment as its own icon with its name and day, in order.
+- **After you pay (44b):** the amount goes down, "3 payments left, ₹859 paid", and that payment stays in its place with a green tick and "Paid" until its own due day has passed.
+- **All paid (44c):** "All paid", how much was paid, and "nothing left". The card stays even when nothing else is coming up.
+- **As built:** more than four payments slide sideways. The card only shows; Paid, Skip and Edit are on the rows below, as before. A skipped payment leaves the card.
+
 ## Review round 104: reminders that ring (2 Jan 2027)
 
 Approved by the owner and built (`Alarm.dc.html`, group 43, ADR 0008).

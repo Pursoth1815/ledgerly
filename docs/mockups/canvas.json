@@ -4210,6 +4210,42 @@
       "w": 820,
       "x": 3760,
       "y": 86410
+    },
+    "LaterCard.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 800,
+      "w": 1250,
+      "title": "44 · Next 30 days",
+      "x": 0,
+      "y": 87650
+    },
+    "LaterCardLight.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 800,
+      "w": 1250,
+      "title": "44 · Next 30 days (light)",
+      "x": 3760,
+      "y": 87650
+    },
+    "TodayAgenda.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 1142,
+      "w": 1250,
+      "title": "45 · Agenda on Today",
+      "x": 0,
+      "y": 88710
+    },
+    "TodayAgendaLight.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 1142,
+      "w": 1250,
+      "title": "45 · Agenda on Today (light)",
+      "x": 3760,
+      "y": 88710
     }
   },
   "createdOnFiles": {
@@ -4964,6 +5000,38 @@
       "w": 250,
       "x": 3760,
       "y": 86290
+    },
+    "group44Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "44 · Agenda, Later: the next 30 days, approved",
+      "x": 0,
+      "y": 87520
+    },
+    "group44Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "44 · Agenda, Later: the next 30 days (light)",
+      "x": 3760,
+      "y": 87520
+    },
+    "group45Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "45 · Agenda on Today: 45a chosen",
+      "x": 0,
+      "y": 88580
+    },
+    "group45Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "45 · Agenda on Today (light)",
+      "x": 3760,
+      "y": 88580
     }
   },
   "order": [
@@ -5439,7 +5507,11 @@
     "VoiceBarLight.dc.html",
     "VoiceLight.dc.html",
     "Alarm.dc.html",
-    "AlarmLight.dc.html"
+    "AlarmLight.dc.html",
+    "LaterCard.dc.html",
+    "LaterCardLight.dc.html",
+    "TodayAgenda.dc.html",
+    "TodayAgendaLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5514,6 +5586,10 @@
     "group42Dark",
     "group42Light",
     "group43Dark",
-    "group43Light"
+    "group43Light",
+    "group44Dark",
+    "group44Light",
+    "group45Dark",
+    "group45Light"
   ]
 }

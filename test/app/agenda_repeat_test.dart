@@ -159,13 +159,13 @@ void main() {
     await tap(tester, find.text('Agenda'));
     await tap(tester, find.text('Later'));
     expect(find.text('about ₹225'), findsOneWidget);
-    expect(find.text('Next 30 days'), findsOneWidget);
+    expect(find.text('To pay in the next 30 days'), findsOneWidget);
     expect(find.text('₹225'), findsOneWidget, reason: 'the total has no "about"');
   });
 
   testWidgets("the bank's row: no Paid; a tap adds it as a payment, and it stays one row", (tester) async {
     await open(tester, () => tell('Lake Play', 640, 0));
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
     expect(find.text('Due today · from your bank'), findsOneWidget);
     expect(find.bySemanticsLabel('Paid: Lake Play'), findsNothing);
 
@@ -176,7 +176,7 @@ void main() {
     await tap(tester, find.text('Add payment'));
     final added = (await saved()).single;
     expect((added.title, added.amountPaise, added.due), ('Lake Play', 64000, today));
-    expect(find.text('Agenda · 1 due'), findsOneWidget);
+    expect(find.text('1 left today'), findsOneWidget);
     expect(find.text('Lake Play'), findsOneWidget);
     expect(find.text('Due today · from your bank'), findsNothing);
     expect(find.bySemanticsLabel('Paid: Lake Play'), findsOneWidget);

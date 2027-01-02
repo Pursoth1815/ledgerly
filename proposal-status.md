@@ -945,3 +945,9 @@ Merged (#165):
 - Snooze is 10 minutes. A Task reminders setting saved earlier is kept.
 - **On the owner's phone (2 Jan 2027):** a task rang over the locked screen, full screen and with its sound.
 - **Not Yet Verified:** the strip while the phone is in use, two alarms at once, and a card bill, a document and a ticket to book on their real day. iOS: Coming Soon.
+
+**What is left to pay, in Later, and the Agenda on Today (`feat/payments-ahead-card`, approved by the owner on 2 Jan 2027, no database change)**
+
+- The next 30 days card says what is left, how much was paid, and shows each payment by its icon, name and day. A paid one keeps its place with a green tick until its due day passes (canvas group 44, round 105).
+- The Agenda card on Today is a line of circles that turn into green ticks, with "3 left today" above it (canvas group 45, 45a, round 106). Its rows and their order are as before.
+- **Not Yet Verified:** both cards on the owner's phone. iOS: Not Yet Verified.

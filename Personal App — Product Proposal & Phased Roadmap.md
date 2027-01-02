@@ -544,8 +544,8 @@ A task with an amount is a **payment**, such as rent, a recharge, a subscription
 | Next date | One time at a time, so a second missed month still shows. Every so many days counts from the due date, or the day you paid if later; paying early loses no days |
 | Deleting the expense | Opens the payment again, on its date; Undo closes it again |
 | Not seen yet | A payment past its date, grey from the day after and orange from the fourth day, as weekends and bank holidays delay debits |
-| Totals | "₹859 to pay today" in Today, and the next 30 days in Later |
-| On Today | Three rows at most: payments not seen yet, payments due today, overdue tasks, today's tasks, then payments due tomorrow |
+| Totals | "₹859 to pay today" in Today. In Later, what is left to pay in the next 30 days, with each payment’s icon, name and day, and a green tick once it is paid (owner, 2 Jan 2027) |
+| On Today | How much is left today, then a line of three rows at most, with a green tick for what was paid or done today (owner, 2 Jan 2027): payments not seen yet, payments due today, overdue tasks, today's tasks, then payments due tomorrow |
 | Not in it | Credit card bills, which keep their own card on Today |
 
 **Matching (built 26 December 2026):** an expense saved from a detected payment, or typed in, closes its Agenda payment when the shop and the amount are the same, and the toast says so with Undo. When only one of them is, Loopd asks once, "Was this Lakeflix?", and after Yes remembers the shop and that the amount changes. When more than one payment fits, it asks which. Paid looks in Money and the Review Inbox first, and a bank message about a payment saved already asks "Is this the same payment?", so nothing is counted twice.

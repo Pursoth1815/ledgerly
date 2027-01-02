@@ -277,7 +277,7 @@ void main() {
 
     await tap(tester, find.text('Later'));
     expect(find.text('Next 7 days'), findsOneWidget);
-    expect(find.text('Next 30 days'), findsNothing, reason: 'no payments, no total');
+    expect(find.text('To pay in the next 30 days'), findsNothing, reason: 'no payments, no total');
     expect(lineOf(tester, 'Pack for the trip'), 'Wed 16 Dec · 20:00');
     expect(find.text('Book CBE ticket'), findsOneWidget);
     expect(find.text('Fri 18 Dec · from Tickets'), findsOneWidget);
@@ -443,14 +443,15 @@ void main() {
         await addPayment(tasks, 1, title: 'Lakeflix', rupees: 199, repeat: TaskRepeat.monthly);
       },
     );
-    expect(find.text('Next 30 days'), findsNothing, reason: 'only in Later');
+    expect(find.text('To pay in the next 30 days'), findsNothing, reason: 'only in Later');
     await tap(tester, find.text('Later'));
     expect(find.text('₹1,058'), findsOneWidget);
-    expect(find.text('Next: Lakeflix, tomorrow'), findsOneWidget);
+    expect(find.text('2 payments'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
     expect(find.text('Wed 16 Dec · monthly'), findsOneWidget);
     expect(find.text('Paid'), findsNothing);
 
-    await tap(tester, find.text('Lakeflix'));
+    await tap(tester, find.text('Lakeflix').last);
     await tap(tester, find.text('Paid'));
     expect(paid!.title, 'Lakeflix');
     expect((await tasks.tasks()).every((task) => !task.isDone), isTrue, reason: 'the form was closed, not saved');
@@ -461,7 +462,7 @@ void main() {
     expect((await tasks.tasks()).firstWhere((task) => task.title == 'Lakeflix').due, day(1));
     await clearToast(tester);
 
-    await tap(tester, find.text('Lakeflix'));
+    await tap(tester, find.text('Lakeflix').last);
     await tap(tester, find.text('Skip this time'));
     await clearToast(tester);
     await tap(tester, find.text('Completed'));

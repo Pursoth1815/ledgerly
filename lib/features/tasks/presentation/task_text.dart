@@ -88,13 +88,14 @@ String laterLine(Task task) => [
   weekdayDate(task.due),
   if (task.minute case final minute? when !task.isPayment) taskTime(minute),
   ?repeatText(task)?.toLowerCase(),
-  if (task.isFromBank) _fromBank,
+  if (task.isFromBank && task.paidFrom == null) _fromBank,
 ].join(' · ');
 
 const _fromBank = 'from your bank';
 
-/// [due], and that the bank told of it: "Due today · from your bank".
-String _dueText(Task payment, String due) => payment.isFromBank ? '$due · $_fromBank' : due;
+/// [due], and that the bank told of it when its card is not known: "Due today
+/// · from your bank".
+String _dueText(Task payment, String due) => payment.isFromBank && payment.paidFrom == null ? '$due · $_fromBank' : due;
 
 /// The line under a payment due by now in the Agenda (mockups 25 and 25c):
 /// "Every 84 days", "Due yesterday" or "Due Wed 11 Nov".

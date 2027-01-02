@@ -92,6 +92,8 @@ class CaptureInboxEngine {
           amountPaise: debit.amountPaise,
           due: debit.due,
           toldAt: message.receivedAt,
+          cardCode: senderCode(message.address),
+          cardLast4: debit.cardLast4,
           reference: debit.reference,
         );
       }

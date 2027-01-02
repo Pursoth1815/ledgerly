@@ -12468,6 +12468,24 @@ class $BankDebitsTable extends BankDebits with TableInfo<$BankDebitsTable, BankD
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cardCodeMeta = const VerificationMeta('cardCode');
+  @override
+  late final GeneratedColumn<String> cardCode = GeneratedColumn<String>(
+    'card_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardLast4Meta = const VerificationMeta('cardLast4');
+  @override
+  late final GeneratedColumn<String> cardLast4 = GeneratedColumn<String>(
+    'card_last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _referenceMeta = const VerificationMeta('reference');
   @override
   late final GeneratedColumn<String> reference = GeneratedColumn<String>(
@@ -12496,7 +12514,18 @@ class $BankDebitsTable extends BankDebits with TableInfo<$BankDebitsTable, BankD
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, shopKey, amountPaise, dueDate, reference, taskId, toldAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    shopKey,
+    amountPaise,
+    dueDate,
+    cardCode,
+    cardLast4,
+    reference,
+    taskId,
+    toldAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -12531,6 +12560,12 @@ class $BankDebitsTable extends BankDebits with TableInfo<$BankDebitsTable, BankD
     } else if (isInserting) {
       context.missing(_dueDateMeta);
     }
+    if (data.containsKey('card_code')) {
+      context.handle(_cardCodeMeta, cardCode.isAcceptableOrUnknown(data['card_code']!, _cardCodeMeta));
+    }
+    if (data.containsKey('card_last4')) {
+      context.handle(_cardLast4Meta, cardLast4.isAcceptableOrUnknown(data['card_last4']!, _cardLast4Meta));
+    }
     if (data.containsKey('reference')) {
       context.handle(_referenceMeta, reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta));
     }
@@ -12556,6 +12591,8 @@ class $BankDebitsTable extends BankDebits with TableInfo<$BankDebitsTable, BankD
       shopKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}shop_key'])!,
       amountPaise: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_paise'])!,
       dueDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}due_date'])!,
+      cardCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}card_code']),
+      cardLast4: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}card_last4']),
       reference: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reference']),
       taskId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}task_id']),
       toldAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}told_at'])!,
@@ -12582,6 +12619,11 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
   /// The day it is due by, yyyy-mm-dd.
   final String dueDate;
 
+  /// The credit card it will be taken from: its bank's SMS code, and its
+  /// last four digits, null for one told before they were kept.
+  final String? cardCode;
+  final String? cardLast4;
+
   /// The bank's reference for the standing instruction, the same each time.
   final String? reference;
 
@@ -12597,6 +12639,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
     required this.shopKey,
     required this.amountPaise,
     required this.dueDate,
+    this.cardCode,
+    this.cardLast4,
     this.reference,
     this.taskId,
     required this.toldAt,
@@ -12609,6 +12653,12 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
     map['shop_key'] = Variable<String>(shopKey);
     map['amount_paise'] = Variable<int>(amountPaise);
     map['due_date'] = Variable<String>(dueDate);
+    if (!nullToAbsent || cardCode != null) {
+      map['card_code'] = Variable<String>(cardCode);
+    }
+    if (!nullToAbsent || cardLast4 != null) {
+      map['card_last4'] = Variable<String>(cardLast4);
+    }
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
     }
@@ -12626,6 +12676,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
       shopKey: Value(shopKey),
       amountPaise: Value(amountPaise),
       dueDate: Value(dueDate),
+      cardCode: cardCode == null && nullToAbsent ? const Value.absent() : Value(cardCode),
+      cardLast4: cardLast4 == null && nullToAbsent ? const Value.absent() : Value(cardLast4),
       reference: reference == null && nullToAbsent ? const Value.absent() : Value(reference),
       taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
       toldAt: Value(toldAt),
@@ -12640,6 +12692,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
       shopKey: serializer.fromJson<String>(json['shopKey']),
       amountPaise: serializer.fromJson<int>(json['amountPaise']),
       dueDate: serializer.fromJson<String>(json['dueDate']),
+      cardCode: serializer.fromJson<String?>(json['cardCode']),
+      cardLast4: serializer.fromJson<String?>(json['cardLast4']),
       reference: serializer.fromJson<String?>(json['reference']),
       taskId: serializer.fromJson<String?>(json['taskId']),
       toldAt: serializer.fromJson<int>(json['toldAt']),
@@ -12654,6 +12708,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
       'shopKey': serializer.toJson<String>(shopKey),
       'amountPaise': serializer.toJson<int>(amountPaise),
       'dueDate': serializer.toJson<String>(dueDate),
+      'cardCode': serializer.toJson<String?>(cardCode),
+      'cardLast4': serializer.toJson<String?>(cardLast4),
       'reference': serializer.toJson<String?>(reference),
       'taskId': serializer.toJson<String?>(taskId),
       'toldAt': serializer.toJson<int>(toldAt),
@@ -12666,6 +12722,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
     String? shopKey,
     int? amountPaise,
     String? dueDate,
+    Value<String?> cardCode = const Value.absent(),
+    Value<String?> cardLast4 = const Value.absent(),
     Value<String?> reference = const Value.absent(),
     Value<String?> taskId = const Value.absent(),
     int? toldAt,
@@ -12675,6 +12733,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
     shopKey: shopKey ?? this.shopKey,
     amountPaise: amountPaise ?? this.amountPaise,
     dueDate: dueDate ?? this.dueDate,
+    cardCode: cardCode.present ? cardCode.value : this.cardCode,
+    cardLast4: cardLast4.present ? cardLast4.value : this.cardLast4,
     reference: reference.present ? reference.value : this.reference,
     taskId: taskId.present ? taskId.value : this.taskId,
     toldAt: toldAt ?? this.toldAt,
@@ -12686,6 +12746,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
       shopKey: data.shopKey.present ? data.shopKey.value : this.shopKey,
       amountPaise: data.amountPaise.present ? data.amountPaise.value : this.amountPaise,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      cardCode: data.cardCode.present ? data.cardCode.value : this.cardCode,
+      cardLast4: data.cardLast4.present ? data.cardLast4.value : this.cardLast4,
       reference: data.reference.present ? data.reference.value : this.reference,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
       toldAt: data.toldAt.present ? data.toldAt.value : this.toldAt,
@@ -12700,6 +12762,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
           ..write('shopKey: $shopKey, ')
           ..write('amountPaise: $amountPaise, ')
           ..write('dueDate: $dueDate, ')
+          ..write('cardCode: $cardCode, ')
+          ..write('cardLast4: $cardLast4, ')
           ..write('reference: $reference, ')
           ..write('taskId: $taskId, ')
           ..write('toldAt: $toldAt')
@@ -12708,7 +12772,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, shopKey, amountPaise, dueDate, reference, taskId, toldAt);
+  int get hashCode =>
+      Object.hash(id, name, shopKey, amountPaise, dueDate, cardCode, cardLast4, reference, taskId, toldAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -12718,6 +12783,8 @@ class BankDebitRow extends DataClass implements Insertable<BankDebitRow> {
           other.shopKey == this.shopKey &&
           other.amountPaise == this.amountPaise &&
           other.dueDate == this.dueDate &&
+          other.cardCode == this.cardCode &&
+          other.cardLast4 == this.cardLast4 &&
           other.reference == this.reference &&
           other.taskId == this.taskId &&
           other.toldAt == this.toldAt);
@@ -12729,6 +12796,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
   final Value<String> shopKey;
   final Value<int> amountPaise;
   final Value<String> dueDate;
+  final Value<String?> cardCode;
+  final Value<String?> cardLast4;
   final Value<String?> reference;
   final Value<String?> taskId;
   final Value<int> toldAt;
@@ -12739,6 +12808,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
     this.shopKey = const Value.absent(),
     this.amountPaise = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.cardCode = const Value.absent(),
+    this.cardLast4 = const Value.absent(),
     this.reference = const Value.absent(),
     this.taskId = const Value.absent(),
     this.toldAt = const Value.absent(),
@@ -12750,6 +12821,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
     required String shopKey,
     required int amountPaise,
     required String dueDate,
+    this.cardCode = const Value.absent(),
+    this.cardLast4 = const Value.absent(),
     this.reference = const Value.absent(),
     this.taskId = const Value.absent(),
     required int toldAt,
@@ -12766,6 +12839,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
     Expression<String>? shopKey,
     Expression<int>? amountPaise,
     Expression<String>? dueDate,
+    Expression<String>? cardCode,
+    Expression<String>? cardLast4,
     Expression<String>? reference,
     Expression<String>? taskId,
     Expression<int>? toldAt,
@@ -12777,6 +12852,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
       if (shopKey != null) 'shop_key': shopKey,
       if (amountPaise != null) 'amount_paise': amountPaise,
       if (dueDate != null) 'due_date': dueDate,
+      if (cardCode != null) 'card_code': cardCode,
+      if (cardLast4 != null) 'card_last4': cardLast4,
       if (reference != null) 'reference': reference,
       if (taskId != null) 'task_id': taskId,
       if (toldAt != null) 'told_at': toldAt,
@@ -12790,6 +12867,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
     Value<String>? shopKey,
     Value<int>? amountPaise,
     Value<String>? dueDate,
+    Value<String?>? cardCode,
+    Value<String?>? cardLast4,
     Value<String?>? reference,
     Value<String?>? taskId,
     Value<int>? toldAt,
@@ -12801,6 +12880,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
       shopKey: shopKey ?? this.shopKey,
       amountPaise: amountPaise ?? this.amountPaise,
       dueDate: dueDate ?? this.dueDate,
+      cardCode: cardCode ?? this.cardCode,
+      cardLast4: cardLast4 ?? this.cardLast4,
       reference: reference ?? this.reference,
       taskId: taskId ?? this.taskId,
       toldAt: toldAt ?? this.toldAt,
@@ -12826,6 +12907,12 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
     if (dueDate.present) {
       map['due_date'] = Variable<String>(dueDate.value);
     }
+    if (cardCode.present) {
+      map['card_code'] = Variable<String>(cardCode.value);
+    }
+    if (cardLast4.present) {
+      map['card_last4'] = Variable<String>(cardLast4.value);
+    }
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
     }
@@ -12849,6 +12936,8 @@ class BankDebitsCompanion extends UpdateCompanion<BankDebitRow> {
           ..write('shopKey: $shopKey, ')
           ..write('amountPaise: $amountPaise, ')
           ..write('dueDate: $dueDate, ')
+          ..write('cardCode: $cardCode, ')
+          ..write('cardLast4: $cardLast4, ')
           ..write('reference: $reference, ')
           ..write('taskId: $taskId, ')
           ..write('toldAt: $toldAt, ')
@@ -22227,6 +22316,8 @@ typedef $$BankDebitsTableCreateCompanionBuilder = BankDebitsCompanion Function({
   required String shopKey,
   required int amountPaise,
   required String dueDate,
+  Value<String?> cardCode,
+  Value<String?> cardLast4,
   Value<String?> reference,
   Value<String?> taskId,
   required int toldAt,
@@ -22238,6 +22329,8 @@ typedef $$BankDebitsTableUpdateCompanionBuilder = BankDebitsCompanion Function({
   Value<String> shopKey,
   Value<int> amountPaise,
   Value<String> dueDate,
+  Value<String?> cardCode,
+  Value<String?> cardLast4,
   Value<String?> reference,
   Value<String?> taskId,
   Value<int> toldAt,
@@ -22264,6 +22357,12 @@ class $$BankDebitsTableFilterComposer extends Composer<_$AppDatabase, $BankDebit
 
   ColumnFilters<String> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cardCode =>
+      $composableBuilder(column: $table.cardCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cardLast4 =>
+      $composableBuilder(column: $table.cardLast4, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => ColumnFilters(column));
@@ -22297,6 +22396,12 @@ class $$BankDebitsTableOrderingComposer extends Composer<_$AppDatabase, $BankDeb
   ColumnOrderings<String> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get cardCode =>
+      $composableBuilder(column: $table.cardCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cardLast4 =>
+      $composableBuilder(column: $table.cardLast4, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => ColumnOrderings(column));
 
@@ -22324,6 +22429,10 @@ class $$BankDebitsTableAnnotationComposer extends Composer<_$AppDatabase, $BankD
   GeneratedColumn<int> get amountPaise => $composableBuilder(column: $table.amountPaise, builder: (column) => column);
 
   GeneratedColumn<String> get dueDate => $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get cardCode => $composableBuilder(column: $table.cardCode, builder: (column) => column);
+
+  GeneratedColumn<String> get cardLast4 => $composableBuilder(column: $table.cardLast4, builder: (column) => column);
 
   GeneratedColumn<String> get reference => $composableBuilder(column: $table.reference, builder: (column) => column);
 
@@ -22362,6 +22471,8 @@ class $$BankDebitsTableTableManager
                 Value<String> shopKey = const Value.absent(),
                 Value<int> amountPaise = const Value.absent(),
                 Value<String> dueDate = const Value.absent(),
+                Value<String?> cardCode = const Value.absent(),
+                Value<String?> cardLast4 = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 Value<int> toldAt = const Value.absent(),
@@ -22372,6 +22483,8 @@ class $$BankDebitsTableTableManager
                 shopKey: shopKey,
                 amountPaise: amountPaise,
                 dueDate: dueDate,
+                cardCode: cardCode,
+                cardLast4: cardLast4,
                 reference: reference,
                 taskId: taskId,
                 toldAt: toldAt,
@@ -22384,6 +22497,8 @@ class $$BankDebitsTableTableManager
                 required String shopKey,
                 required int amountPaise,
                 required String dueDate,
+                Value<String?> cardCode = const Value.absent(),
+                Value<String?> cardLast4 = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 required int toldAt,
@@ -22394,6 +22509,8 @@ class $$BankDebitsTableTableManager
                 shopKey: shopKey,
                 amountPaise: amountPaise,
                 dueDate: dueDate,
+                cardCode: cardCode,
+                cardLast4: cardLast4,
                 reference: reference,
                 taskId: taskId,
                 toldAt: toldAt,

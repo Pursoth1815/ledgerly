@@ -45,7 +45,7 @@ import 'planner_types.dart';
   return (
     tasks: [
       for (final task in tasks)
-        if (placed[task.id] case final debit?) task.withBank(debit) else task,
+        if (placed[task.id] case final debit?) task.copyWith(bank: debit) else task,
     ],
     alone: waiting,
   );

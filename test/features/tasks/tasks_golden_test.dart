@@ -368,8 +368,14 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/tasks_repeat_usual_$name.png'));
     });
 
-    Future<void> told(TasksEngine tasks, String shop, int rupees, DateTime due) =>
-        tasks.noteBankDebit(name: shop, amountPaise: rupees * 100, due: due, toldAt: now);
+    Future<void> told(TasksEngine tasks, String shop, int rupees, DateTime due) => tasks.noteBankDebit(
+      name: shop,
+      amountPaise: rupees * 100,
+      due: due,
+      toldAt: now,
+      cardCode: 'ICICIT',
+      cardLast4: '7781',
+    );
 
     testWidgets('From your bank, in Later (27c), $name', (tester) async {
       await pump(
@@ -427,6 +433,39 @@ void main() {
         },
       );
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_bank_$name.png'));
+    });
+
+    testWidgets('What paid it last, on Today (47b), $name', (tester) async {
+      await pump(
+        tester,
+        brightness,
+        todayCard,
+        seeded: false,
+        spend: (ledger, tasks) async {
+          final kiwi = await ledger.addAccount(kind: AccountKind.creditCard, name: 'Kiwi', last4: '4417');
+          final bank = await ledger.addAccount(
+            kind: AccountKind.bank,
+            name: 'Federal Primary for the house',
+            last4: '208',
+          );
+          for (final (shop, account, method) in [
+            ('Lakenet', kiwi, PaymentMethod.creditCard),
+            ('Lake Insurance', bank, PaymentMethod.upi),
+          ]) {
+            await ledger.recordExpense(
+              amountPaise: 85900,
+              method: method,
+              fundingAccountId: account,
+              categoryId: 'category-bills',
+              occurredAt: now.subtract(const Duration(days: 30)),
+              merchant: shop,
+            );
+            await tasks.add(TaskInput(title: shop, due: day(0), repeat: TaskRepeat.monthly, amountPaise: 85900));
+          }
+          await tasks.add(TaskInput(title: 'Call the plumber', due: day(0), minute: 18 * 60));
+        },
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_paid_from_$name.png'));
     });
 
     testWidgets('A payment tapped in Later, $name', (tester) async {

@@ -454,6 +454,16 @@ What differs from the drawings, or was settled while building:
 - **Not seen yet** waits until Gmail was read that day, when it is connected. Until then the row says "Due 14 Nov", under "Due earlier" in the Agenda. Coming back to Loopd reads Gmail once that day only when a payment is late. If the check fails, it says Not seen yet.
 - **Looks Good on a notification** closes the payment when Loopd next opens, with no toast.
 
+## Review round 108: which card or account pays (2 Jan 2027)
+
+Approved by the owner (`PaidFrom.dc.html`, group 47). A debit on a credit card said only "from your bank", with a plain ₹.
+
+- **Its use:** know which card or account a payment leaves from, without opening anything. On Today's card and in the Agenda.
+- **The bank tells of a debit (47):** its card on a line of its own, in violet with a card icon, by the owner's name for it once it is saved: "Kiwi ••4417". Until then it is the bank's name: "ICICI card ••7781". The icon is the category that shop was last paid with.
+- **Your own payments (47b):** the card or account that paid it last; a bank account is green with a bank icon. Cash, a removed account, or nothing known shows nothing.
+- **A long name** is cut short; the digits always stay.
+- **As built:** a debit told before this is known to be an ICICI card, so it shows the only saved ICICI card, or "ICICI card" without digits. Completed does not show the line. Only ICICI's credit card wording is read; a bank account's needs a real message first.
+
 ## Review round 106: the Agenda on Today (2 Jan 2027)
 
 The owner asked for a new design and chose 45a, the line, from three (`TodayAgenda.dc.html`, group 45). Turned down: 45b, a diary page, and 45c, the next one big. 45a replaces the card of 25f and 25g; what it carries, the order of its rows and the limit of three stay the same.

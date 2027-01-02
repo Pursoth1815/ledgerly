@@ -45,6 +45,20 @@ class LedgerDao extends DatabaseAccessor<AppDatabase> with _$LedgerDaoMixin {
     return {for (final row in await query.get()) row.read(ledgerTransactions.id)!};
   }
 
+  /// The bank account or card each of [ids] was paid from: transaction id →
+  /// account id.
+  Future<Map<String, String>> fundingOf(Iterable<String> ids) async {
+    final query = select(postings).join([innerJoin(accounts, accounts.id.equalsExp(postings.accountId))])
+      ..where(
+        postings.transactionId.isIn(ids) &
+            accounts.kind.isIn([AccountKind.bank.db, AccountKind.creditCard.db]) &
+            postings.amountPaise.isSmallerThanValue(0),
+      );
+    return {
+      for (final row in await query.map((row) => row.readTable(postings)).get()) row.transactionId: row.accountId,
+    };
+  }
+
   /// A transaction's postings: account id → paise (+ in, − out).
   Future<Map<String, int>> getPostings(String transactionId) async {
     final rows = await (select(postings)..where((p) => p.transactionId.equals(transactionId))).get();

@@ -168,6 +168,11 @@ class BankDebits extends Table {
   /// The day it is due by, yyyy-mm-dd.
   TextColumn get dueDate => text()();
 
+  /// The credit card it will be taken from: its bank's SMS code, and its
+  /// last four digits, null for one told before they were kept.
+  TextColumn get cardCode => text().nullable()();
+  TextColumn get cardLast4 => text().nullable()();
+
   /// The bank's reference for the standing instruction, the same each time.
   TextColumn get reference => text().nullable()();
 

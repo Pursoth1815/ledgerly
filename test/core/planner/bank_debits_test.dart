@@ -270,4 +270,80 @@ void main() {
       expect((next.due, next.amountText), (DateTime(2027, 1, 14), 'about ₹225'));
     });
   });
+
+  group('which card or account pays it (47)', () {
+    PaidFrom card(String name, String? last4) => (name: name, last4: last4, isCard: true);
+    Future<PaidFrom?> from(String title) async => (await open()).singleWhere((task) => task.title == title).paidFrom;
+    Future<String> account(AccountKind kind, String name, String last4, {String bank = 'ICICIT'}) =>
+        ledger.addAccount(kind: kind, name: name, bankCode: bank, last4: last4);
+    Future<void> pay(String shop, String account, PaymentMethod method, DateTime day) => ledger.recordExpense(
+      amountPaise: 64000,
+      method: method,
+      fundingAccountId: account,
+      categoryId: 'category-fun',
+      occurredAt: day,
+      merchant: shop,
+    );
+
+    test("the bank's row names its card, by the owner's name once it is saved", () async {
+      await tell('Lake Play', '640.00', '20/12/2026');
+      expect(await from('Lake Play'), card('ICICI card', '7781'));
+      // The same digits at another bank, and a bank account, are not it.
+      await account(AccountKind.creditCard, 'Blue', '7781', bank: 'HDFCBK');
+      await account(AccountKind.bank, 'Salary', '7782');
+      expect(await from('Lake Play'), card('ICICI card', '7781'));
+    });
+
+    test('a saved card shows its own name, and a shop paid before its category', () async {
+      final coral = await account(AccountKind.creditCard, 'Daily card', '7781');
+      await pay('Lake Play', coral, PaymentMethod.creditCard, now.subtract(const Duration(days: 40)));
+      await tell('Lake Play', '640.00', '20/12/2026');
+      final row = (await open()).single;
+      expect((row.paidFrom, row.categoryId), (card('Daily card', '7781'), 'category-fun'));
+    });
+
+    test("told before the digits were kept: the bank's only card, or just its bank", () async {
+      await tasks.noteBankDebit(
+        name: 'Lake Play',
+        amountPaise: 64000,
+        due: DateTime(2026, 12, 20),
+        toldAt: now,
+        cardCode: 'ICICIT',
+      );
+      await account(AccountKind.creditCard, 'Daily card', '7781');
+      expect(await from('Lake Play'), card('Daily card', '7781'));
+      await account(AccountKind.creditCard, 'Travel card', '4417');
+      expect(await from('Lake Play'), card('ICICI card', null));
+    });
+
+    test('a payment shows what paid it last; cash, a removed account or nothing known shows nothing', () async {
+      final due = DateTime(2026, 12, 20);
+      final coral = await account(AccountKind.creditCard, 'Daily card', '4417');
+      final salary = await account(AccountKind.bank, 'Salary', '2210', bank: 'HDFCBK');
+      final id = await payment('Lakeflix', 640, due);
+      expect(await from('Lakeflix'), isNull);
+      await pay('Lakeflix', coral, PaymentMethod.creditCard, now.subtract(const Duration(days: 60)));
+      final known = (await open()).single;
+      expect((known.paidFrom, known.categoryId), (card('Daily card', '4417'), 'category-fun'));
+      expect((await tasks.task(id))!.categoryId, isNull, reason: 'shown, not saved');
+
+      final expense = await tasks.linkExpense(id);
+      await ledger.recordExpense(
+        id: expense,
+        amountPaise: 64000,
+        method: PaymentMethod.upi,
+        fundingAccountId: salary,
+        categoryId: 'category-fun',
+        occurredAt: now,
+      );
+      await paid.sync();
+      expect(await from('Lakeflix'), (name: 'Salary', last4: '2210', isCard: false));
+      await ledger.removeAccount(salary);
+      expect(await from('Lakeflix'), isNull);
+
+      await payment('Skytel', 859, due);
+      await spend('Skytel', 859, now.subtract(const Duration(days: 30)));
+      expect(await from('Skytel'), isNull);
+    });
+  });
 }

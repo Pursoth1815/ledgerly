@@ -90,6 +90,8 @@ class PaymentRow extends StatelessWidget {
     final amount = payment.amountText;
     final note = overUsualText(payment);
     final done = payment.isDone;
+    // In Completed the day it was paid is enough.
+    final from = done && !onLine ? null : payment.paidFrom;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,8 +107,11 @@ class PaymentRow extends StatelessWidget {
                   expanded: done || payment.isFromBank ? null : expanded,
                   child: LoopdPressable(
                     onTap: onTap,
-                    label:
-                        '${payment.title}, $amount. $line${note == null ? '' : ', $note'}${payment.isFromBank ? '. Add as a payment' : ''}',
+                    label: [
+                      '${payment.title}, $amount',
+                      [line, if (from != null) PaidFromLine.spoken(from), ?note].join(', '),
+                      if (payment.isFromBank) 'Add as a payment',
+                    ].join('. '),
                     pressedScale: 0.99,
                     child: TaskWords(
                       title: payment.title,
@@ -115,6 +120,7 @@ class PaymentRow extends StatelessWidget {
                       strike: !onLine,
                       lineColor: done && onLine ? c.money : lineColor,
                       titleLines: 1,
+                      under: from == null ? null : PaidFromLine(from),
                       note: note,
                       strongNote: payment.overUsualPaise > 0,
                     ),
@@ -184,6 +190,33 @@ class PaymentRow extends StatelessWidget {
             child: Icon(Icons.check_rounded, size: 22, color: c.onAccent),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The card or bank account that pays it (mockup 47): a card in violet, an
+/// account in green. A long name is cut short, and the digits always stay.
+class PaidFromLine extends StatelessWidget {
+  const PaidFromLine(this.from, {super.key});
+
+  final PaidFrom from;
+
+  static String spoken(PaidFrom from) => 'from ${from.name}${from.last4 == null ? '' : ' ending ${from.last4}'}';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = from.isCard ? c.creditCard : c.money;
+    final style = LoopdType.caption.copyWith(color: color);
+    return Row(
+      children: [
+        Icon(from.isCard ? Icons.credit_card_rounded : Icons.account_balance_outlined, size: 16, color: color),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+        ),
+        if (from.last4 case final digits?) ...[const SizedBox(width: 5), Text('••$digits', style: style)],
       ],
     );
   }

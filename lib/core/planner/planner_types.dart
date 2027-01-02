@@ -265,6 +265,8 @@ class BankDebit {
     required this.due,
     required this.toldAt,
     this.taskId,
+    this.cardCode,
+    this.cardLast4,
   });
 
   final String id;
@@ -283,9 +285,17 @@ class BankDebit {
   /// The payment the owner saved it as.
   final String? taskId;
 
+  /// The credit card it will be taken from: its bank's SMS code and last
+  /// four digits; null when the message did not say.
+  final String? cardCode;
+  final String? cardLast4;
+
   /// It stays this many days after its date when no payment comes.
   static const daysKept = 3;
 }
+
+/// The card or bank account that pays a payment (mockup 47).
+typedef PaidFrom = ({String name, String? last4, bool isCard});
 
 /// What a payment whose amount changes is expected to cost: the middle of the
 /// last three paid, so one odd month does not mislead, or the last one until
@@ -320,11 +330,12 @@ class Task {
     this.earlier = const [],
     this.bank,
     this.isFromBank = false,
+    this.paidFrom,
   });
 
   /// The row of a [debit] that is not one of the owner's payments. It is not
   /// saved as a task: it has no Paid, Skip or Edit.
-  Task.fromBank(BankDebit debit)
+  Task.fromBank(BankDebit debit, {PaidFrom? paidFrom, String? categoryId})
     : this(
         id: 'bank-${debit.id}',
         title: debit.name,
@@ -339,6 +350,8 @@ class Task {
         amountPaise: debit.amountPaise,
         bank: debit,
         isFromBank: true,
+        paidFrom: paidFrom,
+        categoryId: categoryId,
       );
 
   final String id;
@@ -381,6 +394,10 @@ class Task {
   /// What the bank said it will take this time.
   final BankDebit? bank;
   final bool isFromBank;
+
+  /// The card or account it is paid from: the one the bank named, or the one
+  /// that paid it last; null when Loopd does not know.
+  final PaidFrom? paidFrom;
 
   /// What it shows and counts for this time: what was paid once closed, and
   /// before that what the bank said, or what is expected.
@@ -429,8 +446,9 @@ class Task {
     amountPaise: amountPaise,
   );
 
-  /// The same payment, with what the bank said about it.
-  Task withBank(BankDebit debit) => Task(
+  /// The same payment, with what the bank said about it, or what pays it and
+  /// its shop's category.
+  Task copyWith({BankDebit? bank, PaidFrom? paidFrom, String? categoryId}) => Task(
     id: id,
     title: title,
     details: details,
@@ -444,13 +462,15 @@ class Task {
     monthDay: monthDay,
     every: every,
     amountPaise: amountPaise,
-    categoryId: categoryId,
+    categoryId: categoryId ?? this.categoryId,
     expenseId: expenseId,
     shopKey: shopKey,
     amountVaries: amountVaries,
     paidPaise: paidPaise,
     earlier: earlier,
-    bank: debit,
+    bank: bank ?? this.bank,
+    isFromBank: isFromBank,
+    paidFrom: paidFrom ?? this.paidFrom,
   );
 }
 

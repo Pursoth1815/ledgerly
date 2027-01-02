@@ -563,7 +563,10 @@ void main() {
 
       final debit = read(notice)!;
       expect((debit.amountPaise, debit.payee, debit.due), (164050, 'Lake Play', DateTime(2026, 11, 18)));
-      expect(debit.reference, 'AbCdEf1234');
+      expect((debit.cardLast4, debit.reference), ('7781', 'AbCdEf1234'));
+      expect(read(notice.replaceAll('Card 7781', 'Card XX7781'))?.cardLast4, '7781');
+      final unnamed = read(notice.replaceAll('Card 7781', 'Card'))!;
+      expect((unnamed.amountPaise, unnamed.cardLast4), (164050, null));
       expect(read(notice.replaceAll(' towards', '\ntowards'))?.amountPaise, 164050);
 
       for (final body in [

@@ -785,4 +785,23 @@ void main() {
     }
     await db.close();
   });
+
+  test(
+    "40 to 41 keeps the bank's debits, which were all ICICI Bank's cards",
+    () async {
+      final schema = await verifier.schemaAt(40);
+      schema.rawDatabase.execute(
+        'INSERT INTO bank_debits (id, name, shop_key, amount_paise, due_date, reference, task_id, told_at) '
+        "VALUES ('b-1', 'Lake Play', 'lake play', 64000, '2026-11-18', 'AbCdEf1234', NULL, 10)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 41);
+      final debit = await db.select(db.bankDebits).getSingle();
+      expect(
+        (debit.name, debit.amountPaise, debit.cardCode, debit.cardLast4),
+        ('Lake Play', 64000, 'ICICIT', null),
+      );
+      await db.close();
+    },
+  );
 }

@@ -77,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 40;
+  int get schemaVersion => 41;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -326,6 +326,13 @@ class AppDatabase extends _$AppDatabase {
             },
           ),
         );
+      },
+      // The card a coming debit is taken from (mockup 47). Only ICICI Bank's
+      // credit card wording was ever read, so the saved ones are its cards.
+      from40To41: (migrator, schema) async {
+        await migrator.addColumn(schema.bankDebits, schema.bankDebits.cardCode);
+        await migrator.addColumn(schema.bankDebits, schema.bankDebits.cardLast4);
+        await customStatement("UPDATE bank_debits SET card_code = 'ICICIT'");
       },
     ),
     beforeOpen: (details) async {

@@ -83,6 +83,8 @@ class TasksEngine {
     required int amountPaise,
     required DateTime due,
     required DateTime toldAt,
+    String? cardCode,
+    String? cardLast4,
     String? reference,
   }) => _dao.inTransaction(() async {
     final today = taskDay(_clock());
@@ -96,7 +98,13 @@ class TasksEngine {
       if (row.shopKey != key || !same || daysBetween(_parse(row.dueDate), due).abs() > _sameDebitDays) continue;
       await _dao.changeBankDebit(
         row.id,
-        BankDebitsCompanion(amountPaise: Value(amountPaise), dueDate: Value(_date(due))),
+        BankDebitsCompanion(
+          amountPaise: Value(amountPaise),
+          dueDate: Value(_date(due)),
+          // One told before the card was kept learns it now.
+          cardCode: Value.absentIfNull(cardCode),
+          cardLast4: Value.absentIfNull(cardLast4),
+        ),
       );
       return;
     }
@@ -107,6 +115,8 @@ class TasksEngine {
         shopKey: key,
         amountPaise: amountPaise,
         dueDate: _date(due),
+        cardCode: Value(cardCode),
+        cardLast4: Value(cardLast4),
         reference: Value(reference),
         toldAt: toldAt.toUtc().millisecondsSinceEpoch,
       ),
@@ -597,6 +607,8 @@ BankDebit _debit(BankDebitRow row) => BankDebit(
   due: TasksEngine._parse(row.dueDate),
   toldAt: DateTime.fromMillisecondsSinceEpoch(row.toldAt, isUtc: true).toLocal(),
   taskId: row.taskId,
+  cardCode: row.cardCode,
+  cardLast4: row.cardLast4,
 );
 
 @Riverpod(keepAlive: true)

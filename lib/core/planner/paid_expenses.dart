@@ -7,6 +7,7 @@ import '../errors/app_exception.dart';
 import '../ledger/ledger_engine.dart';
 import '../ledger/ledger_types.dart';
 import 'bank_debits.dart';
+import 'paid_from.dart';
 import 'payment_matches.dart';
 import 'planner_types.dart';
 import 'repeat_questions.dart';
@@ -95,22 +96,47 @@ class PaidExpenses {
 
   /// What the Agenda shows, as it changes: every task and payment, and a row
   /// for each debit the bank told of that is not one of them and that no
-  /// expense paid yet.
+  /// expense paid yet. Each says which card or account pays it, when known.
   Stream<List<Task>> watchAgenda() => _tasks.watchMatchChanges().asyncMap((_) => agenda());
 
   Future<List<Task>> agenda() async {
     final placed = await _tasks.placed();
-    if (placed.alone.isEmpty) return placed.tasks;
     final linked = {for (final task in placed.tasks) ?task.expenseId};
-    final since = placed.alone.map((debit) => debit.toldAt).reduce((a, b) => a.isBefore(b) ? a : b);
-    final spending = (await _ledger.spending(taskDay(since), DateTime(9999))).entries;
+    final days = [
+      for (final debit in placed.alone) taskDay(debit.toldAt),
+      for (final task in placed.tasks)
+        if (task.isPayment && !task.isDone) task.due,
+    ];
+    if (days.isEmpty && linked.isEmpty) return placed.tasks;
+    final spending = days.isEmpty
+        ? const <SpendingEntry>[]
+        : (await _ledger.spending(
+            days.reduce((a, b) => a.isBefore(b) ? a : b).subtract(repeatHistory),
+            DateTime(9999),
+          )).entries;
+    final paidFrom = PaidFromRules(
+      accounts: [...await _ledger.accounts(AccountKind.bank), ...await _ledger.accounts(AccountKind.creditCard)],
+      tasks: placed.tasks,
+      funding: await _ledger.fundingOf(linked),
+      spending: spending,
+    );
     return [
-      ...placed.tasks,
+      for (final task in placed.tasks)
+        task.isPayment
+            ? task.copyWith(
+                paidFrom: paidFrom.ofPayment(task),
+                categoryId: task.categoryId ?? paidFrom.lastAt(task.title, task.shopKey)?.categoryId,
+              )
+            : task,
       for (final debit in unpaidDebits(placed.alone, [
         for (final entry in spending)
           if (!linked.contains(entry.id)) entry,
       ]))
-        Task.fromBank(debit),
+        Task.fromBank(
+          debit,
+          paidFrom: paidFrom.ofDebit(debit),
+          categoryId: paidFrom.lastAt(debit.name, debit.shopKey)?.categoryId,
+        ),
     ];
   }
 

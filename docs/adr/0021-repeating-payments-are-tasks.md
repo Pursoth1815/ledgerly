@@ -31,6 +31,7 @@ The owner wants to see what is coming and what is still to pay: rent, a prepaid 
 - **Questions are worked out, not stored,** by `repeatQuestions` from two years of spending. Only answers are stored (`repeat_answers`): when "Yes" or "No" was tapped, for the three a day, and the shops never to ask about. Database version 33.
 - **A changing amount** expects `usualPaise`, the middle of the last three paid. What was paid before "Yes" is kept on the payment (`earlier_paise`), as those expenses are not linked to it. Deleting an expense works it out again.
 - **A debit the bank tells of is information** (`bank_debits`), never a task, an expense or an inbox item, so it can have no reminder and no Paid. `placeBankDebits` puts each one in one place: on the payment it is about, or on a row of its own. That is what keeps it from counting twice.
+- **What pays a payment is worked out, not saved** (`PaidFromRules`, 2 Jan 2027): the card the bank named, or else the account of the last expense it was paid with. Only the card in the bank's message is kept (`card_code`, `card_last4`, version 41), so renaming or removing an account changes the line at once.
 - **`PaidExpenses.agenda` is what screens show.** `TasksEngine.tasks` leaves out the bank's own rows, so reminders never see them.
 - **The same debit told twice** is the same shop within 3 days, with the same reference, or the same amount when there is none. It is kept for 60 days after its date, so an old message read again adds nothing.
 

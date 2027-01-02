@@ -98,15 +98,15 @@ UpcomingDebit? parseUpcomingDebit({required String address, required String body
   final m = _upcoming.firstMatch(body.replaceAll(RegExp(r'\s+'), ' '));
   if (m == null) return null;
   final amount = _amount('Rs ${m[1]}');
-  final due = readDay(m[4]!);
+  final due = readDay(m[5]!);
   if (amount == null || amount <= 0 || due == null) return null;
-  return UpcomingDebit(amountPaise: amount, payee: m[2]!.trim(), due: due, reference: m[3]);
+  return UpcomingDebit(amountPaise: amount, payee: m[2]!.trim(), due: due, cardLast4: m[3], reference: m[4]);
 }
 
 final _upcoming = RegExp(
   r'\bpayment of '
   '$_rupees'
-  r' towards (?:merchant )?(.{2,60}?),? to be debited from ICICI Bank Credit Card\b.{0,20}?,? as per'
+  r' towards (?:merchant )?(.{2,60}?),? to be debited from ICICI Bank Credit Card\b(?:[\sx*-]{1,16}(\d{4})\b)?.{0,20}?,? as per'
   r' standing instruction (\w+),? is due by (\d{1,2}[/-]\d{1,2}[/-]\d{2,4})',
   caseSensitive: false,
 );

@@ -44,7 +44,13 @@ const pliPayee = 'Postal Life Insurance';
 
 /// A debit the bank says is still to come. It is information, never a payment.
 class UpcomingDebit {
-  const UpcomingDebit({required this.amountPaise, required this.payee, required this.due, this.reference});
+  const UpcomingDebit({
+    required this.amountPaise,
+    required this.payee,
+    required this.due,
+    this.cardLast4,
+    this.reference,
+  });
 
   final int amountPaise;
 
@@ -53,6 +59,9 @@ class UpcomingDebit {
 
   /// The day it is due by, at local midnight.
   final DateTime due;
+
+  /// The last four digits of the credit card it will be taken from.
+  final String? cardLast4;
 
   /// The bank's reference for the standing instruction, the same each time.
   final String? reference;

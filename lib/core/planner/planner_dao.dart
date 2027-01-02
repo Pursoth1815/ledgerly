@@ -74,6 +74,8 @@ class PlannerDao extends DatabaseAccessor<AppDatabase> with _$PlannerDaoMixin {
       repeatAnswers,
       attachedDatabase.ledgerTransactions,
       attachedDatabase.postings,
+      // A card renamed, or saved after the bank named it.
+      attachedDatabase.accounts,
     },
   ).watch().map((_) {});
 

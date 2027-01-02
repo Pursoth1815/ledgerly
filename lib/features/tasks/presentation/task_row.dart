@@ -142,11 +142,15 @@ class TaskWords extends StatelessWidget {
     this.titleLines = 2,
     this.note,
     this.strongNote = false,
+    this.under,
     super.key,
   });
 
   final String title;
   final String line;
+
+  /// Right under [line], such as the card that pays it.
+  final Widget? under;
 
   /// A third line, such as "₹50 more than usual"; as grey as [line] unless
   /// [strongNote].
@@ -185,6 +189,7 @@ class TaskWords extends StatelessWidget {
             line,
             style: LoopdType.caption.copyWith(color: lineColor ?? c.textMuted, fontWeight: FontWeight.w600),
           ),
+          if (under case final under?) ...[const SizedBox(height: LoopdSpace.xs), under],
           if (note case final note?) ...[
             const SizedBox(height: LoopdSpace.xs),
             Text(

@@ -166,7 +166,13 @@ void main() {
   testWidgets("the bank's row: no Paid; a tap adds it as a payment, and it stays one row", (tester) async {
     await open(tester, () => tell('Lake Play', 640, 0));
     expect(find.text('1 left today'), findsOneWidget);
-    expect(find.text('Due today · from your bank'), findsOneWidget);
+    expect(find.text('Due today'), findsOneWidget);
+    expect(find.text('ICICI card'), findsOneWidget);
+    expect(find.text('••7781'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Lake Play, ₹640. Due today, from ICICI card ending 7781. Add as a payment'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Paid: Lake Play'), findsNothing);
 
     await tap(tester, find.text('Lake Play'));
@@ -178,7 +184,7 @@ void main() {
     expect((added.title, added.amountPaise, added.due), ('Lake Play', 64000, today));
     expect(find.text('1 left today'), findsOneWidget);
     expect(find.text('Lake Play'), findsOneWidget);
-    expect(find.text('Due today · from your bank'), findsNothing);
+    expect(find.text('ICICI card'), findsOneWidget, reason: 'the bank still says which card');
     expect(find.bySemanticsLabel('Paid: Lake Play'), findsOneWidget);
   });
 

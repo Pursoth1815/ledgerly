@@ -946,6 +946,12 @@ Merged (#165):
 - **On the owner's phone (2 Jan 2027):** a task rang over the locked screen, full screen and with its sound.
 - **Not Yet Verified:** the strip while the phone is in use, two alarms at once, and a card bill, a document and a ticket to book on their real day. iOS: Coming Soon.
 
+**Which card or account pays, in the Agenda (`feat/payment-source`, approved by the owner on 2 Jan 2027, database version 41, ADR 0021)**
+
+- A debit the bank tells of shows its credit card, and the owner's own payments show what paid them last (canvas group 47, round 108). Version 41 keeps the card's bank code and last four digits with the debit.
+- **Tested by the owner on their phone (2 Jan 2027).**
+- **Not Yet Verified:** a debit from a bank account: no such message has been read yet. iOS: Not Yet Verified.
+
 **What is left to pay, in Later, and the Agenda on Today (`feat/payments-ahead-card`, approved by the owner on 2 Jan 2027, no database change)**
 
 - The next 30 days card says what is left, how much was paid, and shows each payment by its icon, name and day. A paid one keeps its place with a green tick until its due day passes (canvas group 44, round 105).

@@ -4246,6 +4246,24 @@
       "title": "45 · Agenda on Today (light)",
       "x": 3760,
       "y": 88710
+    },
+    "PaidFrom.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 560,
+      "w": 1250,
+      "title": "47 · Which card or account",
+      "x": 0,
+      "y": 91012
+    },
+    "PaidFromLight.dc.html": {
+      "is_interactive": false,
+      "radius": 28,
+      "h": 560,
+      "w": 1250,
+      "title": "47 · Which card or account (light)",
+      "x": 3760,
+      "y": 91012
     }
   },
   "createdOnFiles": {
@@ -5032,6 +5050,22 @@
       "text": "45 · Agenda on Today (light)",
       "x": 3760,
       "y": 88580
+    },
+    "group47Dark": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "47 · Agenda: which card or account, approved",
+      "x": 0,
+      "y": 90882
+    },
+    "group47Light": {
+      "kind": "title1",
+      "maxW": 3200,
+      "w": 250,
+      "text": "47 · Agenda: which card or account (light)",
+      "x": 3760,
+      "y": 90882
     }
   },
   "order": [
@@ -5511,7 +5545,9 @@
     "LaterCard.dc.html",
     "LaterCardLight.dc.html",
     "TodayAgenda.dc.html",
-    "TodayAgendaLight.dc.html"
+    "TodayAgendaLight.dc.html",
+    "PaidFrom.dc.html",
+    "PaidFromLight.dc.html"
   ],
   "pages": [],
   "title": "Loopd Mockups",
@@ -5590,6 +5626,8 @@
     "group44Dark",
     "group44Light",
     "group45Dark",
-    "group45Light"
+    "group45Light",
+    "group47Dark",
+    "group47Light"
   ]
 }
